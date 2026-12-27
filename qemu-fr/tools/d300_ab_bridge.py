@@ -86,6 +86,65 @@ def decode_ab_frame(raw: bytes):
     return cmd, raw[2:-1]
 
 
+# ---- Round 58：双桥统一的 0xFF / 0xFE 应答校验约定 ----
+# A 侧 UART3 RX 校验门 0x0AD316..0x0AD31C 要求累加和 [0x41A63] == 0xFF
+# (0x0AD318 ldi:8 #0xFF,r1)；B 侧 0x12F8C2 eor 计算 ~c7c 作为应答末字节。
+# 长度门 0x0AD304..0x0AD314 期望 11 字节应答帧 `X 00×9 Y`：
+#   - count==len 处（frame[9]）须为 0x00（扩展长度增量 0，[0x41848] 保持 2），
+#     长度门目标 = 9 + 2 - 1 = 10，在第 11 字节命中；
+#   - 校验门要求 X + Y == 0xFF（A 侧 0xFF 与 B 侧 ~cmd_b 的协议恒等式）。
+# 全双工 SPI 桥用 X=0x01（Clock 0 碰撞字节）、Y=~0x01=0xFE -> `01 00×9 FE`；
+# 串口 CTR 桥用 X=0x00、Y=~0x00=0xFF -> `00×10 FF`（R56 验证的 FE->00+FF 帧重映射）。
+# 两桥共用同一帧构造与校验约定，仅碰撞字节 X 不同。
+A_CHECKSUM_TARGET = 0xFF
+IPC_RESPONSE_FRAME_LEN = 11
+IPC_EXT_LEN_BYTE_IDX = 9
+
+
+def b_complement(cmd_b):
+    """B 侧 0x12F8C2 eor：~cmd_b & 0xFF（0x01 -> 0xFE，0x00 -> 0xFF）。"""
+    return (~(cmd_b & 0xFF)) & 0xFF
+
+
+def ipc_checksum_identity(cmd_b):
+    """统一校验恒等式 cmd_b + (~cmd_b & 0xFF) == 0xFF（A 0x0AD316 / B 0x12F8C2）。"""
+    c = cmd_b & 0xFF
+    return (c + b_complement(c)) & 0xFF
+
+
+def build_ipc_response_frame(collision_byte):
+    """按统一约定构造 11 字节 A<-B 应答帧 `X 00×9 (~X)`。"""
+    x = collision_byte & 0xFF
+    return bytes([x]) + bytes([0x00] * 9) + bytes([b_complement(x)])
+
+
+def verify_ipc_response_frame(frame, a_target=A_CHECKSUM_TARGET):
+    """校验 11 字节应答帧是否满足统一 0xFF/0xFE 约定，返回结构化结果。"""
+    f = bytes(frame)
+    reasons = []
+    if len(f) != IPC_RESPONSE_FRAME_LEN:
+        reasons.append("frame_len=%d" % len(f))
+    ext_b = f[IPC_EXT_LEN_BYTE_IDX] if len(f) > IPC_EXT_LEN_BYTE_IDX else None
+    if ext_b != 0x00:
+        reasons.append("ext_len_byte=%s" % (hex(ext_b) if ext_b is not None else "none"))
+    first = f[0] if f else None
+    last = f[-1] if f else None
+    s = ((first + last) & 0xFF) if (first is not None and last is not None) else None
+    if s != (a_target & 0xFF):
+        reasons.append("sum=%s" % (hex(s) if s is not None else "none"))
+    return {
+        "ok": not reasons,
+        "frame_len": len(f),
+        "frame_hex": f.hex(" "),
+        "ext_len_byte": ext_b,
+        "first_byte": first,
+        "last_byte": last,
+        "sum_first_last": s,
+        "a_target": a_target & 0xFF,
+        "reasons": reasons,
+    }
+
+
 class IpcBus:
     """本地 Unix Domain Socket 帧总线骨架（双向转发 A↔B 消息帧）。"""
 
@@ -293,7 +352,9 @@ class SpiDuplexShiftRegister:
     """
 
     CMD02_MOSI = bytes([0x02, 0x06, 0x01, 0x11, 0x00, 0x00, 0x00, 0x00, 0xE5, 0x00, 0x00])
-    CMD02_MISO_EXPECT = bytes([0x01] + [0x00] * 9 + [0xFE])
+    # Round 58：与串口 CTR 桥共用统一帧构造约定（X=0x01 碰撞字节 -> 01 00×9 FE）
+    CMD02_MISO_EXPECT = build_ipc_response_frame(0x01)
+    COLLISION_BYTE = 0x01
 
     def __init__(self, cmd_b=0x01):
         self.cmd_b = cmd_b & 0xFF
@@ -304,9 +365,13 @@ class SpiDuplexShiftRegister:
 
     @staticmethod
     def checksum_identity(cmd_b):
-        """R50 校验恒等式：cmd_b + (~cmd_b & 0xFF) == 0xFF。"""
-        c = cmd_b & 0xFF
-        return (c + ((~c) & 0xFF)) & 0xFF
+        """R50 校验恒等式（Round 58 复用双桥统一约定）：cmd_b + ~cmd_b == 0xFF。"""
+        return ipc_checksum_identity(cmd_b)
+
+    @staticmethod
+    def verify_miso_frame(frame):
+        """按双桥统一 0xFF/0xFE 约定校验 11 字节 MISO 应答帧。"""
+        return verify_ipc_response_frame(frame)
 
     def on_b_byte(self, byte):
         """B 设备经 CTR5C 送出一个字节；返回是否刚切入 spi 阶段。"""
@@ -393,6 +458,28 @@ def spi_duplex_selftest():
     check("cmd02 后仍处 spi 全双工阶段", sr.phase == "spi", sr.phase)
     check("cmd02 后 MISO 跟随 B 预装字节",
           sr.xfers[-1]["miso"] == 0x00 and sr.xfers[-1]["next"] == 0x00)
+
+    # Round 58：全双工 SPI 桥补齐与串口 CTR 桥统一的 0xFF/0xFE 校验约定
+    check("统一约定:b_complement(0x01)==0xFE、b_complement(0x00)==0xFF",
+          b_complement(0x01) == 0xFE and b_complement(0x00) == 0xFF)
+    check("统一约定:ipc_checksum_identity 对 0x01/0x07/0x00 恒为 0xFF",
+          all(ipc_checksum_identity(c) == A_CHECKSUM_TARGET for c in (0x01, 0x07, 0x00)))
+    check("统一约定:build_ipc_response_frame(0x01)==01 00×9 FE",
+          build_ipc_response_frame(0x01) == bytes([0x01] + [0x00] * 9 + [0xFE]),
+          build_ipc_response_frame(0x01).hex())
+    check("统一约定:build_ipc_response_frame(0x00)==00×10 FF（串口桥重映射帧）",
+          build_ipc_response_frame(0x00) == bytes([0x00] * 10 + [0xFF]),
+          build_ipc_response_frame(0x00).hex())
+    check("统一约定:SPI 帧 01 00×9 FE 通过 verify_ipc_response_frame",
+          sr.verify_miso_frame(bytes(miso_seq))["ok"],
+          sr.verify_miso_frame(bytes(miso_seq)))
+    check("统一约定:串口桥重映射帧 00×10 FF 通过同一校验",
+          verify_ipc_response_frame(build_ipc_response_frame(0x00))["ok"])
+    check("统一约定:自然 10B 帧 00×9 FE 被拒（长度≠11 且 0x00+0xFE≠0xFF）",
+          not verify_ipc_response_frame(bytes([0x00] * 9 + [0xFE]))["ok"])
+    check("统一约定:SPI 帧与串口桥帧首末字节和同为 0xFF",
+          verify_ipc_response_frame(bytes(miso_seq))["sum_first_last"] ==
+          verify_ipc_response_frame(build_ipc_response_frame(0x00))["sum_first_last"] == 0xFF)
 
     passed = all(ok for _, ok, _ in checks)
     return passed, checks
@@ -636,10 +723,20 @@ class SpiDuplexBridge:
                         p.wait(timeout=3)
                     except Exception:  # noqa: BLE001
                         p.kill()
+        wins = sr.find_cmd02_windows()
+        # Round 58：对每个完整 cmd02 窗口的 11 字节 MISO 应用双桥统一 0xFF/0xFE 校验约定
+        chk_frames = [
+            {"start": w, "miso": [x["miso"] for x in sr.xfers[w:w + len(SpiDuplexShiftRegister.CMD02_MOSI)]],
+             "verify": verify_ipc_response_frame(
+                 [x["miso"] for x in sr.xfers[w:w + len(SpiDuplexShiftRegister.CMD02_MOSI)]])}
+            for w in wins
+            if len(sr.xfers[w:w + len(SpiDuplexShiftRegister.CMD02_MOSI)]) == len(SpiDuplexShiftRegister.CMD02_MOSI)
+        ]
         result = {
             "label": label, "error": err,
             "phase": sr.phase, "b_count": sr.b_count,
-            "cmd02_windows": sr.find_cmd02_windows(),
+            "cmd02_windows": wins,
+            "checksum_frames": chk_frames,
             "spi_xfers": sr.xfers, "auto_clocks": auto_clocks[0],
             "a_log": la, "b_log": lb,
             "watch_a_log": (self.watch_a or {}).get("D300_WATCH_LOG"),
@@ -685,6 +782,13 @@ def main():
         print(f"A/B SPI-DUPLEX: alive={res['error'] is None} phase={res['phase']} "
               f"b_count={res['b_count']} xfers={len(xfers)} cmd02_windows={len(wins)} "
               f"last_cmd02_miso={[hex(v) for v in miso]}")
+        chk = res["checksum_frames"]
+        steady = chk[-1]["verify"] if chk else None
+        # 首个 cmd02 窗口处于 c01->spi 流水线填充期、尚未稳态；稳态窗口为最后一个
+        print("A/B CHECKSUM-UNIFY: windows=%d steady_0xFF=%s steady_sum=%s all_window_sums=%s" % (
+            len(chk), bool(steady and steady["ok"]),
+            (steady["sum_first_last"] if steady else None),
+            [c["verify"]["sum_first_last"] for c in chk]))
         if res["error"]:
             print(f"FAIL SPI-DUPLEX: {res['error']}")
             return 2

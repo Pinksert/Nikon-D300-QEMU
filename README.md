@@ -7,13 +7,13 @@
 
 > **唯一运行时为 QEMU 8.2+ `fr-softmmu`（`qemu-system-fr`）**，支持 Nikon D300 A/B 两段大端序固件（`-M d300-a` / `-M d300-b`）。早期纯 Python 实现 `emu/frbox` 仅保留为**只读 Oracle**，用于生成黄金快照与校验基准。
 
-| 维度 | 现状（2026-12-27，Round 57） |
+| 维度 | 现状（2026-12-27，Round 58） |
 | --- | --- |
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
 | 双机 IPC 与协议 | A↔B 确认为 **1 字节全双工 SPI 移位寄存器**；`cmd 0x02` 双固件自然通过（零合成字节，`D300_A_UART3_TX_ANY_RX=1`）；已作为 `--spi-duplex` 合入 `d300_ab_bridge.py` 并持续供时钟，B 侧 TX poll/响应与 A 侧长度门/校验门均动态闭环 |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **226 个工具/探针 0 FAIL / 75 条既有 WARN** |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **227 个工具/探针 0 FAIL / 75 条既有 WARN** |
 
 ## 目录
 
@@ -59,7 +59,9 @@
 
 **Round 57（2026-12-27）**：按 QEMU 翻译层 `trans_callrd` / `fr_jump_to` 语义修正 `call:d` 延迟槽回溯口径（`call:d 0x12E6F8` 的 r4 由延迟槽决定），静态全量闭环 R52 遗留 2「`cmd 0x07` 的 `r4=7` 入队来源」——317 个调用边（307 `call:d` + 10 非延迟）中 `ldi:8 #0x7, r4` 共 **45 处**（43 延迟槽 + 2 前置），R52 前向 16 字节扫描漏检延迟槽致误判为「运行期计算」；真实 QEMU 单机 B `reglog-on-pc=0x12E6F8` 无侵入采样 6 次入队 r4∈{1,5,7,0xB,0x29,0x45} 全落静态集合，r4=7 样本 `r8=0x9F58D475`/`r9=0x9F596DEC`/`r0=r8+0x11` 锁定 S1（`0x120642+0x120644` 记录状态块变更通知）。新增 `probe_r57_cmd07_enqueue.py`（**17 PASS / 0 FAIL**），报告 [`r57_cmd07_enqueue.md`](results/analysis/r57_cmd07_enqueue.md)。未改 C/H。
 
-未决问题与下一轮候选以 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)（含 Round 57 补充记录）为准；当前主线已从「定位双机 IPC 断点」推进到「真实 QEMU 动态复核协议闭环后的固件行为」（串口 CTR 桥与全双工 SPI 桥的 `0xFF`/`0xFE` 校验约定统一、A 侧 `cmd 0x03+` 应答链在打通 `cmd 0x02` 后的推进、A 侧 Task8/B 侧 tid8 自然触发链）。**Round 2–57 完整逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)**。
+**Round 58（2026-12-27）**：闭环 R56 遗留「串口 CTR 桥与全双工 SPI 桥 `0xFF`/`0xFE` 校验约定统一」——在 `d300_ab_bridge.py` 抽出双桥共用校验约定 API（`A_CHECKSUM_TARGET=0xFF`、`b_complement`、`ipc_checksum_identity`、`build_ipc_response_frame`、`verify_ipc_response_frame`），全双工 SPI 桥 `SpiDuplexShiftRegister` 补齐帧构造/校验/观测（`--spi-selftest` 12→**20/20**、`SpiDuplexBridge.run()` 返回 `checksum_frames`、`--spi-duplex` 增观测行但默认行为零改动）。两桥仅碰撞字节 X 不同（SPI `01 00×9 FE`、CTR 重映射 `00×10 FF`），均满足「11 字节 `X 00×9 Y`、`frame[9]==0`、`X+Y==0xFF`」；真实 QEMU `reglog-on-pc=0x0AD316` 取证两桥命中同一校验门 `r0=0xFF/r1=0x0A/r9=0x4184C/r10=0x41A63/r11=0x41848/r12=0x41844`，仅末字节 `r4` 为 `0xFE`/`0xFF`。新增 `probe_r58_checksum_unify.py`（**20 PASS / 0 FAIL**），报告 [`r58_checksum_unify.md`](results/analysis/r58_checksum_unify.md)。未改 C/H、默认 `--smoke-secs` 路径零改动。
+
+未决问题与下一轮候选以 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)（含 Round 58 补充记录）为准；当前主线已从「定位双机 IPC 断点」推进到「真实 QEMU 动态复核协议闭环后的固件行为」（A 侧 `cmd 0x03+` 应答链在打通 `cmd 0x02` 后的推进、A 侧 Task8/B 侧 tid8 自然触发链）。**Round 2–58 完整逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)**。
 
 ## 快速开始
 

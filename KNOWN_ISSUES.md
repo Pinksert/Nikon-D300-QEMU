@@ -734,3 +734,10 @@
 - **业务来源**：`cmd 0x07`（B→A、18B、缓冲 `0x9F58D475`、处理函数 `0x12E8E2`、队列项 `0x9F58D55C`）由「记录/设置状态块 `0x9F58D475..0x9F58D47F` × 记录表 `0x9F596DEC`」变更通知入队；S1 `0x120642+0x120644` 动态实测命中（r4=7 样本 `r8=0x9F58D475`/`r9=0x9F596DEC`/`r0=r8+0x11`），S2/S3 为 `0x9F69CEC0` 计数分支。
 - **验证**：Windows 静态 10/10、WSL Debian 真实 QEMU 全量 17/17、`py_compile` OK、`audit_assertions.py` 226 探针 0 FAIL / 75 既有 WARN（无新增）、`audit_boundaries.py` 口径不变。按用户约定本轮未跑全量 gate。
 - **仍遗留**：串口 CTR 桥与全双工 SPI 桥 `0xFF`/`0xFE` 校验约定统一（涉及 `nikon_d300.c` 与 71 维 gate 影响评估，需授权全量 gate）；A 侧 `cmd 0x03+` 应答链在打通 `cmd 0x02` 验收后的推进。
+
+## Round 58 补充记录（2026-12-27，闭环 R56 遗留「双桥 0xFF/0xFE 校验约定统一」；未改 C/H）
+
+- **闭环 R56 挂账**（`probe_r58_checksum_unify.py` 20 PASS / 0 FAIL，报告 [r58_checksum_unify.md](results/analysis/r58_checksum_unify.md)）：A 侧校验门 `0x0AD316..0x0AD322` 与 B 侧 `0x12F84C..0x12F8C4`（校验和 0xFF + `eor` 反码 ~c7c）确立统一契约「11 字节 `X 00×9 Y`、`frame[9]==0x00`、`X+Y==0xFF`」。`d300_ab_bridge.py` 抽出两桥共用 API（`A_CHECKSUM_TARGET`/`b_complement`/`ipc_checksum_identity`/`build_ipc_response_frame`/`verify_ipc_response_frame`），全双工 SPI 桥 `SpiDuplexShiftRegister` 补齐帧构造/校验/观测（`--spi-selftest` 12→20/20、`run()` 返回 `checksum_frames`），串口 CTR 桥重映射与 SPI 桥仅碰撞字节 X 不同（SPI `0x01`→`01 00×9 FE`；CTR `0x00`→`00×10 FF`）。
+- **真实双机动态验证（`reglog-on-pc=0x0AD316`）**：两桥均命中同一校验门 `r0=0xFF/r1=0x0A/r9=0x4184C/r10=0x41A63/r11=0x41848/r12=0x41844`，仅末字节 r4 为 `0xFE`（SPI）/ `0xFF`（CTR）。默认 `--smoke-secs` 路径与 `--spi-duplex` PASS 判定零改动，故对既有 71 维 gate 无影响；按用户约定未跑全量 gate。
+- **验证**：Windows 静态 11/11、WSL 真实 QEMU 全量 20/20、`py_compile` OK、`--spi-selftest` 20/20、`--spi-duplex` 回归 PASS、`audit_assertions.py` 227 探针 0 FAIL / 75 既有 WARN（无新增）、`audit_boundaries.py` 口径不变。
+- **仍遗留**：A 侧 `cmd 0x03+` 应答链在两桥均打通 `cmd 0x02` 验收后的推进；A 侧 Task8/B 侧 tid8 自然触发链。

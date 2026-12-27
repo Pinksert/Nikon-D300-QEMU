@@ -1,0 +1,236 @@
+{
+  "round": 58,
+  "pass": 20,
+  "fail": 0,
+  "checks": [
+    [
+      "静态:A 侧校验门 0x0AD316..0x0AD322 五条指令字逐条匹配（目标 0xFF）",
+      true,
+      "[]"
+    ],
+    [
+      "静态:B 侧校验和反码 0x12F84C..0x12F8C4 五条指令字逐条匹配（目标 0xFF / ~c7c）",
+      true,
+      "[]"
+    ],
+    [
+      "静态:ipc_checksum_identity 对 7 个碰撞字节恒等于 0xFF",
+      true,
+      "['0xff', '0xff', '0xff', '0xff', '0xff', '0xff', '0xff']"
+    ],
+    [
+      "静态:b_complement 正确实现 8 位取反（0x01->0xFE, 0x00->0xFF）",
+      true,
+      ""
+    ],
+    [
+      "静态:全双工 SPI 桥帧 == 01 00×9 FE 且长度 11",
+      true,
+      "01 00 00 00 00 00 00 00 00 00 fe"
+    ],
+    [
+      "静态:串口 CTR 桥重映射帧 == 00×10 FF",
+      true,
+      "00 00 00 00 00 00 00 00 00 00 ff"
+    ],
+    [
+      "静态:两桥统一帧均通过 verify_ipc_response_frame（首末和 0xFF、扩展长度字节 0）",
+      true,
+      "{'spi': 255, 'ctr': 255}"
+    ],
+    [
+      "静态:自然 10B 帧 00×9 FE 被统一校验拒绝（长度/扩展长度/和三重失配）",
+      true,
+      "['frame_len=10', 'ext_len_byte=0xfe', 'sum=0xfe']"
+    ],
+    [
+      "静态:SpiDuplexShiftRegister 复用统一约定（MISO_EXPECT / checksum / verify）",
+      true,
+      ""
+    ],
+    [
+      "静态:IPC_EXT_LEN_BYTE_IDX==9 对齐 count==len 扩展长度累加点",
+      true,
+      ""
+    ],
+    [
+      "静态:spi_duplex_selftest 20/20 含统一约定断言",
+      true,
+      "20/20"
+    ],
+    [
+      "动态:两桥真实双机均正常完成无异常",
+      true,
+      "[None, None]"
+    ],
+    [
+      "动态:全双工 SPI 桥捕获 cmd02 窗口且稳态帧通过统一 0xFF 校验",
+      true,
+      "{'windows': [0, 12], 'steady_sum': 255, 'reasons': []}"
+    ],
+    [
+      "动态:全双工 SPI 桥稳态 MISO == 01 00×9 FE",
+      true,
+      "['0x1', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0xfe']"
+    ],
+    [
+      "动态:全双工 SPI 桥 0x0AD316 命中 r0=0xFF / r1=0x0A / r4=0xFE",
+      true,
+      "[['0x5', '0xb', '0x0', '0x4184c', '0x41a63', '0x41848', '0x41844'], ['0xff', '0xa', '0xfe', '0x4184c', '0x41a63', '0x41848', '0x41844']]"
+    ],
+    [
+      "动态:全双工 SPI 桥校验门锚点 r9=0x4184C / r10=0x41A63 / r11=0x41848 / r12=0x41844",
+      true,
+      "[['0x5', '0xb', '0x0', '0x4184c', '0x41a63', '0x41848', '0x41844'], ['0xff', '0xa', '0xfe', '0x4184c', '0x41a63', '0x41848', '0x41844']]"
+    ],
+    [
+      "动态:串口 CTR 桥执行 FE->00+FF 重映射（subst>=1）",
+      true,
+      "2"
+    ],
+    [
+      "动态:串口 CTR 桥重映射帧 00×10 FF 通过同一统一校验",
+      true,
+      ""
+    ],
+    [
+      "动态:串口 CTR 桥 0x0AD316 命中 r0=0xFF / r10=0x41A63 / r11=0x41848",
+      true,
+      "[['0xff', '0xa', '0xff', '0x4184c', '0x41a63', '0x41848', '0x41844']]"
+    ],
+    [
+      "动态:两桥均命中同一 A 侧 0xFF 校验门（r0=0xFF 且 r10=0x41A63）",
+      true,
+      "{'spi_hits': 2, 'ctr_hits': 1}"
+    ]
+  ],
+  "infos": [],
+  "static": {
+    "a_base": "0x80000",
+    "b_base": "0x40000",
+    "gate_chk": "0xad316",
+    "a_checksum_target": "0xff",
+    "frame_len": 11,
+    "ext_len_idx": 9,
+    "spi_frame": "01 00 00 00 00 00 00 00 00 00 fe",
+    "ctr_rewrite_frame": "00 00 00 00 00 00 00 00 00 00 ff",
+    "natural_frame": "00 00 00 00 00 00 00 00 00 fe",
+    "spi_verify": {
+      "ok": true,
+      "frame_len": 11,
+      "frame_hex": "01 00 00 00 00 00 00 00 00 00 fe",
+      "ext_len_byte": 0,
+      "first_byte": 1,
+      "last_byte": 254,
+      "sum_first_last": 255,
+      "a_target": 255,
+      "reasons": []
+    },
+    "ctr_verify": {
+      "ok": true,
+      "frame_len": 11,
+      "frame_hex": "00 00 00 00 00 00 00 00 00 00 ff",
+      "ext_len_byte": 0,
+      "first_byte": 0,
+      "last_byte": 255,
+      "sum_first_last": 255,
+      "a_target": 255,
+      "reasons": []
+    },
+    "natural_verify": {
+      "ok": false,
+      "frame_len": 10,
+      "frame_hex": "00 00 00 00 00 00 00 00 00 fe",
+      "ext_len_byte": 254,
+      "first_byte": 0,
+      "last_byte": 254,
+      "sum_first_last": 254,
+      "a_target": 255,
+      "reasons": [
+        "frame_len=10",
+        "ext_len_byte=0xfe",
+        "sum=0xfe"
+      ]
+    },
+    "selftest_checks": 20
+  },
+  "dynamic": {
+    "spi_bridge": {
+      "error": null,
+      "phase": "spi",
+      "b_count": 56,
+      "cmd02_windows": [
+        0,
+        12
+      ],
+      "xfers": 25,
+      "window_sums": [
+        1,
+        255
+      ],
+      "steady_miso": [
+        "0x1",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0xfe"
+      ],
+      "steady_verify": {
+        "ok": true,
+        "frame_len": 11,
+        "frame_hex": "01 00 00 00 00 00 00 00 00 00 fe",
+        "ext_len_byte": 0,
+        "first_byte": 1,
+        "last_byte": 254,
+        "sum_first_last": 255,
+        "a_target": 255,
+        "reasons": []
+      },
+      "gate_regs": [
+        [
+          "0x5",
+          "0xb",
+          "0x0",
+          "0x4184c",
+          "0x41a63",
+          "0x41848",
+          "0x41844"
+        ],
+        [
+          "0xff",
+          "0xa",
+          "0xfe",
+          "0x4184c",
+          "0x41a63",
+          "0x41848",
+          "0x41844"
+        ]
+      ]
+    },
+    "ctr_rewrite": {
+      "error": null,
+      "subst": 2,
+      "rewritten": [
+        "00 ff",
+        "00 ff"
+      ],
+      "gate_regs": [
+        [
+          "0xff",
+          "0xa",
+          "0xff",
+          "0x4184c",
+          "0x41a63",
+          "0x41848",
+          "0x41844"
+        ]
+      ]
+    }
+  }
+}
