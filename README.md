@@ -7,13 +7,13 @@
 
 > **唯一运行时为 QEMU 8.2+ `fr-softmmu`（`qemu-system-fr`）**，支持 Nikon D300 A/B 两段大端序固件（`-M d300-a` / `-M d300-b`）。早期纯 Python 实现 `emu/frbox` 仅保留为**只读 Oracle**，用于生成黄金快照与校验基准。
 
-| 维度 | 现状（2026-12-28，Round 79） |
+| 维度 | 现状（2026-12-28，Round 80） |
 | --- | --- |
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
 | 双机 IPC 与协议 | A↔B 确认为 **1 字节全双工 SPI 移位寄存器**；`cmd 0x02` 双固件自然通过（零合成字节，`D300_A_UART3_TX_ANY_RX=1`）；已作为 `--spi-duplex` 合入 `d300_ab_bridge.py` 并持续供时钟，B 侧 TX poll/响应与 A 侧长度门/校验门均动态闭环 |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **250 个探针 0 FAIL / 75 条既有 WARN** |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **251 个探针 0 FAIL / 75 条既有 WARN** |
 
 ## 目录
 
@@ -47,7 +47,7 @@
 
 ## 当前状态
 
-**最新提交**：Round 79（2026-12-28）——依据 [`docs/d300-open-source-references.md`](docs/d300-open-source-references.md) §1 第一梯队 Cypress/Infineon MB91610 FR80 Hardware Manual Ch.24 §24.4.2 Table 24-6 / §24.4.4 Table 24-8 / §24.6 Fig.24-20·21 与 AN99218 §2.2，补齐 A-CPU UART ESCR/SMR 帧格式解码：数据位宽 8/5/6/7/9（101/110/111 禁用）、停止位 `1 + SMR:SBL + 2*ESCR:ESBL`（1..4 位）、`PEN` 仅 mode 0 有效且 `P` 选偶/奇校验、一帧 `1 起始 + 数据 + 校验(可选) + 停止`（7..15 位）。以 6 纯函数落地默认关一手规格（`D300_A_UART_FRAME_FMT=1`，`_LOG=1`/`_SELFTEST=1`；默认 `ssr_fmt==0` 沿用原 10 位帧逐字节零改动），仅 UART1 以推导帧位数替代原硬编码 10 位帧计算 BGR 帧时长；20 条手册样例纯函数重放 0 失配，真实 `d300-a` QEMU 全部 `FRAME-FMT` 行重放 0 失配，客户机 `SMR=0x4F`/`ESCR=0x00` 解码 10 位帧且 `frame_ns=10000` 一致，默认关 0 条零回归（`probe_r79_uart_frame_fmt.py` **21 PASS / 0 FAIL**，`-Werror` 编译全绿）。前两轮：Round 78 落地 FR80 UART SSR 发送侧 TDRE/TBI 状态机（`D300_A_UART_TX=1`，`probe_r78_uart_tx_tdre_tbi.py` 20 PASS）；Round 77 落地 FR80 UART SSR 接收溢出 ORE/RDRF/REC 默认关模型（`D300_A_UART_ORE=1`，`probe_r77_uart_ssr_ore.py` 22 PASS）。当前主线：A↔B 已确认为 1 字节全双工 SPI 移位寄存器，`cmd 0x02` 双固件自然通过；`cmd 0x03+` 推进收敛到 `[0x41A5E]` 自然推进到 cmd5/cmd7、Task8 自然激活与 A Task8 / B tid8 外设事件源缺口；P2 外设时序按 FR60/FR80 手册持续加固（Φ 真机未测定、自主逐位波形与 PE/FRE 逐位误码注入仍开放）。**上传硬性规定（写死）**：① 每次上传必须同步更新本 README「当前状态」段；② 全仓禁止本地路径。提交前跑 `check_upload_rules.py` 至 PASS（见 [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md)）。全量 gate 仍为 71 维全绿，快速验证（`--spi-selftest` 20/20、`--spi-duplex` 默认 PASS、`probe_acpu_uarts.py` 7/7、250 探针 0 FAIL/75 既有 WARN）全绿；按约定普通轮次不跑全量 `gate_all.sh`。[`qemu-fr/tools/clean_gate_cache.sh`](qemu-fr/tools/clean_gate_cache.sh) 用于全量 gate 后清理运行期缓存；每小时定时任务已接入「每 50 轮全量 gate（Round 123/173/…）→ gate 后清缓存 → 继续」节奏。
+**最新提交**：Round 80（2026-12-28）——依据 [`docs/d300-open-source-references.md`](docs/d300-open-source-references.md) §1 第一梯队 Cypress/Infineon MB91610 FR80 Hardware Manual Ch.24 §24.4.7 FCR1 / §24.4.8 FCR0 / §24.5 Table 24-12，补齐 A-CPU UART1 FCR0/FCR1 FIFO 清零与使能控制：FCR1:FSEL 选当前 RX FIFO（0→FIFO2/FE2/FCL2，1→FIFO1/FE1/FCL1），仅选中 FIFO 的 FEx=0 禁能并清挂起中断、FCLx=1 清 RX 缓冲（另一 FIFO 的 FCLx 不清当前 RX），闭环 Round 71 §5 的 FCR0 控制位边界。以 6 纯函数落地默认关一手规格（`D300_A_UART_FCR_CTRL=1`，`_LOG=1`/`_SELFTEST=1`；默认 `fcr_ctrl==0` 沿用原 FCR0 写路径逐字节零改动）；20 条手册/固件样例纯函数重放 0 失配，真实 `d300-a` QEMU 全部 `FCR-CTRL` 行重放 0 失配，客户机自然 `+0x0008f=0x0c/0x0d/0x0f` 解码 fe/en 非恒真且恒带 FCL 清零，默认关 0 条零回归（`probe_r80_uart_fcr_ctrl.py` **21 PASS / 0 FAIL**，`-Werror` 编译全绿）。前几轮：Round 79 落地 FR80 UART ESCR/SMR 帧格式解码（`D300_A_UART_FRAME_FMT=1`，`probe_r79_uart_frame_fmt.py` 21 PASS）；Round 78 落地 FR80 UART SSR 发送侧 TDRE/TBI 状态机（`D300_A_UART_TX=1`，`probe_r78_uart_tx_tdre_tbi.py` 20 PASS）；Round 77 落地 FR80 UART SSR 接收溢出 ORE/RDRF/REC 默认关模型（`D300_A_UART_ORE=1`，`probe_r77_uart_ssr_ore.py` 22 PASS）。前两轮：Round 78 落地 FR80 UART SSR 发送侧 TDRE/TBI 状态机（`D300_A_UART_TX=1`，`probe_r78_uart_tx_tdre_tbi.py` 20 PASS）；Round 77 落地 FR80 UART SSR 接收溢出 ORE/RDRF/REC 默认关模型（`D300_A_UART_ORE=1`，`probe_r77_uart_ssr_ore.py` 22 PASS）。当前主线：A↔B 已确认为 1 字节全双工 SPI 移位寄存器，`cmd 0x02` 双固件自然通过；`cmd 0x03+` 推进收敛到 `[0x41A5E]` 自然推进到 cmd5/cmd7、Task8 自然激活与 A Task8 / B tid8 外设事件源缺口；P2 外设时序按 FR60/FR80 手册持续加固（Φ 真机未测定、自主逐位波形与 PE/FRE 逐位误码注入仍开放）。**上传硬性规定（写死）**：① 每次上传必须同步更新本 README「当前状态」段；② 全仓禁止本地路径。提交前跑 `check_upload_rules.py` 至 PASS（见 [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md)）。全量 gate 仍为 71 维全绿，快速验证（`--spi-selftest` 20/20、`--spi-duplex` 默认 PASS、`probe_acpu_uarts.py` 7/7、251 探针 0 FAIL/75 既有 WARN）全绿；按约定普通轮次不跑全量 `gate_all.sh`。[`qemu-fr/tools/clean_gate_cache.sh`](qemu-fr/tools/clean_gate_cache.sh) 用于全量 gate 后清理运行期缓存；每小时定时任务已接入「每 50 轮全量 gate（Round 123/173/…）→ gate 后清缓存 → 继续」节奏。
 
 **文档分工（README 不随轮次膨胀）**：本文件只维护当前状态与入口，不逐轮追加长段落；活跃问题与验证边界见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，Round 2–79 逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)，逐轮取证明细见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md)。
 
@@ -122,7 +122,7 @@ D300-emulator-analysis/
 ├── emu/                     # 历史原型 / 只读 Oracle（fr30.cpu, fr_emu.py, frbox/）
 ├── data/                    # 固件镜像与资料（firmware-archive/ 收藏 D300 v1.02–v1.11 全版本固件）
 ├── docs/                    # 阶段文档、升级链归档与 Round 2–50 进展日志（progress-log.md）
-├── results/                 # 240 篇专题报告、屏幕画廊与探测产物（analysis/、ptp/、realos/ 等）
+├── results/                 # 241 篇专题报告、屏幕画廊与探测产物（analysis/、ptp/、realos/ 等）
 ├── start-d300.bat           # Windows 一键启动脚本
 ├── KNOWN_ISSUES.md          # 已知问题清单
 └── BUILD.md                 # 当前构建入口 + 早期 Python 线历史说明
@@ -190,7 +190,7 @@ qemu-system-fr -M d300-b -bios data/B3000111.bin \
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | 工程交接与逆向专题（含 [环境变量全表](qemu-fr/docs/device-env-vars.md)、[工具清单](qemu-fr/docs/tools-inventory.md)、显示控制器、设备验收、RealOS 调度长文） | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 逐轮交接 · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
 | [`docs/`](docs/README.md) | 阶段文档、升级链归档与 [`progress-log.md`](docs/progress-log.md)（Round 2–79 逐轮进展日志） | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) · [`ghidra-reconstruction.md`](docs/ghidra-reconstruction.md)（仓库外 `<WORKSPACE>/gh\` 的 Ghidra 11.3.2 重建映射：FR 基址 `0x80000`/`0x40000`、11 个持久项目、函数表与模拟器锚点对照） · [`d300-open-source-references.md`](docs/d300-open-source-references.md)（可完善本模拟器的外部开源项目汇总：三梯队分级、按本地开放缺口速查、已集成/明确排除项） · [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md)（**强制规定**：每次上传必须同步更新 README + 全仓禁止本地路径，提交前跑 `check_upload_rules.py` 校验） · [`NO_LOCAL_PATHS.md`](docs/NO_LOCAL_PATHS.md)（禁本地路径细则） |
-| [`results/analysis/`](results/analysis/README.md) | **240 篇专题报告** + [屏幕画廊](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
+| [`results/analysis/`](results/analysis/README.md) | **241 篇专题报告** + [屏幕画廊](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
 | [`results/`](results/README.md) | 真机 PTP 探测、RealOS 活跃统计、历史 `frbox/` 存档 | [`results/README.md`](results/README.md) |
 | 根目录 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 已知问题 · [`BUILD.md`](BUILD.md) 构建入口与历史 · [`data/README.md`](data/README.md) 固件说明 · [`emu/NOTICE.md`](emu/NOTICE.md) 许可证 | — |
 

@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-27） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 241 篇（含本 README；专题报告 240 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 242 篇（含本 README；专题报告 241 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r79_*` 子目录） | 137 个目录 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r80_*` 子目录） | 137 个目录 |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -566,3 +566,9 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | 报告 | 计数 | 结论摘要 |
 |---|---|---|
 | [r79_uart_frame_fmt.md](r79_uart_frame_fmt.md) | 21 PASS / 0 FAIL | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) §1 第一梯队 Cypress/Infineon MB91610 FR80 Hardware Manual Ch.24 §24.4.2 Table 24-6 / §24.4.4 Table 24-8 / §24.6 Fig.24-20·21 与 AN99218 §2.2，落地 A-CPU UART ESCR/SMR 帧格式解码 6 纯函数默认关模型（`D300_A_UART_FRAME_FMT=1`，`_LOG=1` 输出 `FRAME-FMT`，`_SELFTEST=1` 重放 20 条手册样例）：数据位宽 8/5/6/7/9（禁用编码回退）、停止位 `1+SBL+2*ESBL`（1..4）、`PEN` 仅 mode 0 有效且偶/奇校验、帧长 7..15 位；启用时仅 UART1 以推导帧位数替代原硬编码 10 位帧计算 BGR 帧时长。客户机 `SMR=0x4F`/`ESCR=0x00` 解码为 10 位帧且 `BGR-TIMING frame_ns=10000` 一致，全部 `FRAME-FMT` 行按纯函数重放 0 失配，默认关 0 条零回归。`-Werror` 编译全绿、250 探针 0 FAIL/75 既有 WARN、新 3 旋钮全部已文档化；逐位波形与真机硅级测定仍开放 |
+
+## Round 80 新增（2026-12-28）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r80_uart_fcr_ctrl.md](r80_uart_fcr_ctrl.md) | 21 PASS / 0 FAIL | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) §1 第一梯队 Cypress/Infineon MB91610 FR80 Hardware Manual Ch.24 §24.4.7 FCR1 / §24.4.8 FCR0 / §24.5 Table 24-12，闭环 Round 71 §5 的 FCR0 控制位边界，落地 A-CPU UART1 FCR0/FCR1 FIFO 清零与使能控制 6 纯函数默认关模型（`D300_A_UART_FCR_CTRL=1`，`_LOG=1` 输出 `FCR-CTRL`，`_SELFTEST=1` 重放 20 条手册/固件样例）：FCR1:FSEL 选当前 RX FIFO（0→FIFO2/FE2/FCL2，1→FIFO1/FE1/FCL1），仅选中 FIFO 的 FEx=0 禁能并清挂起中断、FCLx=1 清 RX 缓冲（另一 FIFO 的 FCLx 不清当前 RX）。客户机自然 `+0x0008f=0x0c/0x0d/0x0f` 解码 fe/en 非恒真且恒带 FCL 清零，全部 `FCR-CTRL` 行按纯函数重放 0 失配，默认关 0 条零回归。`-Werror` 编译全绿、251 探针 0 FAIL/75 既有 WARN、新 3 旋钮全部已文档化；双 FIFO 独立缓冲与真机硅级测定仍开放 |

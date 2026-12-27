@@ -1,0 +1,672 @@
+{
+  "round": 80,
+  "topic": "FR80 MB91610 UART FCR0/FCR1 FIFO clear/enable control (FSEL/FEx/FCLx)",
+  "spec": "MB91610 FR80 Hardware Manual Ch.24 §24.4.7 FCR1 / §24.4.8 FCR0 / §24.5 Table 24-12",
+  "pass": 21,
+  "fail": 0,
+  "static": {
+    "manual_vectors": 20
+  },
+  "dynamic": {
+    "selftest": {
+      "test_count": 20,
+      "tests": [
+        {
+          "tag": "fsel0_rx_fifo2",
+          "fcr1": 4,
+          "fcr0": 0,
+          "fifo": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fsel1_rx_fifo1",
+          "fcr1": 5,
+          "fcr0": 0,
+          "fifo": 0,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fsel0_fe_mask",
+          "fcr1": 4,
+          "fcr0": 0,
+          "fifo": 0,
+          "got": 2,
+          "expect": 2,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fsel1_fe_mask",
+          "fcr1": 5,
+          "fcr0": 0,
+          "fifo": 0,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fsel0_clr_mask",
+          "fcr1": 4,
+          "fcr0": 0,
+          "fifo": 0,
+          "got": 8,
+          "expect": 8,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fsel1_clr_mask",
+          "fcr1": 5,
+          "fcr0": 0,
+          "fifo": 0,
+          "got": 4,
+          "expect": 4,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fw_0c_fsel0_dis",
+          "fcr1": 4,
+          "fcr0": 12,
+          "fifo": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fw_0d_fsel0_dis",
+          "fcr1": 4,
+          "fcr0": 13,
+          "fifo": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fw_0f_fsel0_en",
+          "fcr1": 4,
+          "fcr0": 15,
+          "fifo": 0,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fw_00_fsel0_dis",
+          "fcr1": 4,
+          "fcr0": 0,
+          "fifo": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fw_0f_fsel1_en",
+          "fcr1": 5,
+          "fcr0": 15,
+          "fifo": 0,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fw_0d_fsel1_en",
+          "fcr1": 5,
+          "fcr0": 13,
+          "fifo": 0,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fw_0c_clr_fsel0",
+          "fcr1": 4,
+          "fcr0": 12,
+          "fifo": 0,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fw_0f_clr_fsel0",
+          "fcr1": 4,
+          "fcr0": 15,
+          "fifo": 0,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fw_04_clr_fsel0_no",
+          "fcr1": 4,
+          "fcr0": 4,
+          "fifo": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fw_08_clr_fsel1_no",
+          "fcr1": 5,
+          "fcr0": 8,
+          "fifo": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fcl2_for_fifo0",
+          "fcr1": 0,
+          "fcr0": 12,
+          "fifo": 0,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fcl1_for_fifo1",
+          "fcr1": 0,
+          "fcr0": 12,
+          "fifo": 1,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fcl2_not_fifo1",
+          "fcr1": 0,
+          "fcr0": 8,
+          "fifo": 1,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fcl1_not_fifo0",
+          "fcr1": 0,
+          "fcr0": 4,
+          "fifo": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        }
+      ]
+    },
+    "on": {
+      "fcr_count": 48,
+      "samples": [
+        {
+          "base": "00080",
+          "fcr0": 12,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 12,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 13,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 15,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 1,
+          "clr": 1,
+          "en": 1
+        },
+        {
+          "base": "00080",
+          "fcr0": 12,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 12,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 13,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 15,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 1,
+          "clr": 1,
+          "en": 1
+        },
+        {
+          "base": "00080",
+          "fcr0": 12,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 12,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 13,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 15,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 1,
+          "clr": 1,
+          "en": 1
+        },
+        {
+          "base": "00080",
+          "fcr0": 12,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 12,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 13,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 15,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 1,
+          "clr": 1,
+          "en": 1
+        },
+        {
+          "base": "00080",
+          "fcr0": 12,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 12,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 13,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 15,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 1,
+          "clr": 1,
+          "en": 1
+        },
+        {
+          "base": "00080",
+          "fcr0": 12,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 12,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 13,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 15,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 1,
+          "clr": 1,
+          "en": 1
+        },
+        {
+          "base": "00080",
+          "fcr0": 12,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 12,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 13,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 15,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 1,
+          "clr": 1,
+          "en": 1
+        },
+        {
+          "base": "00080",
+          "fcr0": 12,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 12,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 13,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 15,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 1,
+          "clr": 1,
+          "en": 1
+        },
+        {
+          "base": "00080",
+          "fcr0": 12,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 12,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 13,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 15,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 1,
+          "clr": 1,
+          "en": 1
+        },
+        {
+          "base": "00080",
+          "fcr0": 12,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 12,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 13,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 0,
+          "clr": 1,
+          "en": 0
+        },
+        {
+          "base": "00080",
+          "fcr0": 15,
+          "fcr1": 4,
+          "rx_fifo": 0,
+          "fe": 1,
+          "clr": 1,
+          "en": 1
+        }
+      ]
+    },
+    "off": {
+      "fcr_ctrl_lines": []
+    }
+  },
+  "checks": [
+    {
+      "name": "静态:d300_uart_fcr.h FCR0/FCR1 位定义齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_uart_fcr.c 一手 §24.4.7-24.4.8 锚点与 6 纯函数齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_uart_fcr.h 函数声明齐全",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:nikon_d300.c A-CPU UART 默认关 FCR0 控制接线齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:hw/fr/meson.build 已纳入 d300_uart_fcr.c",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_FCR_CTRL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_FCR_CTRL_LOG",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_FCR_CTRL_SELFTEST",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:纯函数重放 20 条 FR80 手册/固件样例 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:FSEL 选 FE/FCL 非恒真（FSEL=0->FE2/FCL2，FSEL=1->FE1/FCL1）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:固件自然序列 0x0c->0x0d->0x0f->0x00 解码 en=0,0,1,0 且 clr=1,1,1,0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:反事实 FSEL=0 时 FCL1 写 1 不清当前 RX、FCL2 写 1 才清",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:开 D300_A_UART_FCR_CTRL 自检重放全部 20 条手册/固件样例",
+      "ok": true,
+      "detail": "got=20 expect=20"
+    },
+    {
+      "name": "动态:20 条 FR-UART-FCR-TEST 经真实纯函数 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:每条 tag/fcr1/fcr0/fifo/expect 与手册样例表一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:客户机自然写 FCR0(+0x0f) 触发 FCR-CTRL 行",
+      "ok": true,
+      "detail": "fcr_count=48"
+    },
+    {
+      "name": "动态:全部 FCR-CTRL 行按 FR80 纯函数重放 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:UART1 自然序列命中固件 0x0c/0x0d/0x0f/0x00 多种 FCR0 值（非恒真）",
+      "ok": true,
+      "detail": "['0c', '0d', '0f']"
+    },
+    {
+      "name": "动态:UART1 FCR-CTRL 的 fe/en 非恒真，且自然 FCR0 写恒带 FCL 清零(clr=1)",
+      "ok": true,
+      "detail": "{'fe': ['0', '1'], 'clr': ['1'], 'en': ['0', '1']}"
+    },
+    {
+      "name": "动态:20 条自检以 fw_04_clr_fsel0_no/fw_08_clr_fsel1_no 反事实覆盖 clr=0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:默认关组 0 条 FCR-CTRL（默认 FCR0 写路径逐字节零改动）",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

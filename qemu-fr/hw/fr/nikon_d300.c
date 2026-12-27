@@ -41,6 +41,7 @@
 #include "d300_uart_ore.h"
 #include "d300_uart_tx.h"
 #include "d300_uart_fmt.h"
+#include "d300_uart_fcr.h"
 #include "d300_dim.h"
 #include "d300_done.h"
 #include "d300_expeed.h"
@@ -1156,6 +1157,11 @@ typedef struct D300AUart {
      * 仅 UART1(reg_size>=16，ESCR=+1/SMR=+3) 由寄存器推导帧位数，
      * 替代原硬编码 10 位帧；默认 ssr_fmt=0 逐字节零改动。 */
     int ssr_fmt;
+    /* Round 80: FR80 FCR0/FCR1 FIFO 清零与使能控制（默认关
+     * D300_A_UART_FCR_CTRL=1）。仅 UART1(reg_size>=16，FCR1=+0x0e/
+     * FCR0=+0x0f) 按 FSEL 选 FE2/FE1 门控与 FCL2/FCL1 清零；
+     * 默认 fcr_ctrl=0 逐字节沿用原 FCR0 写路径、零改动。 */
+    int fcr_ctrl;
 } D300AUart;
 
 /* 零延迟单字节映射，结果写 out[0]，恒返回 1。
@@ -1551,7 +1557,28 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
                 u->tx_ack_pending = 0;
                 timer_del(u->tx_timer);
             }
-            if (a == 0x0f) {
+            if (a == 0x0f && u->fcr_ctrl && u->reg_size >= 16) {
+                /* Round 80：FR80 FCR1:FSEL 选当前 RX FIFO 对应的 FE/FCL 位。
+                 * 仅选中 FIFO 的 FEx=0 或 FCLx=1 复位单 rx_buf 与挂起中断；
+                 * 另一 FIFO 的 FCLx=1 不清当前 RX（反事实非恒真）。 */
+                uint8_t fcr1 = u->regs[0x0e];
+                bool en = d300_uart_fcr_rx_enabled(b, fcr1);
+                bool clr = d300_uart_fcr_rx_clear_on_write(b, fcr1);
+                if (!en || clr) {
+                    u->rx_head = 0;
+                    u->rx_tail = 0;
+                    u->rx_pending_irq = 0;
+                    u->tx_since_fcr = 0;
+                }
+                if (d300_env_on("D300_A_UART_FCR_CTRL_LOG")) {
+                    qemu_log_mask(LOG_UNIMP,
+                                  "FR-A-UART[0x%05llx]: FCR-CTRL fcr0=0x%02x "
+                                  "fcr1=0x%02x rx_fifo=%d fe=%d clr=%d en=%d\n",
+                                  (unsigned long long)u->base, b, fcr1,
+                                  d300_uart_fcr_rx_fifo(fcr1), en ? 1 : 0,
+                                  clr ? 1 : 0, en ? 1 : 0);
+                }
+            } else if (a == 0x0f) {
                 /* 默认关沿用 FE1(bit0) 门控；启用时按 FSEL 选 FE2/FE1 门控。 */
                 uint8_t fe_mask = u->fifo_fbyte
                     ? ((u->regs[0x0e] & 0x01u) ? 0x01u : 0x02u)
@@ -1559,15 +1586,15 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
                 if ((b & fe_mask) == 0) {
                     u->rx_pending_irq = 0;
                 }
+                if (a == 0x0f && (b & (u->fifo_fbyte ? 0x0cu : 0x04u))) {
+                    /* 默认关 FCL1(bit2)；启用时 FCL1|FCL2(bit3) 均复位单 rx_buf。 */
+                    u->rx_head = 0;
+                    u->rx_tail = 0;
+                    u->rx_pending_irq = 0;
+                    u->tx_since_fcr = 0;
+                }
             }
             if (a == 0x0c || (u->fifo_fbyte && a == 0x0d)) {
-                u->tx_since_fcr = 0;
-            }
-            if (a == 0x0f && (b & (u->fifo_fbyte ? 0x0cu : 0x04u))) {
-                /* 默认关 FCL1(bit2)；启用时 FCL1|FCL2(bit3) 均复位单 rx_buf。 */
-                u->rx_head = 0;
-                u->rx_tail = 0;
-                u->rx_pending_irq = 0;
                 u->tx_since_fcr = 0;
             }
             if (u->fifo_fbyte && a >= 0x0c && a <= 0x0f) {
@@ -1724,6 +1751,8 @@ static D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
     u->ssr_tx = d300_env_on("D300_A_UART_TX");
     /* Round 79：FR80 ESCR/SMR 帧格式解码，默认关 D300_A_UART_FRAME_FMT=1。 */
     u->ssr_fmt = d300_env_on("D300_A_UART_FRAME_FMT");
+    /* Round 80：FR80 FCR0/FCR1 FIFO 清零与使能控制，默认关 D300_A_UART_FCR_CTRL=1。 */
+    u->fcr_ctrl = d300_env_on("D300_A_UART_FCR_CTRL");
     if (sp && sp[0]) {
         int fd = socket(AF_UNIX, SOCK_STREAM, 0);
         if (fd >= 0) {
@@ -2033,6 +2062,12 @@ static void d300_a_init(MachineState *machine)
     if (d300_env_on("D300_A_UART_FRAME_FMT")
         && d300_env_on("D300_A_UART_FRAME_FMT_SELFTEST")) {
         d300_uart_fmt_selftest();
+    }
+    /* Round 80：设备级一次性自检（D300_A_UART_FCR_CTRL_SELFTEST=1），
+     * 经真实纯函数重放 20 条 FR80 Table 24-3/§24.4.7-24.4.8 样例。 */
+    if (d300_env_on("D300_A_UART_FCR_CTRL")
+        && d300_env_on("D300_A_UART_FCR_CTRL_SELFTEST")) {
+        d300_uart_fcr_selftest();
     }
     if (d300_env_on("D300_A_AF")) {
         D300AAf *a = g_new0(D300AAf, 1);
