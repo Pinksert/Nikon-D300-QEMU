@@ -609,6 +609,15 @@
   - 反事实诊断（QEMU `setflg-on-pc=0x081622 / setflg-id=4 / setflg-bits=0x2000`，真实 `sys_set_flg`、不覆写 SDRAM）：日志确认 `FR: 投事件 set_flg(4, 0x00002000)`，`0x081624`/`0x081626`/`0x08162E`/`0x081636` 解除阻塞并推进，但 `0x0816E2`/`0x09DF96` 仍 0 命中、A 未发 Clock 0（`spi_xfers=[]`），证明单一 flag4 bit0x2000 不足以驱动整链；如实记为边界，未伪造上游触发。
 - 未改 C/H、默认路径零改动；快速验证全绿（`py_compile` OK、`audit_assertions.py` 234 探针 0 FAIL / 75 既有 WARN、`audit_boundaries.py` device_vars=182/undocumented_device=31、`--spi-selftest` 20/20、`--spi-duplex` 默认 PASS、链接 0 broken）；按用户约定未跑全量 `gate_all.sh`。
 
+## Round 66（2026-12-27）
+
+- **闭环 A Task1 启动链剩余门控序列，精确定位第二道阻塞点 `0x081654 wai_flg(9,0x1000)`**（`probe_r66_task1_flag9_gates.py` **21 PASS / 0 FAIL**，报告 [`r66_task1_flag9_gates.md`](../results/analysis/r66_task1_flag9_gates.md)）：
+  - 静态 90 条关键指令字逐条核验，闭环三道 `wai_flg(mode=2)` 门（约定 `r5=flgid`/`r6=waiptn`/`r7=mode`/`r12=svc`/`r4=返回值`）：G1 `0x081622(4,0x2000)`→`0x081624`、G2 `0x081654(9,0x1000)`→`0x081656`、G3 `0x081680(9,0x100)`→`0x081682`；门后 `0x081684 clr_flg(9,~0x100)`→`0x081692 set_flg(1,0x200)`→`0x08169E call 0x82E2A`→`r8=r0`→`0x0816DA/0x0816DE btstl #0x2/#0x8,r8`（命中跳过）→`0x0816E2 call:d 0x09DC94`（R65 bit3 入口）。
+  - 上游全镜像普查：G1 `set_flg(4,0x2000)` 7 处（`int #0x40` 站点 `0x0A6AFC` 等，R65 口径复核）；G2 `set_flg(9,0x1000)` 恰 2 处 `0x0825F8`/`0x082618`（`0x0825DC`/`0x0825FC` 置 `[0x3F0EA]` bit0/bit1 后 `btsth #0x2`/`#0x1` 判 bit5/bit4 触发）；G3 `set_flg(9,0x100)` 10 处；`wai_flg(9,...)` 共 24 处。
+  - 真实双机 `reglog-on-pc`：natural G1 `0x081622`=1/`0x081624`=0，G2/G3/bit3 入口与 G2 上游 `0x0825F8`/`0x082618` 全 0（`win=2`）。分级诊断仅投 `setflg-on-pc=0x081622 / id=4 / bits=0x2000`：`0x081624`/`0x081626`/`0x081636` 推进后**精确停在 G2**——`0x081654` 命中 1 次且 `r5=9,r6=0x1000,r7=2,r12=0xFFFFFFD2`，`0x081656`=0、G3/bit3 入口仍 0、A 未发 Clock 0（`spi_xfers=0`）。坐实 R65「单一事件不足」的确切原因是第二道门 G2，其上游 flag9 `0x1000` 自然缺口与 A Task8/外设事件源同源。
+  - 边界如实记录：`evtat-on-pc=0x080588`（vec 0x2B ISR）有序投递 3 门事件虽出现 3 条 `FR-EVTAT` 排程，但 `fr_eit` 在中断上下文嵌套破坏 Task1 派发（`0x081624` 0 命中），不伪造上游触发。
+- 未改 C/H、默认路径零改动；快速验证全绿（`py_compile` OK、`audit_assertions.py` 235 探针 0 FAIL / 75 既有 WARN、`audit_boundaries.py` device_vars=182/undocumented_device=31、`--spi-selftest` 20/20、`--spi-duplex` 默认 PASS、链接 0 broken）；按用户约定未跑全量 `gate_all.sh`。
+
 ## Ghidra 重建映射归档（2026-12-27）
 
 - 核实仓库外 `D:/Documents/Workbuddy/gh/` 为完整 Ghidra 11.3.2 + JDK 21 重建映射环境（FR 处理器 `FujitsuFR` 为 Ghidra 自带，语言 `Fujitsu:BE:32:FRn:default`）：A `A3000111.bin`/`0x80000`、B `B3000111.bin`·`d600b103.bin`/`0x40000`，MIPS 附属固件 `0xBFC00000`；11 个 `.gpr` 均为完整持久数据库（`~00000000.db` 为目录、内含 `db.N.gbf` 分块，21–96 MB）。`gh/out/` 76 MB 含函数表（A 799 / B 2561 / D600A103 614）、134 txt 反汇编、7 Java 脚本、6 份导入日志。

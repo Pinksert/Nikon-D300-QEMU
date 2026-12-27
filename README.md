@@ -7,13 +7,13 @@
 
 > **唯一运行时为 QEMU 8.2+ `fr-softmmu`（`qemu-system-fr`）**，支持 Nikon D300 A/B 两段大端序固件（`-M d300-a` / `-M d300-b`）。早期纯 Python 实现 `emu/frbox` 仅保留为**只读 Oracle**，用于生成黄金快照与校验基准。
 
-| 维度 | 现状（2026-12-27，Round 65） |
+| 维度 | 现状（2026-12-27，Round 66） |
 | --- | --- |
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
 | 双机 IPC 与协议 | A↔B 确认为 **1 字节全双工 SPI 移位寄存器**；`cmd 0x02` 双固件自然通过（零合成字节，`D300_A_UART3_TX_ANY_RX=1`）；已作为 `--spi-duplex` 合入 `d300_ab_bridge.py` 并持续供时钟，B 侧 TX poll/响应与 A 侧长度门/校验门均动态闭环 |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **234 个探针 0 FAIL / 75 条既有 WARN** |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **235 个探针 0 FAIL / 75 条既有 WARN** |
 
 ## 目录
 
@@ -47,9 +47,9 @@
 
 ## 当前状态
 
-**最新提交**：Round 65（2026-12-27）——静态闭环 `[0x3F8C6]` bit3 → `[0x41A5C]=3` → `[0x4184E]=3` → MOSI `cmd 0x03` 全链，真实双机定位 A 侧 Task1 首个阻塞点 `0x081622 wai_flg(4,0x2000)`（A flag4 外设事件源缺口）；`probe_r65_task1_flag4_bit3.py` **20 PASS / 0 FAIL**，未改 C/H、默认路径零改动。当前主线：A↔B 已确认为 1 字节全双工 SPI 移位寄存器，`cmd 0x02` 双固件自然通过；`cmd 0x03+` 推进收敛到 A 侧 flag4 外设事件源自然建模，以及 A Task8 / B tid8 自然外设事件源缺口。
+**最新提交**：Round 66（2026-12-27）——闭环 A Task1 启动链剩余门控序列 `G1 0x081622 wai_flg(4,0x2000)` → `G2 0x081654 wai_flg(9,0x1000)` → `G3 0x081680 wai_flg(9,0x100)` 及门后分支，真实双机分级诊断坐实 R65「单一事件不足」的确切原因是第二道门 G2，且 G2 上游 `set_flg(9,0x1000)`（`0x0825F8`/`0x082618`）natural 0 命中；`probe_r66_task1_flag9_gates.py` **21 PASS / 0 FAIL**，未改 C/H、默认路径零改动。当前主线：A↔B 已确认为 1 字节全双工 SPI 移位寄存器，`cmd 0x02` 双固件自然通过；`cmd 0x03+` 推进收敛到 A 侧 flag4/flag9 外设事件源自然建模，以及 A Task8 / B tid8 自然外设事件源缺口。
 
-**文档分工（README 不随轮次膨胀）**：本文件只维护当前状态与入口，不逐轮追加长段落；活跃问题与验证边界见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，Round 2–65 逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)，逐轮取证明细见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md)。
+**文档分工（README 不随轮次膨胀）**：本文件只维护当前状态与入口，不逐轮追加长段落；活跃问题与验证边界见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，Round 2–66 逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)，逐轮取证明细见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md)。
 
 ## 快速开始
 
@@ -122,7 +122,7 @@ D300-emulator-analysis/
 ├── emu/                     # 历史原型 / 只读 Oracle（fr30.cpu, fr_emu.py, frbox/）
 ├── data/                    # 固件镜像与资料（firmware-archive/ 收藏 D300 v1.02–v1.11 全版本固件）
 ├── docs/                    # 阶段文档、升级链归档与 Round 2–50 进展日志（progress-log.md）
-├── results/                 # 227 篇专题报告、屏幕画廊与探测产物（analysis/、ptp/、realos/ 等）
+├── results/                 # 228 篇专题报告、屏幕画廊与探测产物（analysis/、ptp/、realos/ 等）
 ├── start-d300.bat           # Windows 一键启动脚本
 ├── KNOWN_ISSUES.md          # 已知问题清单
 └── BUILD.md                 # 当前构建入口 + 早期 Python 线历史说明
@@ -190,7 +190,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | 工程交接与逆向专题（含 [环境变量全表](qemu-fr/docs/device-env-vars.md)、[工具清单](qemu-fr/docs/tools-inventory.md)、显示控制器、设备验收、RealOS 调度长文） | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 逐轮交接 · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
 | [`docs/`](docs/README.md) | 阶段文档、升级链归档与 [`progress-log.md`](docs/progress-log.md)（Round 2–50 完整进展日志） | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) · [`ghidra-reconstruction.md`](docs/ghidra-reconstruction.md)（仓库外 `D:\Documents\Workbuddy\gh\` 的 Ghidra 11.3.2 重建映射：FR 基址 `0x80000`/`0x40000`、11 个持久项目、函数表与模拟器锚点对照） |
-| [`results/analysis/`](results/analysis/README.md) | **227 篇专题报告** + [屏幕画廊](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
+| [`results/analysis/`](results/analysis/README.md) | **228 篇专题报告** + [屏幕画廊](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
 | [`results/`](results/README.md) | 真机 PTP 探测、RealOS 活跃统计、历史 `frbox/` 存档 | [`results/README.md`](results/README.md) |
 | 根目录 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 已知问题 · [`BUILD.md`](BUILD.md) 构建入口与历史 · [`data/README.md`](data/README.md) 固件说明 · [`emu/NOTICE.md`](emu/NOTICE.md) 许可证 | — |
 

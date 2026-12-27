@@ -512,3 +512,9 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | 报告 | 计数 | 结论摘要 |
 |---|---|---|
 | [r65_task1_flag4_bit3.md](r65_task1_flag4_bit3.md) | 20 PASS / 0 FAIL | 闭环 `[0x3F8C6]` bit3 → MOSI `cmd 0x03` 全链 + 精确定位 Task1 首个阻塞点：静态 41 条关键指令字核验 `0x09DF96 borl #8,[0x3F8C6]` → `0x0ACDE6..0x0ACE44`（`r4=3`→`[0x41A5C]=3`→`[0x4184E]=3`，idx=3 `0x0E692C=14 00 1e 00`），bit3 置位函数 `0x09DC94` 全镜像唯一调用边 `0x0816E2`+`0x0816E6 call:d`（延迟槽 `r4=1` 旁路 19 字段比较链）；真实双机 `reglog-on-pc` 定位 `0x081622 svc 0xD2 = wai_flg(4,0x2000,mode=2)` 命中 1 次、`0x081624` 0 命中，下游 `0x0816E2`/`0x09DC94`/`0x09DEAE`/`0x09DF96` 全 0 命中；`set_flg(4,0x2000)` 恰 7 处全在 `0x0A6A..0x0A91`（natural 0 命中），与 R6/R7 flag4 事件源缺口同源。真实 `sys_set_flg` 反事实证实该门可解除但不足以驱动整链，未改 C/H、默认路径零改动 |
+
+## Round 66 新增（2026-12-27）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r66_task1_flag9_gates.md](r66_task1_flag9_gates.md) | 21 PASS / 0 FAIL | 闭环 A Task1 启动链剩余门控序列并坐实 R65「单一事件不足」的确切原因：静态 90 条关键指令字核验三道 `wai_flg(mode=2)` 门 G1 `0x081622(4,0x2000)`→`0x081624`、G2 `0x081654(9,0x1000)`→`0x081656`、G3 `0x081680(9,0x100)`→`0x081682` 及门后 `clr_flg(9,~0x100)`/`set_flg(1,0x200)`/`0x08169E call 0x82E2A`/两道 `r8` 跳过条件→`0x0816E2` bit3 入口；G2 上游 `set_flg(9,0x1000)` 全镜像恰 2 处 `0x0825F8`/`0x082618`（`[0x3F0EA]` bit5/bit4 门控），G3 上游 `set_flg(9,0x100)` 10 处。真实双机 natural G2/G3/上游全 0；分级诊断仅投 `setflg-on-pc=0x081622 / id=4 / bits=0x2000` 精确解除 G1 后停在 G2——`0x081654` 命中 1 次且 `r5=9,r6=0x1000,r7=2,r12=0xFFFFFFD2`、`0x081656`=0、A 未发 Clock 0；`evtat-on-pc=0x080588` 在 ISR 上下文嵌套破坏派发如实记为边界。未改 C/H、默认路径零改动 |

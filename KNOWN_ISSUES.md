@@ -14,12 +14,12 @@
 | 唯一运行时 | QEMU 8.2+ `fr-softmmu`（`qemu-system-fr`）；`emu/frbox` 仅作只读 Oracle | [`README.md`](README.md) |
 | 机器模型 | `d300-a`（A-CPU，512KB+2）与 `d300-b`（B-CPU，7MB 固件；`D300_FLASH=1` 为整颗 8MB flash 模型） | `qemu-fr/hw/fr/` |
 | 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维全绿：71 通过、0 SKIP、0 失败、0 `KNOWN-FLAKY`**（`GATE_TIERS: SPEC=37 PARITY=8 BASELINE=5 STUB=21`；Round 55/56 复跑 `gate_r55.log`/`gate_r56.log` 均 71/71，Round 62 全量 71/71；Round 64 全量 70/71 + D442 并发冲突单独复跑 28/28 → 合并 71/71） | `gate_all.sh`、[`README.md`](README.md) |
-| 断言审计 | `audit_assertions.py qemu-fr/tools` **PASS：234 个探针 0 FAIL / 75 条既有 WARN**；恒真/伪证据由 AST 扫描拦截，观测记录列为 INFO | `qemu-fr/tools/audit_assertions.py`、`test_tautology_audit.md` |
+| 断言审计 | `audit_assertions.py qemu-fr/tools` **PASS：235 个探针 0 FAIL / 75 条既有 WARN**；恒真/伪证据由 AST 扫描拦截，观测记录列为 INFO | `qemu-fr/tools/audit_assertions.py`、`test_tautology_audit.md` |
 | 指令语义 | 168/168 编码覆盖；A/B 黄金快照 35/35 逐位一致；检查点 13/13（共模契约边界见 README） | [`README.md`](README.md)「证据边界」 |
 | 自然启动 | `d300-b` 推荐组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；其余任务 dormant/等外部事件 | [`README.md`](README.md)、[`qemu-fr/docs/code-review-handover.md`](qemu-fr/docs/code-review-handover.md) |
 | 屏幕/UI | 180 个真实固件上下文 640×480 8bpp 屏幕、Web 控制台 + live-cmd（71 状态 / 768 绑定） | [`results/analysis/README.md`](results/analysis/README.md)、[`ui_gallery.html`](results/analysis/ui_gallery.html) |
-| 专题报告 | **227 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r65_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
-| 最近提交 | Round 65（`2c0ed1c`，2026-12-27，闭环 `[0x3F8C6]` bit3 → `[0x41A5C]=3` → `[0x4184E]=3` → MOSI `cmd 0x03` 静态全链，真实双机定位 Task1 首个阻塞点 `0x081622 wai_flg(4,0x2000)`；`probe_r65_task1_flag4_bit3.py` **20 PASS / 0 FAIL**；未改 C/H、默认路径零改动）；`audit_boundaries.py` `device_vars=182`/`undocumented_device=31` | `git log` |
+| 专题报告 | **228 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r66_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
+| 最近提交 | Round 66（闭环 A Task1 启动链三道 wai_flg 门与门后分支，真实双机分级诊断坐实第二道阻塞点 `0x081654 wai_flg(9,0x1000)`；`probe_r66_task1_flag9_gates.py` **21 PASS / 0 FAIL**；未改 C/H、默认路径零改动）；`audit_boundaries.py` `device_vars=182`/`undocumented_device=31` | `git log` |
 
 > 历史结论中“QEMU 跑不了”“frbox 没有 gdbstub”“像素输出未接上”“覆盖率 0.144%”等只描述
 > 早期阶段，不再代表当前树；逐条校准与原文见归档。
@@ -57,13 +57,14 @@
   [`d300_ab_ipc_round2.md`](results/analysis/d300_ab_ipc_round2.md)。
 
 **A 侧 Task1 启动链：已越过 `0x524/0x534` 并走完软件循环，当前等待 flag9 `0xE000`（`0x0815C6`）**
-**A 侧 Task1 启动链：当前首个阻塞点 `0x081622 wai_flg(4,0x2000)`（Round 65）**
+**A 侧 Task1 启动链：G1 `0x081622` → 第二道阻塞点 `0x081654 wai_flg(9,0x1000)`（Round 66）**
 
 - **全双工 1B SPI 移位寄存器与统一校验契约（Round 50/51/53/56/58）**：A↔B 实为 1 字节全双工 SPI 移位寄存器（Clock 0 `A->02/B->01` 碰撞字节进 A `[0x41A63]` 与 B `c7c=[DA84]`，Clock 9 `A->00/B->[DA81]=00` 保持 `[0x41848]=2`，Clock 10 `A->00/B->~01=FE` → `0x01+0xFE=0xFF`）。`d300_ab_bridge.py --spi-duplex` 配合 `nikon_d300.c` 默认关 `D300_A_UART3_TX_ANY_RX=1`，零合成字节 `spi_duplex_pure` 自然通过 `0x0AD316 r0=0xFF` 且零重试；A `0x0AD316..0x0AD322` 与 B `0x12F84C..0x12F8C4` 确立统一契约「11 字节 `X 00×9 Y`、`frame[9]==0x00`、`X+Y==0xFF`」，两桥仅碰撞字节 X 不同（SPI `0x01`→`01 00×9 FE`；CTR 重映射 `0x00`→`00×10 FF`）；`--spi-selftest` 20/20（R58）。
 - **C 侧帧重映射可观测性（Round 62/64）**：`nikon_d300.c` 新增默认关 `D300_A_IPC_RESP_FIRST`（1..255）与 `D300_A_IPC_RESP_LOG`，A UART3 RX 在 c01 8 字节 `01 03 31 31 31 68 00 00` 原样透传后逐字节等价 R60 桥接重映射 `0x01→X'`/`0xFE→~X'`；`d300_ab_bridge.py` 增 `--spi-response-first=0xNN`/`--spi-response-log` 透传。取 `0x03` 令 `[0x41A5E]=[1,2,2,3,3]`、c01 与 cmd 0x02 窗口 `[0,14]` 保真；仅 SPI 桥稳态生效，CTR 桥不生效，两桥不宜强行统一（R63）。
 - **`cmd 0x03+` 应答链与两链去耦合（Round 55/59/60/61）**：MOSI 首字节链（`[0x41A5F]` 重试锁存 或位图 `0x3F8C6`×命令表 `0x0E6908` 扫描 → `[0x41A5C]` → `0x0ACE3E..0x0ACE44` 唯一写 `[0x4184E]` → UART3 TX DMA）与帧元数据链（`[0x41A5D]`→`[0x41A5E]`→`0x0ACEF2`）独立；自然 `[0x41A5D]∈{0,1}`、`[0x41A5C]∈{0,2}` 均无 3，MOSI 恒 `cmd 0x02`。时机分离令 spi 阶段首字节=3 可令 `[0x41A5E]=3`，但 `[0x4184E]` 与 MOSI 首字节仍 `02 06`，故仅改应答帧首字节不足以发 `cmd 0x03`；需 `[0x41A5C]=3`（位图 bit3）。
 - **bit3→MOSI `cmd 0x03` 静态全链与 Task1 首阻塞点（Round 65）**：`0x09DF96 borl #8,[0x3F8C6]` → `0x0ACDE6..0x0ACE44`（`r4=3`→`[0x41A5C]=3`→`[0x4184E]=3`→UART3 TX DMA 首字节 `0x03`，命令表 idx=3 `0x0E692C=14 00 1e 00`）；bit3 置位函数 `0x09DC94` 全镜像唯一静态调用边 `0x0816E2 ldi:20 #0x9DC94,r12` + `0x0816E6 call:d r12`（延迟槽 `r4=1` → `0x09DEAE`/`0x09DEB0 bne *224` 旁路 19 字段比较链直达 `0x09DF92`/`0x09DF96`）。真实双机 `reglog-on-pc` 定位首个阻塞点 `0x081622 svc 0xD2 = wai_flg(flgid=4, waiptn=0x2000, mode=2)`：natural 下 `0x081604`/`0x08160C`/`0x081610`/`0x081614`/`0x081622` 各命中 1 次、`0x081624` 0 命中，下游 `0x0816E2`/`0x09DC94`/`0x09DEAE`/`0x09DF96` 全 0 命中；A 镜像 `set_flg(4,0x2000)` 恰 7 处全在 `0x0A6A..0x0A91`（Task6/Task7 模块，natural 0 命中；R7 已证 Task6 等待 `wai_flg(4,0x780)` 全 0）。诊断反事实 `setflg-on-pc=0x081622 / setflg-id=4 / setflg-bits=0x2000` 经真实 `sys_set_flg` 解除该门并推进 `0x081624`/`0x081626`/`0x08162E`/`0x081636`，但 `0x0816E2`/`0x09DF96` 仍 0 命中、A 未发 Clock 0（`spi_xfers=[]`），单一事件不足以驱动整链，未伪造上游触发。
-- **仍遗留**：A 侧 flag4 外设事件源自然建模（含 `0x2000` 与 Task6 等待的 `0x780`）及 Task1 启动链剩余门控 → bit3 自然置位 → `cmd 0x03`；A Task8 / B tid8 自然外设事件源缺口；帧重映射落实 B 侧协议栈/双桥边界。详见 [`r65_task1_flag4_bit3.md`](results/analysis/r65_task1_flag4_bit3.md)、[`r64_ipc_remap_log.md`](results/analysis/r64_ipc_remap_log.md)、[`r58_checksum_unify.md`](results/analysis/r58_checksum_unify.md)、[`r50_spi_duplex.md`](results/analysis/r50_spi_duplex.md)。
+- **Task1 启动链剩余门控与第二道阻塞点（Round 66）**：系统调用约定 `r5=flgid`/`r6=waiptn`/`r7=mode`/`r12=svc`/`r4=返回值`；三道 `wai_flg(mode=2)` 门串联 G1 `0x081622(4,0x2000)`→`0x081624`、G2 `0x081654(9,0x1000)`→`0x081656`、G3 `0x081680(9,0x100)`→`0x081682`，门后 `0x081684 clr_flg(9,~0x100)`→`0x081692 set_flg(1,0x200)`→`0x08169E call 0x82E2A`→`r8=r0`→`0x0816DA/0x0816DE btstl #0x2/#0x8,r8`（命中跳过）→`0x0816E2 call:d 0x09DC94`（R65 bit3 入口）。上游全镜像：G2 `set_flg(9,0x1000)` 恰 2 处 `0x0825F8`/`0x082618`（`0x0825DC`/`0x0825FC` 置 `[0x3F0EA]` bit0/bit1 后 `btsth #0x2`/`#0x1` 判 bit5/bit4），G3 `set_flg(9,0x100)` 10 处。真实双机 natural G2/G3/上游全 0；分级诊断仅投 `setflg-on-pc=0x081622 / id=4 / bits=0x2000` 精确解除 G1 后**停在 G2**——`0x081654` 命中 1 次且 `r5=9,r6=0x1000,r7=2,r12=0xFFFFFFD2`、`0x081656`=0、A 未发 Clock 0，坐实 R65「单一事件不足」的确切原因是第二道门 G2。边界：`evtat-on-pc=0x080588`（vec 0x2B ISR）有序投递 3 门事件因 `fr_eit` 中断上下文嵌套破坏 Task1 派发（`0x081624` 0 命中），未伪造上游触发（`probe_r66_task1_flag9_gates.py` 21 PASS / 0 FAIL）。
+- **仍遗留**：A 侧 flag4 `0x2000` 与 flag9 `0x1000`/`0x100` 外设事件源自然建模（含 `[0x3F0EA]` bit4/bit5 上游触发与 `0x82E2A` 条件分支），及 G3 之后 Task1 启动链剩余门控 → bit3 自然置位 → `cmd 0x03`；A Task8 / B tid8 自然外设事件源缺口；帧重映射落实 B 侧协议栈/双桥边界。详见 [`r66_task1_flag9_gates.md`](results/analysis/r66_task1_flag9_gates.md)、[`r65_task1_flag4_bit3.md`](results/analysis/r65_task1_flag4_bit3.md)、[`r64_ipc_remap_log.md`](results/analysis/r64_ipc_remap_log.md)、[`r58_checksum_unify.md`](results/analysis/r58_checksum_unify.md)、[`r50_spi_duplex.md`](results/analysis/r50_spi_duplex.md)。
 
 **已完成的前序链路（供后续复用）**
 
@@ -181,7 +182,7 @@
   [`boundary_audit_round2.md`](results/analysis/boundary_audit_round2.md)；未文档化项以
   `tools/audit_boundaries.py` 为准（Round 18 实测 `device_vars=121`、`undocumented_device=1`，
   为既有探针 `D300_R5_EXTRA_SCEN`）。这些夹具在结论中仍一律带条件限定，不计入独立规格证据。
-  当前 `audit_assertions.py` 覆盖 **234 个探针**（0 FAIL / 75 条既有 WARN）；`audit_boundaries.py` 实测 `device_vars=182`/`undocumented_device=31`；逐轮审计计数枚举（R23–R40）见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md) §D。
+  当前 `audit_assertions.py` 覆盖 **235 个探针**（0 FAIL / 75 条既有 WARN）；`audit_boundaries.py` 实测 `device_vars=182`/`undocumented_device=31`；逐轮审计计数枚举（R23–R40）见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md) §D。
 - **观测替代 PASS**：`probe_aux_dma_semantics.py` 的 10 条 reglog 统计是 INFO；恒真断言
   `check(..., True)`/`or True`/`assert True`/自比较/`assertTrue(True)` 已由
   `audit_assertions.py` 拦截（当前 `qemu-fr/tools` **234 个 `.py` 探针 PASS，75 条既有 WARN**
@@ -225,7 +226,7 @@
 | 串口位时序 | SER50 默认关的模型级位时序层（边沿/计数/虚拟时间戳/停滞锁存），8/8 PASS；非自主逐位波形（见 §1.4） | `ser50_baud_timing.md` |
 | Flash 失败/长忙 | 失败路径无记录落盘/无回拷 6/6、长忙虚拟时钟 13/13、CIS22 边界复核（见 §1.5） | `flash_upgrade_round2.md` |
 | 29 任务状态 | 11 个 dormant 任务逐项溯源（8/12/13/14/15/18/19/22/23/24/25），flag6/显示队列两条模型缺口 | `natural_boot_tasks_round2.md` |
-| 断言审计 | 恒真断言检测增强（自比较/assertTrue(True)/宽捕获 WARN）+ 负对照自测 13 坏/7 好 + 边界清点工具；当前 **234 探针 0 FAIL / 75 既有 WARN**，`device_vars=182`/`undocumented_device=31` | `test_tautology_audit.md`、`boundary_audit_round2.md` |
+| 断言审计 | 恒真断言检测增强（自比较/assertTrue(True)/宽捕获 WARN）+ 负对照自测 13 坏/7 好 + 边界清点工具；当前 **235 探针 0 FAIL / 75 既有 WARN**，`device_vars=182`/`undocumented_device=31` | `test_tautology_audit.md`、`boundary_audit_round2.md` |
 | A↔B 全双工 SPI / IPC 应答链 | R50 确认 1B 全双工 SPI 移位寄存器与 `0x01+0xFE=0xFF`；R55/R59 闭环 A 命令调度链与 `[0x41A5E]` 装载优先级；R56 定案 `[0x41848]` 扩展长度门失配为桥接模型问题；R57 用 `call:d` 延迟槽闭环 `cmd 0x07` 的 `r4=7` 来源；R58 统一两桥 `11B X 00×9 Y / X+Y==0xFF` 契约；R62/R64 C 侧默认关帧重映射 `D300_A_IPC_RESP_FIRST`/`_LOG`；R61–R65 闭环 bit3→MOSI `cmd 0x03` 静态全链并定位 Task1 首阻塞点 `0x081622 wai_flg(4,0x2000)`（A flag4 外设事件源缺口） | `r50_spi_duplex.md`、`r58_checksum_unify.md`、`r61_tx_rearm.md`、`r65_task1_flag4_bit3.md` |
 | frbox 历史 | V1–V104（KI#1–#422）任务/flag/工具链结论保留在归档；当前实现以 QEMU 口径为准 | `docs/archive/known-issues-history.md` |
 
@@ -275,8 +276,8 @@
 | `realos-systemcalls.properties` | 6,102 B | RealOS 系统调用编号表 |
 | `README.md` | 1,305 B | 数据来源与校验说明 |
 
-`results/analysis/` 当前含 **227 篇专题报告**（`*.md`，不含 README）+ `ui_gallery.html`
-（180 条屏幕索引）+ `screens/`（243 张 PNG）+ `artifacts/`（JSON/日志与 `r3_*`–`r65_*`
+`results/analysis/` 当前含 **228 篇专题报告**（`*.md`，不含 README）+ `ui_gallery.html`
+（180 条屏幕索引）+ `screens/`（243 张 PNG）+ `artifacts/`（JSON/日志与 `r3_*`–`r66_*`
 子目录）+ `round2_logs/`，另有 `results/round2_logs/` 原始证据日志。完整清单与生成方式见
 [`results/analysis/README.md`](results/analysis/README.md) 和 [`results/README.md`](results/README.md)。
 ## 五、历史归档与引用
