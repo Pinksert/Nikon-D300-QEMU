@@ -1,11 +1,13 @@
-# 阶段 1 交付：QEMU 8.2+ `fr-softmmu` 骨架 + 自动 decodetree 生成器
+# `qemu-fr/` — QEMU 8.2.9 `fr-softmmu` 运行时（阶段 1–14 技术实证长文）
 
-来源仓库：`Pinksert/D300-emulator-analysis`（frbox 0.97.0）
+来源仓库：`Pinksert/Nikon-D300-QEMU`（原 `D300-emulator-analysis`，frbox 0.97.0）
 目标：把纯 Python 的 FR30 模拟器迁到 QEMU 系统模拟器，**大端序**、`qemu-system-fr`。
 
-本目录只包含阶段 1 的内容，可直接覆盖进 QEMU 8.2.x 源码树（见文末步骤）。
+本文按时间顺序累加了阶段 1–14 的技术实证（2026-12-06 至 2026-12-09），下方各节保留历史原貌；当前运行时状态、最新轮次与入口见紧随其后的「当前状态」段与根目录 [`README.md`](../README.md)。
 
-仓库内位置：`qemu-fr/`（阶段 2、3 会继续在这个目录里累加，不另开目录）。
+仓库内位置：`qemu-fr/`（阶段 1 早期快照已移出仓库；当前代码在本目录持续累加）。
+
+> **当前状态（2026-12-27，Round 73）**：唯一运行时是 WSL Debian 的 `qemu-system-fr`（QEMU 8.2.9 `fr-softmmu`，`-M d300-a` / `-M d300-b`），71 维 `gate_all.sh` 为验收基线；`emu/frbox` 仅作只读 Oracle。Round 68–73 依据 FR60/FR80 一手硬件手册落地 6 项默认关、零回归的外设/校验模型（BGR 分频、异步过采样下限、UART1 FBYTE 相等匹配、BSM 四寄存器、ICR 中断控制寄存器及第三方独立实现交叉校验），新增 `D300_*` 旋钮全部登记在 [`docs/device-env-vars.md`](docs/device-env-vars.md)，探针清单见 [`docs/tools-inventory.md`](docs/tools-inventory.md)。活跃问题与验证边界见 [`../KNOWN_ISSUES.md`](../KNOWN_ISSUES.md)，逐轮进展见 [`../docs/progress-log.md`](../docs/progress-log.md)。**上传硬性规定（写死）**：每次向 GitHub 上传必须同步更新根 README、全仓禁止本地主机路径（见 [`../docs/UPLOAD_RULES.md`](../docs/UPLOAD_RULES.md)，提交前跑 `check_upload_rules.py` 至 PASS）。
 
 > **2026-12-06 起：运行时只保留 QEMU。** `emu/frbox` 降级为「出题器 / oracle」，
 > 只负责产出黄金快照；`qemu-system-fr` 是唯一被维护的模拟器。判定标准见 §7。
@@ -27,7 +29,7 @@
 ## 1. 目录与文件
 
 ```
-qemu-fr-phase1/
+qemu-fr/（阶段 1 原始文件布局，历史快照）
 ├── configs/
 │   ├── targets/fr-softmmu.mak            # TARGET_ARCH=fr, TARGET_BIG_ENDIAN=y
 │   └── devices/fr-softmmu/default.mak    # CONFIG_FR_D300=y
@@ -69,6 +71,8 @@ tests/golden/
 
 > 本目录不携带 `scripts/decodetree.py` 的副本（那是 QEMU 的 GPL-2.0 文件），
 > 自检脚本会去 `--qemu` / `$QEMU_DECODETREE` / `<QEMU_SRC>/scripts/decodetree.py` 找。
+
+> **当前扩展（阶段 2–Round 73）**：除上表阶段 1 文件外，`hw/fr/` 已累加 `d300_disp.c/.h`（BSM/调度）、`d300_icr.c/.h`（ICR）、显示/EXPEED/CF/SER50 等设备模型， `tools/` 已累加 `probe_rXX_*.py` 系列探针、`gate_all.sh`、`audit_assertions.py`、 `audit_boundaries.py`、`check_upload_rules.py`、`check_local_paths.py` 等； 详见 [`docs/README.md`](docs/README.md) 与 [`docs/tools-inventory.md`](docs/tools-inventory.md)。
 
 
 ---
@@ -175,7 +179,7 @@ cd <QEMU_SRC>
 ninja -C build qemu-system-fr
 
 ./build/qemu-system-fr -M d300-a \
-    -bios /path/to/D300-emulator-analysis/data/A3000111.bin \
+    -bios <REPO>/data/A3000111.bin \
     -display none -serial none -monitor none \
     -d unimp,guest_errors -D qemu-fr.log
 ```
@@ -1112,3 +1116,16 @@ D300_DEV5C=1 ./build/qemu-system-fr -M d300-b -bios ../data/B3000111.bin \
 * 新探针：`regset-on-pc / regset-reg / regset-val / regset-max`（寄存器反事实）。
   注意它们和其它探针一样**插在指令之后** —— 要改"下一条要读的寄存器"，PC 得给
   前一条（详见 `docs/realos-dispatch.md` §70.5）。
+
+---
+
+## 15. 当前状态与阅读指引（2026-12-27）
+
+以上 §0–§14 为阶段 1–14 的历史技术实证，保留原貌。项目现已推进至 **Round 73**，最新状态与入口统一维护在根目录（遵循「README 不随轮次膨胀」）：
+
+- 总览与最新提交：[`../README.md`](../README.md) · [English](../README.en.md)
+- 活跃问题与验证边界：[`../KNOWN_ISSUES.md`](../KNOWN_ISSUES.md)
+- 工程/逆向专题索引：[`docs/README.md`](docs/README.md) · 逐轮进展 [`../docs/progress-log.md`](../docs/progress-log.md)
+- 专题报告索引与屏幕画廊：[`../results/analysis/README.md`](../results/analysis/README.md)
+- 设备环境变量与工具清单：[`docs/device-env-vars.md`](docs/device-env-vars.md) · [`docs/tools-inventory.md`](docs/tools-inventory.md)
+- 上传硬性规定（必更 README + 禁本地路径）：[`../docs/UPLOAD_RULES.md`](../docs/UPLOAD_RULES.md)

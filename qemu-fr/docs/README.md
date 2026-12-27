@@ -2,6 +2,8 @@
 
 `qemu-fr/`（QEMU `fr-softmmu` 唯一运行时）的工程交接、设备验收与逆向专题。按主题报告见 [`../../results/analysis/README.md`](../../results/analysis/README.md)，阶段归档见 [`../../docs/README.md`](../../docs/README.md)。
 
+> **当前基线（2026-12-27，Round 73）**：默认关外设模型旋钮见 [`device-env-vars.md`](device-env-vars.md)，最新提交与总览见 [`../../README.md`](../../README.md)，上传硬性规定见 [`../../docs/UPLOAD_RULES.md`](../../docs/UPLOAD_RULES.md)。
+
 | 文档 | 内容 |
 | --- | --- |
 | [`code-review-handover.md`](code-review-handover.md) | **工程交接总文档**（2300 行）：代码审查范围、§9.1–§9.39 逐轮「新能力 + 默认开关 + 探针 + 证据」记录，新增功能先看这里 |
