@@ -133,7 +133,7 @@ sudo apt update
 sudo apt install -y build-essential ninja-build pkg-config git \
                     libglib2.0-dev libpixman-1-dev python3-venv
 
-# 装入 + configure + ninja（--clone 会在 ~/qemu 不存在时浅克隆 v8.2.0）
+# 装入 + configure + ninja（--clone 会在 ~/qemu 不存在时浅克隆 v8.2.9）
 bash tools/wsl_build.sh --clone
 
 # 烟雾测试：跑 A 段，看是否停在第一条 48 位 ldi:32
@@ -167,7 +167,7 @@ PATH 进入 WSL，让 `pkg-config`、`git` 抢先解析到 `/mnt/*` 下的 Windo
 ### 4.2 手工步骤（等价）
 
 ```bash
-git clone -b v8.2.0 --depth 1 https://github.com/qemu/qemu.git ~/qemu
+git clone -b v8.2.9 --depth 1 https://github.com/qemu/qemu.git ~/qemu
 python3 tools/install_into_qemu.py ~/qemu
 
 cd ~/qemu

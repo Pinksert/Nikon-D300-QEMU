@@ -623,3 +623,12 @@
 - 核实仓库外 `D:/Documents/Workbuddy/gh/` 为完整 Ghidra 11.3.2 + JDK 21 重建映射环境（FR 处理器 `FujitsuFR` 为 Ghidra 自带，语言 `Fujitsu:BE:32:FRn:default`）：A `A3000111.bin`/`0x80000`、B `B3000111.bin`·`d600b103.bin`/`0x40000`，MIPS 附属固件 `0xBFC00000`；11 个 `.gpr` 均为完整持久数据库（`~00000000.db` 为目录、内含 `db.N.gbf` 分块，21–96 MB）。`gh/out/` 76 MB 含函数表（A 799 / B 2561 / D600A103 614）、134 txt 反汇编、7 Java 脚本、6 份导入日志。
 - 复现验证：`AnalyzeHeadless` 用 `-loader BinaryLoader -loader-baseAddr 0x80000 -processor Fujitsu:BE:32:FRn` 重建 `A3000111.bin` 约 136 s，导出 799 函数与 `d300a_funcs.txt` 逐字节一致；R59–R64 的 12 个 A 侧关键地址全部落在 Ghidra 函数表对应函数内。临时测试项目已清理，原 11 个项目完好。
 - 新增 [`docs/ghidra-reconstruction.md`](ghidra-reconstruction.md) 固化基址/语言/项目清单/产物/锚点对照/复现命令与避坑，同步 README(.en) 文档索引。未改 C/H、默认路径零改动，未跑 gate。
+
+## 本地 QEMU 底座升级至 8.2.9（2026-12-27）
+
+- **背景核实**：GitHub release `v3cd3871`（2026-12-21）二进制内嵌 `QEMU emulator version 8.2.9 (v8.2.9-dirty)`，即历史上确曾用 QEMU 8.2.9 构建；随后本地固定到 v8.2.0 树，`v7df5ff6`（2026-12-26）与 7 套本地树（`~/qemu`、`~/qemu-w1..w6`）均为 8.2.0。QEMU 8.2 分支最新补丁版即 `v8.2.9`（8.2.0→8.2.9 共 10 个补丁）。
+- **升级**：克隆上游 `v8.2.9` 独立树，用 `wsl_build.sh`（`-Werror`）注入 `qemu-fr/` 的 `target/fr` + `hw/fr` + `configs` 并编译，约 53 s 全绿产出 `8.2.9 (v8.2.9-dirty)`；原子切换 `~/qemu`→8.2.9，旧 8.2.0 主树备份为 `~/qemu-820-bak`（另有 `~/qemu-w1..w6` 备份）。
+- **验证**：8.2.9 默认路径（不设 `QEMU` env）`wsl_smoke.sh` 固件装载正常、`--spi-selftest` 20/20、`--spi-duplex` PASS、`probe_r62_c_frame_remap.py` 15/15、`probe_r64_ipc_remap_log.py` 10/10、`audit_assertions.py` 235 探针 0 FAIL / 75 既有 WARN；与 8.2.0 行为一致。全量 gate 见下。
+- **基线同步**：`wsl_build.sh` 默认 `QEMU_VER=v8.2.9`、`wsl_probe.sh` 探测 tag、`BUILD.md`、`README.md(.en.md)`、`qemu-fr/README.md` 的克隆说明同步为 v8.2.9（历史实测记录中的 8.2.0 保留不动）。
+- **全量 gate 验收（8.2.9 底座）**：首跑 71 维中 3 维失败（`VNC 真实画面`/`实时操作事件`/`可操作界面`，均 QEMU 提前退出 rc=1）——根因是从 `qemu829` 重命名为 `qemu` 后 `build-fr/qemu-bundle` 下 114 条软链仍指向旧绝对路径，VNC keymap `en-us` 断链致 `-vnc` 失败；修复全部软链目标后单独复跑 3 维全 PASS，合并 **71/71 全绿**，非 8.2.9 代码回归。
+- **GitHub release 维护**：① 用 8.2.9 重编并 strip 的二进制（含 R62/R64 最新 C 开关）重打包更新 `v7df5ff6`（资产 2429920 B，中文页面说明与中文 `README_RELEASE.md`，SHA256SUMS 两项 OK）；② 删除旧 release `v3cd3871`（HTTP 204），远端现仅剩 `v7df5ff6`。

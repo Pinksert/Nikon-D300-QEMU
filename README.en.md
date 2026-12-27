@@ -61,7 +61,7 @@ sudo apt install -y build-essential ninja-build pkg-config git \
                     libglib2.0-dev libpixman-1-dev python3-venv
 
 cd qemu-fr
-bash tools/wsl_build.sh --clone   # shallow-clones v8.2.0 when ~/qemu is missing, injects target and builds with ninja -Werror
+bash tools/wsl_build.sh --clone   # shallow-clones v8.2.9 when ~/qemu is missing, injects target and builds with ninja -Werror
 bash tools/wsl_smoke.sh           # A-section smoke test
 ```
 

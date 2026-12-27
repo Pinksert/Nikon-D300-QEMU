@@ -12,7 +12,7 @@ sudo apt install -y build-essential ninja-build pkg-config git \
                     libglib2.0-dev libpixman-1-dev python3-venv
 
 cd qemu-fr
-bash tools/wsl_build.sh --clone   # ~/qemu 缺失时浅克隆 v8.2.0 并注入目标构建
+bash tools/wsl_build.sh --clone   # ~/qemu 缺失时浅克隆 v8.2.9 并注入目标构建
 bash tools/wsl_smoke.sh           # A 段烟雾测试
 ```
 

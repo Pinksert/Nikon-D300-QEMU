@@ -54,7 +54,7 @@ nproc
 
 echo
 echo "== network to github =="
-if timeout 15 git ls-remote --heads https://github.com/qemu/qemu.git v8.2.0 >/dev/null 2>&1; then
+if timeout 15 git ls-remote --heads https://github.com/qemu/qemu.git v8.2.9 >/dev/null 2>&1; then
     echo "  git ls-remote github.com: OK"
 else
     echo "  git ls-remote github.com: FAILED"
