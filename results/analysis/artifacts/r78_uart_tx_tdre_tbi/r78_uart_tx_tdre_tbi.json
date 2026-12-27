@@ -1,0 +1,665 @@
+{
+  "round": 78,
+  "topic": "FR80 MB91610 UART SSR transmit-side TDRE/TBI state machine",
+  "spec": "MB91610 FR80 Hardware Manual Ch.24 §24.4.1 Table 24-5 / §24.4.3 Table 24-7 / §24.5.3 Fig.24-16·17 / §24.5 Table 24-12",
+  "pass": 20,
+  "fail": 0,
+  "static": {
+    "manual_vectors": 14
+  },
+  "dynamic": {
+    "selftest": {
+      "test_count": 14,
+      "tests": [
+        {
+          "tag": "tdr_write_clears_tdre_tbi",
+          "ssr": 3,
+          "arg": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "tdr_write_keeps_rx_err",
+          "ssr": 63,
+          "arg": 0,
+          "got": 60,
+          "expect": 60,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "tdr_write_from_reset",
+          "ssr": 2,
+          "arg": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "shift_start_sets_tdre",
+          "ssr": 0,
+          "arg": 0,
+          "got": 2,
+          "expect": 2,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "shift_start_keeps_tbi_zero",
+          "ssr": 1,
+          "arg": 0,
+          "got": 2,
+          "expect": 2,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "tx_complete_idle",
+          "ssr": 2,
+          "arg": 0,
+          "got": 3,
+          "expect": 3,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "tx_complete_busy",
+          "ssr": 2,
+          "arg": 1,
+          "got": 2,
+          "expect": 2,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "tx_complete_no_tdre",
+          "ssr": 0,
+          "arg": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "upcl_sets_tdre_tbi",
+          "ssr": 0,
+          "arg": 0,
+          "got": 3,
+          "expect": 3,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "upcl_keeps_rx_err",
+          "ssr": 60,
+          "arg": 0,
+          "got": 63,
+          "expect": 63,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "tx_irq_tdre_tie",
+          "ssr": 2,
+          "arg": 1,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "tx_irq_tie_disabled",
+          "ssr": 2,
+          "arg": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "tbi_irq_tbi_tbie",
+          "ssr": 1,
+          "arg": 1,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "tbi_irq_tbie_disabled",
+          "ssr": 3,
+          "arg": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        }
+      ]
+    },
+    "on": {
+      "event_count": 103,
+      "by_kind": {
+        "ssr": 22,
+        "tdr": 40,
+        "shift": 20,
+        "idle": 21
+      },
+      "events": [
+        {
+          "base": "00080",
+          "kind": "ssr",
+          "b": 128,
+          "prev": 0,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "tdr",
+          "b": null,
+          "prev": 128,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "tdr",
+          "b": null,
+          "prev": 128,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "shift",
+          "b": null,
+          "prev": 128,
+          "next": 130
+        },
+        {
+          "base": "00080",
+          "kind": "idle",
+          "b": null,
+          "prev": 130,
+          "next": 131
+        },
+        {
+          "base": "00080",
+          "kind": "ssr",
+          "b": 128,
+          "prev": 131,
+          "next": 131
+        },
+        {
+          "base": "00080",
+          "kind": "tdr",
+          "b": null,
+          "prev": 131,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "tdr",
+          "b": null,
+          "prev": 128,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "shift",
+          "b": null,
+          "prev": 128,
+          "next": 130
+        },
+        {
+          "base": "00080",
+          "kind": "idle",
+          "b": null,
+          "prev": 130,
+          "next": 131
+        },
+        {
+          "base": "00080",
+          "kind": "ssr",
+          "b": 128,
+          "prev": 131,
+          "next": 131
+        },
+        {
+          "base": "00080",
+          "kind": "tdr",
+          "b": null,
+          "prev": 131,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "tdr",
+          "b": null,
+          "prev": 128,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "ssr",
+          "b": 128,
+          "prev": 128,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "shift",
+          "b": null,
+          "prev": 128,
+          "next": 130
+        },
+        {
+          "base": "00080",
+          "kind": "idle",
+          "b": null,
+          "prev": 130,
+          "next": 131
+        },
+        {
+          "base": "00080",
+          "kind": "tdr",
+          "b": null,
+          "prev": 131,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "tdr",
+          "b": null,
+          "prev": 128,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "ssr",
+          "b": 128,
+          "prev": 128,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "shift",
+          "b": null,
+          "prev": 128,
+          "next": 130
+        },
+        {
+          "base": "00080",
+          "kind": "idle",
+          "b": null,
+          "prev": 130,
+          "next": 131
+        },
+        {
+          "base": "00080",
+          "kind": "tdr",
+          "b": null,
+          "prev": 131,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "tdr",
+          "b": null,
+          "prev": 128,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "ssr",
+          "b": 128,
+          "prev": 128,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "shift",
+          "b": null,
+          "prev": 128,
+          "next": 130
+        },
+        {
+          "base": "00080",
+          "kind": "idle",
+          "b": null,
+          "prev": 130,
+          "next": 131
+        },
+        {
+          "base": "00080",
+          "kind": "tdr",
+          "b": null,
+          "prev": 131,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "tdr",
+          "b": null,
+          "prev": 128,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "shift",
+          "b": null,
+          "prev": 128,
+          "next": 130
+        },
+        {
+          "base": "00080",
+          "kind": "idle",
+          "b": null,
+          "prev": 130,
+          "next": 131
+        },
+        {
+          "base": "00080",
+          "kind": "ssr",
+          "b": 128,
+          "prev": 131,
+          "next": 131
+        },
+        {
+          "base": "00080",
+          "kind": "tdr",
+          "b": null,
+          "prev": 131,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "tdr",
+          "b": null,
+          "prev": 128,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "shift",
+          "b": null,
+          "prev": 128,
+          "next": 130
+        },
+        {
+          "base": "00080",
+          "kind": "idle",
+          "b": null,
+          "prev": 130,
+          "next": 131
+        },
+        {
+          "base": "00080",
+          "kind": "ssr",
+          "b": 128,
+          "prev": 131,
+          "next": 131
+        },
+        {
+          "base": "00080",
+          "kind": "tdr",
+          "b": null,
+          "prev": 131,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "tdr",
+          "b": null,
+          "prev": 128,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "ssr",
+          "b": 128,
+          "prev": 128,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "shift",
+          "b": null,
+          "prev": 128,
+          "next": 130
+        },
+        {
+          "base": "00080",
+          "kind": "idle",
+          "b": null,
+          "prev": 130,
+          "next": 131
+        },
+        {
+          "base": "00080",
+          "kind": "tdr",
+          "b": null,
+          "prev": 131,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "tdr",
+          "b": null,
+          "prev": 128,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "shift",
+          "b": null,
+          "prev": 128,
+          "next": 130
+        },
+        {
+          "base": "00080",
+          "kind": "idle",
+          "b": null,
+          "prev": 130,
+          "next": 131
+        },
+        {
+          "base": "00080",
+          "kind": "ssr",
+          "b": 128,
+          "prev": 131,
+          "next": 131
+        },
+        {
+          "base": "00080",
+          "kind": "tdr",
+          "b": null,
+          "prev": 131,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "tdr",
+          "b": null,
+          "prev": 128,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "ssr",
+          "b": 128,
+          "prev": 128,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "shift",
+          "b": null,
+          "prev": 128,
+          "next": 130
+        },
+        {
+          "base": "00080",
+          "kind": "idle",
+          "b": null,
+          "prev": 130,
+          "next": 131
+        },
+        {
+          "base": "00080",
+          "kind": "tdr",
+          "b": null,
+          "prev": 131,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "tdr",
+          "b": null,
+          "prev": 128,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "shift",
+          "b": null,
+          "prev": 128,
+          "next": 130
+        },
+        {
+          "base": "00080",
+          "kind": "idle",
+          "b": null,
+          "prev": 130,
+          "next": 131
+        },
+        {
+          "base": "00080",
+          "kind": "ssr",
+          "b": 128,
+          "prev": 131,
+          "next": 131
+        },
+        {
+          "base": "00080",
+          "kind": "tdr",
+          "b": null,
+          "prev": 131,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "tdr",
+          "b": null,
+          "prev": 128,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "ssr",
+          "b": 128,
+          "prev": 128,
+          "next": 128
+        },
+        {
+          "base": "00080",
+          "kind": "shift",
+          "b": null,
+          "prev": 128,
+          "next": 130
+        }
+      ]
+    },
+    "off": {
+      "tx_ssr_lines": []
+    }
+  },
+  "checks": [
+    {
+      "name": "静态:d300_uart_tx.h SSR 位定义齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_uart_tx.c 一手 Table 24-7/24-12/Fig.24-16 锚点与 6 纯函数齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_uart_tx.h 函数声明齐全",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:nikon_d300.c A-CPU UART 默认关 TX-SSR 接线齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:hw/fr/meson.build 已纳入 d300_uart_tx.c",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_TX",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_TX_LOG",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_TX_SELFTEST",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:纯函数重放 14 条 FR80 手册样例 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:TDRE/TBI 非恒真（写 TDR 清 0、移位启动置 TDRE、空闲置 TBI）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:写 TDR 仅改 bit1..0，保留 bit7..2 接收/误码位",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:UPCL=1 同时置 TDRE/TBI（Table 24-7 反事实）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:发送中断需 TDRE&TIE，总线空闲中断需 TBI&TBIE（Table 24-12）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:开 D300_A_UART_TX 自检重放全部 14 条 FR80 手册样例",
+      "ok": true,
+      "detail": "got=14 expect=14"
+    },
+    {
+      "name": "动态:14 条 FR-UART-TX-TEST 经真实纯函数 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:每条 tag/ssr/arg/expect 与手册样例表一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:客户机自然触发 TX-SSR ssr/tdr/shift/idle 四类事件",
+      "ok": true,
+      "detail": "{'ssr': 22, 'tdr': 40, 'shift': 20, 'idle': 21}"
+    },
+    {
+      "name": "动态:三个 A-CPU UART 的全部 TX-SSR 事件按 FR80 纯函数时序重放 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:tdr 清 TDRE/TBI、shift 置 TDRE、idle 置 TBI 均出现（非恒真）",
+      "ok": true,
+      "detail": "tdr_clears=19 shifts=20 idles=21"
+    },
+    {
+      "name": "动态:默认关组 0 条 TX-SSR（默认路径零改动）",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

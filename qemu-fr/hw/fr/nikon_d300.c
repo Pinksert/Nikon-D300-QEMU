@@ -39,6 +39,7 @@
 #include "d300_icr.h"
 #include "d300_tbr.h"
 #include "d300_uart_ore.h"
+#include "d300_uart_tx.h"
 #include "d300_dim.h"
 #include "d300_done.h"
 #include "d300_expeed.h"
@@ -1143,6 +1144,13 @@ typedef struct D300AUart {
      * bit2 RDRF、bit3 ORE、bit4 FRE、bit5 PE、bit7 REC(写 1 清误码、读恒 0)。
      * 默认 0 完全沿用原 SSR 路径，逐字节零改动。 */
     int ssr_ore;
+    /* Round 78: FR80 MB91610 Ch.24 §24.4.3 / §24.5.3 SSR 发送侧 TDRE/TBI
+     * 模型（默认关 D300_A_UART_TX=1）。u->regs[0] 为 SSR 高字节视图：
+     * bit1 TDRE、bit0 TBI；写 TDR 时二者清 0，一帧后 TDRE=1/TBI=1。
+     * 默认 ssr_tx=0 完全沿用原发送路径，逐字节零改动。 */
+    int ssr_tx;
+    int tx_shift_pending;
+    int64_t tx_done_ns;
 } D300AUart;
 
 /* 零延迟单字节映射，结果写 out[0]，恒返回 1。
@@ -1371,11 +1379,47 @@ static void d300_a_uart_tx_cb(void *opaque)
     }
 }
 
+/* Round 78：FR80 SSR 发送侧 TDRE/TBI 状态推进（默认关 u->ssr_tx==0 不调用）。
+ * 写 TDR 时记录 tx_shift_pending=1 与 tx_done_ns=now+frame_ns；
+ * 一帧后在 SSR 读时按 §24.5.3 Fig.24-16 置 TDRE=1（shift start），
+ * 再按 Table 24-7 置 TBI=1（TDRE=1 且发送结束空闲）。无新定时器、无伪造 IRQ。 */
+static void d300_a_uart_tx_log(D300AUart *u, const char *tag, uint8_t prev)
+{
+    if (d300_env_on("D300_A_UART_TX_LOG")) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-A-UART[0x%05llx]: TX-SSR %s ssr=0x%02x->0x%02x\n",
+                      (unsigned long long)u->base, tag, prev, u->regs[0]);
+    }
+}
+
+static void d300_a_uart_tx_advance(D300AUart *u)
+{
+    if (u->tx_shift_pending &&
+        qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) >= u->tx_done_ns) {
+        uint8_t prev = u->regs[0];
+        u->regs[0] = d300_uart_tx_on_shift_start(u->regs[0]);
+        u->tx_shift_pending = 0;
+        d300_a_uart_tx_log(u, "shift", prev);
+    }
+    if (!u->tx_shift_pending) {
+        uint8_t prev = u->regs[0];
+        uint8_t idle = d300_uart_tx_on_tx_complete(u->regs[0], false);
+        if (idle != u->regs[0]) {
+            u->regs[0] = idle;
+            d300_a_uart_tx_log(u, "idle", prev);
+        }
+    }
+}
+
 static uint64_t d300_a_uart_read(void *opaque, hwaddr off, unsigned size)
 {
     D300AUart *u = opaque;
     uint64_t v = 0;
     unsigned i;
+
+    if (u->ssr_tx) {
+        d300_a_uart_tx_advance(u);
+    }
     for (i = 0; i < size && (off + i) < u->reg_size; i++) {
         hwaddr a = off + i;
         if (a == 0 && u->tdre_ready) {
@@ -1452,6 +1496,7 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
         hwaddr a = off + i;
         uint8_t b = (uint8_t)(val >> (8 * (size - 1 - i)));
         if (a == 0) {
+            uint8_t ssr_wr_prev = u->regs[0];
             /* SSR: FR80 Table 24-7 —— REC(bit7) 写 1 清 PE/FRE/ORE(0x38)，
              * 写 0 无效果、读恒 0；默认关沿用既有写法逐字节零改动。 */
             if (u->ssr_ore) {
@@ -1474,6 +1519,14 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
             }
             if (u->tdre_ready && !u->ssr_ore) {
                 u->regs[0] |= 0x02u;
+            }
+            if (u->ssr_tx && d300_env_on("D300_A_UART_TX_LOG")) {
+                /* Round 78：SSR 写路径也纳入日志，便于逐行时序重放。 */
+                qemu_log_mask(LOG_UNIMP,
+                              "FR-A-UART[0x%05llx]: TX-SSR ssr "
+                              "b=0x%02x ssr=0x%02x->0x%02x\n",
+                              (unsigned long long)u->base, b,
+                              ssr_wr_prev, u->regs[0]);
             }
         } else {
             uint8_t prev = u->regs[a];
@@ -1508,6 +1561,18 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
             if (a == u->dr_off) {
                 qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: tx 0x%02x (pc=0x%08x)\n",
                               (unsigned long long)u->base, b, u->env ? u->env->pc : 0);
+                if (u->ssr_tx) {
+                    /* Table 24-7 / §24.5.3：写 TDR 清 TDRE/TBI、清发送中断请求。 */
+                    uint8_t tx_prev = u->regs[0];
+                    int64_t frame_ns = d300_a_uart_frame_ns(u);
+                    u->regs[0] = d300_uart_tx_on_tdr_write(tx_prev);
+                    u->tx_shift_pending = 1;
+                    u->tx_done_ns = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL)
+                        + (frame_ns > 0 ? frame_ns : 10000LL);
+                    if (d300_env_on("D300_A_UART_TX_LOG")) {
+                        d300_a_uart_tx_log(u, "tdr", tx_prev);
+                    }
+                }
                 if (u->sock_fd >= 0) {
                     ssize_t ignored = send(u->sock_fd, &b, 1, MSG_DONTWAIT | MSG_NOSIGNAL);
                     (void)ignored;
@@ -1625,6 +1690,8 @@ static D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
     u->fifo_fbyte = d300_env_on("D300_A_UART_FIFO_FBYTE");
     /* Round 77：FR80 SSR 接收溢出/误码清除模型，默认关 D300_A_UART_ORE=1。 */
     u->ssr_ore = d300_env_on("D300_A_UART_ORE");
+    /* Round 78：FR80 SSR 发送侧 TDRE/TBI 模型，默认关 D300_A_UART_TX=1。 */
+    u->ssr_tx = d300_env_on("D300_A_UART_TX");
     if (sp && sp[0]) {
         int fd = socket(AF_UNIX, SOCK_STREAM, 0);
         if (fd >= 0) {
@@ -1695,6 +1762,8 @@ static void d300_a_uart_reset(D300AUart *u)
     u->ipc_c01_pos = 0;
     u->ipc_resp_frames = 0;
     u->fbyte_fires = 0;
+    u->tx_shift_pending = 0;
+    u->tx_done_ns = 0;
     if (u->tdre_ready) {
         u->regs[0] |= 0x02u; /* 初始模型：SSR.TDRE=1（仅 UART3） */
     }
@@ -1921,6 +1990,11 @@ static void d300_a_init(MachineState *machine)
      * 经真实纯函数重放 12 条 FR80 Table 24-7/24-12/Fig.24-13 样例。 */
     if (d300_env_on("D300_A_UART_ORE") && d300_env_on("D300_A_UART_ORE_SELFTEST")) {
         d300_uart_ore_selftest();
+    }
+    /* Round 78：设备级一次性自检（D300_A_UART_TX_SELFTEST=1），
+     * 经真实纯函数重放 14 条 FR80 Table 24-7/24-12/Fig.24-16/17 样例。 */
+    if (d300_env_on("D300_A_UART_TX") && d300_env_on("D300_A_UART_TX_SELFTEST")) {
+        d300_uart_tx_selftest();
     }
     if (d300_env_on("D300_A_AF")) {
         D300AAf *a = g_new0(D300AAf, 1);

@@ -15,12 +15,12 @@
 | 上传规范 | 两条硬性规定（2026-12-27 起强制）：① 每次上传必须同步更新 `README.md` 当前状态段；② 全仓禁止本地主机路径（客户机 `A:\` 与 `$HOME/d300work` 可移植变量豁免）。统一由 `check_upload_rules.py` 校验 | [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md) |
 | 机器模型 | `d300-a`（A-CPU，512KB+2）与 `d300-b`（B-CPU，7MB 固件；`D300_FLASH=1` 为整颗 8MB flash 模型） | `qemu-fr/hw/fr/` |
 | 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维全绿：71 通过、0 SKIP、0 失败、0 `KNOWN-FLAKY`**（`GATE_TIERS: SPEC=37 PARITY=8 BASELINE=5 STUB=21`；Round 55/56 复跑 `gate_r55.log`/`gate_r56.log` 均 71/71，Round 62 全量 71/71；Round 64 全量 70/71 + D442 并发冲突单独复跑 28/28 → 合并 71/71） | `gate_all.sh`、[`README.md`](README.md) |
-| 断言审计 | `audit_assertions.py qemu-fr/tools` **PASS：248 个探针 0 FAIL / 75 条既有 WARN**；恒真/伪证据由 AST 扫描拦截，观测记录列为 INFO | `qemu-fr/tools/audit_assertions.py`、`test_tautology_audit.md` |
+| 断言审计 | `audit_assertions.py qemu-fr/tools` **PASS：249 个探针 0 FAIL / 75 条既有 WARN**；恒真/伪证据由 AST 扫描拦截，观测记录列为 INFO | `qemu-fr/tools/audit_assertions.py`、`test_tautology_audit.md` |
 | 指令语义 | 168/168 编码覆盖；A/B 黄金快照 35/35 逐位一致；检查点 13/13（共模契约边界见 README） | [`README.md`](README.md)「证据边界」 |
 | 自然启动 | `d300-b` 推荐组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；其余任务 dormant/等外部事件 | [`README.md`](README.md)、[`qemu-fr/docs/code-review-handover.md`](qemu-fr/docs/code-review-handover.md) |
 | 屏幕/UI | 180 个真实固件上下文 640×480 8bpp 屏幕、Web 控制台 + live-cmd（71 状态 / 768 绑定） | [`results/analysis/README.md`](results/analysis/README.md)、[`ui_gallery.html`](results/analysis/ui_gallery.html) |
-| 专题报告 | **238 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r77_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
-| 最近提交 | Round 77（依据 [`d300-open-source-references.md`](docs/d300-open-source-references.md) §1 第一梯队 Cypress/Infineon MB91610 FR80 Hardware Manual Ch.24 §24.4.3 Table 24-7 / §24.5.1 Fig.24-13 / §24.5 Table 24-12，以 5 纯函数落地默认关 A-CPU UART SSR 误码/溢出模型 `D300_A_UART_ORE=1`：REC(bit7) 写 1 清 PE/FRE/ORE(`0x38`)、读恒 0；RDRF(bit2) 读 RDR（FIFO 空）清；ORE(bit3) 在 RDRF=1 又来新字节时置 1；接收中断 `RIE=1 && (RDRF|PE|FRE|ORE)`；默认 `ssr_ore==0` 逐字节零改动；12 条手册样例纯函数重放 + 真实 QEMU 18 条 `ORE-SSR` 事件按三个 UART 初值逐行时序重放 0 失配，`probe_r77_uart_ssr_ore.py` **22 PASS / 0 FAIL**）；`audit_boundaries.py` `device_vars=204`/`undocumented_device=35`（本轮新 3 旋钮全部已文档化） | `git log` |
+| 专题报告 | **239 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r78_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
+| 最近提交 | Round 78（依据 [`d300-open-source-references.md`](docs/d300-open-source-references.md) §1 第一梯队 Cypress/Infineon MB91610 FR80 Hardware Manual Ch.24 §24.4.1 Table 24-5 / §24.4.3 Table 24-7 / §24.5.3 Fig.24-16·17 / §24.5 Table 24-12，以 6 纯函数落地默认关 A-CPU UART SSR 发送侧 TDRE/TBI 状态机 `D300_A_UART_TX=1`：写 TDR 清 TDRE/TBI 与发送中断请求、一帧后移位启动置 TDRE=1、TDRE=1 且总线空闲置 TBI=1、UPCL=1 同时置位、发送中断 `TDRE && TIE`、空闲中断 `TBI && TBIE`；默认 `ssr_tx==0` 逐字节零改动；14 条手册样例与真实 QEMU 18 条 `TX-SSR` 事件按三个 UART 初值逐行时序重放 0 失配，`probe_r78_uart_tx_tdre_tbi.py` **20 PASS / 0 FAIL**）；`audit_boundaries.py` `device_vars=207`/`undocumented_device=35`（本轮新 3 旋钮全部已文档化） | `git log` |
 
 > 历史结论中“QEMU 跑不了”“frbox 没有 gdbstub”“像素输出未接上”“覆盖率 0.144%”等只描述
 > 早期阶段，不再代表当前树；逐条校准与原文见归档。
@@ -189,6 +189,19 @@
   [`r77_uart_ssr_ore.md`](results/analysis/r77_uart_ssr_ore.md)）。
   **仍开放**：PE/FRE 逐位波形误码注入与真机硅级测定；客户机自然 REC 清已置位
   ORE 的时序受 ISR/socket 竞争，由 12 条纯函数自检确定性覆盖，不以偶发时序充数。
+- **A-CPU UART SSR 发送侧 TDRE/TBI 状态机**：Round 78 依据 FR80 MB91610
+  Hardware Manual Ch.24 §24.4.1 Table 24-5 / §24.4.3 Table 24-7 / §24.5.3
+  Fig.24-16·17 / §24.5 Table 24-12，在 `d300_uart_tx.c/.h` 以 6 纯函数落地
+  默认关一手规格（`D300_A_UART_TX=1`：写 TDR 清 TDRE/TBI 与发送中断请求、
+  一帧后移位启动置 TDRE=1、TDRE=1 且总线空闲置 TBI=1、UPCL=1 同时置位、
+  发送中断 `TDRE && TIE`、空闲中断 `TBI && TBIE`），`nikon_d300.c` 仅在
+  `u->ssr_tx` 时调用并按既有 `d300_a_uart_frame_ns()` 排定一帧时刻，默认逐字节
+  零改动。14 条手册样例与真实 `d300-a` QEMU 18 条 `TX-SSR` 事件按三个 UART
+  初值逐行时序重放 0 失配，`probe_r78_uart_tx_tdre_tbi.py` **20 PASS / 0 FAIL**
+  （见 [`r78_uart_tx_tdre_tbi.md`](results/analysis/r78_uart_tx_tdre_tbi.md)）。
+  **仍开放**：自主逐位 TX 波形引擎与停止位级时序、真机硅级测定；
+  `SCR:UPCL`/`TIE`/`TBIE` 字节视图位偏移沿用固件实测而未照搬手册强行接管，
+  由纯函数与 14 条自检确定性覆盖。
 - 详见 [`ser50_baud_timing.md`](results/analysis/ser50_baud_timing.md)。
 
 ### 5. `[OPEN]` Flash/升级链路剩余的验证边界（P2）
