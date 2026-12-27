@@ -25,3 +25,10 @@ emu/probe/*.pkl
 # 运行时操作通道临时文件（run-ui.sh --op / live_op_selftest.py 生成）
 qemu-fr/tools/op_live_cmd.txt
 qemu-fr/tools/op_live_cmd.txt.tmp
+
+# 探针/自检运行时结果快照（每次跑 gate/探针会重写，文档仍引用本地副本，不入库）
+results/analysis/artifacts/live_op_selftest.json
+results/analysis/artifacts/live_ui_selftest.json
+results/analysis/artifacts/r22_key_flag12/r22_key_flag12.json
+results/analysis/artifacts/r30_aux_obj_release/r30_aux_obj_release.json
+results/analysis/artifacts/r50_spi_duplex/r50_spi_duplex.json

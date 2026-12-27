@@ -1130,7 +1130,7 @@
       "expected": 27,
       "note": "门控 0x1A1B08 放行后的二次状态判定"
     },
-    "workdir": "/home/poohfch/d300work/r30_aux_obj_release",
+    "workdir": "/home/poohfch/d300work/r30_baseline",
     "crc": {
       "old": "0xA4A1",
       "new": "0xD3A6"
@@ -1339,7 +1339,7 @@
       ],
       "trace": {
         "enabled": true,
-        "steps": 11177415,
+        "steps": 10637994,
         "truncated": false,
         "pc_hits": {
           "T2_1200AC": 1,
@@ -1382,16 +1382,16 @@
           "T2_1200AC": 191653,
           "gate_0x1A36DA": 254180,
           "T4_126454": 256390,
-          "gate_0x14F034": 905749,
-          "gate_0x1A1B08": 905865,
-          "chain_0x1A378E": 905907,
-          "chain_0x1A363A": 1505702,
-          "chain_0x1A37CA": 1505728,
-          "chain_0x1A1C16": 1505761,
-          "chain_0x1A1DEE": 1507178,
-          "chain_0x1A3898": 1507446,
-          "chain_0x1A1E80": 1507991,
-          "chain_0x1A3916": 1520077
+          "gate_0x14F034": 920947,
+          "gate_0x1A1B08": 921063,
+          "chain_0x1A378E": 921105,
+          "chain_0x1A363A": 1499446,
+          "chain_0x1A37CA": 1499472,
+          "chain_0x1A1C16": 1499505,
+          "chain_0x1A1DEE": 1500922,
+          "chain_0x1A3898": 1501190,
+          "chain_0x1A1E80": 1501304,
+          "chain_0x1A3916": 1513326
         }
       },
       "boot": {
@@ -1602,7 +1602,7 @@
       ],
       "trace": {
         "enabled": true,
-        "steps": 10390640,
+        "steps": 10831644,
         "truncated": false,
         "pc_hits": {
           "T2_1200AC": 1,
@@ -1642,19 +1642,19 @@
           "gate_0x145710": 0
         },
         "first_hit_step": {
-          "T2_1200AC": 191705,
-          "gate_0x1A36DA": 254232,
-          "T4_126454": 256442,
-          "gate_0x14F034": 925711,
-          "gate_0x1A1B08": 925827,
-          "chain_0x1A378E": 925869,
-          "chain_0x1A363A": 1518383,
-          "chain_0x1A37CA": 1518409,
-          "chain_0x1A1C16": 1518442,
-          "chain_0x1A1DEE": 1519859,
-          "chain_0x1A3898": 1520127,
-          "chain_0x1A1E80": 1520241,
-          "chain_0x1A3916": 1532694
+          "T2_1200AC": 191653,
+          "gate_0x1A36DA": 254180,
+          "T4_126454": 256390,
+          "gate_0x14F034": 945087,
+          "gate_0x1A1B08": 945203,
+          "chain_0x1A378E": 945245,
+          "chain_0x1A363A": 1536197,
+          "chain_0x1A37CA": 1536223,
+          "chain_0x1A1C16": 1536256,
+          "chain_0x1A1DEE": 1537673,
+          "chain_0x1A3898": 1537941,
+          "chain_0x1A1E80": 1538055,
+          "chain_0x1A3916": 1550508
         }
       },
       "preset": [

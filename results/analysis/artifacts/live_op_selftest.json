@@ -32,37 +32,37 @@
    "name": "before",
    "nz": 136361,
    "md5": "88b08e86f9d4",
-   "png": "results/analysis/live_op_before_fb0.png"
+   "png": "results/analysis/screens/live_op_before_fb0.png"
   },
   {
    "name": "after_menu_event",
    "nz": 222976,
    "md5": "03df06ecba40",
-   "png": "results/analysis/live_op_after_menu_fb0.png"
+   "png": "results/analysis/screens/live_op_after_menu_fb0.png"
   },
   {
    "name": "after_menu_down",
    "nz": 222976,
    "md5": "2149dfcf13a4",
-   "png": "results/analysis/live_op_after_down_fb0.png"
+   "png": "results/analysis/screens/live_op_after_down_fb0.png"
   },
   {
    "name": "after_menu_ok_submenu",
    "nz": 214079,
    "md5": "6d99da34d467",
-   "png": "results/analysis/live_op_after_ok_submenu_fb0.png"
+   "png": "results/analysis/screens/live_op_after_ok_submenu_fb0.png"
   },
   {
    "name": "after_menu_back",
    "nz": 222976,
    "md5": "2149dfcf13a4",
-   "png": "results/analysis/live_op_after_back_fb0.png"
+   "png": "results/analysis/screens/live_op_after_back_fb0.png"
   },
   {
    "name": "after_menu_up",
    "nz": 222976,
    "md5": "03df06ecba40",
-   "png": "results/analysis/live_op_after_up_fb0.png"
+   "png": "results/analysis/screens/live_op_after_up_fb0.png"
   }
  ],
  "commands": {
