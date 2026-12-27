@@ -499,7 +499,8 @@ class SpiDuplexBridge:
 
     def __init__(self, qemu, fwa, fwb, runtime_a=2.45, runtime_b=9.5, reg_pc="0x0AD316",
                  watch_a=None, watch_b=None, spi_clock_ms=None,
-                 a_rx_first_override=None, a_rx_response_first_override=None):
+                 a_rx_first_override=None, a_rx_response_first_override=None,
+                 a_globals=None, b_globals=None):
         self.qemu = qemu
         self.fwa = fwa
         self.fwb = fwb
@@ -524,6 +525,10 @@ class SpiDuplexBridge:
         # 例如 0x03 -> `03 00×9 FC`，用于验证 B->A 应答帧首字节=3 能否在保住 cmd 0x02
         # 验收的同时令 A 侧 [0x41A5D]/[0x41A5E] 装载 cmd 0x03；默认 None 零改动。
         self.a_rx_response_first_override = a_rx_response_first_override
+        # Round 62 可选 -global 注入（默认 None = 完全不改 QEMU 命令行）：
+        # 用于把上游触发/帧重映射落实到 C 设备模型后做真实双机反事实验证。
+        self.a_globals = list(a_globals) if a_globals else []
+        self.b_globals = list(b_globals) if b_globals else []
 
     def run(self, label="spi_duplex"):
         td = tempfile.mkdtemp(prefix=f"d300_ab_spi_{label}_")
@@ -737,7 +742,7 @@ class SpiDuplexBridge:
             [self.qemu, "-M", "d300-a", "-bios", self.fwa, "-display", "none", "-serial", "none",
              "-D", la, "-d", "unimp",
              "-global", f"fr-cpu.reglog-on-pc={self.reg_pc}",
-             "-global", "fr-cpu.reglog-max=16"],
+             "-global", "fr-cpu.reglog-max=16"] + self.a_globals,
             env=env_a, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL)
         pb = None
@@ -746,7 +751,7 @@ class SpiDuplexBridge:
             time.sleep(self.runtime_a)
             pb = subprocess.Popen(
                 [self.qemu, "-M", "d300-b", "-bios", self.fwb, "-display", "none", "-serial", "none",
-                 "-D", lb, "-d", "unimp"],
+                 "-D", lb, "-d", "unimp"] + self.b_globals,
                 env=env_b, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL)
             time.sleep(self.runtime_b)

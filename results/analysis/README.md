@@ -488,3 +488,9 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | 报告 | 计数 | 结论摘要 |
 |---|---|---|
 | [r61_tx_rearm.md](r61_tx_rearm.md) | 22 PASS / 0 FAIL | 闭环 R60 遗留「`[0x41A5E]=3` → MOSI 发 `cmd 0x03`」缺口：静态 32 条关键指令字逐条核验 + 真实双机 `reglog-on-pc` 证明 MOSI 首字节与 `[0x41A5E]` 分属两条独立状态链——(A) 命令字节链 `[0x41A5F]` 重试锁存（`0x0ACD88`←`[0x41A5C]`）或位图 `0x3F8C6`×命令表 `0x0E6908` 扫描（`0x0ACE1C`）→`[0x41A5C]`→`0x0ACE3E..0x0ACE44` 唯一写 `[0x4184E]`→`0x0ACE7C`→`0x0AD64E dmovh #150`（直接页 `0x96` UART3 TX DR）；(B) 帧元数据链 `[0x41A5D]`→`[0x41A5E]`→`0x0ACEF2` 写 `[0x4184F]`/`[0x41844]`，从不写 `[0x4184E]+0`。R60 反事实令 `[0x41A5E]=[1,2,2,3,3]` 但 `[0x4184E]` 在 natural 与反事实均 `[0,2,2,0,0,0]`、`0x0ACE7C` r4 与 `0x0AD658` r13 首字节仍 `02 06`、MOSI 恒 `cmd 0x02` 帧。`nikon_d300.c` TX 重新武装条件只控时序不控命令号。未改 C/H、默认路径零改动 |
+
+## Round 62 新增（2026-12-27）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r62_c_frame_remap.md](r62_c_frame_remap.md) | 15 PASS / 0 FAIL | 帧重映射落实到 `nikon_d300.c`（默认关 `D300_A_IPC_RESP_FIRST`）：A UART3 RX `d300_a_uart_ipc_remap()` 在 c01 8 字节零延迟原样透传后逐字节等价 R60 桥接 `0x01→X'`/`0xFE→~X'`，维持 11 字节 + `frame[9]==0` + `X'+Y'==0xFF`。真实双机取 X'=0x03：`[0x41A5E]` `[1,2,2,1,1]→[1,2,2,3,3]`、c01 保真、cmd02 窗口 `[0,14]`、`[0x41A5C]`/`[0x4184E]` 与 MOSI 仍 cmd 0x02。闭环 `[0x41A5C]=3` 上游触发站点：位图 `0x3F8C6` bit3 置位 `0x09DF96 borl #8`（条件 `[0x41A82]!=[0x3F916]`，natural 0 命中）与重试锁存 `0x0ACD88`（r0=2）；三条链收敛到 A `0x41A70..0x41A82`/`0x41A56` bit7 与 B `gate5AB0` bit0 无自然硬件写者。默认路径零改动，同步 device-env-vars(.en) |

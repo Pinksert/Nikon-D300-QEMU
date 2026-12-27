@@ -761,3 +761,9 @@
 - **真实双机 QEMU `reglog-on-pc` 动态取证**：R60 反事实 `a_rx_response_first_override=0x03` 令 `[0x41A5E]` 精确 `[1,2,2,3,3]`，但 MOSI 首字节源 `[0x4184E]`（`0x0ACE44` r0）在 natural 与反事实均 `[0,2,2,0,0,0]`、`0x0ACE7C` r4 与 `0x0AD658` r13 首字节仍 `02 06`、MOSI 恒 `cmd 0x02` 帧，c01 协商与 cmd02 窗口 `[0,14]` 保真。故「TX 重新武装/时钟窗缺口」实为两条状态链去耦合，仅改 B→A 应答帧首字节不足以跨越。
 - **验证**：Windows 静态 10/10、WSL 真实 QEMU 全量 22/22、`py_compile` OK、`--spi-selftest` 20/20、`--spi-duplex` 回归 PASS、`audit_assertions.py` 230 探针 0 FAIL / 75 既有 WARN（无新增）、`audit_boundaries.py` `device_vars=180`/`undocumented_device=31` 不变。按用户约定未跑全量 gate。
 - **仍遗留**：令 `[0x41A5C]=3` 的上游触发（`[0x41A5F]` 重试锁存或位图 `0x3F8C6` bit3 置位源）+ 帧重映射落实 B 侧协议栈/桥接帧模型（涉及 `nikon_d300.c` 与 71 维 gate 影响评估，需授权全量 gate）；A 侧 Task8 / B 侧 tid8 自然外设事件源缺口（R22/R23/R25/R31/R45）。
+
+## Round 62 补充记录（2026-12-27，帧重映射落实到 nikon_d300.c；上游触发站点闭环）
+
+- **C 侧落地**：`nikon_d300.c` 新增默认关 `D300_A_IPC_RESP_FIRST`（1..255），A UART3 RX `d300_a_uart_ipc_remap()` 在 c01 8 字节原样透传后逐字节等价 R60 桥接重映射 `0x01→X'`、`0xFE→~X'`，维持统一 11 字节 + `frame[9]==0` + `X'+Y'==0xFF` 约定。取 `0x03` 令 `[0x41A5E]=[1,2,2,3,3]`、c01 与 cmd 0x02 窗口 `[0,14]` 保真；默认关逐字节零改动（见 `results/analysis/r62_c_frame_remap.md`）。
+- **上游触发站点**：`[0x41A5C]=3` 的自然上游为位图 `0x3F8C6` bit3 置位 `0x09DF96 borl #8`（条件 `[0x41A82]!=[0x3F916]`，natural 0 命中）或 `[0x41A5F]` 重试锁存（natural 恒 2）；`0x41A82` 在 A 固件无写者，与 A Task8 / B tid8 自然外设事件源缺口同源，如实挂账。
+- 验证：`probe_r62_c_frame_remap.py` 15 PASS / 0 FAIL、`ninja` 编译通过、`--spi-selftest` 20/20、`--spi-duplex` PASS、`audit_assertions.py` 231 探针 0 FAIL / 75 既有 WARN。

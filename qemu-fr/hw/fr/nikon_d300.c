@@ -1089,7 +1089,48 @@ typedef struct D300AUart {
     int tx_any_rx;
     int tx_ack_pending;
     QEMUTimer *tx_timer;
+    /* Round 62: IPC 应答帧首末字节成对重映射（默认关，D300_A_IPC_RESP_FIRST）。
+     * 把 R60/R61 在 Python 桥接层的时机分离重映射落实到 A UART3 RX 设备模型：
+     * c01 协商 8 字节 `01 03 31 31 31 68 00 00` 逐字节原样透传（零延迟、零破坏），
+     * 握手完成后与 R60 桥接 spi 阶段逐字节等价：0x01->X'、0xFE->~X'，
+     * 使应答帧 `01 00×9 FE` 变为 `X' 00×9 (~X')`，维持 X'+Y'==0xFF 统一校验约定。
+     * 默认 ipc_resp_x=0 完全不走映射，默认路径逐字节零改动。 */
+    uint8_t ipc_resp_x;   /* 重映射后的帧首字节 X'；0=关闭（默认） */
+    int ipc_c01_pos;      /* c01 握手匹配进度 0..8，8=已进入 spi 应答阶段 */
 } D300AUart;
+
+/* 零延迟单字节映射，结果写 out[0]，恒返回 1。
+ * 默认关（ipc_resp_x==0）恒 out[0]=rx，零行为改动。 */
+static int d300_a_uart_ipc_remap(D300AUart *u, uint8_t rx, uint8_t out[1])
+{
+    static const uint8_t c01[8] = {0x01, 0x03, 0x31, 0x31, 0x31, 0x68, 0x00, 0x00};
+    const uint8_t X = 0x01, Y = 0xFE; /* R58 统一应答帧 01 00×9 FE */
+
+    if (u->ipc_resp_x == 0) {
+        out[0] = rx;
+        return 1;
+    }
+    if (u->ipc_c01_pos < 8) { /* c01 协商阶段：原样透传，同时跟踪握手进度 */
+        if (rx == c01[u->ipc_c01_pos]) {
+            u->ipc_c01_pos++;
+        } else if (rx == c01[0]) {
+            u->ipc_c01_pos = 1;
+        } else {
+            u->ipc_c01_pos = 0;
+        }
+        out[0] = rx;
+        return 1;
+    }
+    /* spi 应答阶段：与 R60 桥接层逐字节等价的帧首/末字节重映射 */
+    if (rx == X) {
+        out[0] = u->ipc_resp_x;
+    } else if (rx == Y) {
+        out[0] = (uint8_t)(~u->ipc_resp_x & 0xFFu);
+    } else {
+        out[0] = rx;
+    }
+    return 1;
+}
 
 static int d300_a_uart_rx_count(D300AUart *u)
 {
@@ -1099,19 +1140,21 @@ static int d300_a_uart_rx_count(D300AUart *u)
 static void d300_a_uart_rx_poll(D300AUart *u)
 {
     uint8_t rx;
-    while (u->sock_fd >= 0 && d300_a_uart_rx_count(u) < (int)sizeof(u->rx_buf) - 1) {
+    while (u->sock_fd >= 0 && d300_a_uart_rx_count(u) < (int)sizeof(u->rx_buf) - 2) {
         ssize_t n = recv(u->sock_fd, &rx, 1, MSG_DONTWAIT);
         if (n != 1) {
             break;
         }
-        u->rx_buf[u->rx_tail] = rx;
+        uint8_t b;
+        d300_a_uart_ipc_remap(u, rx, &b);
+        u->rx_buf[u->rx_tail] = b;
         u->rx_tail = (u->rx_tail + 1) % (int)sizeof(u->rx_buf);
         qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: rx 0x%02x (fifo=%d)\n",
-                      (unsigned long long)u->base, rx, d300_a_uart_rx_count(u));
+                      (unsigned long long)u->base, b, d300_a_uart_rx_count(u));
         if (u->tx_timer && u->tx_irq_en && u->tx_ack_pending) {
-            if ((u->tx_any_rx || rx == 0x00u) && (u->regs[0x02] & 0x10u)) {
+            if ((u->tx_any_rx || b == 0x00u) && (u->regs[0x02] & 0x10u)) {
                 timer_mod(u->tx_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 2000000LL);
-            } else if (rx != 0x00u) {
+            } else if (b != 0x00u) {
                 u->tx_ack_pending = 0;
                 timer_del(u->tx_timer);
             }
@@ -1398,6 +1441,7 @@ static void d300_a_uart_reset(D300AUart *u)
     u->rx_tail = 0;
     u->rx_pending_irq = 0;
     u->tx_since_fcr = 0;
+    u->ipc_c01_pos = 0;
     if (u->tdre_ready) {
         u->regs[0] |= 0x02u; /* 初始模型：SSR.TDRE=1（仅 UART3） */
     }
@@ -1602,6 +1646,21 @@ static void d300_a_init(MachineState *machine)
         uart3 = d300_a_uart_add(0x00090, 8, 7, "d300-a.uart90", "D300_A_UART3_SOCK");
         uart3->tdre_ready = 1;
         uart3->regs[0] |= 0x02u; /* SSR.TDRE=1 */
+        /* Round 62：默认关；设 D300_A_IPC_RESP_FIRST=0xNN（1..255）时把
+         * A UART3 RX 收到的 11 字节应答帧 01 00×9 FE 重映射为 NN 00×9 (~NN)，
+         * 使 [0x41A5D]/[0x41A5E] 装载 cmd 0xNN，而 c01 协商与 cmd 0x02 验收保真。 */
+        const char *rx_s = getenv("D300_A_IPC_RESP_FIRST");
+        if (rx_s && rx_s[0]) {
+            unsigned long xv = strtoul(rx_s, NULL, 0);
+            if (xv >= 1 && xv <= 255) {
+                uart3->ipc_resp_x = (uint8_t)xv;
+                qemu_log_mask(LOG_UNIMP,
+                              "FR-A-UART[0x00090]: IPC resp frame remap X'=0x%02x "
+                              "(01 00x9 FE -> %02x 00x9 %02x)\n",
+                              uart3->ipc_resp_x, uart3->ipc_resp_x,
+                              (unsigned)(~uart3->ipc_resp_x & 0xFFu));
+            }
+        }
     }
     if (d300_env_on("D300_A_AF")) {
         D300AAf *a = g_new0(D300AAf, 1);

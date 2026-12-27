@@ -577,3 +577,12 @@
 - **71 维中 71 通过，0 SKIP，0 失败**（`bash qemu-fr/tools/gate_all.sh`，WSL Debian `/home/poohfch/qemu/build-fr/qemu-system-fr`，耗时约 27 分钟）；分层 `SPEC=37 PARITY=8 BASELINE=5 STUB=21`，本轮 `$HOME/d300work/ctx_*.raw` 夹具齐备故「多上下文真实屏幕」亦实跑（180 个不同 md5）未 SKIP。
 - 关键维度全绿：单指令差分 2624/2624、条件分支差分 320/320、除法定向 12006 组失配 0、固件升级负路径 80/80（普通+Spansion）、物理按键输入线 84/84、覆盖总账 168/168（100%）、恒真断言审计 230 探针 0 FAIL / 75 既有 WARN、夹具边界清点通过。
 - 时间线：gate 启动于 Round 60（`59df4a1`）HEAD，期间定时任务提交 Round 61（`1fa170c`，仅新增 `probe_r61_tx_rearm.py` 与文档、未改 C/H 或核心桥接），故该全量结论对当前 HEAD 有效。gate 仅刷新 5 个既有运行时产物 JSON，按约定未提交。
+
+## Round 62（2026-12-27）
+
+- **帧重映射落实到 `nikon_d300.c`（`D300_A_IPC_RESP_FIRST`，默认关）**：把 R60/R61 留在 Python 桥接层的时机分离应答帧重映射下沉到 A UART3 RX 设备模型。新增 `D300AUart.ipc_resp_x`/`ipc_c01_pos`、`d300_a_uart_ipc_remap()`、`d300_a_uart_reset()` 清进度、`d300_a_init()` 解析 `D300_A_IPC_RESP_FIRST`（1..255）；c01 8 字节 `01 03 31 31 31 68 00 00` 零延迟原样透传，握手完成后逐字节等价 R60 桥接 `0x01→X'`、`0xFE→~X'`，应答帧 `01 00×9 FE`→`X' 00×9 (~X')`（维持 `frame[9]==0`、`X'+Y'==0xFF`）。默认 `ipc_resp_x=0` 逐字节零改动。同步 `device-env-vars.md(.en.md)`。
+- **`[0x41A5C]=3` 上游触发站点闭环**：静态定位位图 `0x3F8C6` bit3 置位站点 `0x09DF96 borl #8,@r0`（条件 `[0x41A82]!=[0x3F916]`，`0x09DF8E cmp`），对照 bit2 置位 `0x09DB90 borl #4`、重试锁存 `0x0ACD88/0x0ACDE0`。真实双机 QEMU 无侵入 `reglog-on-pc`：`0x09DF96` natural 0 命中、`0x09DB90` 命中 1 次、`0x0ACD88` 命中且 `r0=2`，解释 `[0x41A5C]` 恒 2 的自然上游缺口。
+- **真实双机对照（bridge natural，C 侧开关）**：natural `[0x41A5E]=[1,2,2,1,1]`→`D300_A_IPC_RESP_FIRST=0x03` 得 `[1,2,2,3,3]`（装载 3），c01 协商 8 字节完全一致、cmd 0x02 窗口 `[0,14]` 保留、校验帧经统一 0xFF 约定；`[0x41A5C]`→`[0x4184E]` 与 MOSI 仍 `cmd 0x02` 帧（R61 两链去耦合一致）。受控 `regset-on-pc` 全局注入会在首轮破坏 cmd 0x02 握手，如实记录不伪造。
+- **A Task8 / B tid8 自然外设事件源**：三条链共同收敛到 A 侧镜像区 `0x41A70..0x41A82`、门控 `0x41A56` bit7、B 侧 `gate5AB0` bit0 无自然硬件写者；按 R22 §5.2 口径如实挂账。
+- 新增 `probe_r62_c_frame_remap.py`（**15 PASS / 0 FAIL**，静态 5、动态 10）+ `r62_c_frame_remap.md` + artifact `r62_c_frame_remap.json`；`ninja qemu-system-fr` 编译通过、`--spi-selftest` 20/20、`--spi-duplex` PASS、`audit_assertions.py` 231 探针 0 FAIL / 75 既有 WARN、`audit_boundaries.py` 口径不变。全量 gate 见下。
+- **全量 gate 结论**：`bash qemu-fr/tools/gate_all.sh`（WSL Debian，约 27 分钟）**71/71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`），涉及本次 C 改动的 `A-CPU UART 模型` 7/7、`A/B 双 CPU 桥接`、`B-CPU IPC帧口/逐字节RX` 17/17 等全绿；`D300_A_IPC_RESP_FIRST` 默认关、71 维零回归。
