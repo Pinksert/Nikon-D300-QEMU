@@ -13,7 +13,7 @@
 # 内存窗口默认 FB0 0x9F3E2B20（VRAM 已建模，核对事件重绘指纹）；描述符 RAM
 # 0x9E6C4900 在模型里未映射，由 pv 探针 gdb 快照复测。
 set -u
-WT="/mnt/d/Documents/Workbuddy/D300模拟器/wt-p3"
+WT="/mnt/d/Documents/Workbuddy/D300/wt-p3"
 QEMU="/home/poohfch/qemu-w3/build-fr/qemu-system-fr"
 FW="$WT/data/B3000112.bin"
 WORK="$HOME/d300work"

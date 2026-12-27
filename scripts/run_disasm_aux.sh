@@ -1,7 +1,7 @@
 #!/bin/bash
 # 反汇编辅助 DMA 块引用点附近的固件代码；日志落到 ~/d300work。
 set -u
-WT="/mnt/d/Documents/Workbuddy/D300模拟器/wt-auxdma"
+WT="/mnt/d/Documents/Workbuddy/D300/wt-auxdma"
 FW="$WT/data/B3000112.bin"
 OUT="$HOME/d300work/disasm_aux.log"
 cd "$WT" || exit 1

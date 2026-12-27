@@ -1,12 +1,12 @@
 # Ghidra 重建映射（Reconstruction Map）
 
-> 与 QEMU 模拟器（`qemu-fr/`）并行的**静态反汇编/函数重建**资产，位于仓库外的 `D:\Documents\Workbuddy\D300模拟器\gh\`。本文件把其基址、语言、项目清单、产物位置与模拟器地址锚点的对照固化下来，便于交叉验证；不是 QEMU 运行依赖，也不纳入 git 二进制。
+> 与 QEMU 模拟器（`qemu-fr/`）并行的**静态反汇编/函数重建**资产，位于仓库外的 `D:\Documents\Workbuddy\D300\gh\`。本文件把其基址、语言、项目清单、产物位置与模拟器地址锚点的对照固化下来，便于交叉验证；不是 QEMU 运行依赖，也不纳入 git 二进制。
 
 ## 1. 环境
 
 | 项 | 值 |
 | --- | --- |
-| 根目录 | `D:\Documents\Workbuddy\D300模拟器\gh\` |
+| 根目录 | `D:\Documents\Workbuddy\D300\gh\` |
 | Ghidra | **11.3.2**（`gh/ghidra/`，`application.version=11.3.2`） |
 | JDK | `gh/jdk/`（Temurin 21.0.13 LTS） |
 | 无头入口 | `gh/ghidra/support/analyzeHeadless.bat` |
@@ -62,14 +62,14 @@ A/B 基址与 `qemu-fr/hw/fr/nikon_d300.c` 的 `D300A_ROM_BASE`/`D300B_ROM_BASE`
 ## 6. 复现命令（Windows / Git Bash）
 
 ```bash
-cd "D:/Documents/Workbuddy/D300模拟器/gh"
-echo "" | "D:/Documents/Workbuddy/D300模拟器/gh/ghidra/support/analyzeHeadless.bat" \
-  "D:/Documents/Workbuddy/D300模拟器/gh/proj" <项目名> \
-  -import "D:/Documents/Workbuddy/D300模拟器/gh/in/<固件>.bin" \
+cd "D:/Documents/Workbuddy/D300/gh"
+echo "" | "D:/Documents/Workbuddy/D300/gh/ghidra/support/analyzeHeadless.bat" \
+  "D:/Documents/Workbuddy/D300/gh/proj" <项目名> \
+  -import "D:/Documents/Workbuddy/D300/gh/in/<固件>.bin" \
   -loader BinaryLoader -loader-baseAddr <基址> \
   -processor Fujitsu:BE:32:FRn \
-  -scriptPath "D:/Documents/Workbuddy/D300模拟器/gh/out" \
-  -postScript DumpFuncs.java "D:/Documents/Workbuddy/D300模拟器/gh/out/<输出>.txt"
+  -scriptPath "D:/Documents/Workbuddy/D300/gh/out" \
+  -postScript DumpFuncs.java "D:/Documents/Workbuddy/D300/gh/out/<输出>.txt"
 ```
 
 实测 `A3000111.bin`（`BinaryLoader` / `0x80000` / `Fujitsu:BE:32:FRn`）自动分析约 136 秒，导出 **799 函数**，与 `d300a_funcs.txt` **逐字节一致**，证明重建可复现。

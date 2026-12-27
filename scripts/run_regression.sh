@@ -1,7 +1,7 @@
 #!/bin/bash
 # 回归：probe_ac50_vec25.py（33 断言）+ probe_vec25_delay_dma.py（56 断言）。
 set -u
-WT="/mnt/d/Documents/Workbuddy/D300模拟器/wt-auxdma"
+WT="/mnt/d/Documents/Workbuddy/D300/wt-auxdma"
 export QEMU=/home/poohfch/qemu-w3/build-fr/qemu-system-fr
 cd "$WT" || exit 1
 

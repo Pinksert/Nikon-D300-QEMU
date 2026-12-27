@@ -1,6 +1,6 @@
 #!/bin/bash
 set -u
-WT="/mnt/d/Documents/Workbuddy/D300模拟器/wt-auxdma"
+WT="/mnt/d/Documents/Workbuddy/D300/wt-auxdma"
 FW="$WT/data/B3000112.bin"
 OUT="$HOME/d300work/disasm_pool.log"
 cd "$WT" || exit 1

@@ -1,7 +1,7 @@
 #!/bin/bash
 # 复跑三条探针：aux 新探针 + 两条回归探针。日志落 ~/d300work。
 set -u
-WT="/mnt/d/Documents/Workbuddy/D300模拟器/wt-auxdma"
+WT="/mnt/d/Documents/Workbuddy/D300/wt-auxdma"
 export QEMU=/home/poohfch/qemu-w3/build-fr/qemu-system-fr
 cd "$WT" || exit 1
 

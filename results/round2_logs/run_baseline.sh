@@ -1,7 +1,7 @@
 #!/bin/bash
 # P5 round-2 baseline reproduction (internal, not a gate).
 set -u
-cd "/mnt/d/Documents/Workbuddy/D300模拟器/wt-p5"
+cd "/mnt/d/Documents/Workbuddy/D300/wt-p5"
 export QEMU=/home/poohfch/qemu-w5/build-fr/qemu-system-fr
 export D300_QEMU=$QEMU
 export BIOS=/home/poohfch/d300work/B3000112.bin

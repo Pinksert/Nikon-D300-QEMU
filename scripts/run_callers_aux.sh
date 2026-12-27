@@ -1,6 +1,6 @@
 #!/bin/bash
 set -u
-WT="/mnt/d/Documents/Workbuddy/D300模拟器/wt-auxdma"
+WT="/mnt/d/Documents/Workbuddy/D300/wt-auxdma"
 OUT="$HOME/d300work/callers_aux.log"
 cd "$WT" || exit 1
 {

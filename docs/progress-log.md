@@ -646,3 +646,10 @@
 - 将仓库外 `D:/Documents/Workbuddy/gh/`（1.8 GB，Ghidra 11.3.2 + JDK 21 + `in/` + `out/` + `proj/` 11 个持久项目）整体移动至 `D:/Documents/Workbuddy/D300模拟器/gh/`，与 `D300-emulator-analysis` 并列为兄弟目录；同盘目录重命名瞬时完成，无 java 进程占用。
 - 同步更新路径引用：`docs/ghidra-reconstruction.md`、`README.md`、`README.en.md` 中的绝对路径改为 `D:/Documents/Workbuddy/D300模拟器/gh/`；`gh/out/DisasM16.java` 默认输出路径同步。progress-log 历史行按 append-only 保留原貌。
 - 实测移动后 Ghidra 项目可正常打开：无头 `-process A3000111.bin -postScript DumpFuncs.java` RC=0、导出 1652 函数（项目库当前分析状态；历史 `d300a_funcs.txt` 799 为早期快照，差异非目录移动所致）。链接检查 none broken，未改 C/H、未跑 gate。
+
+## 工作区改名「D300模拟器」→「D300」后的路径引用同步（2026-12-27）
+
+- 工作区已在会话外完成改名（现为 `D:/Documents/Workbuddy/D300/`），此前因 10 个进程以旧目录为 cwd 而受阻；本轮完成改名后的收尾同步，历史逐轮报告/artifact/日志中的旧路径按 append-only 保留原貌，只更新活跃入口。
+- **WSL 环境修复**：`HKCU\Software\Microsoft\Windows\CurrentVersion\Lxss\{9d791c51-...}` 的 `BasePath` 由 `D:\Documents\Workbuddy\D300模拟器\WSL\Debian` 更正为 `D:\Documents\Workbuddy\D300\WSL\Debian`（改名前 WSL 挂载 vhdx 报 `ERROR_PATH_NOT_FOUND`）；`~/d300repo` 软链重指向 `/mnt/d/Documents/Workbuddy/D300/D300-emulator-analysis`。WSL 启动、`qemu-system-fr`（8.2.9）与仓库访问恢复正常。
+- **活跃路径引用同步**：`README.md`/`README.en.md` 文档索引的 Ghidra 路径、`docs/ghidra-reconstruction.md`（8 处）、`gh/out/DisasM16.java` 默认输出路径，以及工作区根目录 9 个 .sh、仓库 `scripts/` 15 个与 `results/round2_logs/` 2 个脚本中的旧目录名统一替换为 `D300`；活跃文件残留旧名 0 处。
+- **快速验证全绿**：`--spi-selftest` 20/20、`--spi-duplex` 默认 PASS（`b_count=56 xfers=25 cmd02_windows=2 steady_0xFF=True`）、`audit_assertions.py` 236 探针 0 FAIL / 75 既有 WARN、`audit_boundaries.py` device_vars=182 / undocumented_device=31、`py_compile` OK、Ghidra 路径存在、文档相对链接检查 795 条中 1 处既有历史断链（`docs/03-frbox.md`→`02-findings.md`，与本轮无关）。未改 C/H、按约定未跑全量 `gate_all.sh`。

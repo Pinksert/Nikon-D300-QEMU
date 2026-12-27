@@ -1,6 +1,6 @@
 #!/bin/bash
 set -u
-cd "/mnt/d/Documents/Workbuddy/D300模拟器/wt-p5"
+cd "/mnt/d/Documents/Workbuddy/D300/wt-p5"
 FW=data/B3000112.bin
 OUT=results/round2_logs/updater_disasm.log
 {
