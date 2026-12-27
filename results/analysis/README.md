@@ -506,3 +506,9 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | 报告 | 计数 | 结论摘要 |
 |---|---|---|
 | [r64_ipc_remap_log.md](r64_ipc_remap_log.md) | 10 PASS / 0 FAIL | C 侧帧重映射可观测性增强 + CLI 接入：`nikon_d300.c` `D300AUart` 新增默认关 `ipc_resp_log`/`ipc_resp_frames`，帧末 `0xFE→~X'` 打印 `IPC-REMAP frame#N 0x01->X' 0xFE->~X' (X'+Y'=0xFF)`，免侵入式 `reglog-on-pc`；`d300_ab_bridge.py` 新增 `--spi-response-first=0xNN` / `--spi-response-log` 透传 C 侧开关并输出 `A/B IPC-REMAP` 行。25s 长窗复核 R63：`0x09DF8E`/`0x09DF96` 仍 0 命中、`0x09DB90` 仍 1 次，bit3 置位函数族从未被调用在时间维度稳固。改 C/H、默认路径零改动 |
+
+## Round 65 新增（2026-12-27）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r65_task1_flag4_bit3.md](r65_task1_flag4_bit3.md) | 20 PASS / 0 FAIL | 闭环 `[0x3F8C6]` bit3 → MOSI `cmd 0x03` 全链 + 精确定位 Task1 首个阻塞点：静态 41 条关键指令字核验 `0x09DF96 borl #8,[0x3F8C6]` → `0x0ACDE6..0x0ACE44`（`r4=3`→`[0x41A5C]=3`→`[0x4184E]=3`，idx=3 `0x0E692C=14 00 1e 00`），bit3 置位函数 `0x09DC94` 全镜像唯一调用边 `0x0816E2`+`0x0816E6 call:d`（延迟槽 `r4=1` 旁路 19 字段比较链）；真实双机 `reglog-on-pc` 定位 `0x081622 svc 0xD2 = wai_flg(4,0x2000,mode=2)` 命中 1 次、`0x081624` 0 命中，下游 `0x0816E2`/`0x09DC94`/`0x09DEAE`/`0x09DF96` 全 0 命中；`set_flg(4,0x2000)` 恰 7 处全在 `0x0A6A..0x0A91`（natural 0 命中），与 R6/R7 flag4 事件源缺口同源。真实 `sys_set_flg` 反事实证实该门可解除但不足以驱动整链，未改 C/H、默认路径零改动 |

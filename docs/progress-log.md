@@ -599,3 +599,12 @@
 - **25s 长窗复核 R63 归因**：`0x09DF8E`（bit3 条件比较）/`0x09DF96`（bit3 置位）仍 **0 命中**、`0x09DB90`（bit2 置位）仍 **1 次**，R63「`0x09DD..0x09DF` 位图置位函数族从未被调用」的结论在时间维度稳固，与运行窗长短无关。
 - 实测 `--spi-duplex --spi-response-first=0x03 --spi-response-log`：`IPC-REMAP frame#1 0x01->0x03 0xfe->0xfc (X'+Y'=0xFF)`、`cmd02_windows=2`、`steady_0xFF=True`、`PASS [SPI-DUPLEX]`。全量 gate 见下。
 - **全量 gate 验收（补记）**：实跑 `bash qemu-fr/tools/gate_all.sh` 71 维中 70 通过、1 失败（0 SKIP）；唯一失败 `D442 事件22自然链` rc=2「已有 qemu-system-fr 进程在运行」系 13:30 定时任务并发 QEMU 与 gate 撞车，与 R64 C 改动无关，无残留进程后单独复跑 `probe_d442_event22_chain.py` 28/28 PASS，合并 71/71 全绿。涉及改动的 `A-CPU UART 模型` 7/7 等全绿，233 探针 0 FAIL / 75 既有 WARN，默认关路径逐字节零改动。
+
+## Round 65（2026-12-27）
+
+- **闭环 `[0x3F8C6]` bit3 → MOSI `cmd 0x03` 全链，精确定位 Task1 启动链首个阻塞点**（`probe_r65_task1_flag4_bit3.py` **20 PASS / 0 FAIL**，报告 [`r65_task1_flag4_bit3.md`](../results/analysis/r65_task1_flag4_bit3.md)）：
+  - 静态 41 条关键指令字逐条核验：`0x09DF96 borl #8,[0x3F8C6]` → `0x0ACDE6..0x0ACE44` 位图扫描（`r4=3` → `[0x41A5C]=3` → `[0x4184E]=3` → UART3 TX DMA 首字节 `0x03`）；命令表 `0x0E692C=14 00 1e 00`（idx=3）。`0x09DC94` 全镜像唯一立即数调用边 `0x0816E2 ldi:20 #0x9DC94,r12` + `0x0816E6 call:d r12`（延迟槽 `r4=1` → `0x09DEAE cmp #0,r4` / `0x09DEB0 bne *224` 旁路 19 字段比较链直达 `0x09DF92`/`0x09DF96`）。
+  - 真实双机 QEMU 无侵入 `reglog-on-pc`：natural 下 `0x081604`(r0=r1=0x4000,r6=0xE000,r8=0x3F0EA)、`0x08160C`(r12=0x9DB48)、`0x081610`、`0x081614`(r0=0x3F255)、`0x081622`(r5=4,r6=0x2000,r7=2,r12=0xFFFFFFD2 = `wai_flg(4,0x2000,mode=2)`) 各命中 1 次，**`0x081624` 0 命中**；下游 `0x0816E2`/`0x09DC94`/`0x09DEAE`/`0x09DF96` 全 0 命中，`0x0ACE44` 无 r0=3。与 R6 `Task1 TCB 0x459FC` 等待 `0x2000` 一致。
+  - `set_flg(4,0x2000)` 全镜像静态普查恰 7 处（`0x0A6AF2`/`0x0A6BB4`/`0x0A6CA0`/`0x0A6CD2`/`0x0A73F6`/`0x0A8EAE`/`0x0A9166`），全在 `0x0A6A..0x0A91` Task6/Task7 事件模块；`0x0A6AF8`/`0x0A73FC` 动态 0 命中（R7 已证 Task6 等待 `wai_flg(4,0x780)` 全 0）。完整因果链：flag4 外设事件源缺口 → Task1 阻塞 `0x081622` → bit3 不置位 → 无自然 `cmd 0x03`。
+  - 反事实诊断（QEMU `setflg-on-pc=0x081622 / setflg-id=4 / setflg-bits=0x2000`，真实 `sys_set_flg`、不覆写 SDRAM）：日志确认 `FR: 投事件 set_flg(4, 0x00002000)`，`0x081624`/`0x081626`/`0x08162E`/`0x081636` 解除阻塞并推进，但 `0x0816E2`/`0x09DF96` 仍 0 命中、A 未发 Clock 0（`spi_xfers=[]`），证明单一 flag4 bit0x2000 不足以驱动整链；如实记为边界，未伪造上游触发。
+- 未改 C/H、默认路径零改动；快速验证全绿（`py_compile` OK、`audit_assertions.py` 234 探针 0 FAIL / 75 既有 WARN、`audit_boundaries.py` device_vars=182/undocumented_device=31、`--spi-selftest` 20/20、`--spi-duplex` 默认 PASS、链接 0 broken）；按用户约定未跑全量 `gate_all.sh`。

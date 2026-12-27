@@ -778,3 +778,11 @@
 
 - **C 侧可观测性**：`nikon_d300.c` `D300AUart` 新增默认关 `D300_A_IPC_RESP_LOG` 与 `ipc_resp_frames` 计数，帧末 `0xFE→~X'` 打印 `IPC-REMAP frame#N`（免侵入式 `reglog-on-pc`）；`d300_ab_bridge.py` 新增 `--spi-response-first=0xNN` / `--spi-response-log` 透传 C 侧开关（见 `results/analysis/r64_ipc_remap_log.md`）。默认路径零改动。
 - **R63 长窗复核**：25s 下 `0x09DF8E`/`0x09DF96` 仍 0 命中、`0x09DB90` 仍 1 次，`0x09DD..0x09DF` 位图置位函数族从未被调用的结论在时间维度稳固；`[0x41A5C]=3` 自然上游缺口与 A Task8 / B tid8 自然外设事件源同源，维持挂账。
+
+## Round 65 补充记录（2026-12-27，闭环 bit3→MOSI cmd 0x03 全链 + 定位 Task1 阻塞点 `0x081622`；未改 C/H）
+
+- **静态唯一闭环**（`probe_r65_task1_flag4_bit3.py` 20 PASS / 0 FAIL，报告 [r65_task1_flag4_bit3.md](results/analysis/r65_task1_flag4_bit3.md)）：41 条关键指令字逐条核验，`0x09DF96 borl #8,[0x3F8C6]`（bit3）→ `0x0ACDE6..0x0ACE44` 位图扫描（`r4=3` → `[0x41A5C]=3` → `[0x4184E]=3` → UART3 TX DMA 首字节 `0x03`，命令表 idx=3 `0x0E692C=14 00 1e 00`）闭环到 MOSI `cmd 0x03`；bit3 置位函数 `0x09DC94` 全镜像唯一静态调用边 `0x0816E2 ldi:20 #0x9DC94,r12` + `0x0816E6 call:d r12`（延迟槽 `r4=1` → `0x09DEAE`/`0x09DEB0 bne *224` 旁路 19 字段比较链直达 `0x09DF92`/`0x09DF96`）。
+- **真实双机动态精确定位首个阻塞点**：natural 下 `0x081604`/`0x08160C`/`0x081610`/`0x081614`/`0x081622` 各命中 1 次、`0x081624` 0 命中；`0x081622` 参数 `r5=4,r6=0x2000,r7=2,r12=0xFFFFFFD2` = `svc 0xD2 wai_flg(flgid=4, waiptn=0x2000, mode=2)`，与 R6 `Task1 TCB 0x459FC` 等待 `0x2000` 一致。下游 `0x0816E2`/`0x09DC94`/`0x09DEAE`/`0x09DF96` 全 0 命中、`0x0ACE44` 无 r0=3。A 镜像 `set_flg(4,0x2000)` 恰 7 处全在 `0x0A6A..0x0A91`（Task6/Task7 事件模块，natural 0 命中；R7 已证 Task6 等待 `wai_flg(4,0x780)` 全 0）。故 R63/R64「bit3 置位函数族从未被调用」精确定位为 `0x081622` 阻塞，因果收敛到 A 侧 flag4 外设事件模型。
+- **诊断反事实边界**：QEMU `setflg-on-pc=0x081622 / setflg-id=4 / setflg-bits=0x2000` 经真实 `sys_set_flg` 投递 `FR: 投事件 set_flg(4,0x2000)`，`0x081624`/`0x081626`/`0x08162E`/`0x081636` 解除阻塞并推进，但 `0x0816E2`/`0x09DF96` 仍 0 命中、A 未发 Clock 0（`spi_xfers=[]`），单一事件不足以驱动整链；未伪造上游触发。
+- 验证：快速验证全绿（234 探针 0 FAIL / 75 既有 WARN、device_vars=182/undocumented_device=31、`--spi-selftest` 20/20、`--spi-duplex` 默认 PASS、链接 0 broken），按用户约定未跑全量 gate。
+- **仍遗留**：A 侧 flag4 外设事件源自然建模（含 `0x2000` 与 Task6 等待的 `0x780`）及 Task1 启动链剩余门控 → bit3 自然置位 → `cmd 0x03`；A Task8 / B tid8 自然外设事件源缺口；帧重映射落实 B 侧协议栈/双桥边界。
