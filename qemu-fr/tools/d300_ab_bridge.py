@@ -498,7 +498,8 @@ class SpiDuplexBridge:
     """
 
     def __init__(self, qemu, fwa, fwb, runtime_a=2.45, runtime_b=9.5, reg_pc="0x0AD316",
-                 watch_a=None, watch_b=None, spi_clock_ms=None):
+                 watch_a=None, watch_b=None, spi_clock_ms=None,
+                 a_rx_first_override=None):
         self.qemu = qemu
         self.fwa = fwa
         self.fwb = fwb
@@ -513,6 +514,10 @@ class SpiDuplexBridge:
         # 给定后 spi 阶段由桥接按节拍主动向 A 送当前 MISO latch，驱动
         # D300_A_UART3_TX_ANY_RX=1 重新武装 A 的 TX，避免 A 停拍死锁。
         self.spi_clock_ms = spi_clock_ms
+        # Round 59 反事实：把 c01 阶段转发给 A 的首字节替换为指定值（0..255），
+        # 用于验证 A 侧 [0x41A5D]（=RX 缓冲 [0x41952] 首字节）对下一命令的支配关系；
+        # 默认 None = 完全不改写，保持默认运行路径零改动。
+        self.a_rx_first_override = a_rx_first_override
 
     def run(self, label="spi_duplex"):
         td = tempfile.mkdtemp(prefix=f"d300_ab_spi_{label}_")
@@ -641,9 +646,13 @@ class SpiDuplexBridge:
                             if not was_spi:
                                 # 与 R50 一致：先按切换前的 c01 阶段把该字节转发给 A，
                                 # 第 8 字节送达后才切入 spi（该字节正是 A 发起 cmd 0x02 的触发）。
+                                # Round 59 反事实：可选替换 c01 首字节以验证 [0x41A5D] 对下一命令的支配。
+                                tx_byte = ((self.a_rx_first_override & 0xFF)
+                                           if (n == 1 and self.a_rx_first_override is not None)
+                                           else byte)
                                 if conn_a[0]:
                                     try:
-                                        conn_a[0].sendall(bytes([byte]))
+                                        conn_a[0].sendall(bytes([tx_byte]))
                                     except OSError:
                                         pass
                                 if n == 1:

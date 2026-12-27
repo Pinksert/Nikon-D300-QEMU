@@ -7,13 +7,13 @@
 
 > **The only runtime is QEMU 8.2+ `fr-softmmu` (`qemu-system-fr`)**, supporting both Nikon D300 A/B big-endian firmware sections (`-M d300-a` / `-M d300-b`). The early pure-Python implementation `emu/frbox` is kept only as a **read-only Oracle** for generating golden snapshots and verification baselines.
 
-| Area | Status (2026-12-27, Round 58) |
+| Area | Status (2026-12-27, Round 59) |
 | --- | --- |
 | Instructions & semantics | 168/168 encodings covered; A/B golden snapshots **35/35 bit-exact**; checkpoints **13/13**; zero difference in per-instruction PC sequences |
 | Firmware upgrade chain | Full chain runs without ROM substitutes (`0x17AC50` → record area written → main upgrade → image rewritten); fault/power-off/negative-path/timing profiles all covered by regression |
 | Display & operation | 180 real firmware contexts rendered as 640×480 8bpp screens; Web console + live-cmd menu mapping (71 states / 768 bindings); [screen gallery](results/analysis/ui_gallery.html) |
 | Dual-CPU IPC & protocol | A↔B confirmed as a **1-byte full-duplex SPI shift register**; `cmd 0x02` passes naturally on both firmwares (zero synthetic bytes, `D300_A_UART3_TX_ANY_RX=1`); integrated into `d300_ab_bridge.py` as `--spi-duplex` with continuous clocking, B-side TX poll/response and A-side length/check gates dynamically closed |
-| Full acceptance | `qemu-fr/tools/gate_all.sh` **71/71 dimensions pass, 0 SKIP, 0 FAIL** (`SPEC=37 PARITY=8 BASELINE=5 STUB=21`); `audit_assertions.py` audits **227 tools/probes: 0 FAIL / 75 existing WARN** |
+| Full acceptance | `qemu-fr/tools/gate_all.sh` **71/71 dimensions pass, 0 SKIP, 0 FAIL** (`SPEC=37 PARITY=8 BASELINE=5 STUB=21`); `audit_assertions.py` audits **228 tools/probes: 0 FAIL / 75 existing WARN** |
 
 ## Contents
 
@@ -61,7 +61,9 @@ Three hard rules (effective since 2026-12-06):
 
 **Round 58 (2026-12-27)**: closed R56's leftover "unify the `0xFF`/`0xFE` response checksum convention between the serial CTR bridge and full-duplex SPI bridge" — extracted a shared checksum-convention API in `d300_ab_bridge.py` (`A_CHECKSUM_TARGET=0xFF`, `b_complement`, `ipc_checksum_identity`, `build_ipc_response_frame`, `verify_ipc_response_frame`); the full-duplex SPI bridge `SpiDuplexShiftRegister` gains frame construction/verification/observation (`--spi-selftest` 12→**20/20**, `SpiDuplexBridge.run()` returns `checksum_frames`, `--spi-duplex` adds an observation line with default behavior unchanged). The two bridges differ only in collision byte X (SPI `01 00×9 FE`, CTR rewrite `00×10 FF`) and both satisfy "11-byte `X 00×9 Y`, `frame[9]==0`, `X+Y==0xFF`"; live QEMU `reglog-on-pc=0x0AD316` forensics shows both hit the same A-side check gate `r0=0xFF/r1=0x0A/r9=0x4184C/r10=0x41A63/r11=0x41848/r12=0x41844`, differing only in trailing byte `r4` (`0xFE`/`0xFF`). New `probe_r58_checksum_unify.py` (**20 PASS / 0 FAIL**), report [`r58_checksum_unify.md`](results/analysis/r58_checksum_unify.md). No C/H change; default `--smoke-secs` path untouched.
 
-Open issues and next-round candidates follow [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) (including the Round 58 addendum); the main line has advanced from "locating the dual-CPU IPC break" to "live QEMU review of firmware behavior after protocol closure" (A's `cmd 0x03+` response chain after `cmd 0x02` acceptance, natural trigger chains for A-side Task8 / B-side tid8). **The complete Round 2–58 log is in [`docs/progress-log.md`](docs/progress-log.md)**.
+**Round 59 (2026-12-27)**: closed A's `cmd 0x03+` response-chain advance condition — statically closed Task8 entry `0x0ACC32`'s four-call round (`0x0ACDC0` bitmap command select → `0x0ACE4A` frame send/RX → `0x0ACEAC` command load → `0x0ACEF2` TX frame build; 29 key instruction words verified one by one), confirming `[0x41A5E]` load priority `[0x41A5C]` (bitmap `0x3F8C6`) > `[0x41A5D]` (=RX buffer `[0x41952]` first byte, sole writer `0x0ACE90`) > `0`, with `0x0ACEE6` as a `bra:d` delay slot; live dual-CPU `reglog-on-pc` forensics shows natural `[0x41A5D]∈{0,1}`, `[0x41A5C]∈{0,2}`, `[0x41A5E]=[1,2,2,1,1]`, none equal to 3, MOSI always `cmd 0x02`, while counterfactual `a_rx_first_override=0x03` loads `[0x41A5D]`/`[0x41A5E]` with exactly `0x3` (proving the load chain is governed by the RX first byte and A's scheduler is sound; that first byte also carries the c01 negotiation role, so the natural chain can never yield 3). New `probe_r59_cmd03_advance.py` (**16 PASS / 0 FAIL**), report [`r59_cmd03_advance.md`](results/analysis/r59_cmd03_advance.md). No C/H change; default path untouched.
+
+Open issues and next-round candidates follow [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) (including the Round 59 addendum); the main line has advanced from "locating the dual-CPU IPC break" to "live QEMU review of firmware behavior after protocol closure" (A's natural `cmd 0x03+` advance requiring B→A first byte=3 / bitmap bit3, coupled with c01 negotiation; external-event-source gap in A Task8 / B tid8 natural trigger chains). **The complete Round 2–59 log is in [`docs/progress-log.md`](docs/progress-log.md)**.
 
 ## Quick start
 

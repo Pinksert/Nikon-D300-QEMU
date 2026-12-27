@@ -741,3 +741,10 @@
 - **真实双机动态验证（`reglog-on-pc=0x0AD316`）**：两桥均命中同一校验门 `r0=0xFF/r1=0x0A/r9=0x4184C/r10=0x41A63/r11=0x41848/r12=0x41844`，仅末字节 r4 为 `0xFE`（SPI）/ `0xFF`（CTR）。默认 `--smoke-secs` 路径与 `--spi-duplex` PASS 判定零改动，故对既有 71 维 gate 无影响；按用户约定未跑全量 gate。
 - **验证**：Windows 静态 11/11、WSL 真实 QEMU 全量 20/20、`py_compile` OK、`--spi-selftest` 20/20、`--spi-duplex` 回归 PASS、`audit_assertions.py` 227 探针 0 FAIL / 75 既有 WARN（无新增）、`audit_boundaries.py` 口径不变。
 - **仍遗留**：A 侧 `cmd 0x03+` 应答链在两桥均打通 `cmd 0x02` 验收后的推进；A 侧 Task8/B 侧 tid8 自然触发链。
+
+## Round 59 补充记录（2026-12-27，闭环 A 侧 `cmd 0x03+` 应答链推进条件；未改 C/H、默认路径零改动）
+
+- **闭环推进条件**（`probe_r59_cmd03_advance.py` 16 PASS / 0 FAIL，报告 [r59_cmd03_advance.md](results/analysis/r59_cmd03_advance.md)）：Task8 入口 `0x0ACC32` 一轮四段调用静态闭环；`[0x41A5E]` 装载优先级 `[0x41A5C]`(位图 `0x3F8C6`) > `[0x41A5D]`(=RX 缓冲 `[0x41952]` 首字节，唯一写者 `0x0ACE90`) > `0`，`0x0ACEE6` 为 `bra:d` 延迟槽。`cmd 0x03` 需 `[0x41A5C]=3`（位图 bit3）或 `[0x41A5D]=3`（RX 首字节=3）。
+- **动态定案**：两桥打通 `cmd 0x02` 验收后仍不推进 `0x03` 的原因在**输入源**——natural `[0x41A5D]∈{0,1}`、`[0x41A5C]∈{0,2}` 均无 3，MOSI 恒 `cmd 0x02`；反事实 `a_rx_first_override=0x03` 令 `[0x41A5D]`/`[0x41A5E]` 精确装载 `0x3`，证明 A 侧命令调度器无缺陷，但该首字节同时承担 c01 协商角色（改写后 `windows=[]`），故自然链不可能产出 3。
+- **验证**：Windows 静态 9/9、WSL 真实 QEMU 全量 16/16、`py_compile` OK、`--spi-selftest` 20/20、`audit_assertions.py` 228 探针 0 FAIL / 75 既有 WARN（无新增）、`audit_boundaries.py` 口径不变。按用户约定未跑全量 gate。
+- **仍遗留**：A 侧 `cmd 0x03+` 自然推进需 B→A 应答帧首字节=3（维持 11 字节帧 + `frame[9]==0` + `X+Y==0xFF` 统一校验）或位图 bit3 置位，与 c01 协商耦合，涉及 B 侧协议栈/桥接帧模型与 71 维 gate 影响评估（需授权全量 gate）；A 侧 Task8 / B 侧 tid8 自然触发链（外部事件源/外设模型缺口，见 R23/R25/R45）。

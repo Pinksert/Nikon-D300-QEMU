@@ -1,0 +1,324 @@
+{
+  "round": 59,
+  "pass": 16,
+  "fail": 0,
+  "checks": [
+    [
+      "静态:29 条命令推进关键指令字逐条匹配",
+      true,
+      "[]"
+    ],
+    [
+      "静态:0x0ACDC0/0x0ACE4A/0x0ACEAC/0x0ACEF2 均唯一由 Task8 入口调用",
+      true,
+      "[[707686], [707696], [707702], [707712]]"
+    ],
+    [
+      "静态:[0x41A5D] 仅 2 处 ldi:20 引用（0x0ACE60 r9 写 / 0x0ACEB0 r5 读）",
+      true,
+      "[['0xace60', 9], ['0xaceb0', 5]]"
+    ],
+    [
+      "静态:[0x41A5D] 唯一写者 0x0ACE90 stb r9,r0（r9 保持自 0x0ACE60）",
+      true,
+      "0x1690"
+    ],
+    [
+      "静态:[0x41A5C] 写者仅 0x0ACDE0/0x0ACDE4 stb r3,r0（位图选命令函数内）",
+      true,
+      "[['0xacd74', 12, '0x6c0'], ['0xacd7e', 12, '0x6c0'], ['0xacdc2', 3, '0x9b44'], ['0xace8c', 12, '0x1690'], ['0xaceb8', 2, '0x620']]"
+    ],
+    [
+      "静态:命令表 idx=2 项 06 00 0a 00 对齐 cmd 0x02 帧第 2 字节",
+      true,
+      "06 00 0a 00"
+    ],
+    [
+      "静态:命令表 idx=3 项 14 00 1e 00 有效（+2=0x1e <= 0xFF）",
+      true,
+      "14 00 1e 00"
+    ],
+    [
+      "静态:位图 0x3F8C6 消费 0x0ACDC0 与置位 0x0ACFC4 均在引用集",
+      true,
+      "17"
+    ],
+    [
+      "静态:形式化推进条件已闭环（位图 bit3 或 RX 首字节=3）",
+      true,
+      ""
+    ],
+    [
+      "动态:natural [0x41A5D]=[0x41952] 首字节仅含 {0,1}、无 3",
+      true,
+      "[1, 0, 1, 1, 0, 1, 0]"
+    ],
+    [
+      "动态:natural [0x41A5C] 位图选命令仅含 {0,2}、无 3",
+      true,
+      "[0, 2, 2, 0, 0]"
+    ],
+    [
+      "动态:natural [0x41A5E] 组帧命令号无 0x03",
+      true,
+      "[1, 2, 2, 1, 1]"
+    ],
+    [
+      "动态:natural MOSI 帧首字节无 0x03",
+      true,
+      "['0x2', '0x6', '0x1', '0x11', '0x0', '0x0', '0x0', '0x0', '0xe5', '0x0', '0x0', '0x0']"
+    ],
+    [
+      "动态:反事实 a_rx_first_override=0x03 使 [0x41A5D] 精确装载 0x3",
+      true,
+      "[3]"
+    ],
+    [
+      "动态:反事实使 [0x41A5E] 精确装载 0x3（证明装载链由 RX 首字节支配）",
+      true,
+      "[3]"
+    ],
+    [
+      "动态:反事实改写 c01 首字节后 A 未发 cmd 0x02 窗口（首字节与协商耦合）",
+      true,
+      "{'windows': [], 'mosi': []}"
+    ]
+  ],
+  "infos": [
+    [
+      "counterfactual",
+      "a_rx_first_override=0x03 令 [0x41A5D]=[0x41A5E]=0x3，但该字节同时承担 c01 协商首字节，改写后 A 未发起 cmd 0x02 时钟窗口；自然链 [0x41A5D]∈{0,1}、[0x41A5C]∈{0,2} 均无 3，故两桥打通 cmd 0x02 验收后仍不推进 cmd 0x03。"
+    ]
+  ],
+  "static": {
+    "insn_count": 29,
+    "task8_calls": {
+      "0x0ACDC0": [
+        "0xacc66"
+      ],
+      "0x0ACE4A": [
+        "0xacc70"
+      ],
+      "0x0ACEAC": [
+        "0xacc76"
+      ],
+      "0x0ACEF2": [
+        "0xacc80"
+      ]
+    },
+    "refs_41A5D": [
+      [
+        "0xace60",
+        9,
+        "0x9b4c"
+      ],
+      [
+        "0xaceb0",
+        5,
+        "0x9b46"
+      ]
+    ],
+    "refs_41A5C": [
+      [
+        "0xacd74",
+        12,
+        "0x6c0"
+      ],
+      [
+        "0xacd7e",
+        12,
+        "0x6c0"
+      ],
+      [
+        "0xacdc2",
+        3,
+        "0x9b44"
+      ],
+      [
+        "0xace8c",
+        12,
+        "0x1690"
+      ],
+      [
+        "0xaceb8",
+        2,
+        "0x620"
+      ]
+    ],
+    "cmd_table": {
+      "2": "06 00 0a 00",
+      "3": "14 00 1e 00"
+    },
+    "bitmap_refs": 17,
+    "advance_rule": "[0x41A5E] = [0x41A5C] if !=0 else ([0x41A5D] if 1<=v<=0x4F else 0); [0x41A5D] = [0x41952] (B->A RX 首字节); cmd 0x03 需 [0x41A5C]=3 (位图 bit3) 或 [0x41A5D]=3 (RX 首字节=3)"
+  },
+  "dynamic": {
+    "natural": {
+      "41A5D": {
+        "pc": "0x0ACE90",
+        "override": null,
+        "attempt": 0,
+        "error": null,
+        "phase": "spi",
+        "b_count": 65,
+        "cmd02_windows": [
+          0,
+          12
+        ],
+        "r0": [
+          "0x1",
+          "0x0",
+          "0x1",
+          "0x1",
+          "0x0",
+          "0x1",
+          "0x0"
+        ],
+        "mosi_first24": [
+          "0x2",
+          "0x6",
+          "0x1",
+          "0x11",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0xe5",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x2",
+          "0x6",
+          "0x1",
+          "0x11",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0xe5",
+          "0x0",
+          "0x0",
+          "0x0"
+        ]
+      },
+      "41A5C": {
+        "pc": "0x0ACEC2",
+        "override": null,
+        "attempt": 0,
+        "error": null,
+        "phase": "spi",
+        "b_count": 65,
+        "cmd02_windows": [
+          0,
+          12
+        ],
+        "r0": [
+          "0x0",
+          "0x2",
+          "0x2",
+          "0x0",
+          "0x0"
+        ],
+        "mosi_first24": [
+          "0x2",
+          "0x6",
+          "0x1",
+          "0x11",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0xe5",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x2",
+          "0x6",
+          "0x1",
+          "0x11",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0xe5",
+          "0x0",
+          "0x0",
+          "0x0"
+        ]
+      },
+      "41A5E": {
+        "pc": "0x0ACF0C",
+        "override": null,
+        "attempt": 0,
+        "error": null,
+        "phase": "spi",
+        "b_count": 65,
+        "cmd02_windows": [
+          0,
+          12
+        ],
+        "r0": [
+          "0x1",
+          "0x2",
+          "0x2",
+          "0x1",
+          "0x1"
+        ],
+        "mosi_first24": [
+          "0x2",
+          "0x6",
+          "0x1",
+          "0x11",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0xe5",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x2",
+          "0x6",
+          "0x1",
+          "0x11",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0xe5",
+          "0x0",
+          "0x0",
+          "0x0"
+        ]
+      }
+    },
+    "counterfactual": {
+      "41A5D": {
+        "pc": "0x0ACE90",
+        "override": 3,
+        "attempt": 0,
+        "error": null,
+        "phase": "spi",
+        "b_count": 8,
+        "cmd02_windows": [],
+        "r0": [
+          "0x3"
+        ],
+        "mosi_first24": []
+      },
+      "41A5E": {
+        "pc": "0x0ACF0C",
+        "override": 3,
+        "attempt": 0,
+        "error": null,
+        "phase": "spi",
+        "b_count": 8,
+        "cmd02_windows": [],
+        "r0": [
+          "0x3"
+        ],
+        "mosi_first24": []
+      }
+    }
+  }
+}
