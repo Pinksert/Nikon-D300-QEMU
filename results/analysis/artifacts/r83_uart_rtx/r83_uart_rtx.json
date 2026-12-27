@@ -1,0 +1,1049 @@
+{
+  "round": 83,
+  "topic": "FR80 MB91610 UART FCR0:FSET/FLD/FLST transmit FIFO retransmission control",
+  "spec": "MB91610 FR80 Hardware Manual Ch.24 §24.4.7 Table 24-9 / §24.4.8 Table 24-23 / §24.21.10 Table 24-46",
+  "pass": 23,
+  "fail": 0,
+  "static": {
+    "manual_vectors": 38
+  },
+  "dynamic": {
+    "selftest": {
+      "test_count": 38,
+      "tests": [
+        {
+          "tag": "txfifo_fsel0_fifo1",
+          "fcr1": 4,
+          "fcr0": 15,
+          "sv": 0,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "txfifo_fsel1_fifo2",
+          "fcr1": 5,
+          "fcr0": 15,
+          "sv": 0,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 0,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "txfifo_fcr1_0c",
+          "fcr1": 12,
+          "fcr0": 15,
+          "sv": 0,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "txfifo_fcr1_0d",
+          "fcr1": 13,
+          "fcr0": 15,
+          "sv": 0,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 0,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "txfemask_fsel0_fe1",
+          "fcr1": 4,
+          "fcr0": 15,
+          "sv": 0,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 0,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "txfemask_fsel1_fe2",
+          "fcr1": 5,
+          "fcr0": 15,
+          "sv": 0,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 0,
+          "got": 2,
+          "expect": 2,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "txfeon_fsel0_fe1_on",
+          "fcr1": 4,
+          "fcr0": 1,
+          "sv": 0,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 0,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "txfeon_fsel0_fe2_no",
+          "fcr1": 4,
+          "fcr0": 2,
+          "sv": 0,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "txfeon_fsel1_fe1_no",
+          "fcr1": 5,
+          "fcr0": 1,
+          "sv": 0,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "txfeon_fsel1_fe2_on",
+          "fcr1": 5,
+          "fcr0": 2,
+          "sv": 0,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 0,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "flste_fcr1_04_no",
+          "fcr1": 4,
+          "fcr0": 15,
+          "sv": 0,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "flste_fcr1_14_yes",
+          "fcr1": 20,
+          "fcr0": 15,
+          "sv": 0,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 0,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "flste_fcr1_10_yes",
+          "fcr1": 16,
+          "fcr0": 15,
+          "sv": 0,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 0,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fdrq_fcr1_00_no",
+          "fcr1": 0,
+          "fcr0": 15,
+          "sv": 0,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fdrq_fcr1_04_yes",
+          "fcr1": 4,
+          "fcr0": 15,
+          "sv": 0,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 0,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fdrq_fcr1_0c_yes",
+          "fcr1": 12,
+          "fcr0": 15,
+          "sv": 0,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 0,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "txirq_ftie0_fdrq1",
+          "fcr1": 4,
+          "fcr0": 15,
+          "sv": 0,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "txirq_ftie1_fdrq1",
+          "fcr1": 6,
+          "fcr0": 15,
+          "sv": 0,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 0,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "txirq_ftie1_fdrq0",
+          "fcr1": 2,
+          "fcr0": 15,
+          "sv": 0,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fset_wr1_save5",
+          "fcr1": 4,
+          "fcr0": 16,
+          "sv": 1,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 0,
+          "got": 5,
+          "expect": 5,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fset_wr0_keep2",
+          "fcr1": 4,
+          "fcr0": 0,
+          "sv": 1,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 0,
+          "got": 2,
+          "expect": 2,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fset_flst_wr1_save7",
+          "fcr1": 4,
+          "fcr0": 80,
+          "sv": 1,
+          "rp": 7,
+          "wp": 3,
+          "srp": 2,
+          "flst": 1,
+          "got": 7,
+          "expect": 7,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "flst_hit_wp3_saved3",
+          "fcr1": 20,
+          "fcr0": 15,
+          "sv": 1,
+          "rp": 5,
+          "wp": 3,
+          "srp": 3,
+          "flst": 0,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "flst_miss_wp4_saved3",
+          "fcr1": 20,
+          "fcr0": 15,
+          "sv": 1,
+          "rp": 5,
+          "wp": 4,
+          "srp": 3,
+          "flst": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "flst_flste0_no",
+          "fcr1": 4,
+          "fcr0": 15,
+          "sv": 1,
+          "rp": 5,
+          "wp": 3,
+          "srp": 3,
+          "flst": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "flst_nosaved_no",
+          "fcr1": 20,
+          "fcr0": 15,
+          "sv": 0,
+          "rp": 5,
+          "wp": 3,
+          "srp": 3,
+          "flst": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "flstclr_wr1_clear",
+          "fcr1": 4,
+          "fcr0": 64,
+          "sv": 0,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 1,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "flstclr_wr1_already0",
+          "fcr1": 4,
+          "fcr0": 64,
+          "sv": 0,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "flstclr_wr0_keep",
+          "fcr1": 4,
+          "fcr0": 0,
+          "sv": 0,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 1,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "flstfcl_fsel0_cl1",
+          "fcr1": 4,
+          "fcr0": 4,
+          "sv": 0,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 1,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "flstfcl_fsel0_cl2_no",
+          "fcr1": 4,
+          "fcr0": 8,
+          "sv": 0,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 1,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "flstfcl_fsel1_cl2",
+          "fcr1": 5,
+          "fcr0": 8,
+          "sv": 0,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 1,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "flstfcl_fsel1_cl1_no",
+          "fcr1": 5,
+          "fcr0": 4,
+          "sv": 0,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 1,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fld_ok_reload2",
+          "fcr1": 4,
+          "fcr0": 32,
+          "sv": 1,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 0,
+          "got": 2,
+          "expect": 2,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fld_flst1_no",
+          "fcr1": 4,
+          "fcr0": 32,
+          "sv": 1,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 1,
+          "got": 5,
+          "expect": 5,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fld_fe_on_no",
+          "fcr1": 4,
+          "fcr0": 33,
+          "sv": 1,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 0,
+          "got": 5,
+          "expect": 5,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fld_wr0_no",
+          "fcr1": 4,
+          "fcr0": 0,
+          "sv": 1,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 0,
+          "got": 5,
+          "expect": 5,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fld_nosaved_no",
+          "fcr1": 4,
+          "fcr0": 32,
+          "sv": 0,
+          "rp": 5,
+          "wp": 3,
+          "srp": 2,
+          "flst": 0,
+          "got": 5,
+          "expect": 5,
+          "verdict": "PASS"
+        }
+      ]
+    },
+    "on": {
+      "state_count": 160,
+      "events": [
+        "fcr",
+        "fcr0",
+        "tdr"
+      ],
+      "samples": [
+        {
+          "base": "00080",
+          "event": "fcr",
+          "fcr1": 4,
+          "fcr0": 0,
+          "tx_fifo": 0,
+          "fe_on": 0,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        },
+        {
+          "base": "00080",
+          "event": "fcr0",
+          "fcr1": 4,
+          "fcr0": 12,
+          "tx_fifo": 0,
+          "fe_on": 0,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        },
+        {
+          "base": "00080",
+          "event": "fcr",
+          "fcr1": 4,
+          "fcr0": 12,
+          "tx_fifo": 0,
+          "fe_on": 0,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        },
+        {
+          "base": "00080",
+          "event": "fcr",
+          "fcr1": 4,
+          "fcr0": 12,
+          "tx_fifo": 0,
+          "fe_on": 0,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        },
+        {
+          "base": "00080",
+          "event": "fcr0",
+          "fcr1": 4,
+          "fcr0": 12,
+          "tx_fifo": 0,
+          "fe_on": 0,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        },
+        {
+          "base": "00080",
+          "event": "fcr",
+          "fcr1": 4,
+          "fcr0": 12,
+          "tx_fifo": 0,
+          "fe_on": 0,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        },
+        {
+          "base": "00080",
+          "event": "fcr0",
+          "fcr1": 4,
+          "fcr0": 13,
+          "tx_fifo": 0,
+          "fe_on": 1,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        },
+        {
+          "base": "00080",
+          "event": "fcr0",
+          "fcr1": 4,
+          "fcr0": 15,
+          "tx_fifo": 0,
+          "fe_on": 1,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        },
+        {
+          "base": "00080",
+          "event": "tdr",
+          "fcr1": 4,
+          "fcr0": 15,
+          "tx_fifo": 0,
+          "fe_on": 1,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        },
+        {
+          "base": "00080",
+          "event": "tdr",
+          "fcr1": 4,
+          "fcr0": 15,
+          "tx_fifo": 0,
+          "fe_on": 1,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        },
+        {
+          "base": "00080",
+          "event": "fcr",
+          "fcr1": 4,
+          "fcr0": 15,
+          "tx_fifo": 0,
+          "fe_on": 1,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        },
+        {
+          "base": "00080",
+          "event": "fcr0",
+          "fcr1": 4,
+          "fcr0": 12,
+          "tx_fifo": 0,
+          "fe_on": 0,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        },
+        {
+          "base": "00080",
+          "event": "fcr",
+          "fcr1": 4,
+          "fcr0": 12,
+          "tx_fifo": 0,
+          "fe_on": 0,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        },
+        {
+          "base": "00080",
+          "event": "fcr",
+          "fcr1": 4,
+          "fcr0": 12,
+          "tx_fifo": 0,
+          "fe_on": 0,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        },
+        {
+          "base": "00080",
+          "event": "fcr0",
+          "fcr1": 4,
+          "fcr0": 12,
+          "tx_fifo": 0,
+          "fe_on": 0,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        },
+        {
+          "base": "00080",
+          "event": "fcr",
+          "fcr1": 4,
+          "fcr0": 12,
+          "tx_fifo": 0,
+          "fe_on": 0,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        },
+        {
+          "base": "00080",
+          "event": "fcr0",
+          "fcr1": 4,
+          "fcr0": 13,
+          "tx_fifo": 0,
+          "fe_on": 1,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        },
+        {
+          "base": "00080",
+          "event": "fcr0",
+          "fcr1": 4,
+          "fcr0": 15,
+          "tx_fifo": 0,
+          "fe_on": 1,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        },
+        {
+          "base": "00080",
+          "event": "tdr",
+          "fcr1": 4,
+          "fcr0": 15,
+          "tx_fifo": 0,
+          "fe_on": 1,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        },
+        {
+          "base": "00080",
+          "event": "tdr",
+          "fcr1": 4,
+          "fcr0": 15,
+          "tx_fifo": 0,
+          "fe_on": 1,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        },
+        {
+          "base": "00080",
+          "event": "fcr0",
+          "fcr1": 4,
+          "fcr0": 12,
+          "tx_fifo": 0,
+          "fe_on": 0,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        },
+        {
+          "base": "00080",
+          "event": "fcr",
+          "fcr1": 4,
+          "fcr0": 12,
+          "tx_fifo": 0,
+          "fe_on": 0,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        },
+        {
+          "base": "00080",
+          "event": "fcr",
+          "fcr1": 4,
+          "fcr0": 12,
+          "tx_fifo": 0,
+          "fe_on": 0,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        },
+        {
+          "base": "00080",
+          "event": "fcr0",
+          "fcr1": 4,
+          "fcr0": 13,
+          "tx_fifo": 0,
+          "fe_on": 1,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        },
+        {
+          "base": "00080",
+          "event": "fcr0",
+          "fcr1": 4,
+          "fcr0": 15,
+          "tx_fifo": 0,
+          "fe_on": 1,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        },
+        {
+          "base": "00080",
+          "event": "fcr",
+          "fcr1": 4,
+          "fcr0": 15,
+          "tx_fifo": 0,
+          "fe_on": 1,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        },
+        {
+          "base": "00080",
+          "event": "tdr",
+          "fcr1": 4,
+          "fcr0": 15,
+          "tx_fifo": 0,
+          "fe_on": 1,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        },
+        {
+          "base": "00080",
+          "event": "tdr",
+          "fcr1": 4,
+          "fcr0": 15,
+          "tx_fifo": 0,
+          "fe_on": 1,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        },
+        {
+          "base": "00080",
+          "event": "tdr",
+          "fcr1": 4,
+          "fcr0": 15,
+          "tx_fifo": 0,
+          "fe_on": 1,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        },
+        {
+          "base": "00080",
+          "event": "tdr",
+          "fcr1": 4,
+          "fcr0": 15,
+          "tx_fifo": 0,
+          "fe_on": 1,
+          "flste": 0,
+          "fdrq": 1,
+          "tx_irq": 0,
+          "flst": 0,
+          "rp_out": 0
+        }
+      ],
+      "fcr0_dist": [
+        0,
+        12,
+        13,
+        15
+      ],
+      "events_dist": [
+        "fcr",
+        "fcr0",
+        "tdr"
+      ],
+      "fe_on_dist": [
+        0,
+        1
+      ],
+      "flst_wr_dist": [
+        0
+      ]
+    },
+    "off": {
+      "rtx_state_lines": []
+    }
+  },
+  "checks": [
+    {
+      "name": "静态:d300_uart_rtx.h FSET/FLD/FLST 函数声明齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_uart_rtx.c 一手 Table 24-9/24-46 锚点与 11 纯函数齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:nikon_d300.c A-CPU UART 默认关 RTX 接线齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:hw/fr/meson.build 已纳入 d300_uart_rtx.c",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_RTX",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_RTX_LOG",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_RTX_SELFTEST",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:纯函数重放 38 条 FR80 手册样例 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:FSEL 选 TX FIFO 与 RX 相反（非恒真）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:FSET=1 才保存读指针、写 0 保持（反事实）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:FLST 置位需 FLSTE=1 && saved_valid && wp==srp（反事实）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:FLST 复位仅对应 TX FIFO 的 FCLx / 写 1 FLST（反事实）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:FLD 重载需 FLD=1 && !FLST && TX FIFO 禁能 && 已保存（反事实）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:发送 FIFO 中断 FTIE && FDRQ 非恒真",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:开 D300_A_UART_RTX 自检重放全部 38 条手册样例",
+      "ok": true,
+      "detail": "got=38 expect=38"
+    },
+    {
+      "name": "动态:38 条 FR-UART-RTX-TEST 经真实纯函数 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:每条 tag/fcr1/fcr0/sv/rp/wp/srp/flst/expect 与手册样例表一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:客户机自然写 FCR/FBYTE 触发 RTX-STATE 行",
+      "ok": true,
+      "detail": "state_count=160"
+    },
+    {
+      "name": "动态:全部 RTX-STATE 行按 FR80 纯函数 + 状态机重放 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:客户机自然 FCR0 取值非恒真（多值）",
+      "ok": true,
+      "detail": "fcr0_dist=[0, 12, 13, 15]"
+    },
+    {
+      "name": "动态:RTX-STATE 覆盖 fcr/fcr0/tdr 多类事件且 fe_on 非恒真",
+      "ok": true,
+      "detail": "events=['fcr', 'fcr0', 'tdr'] fe_on=[0, 1]"
+    },
+    {
+      "name": "动态:自然启动 FCR0:FLST/FSET/FLD 写位恒 0（边界如实记录，由 38 条自检覆盖）",
+      "ok": true,
+      "detail": "flst_wr=[0]"
+    },
+    {
+      "name": "动态:默认关组 0 条 RTX-STATE（默认 FCR/TDR 写路径逐字节零改动）",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

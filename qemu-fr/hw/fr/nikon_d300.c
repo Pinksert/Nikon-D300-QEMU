@@ -44,6 +44,7 @@
 #include "d300_uart_fcr.h"
 #include "d300_uart_smr.h"
 #include "d300_uart_frii.h"
+#include "d300_uart_rtx.h"
 #include "d300_dim.h"
 #include "d300_done.h"
 #include "d300_expeed.h"
@@ -1174,6 +1175,17 @@ typedef struct D300AUart {
      * 读 RDR / 禁能 FIFO 清 0 重计；默认 frii=0 逐字节零改动。 */
     int frii;
     int64_t frii_last_ns;
+    /* Round 83: FR80 FCR0:FSET/FLD/FLST 与 FCR1:FLSTE/FDRQ/FTIE/FSEL
+     * 发送 FIFO 指针保存/重载/重传丢失模型（默认关 D300_A_UART_RTX=1）。
+     * 仅 UART1(reg_size>=16) 在 FCR/TDR 写路径输出 RTX-STATE 诊断并推进
+     * 指针快照：rtx_rp/rtx_wp 为 6 位发送 FIFO 读/写指针，rtx_saved_rp 为
+     * FSET 保存点，rtx_flst 为 FLST 数据丢失标志；默认 rtx=0 零改动。 */
+    int rtx;
+    int rtx_rp;
+    int rtx_wp;
+    int rtx_saved_rp;
+    int rtx_saved_valid;
+    bool rtx_flst;
 } D300AUart;
 
 /* 零延迟单字节映射，结果写 out[0]，恒返回 1。
@@ -1353,6 +1365,54 @@ static void d300_a_uart_frii_diag(D300AUart *u, const char *event)
                   match ? 1 : 0, idle_rdrf ? 1 : 0, rdrf ? 1 : 0);
 }
 
+/* Round 83：FR80 MB91610 §24.4.7 Table 24-9 / §24.4.8 Table 24-23 /
+ * §24.21.10 Table 24-46 FSET/FLD/FLST 发送 FIFO 重传控制诊断行。
+ * 仅在启用新模型（u->rtx）时由 UART1 FCR/TDR 写路径调用，输出纯函数
+ * 全部输入与结果，供探针逐行确定性重放；默认关路径不调用。 */
+static void d300_a_uart_rtx_diag(D300AUart *u, const char *event)
+{
+    uint8_t fcr1 = u->regs[0x0e];
+    uint8_t fcr0 = u->regs[0x0f];
+
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-A-UART[0x%05llx]: RTX-STATE %s fcr1=0x%02x fcr0=0x%02x "
+                  "tx_fifo=%d fe_on=%d flste=%d fdrq=%d tx_irq=%d "
+                  "fset=%d fld=%d flst_wr=%d sv=%d rp=%d wp=%d srp=%d "
+                  "clr_flst=%d clr_fcl=%d flst=%d rp_out=%d\n",
+                  (unsigned long long)u->base, event, fcr1, fcr0,
+                  d300_uart_rtx_tx_fifo(fcr1),
+                  d300_uart_rtx_tx_fe_on(fcr0, fcr1) ? 1 : 0,
+                  d300_uart_rtx_flste_enabled(fcr1) ? 1 : 0,
+                  d300_uart_rtx_fdrq(fcr1) ? 1 : 0,
+                  d300_uart_rtx_tx_irq(fcr1) ? 1 : 0,
+                  (fcr0 & D300_UART_FCR0_FSET) ? 1 : 0,
+                  (fcr0 & D300_UART_FCR0_FLD) ? 1 : 0,
+                  (fcr0 & D300_UART_FCR0_FLST) ? 1 : 0,
+                  u->rtx_saved_valid, u->rtx_rp, u->rtx_wp, u->rtx_saved_rp,
+                  d300_uart_rtx_flst_clr(fcr0, u->rtx_flst) ? 1 : 0,
+                  d300_uart_rtx_flst_clr_on_fcl(fcr0, fcr1,
+                                                u->rtx_flst) ? 1 : 0,
+                  u->rtx_flst ? 1 : 0, u->rtx_rp);
+}
+
+/* Round 83：按当前 FCR0/FCR1 与指针快照推进 RTX 状态（仅 FCR0 写路径调用）。
+ * Table 24-46：FSET=1 保存读指针；写 1 到 FLST 或对应 FCLx 复位 FLST；
+ * FLD=1 且 FLST=0 且发送 FIFO 禁能时重载读指针。 */
+static void d300_a_uart_rtx_on_fcr0(D300AUart *u, uint8_t fcr0)
+{
+    uint8_t fcr1 = u->regs[0x0e];
+
+    if (fcr0 & D300_UART_FCR0_FSET) {
+        u->rtx_saved_rp = u->rtx_rp;
+        u->rtx_saved_valid = 1;
+    }
+    u->rtx_flst = d300_uart_rtx_flst_clr(fcr0, u->rtx_flst);
+    u->rtx_flst = d300_uart_rtx_flst_clr_on_fcl(fcr0, fcr1, u->rtx_flst);
+    u->rtx_rp = d300_uart_rtx_fld_reload(
+        fcr0, u->rtx_flst, d300_uart_rtx_tx_fe_on(fcr0, fcr1),
+        u->rtx_saved_valid != 0, u->rtx_saved_rp, u->rtx_rp);
+}
+
 static void d300_a_uart_rx_poll(D300AUart *u)
 {
     uint8_t rx;
@@ -1470,6 +1530,13 @@ static void d300_a_uart_tx_advance(D300AUart *u)
         uint8_t prev = u->regs[0];
         u->regs[0] = d300_uart_tx_on_shift_start(u->regs[0]);
         u->tx_shift_pending = 0;
+        if (u->rtx) {
+            /* 一字节开始移出 → 发送 FIFO 读指针前进（6 位环形）。 */
+            u->rtx_rp = (u->rtx_rp + 1) & 0x3f;
+            if (d300_env_on("D300_A_UART_RTX_LOG")) {
+                d300_a_uart_rtx_diag(u, "shift");
+            }
+        }
         d300_a_uart_tx_log(u, "shift", prev);
     }
     if (!u->tx_shift_pending) {
@@ -1684,9 +1751,30 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
                 && d300_env_on("D300_A_UART_FRIIE_LOG")) {
                 d300_a_uart_frii_diag(u, "wr");
             }
+            if (u->rtx && u->reg_size >= 16 && a >= 0x0c && a <= 0x0f) {
+                if (a == 0x0f) {
+                    d300_a_uart_rtx_on_fcr0(u, b);
+                }
+                if (d300_env_on("D300_A_UART_RTX_LOG")) {
+                    d300_a_uart_rtx_diag(u, a == 0x0f ? "fcr0" : "fcr");
+                }
+            }
             if (a == u->dr_off) {
                 qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: tx 0x%02x (pc=0x%08x)\n",
                               (unsigned long long)u->base, b, u->env ? u->env->pc : 0);
+                if (u->rtx && u->reg_size >= 16) {
+                    /* Table 24-46：FLSTE=1 且写指针命中 FSET 保存点时写 FIFO
+                     * → FLST=1（重传数据丢失）；写指针环形前进。 */
+                    uint8_t fcr1 = u->regs[0x0e];
+                    if (d300_uart_rtx_flst_on_tdr(fcr1, u->rtx_saved_valid != 0,
+                                                  u->rtx_wp, u->rtx_saved_rp)) {
+                        u->rtx_flst = true;
+                    }
+                    u->rtx_wp = (u->rtx_wp + 1) & 0x3f;
+                    if (d300_env_on("D300_A_UART_RTX_LOG")) {
+                        d300_a_uart_rtx_diag(u, "tdr");
+                    }
+                }
                 if (u->ssr_tx) {
                     /* Table 24-7 / §24.5.3：写 TDR 清 TDRE/TBI、清发送中断请求。 */
                     uint8_t tx_prev = u->regs[0];
@@ -1856,6 +1944,8 @@ static D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
     /* Round 82：FR80 FRIIE 8 时钟接收空闲检测，默认关 D300_A_UART_FRIIE=1。 */
     u->frii = d300_env_on("D300_A_UART_FRIIE");
     u->frii_last_ns = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+    /* Round 83：FR80 FSET/FLD/FLST 发送 FIFO 重传控制，默认关 D300_A_UART_RTX=1。 */
+    u->rtx = d300_env_on("D300_A_UART_RTX");
     if (sp && sp[0]) {
         int fd = socket(AF_UNIX, SOCK_STREAM, 0);
         if (fd >= 0) {
@@ -2183,6 +2273,12 @@ static void d300_a_init(MachineState *machine)
     if (d300_env_on("D300_A_UART_FRIIE")
         && d300_env_on("D300_A_UART_FRIIE_SELFTEST")) {
         d300_uart_frii_selftest();
+    }
+    /* Round 83：设备级一次性自检（D300_A_UART_RTX_SELFTEST=1），
+     * 经真实纯函数重放 38 条 FR80 Table 24-9 / 24-23 / 24-46 样例。 */
+    if (d300_env_on("D300_A_UART_RTX")
+        && d300_env_on("D300_A_UART_RTX_SELFTEST")) {
+        d300_uart_rtx_selftest();
     }
     if (d300_env_on("D300_A_AF")) {
         D300AAf *a = g_new0(D300AAf, 1);
