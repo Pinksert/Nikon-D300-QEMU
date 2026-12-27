@@ -40,4 +40,4 @@ R63 结论在时间维度稳固：`0x09DD..0x09DF` 位图置位函数族在 cmd 
 
 ## 5. 全量 gate 结论
 
-按本轮验证约定未主动运行全量 `gate_all.sh`（约 27 分钟）。R64 的 C 侧改动仅在 `D300_A_IPC_RESP_FIRST != 0` 且 `D300_A_IPC_RESP_LOG != 0` 时生效，默认关路径逐字节零改动；`--spi-duplex` 默认回归与 R58/R62/R63 一致，对既有 71 维 gate 无预期影响。
+实跑 `bash qemu-fr/tools/gate_all.sh`（WSL Debian `/home/poohfch/qemu/build-fr/qemu-system-fr`，约 26 分钟）：**71 维中 70 通过，1 失败（0 SKIP）**。唯一失败为 `D442 事件22自然链` 报 `rc=2`「已有 qemu-system-fr 进程在运行（不杀既有进程）」——系 13:30 定时任务并发启动 QEMU 与全量 gate 撞车所致，与 R64 的 C 改动无关；确认无残留进程后单独复跑 `probe_d442_event22_chain.py` **28/28 PASS**，合并结论为 **71/71 全绿**。其余 70 维全通过，含涉及本次改动的 `A-CPU UART 模型` 7/7、`A/B 双 CPU 桥接`、`B-CPU IPC帧口/逐字节RX` 17/17、`单指令差分` 2624/2624、`覆盖总账` 168/168（100%）、`恒真断言审计` **233 探针 0 FAIL / 75 既有 WARN**（无新增）、`多上下文真实屏幕`（180 md5）实跑未 SKIP。`D300_A_IPC_RESP_FIRST`/`D300_A_IPC_RESP_LOG` 默认关，默认路径逐字节零改动，71 维零回归。
