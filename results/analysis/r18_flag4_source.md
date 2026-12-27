@@ -1,7 +1,7 @@
 # R18-B：Task6 `wai_flg(4,0x780)` 触发源继续溯源（vec 0x11/0x25、槽 0x3F020/0x3F07C、`[0x560]` bit3）
 
 > 探针：`qemu-fr/tools/probe_r18_flag4_source.py`；证据：`results/analysis/artifacts/r18_flag4_source/r18_flag4_source.json`。
-> QEMU：base 两组用旧副本 `/home/poohfch/d300work/r18_flag4/qemu-system-fr`；`xfer_on` 组用主线新二进制副本 `/home/poohfch/d300work/r18_flag4/qemu-system-fr.new`（2026-12-24 11:55，34,046,448 B，含 `D300_A_XFER524/534` 器件）；均只读运行。
+> QEMU：base 两组用旧副本 `<WORK>/r18_flag4/qemu-system-fr`；`xfer_on` 组用主线新二进制副本 `<WORK>/r18_flag4/qemu-system-fr.new`（2026-12-24 11:55，34,046,448 B，含 `D300_A_XFER524/534` 器件）；均只读运行。
 > 环境（GDB 仅 `cont`/`interrupt` + 只读快照，不挂断点、不强写 RAM/flag）：
 > base：`D300_A_ADC=1 D300_A_TICK=1 D300_TIMER_VEC=0x2B D300_TIMER_MS=2 D300_A_DISPATCH=1 D300_A_UART1=1 D300_A_UART1_IRQ=1 D300_A_UART1_SOCK=<sock> D300_A_D592=1 D300_A_AF=1`；
 > `xfer_on`：base 环境 + `D300_A_XFER524=1` + `D300_A_XFER534=1`；

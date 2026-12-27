@@ -248,7 +248,7 @@
 
 ```
 env D300_DISPATCH=1 D300_EVT=1 D300_DONE=1 D300_SER50_RDY7=1 D300_DEV5C=1 D300_DUAL60_RAM=1 \
-  ~/qemu/build-fr/qemu-system-fr -M d300-b -bios B3000111.bin \
+  qemu-system-fr -M d300-b -bios B3000111.bin \
   -global fr-cpu.tick-every=20000 -global fr-cpu.tick-after=200000 \
   -global fr-cpu.dtrace...（trace-insn 足够覆盖到 ≥600000 步即可看到 0x15C89A/0x15C8DC）
 ```
@@ -361,5 +361,5 @@ cd ../emu && python3 fr_dis.py 0x12E602 0x12E640
 cd ../qemu-fr && python3 tools/setflg_sites.py --flag 3 | awk 'NR==1||$0~/0x80/'
 
 # 5) 轨迹逐点（小写补零 8 位，第 2 列才是 PC）
-wsl.exe -e bash -lc 'cd ~/d300work && awk '\''{k=$2; if(k~/^0012(00ac|049a|dfae|e630|013c)$|^0015(c894|c89a|c8dc)$/){c[k]++; if(!(k in f))f[k]=$1}} END{for(k in c)printf "%s %d %s\n",k,c[k],f[k]}'\'' k38.tr'
+wsl.exe -e bash -lc 'cd <WORK> && awk '\''{k=$2; if(k~/^0012(00ac|049a|dfae|e630|013c)$|^0015(c894|c89a|c8dc)$/){c[k]++; if(!(k in f))f[k]=$1}} END{for(k in c)printf "%s %d %s\n",k,c[k],f[k]}'\'' k38.tr'
 ```

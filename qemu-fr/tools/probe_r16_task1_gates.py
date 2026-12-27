@@ -49,7 +49,7 @@ EMU_DIR = os.path.join(REPO, "emu")
 if EMU_DIR not in sys.path:
     sys.path.insert(0, EMU_DIR)
 
-QEMU = os.environ.get("QEMU") or "/home/poohfch/qemu/build-fr/qemu-system-fr"
+QEMU = os.environ.get("QEMU") or "<QEMU_BUILD>/qemu-system-fr"
 FWA = os.environ.get("FWA", os.path.join(REPO, "data", "A3000111.bin"))
 HDR_C = os.path.join(REPO, "qemu-fr", "hw", "fr", "nikon_d300.c")
 ART_DIR = Path(REPO) / "results" / "analysis" / "artifacts" / "r16_task1_gates"

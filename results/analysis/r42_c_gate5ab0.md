@@ -6,9 +6,9 @@
 - 计数：**PASS=25，FAIL=0，INFO=7，STATIC=6，local_qemu_runs=0**。
 
 > 交付路径（WSL 绝对路径）：
-> - 探针：`/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/qemu-fr/tools/probe_r42_c_gate5ab0.py`
-> - 报告：`/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/r42_c_gate5ab0.md`
-> - 工件：`/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r42_c_gate5ab0/r42_c_gate5ab0.json`
+> - 探针：`<WORKSPACE>/D300-emulator-analysis/qemu-fr/tools/probe_r42_c_gate5ab0.py`
+> - 报告：`<WORKSPACE>/D300-emulator-analysis/results/analysis/r42_c_gate5ab0.md`
+> - 工件：`<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r42_c_gate5ab0/r42_c_gate5ab0.json`
 
 ---
 
@@ -164,9 +164,9 @@
 
 ## 5. 既有工件回放（探针 G 组）
 
-- 回放范围：`results/analysis/artifacts/**/*.json`、`~/d300work/ctx_*.json`、`gate_*.log`、`ctx_*.log`（本地仓库口径）。
+- 回放范围：`results/analysis/artifacts/**/*.json`、`<WORK>/ctx_*.json`、`gate_*.log`、`ctx_*.log`（本地仓库口径）。
 - 命中既有 JSON **13 份**：`language_blocks`、`language_switch`、`r20_key_flag12/static_r20`、`r22_key_flag12`、`r26_dev700_dispatch`、`r27_dev700_upstream`、`r28_dev700_state3`、`r29_dev700_state3_dyn`、`r30_dev700_gate_writers`、`r31_dev700_entry`、`r33_dev700_walker`、`r34_dev700_walker_dyn`、`r35_walker_table`。
-- `~/d300work` 的 `ctx_*.json/log`、`gate_*.log` 命中 **0**（无 RAM 快照或本轮 trace 日志）。
+- `<WORK>` 的 `ctx_*.json/log`、`gate_*.log` 命中 **0**（无 RAM 快照或本轮 trace 日志）。
 
 ### 5.1 观测到的自然值（旧观察，非本轮动态快照）
 
@@ -210,7 +210,7 @@
 ## 8. 复现命令与清理
 
 ```bash
-cd /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis
+cd <WORKSPACE>/D300-emulator-analysis
 PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile qemu-fr/tools/probe_r42_c_gate5ab0.py
 PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/probe_r42_c_gate5ab0.py
 ```
@@ -218,5 +218,5 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/probe_r42_c_gate5ab0.py
 - 退出码：0=PASS，1=FAIL，2=环境/用法错误；本轮退出 0。
 - 计数：`PASS=25 FAIL=0 INFO=7 STAT=6 local_qemu_runs=0`（含 S1–S8 计算基址链检查）。
 - 本轮临时文件：`/tmp/r42_c_*`（已删），`qemu-fr/tools/__pycache__/probe_r42_c_gate5ab0*.pyc`（已清）。
-- `~/d300work` 保留既有 `B3000112.bin`、`ctx_*.raw`、`gate_*.log` 等 gate 必需文件；本轮未在该目录新增 trace/探针工作目录。
+- `<WORK>` 保留既有 `B3000112.bin`、`ctx_*.raw`、`gate_*.log` 等 gate 必需文件；本轮未在该目录新增 trace/探针工作目录。
 - 未修改：`KNOWN_ISSUES.md`、`README.md`、`README*`、`docs/*`、`gate_all.sh`、既有探针；未动 `qemu-fr/hw/fr`；未碰 `probe_r42_a*` / `probe_r42_b*`。

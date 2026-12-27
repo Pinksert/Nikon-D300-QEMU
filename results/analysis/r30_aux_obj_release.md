@@ -4,7 +4,7 @@
 - 固件：`data/B3000112.bin`（B 段基址 0x40000，TBR 0xEFC00，大端，只读；版本串 `Ver.1.12 `，探针 P0 复核）
 - 探针：`qemu-fr/tools/probe_r30_aux_obj_release.py`
 - 工件：`results/analysis/artifacts/r30_aux_obj_release/r30_aux_obj_release.json`
-- QEMU：`/home/poohfch/qemu/build-fr/qemu-system-fr`（未重建、未改 C/H）
+- QEMU：`<QEMU_BUILD>/qemu-system-fr`（未重建、未改 C/H）
 - 参照：`results/analysis/r29_aux_gate.md`、`probe_r29_aux_gate.py`、`busy_flag_clear.md`、`busy_clear_timing.md`、`gate3_source.md`、`r26_aux_cross.md`
 
 ## 口径与边界
@@ -128,13 +128,13 @@
 ## 复现命令
 
 ```bash
-cd "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis"
-D300_QEMU=/home/poohfch/qemu/build-fr/qemu-system-fr \
+cd "<WORKSPACE>/D300-emulator-analysis"
+D300_QEMU=<QEMU_BUILD>/qemu-system-fr \
 PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/probe_r30_aux_obj_release.py
 # 保留临时工件：追加 --keep
 ```
 
 ## 清理
 
-- 探针默认结束 `rmtree` 自有 work 目录 `/home/poohfch/d300work/r30_aux_obj_release`；`--keep` 可保留。
+- 探针默认结束 `rmtree` 自有 work 目录 `<WORK>/r30_aux_obj_release`；`--keep` 可保留。
 - 既有夹具未触碰：`B3000112.bin`、`ctx_*.raw`、`gate_*.log`、`r29_*` 均只读。

@@ -11,7 +11,7 @@
 ## 1. 结论先行（按证据分级）
 
 ### 1.1 实测（本轮 1 例受控实跑）
-1. 实跑配方复用 R31/R37 repro_base：QEMU `/home/poohfch/qemu/build-fr/qemu-system-fr`，`-M d300-a -bios FWA`；U3 帧 `[01 00 FE] / [02 00 00] / [03 00 00]`，poke `0x41A56:!800`（on_pc 0x0ACC84，max=1）；watch `0x3F5CD` len=1。
+1. 实跑配方复用 R31/R37 repro_base：QEMU `<QEMU_BUILD>/qemu-system-fr`，`-M d300-a -bios FWA`；U3 帧 `[01 00 FE] / [02 00 00] / [03 00 00]`，poke `0x41A56:!800`（on_pc 0x0ACC84，max=1）；watch `0x3F5CD` len=1。
 2. 结果：`total_trace_steps=14,998,761`，`truncated=false`，`stopped_by=duration`（3.0s）；UART1 发 7 包、UART3 发 3 包。
 3. `0x3F5CD` 本轮仅记录 **1 笔同值写**：`step=11577`，`old=00 → new=00`（same=True），`watch_pc=0x00080518`，`insn_pc=0x080516`；**变值写 n=0**；实跑结束 gdb 读回 `0x3F5CD=0x00`。
 4. 即在本配方、本 15M 步窗口内，**未观测到把 `0x3F5CD` 置成 06 的写事件**；本轮 1 例实跑未能在动态侧闭环写者。
@@ -87,7 +87,7 @@
 
 | 项 | 值 |
 |---|---|
-| qemu | /home/poohfch/qemu/build-fr/qemu-system-fr |
+| qemu | <QEMU_BUILD>/qemu-system-fr |
 | trace_limit | 15,000,000 |
 | 实际步数 | 14,998,761 |
 | truncated | false（未触顶） |
@@ -109,9 +109,9 @@
 
 ## 8. 工件路径
 
-- 探针：`/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/qemu-fr/tools/probe_r40_3f5cd_writer.py`
-- 报告：`/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/r40_3f5cd_writer.md`
-- 工件：`/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r40_3f5cd_writer/r40_3f5cd_writer.json`（16.7 KB，≤1MB；writers/readers/neighbors 截前 50 + total）
+- 探针：`<WORKSPACE>/D300-emulator-analysis/qemu-fr/tools/probe_r40_3f5cd_writer.py`
+- 报告：`<WORKSPACE>/D300-emulator-analysis/results/analysis/r40_3f5cd_writer.md`
+- 工件：`<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r40_3f5cd_writer/r40_3f5cd_writer.json`（16.7 KB，≤1MB；writers/readers/neighbors 截前 50 + total）
 
 ## 9. 复核工件引用
 

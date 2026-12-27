@@ -3,7 +3,7 @@
 固件 `data/B3000112.bin`（基址 `0x40000`，大端），所有地址为绝对地址。
 探针 `qemu-fr/tools/probe_key_nav3.py`；前两轮见
 [`key_physical_nav.md`](key_physical_nav.md)、[`key_physical_nav_r2.md`](key_physical_nav_r2.md)、
-[`key_matrix_full.md`](key_matrix_full.md)。私有 QEMU 构建树 `/home/poohfch/qemu-w2`
+[`key_matrix_full.md`](key_matrix_full.md)。私有 QEMU 构建树 `<QEMU_SRC>-w2`
 （`build-fr/qemu-system-fr`）；探针在工作树 `wt-p2/qemu-fr` 下运行。
 
 ---
@@ -42,13 +42,13 @@
 
 ## 二、复现命令与回归结果
 
-工作树：`D:\Documents\Workbuddy\D300模拟器\wt-p2`（WSL `/mnt/d/Documents/Workbuddy/D300模拟器/wt-p2`，
+工作树：`<WORKSPACE>\wt-p2`（WSL `<WORKSPACE>/wt-p2`，
 分支 `agent/p2`，基线 main `89e59dc`）。
 
 ```bash
-cd /mnt/d/Documents/Workbuddy/D300模拟器/wt-p2/qemu-fr
-export QEMU=/home/poohfch/qemu-w2/build-fr/qemu-system-fr
-export D300_QEMU=/home/poohfch/qemu-w2/build-fr/qemu-system-fr
+cd <WORKSPACE>/wt-p2/qemu-fr
+export QEMU=<QEMU_SRC>-w2/build-fr/qemu-system-fr
+export D300_QEMU=<QEMU_SRC>-w2/build-fr/qemu-system-fr
 
 python3 -u tools/probe_key_matrix.py     # 既有：按键矩阵 + 键码表
 python3 -u tools/probe_key_nav2.py        # 既有：sem14/TCB/状态机命中
@@ -194,8 +194,8 @@ ST（存储）。**注意 FR 的 `h` 后缀位操作立即数是掩码，不是�
 构建同步与回归：
 
 ```bash
-python3 tools/install_into_qemu.py /home/poohfch/qemu-w2
-ninja -C /home/poohfch/qemu-w2/build-fr qemu-system-fr
+python3 tools/install_into_qemu.py <QEMU_SRC>-w2
+ninja -C <QEMU_SRC>-w2/build-fr qemu-system-fr
 ```
 
 ---

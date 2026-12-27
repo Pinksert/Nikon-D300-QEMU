@@ -5,7 +5,7 @@
 - 探针：`qemu-fr/tools/probe_r67_callback_g2_chain.py`（**39 PASS / 0 FAIL**；静态 26、动态 13）
 - 产物：`results/analysis/artifacts/r67_callback_g2_chain/r67_callback_g2_chain.json`
 - 固件：`data/A3000111.bin`（基址 `0x80000`，大端）；反汇编 `emu/fr_dis.py`（`disasm_addr`）
-- 动态：WSL Debian 真实双机 QEMU（`~/qemu/build-fr/qemu-system-fr`，`SpiDuplexBridge` / `reglog-on-pc` 无侵入采样 + `setflg-on-pc` 真实 syscall 分级诊断），未改 C/H、默认路径零改动；按用户约定未跑全量 `gate_all.sh`
+- 动态：WSL Debian 真实双机 QEMU（`qemu-system-fr`，`SpiDuplexBridge` / `reglog-on-pc` 无侵入采样 + `setflg-on-pc` 真实 syscall 分级诊断），未改 C/H、默认路径零改动；按用户约定未跑全量 `gate_all.sh`
 
 ## 1. 结论先行
 
@@ -37,7 +37,7 @@
 ## 3. 复现
 
 ```bash
-cd ~/d300repo && PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/probe_r67_callback_g2_chain.py
+cd <REPO> && PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/probe_r67_callback_g2_chain.py
 ```
 
 ## 4. 验证与边界

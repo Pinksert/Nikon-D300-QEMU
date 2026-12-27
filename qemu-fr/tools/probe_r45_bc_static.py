@@ -60,7 +60,7 @@ from fr_emu import TABLE  # noqa: E402
 
 B_BASE = 0x40000
 B_FW = 0x0
-SER50_C = '/home/poohfch/qemu/hw/fr/d300_ser50.c'
+SER50_C = 'qemu/hw/fr/d300_ser50.c'
 
 CHK = {'pass': 0, 'fail': 0}
 INFOS = []

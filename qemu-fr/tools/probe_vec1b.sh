@@ -76,7 +76,7 @@ else:
     m.raise_irq(0x1B)
 m.run(max_steps=steps - cpu.steps, stop_pcs=[], spin_guard=False)
 pcs = [t[0] for t in cpu.trace]
-open(os.path.expanduser("~/d300work/v1b_%s.tr" % tag), "w").write(
+open(os.path.expanduser("<WORK>/v1b_%s.tr" % tag), "w").write(
     "".join("%d %08x 0 0\n" % (i + 1, pc) for i, pc in enumerate(pcs)))
 print("  [oracle %s] steps=%d 轨迹行=%d" % (tag, cpu.steps, len(pcs)))
 EOF
@@ -89,7 +89,7 @@ WANT = {0x12FDD0: "读0x60", 0x12FDDA: "有事件支", 0x12FDEE: "无事件支",
 counts = {}
 for tag, who in (("A", "QEMU 无EVT"), ("B", "QEMU EVT=1"),
                  ("C", "Oracle 空闲"), ("D", "Oracle 有数据")):
-    p = os.path.expanduser("~/d300work/v1b_%s.tr" % tag)
+    p = os.path.expanduser("<WORK>/v1b_%s.tr" % tag)
     c = collections.Counter()
     n = 0
     if os.path.exists(p):

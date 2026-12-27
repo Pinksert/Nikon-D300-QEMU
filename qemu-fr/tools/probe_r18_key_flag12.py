@@ -26,7 +26,7 @@
 口径：静态推断与实测分开；0 命中只记 INFO，不声称任务已唤醒。
 
 用法：
-  QEMU=/home/poohfch/d300work/r18_key/qemu-system-fr.natural \
+  QEMU=<WORK>/r18_key/qemu-system-fr.natural \
   python3 -u qemu-fr/tools/probe_r18_key_flag12.py [--keep]
 
 退出码：0=PASS 无 FAIL；1=有 FAIL；2=环境/用法错误。
@@ -53,8 +53,8 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 import probe_natural_fat32 as pnf  # noqa: E402
 
-QEMU_SRC = os.environ.get("QEMU", "/home/poohfch/d300work/r18_key/qemu-system-fr.natural")
-WORK_ROOT = Path(os.environ.get("R18_WORK", "/home/poohfch/d300work/r18_key"))
+QEMU_SRC = os.environ.get("QEMU", "<WORK>/r18_key/qemu-system-fr.natural")
+WORK_ROOT = Path(os.environ.get("R18_WORK", "<WORK>/r18_key"))
 ART = REPO / "results" / "analysis" / "artifacts" / "r18_key_flag12"
 
 TRACE_LIMIT = 40_000_000

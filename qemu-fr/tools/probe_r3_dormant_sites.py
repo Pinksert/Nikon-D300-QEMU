@@ -15,7 +15,7 @@
   - 静态可达性（函数级 call 图）不在本探针内，见 results/analysis/r3_dormant_sites.md。
 
 用法：
-    QEMU=/home/poohfch/qemu/build-fr/qemu-system-fr \
+    QEMU=<QEMU_BUILD>/qemu-system-fr \
         python3 qemu-fr/tools/probe_r3_dormant_sites.py
 
 退出码：0=PASS，1=FAIL，2=环境/用法错误。
@@ -34,7 +34,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 
 FW = os.environ.get("BIOS", str(REPO / "data" / "B3000111.bin"))
-QEMU = os.environ.get("QEMU", os.path.expanduser("~/qemu/build-fr/qemu-system-fr"))
+QEMU = os.environ.get("QEMU", os.path.expanduser("qemu-system-fr"))
 
 TASK_HDR = 0x54BFC
 TASK_BASE = 0x54C00

@@ -3,7 +3,7 @@
 import os, socket, subprocess, tempfile, threading, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-QEMU = os.environ.get("QEMU_FR", os.path.expanduser("~/qemu/build-fr/qemu-system-fr"))
+QEMU = os.environ.get("QEMU_FR", os.path.expanduser("qemu-system-fr"))
 FWB = os.path.join(ROOT, "data", "B3000111.bin")
 
 def main():

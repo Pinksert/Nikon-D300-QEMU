@@ -4,7 +4,7 @@
   "round": 25,
   "work_package": "C",
   "tag": "cross_model",
-  "fw_dir": "/mnt/d/Documents/Workbuddy/D300 firmware/D300-64GB-FAT32-analysis/firmware",
+  "fw_dir": "<WORKSPACE> firmware/D300-64GB-FAT32-analysis/firmware",
   "note": "静态跨机型对照；向量/槽/ICR 绑定位于运行期 RAM，本探针不对照；外设名称不臆断；外部固件只读。",
   "segments": [
    {
@@ -220545,43 +220545,43 @@
  "infos": [
   [
    "scan",
-   "d300_A <- /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/data/A3000111.bin"
+   "d300_A <- <WORKSPACE>/D300-emulator-analysis/data/A3000111.bin"
   ],
   [
    "scan",
-   "d300_B <- /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/data/B3000112.bin"
+   "d300_B <- <WORKSPACE>/D300-emulator-analysis/data/B3000112.bin"
   ],
   [
    "scan",
-   "d3_A <- /mnt/d/Documents/Workbuddy/D300 firmware/D300-64GB-FAT32-analysis/firmware/AD3_0203.bin"
+   "d3_A <- <WORKSPACE> firmware/D300-64GB-FAT32-analysis/firmware/AD3_0203.bin"
   ],
   [
    "scan",
-   "d3_B <- /mnt/d/Documents/Workbuddy/D300 firmware/D300-64GB-FAT32-analysis/firmware/BD3_0203.bin"
+   "d3_B <- <WORKSPACE> firmware/D300-64GB-FAT32-analysis/firmware/BD3_0203.bin"
   ],
   [
    "scan",
-   "d3x_A <- /mnt/d/Documents/Workbuddy/D300 firmware/D300-64GB-FAT32-analysis/firmware/AD3X0101.bin"
+   "d3x_A <- <WORKSPACE> firmware/D300-64GB-FAT32-analysis/firmware/AD3X0101.bin"
   ],
   [
    "scan",
-   "d3x_B <- /mnt/d/Documents/Workbuddy/D300 firmware/D300-64GB-FAT32-analysis/firmware/BD3X0102.bin"
+   "d3x_B <- <WORKSPACE> firmware/D300-64GB-FAT32-analysis/firmware/BD3X0102.bin"
   ],
   [
    "scan",
-   "d300s_A <- /mnt/d/Documents/Workbuddy/D300 firmware/D300-64GB-FAT32-analysis/firmware/a810_010200.bin"
+   "d300s_A <- <WORKSPACE> firmware/D300-64GB-FAT32-analysis/firmware/a810_010200.bin"
   ],
   [
    "scan",
-   "d300s_B <- /mnt/d/Documents/Workbuddy/D300 firmware/D300-64GB-FAT32-analysis/firmware/b810_102_.bin"
+   "d300s_B <- <WORKSPACE> firmware/D300-64GB-FAT32-analysis/firmware/b810_102_.bin"
   ],
   [
    "scan",
-   "d700_A <- /mnt/d/Documents/Workbuddy/D300 firmware/D300-64GB-FAT32-analysis/firmware/D700_0102.bin"
+   "d700_A <- <WORKSPACE> firmware/D300-64GB-FAT32-analysis/firmware/D700_0102.bin"
   ],
   [
    "scan",
-   "d700_B <- /mnt/d/Documents/Workbuddy/D300 firmware/D300-64GB-FAT32-analysis/firmware/D700_0102.bin"
+   "d700_B <- <WORKSPACE> firmware/D300-64GB-FAT32-analysis/firmware/D700_0102.bin"
   ],
   [
    "grade",

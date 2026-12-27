@@ -1,7 +1,7 @@
 # 任务 21 那一轮到底走没走 `0x1A36DA`？—— `k21.tr` 逐条路径实证
 
 固件 `data/B3000111.bin`，基址 `0x40000`，大端；本文地址一律是**内存地址**。
-运行期数字全部来自 `~/d300work/k21.tr`（8M 步，`k21.sh` 配置：
+运行期数字全部来自 `<WORK>/k21.tr`（8M 步，`k21.sh` 配置：
 `D300_SER50_STS100=0x0C D300_SER50_STS107=0x08 D300_SER50_STS104=0x04` + `D300_EVT=1` 等）。
 该文件每行是 `行号 p[1]=执行PC p[2]=? p[3]=步数`；下文标 `p[3]`（步数）与 `p[0]`（行号）两种，
 以便和任务书/旧文档的口径对上。**没有启动模拟器，也没有改任何文件**。
@@ -194,7 +194,7 @@ ch1 块 `0x1A35E2` 1 次、写表指令 `0x1A3600` **2 次**（254094 / 254184�
 - `d300_ser50.c:296` 的 `sts100` 只在 `ch >= 0 && local == R_STS0`（即 `off==0x100/0x200/0x300`，
   基址 `0x50000000`）时生效，改不到 `0x60000100`。
 - 所以"`0x15CBB2` 仍 0 次"有两种可能：**地址错** 或 **没重编译**。后者可以排除：
-  `~/qemu/build-fr/qemu-system-fr` 里 `strings` 有 `D300_SER50_STS100`，二进制时间 23:35、
+  `qemu-system-fr` 里 `strings` 有 `D300_SER50_STS100`，二进制时间 23:35、
   `k21.tr` 23:36。⇒ 开关是生效的，只是**打在另一个器件上**。
 - 旁证（oracle 口径）：`emu/frbox/dev_dual60.py` 开头写明，V45 时全机"9 次未映射读"里有
   "3 个地址 5 次落在 `0x60/0x61` 两个窗口"，**且是唯一还会影响控制流的一笔读**；
@@ -312,7 +312,7 @@ for p in [b"\x00\x1a\x36\xda"]:
 EOF
 
 # 3) 轨迹（只读）：本轮序列 + 两次调用 + 缺的门
-wsl.exe -e bash -lc 'cd ~/d300work && python3 - <<"EOF"
+wsl.exe -e bash -lc 'cd <WORK> && python3 - <<"EOF"
 import sys
 for line in open("k21.tr"):
     q=line.split()
@@ -322,5 +322,5 @@ for line in open("k21.tr"):
 EOF'
 
 # 4) 文件时间与开关是否编进二进制
-wsl.exe -e bash -lc 'ls -la ~/qemu/build-fr/qemu-system-fr ~/d300work/k21.tr; strings ~/qemu/build-fr/qemu-system-fr | grep D300_SER50_STS100'
+wsl.exe -e bash -lc 'ls -la qemu-system-fr <WORK>/k21.tr; strings qemu-system-fr | grep D300_SER50_STS100'
 ```

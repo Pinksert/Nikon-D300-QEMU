@@ -5,13 +5,13 @@
 - 运行命令：
 
   ```bash
-  MSYS_NO_PATHCONV=1 wsl.exe bash -c 'cd "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/qemu-fr" && timeout 240 python3 -u tools/probe_fw_update_negative.py'
+  MSYS_NO_PATHCONV=1 wsl.exe bash -c 'cd "<WORKSPACE>/D300-emulator-analysis/qemu-fr" && timeout 240 python3 -u tools/probe_fw_update_negative.py'
   ```
 
 - 结果：**80/80 项断言 PASS，退出码 0，总用时 62.0s**（`timeout 240` 内完成）。
 - 边界：未修改 QEMU / 固件 / 既有探针 / 闸门 / 文档；未 `git commit/push`。脚本只检查
   `pnf.WORK/fw_full_src.img` 存在（只读），所有用例在
-  `~/d300work/natfat32/fwneg_<pid>_<随机>/` 内自建独立 4 GiB 稀疏 FAT32 镜像与 7 MiB
+  `<WORK>/natfat32/fwneg_<pid>_<随机>/` 内自建独立 4 GiB 稀疏 FAT32 镜像与 7 MiB
   `D300_FLASH_IMG`（原始 `B3000112.bin`，SHA-256 前缀 `5fe04aa17f9c`），用例使用唯一端口 /
   monitor socket / 日志，结束删除自己临时目录并回收自己启动的 qemu 进程。
 - 运行前后检查到其他智能体启动的 `qemu-system-fr`（d300-a / d300-b）在运行，本探针未触碰、

@@ -1,7 +1,7 @@
 # 按键/事件注入动态实测（key_event_injection）
 
-固件 `data/B3000111.bin`；QEMU `~/qemu/build-fr/qemu-system-fr`（未重建）。所有运行均单进程串行
-（`flock -w 120 ~/d300work/qemu.lock timeout --foreground 25 bash …`），单次 20s 超时 +
+固件 `data/B3000111.bin`；QEMU `qemu-system-fr`（未重建）。所有运行均单进程串行
+（`flock -w 120 <WORK>/qemu.lock timeout --foreground 25 bash …`），单次 20s 超时 +
 `start_new_session + killpg`，共 20 次 QEMU 运行（2 次 20s 超时，其余 0.47–1.92s），收尾
 `pgrep qemu-system-fr` 为空。
 
@@ -99,9 +99,9 @@ POKE_ON_PC/POKE_SET/POKE_MAX/EVTAT_ON_PC/EVTAT_EXTRA/MEMADDR/MEMLEN/REGLOG_PC/TR
 调用时必须外层全局锁 + timeout（脚本内部另有 20s Python killpg 超时）：
 
 ```bash
-MSYS_NO_PATHCONV=1 wsl.exe bash -c "flock -w 120 /home/poohfch/d300work/qemu.lock \
+MSYS_NO_PATHCONV=1 wsl.exe bash -c "flock -w 120 <WORK>/qemu.lock \
  timeout --foreground 25 bash \
- '/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/qemu-fr/tools/probe_key_evt.sh' \
+ '<WORKSPACE>/D300-emulator-analysis/qemu-fr/tools/probe_key_evt.sh' \
  25000000 keyevt_demo - 0x1FB206 0 0x1FB206 0 0x1FB2A4 \
  '9F5A3118:!FFFF,9F5A3118:9F5B,9F5A311A:!FFFF,9F5A311A:DD30,9F58DEA4:!FFFF,9F58DEA4:0040' \
  1 0x407DC - 0x9F3E2B20 0x4B000 0 0"
@@ -187,9 +187,9 @@ MSYS_NO_PATHCONV=1 wsl.exe bash -c "flock -w 120 /home/poohfch/d300work/qemu.loc
 ## 5. 复现命令（实际执行版）
 
 ```bash
-MSYS_NO_PATHCONV=1 wsl.exe bash -c "flock -w 120 /home/poohfch/d300work/qemu.lock \
+MSYS_NO_PATHCONV=1 wsl.exe bash -c "flock -w 120 <WORK>/qemu.lock \
  timeout --foreground 25 bash \
- '/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/qemu-fr/tools/probe_key_evt.sh' \
+ '<WORKSPACE>/D300-emulator-analysis/qemu-fr/tools/probe_key_evt.sh' \
  25000000 keyevt_dea4_400000 - 0x1FB206 0 0x1FB206 0 0x1FB2A4 \
  '9F5A3118:!FFFF,9F5A3118:9F5B,9F5A311A:!FFFF,9F5A311A:DD30,9F58DEA4:!FFFF,9F58DEA4:0040' \
  1 0x407DC - 0x9F3E2B20 0x4B000 0x1FB5C4 0"
@@ -202,4 +202,4 @@ MSYS_NO_PATHCONV=1 wsl.exe bash -c "flock -w 120 /home/poohfch/d300work/qemu.loc
 - 脚本：`qemu-fr/tools/probe_key_evt.sh`
 - 数据：`results/analysis/artifacts/key_event_injection.json`、本文件
 - 画面：`results/analysis/screens/keyevt_playlist_fb0.png`、`screens/keyevt_evt400000_switch_fb0.png`
-- 临时运行产物：`~/d300work/keyevt_*`（trace 大文件已删除，无 qemu 残留）
+- 临时运行产物：`<WORK>/keyevt_*`（trace 大文件已删除，无 qemu 残留）

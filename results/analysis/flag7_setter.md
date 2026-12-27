@@ -498,7 +498,7 @@ cd ../emu && python3 fr_dis.py 0x42E72 0x42EB0
 cd ../emu && python3 fr_dis.py 0x42ECC 0x42F0C
 
 # 4) 轨迹计数（只读，小写地址！）
-wsl.exe -e bash -lc 'cd ~/d300work && for a in 15cf86 17085a 1a49ea 42e72 15cfec 15cbb2 14ee9e; do printf "%s %s %s\n" $a $(grep -c $a k19h.tr) $(grep -c $a k23.tr); done'
+wsl.exe -e bash -lc 'cd <WORK> && for a in 15cf86 17085a 1a49ea 42e72 15cfec 15cbb2 14ee9e; do printf "%s %s %s\n" $a $(grep -c $a k19h.tr) $(grep -c $a k23.tr); done'
 ```
 
 > 坑：轨迹里的地址是**小写**（`0015cf86`），大写 `grep` 永远 0 次；

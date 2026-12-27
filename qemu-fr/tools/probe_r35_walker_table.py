@@ -45,7 +45,7 @@ FW_B = REPO / "data" / "B3000112.bin"
 FW_A = REPO / "data" / "A3000111.bin"
 ART = REPO / "results" / "analysis" / "artifacts" / "r35_walker_table"
 WORK = Path(__import__("os").environ.get(
-    "D300_WORK", "/home/poohfch/d300work/r35_walker_table"))
+    "D300_WORK", "<WORK>/r35_walker_table"))
 
 BASE_B = 0x40000
 BASE_A = 0x80000

@@ -603,9 +603,9 @@ def main():
         hit = [n for n in needle if n in txt]
         if hit:
             replay["json"].append({"file": str(Path(p).relative_to(ROOT)), "hit": hit})
-    for p in glob.glob(os.path.expanduser("~/d300work/ctx_*.json")) + \
-            glob.glob(os.path.expanduser("~/d300work/gate_*.log")) + \
-            glob.glob(os.path.expanduser("~/d300work/ctx_*.log")):
+    for p in glob.glob(os.path.expanduser("<WORK>/ctx_*.json")) + \
+            glob.glob(os.path.expanduser("<WORK>/gate_*.log")) + \
+            glob.glob(os.path.expanduser("<WORK>/ctx_*.log")):
         try:
             txt = Path(p).read_text(encoding="utf-8", errors="replace")
         except OSError:
@@ -622,7 +622,7 @@ def main():
                 "R30-A 背景中“bit0=0”系读值口径笔误（0x09=0b1001）。动态命中计数仍待补。"
     })
     info("G1. 既有工件回放命中 JSON 数", "n=%d" % len(replay["json"]))
-    info("G2. ~/d300work ctx/gate 日志命中", "n=%d" % len(replay["log"]))
+    info("G2. <WORK> ctx/gate 日志命中", "n=%d" % len(replay["log"]))
 
     # ---- 静态结论 ----
     static_info("静态确证",

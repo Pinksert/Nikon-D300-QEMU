@@ -4,7 +4,7 @@ set -u
 mkdir -p "$HOME/d300work" && cd "$HOME/d300work"
 rm -f k20.tr
 env D300_DISPATCH=1 D300_EVT=1 D300_DONE=1 D300_SER50_RDY7=1 D300_DEV5C=1 \
-  ~/qemu/build-fr/qemu-system-fr -M d300-b -bios B3000111.bin \
+  qemu-system-fr -M d300-b -bios B3000111.bin \
   -global fr-cpu.tick-every=20000 -global fr-cpu.tick-after=200000 \
   -global fr-cpu.evt-every=20000 -global fr-cpu.evt-after=220000 \
   -global fr-cpu.evt2-every=20000 -global fr-cpu.evt2-after=210000 -global fr-cpu.evt2-vec=0x29 \

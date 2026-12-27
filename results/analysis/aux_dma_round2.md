@@ -1,7 +1,7 @@
 # 辅助 DMA 第二轮：自然路径核实与上游追踪（aux_dma_round2）
 
 > 对应 KNOWN_ISSUES §一.3（辅助 DMA 通道只有设备级/模型级验证，运行期未自然驱动，P1）。
-> 固件 `data/B3000112.bin`（基址 0x40000，大端）；私有构建树 `/home/poohfch/qemu-w3`。
+> 固件 `data/B3000112.bin`（基址 0x40000，大端）；私有构建树 `<QEMU_SRC>-w3`。
 > 本轮**未改设备模型**；所有运行期结论均可由下文命令复现。负结果如实记录，未把未接通说成通过。
 
 ---
@@ -32,20 +32,20 @@
 
 ### 1.1 环境与源码同步
 
-私有 QEMU 树 `/home/poohfch/qemu-w3`；wt-p3 源码先同步再重建：
+私有 QEMU 树 `<QEMU_SRC>-w3`；wt-p3 源码先同步再重建：
 
 ```bash
-cd "/mnt/d/Documents/Workbuddy/D300模拟器/wt-p3/qemu-fr"
-python3 tools/install_into_qemu.py /home/poohfch/qemu-w3
-ninja -C /home/poohfch/qemu-w3/build-fr qemu-system-fr
+cd "<WORKSPACE>/wt-p3/qemu-fr"
+python3 tools/install_into_qemu.py <QEMU_SRC>-w3
+ninja -C <QEMU_SRC>-w3/build-fr qemu-system-fr
 ```
 
 ### 1.2 semantics 探针（复现基线：9 PASS + 10 INFO）
 
 ```bash
-cd "/mnt/d/Documents/Workbuddy/D300模拟器/wt-p3/qemu-fr"
-QEMU=/home/poohfch/qemu-w3/build-fr/qemu-system-fr \
-D300_QEMU=/home/poohfch/qemu-w3/build-fr/qemu-system-fr \
+cd "<WORKSPACE>/wt-p3/qemu-fr"
+QEMU=<QEMU_SRC>-w3/build-fr/qemu-system-fr \
+D300_QEMU=<QEMU_SRC>-w3/build-fr/qemu-system-fr \
 python3 -u tools/probe_aux_dma_semantics.py
 ```
 
@@ -62,8 +62,8 @@ PASS  [MODEL-STUB +0x00] C.4 ISR 应答后 aux3 状态 W1C 归零  st_after=0000
 ### 1.3 writers 探针（复现基线：13 PASS + 2 INFO）
 
 ```bash
-QEMU=/home/poohfch/qemu-w3/build-fr/qemu-system-fr \
-D300_QEMU=/home/poohfch/qemu-w3/build-fr/qemu-system-fr \
+QEMU=<QEMU_SRC>-w3/build-fr/qemu-system-fr \
+D300_QEMU=<QEMU_SRC>-w3/build-fr/qemu-system-fr \
 python3 -u tools/probe_aux_dma_writers.py
 ```
 
@@ -85,8 +85,8 @@ PASS  D.5c aux2 真实序列 +0x02=0x4004 经 vec27/flag4(0x200000)/W1C 闭环  
 ### 1.4 本轮 round2 探针（5 PASS + 21 INFO）
 
 ```bash
-QEMU=/home/poohfch/qemu-w3/build-fr/qemu-system-fr \
-D300_QEMU=/home/poohfch/qemu-w3/build-fr/qemu-system-fr \
+QEMU=<QEMU_SRC>-w3/build-fr/qemu-system-fr \
+D300_QEMU=<QEMU_SRC>-w3/build-fr/qemu-system-fr \
 python3 -u tools/probe_aux_dma_round2.py
 ```
 
@@ -281,29 +281,29 @@ INFO  B 自然启动 0 命中（负证据）  zero_hits=True
 
 ```bash
 # 0. 源码同步 + 重建（私有树 qemu-w3）
-cd "/mnt/d/Documents/Workbuddy/D300模拟器/wt-p3/qemu-fr"
-python3 tools/install_into_qemu.py /home/poohfch/qemu-w3
-ninja -C /home/poohfch/qemu-w3/build-fr qemu-system-fr
+cd "<WORKSPACE>/wt-p3/qemu-fr"
+python3 tools/install_into_qemu.py <QEMU_SRC>-w3
+ninja -C <QEMU_SRC>-w3/build-fr qemu-system-fr
 
 # 1. 基线探针（两条）
-QEMU=/home/poohfch/qemu-w3/build-fr/qemu-system-fr \
-D300_QEMU=/home/poohfch/qemu-w3/build-fr/qemu-system-fr \
+QEMU=<QEMU_SRC>-w3/build-fr/qemu-system-fr \
+D300_QEMU=<QEMU_SRC>-w3/build-fr/qemu-system-fr \
 python3 -u tools/probe_aux_dma_semantics.py
-QEMU=/home/poohfch/qemu-w3/build-fr/qemu-system-fr \
-D300_QEMU=/home/poohfch/qemu-w3/build-fr/qemu-system-fr \
+QEMU=<QEMU_SRC>-w3/build-fr/qemu-system-fr \
+D300_QEMU=<QEMU_SRC>-w3/build-fr/qemu-system-fr \
 python3 -u tools/probe_aux_dma_writers.py
 
 # 2. 本轮 round2 自然路径探针
-QEMU=/home/poohfch/qemu-w3/build-fr/qemu-system-fr \
-D300_QEMU=/home/poohfch/qemu-w3/build-fr/qemu-system-fr \
+QEMU=<QEMU_SRC>-w3/build-fr/qemu-system-fr \
+D300_QEMU=<QEMU_SRC>-w3/build-fr/qemu-system-fr \
 python3 -u tools/probe_aux_dma_round2.py
 
 # 3. 事件分派配方 A（0x00400000 切播放菜单）/ 配方 B（0x00080000 动作块）
-flock -w 120 /home/poohfch/d300work/qemu.lock timeout --foreground 30 \
-  bash /mnt/d/Documents/Workbuddy/D300模拟器/wt-p3/scripts/round2_keyevt.sh \
+flock -w 120 <WORK>/qemu.lock timeout --foreground 30 \
+  bash <WORKSPACE>/wt-p3/scripts/round2_keyevt.sh \
   r2_evt400000 0040 25000000
-flock -w 120 /home/poohfch/d300work/qemu.lock timeout --foreground 30 \
-  bash /mnt/d/Documents/Workbuddy/D300模拟器/wt-p3/scripts/round2_keyevt.sh \
+flock -w 120 <WORK>/qemu.lock timeout --foreground 30 \
+  bash <WORKSPACE>/wt-p3/scripts/round2_keyevt.sh \
   r2_evt80000 0008 25000000
 
 # 4. 断言静态审计

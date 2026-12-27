@@ -74,5 +74,5 @@
 ## 7. 复现与清理
 
 - 复现：cd <repo> && PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/probe_r37_vec19_stub.py；末行输出 PASS/FAIL/INFO/STATIC 计数与 JSON 路径，退出码 0。
-- 临时目录 /home/poohfch/d300work/r37_vec19_stub 已由探针收尾 shutil.rmtree 删除；/tmp 无 r37 临时脚本；探针 .pyc 缓存已清。
+- 临时目录 <WORK>/r37_vec19_stub 已由探针收尾 shutil.rmtree 删除；/tmp 无 r37 临时脚本；探针 .pyc 缓存已清。
 - 保留：夹具 data/B3000112.bin、ctx_*.raw、gate_*.log、run_gate_r37.sh 及既有 r37 工件目录；未触碰上述文件；无残留 qemu-system-fr 进程；未做 git add/commit/push；未改 KNOWN_ISSUES.md / README / 既有报告。

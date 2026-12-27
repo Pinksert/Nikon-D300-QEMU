@@ -1,10 +1,10 @@
 # R16-A：Task1 被 flag3(0x2000) 唤醒后未被调度回 0x081492 的根因追踪
 
-> 快照：`/home/poohfch/qemu/build-fr/qemu-system-fr`（2026-12-24 02:39 构建，含 D592 器件；只读，未改 C/H 源码、未重建）。
+> 快照：`<QEMU_BUILD>/qemu-system-fr`（2026-12-24 02:39 构建，含 D592 器件；只读，未改 C/H 源码、未重建）。
 > 探针：`qemu-fr/tools/probe_r16_task1_sched.py`；证据：`results/analysis/artifacts/r16_task1_sched/r16_task1_sched.json`。
 > 环境（复刻 R15/R13，无内存改写、无额外注入；GDB 仅续跑与只读快照，不挂断点）：
 > `D300_A_ADC=1 D300_A_TICK=1 D300_TIMER_VEC=0x2B D300_TIMER_MS=2 D300_A_DISPATCH=1 D300_A_UART1=1 D300_A_UART1_IRQ=1 D300_A_UART1_SOCK=<sock> D300_A_D592=1`；socket 1.2s 后每 0.20s 送一对 55 57，共 7 对，送完再延 4.0s 观测。
-> 口径：标注「实测」的数字来自本探针两次 post-fix 连跑（快照逐字一致，命中计数在下文区间内波动）；标注「静态」的来自固件反汇编（`/home/poohfch/d300work/dis.py`、`q.py` 与 `ins_A.pkl`）；未闭环项列 INFO。
+> 口径：标注「实测」的数字来自本探针两次 post-fix 连跑（快照逐字一致，命中计数在下文区间内波动）；标注「静态」的来自固件反汇编（`<WORK>/dis.py`、`q.py` 与 `ins_A.pkl`）；未闭环项列 INFO。
 
 ## 一、结论先行
 
@@ -168,4 +168,4 @@
 - 证据目录：`results/analysis/artifacts/r16_task1_sched/r16_task1_sched.json`：全部命中计数、内核全局/TCB/flag3/disp 快照、vec 受理计数、post-wake 内核 PC 窗口。
 - 审计：`python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools` → **PASS：129 个探针文件未发现恒真断言；0 FAIL；75 条 WARN 为既有文件待人工复核，本探针无 WARN/FAIL**。
 - 两次 post-fix 连跑：PASS=18 FAIL=0 INFO=27，关键快照逐字一致。
-- 未修改 `qemu-fr/hw/fr/nikon_d300.c`、`/home/poohfch/qemu` 源码/构建树，未重编；未改既有探针/文档/索引；未执行 git add/commit/push。
+- 未修改 `qemu-fr/hw/fr/nikon_d300.c`、`<QEMU_SRC>` 源码/构建树，未重编；未改既有探针/文档/索引；未执行 git add/commit/push。

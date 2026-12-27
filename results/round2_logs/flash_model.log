@@ -1,4 +1,4 @@
-固件: /home/poohfch/d300work/B3000112.bin  QEMU: /home/poohfch/qemu-w5/build-fr/qemu-system-fr
+固件: <WORK>/B3000112.bin  QEMU: <QEMU_SRC>-w5/build-fr/qemu-system-fr
 PASS  A0. 跳板执行到哨兵（call-on-pc + FR 真实 store 进入 flash 模型）                   marker=0xdeadbeef
 PASS  A1. 初始扇区 0x1000 读数等于固件镜像                                            97868256 vs 97868256
 PASS  A2. 4KB 扇区擦除后首字节 0xFF                                               read=0xff

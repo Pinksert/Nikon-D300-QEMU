@@ -45,7 +45,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(REPO, "emu"))
 
-QEMU = os.environ.get("QEMU") or "/home/poohfch/qemu/build-fr/qemu-system-fr"
+QEMU = os.environ.get("QEMU") or "<QEMU_BUILD>/qemu-system-fr"
 FWA = os.path.join(REPO, "data", "A3000111.bin")
 MODEL_C = os.path.join(REPO, "qemu-fr", "hw", "fr", "nikon_d300.c")
 ART = os.path.join(REPO, "results", "analysis", "artifacts", "r21_flag4_560")
@@ -94,7 +94,7 @@ def info(name, detail):
 # ---------------------------------------------------------------------------
 
 def load_ins():
-    pkl = os.environ.get("INS_A_PKL") or "/home/poohfch/d300work/ins_A.pkl"
+    pkl = os.environ.get("INS_A_PKL") or "<WORK>/ins_A.pkl"
     if not os.path.isfile(pkl):
         info("ins_pkl", "未找到 %s（静态反汇编降级为 INFO）" % pkl)
         return None
@@ -749,7 +749,7 @@ def main():
 
     cases = []
     if os.path.isfile(QEMU):
-        workdir = "/home/poohfch/d300work/r21_b"
+        workdir = "<WORK>/r21_b"
         shutil.rmtree(workdir, ignore_errors=True)
         os.makedirs(workdir, exist_ok=True)
         cases.append(run_case("base", args.extra_secs, {}, False, workdir))

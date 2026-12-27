@@ -6,8 +6,8 @@
 `git commit/push/checkout/reset/stash`，未跑全量 `gate_all.sh`。
 
 **固件**：`data/B3000111.bin`（B 段基址 `0x40000`，大端；文件偏移 = VA − `0x40000`）。
-**QEMU**：`/home/poohfch/qemu/build-fr/qemu-system-fr`（源码树 `/home/poohfch/qemu`，
-构建目录 `build-fr`）。并行 worker 使用快照二进制 `/home/poohfch/d300work/qemu-system-fr-r3`，
+**QEMU**：`<QEMU_BUILD>/qemu-system-fr`（源码树 `<QEMU_SRC>`，
+构建目录 `build-fr`）。并行 worker 使用快照二进制 `<WORK>/qemu-system-fr-r3`，
 不与本轮构建冲突。
 
 **证据分级**：SPEC（系统调用表 / 寄存器约定）、PARITY（静态反汇编交叉核对）、
@@ -161,14 +161,14 @@ PASS  E_reset_residue 复位后无残留 IRQ 再入（0x1E/0x1F 增量=0）
 ## 6. 复现命令
 
 ```bash
-cd /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis
+cd <WORKSPACE>/D300-emulator-analysis
 
-# 同步 repo qemu-fr → /home/poohfch/qemu 并重建
-python3 qemu-fr/tools/install_into_qemu.py /home/poohfch/qemu
-ninja -C /home/poohfch/qemu/build-fr qemu-system-fr
+# 同步 repo qemu-fr → <QEMU_SRC> 并重建
+python3 qemu-fr/tools/install_into_qemu.py <QEMU_SRC>
+ninja -C <QEMU_BUILD> qemu-system-fr
 
 # R4 边沿探针
-QEMU=/home/poohfch/qemu/build-fr/qemu-system-fr \
+QEMU=<QEMU_BUILD>/qemu-system-fr \
     python3 qemu-fr/tools/probe_r4_ser50_edge.py
 
 # 既有回归

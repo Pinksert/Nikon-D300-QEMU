@@ -5,7 +5,7 @@
 `gate_all.sh`。新增文件仅 `qemu-fr/tools/probe_r3_b_flag6.py` 与本报告。
 
 **固件**：`data/B3000111.bin`（B 段基址 `0x40000`，文件偏移 = VA − `0x40000`，大端）；
-对照快照来自 `B3000112.bin`。**QEMU**：`/home/poohfch/qemu/build-fr/qemu-system-fr`。
+对照快照来自 `B3000112.bin`。**QEMU**：`<QEMU_BUILD>/qemu-system-fr`。
 
 **证据分级**：SPEC（系统调用表 / 属性文件 / 固件寄存器约定）、PARITY（静态反汇编交叉核对）、
 BASELINE（运行期快照）、STUB（模型建模替身 / 旋钮）、INFO（推断或未定）。
@@ -269,7 +269,7 @@ python3 qemu-fr/tools/isr_map.py
 python3 qemu-fr/tools/xref.py --refs 0x9F58C61C
 
 # 基线探针（自然启动 800 tick，快照门控字节 + 三条生产 ISR 受理计数）
-QEMU=/home/poohfch/qemu/build-fr/qemu-system-fr \
+QEMU=<QEMU_BUILD>/qemu-system-fr \
     python3 qemu-fr/tools/probe_r3_b_flag6.py
 
 # 恒真断言审计（应 PASS，无新增恒真断言）

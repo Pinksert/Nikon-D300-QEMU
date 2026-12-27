@@ -92,7 +92,7 @@ def find_qemu():
     env = os.environ.get("QEMU")
     if env and os.path.isfile(env) and os.access(env, os.X_OK):
         return env
-    cand = os.path.expanduser("~/qemu/build-fr/qemu-system-fr")
+    cand = os.path.expanduser("qemu-system-fr")
     if os.path.isfile(cand) and os.access(cand, os.X_OK):
         return cand
     return None

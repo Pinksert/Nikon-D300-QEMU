@@ -14,7 +14,7 @@ D300_DUAL60_STATUS=0x8C`，tick-every=10000，10M 步）上独立复现基线：
 （ROM 0x551B0）哨兵队列链走查；不注入任务状态 / flag，不写任务控制块。
 
 用法：
-    QEMU=/home/poohfch/qemu-w6/build-fr/qemu-system-fr \
+    QEMU=<QEMU_SRC>-w6/build-fr/qemu-system-fr \
         python3 qemu-fr/tools/probe_natural_boot_tasks.py [--explore]
 
 退出码：0=PASS，1=FAIL，2=环境/用法错误。
@@ -35,7 +35,7 @@ import svcsites  # noqa: E402
 import xref  # noqa: E402
 
 FW = os.environ.get("BIOS", str(REPO / "data" / "B3000111.bin"))
-QEMU = os.environ.get("QEMU", os.path.expanduser("~/qemu/build-fr/qemu-system-fr"))
+QEMU = os.environ.get("QEMU", os.path.expanduser("qemu-system-fr"))
 
 TASK_HDR = 0x54BFC
 TASK_BASE = 0x54C00

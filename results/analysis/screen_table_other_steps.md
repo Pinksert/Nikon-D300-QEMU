@@ -1,6 +1,6 @@
 # 屏幕方法表全量解析与其它 step 出图探索（tblD）
 
-工作目录：`D://Documents//Workbuddy//D300模拟器//D300-emulator-analysis`（WSL 侧 `/mnt/d/.../D300-emulator-analysis`）；固件 `data/B3000111.bin`（基址 0x40000，大端）；RAM dump `~/d300work/ram_5b.bin`（0x9F5B0000–0x9F5BFFFF，64 KB）。本轮所有 QEMU 运行单实例串行、`timeout --foreground 30`，共 10 次，无遗留进程；未改动既有 probe/README/docs/manifest。
+工作目录：`<WORKSPACE>//D300-emulator-analysis`（WSL 侧 `<WORKSPACE>/.../D300-emulator-analysis`）；固件 `data/B3000111.bin`（基址 0x40000，大端）；RAM dump `<WORK>/ram_5b.bin`（0x9F5B0000–0x9F5BFFFF，64 KB）。本轮所有 QEMU 运行单实例串行、`timeout --foreground 30`，共 10 次，无遗留进程；未改动既有 probe/README/docs/manifest。
 
 ## 0. 结论摘要
 
@@ -91,7 +91,7 @@ ent = 0x9F5B38CC + 12*idx              ; ROM 镜像 0x273628 + 12*idx
 
 ### 3.1 测试方式
 
-- 新建受控脚本 `~/d300work/tblD_probe.sh`（`probe_call_ui_fb.sh` 的拷贝，仅把 `timeout --foreground 120` 改为 30，并支持传入 `TARGET/CTX/STEPS/FRAME/ARG4`，临时文件均 `tblD_` 前缀）。
+- 新建受控脚本 `<WORK>/tblD_probe.sh`（`probe_call_ui_fb.sh` 的拷贝，仅把 `timeout --foreground 120` 改为 30，并支持传入 `TARGET/CTX/STEPS/FRAME/ARG4`，临时文件均 `tblD_` 前缀）。
 - 参数：12,000,000 步；`call-on-pc=0x407DC`、`call-ret=0x407DC`、`call-max=1`、`call-sp=0x9F7F0000`、`call-frame=0`（除特别说明均 0）、`call-arg4=0`、`call-noint=1`；在 0x407DC poke `u32[0x9F5A3118]=CTX`；dump 0x9F3E2B20 起 0x70800（FB0/FB1/FB2）。每次运行 rc=0、耗时 0–1 秒，运行前后 `pgrep qemu-system-fr` 为空（串行、无遗留）。
 - 基线复现：`TARGET=0x1FB206, CTX=0x9F5B6D20`（timer 上下文）→ FB0 非零 109,736，与 manifest 的 timer 条目一致。
 

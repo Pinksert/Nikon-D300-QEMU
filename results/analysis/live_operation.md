@@ -5,7 +5,7 @@
 
 # 实时操作模拟（live-cmd 通道 + 固件事件注入）结果
 
-日期：2026-12-16（凌晨续）　固件：`data/B3000111.bin`　QEMU：`~/qemu/build-fr/qemu-system-fr`（已重编译）
+日期：2026-12-16（凌晨续）　固件：`data/B3000111.bin`　QEMU：`qemu-system-fr`（已重编译）
 
 ## 0. 结论
 
@@ -73,7 +73,7 @@
 
 ```bash
 # 一键实时自检（自动挑空闲 VNC 端口，约 1-3s）
-cd /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis
+cd <WORKSPACE>/D300-emulator-analysis
 python3 qemu-fr/tools/live_op_selftest.py --port 0
 
 # 手工交互（WSL 起 QEMU，Windows/浏览器打开 d300_view.py --op）

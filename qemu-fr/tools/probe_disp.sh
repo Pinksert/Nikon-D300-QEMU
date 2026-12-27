@@ -55,9 +55,9 @@ STEPS = int(sys.argv[1])
 
 
 def info(tag):
-    log = os.path.expanduser("~/d300work/disp_%s.log" % tag)
+    log = os.path.expanduser("<WORK>/disp_%s.log" % tag)
     t = open(log, errors="ignore").read() if os.path.exists(log) else ""
-    j = os.path.expanduser("~/d300work/disp_%s.json" % tag)
+    j = os.path.expanduser("<WORK>/disp_%s.json" % tag)
     steps = json.load(open(j))["steps"] if os.path.exists(j) else 0
     return (t.count("FR-DISP: 请求调度"), t.count("FR-DISP: 撤销调度请求"),
             t.count("FR-DISP: 优先级查询"), steps, t.count("FR-DISP"))

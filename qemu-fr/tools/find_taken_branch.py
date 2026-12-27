@@ -13,7 +13,7 @@
     pcs[i+2]  != 分支目标   ⇒ 未取
 
 用法：
-    python3 tools/find_taken_branch.py ~/d300work/b191.tr [--top 12]
+    python3 tools/find_taken_branch.py <WORK>/b191.tr [--top 12]
 """
 import argparse
 import collections

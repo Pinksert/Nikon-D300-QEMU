@@ -223,8 +223,8 @@ def render_screen(path, m, facts):
     from PIL import Image, ImageDraw, ImageFont
     from . import bdisp
 
-    CJK = r"C:\Windows\Fonts\Deng.ttf"
-    MONO = r"C:\Windows\Fonts\consola.ttf"
+    CJK = r"<FONTS>/Deng.ttf"
+    MONO = r"<FONTS>/consola.ttf"
 
     def font(size, mono=False):
         try:

@@ -1,7 +1,7 @@
 # R20-D 辅助 DMA 描述符写者 / 门控 / 归属第二轮观测（KNOWN_ISSUES §1.3）
 
 日期：2026-12-24　固件：`data/B3000112.bin`（基址 0x40000，版本串 `Ver.1.12 `）
-QEMU：`/home/poohfch/qemu/build-fr/qemu-system-fr`（已构建，本轮未重编译/未下载）
+QEMU：`<QEMU_BUILD>/qemu-system-fr`（已构建，本轮未重编译/未下载）
 探针：`qemu-fr/tools/probe_r20_aux_desc2.py`
 证据：`results/analysis/artifacts/r20_aux_desc2/r20_aux_desc2.json`
 
@@ -60,9 +60,9 @@ QEMU：`/home/poohfch/qemu/build-fr/qemu-system-fr`（已构建，本轮未重�
 
 | 项 | 状态 |
 |---|---|
-| 仓库 | 工作树 `/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis` |
+| 仓库 | 工作树 `<WORKSPACE>/D300-emulator-analysis` |
 | 固件 | `B3000112.bin`，版本串 `Ver.1.12 `（探针 P0 复核 PASS） |
-| 快照 QEMU | `/home/poohfch/qemu/build-fr/qemu-system-fr`，存在且未重编译 |
+| 快照 QEMU | `<QEMU_BUILD>/qemu-system-fr`，存在且未重编译 |
 | 静态工具 | `emu/fr_dis.py`、`qemu-fr/tools/reach.py`、固件字节常数扫描 |
 | 动态场景 | B0 自然启动 + CF；A 配方事件 `0x00400000`；B 配方事件 `0x00080000` |
 | 观测窗口 | `D300_AUX_DESC_RAM=1` 开窗；`D300_WATCH=0x9E6C4900` len `0x22100` |
@@ -186,7 +186,7 @@ aux3 配置函数 `0x150DCE` 内槽位偏移构造（反汇编 `0x150E26–0x150
 ## 附录：复跑
 
 ```bash
-cd /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis
+cd <WORKSPACE>/D300-emulator-analysis
 python3 qemu-fr/tools/probe_r20_aux_desc2.py
 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools
 ```

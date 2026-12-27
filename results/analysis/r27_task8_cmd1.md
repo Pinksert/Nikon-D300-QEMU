@@ -176,7 +176,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tool
 # 调试保留 trace：--keep（环境变量 D300_R27_KEEP=1）
 ```
 
-- 探针：`D:\Documents\Workbuddy\D300模拟器\D300-emulator-analysis\qemu-fr\tools\probe_r27_task8_cmd1.py`
-- 报告：`D:\Documents\Workbuddy\D300模拟器\D300-emulator-analysis\results\analysis\r27_task8_cmd1.md`
-- JSON 工件：`D:\Documents\Workbuddy\D300模拟器\D300-emulator-analysis\results\analysis\artifacts\r27_task8_cmd1\r27_task8_cmd1.json`
-- 临时工作目录：`/home/poohfch/d300work/r27_task8_cmd1`（探针默认结束后清理；未删除根下 `B3000112.bin`、`ctx_*.raw`、`gate_*.log`）
+- 探针：`<REPO>\qemu-fr\tools\probe_r27_task8_cmd1.py`
+- 报告：`<REPO>\results\analysis\r27_task8_cmd1.md`
+- JSON 工件：`<REPO>\results\analysis\artifacts\r27_task8_cmd1\r27_task8_cmd1.json`
+- 临时工作目录：`<WORK>/r27_task8_cmd1`（探针默认结束后清理；未删除根下 `B3000112.bin`、`ctx_*.raw`、`gate_*.log`）

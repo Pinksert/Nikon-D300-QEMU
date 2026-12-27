@@ -93,7 +93,7 @@ python3 qemu-fr/tools/op_sim.py --mode call --ctx 0x9F5BDD30 \
 ## 2. `op_sim.py` 用法
 
 ```bash
-cd /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis
+cd <WORKSPACE>/D300-emulator-analysis
 
 # 光标操作链（默认 cursor 模式）：先跑基线 S0，再逐步 DOWN/UP/HOME/SET:n
 python3 qemu-fr/tools/op_sim.py --ctx 0x9F5B66D0 --field 0x0C --ops 'DOWN,DOWN' \
@@ -120,7 +120,7 @@ python3 qemu-fr/tools/op_sim.py --mode call --ctx 0x9F5BDD30 \
   先跑“只调 `--step`”的基线；`--extra-poke` 追加原样 poke 项（总组数 ≤8 校验）。
 - `--mem-addr/--mem-len`：快照区默认 FB（`0x9F3E2B20/0x70800`），可换任意 RAM 区间做状态字节验证。
 - `--out`/`--prefix`：产物目录与前缀（PNG、diff PNG、`<prefix>_result.json`）。
-- 安全实现：`fcntl.flock` 全局锁 `~/d300work/qemu.lock`；`Popen(start_new_session=True)` + 超时
+- 安全实现：`fcntl.flock` 全局锁 `<WORK>/qemu.lock`；`Popen(start_new_session=True)` + 超时
   `os.killpg(SIGKILL)`；所有 QEMU 临时文件（`op_<prefix>_*` 前缀）运行后删除；不修改任何共享文件。
 
 ## 3. 场景清单（10 项验证：8 个光标操作步骤 + 2 个动作级）
@@ -148,7 +148,7 @@ bash qemu-fr/tools/op_selftest.sh   # 退出码 0/非零
 ```
 
 - 固定跑 2 个场景共 3 次 QEMU：retouch `DOWN`（2 次）+ quick_adjust `SET:2`（1 次），只写临时目录
-  `~/d300work/op_selftest_<pid>` 并清理。
+  `<WORK>/op_selftest_<pid>` 并清理。
 - 断言：`result.pass=True`、`runs` 数、FB0 非零像素（206085/205397、165584）、md5 前缀
   （`8e07ba77b2e5`/`f096f61dba3e`/`cad432ef21d8`）、变化像素数 51456 与 bbox `[52,24,587,127]`。
 - 结尾在全局锁内检查无残留 `qemu-system-fr`（`pgrep -c -x` 应为 0）。实测 PASS。
@@ -165,12 +165,12 @@ bash qemu-fr/tools/op_selftest.sh   # 退出码 0/非零
   - `op_quick_adjust_{s0_base,s1_down,s2_down}_fb0.png` + `op_quick_adjust_s{1,2}_down_diff.png`
   - `op_u7bc0_{s0_base,s1_down,s2_down}_fb0.png` + `op_u7bc0_s{1,2}_down_diff.png`
   - `op_lang_cn_{before,after}_fb0.png` + `screens/op_lang_cn_diff.png`
-- 临时文件（`op_*` 前缀）已清理：`~/d300work/optest`、探索图 `op_probe_*.png`、`/tmp/opout_*`。
+- 临时文件（`op_*` 前缀）已清理：`<WORK>/optest`、探索图 `op_probe_*.png`、`/tmp/opout_*`。
 
 ## 6. 资源与安全合规
 
-- QEMU 仅用既有 `~/qemu/build-fr/qemu-system-fr`，未重建/未运行 `rebuild.sh/ninja/install_into_qemu.py`。
-- 全程串行、每进程持 `/home/poohfch/d300work/qemu.lock`（fcntl.flock 与 `flock` 命令互斥）；
+- QEMU 仅用既有 `qemu-system-fr`，未重建/未运行 `rebuild.sh/ninja/install_into_qemu.py`。
+- 全程串行、每进程持 `<WORK>/qemu.lock`（fcntl.flock 与 `flock` 命令互斥）；
   单次 timeout 最大 12s（≤15s），超时 `killpg` 单进程组；未 `pkill` 他人进程。
 - 未改动共享文件：`README.md`、`qemu-fr/docs/*`、`probe_ui_ctx.sh`、`probe_lang.sh`、
   `artifacts/ui_gallery_manifest.json`、`gate_all.sh`；未 git commit。

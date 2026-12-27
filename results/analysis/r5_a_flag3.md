@@ -3,7 +3,7 @@
 - 基线：GitHub 克隆 `Pinksert/D300-emulator-analysis`，HEAD `bb326f7`；固件 `data/A3000111.bin`（A 段，基址 `0x80000`，大端，TBR=`0xFFC00`）。
 - 前置结论：`r4_a_task1_chain.md`、`r3_a_dispatch.md`、`KNOWN_ISSUES.md` §一.1 / §一.6。
 - 口径：静态推断与实测分开标注；可确定事实走探针 `check()`，未闭环项只记 INFO。
-- 运行环境说明：静态分析在云主机完成；**动态场景已在本地 Windows WSL 用既有 `/home/poohfch/qemu/build-fr/qemu-system-fr` 实跑**（18 PASS 0 FAIL，见 §4.1）。探针在无 QEMU 时仍只输出静态结果并以退出码 2 明确「未动态通过」。
+- 运行环境说明：静态分析在云主机完成；**动态场景已在本地 Windows WSL 用既有 `<QEMU_BUILD>/qemu-system-fr` 实跑**（18 PASS 0 FAIL，见 §4.1）。探针在无 QEMU 时仍只输出静态结果并以退出码 2 明确「未动态通过」。
 
 ## 1. 结论先行
 
@@ -117,7 +117,7 @@
 
 ### 4.1 本轮环境状态
 
-- 静态部分在云主机完成；**动态部分已在本地 Windows WSL 用既有 `/home/poohfch/qemu/build-fr/qemu-system-fr` 实跑**（未重新下载/编译 QEMU）。
+- 静态部分在云主机完成；**动态部分已在本地 Windows WSL 用既有 `<QEMU_BUILD>/qemu-system-fr` 实跑**（未重新下载/编译 QEMU）。
 - 场景：`D300_A_ADC=1 D300_A_TICK=1 D300_TIMER_VEC=0x2B D300_TIMER_MS=2 D300_A_DISPATCH=1`，`--secs 3.0`，`trace-insn=4000000`（实跑约 3,999,686 步后停在 idle `pc=0xfe510`）。探针输出 **18 PASS 0 FAIL**，证据见 `artifacts/r5_a_flag3/r5_a_flag3.json`、`r5_a_flag3.log`。
 
 ### 4.1.1 动态 trace 命中与终态（`disp_on`）
@@ -189,7 +189,7 @@
 
 - 探针：`qemu-fr/tools/probe_r5_a_flag3.py`
   - 静态：`python3 -u qemu-fr/tools/probe_r5_a_flag3.py --static`
-  - 动态：`QEMU=/path/to/qemu-system-fr-r4 python3 -u qemu-fr/tools/probe_r5_a_flag3.py --secs 3.0`（也可用 `D300_QEMU` 指定；默认回退 `/home/poohfch/qemu/build-fr/qemu-system-fr`）
+  - 动态：`QEMU=/path/to/qemu-system-fr-r4 python3 -u qemu-fr/tools/probe_r5_a_flag3.py --secs 3.0`（也可用 `D300_QEMU` 指定；默认回退 `<QEMU_BUILD>/qemu-system-fr`）
   - 退出码：0 动态全 PASS；1 有 FAIL；2 缺 QEMU/固件（仅静态结果，未动态通过）。
 - 证据：`results/analysis/artifacts/r5_a_flag3/r5_a_flag3.json`、`r5_a_flag3.log`
 - 审计：`python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools` → PASS（110 个探针文件无恒真断言；58 条 WARN 为历史既有宽捕获，非本探针新增阻断项）。

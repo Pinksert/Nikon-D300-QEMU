@@ -1,7 +1,7 @@
 # D300 A↔B IPC 第二轮溯源（KNOWN_ISSUES §一.1，P1）
 
 - 工作树：`wt-p1`（分支 `agent/p1`，基于 main `89e59dc`）
-- 私有 QEMU：`/home/poohfch/qemu-w1/build-fr/qemu-system-fr`
+- 私有 QEMU：`<QEMU_SRC>-w1/build-fr/qemu-system-fr`
 - 轮次目标：复现 `--byte-mode` rc=2 现状；补 B 侧逐字节 TX 端到端断言；追 A 侧协议任务 `0x0ACC32` 的唤醒条件；能通则走真实固件路径打通至少一帧，不能通则如实标注边界。
 - 证据分级：`SPEC`（寄存器/外设规格事实）、`PARITY`（与真机固件行为对照结论）、`BASELINE`（既有基线复现）、`STUB`（桩/模型自检路径）、`INFO`（静态推断，未动态闭环）。
 
@@ -10,17 +10,17 @@
 ### 1.1 源码同步与构建（私有树）
 
 ```bash
-cd /mnt/d/Documents/Workbuddy/D300模拟器/wt-p1/qemu-fr
-python3 tools/install_into_qemu.py /home/poohfch/qemu-w1
-ninja -C /home/poohfch/qemu-w1/build-fr qemu-system-fr
+cd <WORKSPACE>/wt-p1/qemu-fr
+python3 tools/install_into_qemu.py <QEMU_SRC>-w1
+ninja -C <QEMU_SRC>-w1/build-fr qemu-system-fr
 ```
 
 ### 1.2 bridge `--byte-mode` 现状复现（BASELINE）
 
 ```bash
-cd /mnt/d/Documents/Workbuddy/D300模拟器/wt-p1/qemu-fr
-QEMU=/home/poohfch/qemu-w1/build-fr/qemu-system-fr \
-D300_QEMU=/home/poohfch/qemu-w1/build-fr/qemu-system-fr \
+cd <WORKSPACE>/wt-p1/qemu-fr
+QEMU=<QEMU_SRC>-w1/build-fr/qemu-system-fr \
+D300_QEMU=<QEMU_SRC>-w1/build-fr/qemu-system-fr \
 python3 -u tools/d300_ab_bridge.py --byte-mode --smoke-secs 1.2
 ```
 
@@ -34,7 +34,7 @@ python3 -u tools/d300_ab_bridge.py --byte-mode --smoke-secs 1.2
 ### 1.3 既有 CTR5C 探针回归（BASELINE）
 
 ```bash
-QEMU=/home/poohfch/qemu-w1/build-fr/qemu-system-fr \
+QEMU=<QEMU_SRC>-w1/build-fr/qemu-system-fr \
 python3 -u tools/probe_ctr5c_ipc.py
 ```
 

@@ -7,7 +7,7 @@
 #        [MEMADDR] [MEMLEN] [REGLOG_PC] [TRACE_INSNS]
 #
 #   STEPS        dump 步数（默认 12000000）
-#   TAG          产物前缀：~/d300work/$TAG.{log,raw,json}
+#   TAG          产物前缀：<WORK>/$TAG.{log,raw,json}
 #   CTX          可选：非空且 POKE_SET 为空时，在 POKE_ON_PC（默认 0x407DC）把
 #                u32[0x9F5A3118] 精确写成 CTX（clear+set 共 4 组 poke）
 #   TARGET       0x407DC 劫持后调用的入口（默认 0x1FB206；0x1FB206 自带 enter #28，FRAME=0）

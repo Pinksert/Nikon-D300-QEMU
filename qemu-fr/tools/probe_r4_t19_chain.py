@@ -27,7 +27,7 @@ KNOWN_ISSUES §一.2 / §一.6）：
 
 口径：静态推断与实测分开标注；0 命中只记 INFO，不等于站点无效。
 用法：
-    QEMU=/home/poohfch/d300work/qemu-system-fr-r3 \
+    QEMU=<WORK>/qemu-system-fr-r3 \
         python3 -u qemu-fr/tools/probe_r4_t19_chain.py [--keep]
 
 退出码：0=PASS，1=FAIL，2=环境/用法错误。
@@ -47,7 +47,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 FW = REPO / "data" / "B3000112.bin"
 QEMU = Path(os.environ.get("QEMU",
-                           "/home/poohfch/d300work/qemu-system-fr-r3"))
+                           "<WORK>/qemu-system-fr-r3"))
 
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))

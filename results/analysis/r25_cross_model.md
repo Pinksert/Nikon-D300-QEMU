@@ -5,7 +5,7 @@
 - 探针：`qemu-fr/tools/probe_r25_cross_model.py`（纯静态，WSL `python3` 可复跑，不跑 QEMU 动态）
 - 工件：`results/analysis/artifacts/r25_cross_model/r25_cross_model.json`
 - 基线固件：`data/A3000111.bin`（A 段基址 0x80000）、`data/B3000112.bin`（B 段基址 0x40000）
-- 外部固件（只读，未复制进仓库）：`D:\Documents\Workbuddy\D300 firmware\D300-64GB-FAT32-analysis\firmware\`
+- 外部固件（只读，未复制进仓库）：`<WORKSPACE>/d300-firmware\D300-64GB-FAT32-analysis\firmware\`
 
 ## 1. 背景与目标
 
@@ -185,7 +185,7 @@ R22/R23/R24 在 D300 镜像内定位出三组尚未定性的外设/低端口站�
 - 复跑命令（WSL）：
 
   ```bash
-  cd /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis
+  cd <WORKSPACE>/D300-emulator-analysis
   PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/probe_r25_cross_model.py
   ```
 

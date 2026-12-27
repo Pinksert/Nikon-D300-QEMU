@@ -304,5 +304,5 @@ python3 fr_dis.py 0x42C36 0x42C9C
 cd ../qemu-fr && python3 tools/vector_table.py | grep -E '0x2[6BC]|0x3C'
 
 # 4) 轨迹侧确认 ISR 从未执行（列 2 是 PC，小写补零 8 位）
-wsl.exe -e bash -lc 'cd ~/d300work && grep -c "^[0-9]* 0042e72 " k21.tr k23.tr k24.tr'
+wsl.exe -e bash -lc 'cd <WORK> && grep -c "^[0-9]* 0042e72 " k21.tr k23.tr k24.tr'
 ```

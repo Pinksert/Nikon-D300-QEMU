@@ -2,7 +2,7 @@
 
 固件 `data/B3000111.bin`（基址 `0x40000`，大端）。地址一律是内存地址。
 静态部分用 `emu/fr_dis.py` + `qemu-fr/tools/xref.py`；运行期数据来自
-`~/d300work/rec107*.tr`（自然链路 + `D300_SER50_STS107=0x08`）、`recf14b.tr`（加 evtat）
+`<WORK>/rec107*.tr`（自然链路 + `D300_SER50_STS107=0x08`）、`recf14b.tr`（加 evtat）
 与两次 `reglog`（`0x198272` / `0x1982DA`，650k 步）。未改任何源码。
 
 ---

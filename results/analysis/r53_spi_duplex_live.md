@@ -6,19 +6,19 @@
 
 前几轮反复记录「本机无 `qemu-system-fr` 二进制与 C 编译链（WSL 仅 python3）」，**该结论有误，根因是只检查了 WSL Ubuntu 发行版而漏查 Debian**：
 
-| 项 | 实际情况（WSL Debian，用户 `poohfch`） |
+| 项 | 实际情况（WSL Debian，用户 `<WSL_USER>`） |
 | --- | --- |
 | 编译工具链 | `gcc 14`、`make 4.4.1`、`ninja 1.12.1`、`pkg-config 1.8.1`、`glib-2.0/gthread-2.0 2.84.4`、`pixman-1 0.44.0`、`zlib 1.3.1`、`Python 3.13.5` |
-| QEMU 二进制 | `/home/poohfch/qemu/build-fr/qemu-system-fr`（QEMU 8.2.0，2026-12-26 21:50 构建，34,081,032 B），`strings` 确认含 `D300_A_UART3_TX_ANY_RX` 与 `D300_CTR5C_BYTE_MODE` |
-| 源码一致性 | `/home/poohfch/qemu/hw/fr/nikon_d300.c` 与仓库 `qemu-fr/hw/fr/nikon_d300.c` **逐字节一致** |
-| 其余构建 | `~/qemu-w1..w6/build-fr/qemu-system-fr` 共 7 套；`~/d300repo` 软链指向本仓库 |
+| QEMU 二进制 | `<QEMU_BUILD>/qemu-system-fr`（QEMU 8.2.0，2026-12-26 21:50 构建，34,081,032 B），`strings` 确认含 `D300_A_UART3_TX_ANY_RX` 与 `D300_CTR5C_BYTE_MODE` |
+| 源码一致性 | `qemu/hw/fr/nikon_d300.c` 与仓库 `qemu-fr/hw/fr/nikon_d300.c` **逐字节一致** |
+| 其余构建 | `<QEMU_SRC>-w1..w6/build-fr/qemu-system-fr` 共 7 套；`<REPO>` 软链指向本仓库 |
 
-R50 探针 `find_qemu()` 默认路径正是 `~/qemu/build-fr/qemu-system-fr`，`d300_ab_bridge.py` 的 `QEMU` 默认值亦同，故本地可直接跑真实双机动态验证。
+R50 探针 `find_qemu()` 默认路径正是 `qemu-system-fr`，`d300_ab_bridge.py` 的 `QEMU` 默认值亦同，故本地可直接跑真实双机动态验证。
 
 ## 2. 真实 QEMU 复跑 R50 探针（基线确认）
 
 ```
-cd ~/d300repo && python3 qemu-fr/tools/probe_r50_spi_duplex.py
+cd <REPO> && python3 qemu-fr/tools/probe_r50_spi_duplex.py
 → R50 SUMMARY: 43 PASS / 0 FAIL / 3 INFO
 ```
 
@@ -39,7 +39,7 @@ R51 把 1B 全双工 SPI 移位寄存器合入 `d300_ab_bridge.py` 的 `--spi-du
 
 ```
 python3 qemu-fr/tools/d300_ab_bridge.py --spi-duplex                              # 默认 FWB=B3000112.bin
-env FWB=~/d300repo/data/B3000111.bin python3 qemu-fr/tools/d300_ab_bridge.py --spi-duplex
+env FWB=<REPO>/data/B3000111.bin python3 qemu-fr/tools/d300_ab_bridge.py --spi-duplex
 ```
 
 两者一致：

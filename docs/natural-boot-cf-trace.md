@@ -287,7 +287,7 @@ D300_CF_LOG=1 [D300_CF_RW=1]
 ### 7.4 自动化回归
 
 - 新增 `qemu-fr/tools/probe_natural_fat32.py`：自建 4 GiB 稀疏 FAT32 镜像（MBR/VBR/FSInfo/备份 VBR/FAT 与测试镜像逐字节一致），经 gdbstub 在 tick #800 断点取内存快照，覆盖 A 只读 / B 可写 / C `D300_CF_STATUS=0x20` 负对照 / D 64 GB / E–F 原版 `B3000111.bin` 对照 / G 已初始化卡幂等 / H 必需开关与 84A2 语义反例，共 **64 项断言全 PASS**（最初 A/B/C 三组为 36 项，后续扩展见 §7.5–§7.8）。
-- 已接入 `qemu-fr/tools/gate_all.sh` 新增第 37 维「自然启动 FAT32 挂载」。复现：`python3 qemu-fr/tools/probe_natural_fat32.py`（需 `~/d300work/B3000112.bin` 与 `~/qemu/build-fr/qemu-system-fr`，可用环境变量 `BIOS`/`QEMU` 覆盖）。
+- 已接入 `qemu-fr/tools/gate_all.sh` 新增第 37 维「自然启动 FAT32 挂载」。复现：`python3 qemu-fr/tools/probe_natural_fat32.py`（需 `<WORK>/B3000112.bin` 与 `qemu-system-fr`，可用环境变量 `BIOS`/`QEMU` 覆盖）。
 
 > 说明：以上仍为 `d300-b` 软件仿真结果，不代表真机 `A3000111.bin` + 硬件行为。
 

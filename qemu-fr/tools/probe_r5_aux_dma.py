@@ -22,7 +22,7 @@
     python3 qemu-fr/tools/probe_r5_aux_dma.py [--json out.json]
 环境变量：
     QEMU / D300_QEMU  只读快照 qemu-system-fr 路径（默认回退
-                      /home/poohfch/qemu/build-fr/qemu-system-fr）
+                      <QEMU_BUILD>/qemu-system-fr）
     REPO_ROOT         仓库根目录（默认脚本上两级）
 """
 import argparse
@@ -37,7 +37,7 @@ HERE = Path(os.path.dirname(os.path.abspath(__file__)))
 REPO = Path(os.environ.get("REPO_ROOT") or HERE.parents[1])
 
 QEMU = Path(os.environ.get("QEMU") or os.environ.get("D300_QEMU") or
-            "/home/poohfch/qemu/build-fr/qemu-system-fr")
+            "<QEMU_BUILD>/qemu-system-fr")
 
 # ---------------------------------------------------------------------------
 # 已知固件事实（来自 KNOWN_ISSUES §一.3、aux_dma_round2.md、aux_dma_writers.md、

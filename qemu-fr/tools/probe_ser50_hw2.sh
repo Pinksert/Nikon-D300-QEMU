@@ -38,14 +38,14 @@ done
 python3 - <<'EOF'
 import json, re, os
 for tag in ("FFFF", "0000"):
-    log = os.path.expanduser("~/d300work/hw2_%s.log" % tag)
+    log = os.path.expanduser("<WORK>/hw2_%s.log" % tag)
     t = open(log, errors="ignore").read() if os.path.exists(log) else ""
     clocks = len(re.findall(r"FR-SER50-B ", t))
     data1 = len(re.findall(r"FR-SER50-B .*data=1", t))
     done = t.count("应答完一轮")
     reads = [ln for ln in t.splitlines() if "读 0x105" in ln or "读0x105" in ln]
     rd1 = sum(1 for ln in reads if re.search(r"-> 0x[0-9a-fA-F]*[2367abefABEF]$", ln))
-    j = os.path.expanduser("~/d300work/hw2_%s.json" % tag)
+    j = os.path.expanduser("<WORK>/hw2_%s.json" % tag)
     steps = pc = "-"
     if os.path.exists(j):
         d = json.load(open(j))

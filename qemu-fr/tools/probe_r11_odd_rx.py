@@ -5,7 +5,7 @@ import json, os, sys, time, subprocess, shutil, socket, threading, struct
 from pathlib import Path
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 REPO = os.path.dirname(os.path.dirname(HERE))
-QEMU = os.environ.get("QEMU") or "/home/poohfch/qemu/build-fr/qemu-system-fr"
+QEMU = os.environ.get("QEMU") or "<QEMU_BUILD>/qemu-system-fr"
 FWA = os.path.join(REPO, "data", "A3000111.bin")
 ART = Path(REPO) / "results" / "analysis" / "artifacts" / "r11_uart86"
 
@@ -14,7 +14,7 @@ def main():
     if not (os.path.isfile(QEMU) and os.access(QEMU, os.X_OK)):
         print("SKIP QEMU"); return 2
     import probe_natural_fat32 as pnf
-    tmp = "/home/poohfch/d300work/r11odd"; shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
+    tmp = "<WORK>/r11odd"; shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
     sock = os.path.join(tmp, "u1.sock"); log = os.path.join(tmp, "qemu.log")
     srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM); srv.bind(sock); srv.listen(1); srv.settimeout(10)
     data = bytes([0x55] * 24)

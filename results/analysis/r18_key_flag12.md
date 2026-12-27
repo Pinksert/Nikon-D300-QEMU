@@ -4,7 +4,7 @@
 - 探针：`qemu-fr/tools/probe_r18_key_flag12.py`
 - 数据：`results/analysis/artifacts/r18_key_flag12/r18_key_flag12.json`
 - 固件：`data/B3000112.bin`；机型 `-M d300-b`
-- QEMU 副本：`/home/poohfch/d300work/r18_key/qemu-system-fr.natural`（复制自 `/home/poohfch/qemu/build-fr/qemu-system-fr`，2026-12-24 11:55，34,046,448 B，md5 `ff251fdfd890bca13ad267bea497a149`；含默认关的 D300_A_XFER524/XFER534 字符串，A 侧器件仅 `d300_a_init` 安装，b 机型不创建）
+- QEMU 副本：`<WORK>/r18_key/qemu-system-fr.natural`（复制自 `<QEMU_BUILD>/qemu-system-fr`，2026-12-24 11:55，34,046,448 B，md5 `ff251fdfd890bca13ad267bea497a149`；含默认关的 D300_A_XFER524/XFER534 字符串，A 侧器件仅 `d300_a_init` 安装，b 机型不创建）
 - 上游报告：`r5_t7_flag12.md`、`r4_t19_chain.md`、`r3_key_gate.md`、`key_physical_nav_r3.md`、`cmd_0100c.md`
 
 ## 〇、场景偏差修正记录（先于结论）
@@ -181,7 +181,7 @@ TCB 快照（backptr / state / wfmode / waiptn）：
 - `audit_assertions.py qemu-fr/tools`：**PASS**，135 文件 0 FAIL；75 条 WARN（既有 W1 宽捕获 / V4 字面量条件，本探针无新增）。
 - 探针：`qemu-fr/tools/probe_r18_key_flag12.py`
 - 结果 JSON：`results/analysis/artifacts/r18_key_flag12/r18_key_flag12.json`（两轮站点计数/首达、TCB 原始 64B 与解析、位图基线/末态、门控/GP/队列快照、watch 原文、trace 步数/截断标记、环境参数）
-- 临时运行目录：`/home/poohfch/d300work/r18_key/r18_key_flag12__xiag1tw/`（idle/press 各 `qemu.log`、`trace.tr`、`watch.log`）；QEMU 副本 `/home/poohfch/d300work/r18_key/qemu-system-fr.natural`。
+- 临时运行目录：`<WORK>/r18_key/r18_key_flag12__xiag1tw/`（idle/press 各 `qemu.log`、`trace.tr`、`watch.log`）；QEMU 副本 `<WORK>/r18_key/qemu-system-fr.natural`。
 
 ## 五、未闭环下一步
 

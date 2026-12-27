@@ -45,7 +45,7 @@ R34_JSON = os.path.join(REPO, "results", "analysis", "artifacts",
 ART = os.path.join(REPO, "results", "analysis", "artifacts",
                    "r35_slot3f040")
 WORK = os.environ.get("D300_R35_WORK",
-                      "/home/poohfch/d300work/r35_slot3f040")
+                      "<WORK>/r35_slot3f040")
 
 BASE = 0x80000
 BBASE = 0x40000

@@ -4,7 +4,7 @@
 
 用法：
     python3 qemu-fr/tools/fb_color_analysis.py [raw ...]
-默认扫描 ~/d300work/ctx_*.raw（先跑 probe_ui_ctx.sh 生成）。
+默认扫描 <WORK>/ctx_*.raw（先跑 probe_ui_ctx.sh 生成）。
 
 每个 raw = FB0(640x480) + FB1(320x240) + FB2(320x240) 连续 0x70800 字节。
 回答三件事：
@@ -74,9 +74,9 @@ def default_paths():
             names = [it.split(":")[0] for it in m.group(1).split()]
     except OSError:
         pass
-    paths = [os.path.expanduser("~/d300work/ctx_%s.raw" % n) for n in names]
+    paths = [os.path.expanduser("<WORK>/ctx_%s.raw" % n) for n in names]
     return [p for p in paths if os.path.exists(p)] or sorted(
-        glob.glob(os.path.expanduser("~/d300work/ctx_*.raw")))
+        glob.glob(os.path.expanduser("<WORK>/ctx_*.raw")))
 
 
 def main(argv):

@@ -93,7 +93,7 @@ def mnem(pc, fw):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--qemu", default=os.path.expanduser(
-        "~/qemu/build-fr/qemu-system-fr"))
+        "qemu-system-fr"))
     ap.add_argument("--steps", type=int, default=205000)
     args = ap.parse_args()
 

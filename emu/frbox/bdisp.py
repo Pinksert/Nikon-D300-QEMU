@@ -131,8 +131,8 @@ def render(path, m, screen=(640, 480), title="D300 · 界面结构重建", facts
     """
     from PIL import Image, ImageDraw, ImageFont
 
-    CJK = r"C:\Windows\Fonts\Deng.ttf"
-    MONO = r"C:\Windows\Fonts\consola.ttf"
+    CJK = r"<FONTS>/Deng.ttf"
+    MONO = r"<FONTS>/consola.ttf"
 
     def font(size, mono=False):
         try:

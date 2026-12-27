@@ -3,7 +3,7 @@
 """ui_contact_sheet.py —— 把屏幕画廊拼成一张总览 PNG（纯 Python，不依赖 PIL）。
 
 用法（WSL）：
-    bash qemu-fr/tools/probe_ui_ctx.sh     # 先产出 ~/d300work/ctx_<name>.raw
+    bash qemu-fr/tools/probe_ui_ctx.sh     # 先产出 <WORK>/ctx_<name>.raw
     python3 qemu-fr/tools/ui_contact_sheet.py [-o results/analysis/screens/ui_gallery_contact_sheet.png]
 
 读取 `probe_ui_ctx.sh` 里的 ITEMS 列表，取每个上下文的 FB0 raw（640x480 8bpp），
@@ -18,7 +18,7 @@ import zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))  # D300-emulator-analysis/
 ITEMS_FILE = os.path.join(HERE, "probe_ui_ctx.sh")
-WSK = os.path.expanduser("~/d300work")
+WSK = os.path.expanduser("<WORK>")
 
 FB_W, FB_H = 640, 480
 TILE_W, TILE_H = FB_W // 2, FB_H // 2

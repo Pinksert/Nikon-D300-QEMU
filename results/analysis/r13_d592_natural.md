@@ -1,7 +1,7 @@
 # R13：A 侧 `0x592/0x595` 事件器件 + 自然 vec `0x1E` 闭环（`D300_A_D592=1`）
 
 日期：2026-12-23
-范围：A 段 `A3000111.bin` + 本地 WSL 既有 QEMU `/home/poohfch/qemu/build-fr/qemu-system-fr`（本轮增量编译 `hw/fr/nikon_d300.c`）。
+范围：A 段 `A3000111.bin` + 本地 WSL 既有 QEMU `<QEMU_BUILD>/qemu-system-fr`（本轮增量编译 `hw/fr/nikon_d300.c`）。
 探针：`qemu-fr/tools/probe_r13_d592_natural.py`：**8 PASS / 0 FAIL**
 产物：`results/analysis/artifacts/r13_d592/r13_d592_natural.json`
 
@@ -37,7 +37,7 @@
 ## 3. 闸门与回归
 
 - R12 全量闸门第一次（干净）：68/71；3 个失败（`probe_flash_longbusy` LB2、`probe_fw_update_ac50` S5.1、`live_op_selftest`）单独复跑分别 **13/13 PASS、27/27 PASS、live-op PASS**；第二次干净全量 **71 维中 71 通过、0 SKIP、0 失败**（`gate_r12_retry.log`）。
-- R13 模型改动默认关闭 `D300_A_D592`，既有开关路径不变；本轮结束前干净环境重跑 `env -u QEMU bash tools/gate_all.sh`：**71 维中 71 通过、0 SKIP、0 失败**（`~/d300work/gate_r13.log`），审计 123 探针/75 WARN PASS。
+- R13 模型改动默认关闭 `D300_A_D592`，既有开关路径不变；本轮结束前干净环境重跑 `env -u QEMU bash tools/gate_all.sh`：**71 维中 71 通过、0 SKIP、0 失败**（`<WORK>/gate_r13.log`），审计 123 探针/75 WARN PASS。
 
 ## 4. 下一步
 

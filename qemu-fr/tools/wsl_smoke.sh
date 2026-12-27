@@ -3,7 +3,7 @@
 # 烟雾测试：用编好的 qemu-system-fr 跑 A 段，确认「取指 → 长度表 → 48 位
 # 解码窗口 → trans 派发」四段链路是通的。
 #
-#   bash tools/wsl_smoke.sh                 # 默认 ~/qemu/build-fr
+#   bash tools/wsl_smoke.sh                 # 默认 <QEMU_BUILD>
 #   QEMU_SRC=/opt/qemu bash tools/wsl_smoke.sh
 #   TIMEOUT=20 bash tools/wsl_smoke.sh      # 改等待秒数
 #

@@ -47,9 +47,9 @@ tick 打断"。真正被冻住的是任务 21：它最后一次执行 `0x15CFEC`
 ### 1.1 基线运行
 
 ```bash
-# 在 WSL 里（仓库挂在 /mnt/d/...）
+# 在 WSL 里（仓库挂在 <WORKSPACE>/...）
 STEPS=2000000 TAG=base bash qemu-fr/tools/ul_base.sh
-# -> ~/d300work/ul_base.{tr,json,log}
+# -> <WORK>/ul_base.{tr,json,log}
 ```
 产物：轨迹 1,989,743 行，唯一 PC **9,373**，助记符 88 种（`emu/fr_emu.py` 的 `TABLE.decode` 解）。
 
@@ -308,15 +308,15 @@ FR: 观察 0x68000918 = 0x680004ac（pc=0x000407dc steps=1027718）
 ## 八、复核命令
 
 ```bash
-cd /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis
+cd <WORKSPACE>/D300-emulator-analysis
 
 # 基线
 STEPS=2000000 TAG=base bash qemu-fr/tools/ul_base.sh
-python3 qemu-fr/tools/ul_analyze.py ~/d300work/ul_base
+python3 qemu-fr/tools/ul_analyze.py <WORK>/ul_base
 
 # 解锁（正确火焰点 0x407DC，参数是十六进制：step 0x110000，flag 7，bit31）
 STEPS=2000000 TAG=idle_b31 EVTPC=0x407DC EVTSET=110000:7:80000000 bash qemu-fr/tools/ul_run.sh
-python3 qemu-fr/tools/ul_analyze.py ~/d300work/ul_base ~/d300work/ul_idle_b31
+python3 qemu-fr/tools/ul_analyze.py <WORK>/ul_base <WORK>/ul_idle_b31
 
 # 阴性对照（bit2 不在等待图案）
 STEPS=2000000 TAG=evt07_b2_idle EVTPC=0x407DC EVTSET=110000:7:4 bash qemu-fr/tools/ul_run.sh
@@ -329,4 +329,4 @@ STEPS=3300000 TAG=idle_b31_multi EVTPC=0x407DC \
   EVTSET=110000:7:80000000,1A0000:7:80000000,230000:7:80000000,2B0000:7:80000000 \
   bash qemu-fr/tools/ul_run.sh
 ```
-（`~/d300work/` 下的轨迹/日志/分析输出：`ul_*.tr|json|log`、`ul_analyze*.txt`。）
+（`<WORK>/` 下的轨迹/日志/分析输出：`ul_*.tr|json|log`、`ul_analyze*.txt`。）

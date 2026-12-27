@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """probe_aux_dma_writers.py —— 三块辅助 DMA 块写者/读者运行期取证
 
-    QEMU=/home/poohfch/qemu-w3/build-fr/qemu-system-fr \
+    QEMU=<QEMU_SRC>-w3/build-fr/qemu-system-fr \
         python3 qemu-fr/tools/probe_aux_dma_writers.py
 
 静态结论（results/analysis/aux_dma_writers.md，B3000112.bin 基址 0x40000）：

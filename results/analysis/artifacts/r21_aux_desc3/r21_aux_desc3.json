@@ -2168,7 +2168,7 @@
         "hops": 0
       }
     },
-    "workdir": "/home/poohfch/d300work/d300_r21d_1552_bc9csvgn",
+    "workdir": "<WORK>/d300_r21d_1552_bc9csvgn",
     "crc": {
       "old": "0xA4A1",
       "new": "0xD3A6"

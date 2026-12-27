@@ -4,7 +4,7 @@
 
     python3 qemu-fr/tools/probe_ac50_vec25.py [--keep]
     # 需要 QEMU 为带 D300_DISP_DONE_IRQ 模型的重建版：
-    QEMU=/home/poohfch/qemu-w3/build-fr/qemu-system-fr \
+    QEMU=<QEMU_SRC>-w3/build-fr/qemu-system-fr \
         python3 qemu-fr/tools/probe_ac50_vec25.py
 
 背景（results/analysis/ac50_vec25_natural_entry.md）：
@@ -76,7 +76,7 @@ except Exception as exc:                    # pragma: no cover
 
 FW_PATH = Path(pnf.FW)
 QEMU_PATH = Path(pnf.QEMU)
-WORK_ROOT = Path(os.path.expanduser("~/d300work"))
+WORK_ROOT = Path(os.path.expanduser("<WORK>"))
 VER_ADDR = pff.VER_ADDR
 VER_FILE_OFF = pff.VER_FILE_OFF
 CRC_OFF = pff.CRC_OFF

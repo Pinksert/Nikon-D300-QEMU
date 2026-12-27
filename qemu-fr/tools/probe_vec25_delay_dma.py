@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """probe_vec25_delay_dma.py —— 非零完成延迟 + 其它 DMA 通道块验证
 
-    QEMU=/home/poohfch/qemu-w2/build-fr/qemu-system-fr \
+    QEMU=<QEMU_SRC>-w2/build-fr/qemu-system-fr \
         python3 qemu-fr/tools/probe_vec25_delay_dma.py [--keep]
 
 覆盖 d300_lcd.c 在 D300_DISP_DONE_IRQ=1 下的三组新增行为：

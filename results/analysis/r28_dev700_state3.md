@@ -110,6 +110,6 @@
 - 静态校验（本轮实际执行）：
   `PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools`
 - 完整探针（含动态，下一轮复跑）：
-  `PYTHONDONTWRITEBYTECODE=1 D300_QEMU=/home/poohfch/qemu/build-fr/qemu-system-fr python3 -u qemu-fr/tools/probe_r28_dev700_state3.py`
+  `PYTHONDONTWRITEBYTECODE=1 D300_QEMU=<QEMU_BUILD>/qemu-system-fr python3 -u qemu-fr/tools/probe_r28_dev700_state3.py`
 - 断言审计：**0 FAIL**；新探针无新增 WARN（既有 75 条 W1 宽捕获提示不阻断，沿用 R27 口径）。
-- 临时目录 `/home/poohfch/d300work/r28_dev700_state3/`（`dump*.py`、`static.json`、`static_run.log`）本轮结束后删除；根下 `B3000112.bin`、`ctx_*.raw`、`gate_*.log` 等 gate 必需夹具保留。
+- 临时目录 `<WORK>/r28_dev700_state3/`（`dump*.py`、`static.json`、`static_run.log`）本轮结束后删除；根下 `B3000112.bin`、`ctx_*.raw`、`gate_*.log` 等 gate 必需夹具保留。

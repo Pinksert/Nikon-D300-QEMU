@@ -2,7 +2,7 @@
 
 - 日期：2026-12-23
 - 镜像：`data/A3000111.bin`（A 段，CPU 基址 `0x80000`，TBR=`0xFFC00`）
-- 模型口径：只读快照 `/home/poohfch/d300work/qemu-system-fr-r4`（与 main `bb326f7` 一致）；本轮未改任何 C/H 源码、未重编、未 git 操作。
+- 模型口径：只读快照 `<WORK>/qemu-system-fr-r4`（与 main `bb326f7` 一致）；本轮未改任何 C/H 源码、未重编、未 git 操作。
 - 回应：`KNOWN_ISSUES.md §一.1`（P1 A↔B 真实 IPC）——查清两套通道回调 ISR 的硬件来源、门控端口身份，以及现有 A 侧模型能否/如何请求这四个向量。
 - 方法：静态反汇编复用 `emu/fr_emu.py` 解码表与 `qemu-fr/tools/analyze_r3_a_entry.py`；模型能力核对直接读 `qemu-fr/hw/fr/nikon_d300.c` 与 `qemu-fr/target/fr/helper.c`。动态分两层：QEMU 实跑（Windows WSL 本地既有 `build-fr/qemu-system-fr`，§4.1）与 frbox 纯 Python 模型补充观测（明确标注，不等同快照结论）。
 
@@ -15,7 +15,7 @@
 3. **但模型没有任何设备源驱动这四个向量**：现有 A 侧模型只驱动 vec `0x2B`（TICK）、`0x3F`（TICK2/DISPATCH）、`0x23`（UART1）、`0x24`（UART3）；端口 `0x41/0x43`、`0x56/0x57` 落在直接页 `0x0000..0x0FFF` 内、未被任何 MMIO 窗口映射（读回 0），模型也没有定时器比较匹配/状态寄存器/中断自清建模。TICK 替身只调 `fr_request_irq`，不写任何端口或寄存器。
 4. **外设身份未闭环（INFO）**：`0x56/0x57` 一侧的注册助手 `0x0AD67C` 按通道 `r5=1..4` 写 16 位比较值 `1249 / 6249 / 24999 / 49999`（`dmovh` 直接页半字），形态符合重载定时器/捕获通道；但仓库内无 FR30 手册或真机 oracle，硅块名（TM 通道？ICU 输入线？）与比较/计数/使能寄存器的精确偏移未能证实。`0x41/0x43` 一侧助手 `0x0AD58E` 做读-改-写位操作，形态像中断屏蔽/使能寄存器，位语义未解码。
 5. **空表结论**：回调槽 `0x3F028/0x3F02C/0x3F040/0x3F044` 在当前基线全为 0（注册代码挂在任务 8 / 待准入初始化链上，尚未运行）。即便把 vec 提起来，空表只会进默认桩 `0x081336`，回调 `0x0ACBDA/0x0ACAFE` 不会被调用。**「向量能进」与「回调表非空才有意义」是两件事**：前者模型旋钮即可验证，后者必须先解任务 1/任务 8 准入前置。
-6. **QEMU 实跑（Windows WSL，本地既有 `/home/poohfch/qemu/build-fr/qemu-system-fr`，29 PASS 0 FAIL）**：`neg_off`/`nat_2b` 目标 vec 受理 0、回调 0；把 TICK 拨到 `0x13/0x14/0x19/0x1A` 后模型都受理（受理+替身各 ~1300 次、跳板各命中 219~225 次、落默认桩 `0x081336` 同次数），回调 `0x0ACBDA/0x0ACAFE` 0 命中、四回调槽值 0，终态 PC=`0xfe510`（idle）。即：**模型层四向量可锁存可受理可进跳板；`0x14` 在 QEMU 侧也受理（与 frbox 的 ICR 屏蔽态不同口径，QEMU 仲裁按模型级别/ILM 规则走）；业务回调仍为 0（槽空）**。frbox 补充观测见 §4.2（Python 模型口径，不冒充快照）。
+6. **QEMU 实跑（Windows WSL，本地既有 `<QEMU_BUILD>/qemu-system-fr`，29 PASS 0 FAIL）**：`neg_off`/`nat_2b` 目标 vec 受理 0、回调 0；把 TICK 拨到 `0x13/0x14/0x19/0x1A` 后模型都受理（受理+替身各 ~1300 次、跳板各命中 219~225 次、落默认桩 `0x081336` 同次数），回调 `0x0ACBDA/0x0ACAFE` 0 命中、四回调槽值 0，终态 PC=`0xfe510`（idle）。即：**模型层四向量可锁存可受理可进跳板；`0x14` 在 QEMU 侧也受理（与 frbox 的 ICR 屏蔽态不同口径，QEMU 仲裁按模型级别/ILM 规则走）；业务回调仍为 0（槽空）**。frbox 补充观测见 §4.2（Python 模型口径，不冒充快照）。
 
 ---
 

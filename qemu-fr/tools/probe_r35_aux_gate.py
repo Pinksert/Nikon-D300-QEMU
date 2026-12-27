@@ -519,7 +519,7 @@ def main():
                 (len(loaders), len(writers), len(fn_stores), len(fn_calls)))
 
     workdir = Path(os.environ.get('D300_WORK',
-                                  '/home/poohfch/d300work/r35_aux_gate'))
+                                  '<WORK>/r35_aux_gate'))
     workdir.mkdir(parents=True, exist_ok=True)
     for stale in workdir.iterdir():
         try:

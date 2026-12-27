@@ -126,7 +126,7 @@ python3 tools/ctrl4_diff.py --demo jmpd
 ```
 
 关键输出（原样）：目标指令 `0x9F0E  jmp:d {ri:14}`（固件真实字节）；
-`stub = ~/d300work/ctrl4_diff/stubs/jmpd_00.bin (130 字节)`；分支 PC `0x00040078`，
+`stub = <WORK>/ctrl4_diff/stubs/jmpd_00.bin (130 字节)`；分支 PC `0x00040078`，
 目标 `T=0x00040080`，护栏 `0x0004007C`；初态 `r14=0x00040080`（即 T），
 `PS=0x001F070F, MDH=MDL=0xFFFFFFFF`（第一组为全 1 初态，便于观察延迟槽副作用）。
 
@@ -143,11 +143,11 @@ stub 尾部布局（逐条回读校验）：
 QEMU 命令：
 
 ```bash
-D300_BOOT_STUB=1 /home/poohfch/qemu/build-fr/qemu-system-fr -M d300-b \
-  -bios /home/poohfch/d300work/ctrl4_diff/stubs/jmpd_00.bin \
+D300_BOOT_STUB=1 <QEMU_BUILD>/qemu-system-fr -M d300-b \
+  -bios <WORK>/ctrl4_diff/stubs/jmpd_00.bin \
   -display none -serial none -monitor none \
   -global fr-cpu.dump-at=0x40080 \
-  -global fr-cpu.dump-file=/home/poohfch/d300work/ctrl4_diff/stubs/jmpd_00.json
+  -global fr-cpu.dump-file=<WORK>/ctrl4_diff/stubs/jmpd_00.json
 ```
 
 QEMU 快照（`pc=0x00040080`, `steps=28`）与 Oracle 状态
@@ -360,7 +360,7 @@ Oracle（frbox d300-b，同 stub，stop_addrs=[0x0004007A]）：
   pc=0x0004007A steps=23 halted=True halt_reason='inte 断点 @0x00040078' unimpl={'inte': 1}
 
 QEMU 命令：
-  D300_BOOT_STUB=1 /home/poohfch/qemu/build-fr/qemu-system-fr -M d300-b -bios /home/poohfch/d300work/ctrl4_diff/probe_inte_tmp.bin -display none -serial none -monitor none -global fr-cpu.dump-at=0x4007A -global fr-cpu.dump-file=/home/poohfch/d300work/ctrl4_diff/probe_inte.json -d guest_errors -D /home/poohfch/d300work/ctrl4_diff/probe_inte.log
+  D300_BOOT_STUB=1 <QEMU_BUILD>/qemu-system-fr -M d300-b -bios <WORK>/ctrl4_diff/probe_inte_tmp.bin -display none -serial none -monitor none -global fr-cpu.dump-at=0x4007A -global fr-cpu.dump-file=<WORK>/ctrl4_diff/probe_inte.json -d guest_errors -D <WORK>/ctrl4_diff/probe_inte.log
   （3s 上限；QEMU 停机后不会退出，故预期超时）
   rc=None timed_out=True dump文件=不存在
   guest_errors 日志：FR: 未实现/非法指令 @0x00040000（阶段 1 骨架，语义在阶段 2 补齐）
@@ -435,7 +435,7 @@ python3 tools/ctrl4_diff.py --probe-inte
 
 退出码约定：0 = 全部一致（或负向自测按预期 FAIL / `--probe-inte` 完成）；
 1 = 有失配或自测失败；2 = 用法/环境错误。依赖
-`~/qemu/build-fr/qemu-system-fr`（可用 `QEMU=` 覆盖）、`data/B3000111.bin`、
+`qemu-system-fr`（可用 `QEMU=` 覆盖）、`data/B3000111.bin`、
 `emu/`（Oracle）。本工装只读现有源码与固件，未改任何既有文件。
 
 

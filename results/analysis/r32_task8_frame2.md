@@ -77,5 +77,5 @@
 ## 6. 复现与清理
 
 - 复现：`cd <repo> && PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/probe_r32_task8_frame2.py`；末行输出 PASS/FAIL/INFO/STATIC 计数与 JSON 路径，退出码 0。
-- 临时目录 `/home/poohfch/d300work/r32_task8_frame2` 已由探针收尾 `shutil.rmtree` 删除；本轮 `/tmp` 审计日志已清。
+- 临时目录 `<WORK>/r32_task8_frame2` 已由探针收尾 `shutil.rmtree` 删除；本轮 `/tmp` 审计日志已清。
 - 保留：夹具 `data/B3000112.bin`、`ctx_*.raw`、`gate_*.log` 等 gate 必需文件；未触碰上述文件；无残留 `qemu-system-fr` 进程；未做 git add/commit/push；未改 KNOWN_ISSUES.md / README / 既有报告。

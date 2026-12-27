@@ -25,7 +25,7 @@
 
 ```bash
 # 轨迹由 parity_mnem.sh 产出（或自己给 -global fr-cpu.trace-file）
-python3 tools/parity_seq.py d300-b --trace ~/d300work/mnem/d300-b.tr
+python3 tools/parity_seq.py d300-b --trace <WORK>/mnem/d300-b.tr
 python3 tools/parity_seq.py d300-a --trace /tmp/a.tr --limit 0    # 0 = 不截断长度校验
 ```
 

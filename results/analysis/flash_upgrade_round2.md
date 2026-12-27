@@ -1,8 +1,8 @@
 # Flash / 升级链路剩余验证边界 · Round 2（KNOWN_ISSUES §一.5，P2）
 
 - 分支：`agent/p5`（基于 main@`89e59dc`）
-- 工作树：`D:\Documents\Workbuddy\D300模拟器\wt-p5`（WSL `/mnt/d/Documents/Workbuddy/D300模拟器/wt-p5`）
-- 私有构建树：`/home/poohfch/qemu-w5/build-fr/qemu-system-fr`
+- 工作树：`<WORKSPACE>\wt-p5`（WSL `<WORKSPACE>/wt-p5`）
+- 私有构建树：`<QEMU_SRC>-w5/build-fr/qemu-system-fr`
 - 运行时间：2026-12-22
 - 本轮探针/模型改动：
   - `qemu-fr/tools/probe_fw_failure_rollback.py`（新增：失败路径无记录落盘 / 无回滚断言，6 项）
@@ -26,13 +26,13 @@
 
 ```bash
 # 同步源码到私有构建树并编译
-python3 "/mnt/d/Documents/Workbuddy/D300模拟器/wt-p5/qemu-fr/tools/install_into_qemu.py" /home/poohfch/qemu-w5 \
-  && ninja -C /home/poohfch/qemu-w5/build-fr qemu-system-fr
+python3 "<WORKSPACE>/wt-p5/qemu-fr/tools/install_into_qemu.py" <QEMU_SRC>-w5 \
+  && ninja -C <QEMU_SRC>-w5/build-fr qemu-system-fr
 
 # 探针（工作目录 wt-p5/qemu-fr）
-cd "/mnt/d/Documents/Workbuddy/D300模拟器/wt-p5/qemu-fr"
-QEMU=/home/poohfch/qemu-w5/build-fr/qemu-system-fr \
-D300_QEMU=/home/poohfch/qemu-w5/build-fr/qemu-system-fr \
+cd "<WORKSPACE>/wt-p5/qemu-fr"
+QEMU=<QEMU_SRC>-w5/build-fr/qemu-system-fr \
+D300_QEMU=<QEMU_SRC>-w5/build-fr/qemu-system-fr \
 python3 -u tools/probe_fw_update_full.py
 ```
 
@@ -62,7 +62,7 @@ python3 -u tools/probe_fw_update_full.py
 - 失败集中在 TIMING=1 忙窗口与固件轮询节拍的配合：模型 `err_latched`（DQ5 失败锁存）在新命令开始前保持，2ms tick × 800 的虚拟预算粒度下，忙窗口推进与固件轮询/重试循环的采样位置存在边界；case3/4 终态在“到达终端自旋”与“停在失败/重试轮询循环”之间波动，镜像 diff 在 2 / 86010 / 96266 / 137074 间不等；
 - 这是既有未解决边界，本轮未把非零忙窗口全流程固化为新断言，也未删除既有断言。
 
-**第三轮复现与受控实验（private 树 /home/poohfch/qemu-w5，仍未根治）**：
+**第三轮复现与受控实验（private 树 <QEMU_SRC>-w5，仍未根治）**：
 
 - `probe_fw_update_faults.py`（SST 默认）5/5 PASS；Spansion 三跑结果不稳定：run1 5/5（case1 polls=5619、pc=0x9f58bf88）；run2 case4 FAIL（pc=0x9f58c27c、diff=86006）；run3 case1 FAIL（pc=0x9f58c27c、polls=620）。另两次受控单跑 case1：polls=387/diff=1032、polls=208/diff=2262，两者 `忽略非命令写=0`、`WARNING store while busy=0`。
 - 卡点固件位置：升级库 ROM 0x2817D8 / 0x2817F2（字编程解锁序列与 DQ7# 轮询）。gdb 停止态快照：r4=目标 flash 地址、r5=待写半字、`busy_flag 0x9F58F344=0`、flash base 读回 `FFFFFFFF`。
@@ -212,11 +212,11 @@ busy 定时器本就注册在 `QEMU_CLOCK_VIRTUAL`（`timer_new_ns(QEMU_CLOCK_VI
 
 ```bash
 # 编译
-python3 "/mnt/d/Documents/Workbuddy/D300模拟器/wt-p5/qemu-fr/tools/install_into_qemu.py" /home/poohfch/qemu-w5 \
-  && ninja -C /home/poohfch/qemu-w5/build-fr qemu-system-fr
+python3 "<WORKSPACE>/wt-p5/qemu-fr/tools/install_into_qemu.py" <QEMU_SRC>-w5 \
+  && ninja -C <QEMU_SRC>-w5/build-fr qemu-system-fr
 
 # 基线（在 wt-p5/qemu-fr 下；QEMU 与 D300_QEMU 均指向同一二进制）
-export QEMU=/home/poohfch/qemu-w5/build-fr/qemu-system-fr
+export QEMU=<QEMU_SRC>-w5/build-fr/qemu-system-fr
 export D300_QEMU=$QEMU
 python3 -u tools/probe_fw_update_full.py
 python3 -u tools/probe_fw_update_faults.py

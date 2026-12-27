@@ -277,7 +277,7 @@ def main():
 
     # ---------------- 动态：1 例自然启动 ----------------
     workdir = Path(os.environ.get('D300_WORK',
-                                  '/home/poohfch/d300work/r44_a_bdyn'))
+                                  '<WORK>/r44_a_bdyn'))
     if workdir.exists():
         shutil.rmtree(workdir, ignore_errors=True)
     workdir.mkdir(parents=True, exist_ok=True)

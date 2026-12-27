@@ -1,7 +1,7 @@
 # 物理按键事件 → UI 任务/菜单回调链路取证（key_physical_nav）
 
 对象：`data/B3000112.bin`（7,340,032 字节，基址 `0x40000`，大端 FR 系列）。
-QEMU 独占源码/构建：`/home/poohfch/qemu-w2`（`build-fr/qemu-system-fr`）。
+QEMU 独占源码/构建：`<QEMU_SRC>-w2`（`build-fr/qemu-system-fr`）。
 探针：`qemu-fr/tools/probe_key_nav.py`（复用 `probe_natural_fat32.py` 的镜像/调试桩辅助）。
 本文所有结论给出固件地址或探针实测；无法从固件/手册证实的名称与语义明确标为“未定”。
 
@@ -36,12 +36,12 @@ QEMU 独占源码/构建：`/home/poohfch/qemu-w2`（`build-fr/qemu-system-fr`�
 
 ## 2. 环境与复现命令
 
-- 工作树：`D:\Documents\Workbuddy\D300模拟器\wt-keynav`（分支 `agent-keynav`）。
-- 运行（WSL，探针工作目录 `~/d300work`，4.3GB 稀疏镜像由 `probe_natural_fat32` 现建）：
+- 工作树：`<WORKSPACE>\wt-keynav`（分支 `agent-keynav`）。
+- 运行（WSL，探针工作目录 `<WORK>`，4.3GB 稀疏镜像由 `probe_natural_fat32` 现建）：
 
   ```bash
-  QEMU=/home/poohfch/qemu-w2/build-fr/qemu-system-fr \
-  D300_QEMU=/home/poohfch/qemu-w2/build-fr/qemu-system-fr \
+  QEMU=<QEMU_SRC>-w2/build-fr/qemu-system-fr \
+  D300_QEMU=<QEMU_SRC>-w2/build-fr/qemu-system-fr \
   python3 -u qemu-fr/tools/probe_key_nav.py
   ```
 

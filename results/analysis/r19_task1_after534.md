@@ -17,7 +17,7 @@
    - `0x0825D4` `set_flg(9, 0x4000)`（同一帧头判据**不成立**分支）。
    帧缓冲 `0x41A66` 快照全 0，另一缓冲搬运站点 `0x0A1760` 命中 0。
 5. **Task8 创建链本轮仍未到达**：`0x0ACB28 / 0x0ACC12 / 0x0ACC32` 三组全 0，Task8 TCB `0x4699C` 前 8 字全 0。放行 `0x524/0x534` 两条握手位不足以到达 Task8 创建站点；下一道闸门是 flag9 `0xE000`，而其写者在现有模型里没有自然触发源。
-6. **编译与审计**：未改 C 源码、未跑 `rebuild.sh`（沿用 R18 二进制 `/home/poohfch/qemu/build-fr/qemu-system-fr`，34,046,448 B）；探针 **21 PASS / 0 FAIL / 119 INFO**；`audit_assertions.py` **0 FAIL**，75 条既有 WARN 未新增（本轮探针自身 0 WARN）。
+6. **编译与审计**：未改 C 源码、未跑 `rebuild.sh`（沿用 R18 二进制 `<QEMU_BUILD>/qemu-system-fr`，34,046,448 B）；探针 **21 PASS / 0 FAIL / 119 INFO**；`audit_assertions.py` **0 FAIL**，75 条既有 WARN 未新增（本轮探针自身 0 WARN）。
 
 ---
 
@@ -168,18 +168,18 @@
 
 | 产物 | 路径 |
 |---|---|
-| 本轮探针 | `D:\Documents\Workbuddy\D300模拟器\D300-emulator-analysis\qemu-fr\tools\probe_r19_task1_after534.py` |
-| 本报告 | `D:\Documents\Workbuddy\D300模拟器\D300-emulator-analysis\results\analysis\r19_task1_after534.md` |
-| 探针数据 JSON | `D:\Documents\Workbuddy\D300模拟器\D300-emulator-analysis\results\analysis\artifacts\r19_task1_after534\r19_task1_after534.json` |
+| 本轮探针 | `<REPO>\qemu-fr\tools\probe_r19_task1_after534.py` |
+| 本报告 | `<REPO>\results\analysis\r19_task1_after534.md` |
+| 探针数据 JSON | `<REPO>\results\analysis\artifacts\r19_task1_after534\r19_task1_after534.json` |
 
 > 本轮未修改 `qemu-fr/hw/fr/nikon_d300.c`，未执行 `rebuild.sh`；QEMU 二进制沿用 R18 快照。
 
 ## 7. 复现命令（WSL Debian）
 
 ```bash
-cd /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis
+cd <WORKSPACE>/D300-emulator-analysis
 python3 -u qemu-fr/tools/probe_r19_task1_after534.py --extra-secs 1.0
 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools
 ```
 
-探针默认 QEMU 路径 `/home/poohfch/qemu/build-fr/qemu-system-fr`（可用环境变量 `QEMU` 覆盖）；REPO 路径由探针 `__file__` 推导。
+探针默认 QEMU 路径 `<QEMU_BUILD>/qemu-system-fr`（可用环境变量 `QEMU` 覆盖）；REPO 路径由探针 `__file__` 推导。

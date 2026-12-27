@@ -182,12 +182,12 @@ pregate_repro 受理 3 帧（`01 00 FE`/`02 00 00`/`03 00 00`），计数：u3_i
 ## 9. 复现与清理
 
 ```bash
-# 复跑探针（work dir 默认 /home/poohfch/d300work/r29_task8_cmd1validate）
-D300_QEMU=/home/poohfch/qemu/build-fr/qemu-system-fr \
+# 复跑探针（work dir 默认 <WORK>/r29_task8_cmd1validate）
+D300_QEMU=<QEMU_BUILD>/qemu-system-fr \
   PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/probe_r29_task8_cmd1validate.py
 
 # 断言审计（期望 0 FAIL）
 PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools
 ```
 
-本轮临时 work 目录（`/home/poohfch/d300work/r29_task8_cmd1validate`，含 scratch 脚本与 r29_* trace 子目录）在收尾时删除；保留 `~/d300work/B3000112.bin`、`ctx_*.raw`、`gate_*.log` 等 gate 必需文件。交付物仅：本报告、JSON 工件、探针脚本。
+本轮临时 work 目录（`<WORK>/r29_task8_cmd1validate`，含 scratch 脚本与 r29_* trace 子目录）在收尾时删除；保留 `<WORK>/B3000112.bin`、`ctx_*.raw`、`gate_*.log` 等 gate 必需文件。交付物仅：本报告、JSON 工件、探针脚本。

@@ -41,8 +41,8 @@ import probe_natural_fat32 as pnf  # noqa: E402
 QEMU_CANDIDATES = [
     os.environ.get("D300_QEMU"),
     os.environ.get("QEMU"),
-    "/home/poohfch/qemu/build-fr/qemu-system-fr",
-    "/home/poohfch/d300work/qemu-system-fr-r4",
+    "<QEMU_BUILD>/qemu-system-fr",
+    "<WORK>/qemu-system-fr-r4",
 ]
 
 # ---- 地址（R3/R4 实测口径） ----

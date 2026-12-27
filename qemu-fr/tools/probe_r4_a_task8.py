@@ -51,7 +51,7 @@ import probe_fw_update_full as pf   # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(HERE))
 QEMU = os.environ.get("QEMU",
-                       "/home/poohfch/d300work/qemu-system-fr-r3")
+                       "<WORK>/qemu-system-fr-r3")
 FWA = os.environ.get("FWA", os.path.join(REPO, "data", "A3000111.bin"))
 
 TRACE_LIMIT = 2_000_000

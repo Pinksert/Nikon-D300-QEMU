@@ -12,8 +12,8 @@
 #   - call-on-pc / call-frame / call-sp / call-noint（target/fr 探针，默认关）
 #   - memdump-file / memdump-addr / memdump-len（同上）
 #   - nikon_d300.c 的 0x9F370000 VRAM 映射（本轮补）
-# 输出：~/d300work/fb.raw（0x9F3E2B20 起 0x70800 = FB0+FB1+FB2）
-#       ~/d300work/fb0.png（640×480 8bpp 灰） / fb1.png / fb2.png（320×240）
+# 输出：<WORK>/fb.raw（0x9F3E2B20 起 0x70800 = FB0+FB1+FB2）
+#       <WORK>/fb0.png（640×480 8bpp 灰） / fb1.png / fb2.png（320×240）
 set -u
 cd "$HOME/d300work" || exit 2
 QEMU="$HOME/qemu/build-fr/qemu-system-fr"

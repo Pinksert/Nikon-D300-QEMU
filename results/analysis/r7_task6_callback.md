@@ -1,6 +1,6 @@
 # R7：Task6 `wai_flg(4,0x780)` 上游与 `wup_tsk(5)` 回调槽（`0x3F074`）定位
 
-- 基线：Round 6（commit `7f19ae3`）；固件 `data/A3000111.bin`；QEMU 复用本地 WSL 既有 `/home/poohfch/qemu/build-fr/qemu-system-fr`，未改模型/未重编译。
+- 基线：Round 6（commit `7f19ae3`）；固件 `data/A3000111.bin`；QEMU 复用本地 WSL 既有 `<QEMU_BUILD>/qemu-system-fr`，未改模型/未重编译。
 - 探针：`qemu-fr/tools/probe_r7_task6_callback.py`（**9 PASS 0 FAIL 1 INFO**）；产物 `results/analysis/artifacts/r7_task6_callback/`。
 
 ## 1. 结论先行

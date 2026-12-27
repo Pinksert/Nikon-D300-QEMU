@@ -126,11 +126,11 @@ python3 qemu-fr/tools/branch_diff.py --demo beqd
 QEMU 命令（`--demo` 原样打印）：
 
 ```bash
-D300_BOOT_STUB=1 /home/poohfch/qemu/build-fr/qemu-system-fr -M d300-b \
-  -bios /home/poohfch/d300work/branch_diff/stubs/beqd_taken_00.bin \
+D300_BOOT_STUB=1 <QEMU_BUILD>/qemu-system-fr -M d300-b \
+  -bios <WORK>/branch_diff/stubs/beqd_taken_00.bin \
   -display none -serial none -monitor none \
   -global fr-cpu.dump-at=0x40088 \
-  -global fr-cpu.dump-file=/home/poohfch/d300work/branch_diff/stubs/beqd_taken_00.json
+  -global fr-cpu.dump-file=<WORK>/branch_diff/stubs/beqd_taken_00.json
 ```
 
 QEMU 快照 `pc=0x00040088 steps=29`；Oracle `stop_addrs=[0x00040088]` 到达同一 PC。
@@ -157,11 +157,11 @@ QEMU 快照 `pc=0x00040088 steps=29`；Oracle `stop_addrs=[0x00040088]` 到达�
 QEMU 命令：
 
 ```bash
-D300_BOOT_STUB=1 /home/poohfch/qemu/build-fr/qemu-system-fr -M d300-b \
-  -bios /home/poohfch/d300work/branch_diff/stubs/beqd_nottaken_00.bin \
+D300_BOOT_STUB=1 <QEMU_BUILD>/qemu-system-fr -M d300-b \
+  -bios <WORK>/branch_diff/stubs/beqd_nottaken_00.bin \
   -display none -serial none -monitor none \
   -global fr-cpu.dump-at=0x4007E \
-  -global fr-cpu.dump-file=/home/poohfch/d300work/branch_diff/stubs/beqd_nottaken_00.json
+  -global fr-cpu.dump-file=<WORK>/branch_diff/stubs/beqd_nottaken_00.json
 ```
 
 QEMU 快照 `pc=0x0004007E steps=29`；Oracle `stop_addrs=[0x0004007E]` 到达同一 PC。
@@ -244,7 +244,7 @@ QEMU 快照 `pc=0x0004007E steps=29`；Oracle `stop_addrs=[0x0004007E]` 到达�
 | 换种子 | `--cases 8 --seed 424242` | **304** | **304/304 一致** | 1.1 s |
 | 合计 | | **1,824 组** | **全部一致，0 组失配** | |
 
-原始输出在 WSL `~/d300work/branch_diff/`：
+原始输出在 WSL `<WORK>/branch_diff/`：
 `report_8.txt`、`report_32.txt`、`report_seed424242.txt`、`demo_beqd.txt`、`negctl_beqd.txt`。
 默认运行的头部：
 
@@ -340,6 +340,6 @@ python3 tools/branch_diff.py --only beqd,bgt --cases 4
 python3 tools/branch_diff.py --negctl beqd
 ```
 
-依赖：`qemu-system-fr`（默认 `~/qemu/build-fr/qemu-system-fr`，可用 `QEMU=` 覆盖）、
+依赖：`qemu-system-fr`（默认 `qemu-system-fr`，可用 `QEMU=` 覆盖）、
 `data/B3000111.bin`、`emu/`（Oracle）。临时文件在 `$HOME/d300work/branch_diff`
 （可用 `BRANCH_DIFF_WORK` 覆盖）。本工装**只读**现有源码与固件，未改任何既有文件。

@@ -12,7 +12,7 @@ if [ -z "${QEMU:-}" ] || [ ! -x "${QEMU:-}" ]; then
                  "$PWD/../build-fr/qemu-system-fr" \
                  "$PWD/../qemu/build-fr/qemu-system-fr" \
                  "$PWD/../../qemu/build-fr/qemu-system-fr" \
-                 "/home/poohfch/qemu/build-fr/qemu-system-fr"; do
+                 "$HOME/qemu/build-fr/qemu-system-fr"; do
         if [ -x "$_cand" ]; then QEMU="$_cand"; break; fi
     done
     if [ -z "$QEMU" ]; then

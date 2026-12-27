@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rebuild.sh —— 在 WSL 内把 qemu-fr/ 装入 ~/qemu 并增量编译 qemu-system-fr。
+# rebuild.sh —— 在 WSL 内把 qemu-fr/ 装入 <QEMU_SRC> 并增量编译 qemu-system-fr。
 #
 #   bash tools/rebuild.sh          # install_into_qemu.py + ninja
 #

@@ -55,7 +55,7 @@ import probe_natural_fat32 as pnf   # noqa: E402
 import probe_fw_update_full as pf   # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(HERE))
-QEMU = os.environ.get("QEMU", os.path.expanduser("~/qemu/build-fr/qemu-system-fr"))
+QEMU = os.environ.get("QEMU", os.path.expanduser("qemu-system-fr"))
 FWA = os.environ.get("FWA", os.path.join(REPO, "data", "A3000111.bin"))
 
 D300A_TBR = 0x000FFC00

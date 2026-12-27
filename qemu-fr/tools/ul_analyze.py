@@ -3,7 +3,7 @@
 """ul_analyze.py —— unlock_idle 实验的统一分析：PC 集合差、页聚合、助记符种类、设备写。
 
 用法：
-    python3 tools/ul_analyze.py ~/d300work/ul_base ~/d300work/ul_evt07_b4 ...
+    python3 tools/ul_analyze.py <WORK>/ul_base <WORK>/ul_evt07_b4 ...
 
 每个参数是前缀（不含 .tr/.json/.log）。第一个视为基线。
 输出：

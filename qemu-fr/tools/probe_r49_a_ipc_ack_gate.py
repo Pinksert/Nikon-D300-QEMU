@@ -647,7 +647,7 @@ def main():
         print("ENV-ERR A 固件长度不足: 0x%X" % len(A))
         return 2
     qemu = os.environ.get("QEMU_FR",
-                          os.path.expanduser("~/qemu/build-fr/qemu-system-fr"))
+                          os.path.expanduser("qemu-system-fr"))
     if not os.path.exists(qemu):
         print("ENV-ERR QEMU 不存在: %s" % qemu)
         return 2

@@ -482,7 +482,7 @@ def main():
 
     # ---- optional dynamic natural case -------------------------------------
     workdir = Path(os.environ.get('D300_WORK',
-                                  '/home/poohfch/d300work/r41_1a221e_trigger'))
+                                  '<WORK>/r41_1a221e_trigger'))
     qemu_runs = 0
     if not args.no_qemu:
         workdir.mkdir(parents=True, exist_ok=True)

@@ -114,6 +114,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/probe_r26_task8_gate.py
 PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools
 ```
 
-- 探针：`D:\Documents\Workbuddy\D300模拟器\D300-emulator-analysis\qemu-fr\tools\probe_r26_task8_gate.py`
-- 报告：`D:\Documents\Workbuddy\D300模拟器\D300-emulator-analysis\results\analysis\r26_task8_gate.md`
-- JSON 工件：`D:\Documents\Workbuddy\D300模拟器\D300-emulator-analysis\results\analysis\artifacts\r26_task8_gate\r26_task8_gate.json`
+- 探针：`<REPO>\qemu-fr\tools\probe_r26_task8_gate.py`
+- 报告：`<REPO>\results\analysis\r26_task8_gate.md`
+- JSON 工件：`<REPO>\results\analysis\artifacts\r26_task8_gate\r26_task8_gate.json`

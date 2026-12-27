@@ -43,7 +43,7 @@ if os.path.join(REPO, 'emu') not in sys.path:
 BASE = 0x80000
 FWA = os.environ.get('FWA', os.path.join(REPO, 'data', 'A3000111.bin'))
 ART = Path(REPO) / 'results' / 'analysis' / 'artifacts' / 'r32_flag9_eventmap'
-WORK = os.environ.get('D300_R32_WORK', '/home/poohfch/d300work/r32_flag9_eventmap')
+WORK = os.environ.get('D300_R32_WORK', '<WORK>/r32_flag9_eventmap')
 TABLE = 0x0E6CC8
 
 HANDLERS = [

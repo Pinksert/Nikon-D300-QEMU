@@ -103,7 +103,7 @@ RGB bytearray；`Image` 改为可选导入，只有 `--grab` / `--tk` 需要 Pil
 - `POST /reload`：`ok=true`，状态保留 `menu`；
 - 结束时 QEMU/Web viewer 均存活，killpg 清理后无残留 `qemu-system-fr`。
 - 实测结果：`live_ui_selftest.py` PASS（`results/analysis/artifacts/live_ui_selftest.json`）；
-  `gate_all.sh` 扩到 **33 行全绿**（`~/d300work/gate_36.log`，4m30s）。
+  `gate_all.sh` 扩到 **33 行全绿**（`<WORK>/gate_36.log`，4m30s）。
 
 ### 3.2 单元测试 `test_live_cmd.py`（6 项全过）
 

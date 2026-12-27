@@ -35,10 +35,10 @@
 qemu-system-fr -M d300-b -bios B3000111.bin \\
     -global fr-cpu.dump-at-step=300000 -global fr-cpu.dump-file=/tmp/x.json \\
     -display none -serial none -monitor none \\
-    -d in_asm,exec,nochain -D ~/d300work/mnem.log
+    -d in_asm,exec,nochain -D <WORK>/mnem.log
 
 # 2) 统计
-python3 tools/mnem_hist.py ~/d300work/mnem.log --out /tmp/hist.json
+python3 tools/mnem_hist.py <WORK>/mnem.log --out /tmp/hist.json
 
 # 3) 与黄金快照对比（格式相同，可直接喂 parity_diff 的后续改造）
 python3 -c "import json;print(json.load(open('/tmp/hist.json'))['mnemonics'])"

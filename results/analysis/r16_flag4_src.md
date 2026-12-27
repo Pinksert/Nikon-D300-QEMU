@@ -2,7 +2,7 @@
 
 - 日期：2026-12-24
 - 范围：R15 遗留问题。Task6（TCB 0x045AD8）在 0xA7FC6 `wai_flg(4,0x780,2)` 等待 flag4；追两个中断槽位回调：0x3F07C=0xA93AE（vec 0x25）、0x3F020=0xA9560（vec 0x11），以及回调内部门控 [0x560] bit3。
-- 方法：A 段全量反汇编缓存 `/home/poohfch/d300work/ins_A.pkl` + `emu/fr_emu.TABLE` 解码；静态全镜像扫描立即数引用；动态复刻 R13/R15 自然链 env，QEMU 逐指令 trace 统计 PC 命中，GDB 仅做只读快照。
+- 方法：A 段全量反汇编缓存 `<WORK>/ins_A.pkl` + `emu/fr_emu.TABLE` 解码；静态全镜像扫描立即数引用；动态复刻 R13/R15 自然链 env，QEMU 逐指令 trace 统计 PC 命中，GDB 仅做只读快照。
 - 口径：未改 QEMU 源码/构建树，未改既有探针/文档/索引，未做 git add/commit/push；未发生观测记边界，数值记 INFO。
 
 ## 0. 结论速览

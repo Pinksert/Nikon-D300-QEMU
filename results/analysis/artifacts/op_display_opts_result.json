@@ -79,7 +79,7 @@
      "FR: poke-set 5 组（本拍改了 2 组）pc=0x000407dc 第 1 次 steps=1393243",
      "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
      "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
-     "FR: 内存快照已写出 /home/poohfch/d300work/op_op_display_opts_289_s0_base.raw（addr=0x9f3e2b20 len=0x70800）"
+     "FR: 内存快照已写出 <WORK>/op_op_display_opts_289_s0_base.raw（addr=0x9f3e2b20 len=0x70800）"
     ]
    },
    "analysis": {
@@ -110,7 +110,7 @@
    },
    "reused": false,
    "index": 0,
-   "png": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/op_display_opts_s0_base_fb0.png"
+   "png": "<WORKSPACE>/D300-emulator-analysis/results/analysis/op_display_opts_s0_base_fb0.png"
   },
   {
    "label": "s1_down",
@@ -181,7 +181,7 @@
      "FR: poke-set 6 组（本拍改了 3 组）pc=0x000407dc 第 1 次 steps=1393243",
      "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
      "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
-     "FR: 内存快照已写出 /home/poohfch/d300work/op_op_display_opts_289_s1_down.raw（addr=0x9f3e2b20 len=0x70800）"
+     "FR: 内存快照已写出 <WORK>/op_op_display_opts_289_s1_down.raw（addr=0x9f3e2b20 len=0x70800）"
     ]
    },
    "analysis": {
@@ -212,7 +212,7 @@
    },
    "reused": false,
    "index": 1,
-   "png": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/op_display_opts_s1_down_fb0.png"
+   "png": "<WORKSPACE>/D300-emulator-analysis/results/analysis/op_display_opts_s1_down_fb0.png"
   },
   {
    "label": "s2_down",
@@ -283,7 +283,7 @@
      "FR: poke-set 6 组（本拍改了 3 组）pc=0x000407dc 第 1 次 steps=1393243",
      "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
      "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
-     "FR: 内存快照已写出 /home/poohfch/d300work/op_op_display_opts_289_s2_down.raw（addr=0x9f3e2b20 len=0x70800）"
+     "FR: 内存快照已写出 <WORK>/op_op_display_opts_289_s2_down.raw（addr=0x9f3e2b20 len=0x70800）"
     ]
    },
    "analysis": {
@@ -314,7 +314,7 @@
    },
    "reused": false,
    "index": 2,
-   "png": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/op_display_opts_s2_down_fb0.png"
+   "png": "<WORKSPACE>/D300-emulator-analysis/results/analysis/op_display_opts_s2_down_fb0.png"
   }
  ],
  "steps_out": [
@@ -325,8 +325,8 @@
    "to": 1,
    "before_label": "s0_base",
    "after_label": "s1_down",
-   "before_png": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/op_display_opts_s0_base_fb0.png",
-   "after_png": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/op_display_opts_s1_down_fb0.png",
+   "before_png": "<WORKSPACE>/D300-emulator-analysis/results/analysis/op_display_opts_s0_base_fb0.png",
+   "after_png": "<WORKSPACE>/D300-emulator-analysis/results/analysis/op_display_opts_s1_down_fb0.png",
    "before_fb0_nonzero": 191972,
    "after_fb0_nonzero": 190832,
    "before_fb0_md5": "28950f673a77cb372db33f8f34923d24",
@@ -345,7 +345,7 @@
     ],
     "pass": true,
     "changed": true,
-    "diff_png": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/op_display_opts_s1_down_diff.png"
+    "diff_png": "<WORKSPACE>/D300-emulator-analysis/results/analysis/op_display_opts_s1_down_diff.png"
    },
    "pass": true
   },
@@ -356,8 +356,8 @@
    "to": 2,
    "before_label": "s1_down",
    "after_label": "s2_down",
-   "before_png": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/op_display_opts_s1_down_fb0.png",
-   "after_png": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/op_display_opts_s2_down_fb0.png",
+   "before_png": "<WORKSPACE>/D300-emulator-analysis/results/analysis/op_display_opts_s1_down_fb0.png",
+   "after_png": "<WORKSPACE>/D300-emulator-analysis/results/analysis/op_display_opts_s2_down_fb0.png",
    "before_fb0_nonzero": 190832,
    "after_fb0_nonzero": 192010,
    "before_fb0_md5": "4438bc01eaee2f60a59f88296b75eec5",
@@ -376,7 +376,7 @@
     ],
     "pass": true,
     "changed": true,
-    "diff_png": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/op_display_opts_s2_down_diff.png"
+    "diff_png": "<WORKSPACE>/D300-emulator-analysis/results/analysis/op_display_opts_s2_down_diff.png"
    },
    "pass": true
   }

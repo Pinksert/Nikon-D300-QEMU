@@ -2,7 +2,7 @@
 
 > **更新日期**：2026-12-27
 > **对应基线**：`Pinksert/Nikon-D300-QEMU` @ `9328836`（Round 67）
-> **来源**：整合用户清单 `D:\Download\d300_open_source_references.md` 与多轮联网检索增量，去重、分级并对齐本地开放缺口。
+> **来源**：整合用户清单 `<DOWNLOAD>/d300_open_source_references.md` 与多轮联网检索增量，去重、分级并对齐本地开放缺口。
 
 ## 0. 架构前提与已集成底座（必读，避免误判 / 重复引入）
 

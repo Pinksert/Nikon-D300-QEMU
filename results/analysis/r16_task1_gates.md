@@ -151,7 +151,7 @@ env：D300_A_ADC=1、D300_A_TICK=1、D300_TIMER_VEC=0x2B、D300_TIMER_MS=2、D30
 ## 7. 复跑
 
 ```bash
-cd /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis
+cd <WORKSPACE>/D300-emulator-analysis
 timeout 300 python3 -u qemu-fr/tools/probe_r16_task1_gates.py
 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools
 ```

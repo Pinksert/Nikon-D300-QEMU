@@ -185,7 +185,7 @@ R28 报告把 `0x081BF0`（`bandl u4=7`）标为清 `0x3F40D` bit2。按 fr30 �
 ### 6.3 复现命令
 
 ```bash
-D300_QEMU=/home/poohfch/qemu/build-fr/qemu-system-fr \
+D300_QEMU=<QEMU_BUILD>/qemu-system-fr \
   PYTHONDONTWRITEBYTECODE=1 \
   python3 -u qemu-fr/tools/probe_r29_flag9_upstream.py
 ```

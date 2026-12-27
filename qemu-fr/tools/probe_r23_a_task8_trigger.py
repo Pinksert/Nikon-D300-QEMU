@@ -51,10 +51,10 @@ if os.path.join(REPO, "emu") not in sys.path:
 import probe_natural_fat32 as pnf          # Gdb / base_env / free_port 复用
 import probe_fw_update_full as pf          # Hmp 复用
 
-QEMU = os.environ.get("QEMU") or "/home/poohfch/qemu/build-fr/qemu-system-fr"
+QEMU = os.environ.get("QEMU") or "<QEMU_BUILD>/qemu-system-fr"
 FWA = os.path.join(REPO, "data", "A3000111.bin")
 ART = Path(REPO) / "results" / "analysis" / "artifacts" / "r23_a_task8_trigger"
-WORK = os.environ.get("D300_R23A_WORK", "/home/poohfch/d300work/r23_a")
+WORK = os.environ.get("D300_R23A_WORK", "<WORK>/r23_a")
 TRACE_LIMIT = 20_000_000
 PAIRS = 7
 INTERVAL = 0.20

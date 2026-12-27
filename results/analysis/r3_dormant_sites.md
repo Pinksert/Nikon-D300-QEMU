@@ -42,7 +42,7 @@ python3 emu/fr_dis.py 0x17066E 0x170900 --fw data/B3000111.bin
 
 # 实测：自然启动组合（D300_DISPATCH=1 D300_EXPEED_PORTS=1 D300_SER50_IRQ=1
 # D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C，tick-every=10000，10M 步，trace 3M）
-QEMU=/home/poohfch/qemu/build-fr/qemu-system-fr \
+QEMU=<QEMU_BUILD>/qemu-system-fr \
     python3 qemu-fr/tools/probe_r3_dormant_sites.py
 
 # 断言审计（不得有恒真/自证断言）

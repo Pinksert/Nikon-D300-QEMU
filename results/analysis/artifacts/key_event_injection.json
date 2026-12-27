@@ -2,7 +2,7 @@
   "title": "key_event_injection",
   "date": "2026-12-16",
   "firmware": "data/B3000111.bin",
-  "qemu": "~/qemu/build-fr/qemu-system-fr (未重建)",
+  "qemu": "qemu-system-fr (未重建)",
   "script": "qemu-fr/tools/probe_key_evt.sh",
   "summary": {
     "success_screen_switch_event": "0x00400000",

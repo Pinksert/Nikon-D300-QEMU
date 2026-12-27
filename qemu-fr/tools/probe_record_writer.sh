@@ -75,7 +75,7 @@ WANT = {
 
 
 def counts(tag):
-    p = os.path.expanduser("~/d300work/rw_%s.tr" % tag)
+    p = os.path.expanduser("<WORK>/rw_%s.tr" % tag)
     c = {k: 0 for k in WANT}
     n = 0
     if os.path.exists(p):
@@ -90,7 +90,7 @@ def counts(tag):
             n += 1
             if pc in c:
                 c[pc] += 1
-    j = os.path.expanduser("~/d300work/rw_%s.json" % tag)
+    j = os.path.expanduser("<WORK>/rw_%s.json" % tag)
     steps = json.load(open(j))["steps"] if os.path.exists(j) else 0
     return c, n, steps
 

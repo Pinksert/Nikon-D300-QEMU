@@ -57,7 +57,7 @@
 - 说明：`D300_FLASH_DQ5=0x20` 与清状态 0x50 仍为既有模型扩展（SST39VF6401B 手册无
   DQ5/Clear Status Register 命令），本次未改变其语义。
 
-## 3. 探针与回归实测（专用构建 `/home/poohfch/qemu-w1/build-fr/qemu-system-fr`）
+## 3. 探针与回归实测（专用构建 `<QEMU_SRC>-w1/build-fr/qemu-system-fr`）
 
 - 重建：`rebuild.sh` 成功（ninja 编译 `hw_fr_d300_flash.c` + 链接 `qemu-system-fr`）。
 - `probe_flash_model.py`：**76 项 PASS**（原 54 项全部保留通过 + 新增 22 项：

@@ -1,7 +1,7 @@
 # R6：Task5 处理链卡点定位（`0xA6810 slp_tsk` / `wup_tsk(5)` 未到达）与闸门 QEMU 环境修复
 
 - 基线：Round 5（commit `8b4b807`）；固件 `data/A3000111.bin`（A 段基址 `0x80000`，大端）。
-- 探针：`qemu-fr/tools/probe_r6_task5_wait.py`（Windows WSL 既有 `/home/poohfch/qemu/build-fr/qemu-system-fr` 实跑，**未重编译 QEMU**）。
+- 探针：`qemu-fr/tools/probe_r6_task5_wait.py`（Windows WSL 既有 `<QEMU_BUILD>/qemu-system-fr` 实跑，**未重编译 QEMU**）。
 - 证据：`results/analysis/artifacts/r6_task5_wait/{r6_task5_wait.json,r6_task5_wait.log}`。
 
 ## 1. 结论先行
@@ -32,10 +32,10 @@ cd qemu-fr && env -u QEMU python3 tools/probe_r6_task5_wait.py
 
 ## 3. 闸门 QEMU 环境修复
 
-- `qemu-fr/tools/gate_all.sh`：在 `cd` 后尝试显式 `$QEMU` → `$PWD/build-fr/qemu-system-fr`、`$PWD/../build-fr/…`、`$PWD/../qemu/build-fr/…`、`$PWD/../../qemu/build-fr/…`、`/home/poohfch/qemu/build-fr/qemu-system-fr` → `command -v qemu-system-fr`，找到即 `export QEMU` 并打印 `[gate_all] QEMU=…`。
+- `qemu-fr/tools/gate_all.sh`：在 `cd` 后尝试显式 `$QEMU` → `$PWD/build-fr/qemu-system-fr`、`$PWD/../build-fr/…`、`$PWD/../qemu/build-fr/…`、`$PWD/../../qemu/build-fr/…`、`<QEMU_BUILD>/qemu-system-fr` → `command -v qemu-system-fr`，找到即 `export QEMU` 并打印 `[gate_all] QEMU=…`。
 - `qemu-fr/tools/probe_ctr5c_ipc.py`：`_resolve_qemu()` 同口径回退（`QEMU` 环境变量 → 相对仓库 `build-fr`/`../qemu/build-fr` 等 → PATH），避免单独运行或从任意 cwd 启动时 `FileNotFoundError: 'qemu-system-fr'`。
 - 验证：`env -u QEMU python3 tools/probe_ctr5c_ipc.py` → `RESULT: PASS=17 FAIL=0`。
-- 全量 `gate_all.sh`（`env -u QEMU`，日志 `/home/poohfch/d300work/gate_r6.log`）：**71 维中 71 通过，0 SKIP，0 失败**（`GATE_TIERS: SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`B-CPU IPC帧口/逐字节RX` 维度在无 `QEMU` 环境变量下正常通过；`audit_assertions.py qemu-fr/tools` **PASS**（111 个探针文件，58 条既有 WARN）。
+- 全量 `gate_all.sh`（`env -u QEMU`，日志 `<WORK>/gate_r6.log`）：**71 维中 71 通过，0 SKIP，0 失败**（`GATE_TIERS: SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`B-CPU IPC帧口/逐字节RX` 维度在无 `QEMU` 环境变量下正常通过；`audit_assertions.py qemu-fr/tools` **PASS**（111 个探针文件，58 条既有 WARN）。
 
 ## 4. 其它 Round 6 口径
 

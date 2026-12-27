@@ -50,11 +50,11 @@ e0ff                         bra   .               ← 自环 @0x0004007A（dump
 QEMU 命令（`--demo` 原样打印）：
 
 ```bash
-D300_BOOT_STUB=1 ~/qemu/build-fr/qemu-system-fr -M d300-b \
-  -bios ~/d300work/insn_diff/stubs/addn_05.bin \
+D300_BOOT_STUB=1 qemu-system-fr -M d300-b \
+  -bios <WORK>/insn_diff/stubs/addn_05.bin \
   -display none -serial none -monitor none \
   -global fr-cpu.dump-at=0x4007A \
-  -global fr-cpu.dump-file=~/d300work/insn_diff/stubs/addn_05.json
+  -global fr-cpu.dump-file=<WORK>/insn_diff/stubs/addn_05.json
 ```
 
 > 为什么要 `D300_BOOT_STUB=1`：`-bios` 把 stub 装到 d300-b 的 ROM 基址 0x40000 是**对的**，
@@ -140,7 +140,7 @@ subc 32/32  subn 32/32  xchb 32/32
 PASS：所有可比对的指令都与 Oracle 逐字段一致
 ```
 
-（原始输出存 `~/d300work/insn_diff/report_32.txt`。128 组与换种子两次的明细表同形，全部 32/32。）
+（原始输出存 `<WORK>/insn_diff/report_32.txt`。128 组与换种子两次的明细表同形，全部 32/32。）
 
 ---
 
@@ -224,7 +224,7 @@ FAIL：有失配（见上）
 合计：8/8 组一致
 ```
 
-（`grep '0x3u << 9' qemu-fr/target/fr/fr_div.h ~/qemu/target/fr/fr_div.h` 两处都是新写法。）
+（`grep '0x3u << 9' qemu-fr/target/fr/fr_div.h <QEMU_SRC>/target/fr/fr_div.h` 两处都是新写法。）
 脚本：`qemu-fr/tools/insn_diff_negctl.sh`（备份 → 改 → `install_into_qemu.py` → `ninja` →
 跑 → `trap` 还原 → 重编译；实测全流程 6.2 s）。
 
@@ -294,7 +294,7 @@ python3 tools/insn_diff.py --selftest
 bash tools/insn_diff_negctl.sh
 ```
 
-依赖：`qemu-system-fr`（默认 `~/qemu/build-fr/qemu-system-fr`，可 `QEMU=` 覆盖）、
+依赖：`qemu-system-fr`（默认 `qemu-system-fr`，可 `QEMU=` 覆盖）、
 `data/B3000111.bin`、`emu/`（Oracle）。临时文件在 `$HOME/d300work/insn_diff`
 （WSL 的 `/tmp` 会在两次独立调用之间被清空，所以不用它）。
 脚本只读 `fr_emu.py` / `insn-meta.json` / 固件，**不改任何 QEMU 源码**（正对照那处例外，且自动还原）。

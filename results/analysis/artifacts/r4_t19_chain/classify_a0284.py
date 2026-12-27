@@ -5,7 +5,7 @@ import os
 import struct
 import sys
 
-ROOT = "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis"
+ROOT = "<WORKSPACE>/D300-emulator-analysis"
 sys.path.insert(0, os.path.join(ROOT, "emu"))
 from fr_emu import TABLE  # noqa: E402
 

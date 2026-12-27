@@ -10,7 +10,7 @@
     "pre_sec": 1.2,
     "machine": "d300-b",
     "firmware": "data/B3000112.bin",
-    "qemu_src": "/home/poohfch/d300work/r18_key/qemu-system-fr.natural"
+    "qemu_src": "<WORK>/r18_key/qemu-system-fr.natural"
   },
   "static": {
     "pass": 11,

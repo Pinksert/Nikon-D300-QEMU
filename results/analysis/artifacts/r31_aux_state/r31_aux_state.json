@@ -268,7 +268,7 @@
       "oracle": "R_STATUS=0x100 env status; set_status is the only knob",
       "guest_writer_found": "none in ROM; no firmware store to desc+0x100"
     },
-    "workdir": "/home/poohfch/d300work/r31_aux_state",
+    "workdir": "<WORK>/r31_aux_state",
     "crc": {
       "old": "0xA4A1",
       "new": "0xD3A6"

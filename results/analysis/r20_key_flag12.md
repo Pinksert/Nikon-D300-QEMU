@@ -55,7 +55,7 @@
 ## 二、环境与口径
 
 - 固件：`data/B3000112.bin`（基址 `0x40000`，TBR `0xEFC00`）；机器 `d300-b`；QEMU 复用
-  既有构建 `/home/poohfch/qemu/build-fr/qemu-system-fr`（未重编译、未下载）。
+  既有构建 `<QEMU_BUILD>/qemu-system-fr`（未重编译、未下载）。
 - 自然基线环境（沿用 R18/R19）：`D300_DISPATCH=1 D300_EXPEED_PORTS=1 D300_SER50_IRQ=1
   D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C D300_KEY=1`，`-global fr-cpu.tick-every=10000`；
   未使用 `D300_CF / D300_TIMER_TICK / D300_TIMER_MS / D300_TIMER_VEC`。
@@ -231,8 +231,8 @@ reply 位与 A 侧 UART 都在另一数据面。
   - `static_win.py` / `dump_*.py`：补充静态切片与报告摘要抽取脚本。
 - 复现：
   ```
-  QEMU=/home/poohfch/qemu/build-fr/qemu-system-fr \
-  R20_WORK=/home/poohfch/d300work/r20_b \
+  QEMU=<QEMU_BUILD>/qemu-system-fr \
+  R20_WORK=<WORK>/r20_b \
   python3 -u qemu-fr/tools/probe_r20_key_flag12.py --keep
   ```
 - 断言审计：`python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools` → **143 个探针文件，
@@ -249,4 +249,4 @@ reply 位与 A 侧 UART 都在另一数据面。
 4. 若要在模型内走通 `0x100C→0x167EC0→0x1680A6`，缺口依次是：B 侧 RX 帧入口 / 事件线、
    `0x65000000` 状态块建模、`A106B` 上游置位、`GP+0x9C/0xA4` 满足——本轮未改任何模型代码。
 5. 环境备注：本轮后段 C: 盘剩余约 0.12 GB，WSL2 实例未能再次启动；WSL 内
-   `/home/poohfch/d300work/r20_b` 的 trace 临时文件未回收，需用户侧清理 / 压缩 vhdx 后再复跑。
+   `<WORK>/r20_b` 的 trace 临时文件未回收，需用户侧清理 / 压缩 vhdx 后再复跑。

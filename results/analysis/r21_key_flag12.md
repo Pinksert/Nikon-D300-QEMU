@@ -43,7 +43,7 @@
 ## 二、环境与口径
 
 - 固件：`data/B3000112.bin`（基址 `0x40000`，TBR `0xEFC00`）；机器 `d300-b`；QEMU 复用既有构建
-  `/home/poohfch/qemu/build-fr/qemu-system-fr`（未重编译、未下载）。
+  `<QEMU_BUILD>/qemu-system-fr`（未重编译、未下载）。
 - 自然基线环境（沿用 R20）：`D300_DISPATCH=1 D300_EXPEED_PORTS=1 D300_SER50_IRQ=1
   D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C D300_KEY=1`，`-global fr-cpu.tick-every=10000`。
 - 窗口：30,000,000 步 / 25 s 墙钟先到；trace-insn 上限 40,000,000，探针校验 `steps < limit`
@@ -190,8 +190,8 @@ r4 上游：`0x196C2A` 在表 `0x9F5B62F8`（4 字节/槽，索引上界 `0x18`�
   - `run.log`：探针运行全量输出（PASS/FAIL/INFO 逐条）。
 - 复现：
   ```
-  QEMU=/home/poohfch/qemu/build-fr/qemu-system-fr \
-  R21_WORK=/home/poohfch/d300work/r21_c \
+  QEMU=<QEMU_BUILD>/qemu-system-fr \
+  R21_WORK=<WORK>/r21_c \
   python3 -u qemu-fr/tools/probe_r21_key_flag12.py --keep
   ```
 - 断言审计：`python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools` → **147 个探针文件，

@@ -1331,7 +1331,7 @@
   "dynamic": [
     {
       "case": "base",
-      "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+      "qemu": "<QEMU_BUILD>/qemu-system-fr",
       "env_extra": {},
       "final_pc": "0x0CE136",
       "mem": {
@@ -1468,7 +1468,7 @@
     },
     {
       "case": "base_rep",
-      "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+      "qemu": "<QEMU_BUILD>/qemu-system-fr",
       "env_extra": {},
       "final_pc": "0x0CE136",
       "mem": {
@@ -1605,7 +1605,7 @@
     },
     {
       "case": "xfer_on",
-      "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+      "qemu": "<QEMU_BUILD>/qemu-system-fr",
       "env_extra": {
         "D300_A_XFER524": "1",
         "D300_A_XFER534": "1"
@@ -1748,7 +1748,7 @@
     },
     {
       "case": "af_off",
-      "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+      "qemu": "<QEMU_BUILD>/qemu-system-fr",
       "env_extra": {
         "D300_A_AF": "0"
       },
@@ -1885,7 +1885,7 @@
     },
     {
       "case": "d592_off",
-      "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+      "qemu": "<QEMU_BUILD>/qemu-system-fr",
       "env_extra": {
         "D300_A_D592": "0"
       },
@@ -2021,7 +2021,7 @@
     },
     {
       "case": "adc_off",
-      "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+      "qemu": "<QEMU_BUILD>/qemu-system-fr",
       "env_extra": {
         "D300_A_ADC": "0"
       },

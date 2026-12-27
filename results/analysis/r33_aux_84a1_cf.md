@@ -65,7 +65,7 @@
 ## 复现与校验
 
 ```bash
-cd "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis"
+cd "<WORKSPACE>/D300-emulator-analysis"
 python3 -m py_compile qemu-fr/tools/probe_r33_aux_84a1_cf.py
 python3 -u qemu-fr/tools/probe_r33_aux_84a1_cf.py
 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools
@@ -76,6 +76,6 @@ python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools
 
 ## 产物
 
-- 探针：`/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/qemu-fr/tools/probe_r33_aux_84a1_cf.py`
-- 报告：`/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/r33_aux_84a1_cf.md`
-- 工件：`/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r33_aux_84a1_cf/r33_aux_84a1_cf.json`
+- 探针：`<WORKSPACE>/D300-emulator-analysis/qemu-fr/tools/probe_r33_aux_84a1_cf.py`
+- 报告：`<WORKSPACE>/D300-emulator-analysis/results/analysis/r33_aux_84a1_cf.md`
+- 工件：`<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r33_aux_84a1_cf/r33_aux_84a1_cf.json`

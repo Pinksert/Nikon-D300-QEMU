@@ -536,7 +536,7 @@ def main():
                 'byte [0x84A1]=1; diagnostic only, not natural/real.')
 
     workdir = Path(os.environ.get('D300_WORK',
-                                  '/home/poohfch/d300work/r34_aux_downstream'))
+                                  '<WORK>/r34_aux_downstream'))
     workdir.mkdir(parents=True, exist_ok=True)
     for stale in workdir.iterdir():
         try:

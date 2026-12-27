@@ -67,4 +67,4 @@ C 侧 `D300_A_IPC_RESP_FIRST` 为推进元数据链提供了默认关设备模�
 
 ## 5. 全量 gate 结论
 
-`bash qemu-fr/tools/gate_all.sh`（WSL Debian `/home/poohfch/qemu/build-fr/qemu-system-fr`，约 27 分钟）：**71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）。涉及本次 C 改动的关键维度全绿：`A-CPU UART 模型` 7/7、`A/B 双 CPU 桥接` PASS、`B-CPU IPC帧口/逐字节RX` 17/17、`单指令差分` 2624/2624、`覆盖总账` 168/168（100%）、`恒真断言审计` **231 探针 0 FAIL / 75 既有 WARN**（无新增）、`多上下文真实屏幕`（180 md5）实跑未 SKIP。`D300_A_IPC_RESP_FIRST` 默认关，默认路径逐字节零改动，71 维零回归。
+`bash qemu-fr/tools/gate_all.sh`（WSL Debian `<QEMU_BUILD>/qemu-system-fr`，约 27 分钟）：**71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）。涉及本次 C 改动的关键维度全绿：`A-CPU UART 模型` 7/7、`A/B 双 CPU 桥接` PASS、`B-CPU IPC帧口/逐字节RX` 17/17、`单指令差分` 2624/2624、`覆盖总账` 168/168（100%）、`恒真断言审计` **231 探针 0 FAIL / 75 既有 WARN**（无新增）、`多上下文真实屏幕`（180 md5）实跑未 SKIP。`D300_A_IPC_RESP_FIRST` 默认关，默认路径逐字节零改动，71 维零回归。

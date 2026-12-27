@@ -40,7 +40,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "emu"))
 from fr_emu import TABLE
 
-QEMU = os.environ.get("QEMU") or "/home/poohfch/qemu/build-fr/qemu-system-fr"
+QEMU = os.environ.get("QEMU") or "<QEMU_BUILD>/qemu-system-fr"
 FWA = os.path.join(REPO, "data", "A3000111.bin")
 ART = Path(REPO) / "results" / "analysis" / "artifacts" / "r16_flag4_src"
 BASE = 0x80000
@@ -54,7 +54,7 @@ CHECKS = []
 # ---- 静态反汇编载入 ----
 DATA = open(FWA, "rb").read()
 import pickle
-INS = pickle.load(open("/home/poohfch/d300work/ins_A.pkl", "rb"))
+INS = pickle.load(open("<WORK>/ins_A.pkl", "rb"))
 ORDER = [pc for pc, *_ in INS]
 IDX = {pc: i for i, pc in enumerate(ORDER)}
 

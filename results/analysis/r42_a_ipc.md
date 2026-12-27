@@ -157,7 +157,7 @@ A↔B 真实 IPC 未打通；Task8 TCB `0x4699C` 全零、任务 `0x0ACC32` 未�
 
 ## 7. 既有工件回放（任务点 5）
 
-- 扫描范围：`results/analysis/artifacts/**`、`~/d300work`（`.json/.log/.txt/.raw`，本地仓库口径），共 **767** 个文件；目标 token：`3F5CD, 089E8E, 089F50, 08AEEC, 089CFE, 089CF2, 3F048, 0E3C60, 0E3C84, 08AEB4, 089E6E, 089F0A, 08AE2C, 089632`。
+- 扫描范围：`results/analysis/artifacts/**`、`<WORK>`（`.json/.log/.txt/.raw`，本地仓库口径），共 **767** 个文件；目标 token：`3F5CD, 089E8E, 089F50, 08AEEC, 089CFE, 089CF2, 3F048, 0E3C60, 0E3C84, 08AEB4, 089E6E, 089F0A, 08AE2C, 089632`。
 - 匹配按十六进制边界（`(?<![0-9A-Fa-f])0?TOKEN(?![0-9A-Fa-f])`），避免大数字内子串误命中；排除本探针自身产物。
 - **文本提及命中 8 个文件，均为既有静态分析 JSON 的引用，动态执行命中 0**：`r22_task8_create`（`089632`）、`r28_task8_cmd1aa`（`3F5CD`）、`r30_task8_nextgate`（`3F5CD/089E8E/089F50/08AEEC/089CFE/089CF2/3F048/089E6E/08AE2C`）、`r31_task8_tail`（`08AE2C`）、`r38_proto_byte06`（`3F5CD`）、`r39_byte06_src`（`3F5CD/089CF2`）、`r40_3f5cd_writer`（`3F5CD/089E8E/089F50/08AEEC/089CFE/089CF2/08AEB4/089F0A`）、`r41_3f5cd_candidates`（`3F5CD/089E8E/089F50/08AEEC/089CFE/089CF2/0E3C60/0E3C84/08AEB4/089E6E/089F0A`）。
 - 这些命中只说明候选/表/槽地址在既有静态报告中被讨论过；未发现任何动态 trace 或日志记录其运行期执行。不得据此反推运行期行为；本轮无动态证据。
@@ -179,7 +179,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tool
 ### 8.2 清理说明
 
 - 临时脚本仅放 `/tmp/r42_a_*`，结束前删除；`qemu-fr/tools/__pycache__/probe_r42_a_ipc*.pyc` 已清。
-- `~/d300work` 仅保留既有 `B3000112.bin`、`ctx_*.raw`、`gate_*.log` 等 gate 必需文件，未删除。
+- `<WORK>` 仅保留既有 `B3000112.bin`、`ctx_*.raw`、`gate_*.log` 等 gate 必需文件，未删除。
 - 本轮未产生新的 trace/探针大目录；未触发 QEMU 运行，无 QEMU 缓存产物。
 
 ## 9. 遗留与下一步

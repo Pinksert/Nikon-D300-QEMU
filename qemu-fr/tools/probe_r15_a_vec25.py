@@ -44,7 +44,7 @@ def u32(addr):
 def main():
     # 载入全 A 段反汇编缓存（与 q.py 同源）用于全镜像扫描
     import pickle
-    ins = pickle.load(open("/home/poohfch/d300work/ins_A.pkl", "rb"))
+    ins = pickle.load(open("<WORK>/ins_A.pkl", "rb"))
 
     # S1 向量表：vec 0x25 -> 0x080DDA
     ent = u32(0xFFC00 + (255 - 0x25) * 4)

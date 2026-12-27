@@ -61,7 +61,7 @@ sudo apt install -y build-essential ninja-build pkg-config git \
                     libglib2.0-dev libpixman-1-dev python3-venv
 
 cd qemu-fr
-bash tools/wsl_build.sh --clone   # ~/qemu 缺失时浅克隆 v8.2.9，注入目标并 ninja -Werror 构建
+bash tools/wsl_build.sh --clone   # <QEMU_SRC> 缺失时浅克隆 v8.2.9，注入目标并 ninja -Werror 构建
 bash tools/wsl_smoke.sh           # A 段烟雾测试
 ```
 
@@ -146,7 +146,7 @@ D300-emulator-analysis/
 ```bash
 D300_DISPATCH=1 D300_EXPEED_PORTS=1 D300_SER50_IRQ=1 \
 D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
-~/qemu/build-fr/qemu-system-fr -M d300-b -bios data/B3000111.bin \
+qemu-system-fr -M d300-b -bios data/B3000111.bin \
   -global fr-cpu.tick-every=10000
 ```
 
@@ -189,8 +189,8 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | 位置 | 放什么 | 从哪里开始看 |
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | 工程交接与逆向专题（含 [环境变量全表](qemu-fr/docs/device-env-vars.md)、[工具清单](qemu-fr/docs/tools-inventory.md)、显示控制器、设备验收、RealOS 调度长文） | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 逐轮交接 · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
-| [`docs/`](docs/README.md) | 阶段文档、升级链归档与 [`progress-log.md`](docs/progress-log.md)（Round 2–50 完整进展日志） | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) · [`ghidra-reconstruction.md`](docs/ghidra-reconstruction.md)（仓库外 `D:\Documents\Workbuddy\D300\gh\` 的 Ghidra 11.3.2 重建映射：FR 基址 `0x80000`/`0x40000`、11 个持久项目、函数表与模拟器锚点对照） · [`d300-open-source-references.md`](docs/d300-open-source-references.md)（可完善本模拟器的外部开源项目汇总：三梯队分级、按本地开放缺口速查、已集成/明确排除项） |
-| [`results/analysis/`](results/analysis/README.md) | **228 篇专题报告** + [屏幕画廊](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
+| [`docs/`](docs/README.md) | 阶段文档、升级链归档与 [`progress-log.md`](docs/progress-log.md)（Round 2–50 完整进展日志） | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) · [`ghidra-reconstruction.md`](docs/ghidra-reconstruction.md)（仓库外 `<WORKSPACE>/gh\` 的 Ghidra 11.3.2 重建映射：FR 基址 `0x80000`/`0x40000`、11 个持久项目、函数表与模拟器锚点对照） · [`d300-open-source-references.md`](docs/d300-open-source-references.md)（可完善本模拟器的外部开源项目汇总：三梯队分级、按本地开放缺口速查、已集成/明确排除项） · [`NO_LOCAL_PATHS.md`](docs/NO_LOCAL_PATHS.md)（**强制规定**：上传/提交文件禁止涉及本地路径，提交前跑 `check_local_paths.py` 校验） |
+| [`results/analysis/`](results/analysis/README.md) | **229 篇专题报告** + [屏幕画廊](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
 | [`results/`](results/README.md) | 真机 PTP 探测、RealOS 活跃统计、历史 `frbox/` 存档 | [`results/README.md`](results/README.md) |
 | 根目录 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 已知问题 · [`BUILD.md`](BUILD.md) 构建入口与历史 · [`data/README.md`](data/README.md) 固件说明 · [`emu/NOTICE.md`](emu/NOTICE.md) 许可证 | — |
 

@@ -59,7 +59,7 @@ class Gdb(pnf.Gdb):
 FW_B = REPO / "data" / "B3000112.bin"
 FW_A = REPO / "data" / "A3000111.bin"
 ART = REPO / "results" / "analysis" / "artifacts" / "r27_dev700_upstream"
-WORK = Path(os.environ.get("D300_WORK", "/home/poohfch/d300work/r27_dev700_upstream"))
+WORK = Path(os.environ.get("D300_WORK", "<WORK>/r27_dev700_upstream"))
 BASE_B = 0x40000
 BASE_A = 0x80000
 TRACE_LIMIT = 15_000_000
@@ -514,7 +514,7 @@ def static_checks():
 
 def find_qemu():
     cands = [os.environ.get("D300_QEMU"), os.environ.get("QEMU"),
-             "/home/poohfch/qemu/build-fr/qemu-system-fr"]
+             "<QEMU_BUILD>/qemu-system-fr"]
     for c in cands:
         if c and Path(c).is_file():
             try:

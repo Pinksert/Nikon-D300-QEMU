@@ -283,7 +283,7 @@
 ## 重新生成屏幕图与画廊
 
 ```bash
-bash qemu-fr/tools/probe_ui_ctx.sh        # 产出各屏幕 raw（WSL 下 ~/d300work）
+bash qemu-fr/tools/probe_ui_ctx.sh        # 产出各屏幕 raw（WSL 下 <WORK>）
 python3 qemu-fr/tools/ui_contact_sheet.py # -> results/analysis/screens/ui_gallery_contact_sheet.png
 python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + artifacts/ui_gallery_pages.json + ui_gallery.html
 ```
@@ -469,7 +469,7 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 |---|---|---|
 | （R51 无新报告，桥接合入 `d300_ab_bridge.py`：`SpiDuplexShiftRegister` + `SpiDuplexBridge`、`--spi-duplex`/`--spi-selftest` 12/12 PASS，见 `docs/progress-log.md`） | — | — |
 | [r52_ipc_queue.md](r52_ipc_queue.md) | 24 PASS / 0 FAIL | 纯静态（0 例新 QEMU）：闭环 R50/R51 遗留 —— `0x12E6F8` 是全局通用入队原语（317 直接 call 边 / 170 调用方函数），项 = `0x9F58D508+r4*12`、+9 flags `0x80` 在队/`0x40` 重发；`0x12E674` 仅 1 调用边 `0x12DFFE`（属 `0x12DFA2`），按 `[DA82]` 出队、带 `0x40` 重入队否则 `0x9F58D858` 回调；状态机解释 `cmd 0x02` 后 0x01 重发；`cmd 0x07` 缓冲 `0x9F58D475`/函数 `0x12E8E2`，`r4=7` 运行期计算故归属需动态取证 |
-| [r53_spi_duplex_live.md](r53_spi_duplex_live.md) | R50 探针 43 PASS / --spi-duplex PASS / gate 71/71 | 真实双机 QEMU（WSL Debian `~/qemu/build-fr/qemu-system-fr`，含 `D300_A_UART3_TX_ANY_RX`）：纠正「本机无 QEMU/编译链」误判（漏查 Debian）；修复 `SpiDuplexBridge` 两处时序 bug（`serve_u3` spi 阶段未记录 `sr.xfers`、`serve_ctr` 第 8 字节就地切 phase 未转发给 A）；修复后 `--spi-duplex` 两种 B 固件均 `b_count=56 xfers=25 cmd02_windows=2`、MISO `01 00×9 FE`，与 R50 一致，闭环 R51/R52 动态遗留 |
+| [r53_spi_duplex_live.md](r53_spi_duplex_live.md) | R50 探针 43 PASS / --spi-duplex PASS / gate 71/71 | 真实双机 QEMU（WSL Debian `qemu-system-fr`，含 `D300_A_UART3_TX_ANY_RX`）：纠正「本机无 QEMU/编译链」误判（漏查 Debian）；修复 `SpiDuplexBridge` 两处时序 bug（`serve_u3` spi 阶段未记录 `sr.xfers`、`serve_ctr` 第 8 字节就地切 phase 未转发给 A）；修复后 `--spi-duplex` 两种 B 固件均 `b_count=56 xfers=25 cmd02_windows=2`、MISO `01 00×9 FE`，与 R50 一致，闭环 R51/R52 动态遗留 |
 | [r54_spi_clock_advance.md](r54_spi_clock_advance.md) | 12 PASS / 0 FAIL | 真实双机 QEMU 无侵入字节流取证：`cmd 0x03+` 断点定位在 A 侧——被动模式延长到 30s 仍只发 2 次完整 `cmd 0x02` 帧（MOSI `02 06 01 11 00 00 00 00 E5 00 00`×2）后停拍，B 侧持续发字节但无 A 时钟；`D300_WATCH` 覆盖 SDRAM 破坏双机时序（B 停 c01）不可用于本场景；新增默认关 `watch_a/watch_b`、`spi_clock_ms`，主动补拍借 `TX_ANY_RX` 打破停拍（`auto_clocks=176`）但 A 仍以 `0x02` 重发、无 `0x03`，确认触发不在 SPI 线本身 |
 | [r55_a_cmd_schedule.md](r55_a_cmd_schedule.md) | 28 PASS / 0 FAIL | 静态闭环 A 侧命令号状态机 `0x41A5C` / `0x41A5D` / `0x41A5E` / 命令表 `0x0E6908` / TX DMA `0x0AD658`；改用 QEMU `reglog-on-pc=0x0ACF0C` 无侵入采样（替代破坏时序的 `D300_WATCH`）在真实双机观测组帧 `[0x41A5E]`：被动 `[1,2,2,1]`、主动补拍 `[1,2,2,2,2,2,2,2]` 稳定卡在 2，与 MOSI 恒 `0x02`、无 `0x03` 对应；串起 R49 长度门/校验门重试因果，闭环 R54 遗留第 1 项（`cmd 0x02` 重发=应答未获长度门验收→RLT50 重试，非时钟供给问题） |
 | [r56_len_gate_extension.md](r56_len_gate_extension.md) | 23 PASS / 0 FAIL | 定案 R49 挂账：静态闭环 `[0x41848]` 扩展长度链（26 条指令字，初值 2、`count==len` 累加当前字节、长度门 `len+[0x41848]-1`、校验门 `0x0AD316`），形式化三种帧格式门限；真实双机 `reglog-on-pc` 无侵入取证证明长度门失配源于串口 CTR 桥 `00×9 FE` 比全双工 SPI 桥 `01 00×9 FE` 少 Clock 0 碰撞字节致 FE 错位落到扩展长度字段（`[0x41848]`→`0x0100`、门限 264 vs 10），属桥接对齐问题非固件缺陷；桥接补齐等价 `00×10 FF` 后校验门命中 `r0=0xFF`、A `[0x41A5E]` 由 `[1,2,2,2,2]` 卡 2 变 `[1,2,2,0,0]`、A→B 帧数 23→15 停止重发 `0x02`，首次在串口桥打通 `cmd 0x02` 应答验收与命令推进 |

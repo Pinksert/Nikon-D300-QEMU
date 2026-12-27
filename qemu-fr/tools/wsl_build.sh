@@ -2,8 +2,8 @@
 #
 # 在 WSL 里把 fr-softmmu 装进 QEMU 并编译出 qemu-system-fr。
 #
-#   bash tools/wsl_build.sh                 # 默认 ~/qemu + v8.2.9，保持 -Werror
-#   bash tools/wsl_build.sh --clone         # ~/qemu 不存在就浅克隆 v8.2.9
+#   bash tools/wsl_build.sh                 # 默认 <QEMU_SRC> + v8.2.9，保持 -Werror
+#   bash tools/wsl_build.sh --clone         # <QEMU_SRC> 不存在就浅克隆 v8.2.9
 #   bash tools/wsl_build.sh --no-werror     # 编译期降级（仅排错用）
 #   QEMU_SRC=/opt/qemu bash tools/wsl_build.sh
 #

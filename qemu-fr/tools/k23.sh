@@ -14,7 +14,7 @@ RL="${2:-0x1A3706}"        # 60000100 的 poke 值：0C00=k23 原值；8C00=§10
 
 env D300_DISPATCH=1 D300_EVT=1 D300_DONE=1 D300_SER50_RDY7=1 D300_DEV5C=1 \
     D300_DUAL60_RAM=1 D300_SER50_STS107=0x08 D300_SER50_STS104=0x04 \
-  ~/qemu/build-fr/qemu-system-fr -M d300-b -bios B3000111.bin \
+  qemu-system-fr -M d300-b -bios B3000111.bin \
   -global fr-cpu.tick-every=20000 -global fr-cpu.tick-after=200000 \
   -global fr-cpu.evt-every=20000 -global fr-cpu.evt-after=220000 \
   -global fr-cpu.evt2-every=20000 -global fr-cpu.evt2-after=210000 \

@@ -113,5 +113,5 @@
 ## 7. 复现与清理
 
 - 复现：`cd <repo> && PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/probe_r40_slot3f040_vals.py`；末行输出 PASS/FAIL/INFO/STATIC 计数与 JSON 路径，退出码 0。
-- 探针临时目录 `/home/poohfch/d300work/r40_slot3f040_vals` 由探针收尾 `shutil.rmtree` 删除；探针 `.pyc` / `__pycache__` 已清（`PYTHONDONTWRITEBYTECODE=1`）。
+- 探针临时目录 `<WORK>/r40_slot3f040_vals` 由探针收尾 `shutil.rmtree` 删除；探针 `.pyc` / `__pycache__` 已清（`PYTHONDONTWRITEBYTECODE=1`）。
 - 保留：夹具 `data/B3000112.bin`、`ctx_*.raw`、`gate_*.log` 及既有 r31–r39 工件目录；未触碰上述文件；无残留 `qemu-system-fr` 进程；未做 git add/commit/push；未改 KNOWN_ISSUES.md / README / 既有报告。

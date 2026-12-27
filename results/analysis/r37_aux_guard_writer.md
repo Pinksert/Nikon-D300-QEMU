@@ -69,7 +69,7 @@ reader 现场（reglog 命中 1 次，固定解析器 `ps<-g2, rK<-g(3+K)`）：
 ## 5. 复现与校验
 
 ```bash
-cd "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis"
+cd "<WORKSPACE>/D300-emulator-analysis"
 PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile qemu-fr/tools/probe_r37_aux_guard_writer.py
 PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/probe_r37_aux_guard_writer.py
 PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools
@@ -81,11 +81,11 @@ PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tool
 
 ## 6. 产物（WSL 绝对路径）
 
-- 探针：`/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/qemu-fr/tools/probe_r37_aux_guard_writer.py`
-- 报告：`/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/r37_aux_guard_writer.md`
-- 工件：`/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r37_aux_guard_writer/r37_aux_guard_writer.json`
+- 探针：`<WORKSPACE>/D300-emulator-analysis/qemu-fr/tools/probe_r37_aux_guard_writer.py`
+- 报告：`<WORKSPACE>/D300-emulator-analysis/results/analysis/r37_aux_guard_writer.md`
+- 工件：`<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r37_aux_guard_writer/r37_aux_guard_writer.json`
 
 ## 7. 清理情况
 
-- 探针临时工作目录 `/home/poohfch/d300work/r37_aux_guard_writer` 由探针 `shutil.rmtree` 自删；本轮 stdout 日志 `/home/poohfch/d300work/r37_probe_stdout.log` 已手动清理。
+- 探针临时工作目录 `<WORK>/r37_aux_guard_writer` 由探针 `shutil.rmtree` 自删；本轮 stdout 日志 `<WORK>/r37_probe_stdout.log` 已手动清理。
 - `B3000112.bin` 夹具、`ctx_*.raw`、`gate_*.log` 等 gate 必需文件保留未动；未删除或改动其他轮次文件。

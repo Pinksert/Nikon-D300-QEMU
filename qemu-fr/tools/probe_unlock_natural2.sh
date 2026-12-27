@@ -60,7 +60,7 @@ WANT = {0x42E72: "vec0x2C入口", 0x1A4924: "gate1判", 0x1A4928: "gate1通过",
 
 
 def load(tag):
-    p = os.path.expanduser("~/d300work/ul2_%s.tr" % tag)
+    p = os.path.expanduser("<WORK>/ul2_%s.tr" % tag)
     pcs = []
     if os.path.exists(p):
         for line in open(p, errors="ignore"):

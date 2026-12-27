@@ -2,7 +2,7 @@
 
 日期：2026-12-22　分支：`agent-261`（工作树 `wt-261`）
 固件：`data/B3000112.bin`（基址 `0x40000`，7MB；修改版测试镜像 `Ver.1.13`，CRC16/XMODEM `0xd3a6`）
-QEMU：`/home/poohfch/qemu-w2/build-fr/qemu-system-fr`（本次重建）
+QEMU：`<QEMU_SRC>-w2/build-fr/qemu-system-fr`（本次重建）
 
 改动范围：
 - `qemu-fr/hw/fr/d300_lcd.c`：在既有默认关模型 `D300_DISP_DONE_IRQ=1` 上新增

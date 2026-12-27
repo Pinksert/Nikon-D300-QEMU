@@ -5,7 +5,7 @@
   "A3000111.bin": 524290,
   "B3000112.bin": 7340032
  },
- "source_root": "/home/poohfch/qemu",
+ "source_root": "<QEMU_SRC>",
  "producers": [
   {
    "file": "hw/fr/d300_cf.c",

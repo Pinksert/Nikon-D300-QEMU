@@ -294,7 +294,7 @@ CS↑ → 送 0x86（读 reg 6）→ CS↓ → 收 1 字节（判 bit7）
 ### 8.2 编译与回归（实测）
 
 ```
-ninja -C ~/qemu/build-fr -j 12 qemu-system-fr      → 成功
+ninja -C <QEMU_BUILD> -j 12 qemu-system-fr      → 成功
 bash tools/parity_run.sh                            → d300-a 35/35、d300-b 35/35，"全部用例 35/35 一致"
 bash tools/expeed_ab.sh （200 万步）                → off: 9404 / 61.1% / 391 / 900
                                                       on : 9404 / 61.1% / 391 / 900（11 读 / 1 写命令）

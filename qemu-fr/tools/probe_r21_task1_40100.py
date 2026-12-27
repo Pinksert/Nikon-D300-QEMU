@@ -45,7 +45,7 @@ if HERE not in sys.path:
 REPO = os.path.dirname(os.path.dirname(HERE))
 if os.path.join(REPO, "emu") not in sys.path:
     sys.path.insert(0, os.path.join(REPO, "emu"))
-QEMU = os.environ.get("QEMU") or "/home/poohfch/qemu/build-fr/qemu-system-fr"
+QEMU = os.environ.get("QEMU") or "<QEMU_BUILD>/qemu-system-fr"
 FWA = os.path.join(REPO, "data", "A3000111.bin")
 ART = Path(REPO) / "results" / "analysis" / "artifacts" / "r21_task1_40100"
 TRACE_LIMIT = 80_000_000
@@ -284,7 +284,7 @@ def run_case(tag, xfer524, xfer534, census):
            "-serial", "none", "-D", log, "-d", "unimp",
            "-global", "fr-cpu.trace-insn=%d" % TRACE_LIMIT,
            "-global", "fr-cpu.trace-file=%s" % trace]
-    err_path = os.path.join(os.environ.get("D300_R21_ERR", "/home/poohfch/d300work/r21_a"),
+    err_path = os.path.join(os.environ.get("D300_R21_ERR", "<WORK>/r21_a"),
                             "q_%s.err" % tag)
     ef = open(err_path, "w")
     p = subprocess.Popen(cmd, env=env, stdin=subprocess.DEVNULL,

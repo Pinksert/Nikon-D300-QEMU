@@ -5,7 +5,7 @@ import os
 import struct
 import sys
 
-ROOT = "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis"
+ROOT = "<WORKSPACE>/D300-emulator-analysis"
 data = open(os.path.join(ROOT, "data", "B3000112.bin"), "rb").read()
 BASE = 0x40000
 

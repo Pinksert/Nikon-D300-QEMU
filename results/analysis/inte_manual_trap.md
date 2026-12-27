@@ -66,7 +66,7 @@ PC  <- (TBR + 3D8H)                   ; 倒序向量 #9：TBR + (255-9)*4
 
 ### 3.4 全量闸门
 
-`bash tools/gate_all.sh` **32 行全绿**（见 `~/d300work/gate_33.log`），含：
+`bash tools/gate_all.sh` **32 行全绿**（见 `<WORK>/gate_33.log`），含：
 `oracle_sem_test 300/300`、`控制流四条差分 64/64`、`覆盖总账 168/168`、
 35 字段/13 检查点/中断注入 12/12/boot stub/指令分布与序列等全部通过。
 

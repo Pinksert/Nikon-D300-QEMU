@@ -34,9 +34,9 @@ call 指向它（它是被 `sta_tsk` 拉起来的），所以按"call 目标"当
 ## 用法
 
   python3 tools/reach.py --to 0x14D418
-  python3 tools/reach.py --to 0x14D418 --trace ~/d300work/native.tr
+  python3 tools/reach.py --to 0x14D418 --trace <WORK>/native.tr
   python3 tools/reach.py --from 0x126454 --list 40
-  python3 tools/reach.py --stats --trace ~/d300work/native.tr
+  python3 tools/reach.py --stats --trace <WORK>/native.tr
 """
 
 import argparse

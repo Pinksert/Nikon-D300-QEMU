@@ -501,19 +501,19 @@
       "scanned_files": 767,
       "hits": [
         {
-          "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r22_task8_create/r22_task8_create.json",
+          "file": "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r22_task8_create/r22_task8_create.json",
           "tokens": [
             "089632"
           ]
         },
         {
-          "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r28_task8_cmd1aa/r28_task8_cmd1aa.json",
+          "file": "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r28_task8_cmd1aa/r28_task8_cmd1aa.json",
           "tokens": [
             "3F5CD"
           ]
         },
         {
-          "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r30_task8_nextgate/r30_task8_nextgate.json",
+          "file": "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r30_task8_nextgate/r30_task8_nextgate.json",
           "tokens": [
             "3F5CD",
             "089E8E",
@@ -527,26 +527,26 @@
           ]
         },
         {
-          "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r31_task8_tail/r31_task8_tail.json",
+          "file": "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r31_task8_tail/r31_task8_tail.json",
           "tokens": [
             "08AE2C"
           ]
         },
         {
-          "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r38_proto_byte06/r38_proto_byte06.json",
+          "file": "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r38_proto_byte06/r38_proto_byte06.json",
           "tokens": [
             "3F5CD"
           ]
         },
         {
-          "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r39_byte06_src/r39_byte06_src.json",
+          "file": "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r39_byte06_src/r39_byte06_src.json",
           "tokens": [
             "3F5CD",
             "089CF2"
           ]
         },
         {
-          "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r40_3f5cd_writer/r40_3f5cd_writer.json",
+          "file": "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r40_3f5cd_writer/r40_3f5cd_writer.json",
           "tokens": [
             "3F5CD",
             "089E8E",
@@ -559,7 +559,7 @@
           ]
         },
         {
-          "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r41_3f5cd_candidates/r41_3f5cd_candidates.json",
+          "file": "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r41_3f5cd_candidates/r41_3f5cd_candidates.json",
           "tokens": [
             "3F5CD",
             "089E8E",
@@ -576,14 +576,14 @@
         }
       ],
       "files": [
-        "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r22_task8_create/r22_task8_create.json",
-        "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r28_task8_cmd1aa/r28_task8_cmd1aa.json",
-        "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r30_task8_nextgate/r30_task8_nextgate.json",
-        "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r31_task8_tail/r31_task8_tail.json",
-        "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r38_proto_byte06/r38_proto_byte06.json",
-        "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r39_byte06_src/r39_byte06_src.json",
-        "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r40_3f5cd_writer/r40_3f5cd_writer.json",
-        "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r41_3f5cd_candidates/r41_3f5cd_candidates.json"
+        "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r22_task8_create/r22_task8_create.json",
+        "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r28_task8_cmd1aa/r28_task8_cmd1aa.json",
+        "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r30_task8_nextgate/r30_task8_nextgate.json",
+        "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r31_task8_tail/r31_task8_tail.json",
+        "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r38_proto_byte06/r38_proto_byte06.json",
+        "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r39_byte06_src/r39_byte06_src.json",
+        "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r40_3f5cd_writer/r40_3f5cd_writer.json",
+        "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r41_3f5cd_candidates/r41_3f5cd_candidates.json"
       ],
       "note": "按十六进制边界匹配；排除本探针自身产物。"
     },
@@ -612,19 +612,19 @@
     "scanned_files": 767,
     "hits": [
       {
-        "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r22_task8_create/r22_task8_create.json",
+        "file": "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r22_task8_create/r22_task8_create.json",
         "tokens": [
           "089632"
         ]
       },
       {
-        "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r28_task8_cmd1aa/r28_task8_cmd1aa.json",
+        "file": "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r28_task8_cmd1aa/r28_task8_cmd1aa.json",
         "tokens": [
           "3F5CD"
         ]
       },
       {
-        "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r30_task8_nextgate/r30_task8_nextgate.json",
+        "file": "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r30_task8_nextgate/r30_task8_nextgate.json",
         "tokens": [
           "3F5CD",
           "089E8E",
@@ -638,26 +638,26 @@
         ]
       },
       {
-        "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r31_task8_tail/r31_task8_tail.json",
+        "file": "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r31_task8_tail/r31_task8_tail.json",
         "tokens": [
           "08AE2C"
         ]
       },
       {
-        "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r38_proto_byte06/r38_proto_byte06.json",
+        "file": "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r38_proto_byte06/r38_proto_byte06.json",
         "tokens": [
           "3F5CD"
         ]
       },
       {
-        "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r39_byte06_src/r39_byte06_src.json",
+        "file": "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r39_byte06_src/r39_byte06_src.json",
         "tokens": [
           "3F5CD",
           "089CF2"
         ]
       },
       {
-        "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r40_3f5cd_writer/r40_3f5cd_writer.json",
+        "file": "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r40_3f5cd_writer/r40_3f5cd_writer.json",
         "tokens": [
           "3F5CD",
           "089E8E",
@@ -670,7 +670,7 @@
         ]
       },
       {
-        "file": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r41_3f5cd_candidates/r41_3f5cd_candidates.json",
+        "file": "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r41_3f5cd_candidates/r41_3f5cd_candidates.json",
         "tokens": [
           "3F5CD",
           "089E8E",
@@ -687,14 +687,14 @@
       }
     ],
     "files": [
-      "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r22_task8_create/r22_task8_create.json",
-      "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r28_task8_cmd1aa/r28_task8_cmd1aa.json",
-      "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r30_task8_nextgate/r30_task8_nextgate.json",
-      "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r31_task8_tail/r31_task8_tail.json",
-      "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r38_proto_byte06/r38_proto_byte06.json",
-      "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r39_byte06_src/r39_byte06_src.json",
-      "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r40_3f5cd_writer/r40_3f5cd_writer.json",
-      "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r41_3f5cd_candidates/r41_3f5cd_candidates.json"
+      "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r22_task8_create/r22_task8_create.json",
+      "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r28_task8_cmd1aa/r28_task8_cmd1aa.json",
+      "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r30_task8_nextgate/r30_task8_nextgate.json",
+      "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r31_task8_tail/r31_task8_tail.json",
+      "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r38_proto_byte06/r38_proto_byte06.json",
+      "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r39_byte06_src/r39_byte06_src.json",
+      "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r40_3f5cd_writer/r40_3f5cd_writer.json",
+      "<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r41_3f5cd_candidates/r41_3f5cd_candidates.json"
     ],
     "note": "按十六进制边界匹配；排除本探针自身产物。"
   },

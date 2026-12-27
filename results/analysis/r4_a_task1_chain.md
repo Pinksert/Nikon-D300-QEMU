@@ -1,6 +1,6 @@
 # R4：D300 A-CPU Task 1 入口单次进入即回调度器原因与 sta_tsk(1)/Task 8 链阻塞点
 
-> 快照：`/home/poohfch/d300work/qemu-system-fr-r3`（与 build-fr 同为 e5cfd6d 状态；只读，未改 C/H 源码、未重建）。
+> 快照：`<WORK>/qemu-system-fr-r3`（与 build-fr 同为 e5cfd6d 状态；只读，未改 C/H 源码、未重建）。
 > 探针：`qemu-fr/tools/probe_r4_a_task1_chain.py`；证据：`results/analysis/artifacts/r4_a_task1_chain/`。
 > 环境（三场景共用自然启动基线）：`D300_A_ADC=1 D300_A_TICK=1 D300_TIMER_VEC=0x2B D300_TIMER_MS=2`，开 dispatch 追加 `D300_A_DISPATCH=1`；本探针不做任何内存注入（r3 注入对照仅作背景，不冒充自然启动）。
 > 口径：标注「实测」的数字来自本探针三场景跑数；标注「静态」的来自固件反汇编；未闭环项列 INFO。

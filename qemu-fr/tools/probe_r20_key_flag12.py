@@ -39,7 +39,7 @@
 退出码：0=PASS 无 FAIL；1=有 FAIL；2=环境/用法错误。
 
 用法：
-  QEMU=/home/poohfch/qemu/build-fr/qemu-system-fr \
+  QEMU=<QEMU_BUILD>/qemu-system-fr \
   python3 -u qemu-fr/tools/probe_r20_key_flag12.py [--keep]
 """
 import argparse
@@ -65,8 +65,8 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 import probe_natural_fat32 as pnf  # noqa: E402
 
-QEMU_SRC = os.environ.get("QEMU", "/home/poohfch/qemu/build-fr/qemu-system-fr")
-WORK_ROOT = Path(os.environ.get("R20_WORK", "/home/poohfch/d300work/r20_b"))
+QEMU_SRC = os.environ.get("QEMU", "<QEMU_BUILD>/qemu-system-fr")
+WORK_ROOT = Path(os.environ.get("R20_WORK", "<WORK>/r20_b"))
 ART = REPO / "results" / "analysis" / "artifacts" / "r20_key_flag12"
 
 TRACE_LIMIT = 40_000_000

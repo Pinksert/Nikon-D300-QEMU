@@ -9,7 +9,7 @@
 #   - POKESET_EXTRA 追加到 poke-set（总组数上限 8，超出报错）
 #   - MEMADDR/MEMLEN 可选（默认仍是 FB0 窗口 0x9F3E2B20/0x70800，并转 PNG）
 #   - 用 python start_new_session + killpg 做超时清理，确保不残留 QEMU
-# 输出：~/d300work/$TAG.log / $TAG.raw / $TAG.json（FB 窗口时另出 $TAG_fb0.png 等）
+# 输出：<WORK>/$TAG.log / $TAG.raw / $TAG.json（FB 窗口时另出 $TAG_fb0.png 等）
 set -u
 cd "$HOME/d300work" || exit 2
 QEMU="$HOME/qemu/build-fr/qemu-system-fr"

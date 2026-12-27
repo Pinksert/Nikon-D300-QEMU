@@ -85,7 +85,7 @@ META = base.META
 FW_PATH = base.FW_PATH
 QEMU = base.QEMU
 WORK = os.environ.get("BRANCH_DIFF_WORK",
-                      os.path.expanduser("~/d300work/branch_diff"))
+                      os.path.expanduser("<WORK>/branch_diff"))
 BASE = base.BASE
 
 # 本任务目标：insn_diff 实测做不了的 **21** 条条件分支（延迟 :d 与非延迟混合）

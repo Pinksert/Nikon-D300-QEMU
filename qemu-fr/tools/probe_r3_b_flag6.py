@@ -44,7 +44,7 @@ except Exception as exc:                    # pragma: no cover
 
 # 任务指定固件与 QEMU 二进制（环境变量可覆盖，与既有探针惯例一致）。
 FW = os.environ.get("BIOS", str(REPO / "data" / "B3000111.bin"))
-QEMU = os.environ.get("QEMU", "/home/poohfch/qemu/build-fr/qemu-system-fr")
+QEMU = os.environ.get("QEMU", "<QEMU_BUILD>/qemu-system-fr")
 TICKS = int(os.environ.get("D300_TIMER_MAX", "800"))
 
 # flag6 等待任务：TCB 基址（natural_boot_tasks_round2.md §3 表）+ 等待位。

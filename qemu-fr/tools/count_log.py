@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """count_log.py —— 统计一次运行的日志：通道 A 命令、iolog 写、通道 B 帧。
 
-用法：python3 tools/count_log.py /home/poohfch/d300work/key.log
+用法：python3 tools/count_log.py <WORK>/key.log
 """
 import collections
 import json

@@ -45,8 +45,8 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 QEMU_FR = os.path.dirname(HERE)
 REPO = os.path.dirname(QEMU_FR)
-QEMU = os.environ.get("QEMU", os.path.expanduser("~/qemu/build-fr/qemu-system-fr"))
-FW = os.environ.get("BIOS", os.path.expanduser("~/d300work/B3000112.bin"))
+QEMU = os.environ.get("QEMU", os.path.expanduser("qemu-system-fr"))
+FW = os.environ.get("BIOS", os.path.expanduser("<WORK>/B3000112.bin"))
 STOCK_FW = os.environ.get("BIOS111", os.path.join(REPO, "data", "B3000111.bin"))
 WORK = os.path.join(os.path.expanduser("~"), "d300work", "natfat32")
 

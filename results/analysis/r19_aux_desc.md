@@ -17,7 +17,7 @@
 | 既有依据 | `results/analysis/r18_aux_dma.md`、`aux_dma_semantics.md`、`aux_dma_round2.md`、`aux_dma_writers.md`、`r5_aux_dma.md` |
 | 探针 | `qemu-fr/tools/probe_r19_aux_desc.py` |
 | 产物 | `results/analysis/artifacts/r19_aux_desc/r19_aux_desc.json` |
-| QEMU | `~/qemu/build-fr/qemu-system-fr`（34,046,448B，R18 快照；本轮未重编译） |
+| QEMU | `qemu-system-fr`（34,046,448B，R18 快照；本轮未重编译） |
 
 静态反汇编走 `emu/fr_dis.py`（FR300 解码 + 入口/跳转标注）；可达性复跑 `tools/reach.py --to <pc>`（函数级 BFS，只证"有没有静态链"，不证运行时分支）。
 

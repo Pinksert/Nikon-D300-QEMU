@@ -2,7 +2,7 @@
 
 日期：2026-12-22　固件：`data/B3000112.bin`（MD5 `ea018ff5c0e3dc9f9443a320eaffa115`，基址 `0x40000`）
 
-范围：只读静态分析 + 受控 QEMU 实验。未修改仓库源码/工具/文档/镜像，未重编译 QEMU，未 commit/push。实验用临时脚本与日志放在仓库外 `~/d300work/d442_hunt`，QEMU 用独立 gdbstub 端口/日志并已清理。反事实注入仅使用仓库已有的默认关闭属性（`live-cmd-file`、`D300_WATCH`、`fr-cpu.reglog-on-pc`、`fr-cpu.logw-on-pc`、`fr-cpu.trace-insn`/`trace-file`），所有注入轮在文中明确标注为替身，不作为自然路径结论。
+范围：只读静态分析 + 受控 QEMU 实验。未修改仓库源码/工具/文档/镜像，未重编译 QEMU，未 commit/push。实验用临时脚本与日志放在仓库外 `<WORK>/d442_hunt`，QEMU 用独立 gdbstub 端口/日志并已清理。反事实注入仅使用仓库已有的默认关闭属性（`live-cmd-file`、`D300_WATCH`、`fr-cpu.reglog-on-pc`、`fr-cpu.logw-on-pc`、`fr-cpu.trace-insn`/`trace-file`），所有注入轮在文中明确标注为替身，不作为自然路径结论。
 
 ---
 

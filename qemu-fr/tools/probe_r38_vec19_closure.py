@@ -52,11 +52,11 @@ import probe_fw_update_full as pf   # Hmp 复用
 
 os.environ.setdefault("PYTHONDONTWRITEBYTECODE", "1")
 
-QEMU = os.environ.get("QEMU") or "/home/poohfch/qemu/build-fr/qemu-system-fr"
+QEMU = os.environ.get("QEMU") or "<QEMU_BUILD>/qemu-system-fr"
 FWA = os.path.join(REPO, "data", "A3000111.bin")
 FWB = os.path.join(REPO, "data", "B3000112.bin")
 ART = os.path.join(REPO, "results", "analysis", "artifacts", "r38_vec19_closure")
-WORK = os.environ.get("D300_R38_WORK", "/home/poohfch/d300work/r38_vec19_closure")
+WORK = os.environ.get("D300_R38_WORK", "<WORK>/r38_vec19_closure")
 
 BASE_A = 0x80000
 BASE_B = 0x40000

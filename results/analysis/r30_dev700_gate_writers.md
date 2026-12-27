@@ -222,9 +222,9 @@ QEMU 现有模型下 D300_B_STAT6500 是默认关闭的纯 RAM 窗口（size 0x1
 ## 7. 复现命令与清理
 
 ```bash
-cd "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis"
+cd "<WORKSPACE>/D300-emulator-analysis"
 # 静态普查 + 一例自然基线动态复核（默认结束清理 work 目录；--keep 保留）
-D300_QEMU=/home/poohfch/qemu/build-fr/qemu-system-fr \
+D300_QEMU=<QEMU_BUILD>/qemu-system-fr \
   PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/probe_r30_dev700_gate_writers.py
 # 审计（应 0 FAIL；本轮探针无新增 WARN）
 PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools
@@ -232,6 +232,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tool
 PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile qemu-fr/tools/probe_r30_dev700_gate_writers.py
 ```
 
-- 临时工作目录：`/home/poohfch/d300work/r30_dev700_gate_writers`（探针默认 rmtree；`--keep` 可保留）。
+- 临时工作目录：`<WORK>/r30_dev700_gate_writers`（探针默认 rmtree；`--keep` 可保留）。
 - 保留不动：`data/B3000112.bin`、`ctx_*.raw`、`gate_*.log` 及 R29 及之前工件。
 - 结束后确认无 qemu-system-fr 残留进程；未改动固件、未重建 QEMU、未做 git 写操作。

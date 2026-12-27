@@ -1,7 +1,7 @@
 # 在真实固件任务上下文整体运行 `0x17AC50`：调用链、记录区 Flash 缺口与实测
 
 日期：2026-12-22　固件：`data/B3000112.bin`（基址 `0x40000`，MD5 `ea018ff5c0e3dc9f9443a320eaffa115`）
-QEMU：`/home/poohfch/qemu/build-fr/qemu-system-fr`（当前 HEAD `d0327a1`，本次**未重编**）
+QEMU：`<QEMU_BUILD>/qemu-system-fr`（当前 HEAD `d0327a1`，本次**未重编**）
 范围：只读静态分析 + gdbstub/既有默认关闭调试属性驱动的 QEMU 实验；未修改任何既有源码/工具/文档/闸门，未 commit/push。
 新增文件仅：
 - `qemu-fr/tools/probe_fw_update_ac50.py`（独立探针，中文 PASS/FAIL，退出码 0/1/2）
@@ -185,7 +185,7 @@ state 1:
 | 握手 flg3 | 既有 `-global fr-cpu.setflg-on-pc=0x17AEC4 -global fr-cpu.setflg-id=3 -global fr-cpu.setflg-bits=0x4000` | 与 `probe_fw_update_full.py` 相同的 peer/握手替身；`D300_FW_PEER=1`/`D300_FW_DEV=1` |
 | 其它设备开关 | `D300_CF=1` + 修改版 FAT32 CF 镜像（Ver.1.13+CRC）、`D300_FW_STAGE=1`、`D300_FLASH=1/D300_FLASH_IMG=<唯一临时>`、`D300_EXPEED=1/D300_EXPEED_BUS_OTHER=1`、`D300_TIMER_LVL=0x12/TIMER_MAX=800` | 均为既有默认关闭模型开关；E-UI266b 的 `D300_SER50_STS104/107`/`D300_DUAL60_DEV` 等不需要 |
 
-> 说明：QEMU 当前源码树中其它智能体可能已在 `d300_flash.c` 做上 1MB 扩展（本次未重编、未采用）；本报告与探针以当前运行的 `/home/poohfch/qemu/build-fr/qemu-system-fr` 二进制为准。
+> 说明：QEMU 当前源码树中其它智能体可能已在 `d300_flash.c` 做上 1MB 扩展（本次未重编、未采用）；本报告与探针以当前运行的 `<QEMU_BUILD>/qemu-system-fr` 二进制为准。
 
 ### 3.3 探针断言清单（22 项，中文 PASS/FAIL）
 
@@ -219,7 +219,7 @@ state 1:
 运行命令（WSL）：
 
 ```bash
-cd /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis
+cd <WORKSPACE>/D300-emulator-analysis
 time timeout 240 python3 -u qemu-fr/tools/probe_fw_update_ac50.py
 ```
 
@@ -276,7 +276,7 @@ PASS  S4.1 命中 0x14E614（真实任务7栈 r15∈0x9F805xxx）      hits=1 r1
 
 - 一键复现缺口与成功对照：
   ```bash
-  cd /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis
+  cd <WORKSPACE>/D300-emulator-analysis
   timeout 240 python3 -u qemu-fr/tools/probe_fw_update_ac50.py
   # 失败分析可加 --keep 保留唯一临时目录（日志/镜像）
   ```

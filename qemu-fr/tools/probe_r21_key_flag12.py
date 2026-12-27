@@ -17,7 +17,7 @@ TRACE_LIMIT，写结论前校验 steps < limit（未截断）。
 退出码：0=PASS 无 FAIL；1=有 FAIL；2=环境/用法错误。
 
 用法：
-  QEMU=/home/poohfch/qemu/build-fr/qemu-system-fr \
+  QEMU=<QEMU_BUILD>/qemu-system-fr \
   python3 -u qemu-fr/tools/probe_r21_key_flag12.py [--keep]
 """
 import argparse
@@ -43,8 +43,8 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 import probe_natural_fat32 as pnf  # noqa: E402
 
-QEMU_SRC = os.environ.get("QEMU", "/home/poohfch/qemu/build-fr/qemu-system-fr")
-WORK_ROOT = Path(os.environ.get("R21_WORK", "/home/poohfch/d300work/r21_c"))
+QEMU_SRC = os.environ.get("QEMU", "<QEMU_BUILD>/qemu-system-fr")
+WORK_ROOT = Path(os.environ.get("R21_WORK", "<WORK>/r21_c"))
 ART = REPO / "results" / "analysis" / "artifacts" / "r21_key_flag12"
 
 TRACE_LIMIT = 40_000_000

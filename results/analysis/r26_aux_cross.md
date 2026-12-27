@@ -5,7 +5,7 @@
 - 探针：`qemu-fr/tools/probe_r26_aux_cross.py`（纯静态，WSL `python3` 可复跑，不跑 QEMU 动态）
 - 工件：`results/analysis/artifacts/r26_aux_cross/r26_aux_cross.json`
 - 基线固件：`data/A3000111.bin`（A 段基址 0x80000）、`data/B3000112.bin`（B 段基址 0x40000）
-- 外部固件（只读，未复制进仓库）：`D:\Documents\Workbuddy\D300 firmware\D300-64GB-FAT32-analysis\firmware\`
+- 外部固件（只读，未复制进仓库）：`<WORKSPACE>/d300-firmware\D300-64GB-FAT32-analysis\firmware\`
 
 > 范围声明：本轮为静态跨机型普查，未改任何 C/H 源码、未重建 QEMU、未执行 git 操作；
 > 未改 `KNOWN_ISSUES.md` / `README.md` / `docs/progress-log.md` / `results/analysis/README.md`。
@@ -233,7 +233,7 @@ D300/D300S 前邻两字为 `0x100000, 0x200000`；D3/D3X/D700 为 `0x20000, 0x40
 ## 附录：复跑
 
 ```bash
-cd /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis
+cd <WORKSPACE>/D300-emulator-analysis
 PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/probe_r26_aux_cross.py
 PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools
 ```

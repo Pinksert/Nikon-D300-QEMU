@@ -1,4 +1,4 @@
-D300: 固件 /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/data/B3000111.bin 已装载到 0x00040000（7340032 字节，直接写入 RAM 区）
+D300: 固件 <WORKSPACE>/D300-emulator-analysis/data/B3000111.bin 已装载到 0x00040000（7340032 字节，直接写入 RAM 区）
 FR: 事件位 0x68000130: 0x0000 -> 0x0100（steps=191293）
 FR: 注入请求 vec=0x3F lvl=0x1E steps=191293（req=0x2 pending=1 cflags_next_tb=0xffffffff）
 FR: 受理中断 vec=0x3F lvl=30 ret=0x000407dc -> 0x00040d32（steps=191521）

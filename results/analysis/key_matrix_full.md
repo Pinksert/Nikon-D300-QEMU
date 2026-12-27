@@ -1,7 +1,7 @@
 # D300 完整按键矩阵、键码表与事件字逐键映射（key_matrix_full）
 
 对象：`data/B3000112.bin`（7,340,032 字节，基址 `0x40000`，大端 FR 系列）。
-QEMU 独占源码/构建：`/home/poohfch/qemu-w2`（`build-fr/qemu-system-fr`）。
+QEMU 独占源码/构建：`<QEMU_SRC>-w2`（`build-fr/qemu-system-fr`）。
 本文所有结论给出固件地址或探针实测；无法从固件/手册证实的名称与语义明确标为“未定”。
 
 ---
@@ -256,7 +256,7 @@ QEMU 独占源码/构建：`/home/poohfch/qemu-w2`（`build-fr/qemu-system-fr`�
   - `+7`：`lat0c & 0x3F`。
 - 更新注释，记录固件侧后续链（`DEE0` 比较、`D44A` 镜像、mode2 三次采样、`0x138A2C`
   事件字布局、状态 `0x9F58D02C`），不改变模型驱动方式。
-- 已使用 `qemu-fr/tools/rebuild.sh` 在 `/home/poohfch/qemu-w2` 重建通过。
+- 已使用 `qemu-fr/tools/rebuild.sh` 在 `<QEMU_SRC>-w2` 重建通过。
 
 ### 6.2 `qemu-fr/tools/probe_key_matrix.py`
 
@@ -274,7 +274,7 @@ QEMU 独占源码/构建：`/home/poohfch/qemu-w2`（`build-fr/qemu-system-fr`�
   - **I 组（表/事件字逐项对照，14 条）**：RAM `0x9F5AF810` 512 字节 == ROM `0x26F56C`；
     10 个状态索引（`00/01/02/05/0A/1C/40/55/AA/FF`）运行时注入后事件字第二字节等于
     对应表项；3 个状态标志叠加用例（`T' bit3` 清高半字节、`T' bit1`、末字节 `s[8]&0xE0`）。
-- 运行结果：`断言：PASS=84 FAIL=0 耗时 65.5s`（`D300_QEMU=/home/poohfch/qemu-w2/build-fr/qemu-system-fr`）。
+- 运行结果：`断言：PASS=84 FAIL=0 耗时 65.5s`（`D300_QEMU=<QEMU_SRC>-w2/build-fr/qemu-system-fr`）。
   默认关负对照 A1–A6 全 PASS，原 23 条无回归。
 
 ---

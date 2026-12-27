@@ -1,8 +1,8 @@
 {
   "static": {
     "fw": {
-      "B": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/data/B3000112.bin",
-      "A": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/data/A3000111.bin"
+      "B": "<WORKSPACE>/D300-emulator-analysis/data/B3000112.bin",
+      "A": "<WORKSPACE>/D300-emulator-analysis/data/A3000111.bin"
     },
     "version_b": "Ver.1.12 ",
     "b_fw_sites": {
@@ -270,7 +270,7 @@
     {
       "case": "A1",
       "machine": "d300-a",
-      "fw": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/data/A3000111.bin",
+      "fw": "<WORKSPACE>/D300-emulator-analysis/data/A3000111.bin",
       "extra_secs": 1.0,
       "status": "RUN",
       "final_pc": "0x965f4",
@@ -526,7 +526,7 @@
     {
       "case": "A3",
       "machine": "d300-a",
-      "fw": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/data/A3000111.bin",
+      "fw": "<WORKSPACE>/D300-emulator-analysis/data/A3000111.bin",
       "extra_secs": 3.0,
       "status": "RUN",
       "final_pc": "0xce136",
@@ -782,7 +782,7 @@
     {
       "case": "B",
       "machine": "d300-b",
-      "fw": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/data/B3000112.bin",
+      "fw": "<WORKSPACE>/D300-emulator-analysis/data/B3000112.bin",
       "status": "RUN",
       "crc": {
         "old": "0xa4a1",
@@ -1089,9 +1089,9 @@
     }
   ],
   "env": {
-    "qemu": "/home/poohfch/d300work/r18_aux/qemu-system-fr",
+    "qemu": "<WORK>/r18_aux/qemu-system-fr",
     "trace_limit": 40000000,
-    "workdir": "/home/poohfch/d300work/r18_aux_y8x3bghc"
+    "workdir": "<WORK>/r18_aux_y8x3bghc"
   },
   "summary": {
     "pass": 8,

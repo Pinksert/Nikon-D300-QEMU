@@ -5,7 +5,7 @@
 - 探针：`qemu-fr/tools/probe_r65_task1_flag4_bit3.py`（**20 PASS / 0 FAIL**；静态 8、动态 12）
 - 产物：`results/analysis/artifacts/r65_task1_flag4_bit3/r65_task1_flag4_bit3.json`
 - 固件：`data/A3000111.bin`（基址 `0x80000`，大端）；反汇编 `emu/fr_dis.py`（`disasm_addr`）
-- 动态：WSL Debian 真实双机 QEMU（`~/qemu/build-fr/qemu-system-fr`，`SpiDuplexBridge` / `reglog-on-pc` 无侵入采样 + `setflg-on-pc` 真实 syscall 诊断），未改 C/H、默认路径零改动；按用户约定未跑全量 `gate_all.sh`
+- 动态：WSL Debian 真实双机 QEMU（`qemu-system-fr`，`SpiDuplexBridge` / `reglog-on-pc` 无侵入采样 + `setflg-on-pc` 真实 syscall 诊断），未改 C/H、默认路径零改动；按用户约定未跑全量 `gate_all.sh`
 
 ## 1. 结论先行
 
@@ -36,7 +36,7 @@
 
 ```bash
 # WSL Debian 真实 QEMU 全量（natural + 反事实诊断）
-cd ~/d300repo && PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/probe_r65_task1_flag4_bit3.py
+cd <REPO> && PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/probe_r65_task1_flag4_bit3.py
 ```
 
 ## 4. 验证与边界

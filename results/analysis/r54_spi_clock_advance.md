@@ -1,6 +1,6 @@
 # Round 54：SPI 桥接主动时钟与 `cmd 0x03+` 断点动态定位
 
-> 真实双机 QEMU（WSL Debian `~/qemu/build-fr/qemu-system-fr`，含 `D300_A_UART3_TX_ANY_RX`）下的无侵入动态取证；给 `d300_ab_bridge.py` 的 `SpiDuplexBridge` 增加可选观测/驱动能力，把 R53 遗留的「`cmd 0x03+` 应答链」从"待取证"推进到"断点明确定位"。新增 `probe_r54_spi_clock.py`（12 PASS / 0 FAIL）。
+> 真实双机 QEMU（WSL Debian `qemu-system-fr`，含 `D300_A_UART3_TX_ANY_RX`）下的无侵入动态取证；给 `d300_ab_bridge.py` 的 `SpiDuplexBridge` 增加可选观测/驱动能力，把 R53 遗留的「`cmd 0x03+` 应答链」从"待取证"推进到"断点明确定位"。新增 `probe_r54_spi_clock.py`（12 PASS / 0 FAIL）。
 
 ## 1. 问题与取证方法
 

@@ -1,5 +1,5 @@
 PASS  P0. 固件 Ver.1.12、CRC 重算且修改版 Ver.1.13                                       old=a4a1 new=d3a6
-[sem] 临时目录 /home/poohfch/d300work/d300_sem_2110_jgk9w6bt
+[sem] 临时目录 <WORK>/d300_sem_2110_jgk9w6bt
 [sem] A：自然启动（D300_DISP_DONE_IRQ=1，挂 FAT32 镜像），收集三块写记录与描述符
 PASS  A.1 自然启动就绪（tick≥800、fs=3、D442 bit5）                                       tick=800 fs=3 D442=0xe0
 PASS  A.2 自然流程内三块辅助状态位均为 0（无自发完成）                                               F=0000 1F=0000 B=0000

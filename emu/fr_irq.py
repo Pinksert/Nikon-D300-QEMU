@@ -27,7 +27,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 from fr_emu import Fr, Mem, TABLE, M32, Unimpl
 from fr_itron import ItronStub
 
-FW = r"C:\Users\admin\WorkBuddy\D300固件\D300Update"
+FW = r"data"
 SEG = {
     "A": dict(file="A3000111.bin", base=0x00080000, tbr=0x000FFC00,
               fallback=0x000FE250, ssp=0x0007F000),

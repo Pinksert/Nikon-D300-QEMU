@@ -518,7 +518,7 @@ def main():
             len(cen_a['near_base']), len(cen_b['near_base'])))
 
     workdir = Path(os.environ.get('D300_WORK',
-                                  '/home/poohfch/d300work/r37_aux_guard_writer'))
+                                  '<WORK>/r37_aux_guard_writer'))
     workdir.mkdir(parents=True, exist_ok=True)
     for stale in workdir.iterdir():
         try:

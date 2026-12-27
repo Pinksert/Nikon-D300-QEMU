@@ -4,7 +4,7 @@
   "round": 26,
   "work_package": "C",
   "tag": "aux_cross_model",
-  "fw_dir": "/mnt/d/Documents/Workbuddy/D300 firmware/D300-64GB-FAT32-analysis/firmware",
+  "fw_dir": "<WORKSPACE> firmware/D300-64GB-FAT32-analysis/firmware",
   "note": "静态跨机型对照；A 段仅原始字节普查；不臆断外设名称；外部固件只读。",
   "segments": [
    {

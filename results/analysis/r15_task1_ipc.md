@@ -4,7 +4,7 @@
 探针：`qemu-fr/tools/probe_r15_task1_ipc.py`（18 PASS / 0 FAIL，INFO 3）
 产物：`results/analysis/artifacts/r15_task1_ipc/r15_task1_ipc.json`
 基线：Round 13 `r13_d592_natural.md`（7 轮自然链闭环，set_flg(3) → Task1 唤醒）
-QEMU：`/home/poohfch/qemu/build-fr/qemu-system-fr`（2026-12-24 02:39 构建，未重编译）；固件 `data/A3000111.bin`（A 段基址 0x80000）。
+QEMU：`<QEMU_BUILD>/qemu-system-fr`（2026-12-24 02:39 构建，未重编译）；固件 `data/A3000111.bin`（A 段基址 0x80000）。
 
 ## 1. 场景与方法
 

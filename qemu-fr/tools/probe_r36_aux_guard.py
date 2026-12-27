@@ -385,7 +385,7 @@ def main():
                 'addresses r13+r10; guarded byte = that effective address.')
 
     workdir = Path(os.environ.get('D300_WORK',
-                                  '/home/poohfch/d300work/r36_aux_guard'))
+                                  '<WORK>/r36_aux_guard'))
     workdir.mkdir(parents=True, exist_ok=True)
     for stale in workdir.iterdir():
         try:

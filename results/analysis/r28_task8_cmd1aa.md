@@ -175,7 +175,7 @@
 ## 7. 复现命令
 
 ```bash
-cd /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis
+cd <WORKSPACE>/D300-emulator-analysis
 # 探针（3 例动态用例；默认结束自动清理临时目录）
 PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/probe_r28_task8_cmd1aa.py
 # 保留 trace/临时快照：D300_R28_KEEP=1
@@ -184,10 +184,10 @@ D300_R28_KEEP=1 PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/probe_r28_tas
 PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools
 ```
 
-QEMU：`/home/poohfch/qemu/build-fr/qemu-system-fr`（环境变量 D300_QEMU / QEMU 可覆盖，未重编译）；固件 `data/A3000111.bin`（A 侧，基址 0x80000，TBR 0xFFC00）、`data/B3000112.bin`。
+QEMU：`<QEMU_BUILD>/qemu-system-fr`（环境变量 D300_QEMU / QEMU 可覆盖，未重编译）；固件 `data/A3000111.bin`（A 侧，基址 0x80000，TBR 0xFFC00）、`data/B3000112.bin`。
 
 ## 8. 清理说明
 
-- 探针临时工作目录：`/home/poohfch/d300work/r28_task8_cmd1aa`，探针结束默认 `shutil.rmtree` 删除（`D300_R28_KEEP=1` 保留）；本轮结束已核对该目录不存在。
+- 探针临时工作目录：`<WORK>/r28_task8_cmd1aa`，探针结束默认 `shutil.rmtree` 删除（`D300_R28_KEEP=1` 保留）；本轮结束已核对该目录不存在。
 - 保留 d300work 根下 gate 必需夹具：B3000112.bin、ctx_*.raw、gate_*.log 未动；本轮未新增 /tmp 大目录，未产生 __pycache__/.pyc（运行带 PYTHONDONTWRITEBYTECODE=1）。
 - 本轮未做 git 写操作，未修改既有文件。

@@ -44,8 +44,8 @@ from fr_emu import TABLE
 
 # base 两组用旧副本；xfer_on 组用主线新二进制副本（含 D300_A_XFER524/534 器件）。
 # QEMU / QEMU_NEW 环境变量可分别覆盖。
-QEMU = os.environ.get("QEMU") or "/home/poohfch/d300work/r18_flag4/qemu-system-fr"
-QEMU_NEW = os.environ.get("QEMU_NEW") or "/home/poohfch/d300work/r18_flag4/qemu-system-fr.new"
+QEMU = os.environ.get("QEMU") or "<WORK>/r18_flag4/qemu-system-fr"
+QEMU_NEW = os.environ.get("QEMU_NEW") or "<WORK>/r18_flag4/qemu-system-fr.new"
 FWA = os.path.join(REPO, "data", "A3000111.bin")
 FWB11 = os.path.join(REPO, "data", "B3000111.bin")
 FWB12 = os.path.join(REPO, "data", "B3000112.bin")
@@ -114,7 +114,7 @@ def slot_sites(ins, slot):
 
 
 def static_analysis():
-    ins = pickle.load(open("/home/poohfch/d300work/ins_A.pkl", "rb"))
+    ins = pickle.load(open("<WORK>/ins_A.pkl", "rb"))
 
     # S1 向量表：vec 0x11 -> 0x0809F0；vec 0x25 -> 0x080DDA（复核 R16）
     ent11 = u32(DATA, BASE_A, TBR_A + (255 - 0x11) * 4)

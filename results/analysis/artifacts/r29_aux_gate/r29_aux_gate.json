@@ -1910,7 +1910,7 @@
         "hops": 7
       }
     },
-    "workdir": "/home/poohfch/d300work/r29_aux_gate",
+    "workdir": "<WORK>/r29_aux_gate",
     "crc": {
       "old": "0xA4A1",
       "new": "0xD3A6"

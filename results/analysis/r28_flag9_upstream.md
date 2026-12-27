@@ -210,10 +210,10 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/probe_r28_flag9_upstream.py
 PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools
 ```
 
-探针环境变量（可选）：`D300_R28_KEEP=1` 保留各例大 trace/临时目录（默认结束即清理）；`D300_R28_WORK` 覆盖临时工作目录（默认 `/home/poohfch/d300work/r28_flag9_upstream`）。
+探针环境变量（可选）：`D300_R28_KEEP=1` 保留各例大 trace/临时目录（默认结束即清理）；`D300_R28_WORK` 覆盖临时工作目录（默认 `<WORK>/r28_flag9_upstream`）。
 
 ## 6. 清理说明
 
-- 探针默认结束即删除临时工作目录 `/home/poohfch/d300work/r28_flag9_upstream`（各例 trace/日志/err）；本轮未保留大 trace。
-- 保留 `~/d300work` 根下 `B3000112.bin`、`ctx_*.raw`、`gate_*.log` 等 gate 必需文件；未删除用户文件，未改动既有仓库文件。
+- 探针默认结束即删除临时工作目录 `<WORK>/r28_flag9_upstream`（各例 trace/日志/err）；本轮未保留大 trace。
+- 保留 `<WORK>` 根下 `B3000112.bin`、`ctx_*.raw`、`gate_*.log` 等 gate 必需文件；未删除用户文件，未改动既有仓库文件。
 - 本轮临时脚本与运行日志（`d300_r28_tmp/`、`r28_run.log`）在收尾时一并删除；释放空间以收尾 `du` 记录为准（见回信）。

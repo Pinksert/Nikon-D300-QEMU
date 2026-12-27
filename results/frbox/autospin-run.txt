@@ -1,5 +1,5 @@
 ==============================================================================
-机器 d300-a   固件 C:\Users\admin\WorkBuddy\D300固件\.workbuddy\tmp\gh_upload\D300-emulator-v2\data\A3000111.bin
+机器 d300-a   固件 <REPO>\data\A3000111.bin
 任务 1 入口 0x08133A  SP=0x0462EC   跑到 0x080506 再跳进去
 起点 PC=0x08133A  步数 9,716
 

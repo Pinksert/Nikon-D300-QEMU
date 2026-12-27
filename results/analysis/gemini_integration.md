@@ -51,7 +51,7 @@
 
 ### 1.4 tools 可移植性（04）
 
-- 硬编码 `/home/poohfch/d300work`、`/mnt/d/.../D300-emulator-analysis` 改为
+- 硬编码 `<WORK>`、`<WORKSPACE>/.../D300-emulator-analysis` 改为
   `$HOME/d300work`、脚本相对路径（`$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)`）、
   `tempfile.gettempdir()` 锁路径。
 - `gate_all.sh`：子脚本一律 `bash --norc --noprofile "$PWD/tools/..."`；
@@ -103,7 +103,7 @@ HUD 只存在于非 vram 的合成菜单模式。因此 Web 控制台既看不�
 | `tools/launcher_selftest.py`（Windows 一键启动） | **19/19 PASS**（34.1s） |
 | `emu/fr_selftest.py` | 全过 |
 | `emu/frbox_selftest.py`（前轮全量） | 5838/5838（SKIP 3，0 FAIL） |
-| `gate_all.sh` | **35 行全绿**（`~/d300work/gate_gemini2.log`；0 FAIL / 0 SKIP，覆盖 168/168） |
+| `gate_all.sh` | **35 行全绿**（`<WORK>/gate_gemini2.log`；0 FAIL / 0 SKIP，覆盖 168/168） |
 
 关键画面指纹（`--op` 固件帧缓冲镜像 + HUD）：
 - 初始播放列表 `136,361 / 88b08e86f9d4`（不变）；
@@ -118,7 +118,7 @@ HUD 只存在于非 vram 的合成菜单模式。因此 Web 控制台既看不�
   HUD 叠加只发生在显示表面，`--op` 下关掉 HUD 后画面与固件帧缓冲逐像素一致（已断言）。
 - `fr_needs_exact_insn()` 的批量计数只在“没有任何逐指令探针/节拍”时生效；
   所有 35 字段、检查点、指令差分、live-cmd 测试均带探针或事件，因此口径不变。
-- `gate_all.sh` 中“多上下文真实屏幕”依赖 `~/d300work/ctx_*.raw`（本机存在，实测执行
+- `gate_all.sh` 中“多上下文真实屏幕”依赖 `<WORK>/ctx_*.raw`（本机存在，实测执行
   且 180 画面全 PASS）；干净机器缺夹具时会显示 SKIP，设 `GATE_REQUIRE_CTX=1` 可强制。
 - 使用方式：`start-d300.bat` → 浏览器控制台点「相机 HUD」或按 `Tab`
   （或打开 `http://127.0.0.1:8765/?hud=1`）→ 点右侧 30 键面板或键盘操作

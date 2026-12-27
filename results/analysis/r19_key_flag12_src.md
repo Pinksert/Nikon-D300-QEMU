@@ -38,7 +38,7 @@
 ## 二、环境与口径
 
 - 固件：`data/B3000112.bin`（基址 `0x40000`，7,340,032 B）；机器 `d300-b`；QEMU 复用
-  既有构建产物 `/home/poohfch/qemu/build-fr/qemu-system-fr`（34,046,448 B），未重编译。
+  既有构建产物 `<QEMU_BUILD>/qemu-system-fr`（34,046,448 B），未重编译。
 - 自然启动环境（沿用 R18 推荐组合）：
   `D300_DISPATCH=1 D300_EXPEED_PORTS=1 D300_SER50_IRQ=1 D300_DUAL60_DEV=1`
   `D300_DUAL60_STATUS=0x8C D300_KEY=1`，`-global fr-cpu.tick-every=10000`；
@@ -164,8 +164,8 @@ handler）、本报告 3.1/3.2 全部静态置位候选站点、3.4 GP/队列直
 ## 六、复现
 
 ```bash
-cd /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis
-QEMU=/home/poohfch/qemu/build-fr/qemu-system-fr \
+cd <WORKSPACE>/D300-emulator-analysis
+QEMU=<QEMU_BUILD>/qemu-system-fr \
   python3 -u qemu-fr/tools/probe_r19_key_flag12_src.py --keep
 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools
 ```

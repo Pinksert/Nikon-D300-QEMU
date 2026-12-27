@@ -1,6 +1,6 @@
 # R5：SER50 0x104 bit4 → vec 0x1E → C61C bit3 校准确认（原「未锁存」不成立）
 
-**日期**：2026-12-23。**环境**：本地 Windows WSL，既有 `/home/poohfch/qemu/build-fr/qemu-system-fr`（bb326f7 状态）。
+**日期**：2026-12-23。**环境**：本地 Windows WSL，既有 `<QEMU_BUILD>/qemu-system-fr`（bb326f7 状态）。
 **改动**：仅新增/修正探针 `qemu-fr/tools/probe_r5_ser50_bit3.py` 与本报告、artifacts；**未改 `d300_ser50.c/.h` 等任何模型源码**。
 **固件**：`data/B3000111.bin`（B 段基址 `0x40000`，大端）。静态反汇编见 `artifacts/r5_ser50_bit3/isr_disasm_12D710_12D8C0.txt`。
 

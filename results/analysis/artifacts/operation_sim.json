@@ -106,7 +106,7 @@
         "FR: poke-set 5 组（本拍改了 2 组）pc=0x000407dc 第 1 次 steps=1393243",
         "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
         "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
-        "FR: 内存快照已写出 /home/poohfch/d300work/op_op_retouch_274_s0_base.raw（addr=0x9f3e2b20 len=0x70800）"
+        "FR: 内存快照已写出 <WORK>/op_op_retouch_274_s0_base.raw（addr=0x9f3e2b20 len=0x70800）"
        ]
       },
       "analysis": {
@@ -208,7 +208,7 @@
         "FR: poke-set 6 组（本拍改了 3 组）pc=0x000407dc 第 1 次 steps=1393243",
         "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
         "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
-        "FR: 内存快照已写出 /home/poohfch/d300work/op_op_retouch_274_s1_down.raw（addr=0x9f3e2b20 len=0x70800）"
+        "FR: 内存快照已写出 <WORK>/op_op_retouch_274_s1_down.raw（addr=0x9f3e2b20 len=0x70800）"
        ]
       },
       "analysis": {
@@ -310,7 +310,7 @@
         "FR: poke-set 6 组（本拍改了 3 组）pc=0x000407dc 第 1 次 steps=1393243",
         "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
         "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
-        "FR: 内存快照已写出 /home/poohfch/d300work/op_op_retouch_274_s2_down.raw（addr=0x9f3e2b20 len=0x70800）"
+        "FR: 内存快照已写出 <WORK>/op_op_retouch_274_s2_down.raw（addr=0x9f3e2b20 len=0x70800）"
        ]
       },
       "analysis": {
@@ -496,7 +496,7 @@
         "FR: poke-set 5 组（本拍改了 2 组）pc=0x000407dc 第 1 次 steps=1393243",
         "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
         "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
-        "FR: 内存快照已写出 /home/poohfch/d300work/op_op_display_opts_289_s0_base.raw（addr=0x9f3e2b20 len=0x70800）"
+        "FR: 内存快照已写出 <WORK>/op_op_display_opts_289_s0_base.raw（addr=0x9f3e2b20 len=0x70800）"
        ]
       },
       "analysis": {
@@ -598,7 +598,7 @@
         "FR: poke-set 6 组（本拍改了 3 组）pc=0x000407dc 第 1 次 steps=1393243",
         "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
         "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
-        "FR: 内存快照已写出 /home/poohfch/d300work/op_op_display_opts_289_s1_down.raw（addr=0x9f3e2b20 len=0x70800）"
+        "FR: 内存快照已写出 <WORK>/op_op_display_opts_289_s1_down.raw（addr=0x9f3e2b20 len=0x70800）"
        ]
       },
       "analysis": {
@@ -700,7 +700,7 @@
         "FR: poke-set 6 组（本拍改了 3 组）pc=0x000407dc 第 1 次 steps=1393243",
         "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
         "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
-        "FR: 内存快照已写出 /home/poohfch/d300work/op_op_display_opts_289_s2_down.raw（addr=0x9f3e2b20 len=0x70800）"
+        "FR: 内存快照已写出 <WORK>/op_op_display_opts_289_s2_down.raw（addr=0x9f3e2b20 len=0x70800）"
        ]
       },
       "analysis": {
@@ -886,7 +886,7 @@
         "FR: poke-set 5 组（本拍改了 2 组）pc=0x000407dc 第 1 次 steps=1393243",
         "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
         "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
-        "FR: 内存快照已写出 /home/poohfch/d300work/op_op_quick_adjust_299_s0_base.raw（addr=0x9f3e2b20 len=0x70800）"
+        "FR: 内存快照已写出 <WORK>/op_op_quick_adjust_299_s0_base.raw（addr=0x9f3e2b20 len=0x70800）"
        ]
       },
       "analysis": {
@@ -988,7 +988,7 @@
         "FR: poke-set 6 组（本拍改了 3 组）pc=0x000407dc 第 1 次 steps=1393243",
         "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
         "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
-        "FR: 内存快照已写出 /home/poohfch/d300work/op_op_quick_adjust_299_s1_down.raw（addr=0x9f3e2b20 len=0x70800）"
+        "FR: 内存快照已写出 <WORK>/op_op_quick_adjust_299_s1_down.raw（addr=0x9f3e2b20 len=0x70800）"
        ]
       },
       "analysis": {
@@ -1090,7 +1090,7 @@
         "FR: poke-set 6 组（本拍改了 3 组）pc=0x000407dc 第 1 次 steps=1393243",
         "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
         "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
-        "FR: 内存快照已写出 /home/poohfch/d300work/op_op_quick_adjust_299_s2_down.raw（addr=0x9f3e2b20 len=0x70800）"
+        "FR: 内存快照已写出 <WORK>/op_op_quick_adjust_299_s2_down.raw（addr=0x9f3e2b20 len=0x70800）"
        ]
       },
       "analysis": {
@@ -1276,7 +1276,7 @@
         "FR: poke-set 5 组（本拍改了 2 组）pc=0x000407dc 第 1 次 steps=1393243",
         "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
         "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
-        "FR: 内存快照已写出 /home/poohfch/d300work/op_op_u7bc0_309_s0_base.raw（addr=0x9f3e2b20 len=0x70800）"
+        "FR: 内存快照已写出 <WORK>/op_op_u7bc0_309_s0_base.raw（addr=0x9f3e2b20 len=0x70800）"
        ]
       },
       "analysis": {
@@ -1378,7 +1378,7 @@
         "FR: poke-set 6 组（本拍改了 3 组）pc=0x000407dc 第 1 次 steps=1393243",
         "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
         "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
-        "FR: 内存快照已写出 /home/poohfch/d300work/op_op_u7bc0_309_s1_down.raw（addr=0x9f3e2b20 len=0x70800）"
+        "FR: 内存快照已写出 <WORK>/op_op_u7bc0_309_s1_down.raw（addr=0x9f3e2b20 len=0x70800）"
        ]
       },
       "analysis": {
@@ -1480,7 +1480,7 @@
         "FR: poke-set 6 组（本拍改了 3 组）pc=0x000407dc 第 1 次 steps=1393243",
         "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
         "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
-        "FR: 内存快照已写出 /home/poohfch/d300work/op_op_u7bc0_309_s2_down.raw（addr=0x9f3e2b20 len=0x70800）"
+        "FR: 内存快照已写出 <WORK>/op_op_u7bc0_309_s2_down.raw（addr=0x9f3e2b20 len=0x70800）"
        ]
       },
       "analysis": {
@@ -1663,7 +1663,7 @@
        "FR: poke-set 4 组（本拍改了 2 组）pc=0x000407dc 第 1 次 steps=1393243",
        "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
        "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
-       "FR: 内存快照已写出 /home/poohfch/d300work/op_op_lang_cn_352_base.raw（addr=0x9f3e2b20 len=0x70800）"
+       "FR: 内存快照已写出 <WORK>/op_op_lang_cn_352_base.raw（addr=0x9f3e2b20 len=0x70800）"
       ]
      },
      "analysis": {
@@ -1760,7 +1760,7 @@
        "FR: poke-set 4 组（本拍改了 2 组）pc=0x000407dc 第 1 次 steps=1393243",
        "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
        "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x0019c3a4 r4=0x0000000c ret=0x001fb206（第 1 次 steps=1436753）",
-       "FR: 内存快照已写出 /home/poohfch/d300work/op_op_lang_cn_352_call.raw（addr=0x9f3e2b20 len=0x70800）"
+       "FR: 内存快照已写出 <WORK>/op_op_lang_cn_352_call.raw（addr=0x9f3e2b20 len=0x70800）"
       ]
      },
      "analysis": {
@@ -1890,7 +1890,7 @@
        "FR: poke-set 8 组（本拍改了 4 组）pc=0x000407dc 第 1 次 steps=1393243",
        "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
        "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
-       "FR: 内存快照已写出 /home/poohfch/d300work/op_op_action_ok_480_base.raw（addr=0x9f5a1360 len=0x100）"
+       "FR: 内存快照已写出 <WORK>/op_op_action_ok_480_base.raw（addr=0x9f5a1360 len=0x100）"
       ]
      },
      "analysis": {
@@ -1968,7 +1968,7 @@
        "FR: poke-set 8 组（本拍改了 4 组）pc=0x000407dc 第 1 次 steps=1393243",
        "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
        "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x0024a4e6 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
-       "FR: 内存快照已写出 /home/poohfch/d300work/op_op_action_ok_480_call.raw（addr=0x9f5a1360 len=0x100）"
+       "FR: 内存快照已写出 <WORK>/op_op_action_ok_480_call.raw（addr=0x9f5a1360 len=0x100）"
       ]
      },
      "analysis": {

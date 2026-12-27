@@ -1,7 +1,7 @@
 # R21-D aux3 子系统归属与描述符字段语义（KNOWN_ISSUES §1.3）
 
 日期：2026-12-24　固件：`data/B3000112.bin`（基址 0x40000，版本串 `Ver.1.12 `）
-QEMU：`/home/poohfch/qemu/build-fr/qemu-system-fr`（已构建，本轮未重编译/未下载）
+QEMU：`<QEMU_BUILD>/qemu-system-fr`（已构建，本轮未重编译/未下载）
 探针：`qemu-fr/tools/probe_r21_aux_desc3.py`
 证据：`results/analysis/artifacts/r21_aux_desc3/r21_aux_desc3.json`
 
@@ -9,7 +9,7 @@ QEMU：`/home/poohfch/qemu/build-fr/qemu-system-fr`（已构建，本轮未重�
 > 写监视），未改任何 C/H 源码、未改 `KNOWN_ISSUES.md` / `README.md` /
 > `results/analysis/README.md` / `docs/progress-log.md` / `gate_all.sh`，未执行
 > git 操作。动态配方沿用既有 `call-on-pc` / `poke-on-pc` 模型钩子，探针未手工写
-> 任何 aux 寄存器或内核 RAM。临时工作目录 `/home/poohfch/d300work/r21_d/`，
+> 任何 aux 寄存器或内核 RAM。临时工作目录 `<WORK>/r21_d/`，
 > 大 trace/镜像解析后已删除，仓库只新增本探针、本报告与 JSON 证据。
 
 ---
@@ -67,9 +67,9 @@ QEMU：`/home/poohfch/qemu/build-fr/qemu-system-fr`（已构建，本轮未重�
 
 | 项 | 状态 |
 |---|---|
-| 仓库 | 工作树 `/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis` |
+| 仓库 | 工作树 `<WORKSPACE>/D300-emulator-analysis` |
 | 固件 | `B3000112.bin`，版本串 `Ver.1.12 `（探针 P0 复核 PASS） |
-| 快照 QEMU | `/home/poohfch/qemu/build-fr/qemu-system-fr`，存在且未重编译 |
+| 快照 QEMU | `<QEMU_BUILD>/qemu-system-fr`，存在且未重编译 |
 | 静态工具 | `emu/fr_dis.py`、`qemu-fr/tools/reach.py`、固件字节常数扫描 |
 | 动态场景 | B0 自然启动 + CF；A 配方事件 `0x00400000`；B 配方事件 `0x00080000` |
 | 观测窗口 | `D300_AUX_DESC_RAM=1` 开窗；`D300_WATCH=0x9E6C4900` len `0x22100` |
@@ -240,7 +240,7 @@ tag 字节分布（JSON `static.record_table.tag_stats`）：
 ## 附录：复跑
 
 ```bash
-cd /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis
+cd <WORKSPACE>/D300-emulator-analysis
 PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/probe_r21_aux_desc3.py
 PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools
 ```

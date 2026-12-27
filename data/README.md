@@ -66,12 +66,12 @@ sha256sum -c SHA256SUMS
 
 ```bash
 # 当前基线
-~/qemu/build-fr/qemu-system-fr -M d300-b -bios data/B3000111.bin
-~/qemu/build-fr/qemu-system-fr -M d300-a -bios data/A3000111.bin
+qemu-system-fr -M d300-b -bios data/B3000111.bin
+qemu-system-fr -M d300-a -bios data/A3000111.bin
 
 # 历史版本（示例：1.10）
-~/qemu/build-fr/qemu-system-fr -M d300-b -bios data/firmware-archive/v1.10/B3000110.bin
-~/qemu/build-fr/qemu-system-fr -M d300-a -bios data/firmware-archive/v1.10/A3000110.bin
+qemu-system-fr -M d300-b -bios data/firmware-archive/v1.10/B3000110.bin
+qemu-system-fr -M d300-a -bios data/firmware-archive/v1.10/A3000110.bin
 ```
 
 ## 其他资料

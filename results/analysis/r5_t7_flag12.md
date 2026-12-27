@@ -204,7 +204,7 @@ R4 站点命中：T5/T7 入口各 1 次；链上 `0x175714`、`0x1961E0`、`0x19
 - 复现：
   ```bash
   # Windows WSL，仓库根目录
-  QEMU=/home/poohfch/qemu/build-fr/qemu-system-fr \
+  QEMU=<QEMU_BUILD>/qemu-system-fr \
     python3 qemu-fr/tools/probe_r5_t7_flag12.py
   # 或 D300_QEMU=... ；--keep 保留临时目录
   ```

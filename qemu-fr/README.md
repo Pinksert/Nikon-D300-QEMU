@@ -68,7 +68,7 @@ tests/golden/
 ```
 
 > 本目录不携带 `scripts/decodetree.py` 的副本（那是 QEMU 的 GPL-2.0 文件），
-> 自检脚本会去 `--qemu` / `$QEMU_DECODETREE` / `~/qemu/scripts/decodetree.py` 找。
+> 自检脚本会去 `--qemu` / `$QEMU_DECODETREE` / `<QEMU_SRC>/scripts/decodetree.py` 找。
 
 
 ---
@@ -133,7 +133,7 @@ sudo apt update
 sudo apt install -y build-essential ninja-build pkg-config git \
                     libglib2.0-dev libpixman-1-dev python3-venv
 
-# 装入 + configure + ninja（--clone 会在 ~/qemu 不存在时浅克隆 v8.2.9）
+# 装入 + configure + ninja（--clone 会在 <QEMU_SRC> 不存在时浅克隆 v8.2.9）
 bash tools/wsl_build.sh --clone
 
 # 烟雾测试：跑 A 段，看是否停在第一条 48 位 ldi:32
@@ -154,11 +154,11 @@ bash tools/wsl_smoke.sh
 > `qemu-system-fr -M d300-a` 启动 → 装固件 → 停在第一条 48 位 `ldi:32 @0x000fc000`。
 
 从 Windows 侧调用 `wsl.exe` 时，Git Bash 会改写以 `/` 开头的参数
-（`/mnt/d/...` 会被拼成 `D:/Soft/.../PortableGit/mnt/d/...`），先关掉：
+（`<WORKSPACE>/...` 会被拼成 `<GIT_INSTALL_ROOT><WORKSPACE>/...`），先关掉：
 
 ```bash
 export MSYS2_ARG_CONV_EXCL='*' MSYS_NO_PATHCONV=1
-wsl -- bash /mnt/d/.../qemu-fr/tools/wsl_smoke.sh
+wsl -- bash <WORKSPACE>/.../qemu-fr/tools/wsl_smoke.sh
 ```
 
 脚本内部还会做一次 PATH 清理：WorkBuddy / PortableGit 的 shim 目录会随 Windows
@@ -167,10 +167,10 @@ PATH 进入 WSL，让 `pkg-config`、`git` 抢先解析到 `/mnt/*` 下的 Windo
 ### 4.2 手工步骤（等价）
 
 ```bash
-git clone -b v8.2.9 --depth 1 https://github.com/qemu/qemu.git ~/qemu
-python3 tools/install_into_qemu.py ~/qemu
+git clone -b v8.2.9 --depth 1 https://github.com/qemu/qemu.git <QEMU_SRC>
+python3 tools/install_into_qemu.py <QEMU_SRC>
 
-cd ~/qemu
+cd <QEMU_SRC>
 ./configure --target-list=fr-softmmu --disable-docs
 ninja -C build qemu-system-fr
 
@@ -259,7 +259,7 @@ A 段应跑满 **43,446 步** 停在 `0x000FE50C`（`frbox` 的断点口径）�
 ## 6. 自检
 
 ```bash
-python3 tools/check_phase1.py --qemu ~/qemu
+python3 tools/check_phase1.py --qemu <QEMU_SRC>
 ```
 
 不需要 QEMU 源码树也能跑前 1、5、6 步；给了 `--qemu`（或 `$QEMU_DECODETREE`）才会

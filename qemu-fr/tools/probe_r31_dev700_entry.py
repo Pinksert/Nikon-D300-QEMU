@@ -60,7 +60,7 @@ class Gdb(pnf.Gdb):
 FW_B = REPO / "data" / "B3000112.bin"
 FW_A = REPO / "data" / "A3000111.bin"
 ART = REPO / "results" / "analysis" / "artifacts" / "r31_dev700_entry"
-WORK = Path(os.environ.get("D300_WORK", "/home/poohfch/d300work/r31_dev700_entry"))
+WORK = Path(os.environ.get("D300_WORK", "<WORK>/r31_dev700_entry"))
 BASE_B = 0x40000
 BASE_A = 0x80000
 TBR = 0xEFC00
@@ -464,7 +464,7 @@ def static_census():
 
 def find_qemu():
     cands = [os.environ.get("D300_QEMU"), os.environ.get("QEMU"),
-             "/home/poohfch/qemu/build-fr/qemu-system-fr"]
+             "<QEMU_BUILD>/qemu-system-fr"]
     for c in cands:
         if c and Path(c).is_file():
             try:

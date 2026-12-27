@@ -218,5 +218,5 @@ helper 位号载入链、gate1/gate2 位测试、命令表项值、bmp/proto 站
 ## 8. 复现与清理
 
 - 复现：`cd <repo> && python3 qemu-fr/tools/probe_r31_task8_tail.py`；末行输出 PASS/FAIL/INFO/STATIC 计数与 JSON 路径；退出码 0。
-- 本轮临时目录 `/home/poohfch/d300work/r31_task8_tail` 已由探针收尾 `shutil.rmtree` 删除；本轮临时分析脚本（`/home/poohfch/inspect_r31*.py`、`summarize_r31.py`、`r31_watch.txt`、`seq_r31.py`、`cluster_r31.py`）已在报告落盘后清理。
+- 本轮临时目录 `<WORK>/r31_task8_tail` 已由探针收尾 `shutil.rmtree` 删除；本轮临时分析脚本（`<HOME>/inspect_r31*.py`、`summarize_r31.py`、`r31_watch.txt`、`seq_r31.py`、`cluster_r31.py`）已在报告落盘后清理。
 - 保留：夹具 `data/B3000112.bin`、`ctx_*.raw`、`gate_*.log` 等 gate 必需文件；无残留 `qemu-system-fr` 进程；未做 git add/commit/push。

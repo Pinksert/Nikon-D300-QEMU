@@ -1103,7 +1103,7 @@
   "dynamic": [
     {
       "case": "base",
-      "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+      "qemu": "<QEMU_BUILD>/qemu-system-fr",
       "env_extra": {},
       "final_pc": "0x0CE136",
       "mem": {
@@ -1348,7 +1348,7 @@
     },
     {
       "case": "xfer_on",
-      "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+      "qemu": "<QEMU_BUILD>/qemu-system-fr",
       "env_extra": {
         "D300_A_XFER524": "1",
         "D300_A_XFER534": "1"

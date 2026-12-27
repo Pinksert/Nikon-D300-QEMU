@@ -62,8 +62,8 @@ R31_JSON = os.path.join(
 ART = os.path.join(REPO, "results", "analysis", "artifacts",
                    "r37_proto_window_fullwatch")
 WORK = os.environ.get("D300_R37_WORK",
-                      "/home/poohfch/d300work/r37_proto_window_fullwatch")
-QEMU = os.environ.get("QEMU") or "/home/poohfch/qemu/build-fr/qemu-system-fr"
+                      "<WORK>/r37_proto_window_fullwatch")
+QEMU = os.environ.get("QEMU") or "<QEMU_BUILD>/qemu-system-fr"
 
 BASE_A = 0x80000
 BASE_B = 0x40000

@@ -369,7 +369,7 @@
     "info": 22
   },
   "probe": "probe_r4_ser50_edge.py",
-  "fw": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/data/B3000111.bin",
-  "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+  "fw": "<WORKSPACE>/D300-emulator-analysis/data/B3000111.bin",
+  "qemu": "<QEMU_BUILD>/qemu-system-fr",
   "ticks": 400
 }

@@ -555,7 +555,7 @@ def main():
     }
 
     workdir = Path(os.environ.get('D300_WORK',
-                                  '/home/poohfch/d300work/r31_aux_state'))
+                                  '<WORK>/r31_aux_state'))
     workdir.mkdir(parents=True, exist_ok=True)
     for stale in workdir.iterdir():
         try:

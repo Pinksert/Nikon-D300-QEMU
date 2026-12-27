@@ -1305,7 +1305,7 @@
   "named_anomaly_missing": []
  },
  "live_run": {
-  "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+  "qemu": "<QEMU_BUILD>/qemu-system-fr",
   "trace_limit": 15000000,
   "duration_s": 3.0,
   "stopped_by": "duration",

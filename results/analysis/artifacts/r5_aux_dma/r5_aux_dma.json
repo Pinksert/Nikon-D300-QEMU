@@ -1,7 +1,7 @@
 {
   "static": {
     "fw": {
-      "path": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/data/B3000111.bin",
+      "path": "<WORKSPACE>/D300-emulator-analysis/data/B3000111.bin",
       "size": 7340032
     },
     "version": "Ver.1.11 ",
@@ -117,9 +117,9 @@
     }
   ],
   "env": {
-    "repo": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis",
-    "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
-    "fw": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/data/B3000111.bin"
+    "repo": "<WORKSPACE>/D300-emulator-analysis",
+    "qemu": "<QEMU_BUILD>/qemu-system-fr",
+    "fw": "<WORKSPACE>/D300-emulator-analysis/data/B3000111.bin"
   },
   "summary": {
     "pass": 12,

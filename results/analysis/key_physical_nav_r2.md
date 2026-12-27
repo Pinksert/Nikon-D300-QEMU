@@ -2,7 +2,7 @@
 
 固件 `data/B3000112.bin`（基址 `0x40000`，7 MB，大端），所有地址为绝对地址。
 探针 `qemu-fr/tools/probe_key_nav2.py`；上一轮报告见 `results/analysis/key_physical_nav.md`。
-构建树 `/home/poohfch/qemu-w1`（`build-fr/qemu-system-fr`）；探针在工作树目录下运行。
+构建树 `<QEMU_SRC>-w1`（`build-fr/qemu-system-fr`）；探针在工作树目录下运行。
 
 ---
 
@@ -217,11 +217,11 @@ waitq、semid/flgid 任何建模；`int #0x40` 由 `fr_eit(env, 0x40, …)` 直�
 
 ```bash
 # 回归
-QEMU=/home/poohfch/qemu-w1/build-fr/qemu-system-fr python3 -u qemu-fr/tools/probe_key_matrix.py
-QEMU=/home/poohfch/qemu-w1/build-fr/qemu-system-fr python3 -u qemu-fr/tools/probe_key_nav.py
+QEMU=<QEMU_SRC>-w1/build-fr/qemu-system-fr python3 -u qemu-fr/tools/probe_key_matrix.py
+QEMU=<QEMU_SRC>-w1/build-fr/qemu-system-fr python3 -u qemu-fr/tools/probe_key_nav.py
 
 # 本轮探针
-QEMU=/home/poohfch/qemu-w1/build-fr/qemu-system-fr \
+QEMU=<QEMU_SRC>-w1/build-fr/qemu-system-fr \
     python3 -u qemu-fr/tools/probe_key_nav2.py
 ```
 

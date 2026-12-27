@@ -53,7 +53,7 @@ R31_JSON = os.path.join(
 ART = os.path.join(REPO, "results", "analysis", "artifacts",
                    "r36_proto4184a")
 WORK = os.environ.get("D300_R36_WORK",
-                      "/home/poohfch/d300work/r36_proto4184a")
+                      "<WORK>/r36_proto4184a")
 
 BASE_A = 0x80000
 BASE_B = 0x40000

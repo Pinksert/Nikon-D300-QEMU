@@ -205,4 +205,4 @@ PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tool
 - 探针静态普查（描述表/向量/调用者）与动态两组对照均在 `r22_task8_create.json`。
 - 断言计数：**PASS=22，FAIL=0，INFO=8**（以探针 stdout 与 JSON `counts` 为准）。
 - 审计：`audit_assertions.py` 0 FAIL；WARN 维持基线 75 条，本轮新增探针未引入新 WARN（文件数 149，含其他并行探针）。
-- 临时目录 `/home/poohfch/d300work/r22_a/`：大 trace/qemu.log 解析后已删，仅留小 `q_base.err` / `q_xfer_both.err`（均为 SIGTERM 正常终止记录）。
+- 临时目录 `<WORK>/r22_a/`：大 trace/qemu.log 解析后已删，仅留小 `q_base.err` / `q_xfer_both.err`（均为 SIGTERM 正常终止记录）。

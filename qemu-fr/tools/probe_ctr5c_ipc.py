@@ -320,7 +320,7 @@ def _resolve_qemu() -> str:
     cands = [repo / "build-fr/qemu-system-fr", repo / "../build-fr/qemu-system-fr",
              repo / "../qemu/build-fr/qemu-system-fr",
              repo / "../../qemu/build-fr/qemu-system-fr",
-             Path("/home/poohfch/qemu/build-fr/qemu-system-fr")]
+             Path("<QEMU_BUILD>/qemu-system-fr")]
     for c in cands:
         try:
             if c.is_file() and os.access(c, os.X_OK):

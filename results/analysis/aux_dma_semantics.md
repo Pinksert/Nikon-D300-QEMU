@@ -2,7 +2,7 @@
 
 日期：2026-12-22　分支：`agent-r2-2`（工作树 `wt-r2-2`，基于 `main@26c0662`）
 固件：`data/B3000112.bin`（基址 `0x40000`；修改版测试镜像 `Ver.1.13`，CRC16/XMODEM `0xd3a6`）
-QEMU：`/home/poohfch/qemu-w2/build-fr/qemu-system-fr`（本次重建）
+QEMU：`<QEMU_SRC>-w2/build-fr/qemu-system-fr`（本次重建）
 
 上一轮报告：`results/analysis/aux_dma_writers.md`（读者/W1C、启动零写、aux3 配置函数定位）。
 

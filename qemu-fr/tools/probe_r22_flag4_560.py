@@ -42,13 +42,13 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(REPO, "emu"))
 
-QEMU = os.environ.get("QEMU") or "/home/poohfch/qemu/build-fr/qemu-system-fr"
+QEMU = os.environ.get("QEMU") or "<QEMU_BUILD>/qemu-system-fr"
 FWA = os.path.join(REPO, "data", "A3000111.bin")
 FWB = os.path.join(REPO, "data", "B3000112.bin")
 ORACLE_DIR = os.path.join(REPO, "emu", "frbox")
 MODEL_DIR = os.path.join(REPO, "qemu-fr", "hw", "fr")
 ART = os.path.join(REPO, "results", "analysis", "artifacts", "r22_flag4_560")
-WORKDIR = "/home/poohfch/d300work/r22_c"
+WORKDIR = "<WORK>/r22_c"
 
 BASE_A = 0x80000
 TBR_A = 0xFFC00
@@ -120,7 +120,7 @@ def mem_role(v):
 
 
 def load_a_ins():
-    pkl = os.environ.get("INS_A_PKL") or "/home/poohfch/d300work/ins_A.pkl"
+    pkl = os.environ.get("INS_A_PKL") or "<WORK>/ins_A.pkl"
     return load_pkl(pkl)
 
 

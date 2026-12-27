@@ -2,7 +2,7 @@
 
 日期：2026-12-22　分支：`agent-vec25`（工作树 `wt-vec25`）
 固件：`data/B3000112.bin`（基址 `0x40000`，7MB；修改版测试镜像 `Ver.1.13`，CRC16/XMODEM `0xd3a6`）
-QEMU：`/home/poohfch/qemu-w3/build-fr/qemu-system-fr`（本次重建，含默认关模型开关）
+QEMU：`<QEMU_SRC>-w3/build-fr/qemu-system-fr`（本次重建，含默认关模型开关）
 
 新增/改动仅限分配范围：
 - `qemu-fr/hw/fr/d300_lcd.c` / `d300_lcd.h`：在既有 `D300_DISP_DONE_IRQ` 设计中补全 DMA 完成块与接线注释；
@@ -78,7 +78,7 @@ UI 动作回调 0x21CB2C（屏 267，C=0x9F5BCF20；屏 261 的 0x248D66 同构�
 
 ### 3.1 倒序向量表（关键纠偏）
 
-`/home/poohfch/qemu-w3/target/fr/helper.c` 第 6 行：`TBR = 0xEFC00`，向量槽为
+`<QEMU_SRC>-w3/target/fr/helper.c` 第 6 行：`TBR = 0xEFC00`，向量槽为
 `slot = TBR + (255 - vec) * 4`（倒序）。静态读 ROM 向量表：
 
 | 向量 | 槽地址 | 内容 | 处理函数 |
@@ -175,7 +175,7 @@ ISR 运行在内核中断栈（r15≈0x83DC/0x83E8），不在任务 7 栈。
 
 ## 5. 探针与实测结果
 
-`qemu-fr/tools/probe_ac50_vec25.py`（`QEMU=/home/poohfch/qemu-w3/build-fr/qemu-system-fr`）：
+`qemu-fr/tools/probe_ac50_vec25.py`（`QEMU=<QEMU_SRC>-w3/build-fr/qemu-system-fr`）：
 
 - 自然启动（CF 属性内存 CIS tuple 0x22、FAT32 含修改版 `Ver.1.13` 固件、DISPATCH/TIMER 等
   环境与 `probe_fw_update_ac50.py` 相同），任务 7 真实上下文；

@@ -76,9 +76,9 @@
 
 ### 交付路径（WSL 绝对路径）
 
-- `/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/qemu-fr/tools/probe_r39_byte06_src.py`
-- `/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/r39_byte06_src.md`
-- `/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r39_byte06_src/r39_byte06_src.json`
+- `<WORKSPACE>/D300-emulator-analysis/qemu-fr/tools/probe_r39_byte06_src.py`
+- `<WORKSPACE>/D300-emulator-analysis/results/analysis/r39_byte06_src.md`
+- `<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r39_byte06_src/r39_byte06_src.json`
 
 ## 6. 清理情况
 

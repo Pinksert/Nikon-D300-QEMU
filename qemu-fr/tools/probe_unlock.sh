@@ -54,7 +54,7 @@ WANT = {0x15C8DC: "循环头", 0x15CFEC: "wai_flg(7)", 0x15CFF0: "唤醒后",
 
 
 def load(tag):
-    p = os.path.expanduser("~/d300work/ulr_%s.tr" % tag)
+    p = os.path.expanduser("<WORK>/ulr_%s.tr" % tag)
     pcs = []
     if os.path.exists(p):
         for line in open(p, errors="ignore"):

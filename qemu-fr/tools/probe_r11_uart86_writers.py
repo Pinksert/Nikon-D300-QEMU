@@ -6,7 +6,7 @@ from pathlib import Path
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 REPO = os.path.dirname(os.path.dirname(HERE))
 FWA = os.path.join(REPO, "data", "A3000111.bin")
-QEMU = os.environ.get("QEMU") or "/home/poohfch/qemu/build-fr/qemu-system-fr"
+QEMU = os.environ.get("QEMU") or "<QEMU_BUILD>/qemu-system-fr"
 ART = Path(REPO) / "results" / "analysis" / "artifacts" / "r11_uart86"
 # dmovh op1=1 (store r13 -> @0x86) sites
 WRITERS = [0xA658E,0xA6594,0xA661C,0xA662A,0xA6632,0xA664A,0xA6666,0xA6704,

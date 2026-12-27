@@ -9,7 +9,7 @@
     线 0x20 → 向量 0x20 / level 8   EXT9，实测（ISR 0x0012FE54）
     已受理硬件中断 0 次，待决 0 条；μITRON 陷阱 int #0x40 10 次
 机器      d300-a  —— D300 A 段（IO 协处理，512KB 固件）
-固件      C:\Users\admin\WorkBuddy\D300固件\.workbuddy\tmp\gh_upload\D300-emulator-v2\data\A3000111.bin   CRC16 OK（文件 0x4F36 / 计算 0x4F36）
+固件      <REPO>\data\A3000111.bin   CRC16 OK（文件 0x4F36 / 计算 0x4F36）
 复位入口  0x000FC000   （向量 0x00 槽 = TBR+0x3FC = 0x000FFFFC）
 当前 PC   0x000DCD2C   已执行 49,716 步
 TBR       0x000FFC00    SSP 0x0007F000   ILM 16   I=1
@@ -26,7 +26,7 @@ TBR       0x000FFC00    SSP 0x0007F000   ILM 16   I=1
     线 0x20 → 向量 0x20 / level 8   EXT9，实测（ISR 0x0012FE54）
     已受理硬件中断 0 次，待决 0 条；μITRON 陷阱 int #0x40 56 次
 机器      d300-a  —— D300 A 段（IO 协处理，512KB 固件）
-固件      C:\Users\admin\WorkBuddy\D300固件\.workbuddy\tmp\gh_upload\D300-emulator-v2\data\A3000111.bin   CRC16 OK（文件 0x4F36 / 计算 0x4F36）
+固件      <REPO>\data\A3000111.bin   CRC16 OK（文件 0x4F36 / 计算 0x4F36）
 复位入口  0x000FC000   （向量 0x00 槽 = TBR+0x3FC = 0x000FFFFC）
 当前 PC   0x00081338   已执行 42,442 步
 TBR       0x000FFC00    SSP 0x0007F000   ILM 16   I=1
@@ -53,7 +53,7 @@ TBR       0x000FFC00    SSP 0x0007F000   ILM 16   I=1
     线 0x20 → 向量 0x20 / level 8   EXT9，实测（ISR 0x0012FE54）
     已受理硬件中断 0 次，待决 0 条；μITRON 陷阱 int #0x40 17 次
 机器      d300-a  —— D300 A 段（IO 协处理，512KB 固件）
-固件      C:\Users\admin\WorkBuddy\D300固件\.workbuddy\tmp\gh_upload\D300-emulator-v2\data\A3000111.bin   CRC16 OK（文件 0x4F36 / 计算 0x4F36）
+固件      <REPO>\data\A3000111.bin   CRC16 OK（文件 0x4F36 / 计算 0x4F36）
 复位入口  0x000FC000   （向量 0x00 槽 = TBR+0x3FC = 0x000FFFFC）
 当前 PC   0x000CE136   已执行 129,716 步
 TBR       0x000FFC00    SSP 0x0007F000   ILM 16   I=1

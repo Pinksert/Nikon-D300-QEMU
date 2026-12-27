@@ -1,7 +1,7 @@
 # R29-D aux1/aux2/aux3 自然触发门控与 0x1C4000 回调表触发条件取证（KNOWN_ISSUES §1.3）
 
 日期：2026-12-25　固件：`data/B3000112.bin`（B 段基址 0x40000，TBR 0xEFC00，大端，版本串 `Ver.1.12 `）
-QEMU：`/home/poohfch/qemu/build-fr/qemu-system-fr`（已构建，本轮未重编译/未下载）
+QEMU：`<QEMU_BUILD>/qemu-system-fr`（已构建，本轮未重编译/未下载）
 探针：`qemu-fr/tools/probe_r29_aux_gate.py`
 证据：`results/analysis/artifacts/r29_aux_gate/r29_aux_gate.json`
 
@@ -10,7 +10,7 @@ QEMU：`/home/poohfch/qemu/build-fr/qemu-system-fr`（已构建，本轮未重�
 > `results/analysis/README.md` / `docs/progress-log.md`，未执行 git 操作。动态配方 A/B 沿用
 > 既有 `call-on-pc` / `poke-on-pc` / `evtat-on-pc` / `evt2-vecs` 模型钩子，属**诊断激励，
 > 不充自然启动证明**；探针未手工写任何 aux 寄存器或内核 RAM。临时工作目录
-> `/home/poohfch/d300work/r29_aux_gate/`，大 trace/镜像解析后已删除，仓库只新增本探针、
+> `<WORK>/r29_aux_gate/`，大 trace/镜像解析后已删除，仓库只新增本探针、
 > 本报告与 JSON 证据。
 
 ---
@@ -286,7 +286,7 @@ aux3 handler `0x158FE4`、aux3 配置 `0x150DCE/0x150F66`、aux12 链
 
 ### 4.3 口径与复核
 
-- 探针可重复运行：`D300_QEMU=/home/poohfch/qemu/build-fr/qemu-system-fr python3 -u qemu-fr/tools/probe_r29_aux_gate.py`。
+- 探针可重复运行：`D300_QEMU=<QEMU_BUILD>/qemu-system-fr python3 -u qemu-fr/tools/probe_r29_aux_gate.py`。
 - 断言口径：可失败比较走 `check()`（P0–P6、D0/DA/DB、D-trunc 共 13 PASS）；观测计数/快照
   走 `info()`（24 条，不计 PASS）；静态证据计数见 JSON `static`。
 - 审计：`python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools` → 170 个工具文件

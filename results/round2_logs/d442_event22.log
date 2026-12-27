@@ -1,5 +1,5 @@
-[d442evt22] 固件=/mnt/d/Documents/Workbuddy/D300模拟器/wt-p5/data/B3000112.bin  QEMU=/home/poohfch/qemu-w5/build-fr/qemu-system-fr
-[d442evt22] 临时目录=/home/poohfch/d300work/d442evt22_1097_7ll5l4_z（唯一 gdbstub 端口/日志，结束清理）
+[d442evt22] 固件=<WORKSPACE>/wt-p5/data/B3000112.bin  QEMU=<QEMU_SRC>-w5/build-fr/qemu-system-fr
+[d442evt22] 临时目录=<WORK>/d442evt22_1097_7ll5l4_z（唯一 gdbstub 端口/日志，结束清理）
 [d442evt22] 配置边界：正例由 D300_CF_CIS22=1 让 d300_cf 模型在 CF 属性内存 CIS 尾部 0x60001072 偶地址提供 CISTPL_FUNCE(0x22) tuple 22 02 02 04 FF 00（模拟带该 tuple 的外部 CF 卡；默认关不提供，未做真机硬件验证）；不写 0x843E/D442；A8 负对照仅保留 gdbstub 预写坏 payload tuple，所有固件消费/卡检/屏幕 266 外壳调用均为真实固件执行。
 [d442evt22] A1: D300_CF_CIS22=1（模型自然 CIS）+ reglog=0x1A1B64 + logw(0x843E@0x15CD2C) + D300_WATCH D442
 PASS  A1. D300_CF_CIS22=1 模型 CIS@0x60001072 偶地址含 tuple 0x22（22 02 02 04 FF 00）  cis_tail=22020204ff00 err=None

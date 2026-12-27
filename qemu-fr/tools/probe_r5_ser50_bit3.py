@@ -55,7 +55,7 @@ import probe_natural_fat32 as pnf  # noqa: E402
 
 FW = os.environ.get("BIOS", str(REPO / "data" / "B3000111.bin"))
 QEMU = (os.environ.get("QEMU") or os.environ.get("D300_QEMU")
-        or "/home/poohfch/qemu/build-fr/qemu-system-fr")
+        or "<QEMU_BUILD>/qemu-system-fr")
 TICKS = int(os.environ.get("D300_TIMER_MAX", "400"))
 # 默认 151ms：避开 tick 网格（D300_TIMER_MS=2 的 150ms 整点），否则边沿向量
 # 与 tick 同刻竞争、ISR 可能被同级抢占导致 C61C 尚未落盘（R4 正文曾因此误记）。

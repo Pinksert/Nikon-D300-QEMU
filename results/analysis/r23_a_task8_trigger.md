@@ -2,7 +2,7 @@
 
 - 探针：`qemu-fr/tools/probe_r23_a_task8_trigger.py`
 - 数据：`results/analysis/artifacts/r23_a_task8_trigger/r23_a_task8_trigger.json`
-- 固件：`data/A3000111.bin`（基址 0x80000，TBR 0xFFC00）；QEMU `/home/poohfch/qemu/build-fr/qemu-system-fr`（本轮未改任何 C/H）
+- 固件：`data/A3000111.bin`（基址 0x80000，TBR 0xFFC00）；QEMU `<QEMU_BUILD>/qemu-system-fr`（本轮未改任何 C/H）
 - 计数：**PASS 36 / FAIL 0 / INFO 11**（静态断言 8，动态断言 28；INFO 含 3 条静态普查 + 8 条动态用例快照）
 - 基线继承：Round 22-A/C 已证实的事实（Task8 TCB 0x45B30 休眠 0x10、两路回调/注册器/槽/ICR 地址、0x560 簇）不再重复验证，直接作起点。
 
@@ -160,10 +160,10 @@
 
 ```bash
 wsl.exe -d Debian -- bash -lc \
-  "cd /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis && \
+  "cd <WORKSPACE>/D300-emulator-analysis && \
    PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/probe_r23_a_task8_trigger.py"
 ```
 
-- 临时目录 `/home/poohfch/d300work/r23_a`（mkdtemp 前缀 `r23a_`），trace/log/watch 用例结束即删；`D300_R23A_KEEP=1` 可保留调试。
+- 临时目录 `<WORK>/r23_a`（mkdtemp 前缀 `r23a_`），trace/log/watch 用例结束即删；`D300_R23A_KEEP=1` 可保留调试。
 - 审计：`PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools` → **0 FAIL，75 WARN（与基线持平，本探针无新增 WARN）**。
 - 本轮未改 `qemu-fr/hw/fr` 任何 C/H，未改既有探针/文档，未执行 git add/commit。

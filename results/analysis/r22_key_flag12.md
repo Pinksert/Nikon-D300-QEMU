@@ -4,7 +4,7 @@
 - 口径：只读固件反汇编 + 只读动态快照；未改任何 C/H、未 rebuild、未下载 QEMU、未做 git 操作；探针侧不向 RAM/flag 强写（无 gdb M 写）。
 - 探针：`qemu-fr/tools/probe_r22_key_flag12.py`；输出：`results/analysis/artifacts/r22_key_flag12/r22_key_flag12.json`。
 - 计数：**PASS=23，FAIL=0，INFO=23，STATIC=2**；审计 `audit_assertions.py`：0 FAIL，WARN=75（基线 75，本轮未增加）。
-- 动态复核：**已在 WSL 用 `/home/poohfch/qemu/build-fr/qemu-system-fr` 补跑通过**（`status=RUN`，trace 14,997,492 步未截断；详见 §5）。
+- 动态复核：**已在 WSL 用 `<QEMU_BUILD>/qemu-system-fr` 补跑通过**（`status=RUN`，trace 14,997,492 步未截断；详见 §5）。
 
 ---
 
@@ -156,7 +156,7 @@
 
 ## 5. 动态复核（WSL 补跑，status=RUN）
 
-- 运行环境：WSL `/home/poohfch/qemu/build-fr/qemu-system-fr` + `data/B3000112.bin`（夹具 `~/d300work/B3000112.bin` 保留不动）；命令 `D300_QEMU=/home/poohfch/qemu/build-fr/qemu-system-fr python3 qemu-fr/tools/probe_r22_key_flag12.py`，临时目录 `~/d300work/r22_b/` 用后清理。
+- 运行环境：WSL `<QEMU_BUILD>/qemu-system-fr` + `data/B3000112.bin`（夹具 `<WORK>/B3000112.bin` 保留不动）；命令 `D300_QEMU=<QEMU_BUILD>/qemu-system-fr python3 qemu-fr/tools/probe_r22_key_flag12.py`，临时目录 `<WORK>/r22_b/` 用后清理。
 - 环境变量（与既有 idle 自然基线一致）：`D300_CF=1 D300_CF_IMG=<fat32镜像> D300_CF_LOG=1 D300_DISPATCH=1 D300_EXPEED_PORTS=1 D300_SER50_IRQ=1 D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C D300_KEY=1 D300_KEY_LOG=1 D300_WATCH=EE68,A106B,EE64,ANCHOR(len 1) D300_WATCH_LOG=watch.log`；`-global fr-cpu.tick-every=10000`、`fr-cpu.trace-insn=15000000`。
 - 完整性：`trace_steps=14,997,492 < 15,000,000`，`truncated=false`（PASS“动态 trace 未截断”）。
 - 只读快照（GDB 读内存，无强写）：
@@ -207,8 +207,8 @@
 
 ### 复现
 ```bash
-cd /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis   # WSL 路径
-PYTHONDONTWRITEBYTECODE=1 D300_QEMU=/home/poohfch/qemu/build-fr/qemu-system-fr python3 qemu-fr/tools/probe_r22_key_flag12.py
+cd <WORKSPACE>/D300-emulator-analysis   # WSL 路径
+PYTHONDONTWRITEBYTECODE=1 D300_QEMU=<QEMU_BUILD>/qemu-system-fr python3 qemu-fr/tools/probe_r22_key_flag12.py
 # 审计（必须 0 FAIL，WARN 不增加）
 PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools
 ```

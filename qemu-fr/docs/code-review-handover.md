@@ -311,9 +311,9 @@ mulh/mulu/muluh、进位链（addc/addn/addn2/addni/subc/subn/cmp2）、
 qemu-system-fr -M d300-b -bios B3000111.bin \
     -global fr-cpu.dump-at-step=300000 -global fr-cpu.dump-file=/tmp/x.json \
     -display none -serial none -monitor none \
-    -d in_asm,exec,nochain -D ~/d300work/mnem.log
+    -d in_asm,exec,nochain -D <WORK>/mnem.log
 
-python3 tools/mnem_hist.py ~/d300work/mnem.log --out /tmp/hist.json
+python3 tools/mnem_hist.py <WORK>/mnem.log --out /tmp/hist.json
 ```
 
 输出 JSON 的 `mnemonics` 字段与 `tests/golden/*.json` **同格式**，
@@ -448,10 +448,10 @@ export MSYS2_ARG_CONV_EXCL='*' MSYS_NO_PATHCONV=1
 
 ### 5.3 已知环境坑
 
-- **WSL 的 `/tmp` 会在两次调用之间被清空** —— 需要跨调用保留的日志/备份放 `~/d300work/`。
+- **WSL 的 `/tmp` 会在两次调用之间被清空** —— 需要跨调用保留的日志/备份放 `<WORK>/`。
   （本次审查中 `/tmp/d300_watch.c.bak` 就是这样丢的。）
 - 不开 `-d`/trace 时约 **4M 步/秒**（2M 步 0.3 秒）；"单次上限 3–4M 步"是写盘开销，不是步数限制。
-- 仓库与已安装的 QEMU 树（`~/qemu`）需保持一致，改完 `qemu-fr/target/fr/*` 后要同步过去再 `ninja`。
+- 仓库与已安装的 QEMU 树（`<QEMU_SRC>`）需保持一致，改完 `qemu-fr/target/fr/*` 后要同步过去再 `ninja`。
 
 ### 5.4 仓库卫生（低优先）
 
@@ -470,7 +470,7 @@ export MSYS2_ARG_CONV_EXCL='*' MSYS_NO_PATHCONV=1
 4. **补 `print_insn` 或让 dump 产出助记符直方图** —— 堵住 §3 覆盖度盲区的根因。
 5. 实测确认 §2.9 的 9 条。
 
-**每修一条都要**：改 `qemu-fr/` → 同步到 `~/qemu` → `ninja` → 跑三个 parity 脚本确认零回归
+**每修一条都要**：改 `qemu-fr/` → 同步到 `<QEMU_SRC>` → `ninja` → 跑三个 parity 脚本确认零回归
 → 补定向用例 → 提交。
 
 ---
@@ -1803,7 +1803,7 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
   Tab 开关 HUD，`-global d300-ui.cam/lens/mode/focal/iso/shutter/aperture/vr` 预设；
   帧缓冲渲染加 `fb_prev` 脏帧跳过与 1:1/2x 快速路径；文本裁剪；`dc->reset` +
   `qemu_register_reset` 使 `system_reset` 恢复干净画面。
-- **tools 可移植性**：`/home/poohfch/...` 硬编码改 `$HOME` / 脚本相对路径 / 临时锁；
+- **tools 可移植性**：`<HOME>/...` 硬编码改 `$HOME` / 脚本相对路径 / 临时锁；
   `gate_all.sh` 用 `bash --norc --noprofile` 调子脚本；“多上下文真实屏幕”需
   `$HOME/d300work/ctx_*.raw`（缺则 SKIP，`GATE_REQUIRE_CTX=1` 强制）；新增
   `test_d300_cam_qmp.py` 与 `probe_natural_boot_18.sh`，`gate_all.sh` 变 **35 行**。
@@ -2334,7 +2334,7 @@ Manual CM71-00101-5E**（archive.org `manualsbase-id-412454`；ManualsLib
 - **EVT 字节锁存**（`d300_evt.c/.h`）：新增 `d300_evt_is_registered()` / `d300_evt_set_rx_byte()` / `d300_evt_get_tx_byte()`，`rx_mode` 下读 `0x61` 返回 RX 字节、`0x60 & 0xE0 == 0`；默认路径不变；修正 `FR-EVT: RX 读取 0x61` 日志打印实际 `rx_byte`。
 - **aux DMA 真实序列**（`d300_lcd.c`）：aux3 `+0x06` bit `0x8000` 武装 + `+0x02` GO（`0x4020/0x40A0`）触发；aux1/2 `+0x02` `0x4000/0x4004` 触发；保留 `+0x00` 非 0 写兼容回退。仍为零延迟完成模型，命令字位级含义未解码。
 - **探针/桥接**：新增 `probe_ctr5c_ipc.py` **15/15 PASS**（含 byte-mode RX `0x5A` -> EVT `0x60/0x61`）；`probe_aux_dma_writers.py` **13 PASS + 2 INFO**；`probe_aux_dma_semantics.py` **9 PASS + 10 INFO**；`probe_vec25_delay_dma.py` **56 PASS**（日志解析兼容 `armed=`）；`probe_acpu_uarts.py` **7/7**（等待/轮询放宽）；`d300_ab_bridge.py` 默认 smoke 加 codec 正/负校验，`--byte-mode` 无真实流量时诚实返回 rc=2 `INCOMPLETE [NO_REAL_AB_TRAFFIC]`。
-- **文档/闸门**：新增 `results/analysis/ctr5c_ipc_byte_mode.md`，更新 `aux_dma_semantics.md` 与 README 索引（**83 篇**）；`gate_all.sh` **63 维**（STUB +1），`audit_assertions.py` 扫 88 个探针文件 PASS；全量闸门实跑 **63/63 通过，0 SKIP，0 失败**（日志 `~/d300work/gate_63.log`）。
+- **文档/闸门**：新增 `results/analysis/ctr5c_ipc_byte_mode.md`，更新 `aux_dma_semantics.md` 与 README 索引（**83 篇**）；`gate_all.sh` **63 维**（STUB +1），`audit_assertions.py` 扫 88 个探针文件 PASS；全量闸门实跑 **63/63 通过，0 SKIP，0 失败**（日志 `<WORK>/gate_63.log`）。
 
 ## 9.43 A↔B IPC 静态审计归档与 KNOWN_ISSUES 整理（2026-12-22）
 

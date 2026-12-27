@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """probe_ac50_screen261.py —— 屏 261 回调 0x248D66 自然进入 0x17AC50
 
-    QEMU=/home/poohfch/qemu-w2/build-fr/qemu-system-fr \
+    QEMU=<QEMU_SRC>-w2/build-fr/qemu-system-fr \
         python3 qemu-fr/tools/probe_ac50_screen261.py [--keep]
 
 背景（results/analysis/fw_update_ac50_context.md / ac50_vec25_natural_entry.md）：

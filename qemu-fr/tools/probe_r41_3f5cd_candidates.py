@@ -36,7 +36,7 @@ R37_JSON = os.path.join(REPO, "results", "analysis", "artifacts",
                         "r37_proto_window_fullwatch",
                         "r37_proto_window_fullwatch.json")
 ART_ROOT = os.path.join(REPO, "results", "analysis", "artifacts")
-WORK = "/home/poohfch/d300work"
+WORK = "<WORK>"
 ART = os.path.join(REPO, "results", "analysis", "artifacts",
                     "r41_3f5cd_candidates")
 

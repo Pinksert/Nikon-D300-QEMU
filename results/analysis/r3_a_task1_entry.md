@@ -243,7 +243,7 @@ KI §一.1 记「清零为 `0x0819DE`」。本轮静态解码：
 
 - 本轮**未**启动 QEMU、未设运行时断点；以上全部为静态反汇编/交叉引用结论。
 - 既有基线（KI/round2 引用）：`d300-a` 带 `D300_A_TICK=1` + `D300_A_UART=1` 自然运行 1.5 s 后，`0x41844..0x4184F`、`0x41A56..0x41A64`、`0x3F8C6..0x3F8CF`、Task 8 TCB `0x4699C..0x469B3` 仍全 `0x00`。本报告未重复该跑批。
-- 可用环境：QEMU `/home/poohfch/qemu/build-fr/qemu-system-fr`；既有探针范式见 `probe_acpu_reset.py`、`probe_4004.sh`（HMP monitor socket + GDB + `D300_WATCH` 窗口日志）。
+- 可用环境：QEMU `<QEMU_BUILD>/qemu-system-fr`；既有探针范式见 `probe_acpu_reset.py`、`probe_4004.sh`（HMP monitor socket + GDB + `D300_WATCH` 窗口日志）。
 
 ---
 

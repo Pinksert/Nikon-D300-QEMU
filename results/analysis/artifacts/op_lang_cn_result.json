@@ -76,7 +76,7 @@
     "FR: poke-set 4 组（本拍改了 2 组）pc=0x000407dc 第 1 次 steps=1393243",
     "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
     "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x001fb206 r4=0x00000000 ret=0x000407dc（第 1 次 steps=1436753）",
-    "FR: 内存快照已写出 /home/poohfch/d300work/op_op_lang_cn_352_base.raw（addr=0x9f3e2b20 len=0x70800）"
+    "FR: 内存快照已写出 <WORK>/op_op_lang_cn_352_base.raw（addr=0x9f3e2b20 len=0x70800）"
    ]
   },
   "analysis": {
@@ -105,7 +105,7 @@
    "fb0_nonzero": 136361,
    "fb0_md5": "88b08e86f9d4671765a9c1f5923764ef"
   },
-  "png": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/op_lang_cn_before_fb0.png"
+  "png": "<WORKSPACE>/D300-emulator-analysis/results/analysis/op_lang_cn_before_fb0.png"
  },
  "after": {
   "run": {
@@ -173,7 +173,7 @@
     "FR: poke-set 4 组（本拍改了 2 组）pc=0x000407dc 第 1 次 steps=1393243",
     "FR-CALL: call-noint 已清 PS.I（ps=0x001f0020）",
     "FR-CALL: 在 pc=0x000407dc 劫持 → call 0x0019c3a4 r4=0x0000000c ret=0x001fb206（第 1 次 steps=1436753）",
-    "FR: 内存快照已写出 /home/poohfch/d300work/op_op_lang_cn_352_call.raw（addr=0x9f3e2b20 len=0x70800）"
+    "FR: 内存快照已写出 <WORK>/op_op_lang_cn_352_call.raw（addr=0x9f3e2b20 len=0x70800）"
    ]
   },
   "analysis": {
@@ -202,7 +202,7 @@
    "fb0_nonzero": 137209,
    "fb0_md5": "60f04bcd7306fb53bdc27cab18c6b6b6"
   },
-  "png": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/op_lang_cn_after_fb0.png"
+  "png": "<WORKSPACE>/D300-emulator-analysis/results/analysis/op_lang_cn_after_fb0.png"
  },
  "diff": {
   "ok": true,
@@ -217,7 +217,7 @@
    105
   ],
   "pass": true,
-  "diff_png": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/op_lang_cn_diff.png"
+  "diff_png": "<WORKSPACE>/D300-emulator-analysis/results/analysis/op_lang_cn_diff.png"
  },
  "pass": true
 }

@@ -47,7 +47,7 @@ cd <repo>
 PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/probe_r41_slot3f040_watch.py
 ```
 
-末行 `PASS=6 FAIL=0 INFO=13 STATIC=2 -> <工件 JSON>`，退出码 0；工作目录 `/home/poohfch/d300work/r41_slot3f040_watch` 运行结束后由探针删除。
+末行 `PASS=6 FAIL=0 INFO=13 STATIC=2 -> <工件 JSON>`，退出码 0；工作目录 `<WORK>/r41_slot3f040_watch` 运行结束后由探针删除。
 
 ## 4. 遗留项
 
@@ -58,5 +58,5 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/probe_r41_slot3f040_watch.py
 
 ## 5. 清理说明
 
-- 受控例临时目录已由探针删除（`rm -rf /home/poohfch/d300work/r41_slot3f040_watch`）；`_r41_run_*.sh` 临时包装脚本与 `/mnt/c/.../Temp/r41_*.out` 已删除；保留 `B3000112.bin`、`ctx_*`、`gate_*.log`。
+- 受控例临时目录已由探针删除（`rm -rf <WORK>/r41_slot3f040_watch`）；`_r41_run_*.sh` 临时包装脚本与 `<TEMP>/.../Temp/r41_*.out` 已删除；保留 `B3000112.bin`、`ctx_*`、`gate_*.log`。
 - 本轮运行期间曾出现同探针重复实例并发（旧 JSON 被覆盖），已结束全部实例后以单实例重跑，本报告与 JSON 均为单实例最终结果（`counts=6/0/13/2`、`total_steps=14,999,919`、`truncated=False`）。

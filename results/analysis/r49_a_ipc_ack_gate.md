@@ -3,7 +3,7 @@
 - 日期：2026-12-26
 - 探针：`qemu-fr/tools/probe_r49_a_ipc_ack_gate.py`（**51 PASS / 0 FAIL / 4 INFO / 1 STATIC**；4 例双机 QEMU）
 - 工件：`results/analysis/artifacts/r49_a_ipc_ack_gate/r49_a_ipc_ack_gate.json`
-- 口径：A 固件 `data/A3000111.bin`（运行时基址 `0x80000`）、B 固件 `data/B3000111.bin`（运行时基址 `0x40000`）；`qemu-system-fr` 复用既有 `/home/poohfch/qemu/build-fr`。**未改 C/H、未重建**。
+- 口径：A 固件 `data/A3000111.bin`（运行时基址 `0x80000`）、B 固件 `data/B3000111.bin`（运行时基址 `0x40000`）；`qemu-system-fr` 复用既有 `<QEMU_BUILD>`。**未改 C/H、未重建**。
 
 本轮承接 Round 48 的 B 侧结论（B 对 cmd02 回 `00×9 FE`，`~c7c=0xFE`）与交接文档 §23/26 的 A 侧推测：A 收到 FE 后在 `0x0AD31A` 比较 `FE != 0xFF` 走 `0x0AD322` 置 `0x41A56 |= 0x09`，随后 2.5s 重试。本轮用静态反汇编 + 4 例双机 QEMU 对照复核，确认校验比较段本身存在且语义正确，但自然 10 字节 FE 响应根本没有进入该校验段——在长度门 `0x0AD304..0x0AD314` 已被跳过。
 

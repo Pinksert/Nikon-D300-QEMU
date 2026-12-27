@@ -49,7 +49,7 @@
   XFER524/XFER534/RLT50/TICK2、TIMER2 vec=0x13、2400ms），三帧 UART3
   `[01 00 FE] [02 00 00] [03 00 00]`，poke `0x0ACC84:0x41A56:!800`；watch
   锚点 `0x41848`、`len=8`；`trace-insn=15,000,000`；兜底 duration=3.0s；stop_pcs
-  取 R31 主流程锚点。QEMU 二进制 `/home/poohfch/qemu/build-fr/qemu-system-fr`，
+  取 R31 主流程锚点。QEMU 二进制 `<QEMU_BUILD>/qemu-system-fr`，
   不重建、不改 C/H。
 - 边界：`repro_base` 为 RLT50 替身、TICK2 vec、手工 UART3 三帧、poke 直改 RAM、
   D300_WATCH 影子区的诊断激励，不等同自然启动、真机时序或真机行为；未刷写机身固件。
@@ -199,13 +199,13 @@
 
 ### 交付路径（WSL 绝对路径）
 
-- `/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/qemu-fr/tools/probe_r37_proto_window_fullwatch.py`
-- `/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/r37_proto_window_fullwatch.md`
-- `/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r37_proto_window_fullwatch/r37_proto_window_fullwatch.json`
+- `<WORKSPACE>/D300-emulator-analysis/qemu-fr/tools/probe_r37_proto_window_fullwatch.py`
+- `<WORKSPACE>/D300-emulator-analysis/results/analysis/r37_proto_window_fullwatch.md`
+- `<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r37_proto_window_fullwatch/r37_proto_window_fullwatch.json`
 
 ## 10. 清理情况
 
-- 探针临时工作目录 `/home/poohfch/d300work/r37_proto_window_fullwatch` 已由探针
+- 探针临时工作目录 `<WORK>/r37_proto_window_fullwatch` 已由探针
   `shutil.rmtree` 自删；编译产生的 `.pyc` 已从 `qemu-fr/tools/__pycache__/` 移除。
-- 未触碰 `/home/poohfch/d300work` 下的 `B3000112.bin`、`ctx_*.raw`、`gate_*.log`
+- 未触碰 `<WORK>` 下的 `B3000112.bin`、`ctx_*.raw`、`gate_*.log`
   及其他既有工件/其他轮次探针；未改动任何 C/H，未重建 QEMU，未做 git add/commit/push。

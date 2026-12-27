@@ -15,7 +15,7 @@ r5_aux_dma.md）：
     S1 B 固件版本/固件定位；S2 B 固件 aux/主 DMA 基址常数扫描（raw BE + ldi:32）；
     S3 A 固件同口径扫描（预期 0 引用）；S4 reach.py 复核 12 条链 PC 任务根可达性；
     S5 模型源码/oracle frbox/docs 器件模型与命名线索核对；S6 描述符布局静态字段表。
-  动态（QEMU 副本 /home/poohfch/d300work/r18_aux/qemu-system-fr）：
+  动态（QEMU 副本 <WORK>/r18_aux/qemu-system-fr）：
     A1/A3：d300-a + A3000111.bin，R17 完整环境（D300_A_ADC/TICK/DISPATCH/UART1/
     UART1_IRQ/UART1_SOCK/D592/AF），socket 1.2s 后每 0.20s 送一对 55 57 共 7 对，
     送完延 1.0s / 3.0s 两轮；D300_AUX_DESC_RAM=1；fr-cpu.trace-insn=40,000,000。
@@ -33,7 +33,7 @@ r5_aux_dma.md）：
 用法：
     python3 -u qemu-fr/tools/probe_r18_aux_dma.py [--json out.json]
 环境变量：
-    QEMU / D300_QEMU  QEMU 副本路径（默认 /home/poohfch/d300work/r18_aux/qemu-system-fr）
+    QEMU / D300_QEMU  QEMU 副本路径（默认 <WORK>/r18_aux/qemu-system-fr）
 """
 import argparse
 import json
@@ -54,7 +54,7 @@ sys.path.insert(0, str(HERE))
 REPO = HERE.parents[1]
 
 QEMU = os.environ.get("QEMU") or os.environ.get("D300_QEMU") or \
-    "/home/poohfch/d300work/r18_aux/qemu-system-fr"
+    "<WORK>/r18_aux/qemu-system-fr"
 
 FW_B = REPO / "data" / "B3000112.bin"
 FW_A = REPO / "data" / "A3000111.bin"
@@ -637,7 +637,7 @@ def main():
         info("env", "固件缺失，动态跳过")
         ART["cases"].append({"case": "ENV", "status": "SKIPPED_NO_FW"})
     else:
-        base_tmp = Path(os.path.expanduser("~/d300work"))
+        base_tmp = Path(os.path.expanduser("<WORK>"))
         if not base_tmp.exists():
             base_tmp = Path(tempfile.gettempdir())
         workdir = Path(tempfile.mkdtemp(prefix="r18_aux_", dir=str(base_tmp)))

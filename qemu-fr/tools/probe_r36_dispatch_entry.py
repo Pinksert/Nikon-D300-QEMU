@@ -46,7 +46,7 @@ FWB = os.path.join(REPO, "data", "B3000112.bin")
 ART = os.path.join(REPO, "results", "analysis", "artifacts",
                    "r36_dispatch_entry")
 WORK = os.environ.get("D300_R36_WORK",
-                      "/home/poohfch/d300work/r36_dispatch_entry")
+                      "<WORK>/r36_dispatch_entry")
 
 BASE_A = 0x80000
 BASE_B = 0x40000

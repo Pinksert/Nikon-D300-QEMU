@@ -11,7 +11,7 @@
 ## 0. 结论先行
 
 1. **本轮静态 12 PASS / 0 FAIL / 16 INFO；动态 5 个配方的观测回填尚未接线（Windows WSL 已拉起会话但未采样，动态结论不计入 BASELINE）。**
-   当前云 VM 内没有只读快照二进制（探针默认回退 `/home/poohfch/qemu/build-fr/qemu-system-fr`，
+   当前云 VM 内没有只读快照二进制（探针默认回退 `<QEMU_BUILD>/qemu-system-fr`，
    可用 `QEMU`/`D300_QEMU` 环境变量覆盖），
    Windows 客户端 LAPTOP-8LTCOP4C 沙箱两次切换均 `INIT_TIMEOUT / SANDBOX_UNAVAILABLE`，
    因此 §3 的自然路径实测无法在本轮执行；动态结果一律记 INFO-SKIPPED，**不构成自然结论**。
@@ -42,9 +42,9 @@
 
 | 项 | 本轮状态 |
 |---|---|
-| 仓库 | HEAD `bb326f7` 克隆；静态分析对该克隆工作树取证，真实仓库在客户端 WSL `/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis` |
+| 仓库 | HEAD `bb326f7` 克隆；静态分析对该克隆工作树取证，真实仓库在客户端 WSL `<WORKSPACE>/D300-emulator-analysis` |
 | 固件 | `data/B3000111.bin` 7,340,032 B，版本串 `Ver.1.11`；111/112 仅版本串与 CRC 两处差异（既有结论） |
-| 快照 QEMU | 默认 `/home/poohfch/qemu/build-fr/qemu-system-fr`（`QEMU`/`D300_QEMU` 可覆盖）：**VM 内不存在**；客户端沙箱不可达 |
+| 快照 QEMU | 默认 `<QEMU_BUILD>/qemu-system-fr`（`QEMU`/`D300_QEMU` 可覆盖）：**VM 内不存在**；客户端沙箱不可达 |
 | 静态工具 | `tools/xref.py`、`tools/reach.py --to/--isr`、`tools/svcsites.py`、`tools/isr_map.py`、`tools/tasks_dump.py`、`emu/fr_dis.py`、`scripts/scan_mmio_map.py` |
 | 证据分级 | PARITY=静态反汇编交叉核对；BASELINE=运行期快照（本轮无）；STUB=模型替身；INFO=未定/推断 |
 

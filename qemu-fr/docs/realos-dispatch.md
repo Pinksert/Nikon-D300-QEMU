@@ -5043,7 +5043,7 @@ python3 tools/xref.py --callers 0x14D418      # 谁 call 这个地址（可 --de
 python3 tools/xref.py --refs 0x9F5A31EC       # 谁 ldi:32 引用了这个常数
 python3 tools/xref.py --top 20                # 被 call 最多的函数排行
 python3 tools/reach.py  --to 0x14D418         # 从 28 条任务入口能不能走到
-python3 tools/reach.py  --to 0x14D418 --trace ~/d300work/native.tr
+python3 tools/reach.py  --to 0x14D418 --trace <WORK>/native.tr
 python3 tools/svcsites.py --svc -23           # 全 ROM 的 sta_tsk 站点（--arg 24 过滤）
 python3 tools/svcsites.py                     # 按服务号汇总（看固件的"系统调用画像"）
 ```

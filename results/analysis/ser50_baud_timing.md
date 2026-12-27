@@ -29,7 +29,7 @@ busy/empty 边沿、按位推进计数、RX 采样点记录、停滞/超时看�
 - `BUILD.md` mode 11 记录：mode 11 = IRQ1B **电平触发**（状态字节非零就一直挂着
   中断），实测会在 `0x12FA06` 自旋死循环（见 `docs/archive/known-issues-history.md`
   第 6 条）；与本轮位时序模型无直接代码耦合，仅作为历史边界记录保留。
-- 既有基线复现（改动前私有树 `/home/poohfch/qemu-w4/build-fr`）：
+- 既有基线复现（改动前私有树 `<QEMU_SRC>-w4/build-fr`）：
   - `probe_acpu_uarts.py` **7/7 PASS**；
   - `d300_ab_bridge.py --smoke-secs 1.2` **rc=0**，`PASS [CODEC/SKELETON]`。
 
@@ -81,8 +81,8 @@ d300_ser50_timing_rx_samples`，口径与既有 `d300_ser50_frames/replies` 一�
 运行命令（私有树 QEMU）：
 
 ```bash
-cd /mnt/d/Documents/Workbuddy/D300模拟器/wt-p4/qemu-fr
-QEMU=/home/poohfch/qemu-w4/build-fr/qemu-system-fr \
+cd <WORKSPACE>/wt-p4/qemu-fr
+QEMU=<QEMU_SRC>-w4/build-fr/qemu-system-fr \
 python3 -u tools/probe_ser50_baud_timing.py
 ```
 

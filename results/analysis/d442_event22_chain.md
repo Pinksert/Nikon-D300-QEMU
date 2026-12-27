@@ -1,7 +1,7 @@
 # `0x9F58D442` bit5 自然置位链实测：CF CIS `CISTPL_FUNCE`(0x22) → `0x843E` → 卡检测 `0x15CD3A`
 
 日期：2026-12-22　固件：`data/B3000112.bin`（MD5 `ea018ff5c0e3dc9f9443a320eaffa115`，基址 `0x40000`）
-QEMU：`/home/poohfch/qemu/build-fr/qemu-system-fr`（HEAD `d0327a1` + 本次工作区修改，已用 flock 重建）
+QEMU：`<QEMU_BUILD>/qemu-system-fr`（HEAD `d0327a1` + 本次工作区修改，已用 flock 重建）
 范围：只读静态分析 + 受控 QEMU 实验。初次分析未改源码/工具/文档/闸门；本次仅改以下 3 个文件并重编 QEMU，未 commit/push：
 - `qemu-fr/hw/fr/d300_cf.c`（新增默认关闭的 `D300_CF_CIS22` CF CIS tuple 0x22 模型开关）
 - `qemu-fr/tools/probe_d442_event22_chain.py`（正例改走 `D300_CF_CIS22=1` 模型 CIS 路径，保留默认关负对照与坏 payload 负对照）
@@ -173,7 +173,7 @@ QEMU：`/home/poohfch/qemu/build-fr/qemu-system-fr`（HEAD `d0327a1` + 本次工
 运行命令：
 
 ```bash
-MSYS_NO_PATHCONV=1 wsl.exe bash -c 'cd "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/qemu-fr" && timeout 180 python3 -u tools/probe_d442_event22_chain.py'
+MSYS_NO_PATHCONV=1 wsl.exe bash -c 'cd "<WORKSPACE>/D300-emulator-analysis/qemu-fr" && timeout 180 python3 -u tools/probe_d442_event22_chain.py'
 ```
 
 输出：`断言：PASS=28 FAIL=0`，退出码 0。

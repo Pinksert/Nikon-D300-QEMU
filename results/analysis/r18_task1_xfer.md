@@ -37,13 +37,13 @@
 
 | 项 | 重建前 | 重建后 |
 |---|---|---|
-| 二进制 | `/home/poohfch/qemu/build-fr/qemu-system-fr` | 同左 |
+| 二进制 | `<QEMU_BUILD>/qemu-system-fr` | 同左 |
 | 大小 | 34,044,648 B | **34,046,448 B**（+1,800 B） |
 | mtime | 2026-12-24 02:39:09 +0800 | **2026-12-24 11:55:24 +0800** |
 | 命令 | — | `bash qemu-fr/tools/rebuild.sh`（仓库根，WSL Debian；幂等复制 + ninja） |
 | 结果 | — | 增量编译成功，`nikon_d300.c.o` 重编并链接，无警告/错误 |
 
-> 说明：`rebuild.sh` 走既有 `install_into_qemu.py` 把 `qemu-fr/hw/fr/` 复制到 `/home/poohfch/qemu` 后 ninja；本轮未从零编译、未重下载源码。
+> 说明：`rebuild.sh` 走既有 `install_into_qemu.py` 把 `qemu-fr/hw/fr/` 复制到 `<QEMU_SRC>` 后 ninja；本轮未从零编译、未重下载源码。
 
 ---
 
@@ -169,18 +169,18 @@
 
 | 产物 | 路径 |
 |---|---|
-| 修改后的 QEMU 源码 | `D:\Documents\Workbuddy\D300模拟器\D300-emulator-analysis\qemu-fr\hw\fr\nikon_d300.c` |
-| 本轮探针 | `D:\Documents\Workbuddy\D300模拟器\D300-emulator-analysis\qemu-fr\tools\probe_r18_task1_xfer.py` |
-| 本报告 | `D:\Documents\Workbuddy\D300模拟器\D300-emulator-analysis\results\analysis\r18_task1_xfer.md` |
-| 探针数据 JSON | `D:\Documents\Workbuddy\D300模拟器\D300-emulator-analysis\results\analysis\artifacts\r18_task1_xfer\r18_task1_xfer.json` |
+| 修改后的 QEMU 源码 | `<REPO>\qemu-fr\hw\fr\nikon_d300.c` |
+| 本轮探针 | `<REPO>\qemu-fr\tools\probe_r18_task1_xfer.py` |
+| 本报告 | `<REPO>\results\analysis\r18_task1_xfer.md` |
+| 探针数据 JSON | `<REPO>\results\analysis\artifacts\r18_task1_xfer\r18_task1_xfer.json` |
 
 ## 7. 复现命令（WSL Debian）
 
 ```bash
-cd /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis
+cd <WORKSPACE>/D300-emulator-analysis
 bash qemu-fr/tools/rebuild.sh
 python3 -u qemu-fr/tools/probe_r18_task1_xfer.py
 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools
 ```
 
-探针默认 QEMU 路径 `/home/poohfch/qemu/build-fr/qemu-system-fr`（可用环境变量 `QEMU` 覆盖）；REPO 路径由探针 `__file__` 推导。
+探针默认 QEMU 路径 `<QEMU_BUILD>/qemu-system-fr`（可用环境变量 `QEMU` 覆盖）；REPO 路径由探针 `__file__` 推导。

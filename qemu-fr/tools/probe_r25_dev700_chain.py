@@ -39,7 +39,7 @@ import probe_natural_fat32 as pnf  # noqa: E402
 
 FW = REPO / "data" / "B3000112.bin"
 ART = REPO / "results" / "analysis" / "artifacts" / "r25_dev700_chain"
-WORK = Path(os.environ.get("D300_WORK", "/home/poohfch/d300work/r25_dev700_chain"))
+WORK = Path(os.environ.get("D300_WORK", "<WORK>/r25_dev700_chain"))
 BASE = 0x40000
 TRACE_LIMIT = 15_000_000
 
@@ -313,7 +313,7 @@ def static_checks(data, pcs, mns, vals):
 
 def find_qemu():
     cands = [os.environ.get("D300_QEMU"), os.environ.get("QEMU"),
-             "/home/poohfch/qemu/build-fr/qemu-system-fr"]
+             "<QEMU_BUILD>/qemu-system-fr"]
     for c in cands:
         if c and Path(c).is_file():
             try:

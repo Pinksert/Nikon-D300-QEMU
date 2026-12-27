@@ -299,12 +299,12 @@ cd qemu-fr && python3 tools/svc_table.py ../data/B3000111.bin --svc -46
 cd emu && python3 fr_dis.py 0x41B0A 0x41B60
 
 # 3) 轨迹计数（只读）
-wsl.exe -e bash -lc 'cd ~/d300work && python3 an21.py | head -40'
-wsl.exe -e bash -lc 'cd ~/d300work && python3 an21b.py | head -40'
+wsl.exe -e bash -lc 'cd <WORK> && python3 an21.py | head -40'
+wsl.exe -e bash -lc 'cd <WORK> && python3 an21b.py | head -40'
 
 # 4) flag 7 的 setter 全表
 cd qemu-fr && python3 tools/setflg_sites.py | awk '\''$2==7{print}'\''
 
 # 5) 串口 0x100 是否被写
-wsl.exe -e bash -lc 'cd ~/d300work && grep -h "FR-SER50-W off=0x100" *.log | head'
+wsl.exe -e bash -lc 'cd <WORK> && grep -h "FR-SER50-W off=0x100" *.log | head'
 ```

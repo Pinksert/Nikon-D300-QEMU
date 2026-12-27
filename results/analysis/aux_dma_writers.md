@@ -2,7 +2,7 @@
 
 日期：2026-12-22　分支：`agent-auxdma`（工作树 `wt-auxdma`）
 固件：`data/B3000112.bin`（基址 `0x40000`，7MB；修改版测试镜像 `Ver.1.13`，CRC16/XMODEM `0xd3a6`）
-QEMU：`/home/poohfch/qemu-w3/build-fr/qemu-system-fr`（本次重建）
+QEMU：`<QEMU_SRC>-w3/build-fr/qemu-system-fr`（本次重建）
 
 改动范围：
 - `qemu-fr/hw/fr/d300_lcd.c`：仅补充辅助通道块的静态写者/寄存器用法注释（**无行为变更**）；

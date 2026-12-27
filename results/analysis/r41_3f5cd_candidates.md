@@ -86,7 +86,7 @@ TX 读者链站点帧归属：
 
 ## 4. 既有 trace / 工件回放（A3）
 
-- **工件扫描范围**：`results/analysis/artifacts/**/*.json`（递归）、`/home/poohfch/d300work/ctx_*.json`（`pc/stop_pc` 整数快照）、`gate_*.log`/`ctx_*.log`（文本旁证）。
+- **工件扫描范围**：`results/analysis/artifacts/**/*.json`（递归）、`<WORK>/ctx_*.json`（`pc/stop_pc` 整数快照）、`gate_*.log`/`ctx_*.log`（文本旁证）。
 - **动态命中**（`watch_pc`/`insn_pc`/快照 `pc` 等于站点或函数入口）：5 站点 + 5 入口 **n=0**。
 - **静态提及 n=19**：来自 r29_flag9_upstream、r30_flag9_tail_bit7、r30_task8_nextgate、r31_task8_tail、r40_3f5cd_writer 的静态普查字段（`addr/fn/func/pc`），均非执行事件。
 - **可回放性限制**：保留工件无逐步指令 trace；ctx `.raw` 为 RAM 镜像、`.json` 为单步快照；watch 记录无读事件。因此本轮**无法**给出某站点的命中 step、寄存器或触发时序。
@@ -105,9 +105,9 @@ TX 读者链站点帧归属：
 - 工件规模：≤1MB（候选/读者/提及清单截断前 50 条 + total）。
 
 ### 交付路径（WSL 绝对路径）
-- 探针：`/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/qemu-fr/tools/probe_r41_3f5cd_candidates.py`
-- 报告：`/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/r41_3f5cd_candidates.md`
-- 工件：`/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r41_3f5cd_candidates/r41_3f5cd_candidates.json`
+- 探针：`<WORKSPACE>/D300-emulator-analysis/qemu-fr/tools/probe_r41_3f5cd_candidates.py`
+- 报告：`<WORKSPACE>/D300-emulator-analysis/results/analysis/r41_3f5cd_candidates.md`
+- 工件：`<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r41_3f5cd_candidates/r41_3f5cd_candidates.json`
 
 ## 7. 复核工件引用
 - R40-A：`results/analysis/r40_3f5cd_writer.md`、`artifacts/r40_3f5cd_writer/r40_3f5cd_writer.json`（15 处可回收写者、5 个非立即数候选）
@@ -118,5 +118,5 @@ TX 读者链站点帧归属：
 
 ## 8. 清理情况
 - 本轮 `/tmp` 临时探索脚本（`/tmp/explore*.py`、`/tmp/insp41.py`、`/tmp/probe_r41.py`、`/tmp/r41_run.log`）已删除；本轮探针 `probe_r41_3f5cd_candidates` 对应的 `.pyc` 已从 `qemu-fr/tools/__pycache__/` 清除。
-- 未创建 `/home/poohfch/d300work/r41_*` 工作目录；保留 `B3000112.bin`、`ctx_*.raw`、`gate_*.log` 及其余轮次既有工件。
+- 未创建 `<WORK>/r41_*` 工作目录；保留 `B3000112.bin`、`ctx_*.raw`、`gate_*.log` 及其余轮次既有工件。
 - 同目录下其它 R41 探针（`probe_r41_1a221e_trigger.py`、`probe_r41_slot3f040_watch.py`）及全部 `_scratch_r41_*.py` 为并行子任务产物（时间戳晚于/跨越本轮，仍在产出），本轮未删除、未改动，避免破坏在途工作。

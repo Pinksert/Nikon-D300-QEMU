@@ -476,7 +476,7 @@ def main():
                 'leaving 0x84A0/0x84A2/0x84A3 untouched. Diagnostic only.')
 
     workdir = Path(os.environ.get('D300_WORK',
-                                  '/home/poohfch/d300work/r33_aux_84a1_cf'))
+                                  '<WORK>/r33_aux_84a1_cf'))
     workdir.mkdir(parents=True, exist_ok=True)
     for stale in workdir.iterdir():
         try:

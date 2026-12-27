@@ -429,7 +429,7 @@ def pick_fw():
         os.path.join(pnf.REPO, "qemu-fr", "data", "B3000111.bin"),
         os.path.join(pnf.REPO, "data", "B3000112.bin"),
         os.path.join(pnf.REPO, "data", "B3000111.bin"),
-        os.path.expanduser("~/d300work/B3000112.bin"),
+        os.path.expanduser("<WORK>/B3000112.bin"),
     ]
     for c in cands:
         if c and os.path.exists(c):

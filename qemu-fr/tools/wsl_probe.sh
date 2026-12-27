@@ -1,6 +1,6 @@
 #!/bin/bash
 # WSL 环境探针：只用绝对路径与系统 PATH，避免 Windows 继承的 PATH 干扰。
-# 用法（从 Windows 侧）：wsl -- bash /mnt/d/.../tools/wsl_probe.sh
+# 用法（从 Windows 侧）：wsl -- bash <WORKSPACE>/.../tools/wsl_probe.sh
 set -u
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 export PATH
@@ -41,10 +41,10 @@ done
 echo
 echo "== qemu source =="
 if [ -d "$HOME/qemu" ]; then
-    echo "  ~/qemu exists: $HOME/qemu"
+    echo "  <QEMU_SRC> exists: $HOME/qemu"
     ( cd "$HOME/qemu" && git describe --tags 2>/dev/null || echo "  (no tag)" )
 else
-    echo "  ~/qemu MISSING"
+    echo "  <QEMU_SRC> MISSING"
 fi
 
 echo

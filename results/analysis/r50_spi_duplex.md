@@ -3,7 +3,7 @@
 - 日期：2026-12-26
 - 探针：`qemu-fr/tools/probe_r50_spi_duplex.py`（**43 PASS / 0 FAIL / 3 INFO**；3 例双机 QEMU）
 - 工件：`results/analysis/artifacts/r50_spi_duplex/r50_spi_duplex.json`
-- 代码改动：`qemu-fr/hw/fr/nikon_d300.c`（新增默认关闭开关 `D300_A_UART3_TX_ANY_RX=1`；已增量重编 `/home/poohfch/qemu/build-fr/qemu-system-fr`，零警告）
+- 代码改动：`qemu-fr/hw/fr/nikon_d300.c`（新增默认关闭开关 `D300_A_UART3_TX_ANY_RX=1`；已增量重编 `<QEMU_BUILD>/qemu-system-fr`，零警告）
 - 口径：`data/A3000111.bin`（基址 `0x80000`）与 `data/B3000111.bin`（基址 `0x40000`）
 
 本轮彻底闭合 Round 48 与 Round 49 遗留的三项核心问题：为何 B 返回 `00×9 FE`（`~c7c = ~0x01 = 0xFE`）而不是 `0xFF`、为何 A 的长度门期望 11 字节而 B 只发出 10 字节、为何 B 的 `[0x9F58DA84]` 在主循环里反复发出 `0x01`。

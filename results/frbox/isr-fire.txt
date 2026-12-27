@@ -9,7 +9,7 @@
   vec 0x24  L1A  ISR 0x080DB2  0x3F078→0x0AD28E
   vec 0x3C  L16  ISR 0x0811D0  0x3F0D4→0x0E2D1C
 
-== 基点快照 529408 字节：C:\Users\admin\AppData\Local\Temp\frbox_isrfire.snap ==
+== 基点快照 529408 字节：<TEMP>/frbox_isrfire.snap ==
 
 == 48 个向量逐一注入 ==
   vec  L    ISR      类型  步数  不同PC 回原位 进回调 进应用区

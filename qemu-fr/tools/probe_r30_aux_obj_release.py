@@ -682,7 +682,7 @@ def main():
 
     # ---- 动态场景 ----
     workdir = Path(os.environ.get("D300_WORK",
-                                   "/home/poohfch/d300work/r30_aux_obj_release"))
+                                   "<WORK>/r30_aux_obj_release"))
     workdir.mkdir(parents=True, exist_ok=True)
     for stale in workdir.iterdir():
         try:

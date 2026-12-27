@@ -10,7 +10,7 @@
     "pre_sec": 1.2,
     "machine": "d300-b",
     "firmware": "data/B3000112.bin",
-    "qemu_src": "/home/poohfch/qemu/build-fr/qemu-system-fr"
+    "qemu_src": "<QEMU_BUILD>/qemu-system-fr"
   },
   "static": {
     "vectors": {

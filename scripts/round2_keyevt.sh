@@ -5,7 +5,7 @@
 #
 # 用法：
 #   bash scripts/round2_keyevt.sh TAG EVENT_WORD_HALF [STEPS]
-#     TAG            产物前缀（~/d300work/$TAG.{log,raw}）
+#     TAG            产物前缀（<WORK>/$TAG.{log,raw}）
 #     EVENT_WORD     事件字高半字（0040 / 0008 / 0080 / 4000）
 #     STEPS          dump 步数（默认 25000000）
 #
@@ -13,8 +13,8 @@
 # 内存窗口默认 FB0 0x9F3E2B20（VRAM 已建模，核对事件重绘指纹）；描述符 RAM
 # 0x9E6C4900 在模型里未映射，由 pv 探针 gdb 快照复测。
 set -u
-WT="/mnt/d/Documents/Workbuddy/D300/wt-p3"
-QEMU="/home/poohfch/qemu-w3/build-fr/qemu-system-fr"
+WT="<WORKSPACE>/wt-p3"
+QEMU="<QEMU_SRC>-w3/build-fr/qemu-system-fr"
 FW="$WT/data/B3000112.bin"
 WORK="$HOME/d300work"
 TAG="${1:?TAG}"

@@ -2,7 +2,7 @@
 
 日期：2026-12-22（第八轮收尾）　基线：`main@d2aae07`（合入用户上传 `d300-emulator-a437f3e-all-improvements-v8.patch`）
 固件：`data/B3000111.bin`（B-CPU，基址 `0x40000`，向量表基 `0xEFFFC`）、`data/B3000112.bin`（A-CPU）
-QEMU：`/home/poohfch/qemu/build-fr/qemu-system-fr`（合入后重建）
+QEMU：`<QEMU_BUILD>/qemu-system-fr`（合入后重建）
 
 ---
 

@@ -3,7 +3,7 @@
 - 日期：2026-12-26
 - 探针：`qemu-fr/tools/probe_r48_b_ipc_poll.py`（**59 PASS / 0 FAIL / 2 INFO / 4 STATIC**；2 例新 QEMU）
 - 工件：`results/analysis/artifacts/r48_b_ipc_poll/r48_b_ipc_poll.json`
-- 口径：B 固件 `data/B3000111.bin`（7,340,032 字节，运行时基址 `0x40000`）；`qemu-system-fr` 由既有 `/home/poohfch/qemu/build-fr` 提供。**未改 C/H、未重建**。
+- 口径：B 固件 `data/B3000111.bin`（7,340,032 字节，运行时基址 `0x40000`）；`qemu-system-fr` 由既有 `<QEMU_BUILD>` 提供。**未改 C/H、未重建**。
 
 本轮承接 DeepSeek 双固件 IPC 交接包（提交 `eb5dedb`）中 B 侧遗留问题：`cmd 0x01 → FF → TX #24 0x01 → cmd 0x02 → 0xFE` 链路中，TX #24 为何发出 `0x01`、`c7c` 为何从 `0x97` 变 `0x01`、`sum` 校验为何通过但最终反码为 `0xFE`。本轮用静态全镜像扫描 + 两例 `d300-b` 动态取证把该链路钉死，同时更正交接包地址口径的一处易误读点。
 

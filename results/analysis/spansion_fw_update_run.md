@@ -2,8 +2,8 @@
 
 日期：2026-12-22　分支：`agent-upgspn`（工作树 `wt-upgspn`，基线 main@1da88c4）
 固件：`data/B3000112.bin`（MD5 `ea018ff5c0e3dc9f9443a320eaffa115`，7MB，基址 `0x40000`）
-QEMU：`/home/poohfch/qemu-w1/build-fr/qemu-system-fr`（main@1da88c4 已含 `D300_FLASH_PROFILE=spansion_gl064a`，本轮**未改** `qemu-fr/hw/fr/d300_flash.c/.h`）
-测试镜像工作目录：`~/d300work`（4.3GB 稀疏 FAT32 镜像 + 8MB 稀疏 flash 镜像）
+QEMU：`<QEMU_SRC>-w1/build-fr/qemu-system-fr`（main@1da88c4 已含 `D300_FLASH_PROFILE=spansion_gl064a`，本轮**未改** `qemu-fr/hw/fr/d300_flash.c/.h`）
+测试镜像工作目录：`<WORK>`（4.3GB 稀疏 FAT32 镜像 + 8MB 稀疏 flash 镜像）
 
 改动范围（仅探针与本报告，未改 ROM/镜像/模型/文档/闸门）：
 - `qemu-fr/tools/probe_fw_update.py`：新增 `parse_flash_profile()` / `flash_profile_env()`（`--flash-profile` 或环境变量 `D300_FLASH_PROFILE`，默认 `sst` 时完全不传，行为零变化）。
@@ -54,19 +54,19 @@ QEMU：`/home/poohfch/qemu-w1/build-fr/qemu-system-fr`（main@1da88c4 已含 `D3
 
 ```bash
 # Spansion profile 全流程实跑
-QEMU=/home/poohfch/qemu-w1/build-fr/qemu-system-fr \
+QEMU=<QEMU_SRC>-w1/build-fr/qemu-system-fr \
   python3 -u qemu-fr/tools/probe_fw_update_full.py --flash-profile spansion_gl064a
-QEMU=/home/poohfch/qemu-w1/build-fr/qemu-system-fr \
+QEMU=<QEMU_SRC>-w1/build-fr/qemu-system-fr \
   python3 -u qemu-fr/tools/probe_fw_update_ac50.py --flash-profile spansion_gl064a
 
 # SST 默认路径回归（不传参数 / 不设 D300_FLASH_PROFILE）
-QEMU=/home/poohfch/qemu-w1/build-fr/qemu-system-fr \
+QEMU=<QEMU_SRC>-w1/build-fr/qemu-system-fr \
   python3 -u qemu-fr/tools/probe_fw_update_full.py
-QEMU=/home/poohfch/qemu-w1/build-fr/qemu-system-fr \
+QEMU=<QEMU_SRC>-w1/build-fr/qemu-system-fr \
   python3 -u qemu-fr/tools/probe_fw_update_ac50.py
-QEMU=/home/poohfch/qemu-w1/build-fr/qemu-system-fr \
+QEMU=<QEMU_SRC>-w1/build-fr/qemu-system-fr \
   python3 -u qemu-fr/tools/probe_flash_model.py
-QEMU=/home/poohfch/qemu-w1/build-fr/qemu-system-fr \
+QEMU=<QEMU_SRC>-w1/build-fr/qemu-system-fr \
   python3 -u qemu-fr/tools/probe_fw_update.py
 ```
 

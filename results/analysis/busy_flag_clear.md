@@ -2,7 +2,7 @@
 
 固件 `data/B3000111.bin`，基址 **0x40000**，大端。文中地址一律是**内存地址**。
 本文只读：反汇编用 `emu/fr_dis.py`，交叉引用用 `qemu-fr/tools/xref.py`，运行期数字全部来自
-`~/d300work/*.tr`（列格式 `insn_count pc env->pc seq`，**第 2 列才是执行 PC**，小写补零 8 位）。
+`<WORK>/*.tr`（列格式 `insn_count pc env->pc seq`，**第 2 列才是执行 PC**，小写补零 8 位）。
 **没有跑 qemu / ninja，没有改任何文件。**
 
 ---

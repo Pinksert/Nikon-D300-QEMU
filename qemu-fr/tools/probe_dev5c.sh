@@ -64,7 +64,7 @@ WANT = {
 
 
 def counts(tag):
-    p = os.path.expanduser("~/d300work/d5c_%s.tr" % tag)
+    p = os.path.expanduser("<WORK>/d5c_%s.tr" % tag)
     c = {k: 0 for k in WANT}
     n = 0
     if os.path.exists(p):
@@ -79,9 +79,9 @@ def counts(tag):
             n += 1
             if pc in c:
                 c[pc] += 1
-    j = os.path.expanduser("~/d300work/d5c_%s.json" % tag)
+    j = os.path.expanduser("<WORK>/d5c_%s.json" % tag)
     steps = json.load(open(j))["steps"] if os.path.exists(j) else 0
-    log = os.path.expanduser("~/d300work/d5c_%s.log" % tag)
+    log = os.path.expanduser("<WORK>/d5c_%s.log" % tag)
     t = open(log, errors="ignore").read() if os.path.exists(log) else ""
     return c, n, steps, t.count("FR-DEV5C")
 

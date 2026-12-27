@@ -4,7 +4,7 @@
 - 固件：`data/B3000112.bin`（B 段基址 0x40000，TBR 0xEFC00，大端，只读；版本串 `Ver.1.12 `，探针 P0 复核）
 - 探针：`qemu-fr/tools/probe_r31_aux_state.py`
 - 工件：`results/analysis/artifacts/r31_aux_state/r31_aux_state.json`
-- QEMU：`/home/poohfch/qemu/build-fr/qemu-system-fr`（**未重建、未改 C/H**；源码只读查看）
+- QEMU：`<QEMU_BUILD>/qemu-system-fr`（**未重建、未改 C/H**；源码只读查看）
 - 模板：`results/analysis/r30_aux_obj_release.md`、`qemu-fr/tools/probe_r30_aux_obj_release.py`
 
 ## 口径与边界
@@ -155,12 +155,12 @@
 ## 复现命令
 
 ```bash
-cd "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis"
+cd "<WORKSPACE>/D300-emulator-analysis"
 PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/probe_r31_aux_state.py
 # 保留临时工件：追加 --keep
 ```
 
 ## 清理
 
-- 探针默认结束 `rmtree` 自有 work 目录 `/home/poohfch/d300work/r31_aux_state`；`--keep` 可保留。
+- 探针默认结束 `rmtree` 自有 work 目录 `<WORK>/r31_aux_state`；`--keep` 可保留。
 - 既有夹具未触碰：`B3000112.bin`、`ctx_*.raw`、`gate_*.log` 等只读保留；本轮临时基线目录与 pycache 已清理，结束时无残留 qemu-system-fr 进程。

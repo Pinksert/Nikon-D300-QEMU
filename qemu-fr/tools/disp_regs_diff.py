@@ -59,7 +59,7 @@ MACHINE = base.MACHINE
 TBR = base.TBR
 M32 = base.M32
 WORK = os.environ.get("DISP_DIFF_WORK",
-                      os.path.expanduser("~/d300work/disp_regs_diff"))
+                      os.path.expanduser("<WORK>/disp_regs_diff"))
 QEMU_LOCK = os.environ.get("QEMU_LOCK", os.path.join(tempfile.gettempdir(), "qemu-fr.lock"))
 
 

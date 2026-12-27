@@ -153,9 +153,9 @@
 ## 5. 复现命令与清理
 
 ```bash
-cd "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis"
+cd "<WORKSPACE>/D300-emulator-analysis"
 # 运行探针（默认结束 rmtree 自身 WORK 目录；--keep 保留）
-D300_QEMU=/home/poohfch/qemu/build-fr/qemu-system-fr \
+D300_QEMU=<QEMU_BUILD>/qemu-system-fr \
   PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/probe_r30_flag9_tail_bit7.py
 # 审计
 PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools
@@ -163,7 +163,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tool
 PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile qemu-fr/tools/probe_r30_flag9_tail_bit7.py
 ```
 
-- 临时工作目录：`/home/poohfch/d300work/r30_flag9_tail_bit7`（探针结束自动删除；`--keep` / `D300_R30_KEEP=1` 保留）。
+- 临时工作目录：`<WORK>/r30_flag9_tail_bit7`（探针结束自动删除；`--keep` / `D300_R30_KEEP=1` 保留）。
 - 保留未动：`data/B3000112.bin`、`ctx_*.raw`、`gate_*.log`、`r29_*` 等既有工件；本轮未新增 ctx/gate 文件。
 - QEMU 进程：探针 `finally` 段 `terminate + wait(5s)` 回收；结束前需确认无 `qemu-system-fr` 残留。
 

@@ -358,7 +358,7 @@
     {
       "case": "base",
       "diag": false,
-      "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+      "qemu": "<QEMU_BUILD>/qemu-system-fr",
       "env_extra": {},
       "final_pc": "0x0CE136",
       "mem": {
@@ -507,7 +507,7 @@
     {
       "case": "xfer_on",
       "diag": false,
-      "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+      "qemu": "<QEMU_BUILD>/qemu-system-fr",
       "env_extra": {
         "D300_A_XFER524": "1",
         "D300_A_XFER534": "1"
@@ -659,7 +659,7 @@
     {
       "case": "diag_vec25",
       "diag": true,
-      "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+      "qemu": "<QEMU_BUILD>/qemu-system-fr",
       "env_extra": {
         "D300_A_TICK2": "1",
         "D300_TIMER2_VEC": "0x25",
@@ -820,7 +820,7 @@
     {
       "case": "diag_vec11",
       "diag": true,
-      "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+      "qemu": "<QEMU_BUILD>/qemu-system-fr",
       "env_extra": {
         "D300_A_TICK2": "1",
         "D300_TIMER2_VEC": "0x11",

@@ -6,7 +6,7 @@
 范围（严格边界）：
   * 本轮 0 例新 QEMU；不启动 qemu-system-fr，不跑任何会运行 QEMU 的脚本/探针；
   * 不改 C/H、不重建、不下载、不刷真机、不做 git 写操作；
-  * 只做静态反汇编/字面量回收 + 既有 artifacts / ~/d300work 日志回放。
+  * 只做静态反汇编/字面量回收 + 既有 artifacts / <WORK> 日志回放。
 
 固件口径（与既有轮次一致）：
   * A 段 `data/A3000111.bin` 基址 0x80000；B 段 `data/B3000112.bin` 基址 0x40000，大端。
@@ -412,7 +412,7 @@ def main():
     replay = {"scanned_files": 0, "hits": [], "files": [],
               "note": "按十六进制边界匹配；排除本探针自身产物。"}
     own_name = "r42_a_ipc.json"
-    search_roots = [ART_DIR.parent.parent, os.path.expanduser("~/d300work")]
+    search_roots = [ART_DIR.parent.parent, os.path.expanduser("<WORK>")]
     for root in search_roots:
         if not os.path.isdir(root):
             continue

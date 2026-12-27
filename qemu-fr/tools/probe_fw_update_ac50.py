@@ -76,7 +76,7 @@ except Exception as exc:                    # pragma: no cover
 
 FW_PATH = Path(pnf.FW)
 QEMU_PATH = Path(pnf.QEMU)
-WORK_ROOT = Path(os.path.expanduser("~/d300work"))
+WORK_ROOT = Path(os.path.expanduser("<WORK>"))
 VER_ADDR = pff.VER_ADDR
 VER_FILE_OFF = pff.VER_FILE_OFF
 CRC_OFF = pff.CRC_OFF

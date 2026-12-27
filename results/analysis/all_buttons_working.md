@@ -96,7 +96,7 @@ THUMB/LEFT/RIGHT/MENU）在任意子屏可直达对应屏。
   `83fa9169f938`；DELETE `dcebbf64e358`；LEFT `a88482311f8d` → DOWN
   `21a91011a386`；HUD 开 `d05529b26463` → g+Space `e734850b3dc7` → 关恢复 base。
 - `launcher_selftest.py`（Windows 一键启动）：**19/19 PASS**（35.0s）。
-- `gate_all.sh`：**35 行全绿**（`~/d300work/gate_buttons2.log`，0 FAIL）。
+- `gate_all.sh`：**35 行全绿**（`<WORK>/gate_buttons2.log`，0 FAIL）。
 - 界面截图：`results/analysis/screens/ui_console_allbuttons_preview.png`（初始 11 键全亮）、
   `screens/ui_console_playback_preview.png`（点击 PLAY 后再生屏）。
 

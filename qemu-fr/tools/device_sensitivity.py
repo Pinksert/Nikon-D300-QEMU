@@ -48,7 +48,7 @@ SRC = os.path.dirname(HERE)
 ROOT = os.path.dirname(SRC)
 sys.path.insert(0, os.path.join(ROOT, "emu"))
 sys.path.insert(0, HERE)
-WORK = os.path.expanduser("~/d300work/mnem")
+WORK = os.path.expanduser("<WORK>/mnem")
 
 try:
     from fr_emu import TABLE

@@ -59,7 +59,7 @@ WANT = {0x1A4924: "gate1判(beq)", 0x1A4928: "gate1通过", 0x1A49EA: "set_flg(7
 
 
 def load(tag):
-    p = os.path.expanduser("~/d300work/ulg_%s.tr" % tag)
+    p = os.path.expanduser("<WORK>/ulg_%s.tr" % tag)
     pcs = []
     if os.path.exists(p):
         for line in open(p, errors="ignore"):

@@ -167,12 +167,12 @@
 ## 7. 复现与清理
 
 ```bash
-# 复跑探针（work dir 默认 /home/poohfch/d300work/r30_task8_nextgate；--keep 保留 trace）
-D300_QEMU=/home/poohfch/qemu/build-fr/qemu-system-fr \
+# 复跑探针（work dir 默认 <WORK>/r30_task8_nextgate；--keep 保留 trace）
+D300_QEMU=<QEMU_BUILD>/qemu-system-fr \
   PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/probe_r30_task8_nextgate.py
 
 # 断言审计（期望 0 FAIL，探针无新增 WARN）
 PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools
 ```
 
-本轮临时 work 目录（`/home/poohfch/d300work/r30_task8_nextgate`，含 scratch 子目录与 watch/trace）在探针收尾时删除；运行日志 `r30_task8_nextgate_run.log` 由本轮收尾清理。保留 `~/d300work/B3000112.bin`、`ctx_*.raw`、`gate_*.log`、既有 r29_* 等 gate 必需文件。交付物仅：本报告、JSON 工件、探针脚本。
+本轮临时 work 目录（`<WORK>/r30_task8_nextgate`，含 scratch 子目录与 watch/trace）在探针收尾时删除；运行日志 `r30_task8_nextgate_run.log` 由本轮收尾清理。保留 `<WORK>/B3000112.bin`、`ctx_*.raw`、`gate_*.log`、既有 r29_* 等 gate 必需文件。交付物仅：本报告、JSON 工件、探针脚本。

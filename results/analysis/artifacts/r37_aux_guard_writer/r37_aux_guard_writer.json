@@ -6012,7 +6012,7 @@
         ]
       }
     },
-    "workdir": "/home/poohfch/d300work/r37_aux_guard_writer",
+    "workdir": "<WORK>/r37_aux_guard_writer",
     "crc": {
       "old": "0xA4A1",
       "new": "0xD3A6"

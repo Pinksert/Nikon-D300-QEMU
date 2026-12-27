@@ -196,9 +196,9 @@ PC 命中（两例均 n=0）：
 ## 6. 复现命令与清理
 
 ```bash
-cd "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis"
+cd "<WORKSPACE>/D300-emulator-analysis"
 # 静态普查 + 基线 15M + 长窗 40M 自然快照（默认结束清理 work 目录；--keep 保留；--no-long 跳过长窗）
-D300_QEMU=/home/poohfch/qemu/build-fr/qemu-system-fr \
+D300_QEMU=<QEMU_BUILD>/qemu-system-fr \
   PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/probe_r31_dev700_entry.py
 # 断言审计（应 0 FAIL；既有 WARN 为前轮遗留，不阻断）
 PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools | tail -3
@@ -206,7 +206,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tool
 PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile qemu-fr/tools/probe_r31_dev700_entry.py
 ```
 
-- 临时工作目录：`/home/poohfch/d300work/r31_dev700_entry`（探针默认 rmtree；`--keep` 可保留）。
+- 临时工作目录：`<WORK>/r31_dev700_entry`（探针默认 rmtree；`--keep` 可保留）。
 - 保留不动：`data/B3000112.bin`、`ctx_*.raw`、`gate_*.log` 及 R30 及之前工件。
 - 结束后确认无 qemu-system-fr 残留进程；未改动固件、未重建 QEMU、未做 git 写操作。
 

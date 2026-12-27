@@ -8,10 +8,10 @@
 
 机制：
   * 候选来自 ROM：data/B3000111.bin 中落在 [lo,hi] 的 4 字节对齐 0x9F5Bxxxx 字面量；
-  * 默认跳过 ~/d300work 里已有 raw 覆盖的上下文（文件名含其 hex，或画廊 ITEMS）；
+  * 默认跳过 <WORK> 里已有 raw 覆盖的上下文（文件名含其 hex，或画廊 ITEMS）；
   * 每个候选 `bash probe_call_ui_fb.sh 12000000 sw_<HEX> 1 0x1FB206 0 0x<HEX>`，
     子进程用独立进程组；超时后 killpg(SIGKILL)，不会留下孤儿 qemu；
-  * 结束后按 FB0 非零输出汇总，并写 ~/d300work/sweep_<lo>_<hi>.json。
+  * 结束后按 FB0 非零输出汇总，并写 <WORK>/sweep_<lo>_<hi>.json。
 """
 import argparse
 import concurrent.futures
@@ -31,7 +31,7 @@ SRC = os.path.dirname(HERE)
 ROOT = os.path.dirname(SRC)
 FW = os.path.join(ROOT, "data", "B3000111.bin")
 PROBE = os.path.join(HERE, "probe_call_ui_fb.sh")
-WSK = os.path.expanduser("~/d300work")
+WSK = os.path.expanduser("<WORK>")
 
 
 def cand_from_rom(lo, hi):
@@ -46,7 +46,7 @@ def cand_from_rom(lo, hi):
 
 
 def tested_contexts():
-    """从 ~/d300work/*.raw 文件名与 probe_ui_ctx.sh 的 ITEMS 收集已测上下文。"""
+    """从 <WORK>/*.raw 文件名与 probe_ui_ctx.sh 的 ITEMS 收集已测上下文。"""
     tested = set()
     for p in glob.glob(os.path.join(WSK, "*.raw")):
         m = re.search(r"9[fF]5[bB]([0-9a-fA-F]{4})", os.path.basename(p))

@@ -142,7 +142,7 @@ def load_a(path, base=0x00080000):
 
 if __name__ == "__main__":
     import sys as _s
-    rom, base = load_a(r"C:\Users\admin\WorkBuddy\D300固件\D300Update\A3000111.bin")
+    rom, base = load_a(r"data\A3000111.bin")
     r = Runner(rom, base, depth_limit=6)
     r.run(0x000DB8F0, max_steps=200000)
     print("步数", r.cpu.steps, "退出：", r.ret_reason)

@@ -9,8 +9,8 @@
     "pairs": 7,
     "interval": 0.2,
     "extra_secs": 1.0,
-    "qemu": "/home/poohfch/d300work/r18_flag4/qemu-system-fr",
-    "qemu_new": "/home/poohfch/d300work/r18_flag4/qemu-system-fr.new",
+    "qemu": "<WORK>/r18_flag4/qemu-system-fr",
+    "qemu_new": "<WORK>/r18_flag4/qemu-system-fr.new",
     "env": "ADC=1 TICK=1 TIMER_VEC=0x2B TIMER_MS=2 DISPATCH=1 UART1=1 UART1_IRQ=1 UART1_SOCK=<sock> D592=1 AF=1",
     "xfer_on_env": "base env + D300_A_XFER524=1 + D300_A_XFER534=1"
   },
@@ -242,7 +242,7 @@
       },
       {
         "case": "xfer_on",
-        "qemu": "/home/poohfch/d300work/r18_flag4/qemu-system-fr.new",
+        "qemu": "<WORK>/r18_flag4/qemu-system-fr.new",
         "env_extra": {
           "D300_A_XFER524": "1",
           "D300_A_XFER534": "1"

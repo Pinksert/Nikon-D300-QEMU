@@ -51,10 +51,10 @@ python3 - <<'EOF'
 import json, os, re
 
 def info(tag):
-    log = os.path.expanduser("~/d300work/lcd_%s.log" % tag)
+    log = os.path.expanduser("<WORK>/lcd_%s.log" % tag)
     t = open(log, errors="ignore").read() if os.path.exists(log) else ""
     m = re.search(r"FR-LCD: 固件编程几何\s+(\d+)x(\d+)", t)
-    j = os.path.expanduser("~/d300work/lcd_%s.json" % tag)
+    j = os.path.expanduser("<WORK>/lcd_%s.json" % tag)
     steps = json.load(open(j))["steps"] if os.path.exists(j) else 0
     return (("%sx%s" % m.groups()) if m else None), steps, t.count("FR-LCD"), len(t)
 

@@ -1,6 +1,6 @@
 # 替代上下文模板扫描报告（altA）
 
-数据基础：`~/d300work/ram_5b.bin`（step 1.4M 时 0x9F5B0000–0x9F5BFFFF 64KB RAM dump），
+数据基础：`<WORK>/ram_5b.bin`（step 1.4M 时 0x9F5B0000–0x9F5BFFFF 64KB RAM dump），
 `results/analysis/artifacts/ui_gallery_manifest.json`（174 项；其中 130 项带 hash 前 10 位）。
 CPU/字段均为大端（指针 `9F 5B xx xx` = 0x9F5Bxxxx）。
 
@@ -39,12 +39,12 @@ CPU/字段均为大端（指针 `9F 5B xx xx` = 0x9F5Bxxxx）。
 
 ## 3. 候选与实跑
 
-- `~/d300work/alt_cands.txt`：20 个非 manifest 候选（12 严格 B 新 + 5 放宽 B + 8A90 + 9150 + 9280）。与 manifest 174 项去重后 20 个全部未收录。
+- `<WORK>/alt_cands.txt`：20 个非 manifest 候选（12 严格 B 新 + 5 放宽 B + 8A90 + 9150 + 9280）。与 manifest 174 项去重后 20 个全部未收录。
 - 按指定命令实跑：`sweep_ctx.py --cands-file .../alt_cands.txt --jobs 1 --timeout 4.0`
   - **实跑 7 个**：4 个 NZ（A630/BC4D0/9150/9280），3 个超时（6D80/BBE10/BEBB0）。
-  - **跳过 13 个**：`sweep_ctx.py` 检测到 `~/d300work` 已有同名 raw 覆盖（11 个 `H_9F5B*.raw`、`s_9F5B69F0.raw`、`sw_9F5B8A90.raw`，均为更早时间生成，非本轮产生；按规则直接复用其结果分析）。
+  - **跳过 13 个**：`sweep_ctx.py` 检测到 `<WORK>` 已有同名 raw 覆盖（11 个 `H_9F5B*.raw`、`s_9F5B69F0.raw`、`sw_9F5B8A90.raw`，均为更早时间生成，非本轮产生；按规则直接复用其结果分析）。
 - 对 3 个超时候选按允许方式用 `--force --jobs 1 --timeout 8.0` 重测一次：**仍全部超时**（8s×3），无 raw，判为挂死/无法出屏候选，跳过。
-- 结果记录：`~/d300work/altA_sweep_run1.json`（7 条首跑）、`~/d300work/altA_sweep_retry.json`（3 条重测）；注意脚本把结果写到固定名 `sweep_9F5B6000_9F5B8FFF.json`，最后一次重测覆盖了该文件（现为 3 条重测）。
+- 结果记录：`<WORK>/altA_sweep_run1.json`（7 条首跑）、`<WORK>/altA_sweep_retry.json`（3 条重测）；注意脚本把结果写到固定名 `sweep_9F5B6000_9F5B8FFF.json`，最后一次重测覆盖了该文件（现为 3 条重测）。
 
 ### 20 候选结果汇总
 
@@ -87,6 +87,6 @@ CPU/字段均为大端（指针 `9F 5B xx xx` = 0x9F5Bxxxx）。
 - `results/analysis/artifacts/scan_alt_template.json`（4 项数组：name/ctx/fb0_nonzero/hash/desc）
 - `results/analysis/scan_alt_template.md`（本报告）
 - `results/analysis/screens/ui_ctx_u7bc0_fb0.png`、`screens/ui_ctx_u7c40_fb0.png`、`screens/ui_ctx_u9150_fb0.png`、`screens/ui_ctx_u9280_fb0.png`
-- `~/d300work/alt_cands.txt`（20 个候选）
-- `~/d300work/altA_sweep_run1.json`、`~/d300work/altA_sweep_retry.json`（保留的本轮结果副本）
+- `<WORK>/alt_cands.txt`（20 个候选）
+- `<WORK>/altA_sweep_run1.json`、`<WORK>/altA_sweep_retry.json`（保留的本轮结果副本）
 - 临时 PNG `tmp_altA_*.png`、临时候选 `altA_retry_cands.txt` 已清理。

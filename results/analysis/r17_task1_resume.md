@@ -1,8 +1,8 @@
 # R17-A：更正 R16「Task1 唤醒后未调度」误判；定位 AF(0xAF) 与 0x524 两个阻塞点
 
-> 快照：`/home/poohfch/qemu/build-fr/qemu-system-fr`（2026-12-24 02:39 构建，含 D592 器件；只读，未改 C/H 源码、未重建）。
+> 快照：`<QEMU_BUILD>/qemu-system-fr`（2026-12-24 02:39 构建，含 D592 器件；只读，未改 C/H 源码、未重建）。
 > 探针：`qemu-fr/tools/probe_r17_task1_resume.py`；证据：`results/analysis/artifacts/r17_task1_resume/r17_task1_resume.json`。
-> 静态：`A3000111.bin` 经 `fr_tools/fr_disasm.py`（MAME 风格可读反汇编）与 `~/d300work/dis.py`/`q.py` 复核。
+> 静态：`A3000111.bin` 经 `fr_tools/fr_disasm.py`（MAME 风格可读反汇编）与 `<WORK>/dis.py`/`q.py` 复核。
 > 环境（两组唯一差异是 `D300_A_AF`，其余一致；GDB 仅 `cont` + 只读快照，不挂断点、不写内存）：
 > `D300_A_ADC=1 D300_A_TICK=1 D300_TIMER_VEC=0x2B D300_TIMER_MS=2 D300_A_DISPATCH=1 D300_A_UART1=1 D300_A_UART1_IRQ=1 D300_A_UART1_SOCK=<sock> D300_A_D592=1 [± D300_A_AF=1]`；
 > socket 1.2s 后每 0.20s 送一对 `55 57`，共 7 对，送完再延 1.0s 观测后暂停；`fr-cpu.trace-insn=40,000,000`。
@@ -104,5 +104,5 @@
 
 - 探针 `probe_r17_task1_resume.py`：**24 PASS / 0 FAIL / 32 INFO**（`af_off` / `af_on` 两组；证据 JSON 已入库）。
 - 断言审计 `python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools`：PASS，131 个探针文件 0 FAIL / 75 条既有 WARN 待人工复核。
-- 干净环境全量闸门 `env -u QEMU bash qemu-fr/tools/gate_all.sh`：**GATE_SUMMARY: 71 维中 71 通过，0 SKIP，0 失败**（`GATE_TIERS: SPEC=37 PARITY=8 BASELINE=5 STUB=21`；日志 `/home/poohfch/d300work/gate_r17.log`）。
+- 干净环境全量闸门 `env -u QEMU bash qemu-fr/tools/gate_all.sh`：**GATE_SUMMARY: 71 维中 71 通过，0 SKIP，0 失败**（`GATE_TIERS: SPEC=37 PARITY=8 BASELINE=5 STUB=21`；日志 `<WORK>/gate_r17.log`）。
 - 未改 QEMU 模型/未重建二进制；本轮只新增探针、证据、报告与文档。

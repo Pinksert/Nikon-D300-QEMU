@@ -21,11 +21,11 @@ PASS  M1 模型含 aux3_B 0x400B0000 窗口
 PASS  M1 模型含 main 0x40020000 窗口
 PASS  M2 模型源码未映射 0x40180000
 PASS  M3 d300_done 建模 0x401C0000 完成块
-INFO  动态 R5.1_boot_cf  QEMU 快照二进制缺失（/home/poohfch/qemu/build-fr/qemu-system-fr），配方未实跑，待 Windows 侧实跑
-INFO  动态 R5.2_evt_400000  QEMU 快照二进制缺失（/home/poohfch/qemu/build-fr/qemu-system-fr），配方未实跑，待 Windows 侧实跑
-INFO  动态 R5.3_evt_80000  QEMU 快照二进制缺失（/home/poohfch/qemu/build-fr/qemu-system-fr），配方未实跑，待 Windows 侧实跑
-INFO  动态 R5.4_screen261_dispdone  QEMU 快照二进制缺失（/home/poohfch/qemu/build-fr/qemu-system-fr），配方未实跑，待 Windows 侧实跑
-INFO  动态 R5.5_natboot_dispdone  QEMU 快照二进制缺失（/home/poohfch/qemu/build-fr/qemu-system-fr），配方未实跑，待 Windows 侧实跑
+INFO  动态 R5.1_boot_cf  QEMU 快照二进制缺失（<QEMU_BUILD>/qemu-system-fr），配方未实跑，待 Windows 侧实跑
+INFO  动态 R5.2_evt_400000  QEMU 快照二进制缺失（<QEMU_BUILD>/qemu-system-fr），配方未实跑，待 Windows 侧实跑
+INFO  动态 R5.3_evt_80000  QEMU 快照二进制缺失（<QEMU_BUILD>/qemu-system-fr），配方未实跑，待 Windows 侧实跑
+INFO  动态 R5.4_screen261_dispdone  QEMU 快照二进制缺失（<QEMU_BUILD>/qemu-system-fr），配方未实跑，待 Windows 侧实跑
+INFO  动态 R5.5_natboot_dispdone  QEMU 快照二进制缺失（<QEMU_BUILD>/qemu-system-fr），配方未实跑，待 Windows 侧实跑
 
 ===== 汇总 =====
 PASS=12 FAIL=0 INFO=16

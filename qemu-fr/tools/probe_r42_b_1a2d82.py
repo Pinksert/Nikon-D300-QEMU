@@ -6,7 +6,7 @@
   1. 完整反汇编 0x1A2D82（真实入口/收尾边界、逐条指令、r4 返回值还原、所调子函数影响）；
   2. 还原本函数读写的 aux 行字段（行基址 0x8400 + idx*0x50，偏移/宽度/值来源/门控）；
   3. 跨宽度 store 普查 0x8423=0x98 写者（stb / sth / st/u32、可回收行基址、初始化拷贝、ROM 模板）；
-  4. 既有工件回放：扫描 artifacts / ~/d300work / gate/ctx 日志找 0x1A2D82、0x8423、watch/快照。
+  4. 既有工件回放：扫描 artifacts / <WORK> / gate/ctx 日志找 0x1A2D82、0x8423、watch/快照。
 
 口径（严格边界）：
   * 纯静态 + 既有工件回放，**0 例新 QEMU**（local_qemu_runs=0）；不启动 qemu-system-fr，不改 C/H、
@@ -38,7 +38,7 @@ from fr_emu import TABLE, sx  # noqa: E402
 FW_B = REPO / "data" / "B3000112.bin"
 FW_A = REPO / "data" / "A3000111.bin"
 ART = REPO / "results" / "analysis" / "artifacts" / "r42_b_1a2d82"
-WORK = Path(os.environ.get("D300_WORK", os.path.expanduser("~/d300work")))
+WORK = Path(os.environ.get("D300_WORK", os.path.expanduser("<WORK>")))
 
 BASE_B = 0x40000
 BASE_A = 0x80000
@@ -432,7 +432,7 @@ def main():
         },
         "replay": {"scanned_files": scanned, "mentions": replay_hits,
                    "dynamic_hits": dynamic_hits,
-                   "note": "本地仓库工件 759 文件；6 条文本命中均为静态提及/数值引用（非执行事件）；~/d300work 无 ctx/gate 命中。R37/R41 工件记录自然末态 0x8423=0x98，但无 0x1A2D82 函数入口执行记录。"},
+                   "note": "本地仓库工件 759 文件；6 条文本命中均为静态提及/数值引用（非执行事件）；<WORK> 无 ctx/gate 命中。R37/R41 工件记录自然末态 0x8423=0x98，但无 0x1A2D82 函数入口执行记录。"},
         "conclusion": {"confirmed": confirmed, "candidates": candidates, "open": opens},
         "counts": {"PASS": len(PASS), "FAIL": len(FAIL), "INFO": len(INFOS), "STATIC": len(STATIC)},
         "summary": {"pass": len(PASS), "fail": len(FAIL), "infos": len(INFOS),

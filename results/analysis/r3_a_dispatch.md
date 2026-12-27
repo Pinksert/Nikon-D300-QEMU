@@ -1,8 +1,8 @@
 # R3：A-CPU 接入默认关闭的 0x44 请求调度模型（D300_A_DISPATCH=1）实测
 
-固件 `data/A3000111.bin`（A 段，基址 0x1000），QEMU 源 `/home/poohfch/qemu`，
-构建目录 `/home/poohfch/qemu/build-fr`，二进制 `qemu-system-fr`。工作树
-`D:\Documents\Workbuddy\D300模拟器\D300-emulator-analysis`，WSL Debian。
+固件 `data/A3000111.bin`（A 段，基址 0x1000），QEMU 源 `<QEMU_SRC>`，
+构建目录 `<QEMU_BUILD>`，二进制 `qemu-system-fr`。工作树
+`<REPO>`，WSL Debian。
 
 ## 结论（先给四条）
 
@@ -67,9 +67,9 @@ if (d300_env_on("D300_A_DISPATCH") && cpu != NULL) {
 ### 2.1 同步与重编（WSL Debian）
 
 ```bash
-cd '/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis'
-python3 qemu-fr/tools/install_into_qemu.py /home/poohfch/qemu
-ninja -C /home/poohfch/qemu/build-fr qemu-system-fr
+cd '<WORKSPACE>/D300-emulator-analysis'
+python3 qemu-fr/tools/install_into_qemu.py <QEMU_SRC>
+ninja -C <QEMU_BUILD> qemu-system-fr
 ```
 
 结果：`ninja` rc=0，`qemu-system-fr` 重编成功。
@@ -79,7 +79,7 @@ ninja -C /home/poohfch/qemu/build-fr qemu-system-fr
 探针实际 QEMU 命令形态：
 
 ```
-/home/poohfch/qemu/build-fr/qemu-system-fr -M d300-a -bios data/A3000111.bin \
+<QEMU_BUILD>/qemu-system-fr -M d300-a -bios data/A3000111.bin \
   -display none -S -gdb tcp:127.0.0.1:<port> \
   -monitor unix:<sock>,server=on,wait=off -serial none \
   -D <qemu.log> -d unimp \

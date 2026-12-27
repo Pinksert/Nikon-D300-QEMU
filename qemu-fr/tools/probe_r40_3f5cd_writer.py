@@ -74,8 +74,8 @@ R39_JSON = os.path.join(
 ART = os.path.join(REPO, "results", "analysis", "artifacts",
                    "r40_3f5cd_writer")
 WORK = os.environ.get("D300_R40_WORK",
-                      "/home/poohfch/d300work/r40_3f5cd_writer")
-QEMU = os.environ.get("QEMU") or "/home/poohfch/qemu/build-fr/qemu-system-fr"
+                      "<WORK>/r40_3f5cd_writer")
+QEMU = os.environ.get("QEMU") or "<QEMU_BUILD>/qemu-system-fr"
 
 BASE_A = 0x80000
 BASE_B = 0x40000

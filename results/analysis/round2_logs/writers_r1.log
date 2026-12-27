@@ -1,5 +1,5 @@
 PASS  P0. 固件 Ver.1.12、CRC 重算且修改版 Ver.1.13                                       old=a4a1 new=d3a6
-[aux] 临时目录 /home/poohfch/d300work/d300_aux_2477_7hrmgf50
+[aux] 临时目录 <WORK>/d300_aux_2477_7hrmgf50
 [aux] A：自然启动（D300_DISP_DONE_IRQ=1），观察辅助块写记录与状态位
 PASS  A.1 自然启动就绪（tick≥800、fs=3、D442 bit5）                                       tick=800 fs=3 D442=0xe0
 PASS  A.2 自然流程内三块辅助状态位均为 0（无自发完成）                                               F=0000 1F=0000 B=0000

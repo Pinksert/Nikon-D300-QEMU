@@ -25,13 +25,13 @@
 
 ## 数据来源与口径
 
-| 运行 | 轨迹（WSL `~/d300work/`） | FR 日志 | 步数 | 用途 |
+| 运行 | 轨迹（WSL `<WORK>/`） | FR 日志 | 步数 | 用途 |
 |---|---|---|---|---|
 | **w3（主）** | `w3.tr` | **无**（`w3.log` 是 watch 写日志，不含 FR 行） | 300 万 | 主统计与首次步 |
 | d30b | `d30b.tr` | 无（`/tmp/d30b.log` 审计时已不存在） | 150 万 | 副统计（DEV5C=1） |
 | t24 | `t24.tr` | `/tmp/t24.log`（23:47 时 712 条受理，23:48 WSL `/tmp` 重置后已被清除） | 300 万 | 与 w3 交叉验证、日志口径校准 |
-| native | `native.tr` | `~/d300work/native.log`（132 条受理） | 60 万 | 逐条核对 handler |
-| all | `all.tr` | `~/d300work/all.log`（178 条受理） | 80 万 | 逐条核对 handler |
+| native | `native.tr` | `<WORK>/native.log`（132 条受理） | 60 万 | 逐条核对 handler |
+| all | `all.tr` | `<WORK>/all.log`（178 条受理） | 80 万 | 逐条核对 handler |
 
 口径说明：
 

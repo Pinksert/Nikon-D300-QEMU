@@ -3,7 +3,7 @@
 固件 `data/B3000112.bin`（B 段基址 `0x40000`，大端；与 `B3000111.bin` 静态站点已核对一致）。
 探针 `qemu-fr/tools/probe_r3_key_gate.py`；前置报告
 [`key_physical_nav_r3.md`](key_physical_nav_r3.md)、[`natural_boot_tasks_round2.md`](natural_boot_tasks_round2.md)、
-`KNOWN_ISSUES.md` §一.1 / §一.2 / §三。私有 QEMU `/home/poohfch/qemu/build-fr/qemu-system-fr`。
+`KNOWN_ISSUES.md` §一.1 / §一.2 / §三。私有 QEMU `<QEMU_BUILD>/qemu-system-fr`。
 
 本轮口径：只新增探针 `probe_r3_key_gate.py` 与本报告；未改任何 C/H 源码、未改 KNOWN_ISSUES/README/gate_all.sh；
 未跑全量 `gate_all.sh`；未注入 flag、未直接改 RAM 伪造自然路径。所有实测取值来自探针两轮（idle / 按 OK）。
@@ -276,7 +276,7 @@ A0284 63 处引用中，直接 ST/RMW 站点 9 处：
 
 ```bash
 # 断言静态审计
-cd /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis
+cd <WORKSPACE>/D300-emulator-analysis
 python3 qemu-fr/tools/audit_assertions.py
 
 # R3 门控探针（保留临时目录加 --keep）

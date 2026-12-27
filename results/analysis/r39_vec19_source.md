@@ -3,7 +3,7 @@
 - 轮次：Round 39-A（窄单问，承接 R37/R38 遗留：硅级 raise 源身份未闭环）
 - 日期：2026-12-26
 - 固件：`data/A3000111.bin`（A 段基址 0x80000，大端，只读，524290 B）；夹具 `data/B3000112.bin`（基址 0x40000，只读，7340032 B）
-- QEMU 源码：`/home/poohfch/qemu`（只读，未改任何 C/H、未重建、未下载）；仓库模型目录 `qemu-fr/hw/fr/`
+- QEMU 源码：`<QEMU_SRC>`（只读，未改任何 C/H、未重建、未下载）；仓库模型目录 `qemu-fr/hw/fr/`
 - 探针：`qemu-fr/tools/probe_r39_vec19_source.py`（纯静态普查，0 例 QEMU 动态运行）
 - 工件：`results/analysis/artifacts/r39_vec19_source/r39_vec19_source.json`（≤1MB）
 - 计数：**PASS=7，FAIL=0，INFO=20，STATIC=6**；`py_compile` 通过；探针真实运行退出码 0，末行 `PASS=7 FAIL=0 INFO=20 STATIC=6 -> <json>`
@@ -18,7 +18,7 @@
 
 ## 2. 方法
 
-- **源码普查（模型事实）**：遍历 `/home/poohfch/qemu/hw/fr/*.c`（排除 `.bak` 与注释行），收集所有 `fr_request_irq(...)` 调用点，记录文件:行号、vec 表达式、源码行；再按设备归类 vec 默认值（源码 `#define` / `osd_env_u8` 默认值 / 结构体字段）。
+- **源码普查（模型事实）**：遍历 `qemu/hw/fr/*.c`（排除 `.bak` 与注释行），收集所有 `fr_request_irq(...)` 调用点，记录文件:行号、vec 表达式、源码行；再按设备归类 vec 默认值（源码 `#define` / `osd_env_u8` 默认值 / 结构体字段）。
 - **core 入口核对**：`target/fr/helper.c` 中 `fr_request_irq(env, vec, level)`（line 2064）是唯一受理入口；`inject_force / from_inject` 是独立的诊断注入路径（7 条相关行），绕过 PS I/ILM 门槛，不等同外设自然请求。
 - **固件只读普查（静态事实）**：A 段镜像大端 u32 扫描；向量槽 0x0FFF98 复核为 0x00080B78（与 R37/R38 锚点一致）；A 段绝对指针 `0x000AD430` 出现 0 次（R34 基线复核 PASS）。
 - **锚点回放（既有结论引用，非本轮新解码）**：R34 回调体/注册链/调用者普查，R37 stub 动态边界，R38 注入闭合链。
@@ -102,5 +102,5 @@
 ## 7. 复现与清理
 
 - 复现：`cd <repo> && PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/probe_r39_vec19_source.py`；末行输出计数与 JSON 路径，退出码 0。
-- 临时目录 `/home/poohfch/d300work/r39_vec19_source` 由探针收尾 `shutil.rmtree` 删除；`/tmp` 无本轮临时脚本；探针 `.pyc` / `__pycache__` 已清（`PYTHONDONTWRITEBYTECODE=1`）。
+- 临时目录 `<WORK>/r39_vec19_source` 由探针收尾 `shutil.rmtree` 删除；`/tmp` 无本轮临时脚本；探针 `.pyc` / `__pycache__` 已清（`PYTHONDONTWRITEBYTECODE=1`）。
 - 保留：夹具 `data/B3000112.bin`、`ctx_*.raw`、`gate_*.log` 及既有 r31–r38 工件目录；未触碰上述文件；无残留 `qemu-system-fr` 进程；未改 KNOWN_ISSUES.md / README / 既有报告。

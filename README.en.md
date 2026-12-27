@@ -61,7 +61,7 @@ sudo apt install -y build-essential ninja-build pkg-config git \
                     libglib2.0-dev libpixman-1-dev python3-venv
 
 cd qemu-fr
-bash tools/wsl_build.sh --clone   # shallow-clones v8.2.9 when ~/qemu is missing, injects target and builds with ninja -Werror
+bash tools/wsl_build.sh --clone   # shallow-clones v8.2.9 when <QEMU_SRC> is missing, injects target and builds with ninja -Werror
 bash tools/wsl_smoke.sh           # A-section smoke test
 ```
 
@@ -146,7 +146,7 @@ Performance reference: with `-d` / `trace-insn` off, B-section runs at about **4
 ```bash
 D300_DISPATCH=1 D300_EXPEED_PORTS=1 D300_SER50_IRQ=1 \
 D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
-~/qemu/build-fr/qemu-system-fr -M d300-b -bios data/B3000111.bin \
+qemu-system-fr -M d300-b -bios data/B3000111.bin \
   -global fr-cpu.tick-every=10000
 ```
 
@@ -189,8 +189,8 @@ See [results/ptp/ptp_probe_report.md](results/ptp/ptp_probe_report.md): the devi
 | Location | What's there | Start here |
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | Engineering handover and reverse-engineering topics (incl. [environment-variable tables](qemu-fr/docs/device-env-vars.en.md), [tool inventory](qemu-fr/docs/tools-inventory.en.md), display controller, device acceptance, RealOS scheduling long-form) | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 per-round handover · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
-| [`docs/`](docs/README.md) | Stage docs, upgrade-chain archive and [`progress-log.md`](docs/progress-log.md) (complete Round 2–50 log) | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) · [`ghidra-reconstruction.md`](docs/ghidra-reconstruction.md) (Ghidra 11.3.2 reconstruction map in `D:\Documents\Workbuddy\D300\gh\` outside the repo: FR base `0x80000`/`0x40000`, 11 persistent projects, function tables vs emulator anchors) · [`d300-open-source-references.md`](docs/d300-open-source-references.md) (curated external open-source projects that could improve this emulator: three tiers, gap-to-project quick lookup, already-integrated/excluded list) |
-| [`results/analysis/`](results/analysis/README.md) | **228 topic reports** + [screen gallery](results/analysis/ui_gallery.html) (180 real firmware screens, trilingual) + `screens/` (243 PNG) + `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) topic index |
+| [`docs/`](docs/README.md) | Stage docs, upgrade-chain archive and [`progress-log.md`](docs/progress-log.md) (complete Round 2–50 log) | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) · [`ghidra-reconstruction.md`](docs/ghidra-reconstruction.md) (Ghidra 11.3.2 reconstruction map in `<WORKSPACE>/gh\` outside the repo: FR base `0x80000`/`0x40000`, 11 persistent projects, function tables vs emulator anchors) · [`d300-open-source-references.md`](docs/d300-open-source-references.md) (curated external open-source projects that could improve this emulator: three tiers, gap-to-project quick lookup, already-integrated/excluded list) · [`NO_LOCAL_PATHS.md`](docs/NO_LOCAL_PATHS.md) (**mandatory rule**: no local host paths in uploaded/committed files; verify with `check_local_paths.py` before submitting) |
+| [`results/analysis/`](results/analysis/README.md) | **229 topic reports** + [screen gallery](results/analysis/ui_gallery.html) (180 real firmware screens, trilingual) + `screens/` (243 PNG) + `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) topic index |
 | [`results/`](results/README.md) | Real-device PTP probes, RealOS active stats, archived `frbox/` | [`results/README.md`](results/README.md) |
 | Repository root | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) open issues · [`BUILD.md`](BUILD.md) build entry + history · [`data/README.md`](data/README.md) firmware notes · [`emu/NOTICE.md`](emu/NOTICE.md) license | — |
 

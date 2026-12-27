@@ -105,5 +105,5 @@
 ## 7. 复现与清理
 
 - 复现：`cd <repo> && PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/probe_r38_vec19_closure.py`；末行输出 PASS/FAIL/INFO/STATIC 计数与 JSON 路径，退出码 0。
-- 临时目录 `/home/poohfch/d300work/r38_vec19_closure` 由探针收尾 `shutil.rmtree` 删除；`/tmp/r38_run.log` 为本轮运行日志，已在收尾时清理；探针 `.pyc` / `__pycache__` 已清。
+- 临时目录 `<WORK>/r38_vec19_closure` 由探针收尾 `shutil.rmtree` 删除；`/tmp/r38_run.log` 为本轮运行日志，已在收尾时清理；探针 `.pyc` / `__pycache__` 已清。
 - 保留：夹具 `data/B3000112.bin`、`ctx_*.raw`、`gate_*.log` 及既有 r31–r37 工件目录；未触碰上述文件；无残留 `qemu-system-fr` 进程；未做 git add/commit/push；未改 KNOWN_ISSUES.md / README / 既有报告。

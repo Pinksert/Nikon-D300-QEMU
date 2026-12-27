@@ -1,5 +1,5 @@
-INFO  共享镜像 /home/poohfch/d300work/natfat32/fw_full_src.img: 存在（只读检查，不修改）
-INFO  临时目录: /home/poohfch/d300work/natfat32/fwneg_4464_e9vmysbt
+INFO  共享镜像 <WORK>/natfat32/fw_full_src.img: 存在（只读检查，不修改）
+INFO  临时目录: <WORK>/natfat32/fwneg_4464_e9vmysbt
   [data] missing_none slots=['0x0'] state=0 path=b'' new_cmds=1 writes=0 d442=c0->e0
 PASS  A1. 无升级文件：0x17A60E 返回 0                                         ret=0x0
 PASS  A1. 无升级文件：状态 0x9F59F8B8 保持 0                                    state=0x0

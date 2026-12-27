@@ -53,10 +53,10 @@ if os.path.join(REPO, "emu") not in sys.path:
 from fr_emu import InsnTable  # noqa: E402
 
 ART = Path(REPO) / "results" / "analysis" / "artifacts" / "r26_aux_cross"
-WORK = os.environ.get("D300_R26_WORK", "/home/poohfch/d300work/r26_aux_cross")
+WORK = os.environ.get("D300_R26_WORK", "<WORK>/r26_aux_cross")
 FW_DIR = os.environ.get(
     "D300_R26_FW_DIR",
-    "/mnt/d/Documents/Workbuddy/D300 firmware/D300-64GB-FAT32-analysis/firmware")
+    "<WORKSPACE> firmware/D300-64GB-FAT32-analysis/firmware")
 
 # ---- 段清单：tag / 文件 / 映射基址 / 文件偏移 / 段长 / 角色 / 说明 ----
 # D700 单文件 = A(0x80002B) + B(0x700000B)，B 从文件偏移 0x80002 起（沿用 r25 口径）。

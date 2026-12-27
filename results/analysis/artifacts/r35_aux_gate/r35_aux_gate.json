@@ -2562,7 +2562,7 @@
         "target": "0x1A3916"
       }
     ],
-    "workdir": "/home/poohfch/d300work/r35_aux_gate",
+    "workdir": "<WORK>/r35_aux_gate",
     "crc": {
       "old": "0xA4A1",
       "new": "0xD3A6"
@@ -2596,7 +2596,7 @@
       ],
       "poke": {
         "raw": [
-          "FR-FLASH: 模型启用 base=0x00040000 size=0x800000 img=/home/poohfch/d300work/r35_aux_gate/r35_poke_gate_flash.bin",
+          "FR-FLASH: 模型启用 base=0x00040000 size=0x800000 img=<WORK>/r35_aux_gate/r35_poke_gate_flash.bin",
           "FR: poke-set 1 组（本拍改了 1 组）pc=0x001a3656 第 1 次 steps=1519820"
         ],
         "hit_pcs": [

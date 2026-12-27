@@ -53,7 +53,7 @@ WANT = {0x42E72: "vec0x2C入口", 0x1A4902: "SER事件处理", 0x1A49EA: "set_fl
 
 
 def load(tag):
-    p = os.path.expanduser("~/d300work/uln_%s.tr" % tag)
+    p = os.path.expanduser("<WORK>/uln_%s.tr" % tag)
     pcs = []
     if os.path.exists(p):
         for line in open(p, errors="ignore"):

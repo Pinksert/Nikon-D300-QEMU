@@ -1,6 +1,6 @@
 # R8：断点确认 vec 0x23 ISR→回调槽 `0x3F074`→`wup_tsk(5)@0xA6960`，Task5 被唤醒后仍不到 `set_flg(3)`
 
-- 基线：Round 7（commit `7656ca4`）；固件 `data/A3000111.bin`；动态复用 WSL 既有 `/home/poohfch/qemu/build-fr/qemu-system-fr`，未改模型/未重编译。
+- 基线：Round 7（commit `7656ca4`）；固件 `data/A3000111.bin`；动态复用 WSL 既有 `<QEMU_BUILD>/qemu-system-fr`，未改模型/未重编译。
 - 探针：`qemu-fr/tools/probe_r8_wup_bp.py`（**9 PASS 0 FAIL 2 INFO**，gdbstub Z0 断点）；产物 `results/analysis/artifacts/r8_wup_bp/`。
 
 ## 1. 结论先行（含对 R7 推测的修正）

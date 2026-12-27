@@ -102,4 +102,4 @@ key=`0xFCFF0000`、handler 槽=`0x17926C`（候选 walker 段 #1 序言起点）
   → 0 FAIL；本探针无新增 WARN（既有 75 条 WARN 均属其他探针）。
 - 计数：PASS=14，FAIL=0，INFO=2，STATIC=6；例步数 0（未新跑实例），truncated 不适用。
 - 本轮未改 `KNOWN_ISSUES.md` / `README.md`，未删 `B3000112.bin` / `ctx_*` / `gate_*`；临时目录
-  `/home/poohfch/d300work/r35_walker_table` 已由探针自删，自有 `.pyc` 已清理。
+  `<WORK>/r35_walker_table` 已由探针自删，自有 `.pyc` 已清理。

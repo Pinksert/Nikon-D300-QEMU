@@ -43,7 +43,7 @@
         }
       }
     ],
-    "workdir": "/home/poohfch/d300work/r36_aux_guard",
+    "workdir": "<WORK>/r36_aux_guard",
     "crc": {
       "old": "0xA4A1",
       "new": "0xD3A6"
@@ -78,7 +78,7 @@
       ],
       "poke": {
         "raw": [
-          "FR-FLASH: 模型启用 base=0x00040000 size=0x800000 img=/home/poohfch/d300work/r36_aux_guard/r36_poke_guard_flash.bin",
+          "FR-FLASH: 模型启用 base=0x00040000 size=0x800000 img=<WORK>/r36_aux_guard/r36_poke_guard_flash.bin",
           "FR: poke-set 1 组（本拍改了 1 组）pc=0x001a3656 第 1 次 steps=1539326"
         ],
         "hit_pcs": [

@@ -91,7 +91,7 @@
 
 ### 3.1 用例与方法
 
-- 基线探针 `probe_r23_dev700.py` 范式；QEMU `/home/poohfch/qemu/build-fr/qemu-system-fr`（Debian 发行版）。
+- 基线探针 `probe_r23_dev700.py` 范式；QEMU `<QEMU_BUILD>/qemu-system-fr`（Debian 发行版）。
 - 用例：`off`（自然关，无 `D300_B_DEV700`）、`on`（`D300_B_DEV700=1`）、`inj37`（诊断注入 vec 0x37 一次，at=2,000,000，level 0x18）、`inj38`（诊断注入 vec 0x38 一次）。
 - 观测：ISR `0x172E9E/0x172F2A`、helper `0x4049E`、ISR 链 `0x172E42/0x172E70`、上报 `0x172D12`、启动 `0x170672`、清理 `0x170882`、`sta_tsk8@0x170866`、`ter_tsk8@0x1708F6`、tid8 入口 `0x170A64`、GP 循环 `0x1641B0/0x1641C4`、备选 B `0x17383C`、EE68/EE64/A106B、锚块 EF50/EF70/EFB0、gate5AB0、0x4F/0x482、状态块、TCB `0x68000270`、ICR。
 - 未挂内核 RAM watchpoint（R18-C 陷阱）；未向 RAM/flag 强写。
@@ -157,7 +157,7 @@
 
 ## 6. 验证
 
-- 探针：`PYTHONDONTWRITEBYTECODE=1 D300_QEMU=/home/poohfch/qemu/build-fr/qemu-system-fr python3 -u qemu-fr/tools/probe_r25_dev700_chain.py` → **PASS=31 FAIL=0 INFO=122 STATIC=1**。
+- 探针：`PYTHONDONTWRITEBYTECODE=1 D300_QEMU=<QEMU_BUILD>/qemu-system-fr python3 -u qemu-fr/tools/probe_r25_dev700_chain.py` → **PASS=31 FAIL=0 INFO=122 STATIC=1**。
 - 恒真断言自检：`PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools` → **0 FAIL**（75 WARN 为既有宽捕获提示，不阻断；157 个探针文件）。
 - 静态与动态证据分列：§2 为固件反汇编结论，§3 为 QEMU 快照/诊断观测；注入组未被表述为自然启动或真机行为。
-- 临时目录 `/home/poohfch/d300work/r25_dev700_chain/` 大 trace/raw 已清理；`B3000112.bin`、`ctx_*.raw`、`gate_*.log` 等夹具保留在 `d300work` 根目录。
+- 临时目录 `<WORK>/r25_dev700_chain/` 大 trace/raw 已清理；`B3000112.bin`、`ctx_*.raw`、`gate_*.log` 等夹具保留在 `d300work` 根目录。

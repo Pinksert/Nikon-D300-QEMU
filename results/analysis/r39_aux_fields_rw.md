@@ -94,7 +94,7 @@
 ## 7. 复现与校验
 
 ```bash
-cd "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis"
+cd "<WORKSPACE>/D300-emulator-analysis"
 PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile qemu-fr/tools/probe_r39_aux_fields_rw.py
 PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/probe_r39_aux_fields_rw.py
 PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools
@@ -105,9 +105,9 @@ PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tool
 
 ## 8. 产物（WSL 绝对路径）
 
-- 探针：`/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/qemu-fr/tools/probe_r39_aux_fields_rw.py`
-- 报告：`/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/r39_aux_fields_rw.md`
-- 工件：`/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r39_aux_fields_rw/r39_aux_fields_rw.json`
+- 探针：`<WORKSPACE>/D300-emulator-analysis/qemu-fr/tools/probe_r39_aux_fields_rw.py`
+- 报告：`<WORKSPACE>/D300-emulator-analysis/results/analysis/r39_aux_fields_rw.md`
+- 工件：`<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r39_aux_fields_rw/r39_aux_fields_rw.json`
 
 ## 9. 清理情况
 

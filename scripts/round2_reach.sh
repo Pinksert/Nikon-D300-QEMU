@@ -1,7 +1,7 @@
 #!/bin/bash
 # Round2: 批量 reach.py 任务根可达性（aux3 / aux1-2 链各 PC）
 set -u
-WT="/mnt/d/Documents/Workbuddy/D300/wt-p3"
+WT="<WORKSPACE>/wt-p3"
 cd "$WT/qemu-fr" || exit 1
 OUT="$WT/results/analysis/round2_logs/reach_chain.txt"
 : > "$OUT"

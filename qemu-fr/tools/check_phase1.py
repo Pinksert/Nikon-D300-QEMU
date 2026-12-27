@@ -3,7 +3,7 @@
 """阶段 1 交付物的静态自检（不需要 QEMU 源码树本身，只要它的 decodetree.py）。
 
 用法：
-    python3 tools/check_phase1.py [--qemu ~/qemu] [--decodetree PATH] [--emu PATH]
+    python3 tools/check_phase1.py [--qemu <QEMU_SRC>] [--decodetree PATH] [--emu PATH]
 
 检查项：
   1. 生成器能否重跑，并对 fr30-opc.c + 65,536 半字扫描全绿
@@ -14,7 +14,7 @@
   6. 必填文件是否齐全
 
 decodetree.py 的查找顺序：--decodetree → $QEMU_DECODETREE →
---qemu/scripts/decodetree.py → ~/qemu/scripts/decodetree.py →
+--qemu/scripts/decodetree.py → <QEMU_SRC>/scripts/decodetree.py →
 tools/decodetree-8.2.py（本地开发用的副本，不随仓库提交）。
 找不到就跳过 2/3/4，并明确打印 SKIP，不会假装通过。
 """
@@ -84,7 +84,7 @@ def find_decodetree(explicit, qemu):
         cands.append(os.environ["QEMU_DECODETREE"])
     if qemu:
         cands.append(os.path.join(qemu, "scripts", "decodetree.py"))
-    cands.append(os.path.expanduser("~/qemu/scripts/decodetree.py"))
+    cands.append(os.path.expanduser("<QEMU_SRC>/scripts/decodetree.py"))
     cands.append(os.path.join(ROOT, "tools", "decodetree-8.2.py"))
     for c in cands:
         if c and os.path.exists(c):

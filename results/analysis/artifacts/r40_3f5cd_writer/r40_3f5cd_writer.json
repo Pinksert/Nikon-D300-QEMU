@@ -504,7 +504,7 @@
   "note": "既有 watch 未覆盖 0x3F5CD；工件内 3F5CD 均为静态引用。"
  },
  "live_run": {
-  "qemu": "/home/poohfch/qemu/build-fr/qemu-system-fr",
+  "qemu": "<QEMU_BUILD>/qemu-system-fr",
   "trace_limit": 15000000,
   "duration_s": 3.0,
   "stopped_by": "duration",

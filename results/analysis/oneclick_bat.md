@@ -30,7 +30,7 @@
 - 测试用环境变量：`D300_NO_BROWSER=1`（不开浏览器）、`D300_UI_SECONDS=n`（查看器 n 秒后自动退出）、
   `D300_KEYMAP=path`（备用 keymap）。
 
-前置条件：WSL 中已构建 `~/qemu/build-fr/qemu-system-fr`；Windows PATH 有 Python 3
+前置条件：WSL 中已构建 `qemu-system-fr`；Windows PATH 有 Python 3
 （浏览器模式不需要 Pillow，`d300_view.py` 的 `blit_rgb` 直接拼 RGB）。
 
 ## 2. 新增/修改文件
@@ -60,7 +60,7 @@ bash: -c: line 2: syntax error near unexpected token `2'
 
 ### 3.2 Windows 侧写 live-cmd 与 WSL QEMU 轮询读的 `WinError 5`
 
-一键流程里 `d300_view.py` 跑在 Windows，`op_live_cmd.txt` 位于 `/mnt/d/...`（drvfs），
+一键流程里 `d300_view.py` 跑在 Windows，`op_live_cmd.txt` 位于 `<WORKSPACE>/...`（drvfs），
 QEMU（WSL）每 20ms 轮询读取。当 QEMU 恰好打开目标文件时，Windows 侧 `os.replace(tmp, live)`
 偶发 `[WinError 5] 拒绝访问`（首次自检 17/19，仅 `OK` 一步失败，日志：
 `写 live-cmd 失败 ... [WinError 5] 拒绝访问 ... op_live_cmd.txt.tmp -> op_live_cmd.txt`）。
@@ -97,7 +97,7 @@ QEMU（WSL）每 20ms 轮询读取。当 QEMU 恰好打开目标文件时，Wind
 ### 4.3 隔离与边界
 
 - 自检固定用显示号 7，不影响默认 5901/8765 以及其它显示号；
-- 默认假定 WSL 默认发行版/默认用户（`poohfch`）里 `~/qemu/build-fr/qemu-system-fr` 存在且
+- 默认假定 WSL 默认发行版/默认用户（`<WSL_USER>`）里 `qemu-system-fr` 存在且
   为最新构建；Windows `python` 不存在时回退 `py -3`；
 - `start-d300.bat stop` 会停掉**所有**由本脚本启动的显示号会话（按 `/tmp/d300_ui_*.pid`），
   不影响手工启动的 QEMU。

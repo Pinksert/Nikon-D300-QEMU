@@ -13,7 +13,7 @@
   4. D300_KEY=1 自然按下 OK（线 0x02）后，链上各 PC 命中与可见变化。
 
 运行（WSL，工作目录为工作树）：
-    QEMU=/home/poohfch/qemu-w1/build-fr/qemu-system-fr \\
+    QEMU=<QEMU_SRC>-w1/build-fr/qemu-system-fr \\
         python3 -u qemu-fr/tools/probe_key_nav2.py
 
 静态断言直接读 data/B3000112.bin；运行态断言起 QEMU 自然启动后采样。

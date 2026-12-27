@@ -3,7 +3,7 @@
 """probe_r39_vec19_source.py —— Round 39-A：raise vec 0x19 的全部代码路径与身份判定（静态普查）。
 
 窄单问：A 段 vec 0x19 的“硅级” raise 源身份。
-  - 在 QEMU 源码 /home/poohfch/qemu（只读，不改）与仓库模型 qemu-fr/hw/fr/ 中，
+  - 在 QEMU 源码 <QEMU_SRC>（只读，不改）与仓库模型 qemu-fr/hw/fr/ 中，
     普查所有 fr_request_irq(...) 调用点，逐条记录：文件:行号、vec 表达式、外设身份、
     默认开关、vec 默认值；判定哪条路径能 raise vec 0x19。
   - 固件静态事实来自既有锚点（R34/R37/R38 解码地址），本探针只做只读字节普查复核，
@@ -28,12 +28,12 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 QEMU_FR = os.path.dirname(HERE)
 REPO = os.path.dirname(QEMU_FR)
-QEMU_SRC = os.environ.get("QEMU_SRC", "/home/poohfch/qemu")
+QEMU_SRC = os.environ.get("QEMU_SRC", "<QEMU_SRC>")
 
 FWA = os.path.join(REPO, "data", "A3000111.bin")
 FWB = os.path.join(REPO, "data", "B3000112.bin")
 ART = os.path.join(REPO, "results", "analysis", "artifacts", "r39_vec19_source")
-WORK = os.environ.get("D300_R39_WORK", "/home/poohfch/d300work/r39_vec19_source")
+WORK = os.environ.get("D300_R39_WORK", "<WORK>/r39_vec19_source")
 
 PASS = 0
 FAIL = 0

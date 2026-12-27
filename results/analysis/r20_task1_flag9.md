@@ -2,7 +2,7 @@
 
 - **日期**：2026-12-24　**轮次**：R20-A（紧接 R19 `r19_task1_after534.md`）
 - **范围**：解码 R4 线索 `0x3F15C` 处理器表（25 项）与填充函数 `0x0AD144`；全镜像查找读取/派发该表的函数、循环与 ISR；查清 `0x41A66` 帧缓冲写者与 `0x417F4` 回调注册/派发路径；在 R19 xfer_both 环境上做两组只读对照（`base` 负对照 + `xfer_both`），GDB 仅 `cont` + 只读快照，不挂断点、不改内存、不写 RAM 伪造事件/IRQ。
-- **模型改动**：**本轮未改 C/H 源码、未重建、未下载 QEMU**；沿用既有二进制 `/home/poohfch/qemu/build-fr/qemu-system-fr`。
+- **模型改动**：**本轮未改 C/H 源码、未重建、未下载 QEMU**；沿用既有二进制 `<QEMU_BUILD>/qemu-system-fr`。
 
 ---
 

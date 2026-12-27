@@ -109,14 +109,14 @@ B 段未回收出任何命中 `0x41848..0x4184F` 的写站点；窗地址装载 
 
 ### 交付路径（WSL 绝对路径）
 
-- `/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/qemu-fr/tools/probe_r36_proto4184a.py`
-- `/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/r36_proto4184a.md`
-- `/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r36_proto4184a/r36_proto4184a.json`
+- `<WORKSPACE>/D300-emulator-analysis/qemu-fr/tools/probe_r36_proto4184a.py`
+- `<WORKSPACE>/D300-emulator-analysis/results/analysis/r36_proto4184a.md`
+- `<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r36_proto4184a/r36_proto4184a.json`
 
 - 工件精简说明（收尾）：`static.A/B.unresolved` 全量列表（17,769 + 260,492 条，原始 JSON 约 37MB）在收尾时改为仅保留前 50 条样本，总计数移入 `unresolved_total` 字段；探针重跑 0 例 QEMU，`PASS=5 / FAIL=0 / INFO=68 / STATIC=4` 与结论不变，JSON 约 37KB。
 
 ## 7. 清理情况
 
-- 探针临时工作目录 `/home/poohfch/d300work/r36_proto4184a` 已由探针 `shutil.rmtree` 自删。
-- 未触碰 `/home/poohfch/d300work` 下的 `B3000112.bin`、`ctx_*.raw`、`gate_*.log`；
+- 探针临时工作目录 `<WORK>/r36_proto4184a` 已由探针 `shutil.rmtree` 自删。
+- 未触碰 `<WORK>` 下的 `B3000112.bin`、`ctx_*.raw`、`gate_*.log`；
   未在 `qemu-fr/tools` 遗留 `_r36_*` 临时文件；未改动任何 C/H，未重建 QEMU，未做 git 写操作。

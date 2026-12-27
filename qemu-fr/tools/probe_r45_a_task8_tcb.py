@@ -56,7 +56,7 @@ except Exception as exc:  # pragma: no cover
     sys.exit(2)
 
 os.environ.setdefault('PYTHONDONTWRITEBYTECODE', '1')
-QEMU = os.environ.get('QEMU') or '/home/poohfch/qemu/build-fr/qemu-system-fr'
+QEMU = os.environ.get('QEMU') or '<QEMU_BUILD>/qemu-system-fr'
 FWA = str(REPO / 'data' / 'A3000111.bin')
 BASE_A = 0x80000
 TBR_A = 0xFFC00
@@ -638,7 +638,7 @@ def run_case():
 
 
 ART = str(REPO / 'results' / 'analysis' / 'artifacts' / 'r45_a_task8_tcb')
-WORK = os.environ.get('D300_R45_WORK', '/home/poohfch/d300work/r45_a_task8_tcb')
+WORK = os.environ.get('D300_R45_WORK', '<WORK>/r45_a_task8_tcb')
 
 
 def main():

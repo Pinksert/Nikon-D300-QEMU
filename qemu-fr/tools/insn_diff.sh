@@ -6,7 +6,7 @@
 #   bash tools/insn_diff.sh --only div0s --cases 8
 #   bash tools/insn_diff.sh --demo addn --case-index 5
 #
-# QEMU 二进制默认 ~/qemu/build-fr/qemu-system-fr，可用 QEMU=... 覆盖。
+# QEMU 二进制默认 qemu-system-fr，可用 QEMU=... 覆盖。
 set -uo pipefail
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"     # qemu-fr/
 export QEMU="${QEMU:-$HOME/qemu/build-fr/qemu-system-fr}"

@@ -1,4 +1,4 @@
-固件: /home/poohfch/d300work/B3000112.bin  QEMU: /home/poohfch/qemu-w5/build-fr/qemu-system-fr
+固件: <WORK>/B3000112.bin  QEMU: <QEMU_SRC>-w5/build-fr/qemu-system-fr
 PASS  LB1. 0.5s 扇区擦除跳板完成（虚拟定时器到期，未死锁）                                     marker=0xdeadbeef
 PASS  LB1. busy start 记录 0.5s(500000us) 扇区窗口                              start_us=500000
 PASS  LB1. busy done polls>0 且虚拟耗时≈500000us（窗口按虚拟时钟到期）                    done=(51138695, 500562) wall=1.501s

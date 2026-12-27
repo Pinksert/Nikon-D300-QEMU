@@ -317,5 +317,5 @@ INFO  stub_byte watch 0x9F5A106B                                                
 INFO  stub_byte watch 0x9F5A106B                                                step=446313 pc=0x198038 old=00 new=00
 INFO  stub_byte watch 0x9F5A106B                                                step=1549286 pc=0x170A52 old=00 new=00
 
-INFO  JSON 摘要: /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r20_key_flag12/r20_key_flag12.json
+INFO  JSON 摘要: <WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r20_key_flag12/r20_key_flag12.json
 PASS=42 FAIL=0 INFO=260 STATIC=0

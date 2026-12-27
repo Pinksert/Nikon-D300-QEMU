@@ -1,7 +1,7 @@
 # R12：Task5 七轮状态机闭环——UART1 重武装、`0xA64EA`/vec `0x1E` 第二等待与 `set_flg(3)` 链
 
 日期：2026-12-23
-范围：A 段 `A3000111.bin` + 本地 WSL 既有 QEMU `/home/poohfch/qemu/build-fr/qemu-system-fr`（未重编译）。
+范围：A 段 `A3000111.bin` + 本地 WSL 既有 QEMU `<QEMU_BUILD>/qemu-system-fr`（未重编译）。
 探针：
 
 - `qemu-fr/tools/probe_r12_uart_rearm.py`：**11 PASS / 0 FAIL**（静态指令/向量/槽位断言）

@@ -1,5 +1,5 @@
 PASS  P0 固件版本串 = Ver.1.12
-INFO  临时目录  /home/poohfch/d300work/d300_auxr2_5910_28iei0by
+INFO  临时目录  <WORK>/d300_auxr2_5910_28iei0by
 PASS  A.1 自然启动跑完 800 tick 且 fs=3 / D442 bit5
 PASS  A.2 基线三块影子状态全 0
 INFO  A.3 F 0x400F0000 自然启动 Wa 写笔数  2

@@ -2,7 +2,7 @@
 
 - 日期：2026-12-23
 - 固件：`data/B3000112.bin`（B 段基址 0x40000，大端；文件偏移 = VA − 0x40000），对照 `B3000111.bin`
-- 只读快照二进制：`/home/poohfch/d300work/qemu-system-fr-r3`（与 e5cfd6d 状态一致）
+- 只读快照二进制：`<WORK>/qemu-system-fr-r3`（与 e5cfd6d 状态一致）
 - 探针：`qemu-fr/tools/probe_r4_t19_chain.py`（两轮：idle keys=0x00 / press keys=0x02，gdbstub 仅读观测，未强写 RAM/flag）
 - 证据目录：`results/analysis/artifacts/r4_t19_chain/`
 - 口径：静态推断与实测分开标注；0 命中只记 INFO，不等于站点无效或已确认；本轮未改任何 C/H 源码、未重建 QEMU、未改 KNOWN_ISSUES/README/gate_all.sh、未做 git 操作。

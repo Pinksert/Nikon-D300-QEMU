@@ -37,7 +37,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 QEMU_FR = os.path.dirname(HERE)
 REPO = os.path.dirname(QEMU_FR)
-QEMU = os.environ.get("QEMU", os.path.expanduser("~/qemu/build-fr/qemu-system-fr"))
+QEMU = os.environ.get("QEMU", os.path.expanduser("qemu-system-fr"))
 FW = os.environ.get("BIOS", os.path.join(REPO, "data", "B3000111.bin"))
 WORK = os.path.join(os.path.expanduser("~"), "d300work", "cf")
 SECTOR = 512

@@ -222,4 +222,4 @@ entry8 0x0ACC32
 - 断言审计：`PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools` → 全部探针文件未发现恒真断言；75 条 WARN 为既有基线，本轮新探针未新增 WARN、0 FAIL。
 - trace 完整性：三组用例步数 35,996,346 / 39,996,091 / 35,319,938，均低于上限 36M/40M/40M，`truncated=False`；步数与截断标记见 JSON `cases.<tag>.trace.total_steps / truncated`。
 - 静态复核来源：`emu/fr_emu.InsnTable` 线性解码 `data/A3000111.bin`；命令表/handler 表抽样与 RPC 普查结果写入 JSON `static` 段。
-- 清理：探针正常退出后删除临时 trace/log/进程目录（`/home/poohfch/d300work/r25_task8_dispatch/`）；保留 `B3000112.bin`、`ctx_*.raw`、`gate_*.log` 等 gate 必需夹具。
+- 清理：探针正常退出后删除临时 trace/log/进程目录（`<WORK>/r25_task8_dispatch/`）；保留 `B3000112.bin`、`ctx_*.raw`、`gate_*.log` 等 gate 必需夹具。

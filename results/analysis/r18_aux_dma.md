@@ -1,6 +1,6 @@
 # R18：辅助 DMA（KNOWN_ISSUES §1.3）描述符/命令语义与自然触发再查
 
-> 快照：`/home/poohfch/d300work/r18_aux/qemu-system-fr`（由只读 `/home/poohfch/qemu/build-fr/qemu-system-fr` 复制；未改 C/H 源码、未重建、未做 git 操作）。
+> 快照：`<WORK>/r18_aux/qemu-system-fr`（由只读 `<QEMU_BUILD>/qemu-system-fr` 复制；未改 C/H 源码、未重建、未做 git 操作）。
 > 探针：`qemu-fr/tools/probe_r18_aux_dma.py`；证据：`results/analysis/artifacts/r18_aux_dma/r18_aux_dma.json`。
 > 基线复核：`aux_dma_semantics.md`、`aux_dma_round2.md`、`aux_dma_writers.md`、`r5_aux_dma.md`；模型 `qemu-fr/hw/fr/d300_lcd.c`（辅助通道块在 dispdone 设备内）。
 > 环境（A 侧两轮，R17 完整环境）：`D300_A_ADC=1 D300_A_TICK=1 D300_TIMER_VEC=0x2B D300_TIMER_MS=2 D300_A_DISPATCH=1 D300_A_UART1=1 D300_A_UART1_IRQ=1 D300_A_UART1_SOCK=<sock> D300_A_D592=1 D300_A_AF=1 D300_AUX_DESC_RAM=1`；socket 1.2s 后每 0.20s 送一对 `55 57` 共 7 对，送完再延 1.0s / 3.0s。

@@ -55,7 +55,7 @@ if EMU_DIR not in sys.path:
 
 FWA = os.environ.get("FWA", os.path.join(REPO, "data", "A3000111.bin"))
 QEMU = (os.environ.get("QEMU") or os.environ.get("D300_QEMU")
-        or "/home/poohfch/qemu/build-fr/qemu-system-fr")
+        or "<QEMU_BUILD>/qemu-system-fr")
 
 # ---- 静态校准常量（地址来自既有静态分析，非本探针猜测）----
 FW_BASE = 0x80000

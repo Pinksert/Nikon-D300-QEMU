@@ -10,7 +10,7 @@
   2) call（路径 B）：伪调用一个固件动作/设置函数（如 0x19C3A4 语言装载器），
      可选 --pair-baseline 先跑基线（只跑 step）再跑动作，比较画面或状态字节。
 
-约束：所有 QEMU 串行（fcntl.flock 全局锁 ~/d300work/qemu.lock），每个 QEMU
+约束：所有 QEMU 串行（fcntl.flock 全局锁 <WORK>/qemu.lock），每个 QEMU
 进程 start_new_session + 超时 killpg，单次默认 timeout 12s（<=15s）。
 """
 import argparse
@@ -329,7 +329,7 @@ def main():
     ap.add_argument("--no-baseline", action="store_true",
                     help="cursor 模式：不先跑初始状态（用于快速探测单个状态）")
     ap.add_argument("--no-diff-png", action="store_true", help="不输出差异 PNG")
-    ap.add_argument("--tag", default=None, help="~/d300work 临时前缀（默认 op_<prefix>_<pid>）")
+    ap.add_argument("--tag", default=None, help="<WORK> 临时前缀（默认 op_<prefix>_<pid>）")
     args = ap.parse_args()
 
     if args.timeout > 15.0:

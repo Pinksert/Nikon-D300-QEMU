@@ -38,7 +38,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/probe_r41_1a221e_trigger.py  
 PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/probe_r41_1a221e_trigger.py --no-qemu   # 仅静态
 ```
 
-输出末行 `PASS=7 FAIL=0 INFO=9 STATIC=4 QEMU=1 JSON=...`，退出码 0；临时工作目录 `/home/poohfch/d300work/r41_1a221e_trigger` 运行后自动删除。
+输出末行 `PASS=7 FAIL=0 INFO=9 STATIC=4 QEMU=1 JSON=...`，退出码 0；临时工作目录 `<WORK>/r41_1a221e_trigger` 运行后自动删除。
 
 ## 3. 本轮修复说明
 
@@ -47,4 +47,4 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/probe_r41_1a221e_trigger.py -
 
 ## 4. 清理说明
 
-- 自然例工作目录 `~/d300work/r41_1a221e_trigger` 由探针自动删除；`_r41_run_*.sh` 临时启动脚本与 `/mnt/c/.../Temp/r41_*.out` 由收尾清理删除；保留 `B3000112.bin`、`ctx_*`、`gate_*.log`。
+- 自然例工作目录 `<WORK>/r41_1a221e_trigger` 由探针自动删除；`_r41_run_*.sh` 临时启动脚本与 `<TEMP>/.../Temp/r41_*.out` 由收尾清理删除；保留 `B3000112.bin`、`ctx_*`、`gate_*.log`。

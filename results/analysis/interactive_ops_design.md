@@ -257,7 +257,7 @@ bash qemu-fr/tools/run-ui.sh --op --live-cmd /tmp/op.txt --keymap path/to/keymap
 - **不 exit_tb**：helper 只改 RAM，不改变 PC/寄存器/异常状态；不会覆盖同一 TB 后续探针
   （`evtat`/`callprobe`/`inject`/`tick`）的流程控制。
 - **文件名/路径**：`run-ui.sh` 默认 `op_live_cmd.txt` 放在 `qemu-fr/tools/`（WSL 与 Windows 共用的
-  `/mnt/d/...` 路径）；`--op` 启动时清空；如果同时手动在别处跑了旧 QEMU，旧进程不会读新文件
+  `<WORKSPACE>/...` 路径）；`--op` 启动时清空；如果同时手动在别处跑了旧 QEMU，旧进程不会读新文件
   （属性在启动时定死），重跑即可。运行期生成的 `qemu-fr/tools/op_live_cmd.txt` 是临时文件，
   可自行删除/忽略（本次未修改 `.gitignore` 等共享清单）。
 - **QEMU 日志**：读失败/过大/命令错误/汇总都是 `error_report`（stderr 直接可见）；每条成功命令
@@ -275,7 +275,7 @@ bash qemu-fr/tools/run-ui.sh --op --live-cmd /tmp/op.txt --keymap path/to/keymap
 
 ## 5. 自检结果（本机实际执行）
 
-环境：Windows 侧 `python3`（3.13 + Pillow 13）与 WSL `python3`；QEMU 树在 WSL `~/qemu`
+环境：Windows 侧 `python3`（3.13 + Pillow 13）与 WSL `python3`；QEMU 树在 WSL `<QEMU_SRC>`
 （只读使用其 `build-fr/compile_commands.json` 做语法检查，**未**运行 `ninja`/`rebuild.sh`/
 `install_into_qemu.py`/QEMU 二进制）。
 

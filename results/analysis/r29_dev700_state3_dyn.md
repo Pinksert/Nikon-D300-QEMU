@@ -155,7 +155,7 @@ reglog 在指定 PC 采样 r0/r4/r5/r6/r8/r9/r13/ps；地址经 `r13` 基址寻�
 
 - 完整探针（静态 + 7 个动态用例）：
   ```
-  PYTHONDONTWRITEBYTECODE=1 D300_QEMU=/home/poohfch/qemu/build-fr/qemu-system-fr \
+  PYTHONDONTWRITEBYTECODE=1 D300_QEMU=<QEMU_BUILD>/qemu-system-fr \
     python3 -u qemu-fr/tools/probe_r29_dev700_state3_dyn.py
   ```
   （`--keep` 保留临时工作目录；默认结束后自动 rmtree。）
@@ -165,4 +165,4 @@ reglog 在指定 PC 采样 r0/r4/r5/r6/r8/r9/r13/ps；地址经 `r13` 基址寻�
   ```
   结果：**0 FAIL**；170 个 `.py` 工具文件，75 条既有 W1 宽捕获 WARN 待人工复核（不阻断）；本轮新探针无新增 WARN。
 - 工件：`results/analysis/artifacts/r29_dev700_state3_dyn/r29_dev700_state3_dyn.json`（含静态解码、7 例 reglog/dumpmem/命中计数/状态块与 RAM 扫描结果、字段模型）。
-- 清理：本轮临时工作目录前缀 `/home/poohfch/d300work/r29_dyn_*` 探针结束后自动删除；`/tmp` 下本轮 scratch 脚本已删除。保留 `~/d300work/B3000112.bin`、`ctx_*.raw/json/log`、`gate_*.log` 等 gate 必需夹具；`~/d300work/r29_task8_cmd1validate` 属另一任务，未触碰。
+- 清理：本轮临时工作目录前缀 `<WORK>/r29_dyn_*` 探针结束后自动删除；`/tmp` 下本轮 scratch 脚本已删除。保留 `<WORK>/B3000112.bin`、`ctx_*.raw/json/log`、`gate_*.log` 等 gate 必需夹具；`<WORK>/r29_task8_cmd1validate` 属另一任务，未触碰。

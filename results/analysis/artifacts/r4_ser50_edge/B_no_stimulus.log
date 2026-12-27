@@ -1,7 +1,7 @@
 FR-SER50: vec 0x2C 出口已建（事件字节 0x6B000034，级 0x08）
 FR-CF: ch0 @0x60000000 present=1 status=0x2C sectors=8390656 rw=1
 FR-CF: ch1 @0x61000000 present=0 status=0x80 sectors=0 rw=0
-D300: 固件 /mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/data/B3000111.bin 已装载到 0x00040000（7340032 字节，直接写入 RAM 区）
+D300: 固件 <WORKSPACE>/D300-emulator-analysis/data/B3000111.bin 已装载到 0x00040000（7340032 字节，直接写入 RAM 区）
 FR-DISP: 0x044（请求调度）+ 0x3f4（优先级编码器）已建模
 Invalid write at addr 0x40080000, size 2, region '(null)', reason: rejected
 FR-TICK: vec=0x18 lvl=8 (#1)

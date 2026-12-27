@@ -1,8 +1,8 @@
 # Spansion S29GL064A 固件升级探针：时序 / 故障注入 / 负路径补全报告
 
 - 分支：`agent-r2-3`（基于 main@26c0662）
-- 工作树：`D:\Documents\Workbuddy\D300模拟器\wt-r2-3`
-- WSL 构建树：`/home/poohfch/qemu-w3`（`build-fr/qemu-system-fr`，未重命名/未删除）
+- 工作树：`<WORKSPACE>\wt-r2-3`
+- WSL 构建树：`<QEMU_SRC>-w3`（`build-fr/qemu-system-fr`，未重命名/未删除）
 - 运行时间：2026-12-22
 - 探针：`qemu-fr/tools/probe_fw_update{,_full,_ac50,_faults,_negative}.py`
 
@@ -30,7 +30,7 @@
 
 ## 3. Spansion profile 实跑结果
 
-命令前缀：`QEMU=/home/poohfch/qemu-w3/build-fr/qemu-system-fr python3 -u qemu-fr/tools/<probe>.py --flash-profile spansion_gl064a`
+命令前缀：`QEMU=<QEMU_SRC>-w3/build-fr/qemu-system-fr python3 -u qemu-fr/tools/<probe>.py --flash-profile spansion_gl064a`
 
 | 探针 | 结果 | 关键观测 |
 | --- | --- | --- |
@@ -102,8 +102,8 @@ Spansion 数据手册量级（模型 `spansion` timing profile 默认值）：�
 ## 7. 复现命令
 
 ```bash
-cd '/mnt/d/Documents/Workbuddy/D300模拟器/wt-r2-3'
-export QEMU=/home/poohfch/qemu-w3/build-fr/qemu-system-fr
+cd '<WORKSPACE>/wt-r2-3'
+export QEMU=<QEMU_SRC>-w3/build-fr/qemu-system-fr
 
 # SST 默认（不传 profile，行为基线）
 python3 -u qemu-fr/tools/probe_fw_update_full.py
@@ -119,4 +119,4 @@ python3 -u qemu-fr/tools/probe_fw_update_faults.py  --flash-profile spansion_gl0
 python3 -u qemu-fr/tools/probe_fw_update_negative.py  --flash-profile spansion_gl064a
 ```
 
-探针工作目录镜像/日志在 `~/d300work/natfat32`；本轮回归日志在 `~/d300work/regression/`（`sst_*` / `spn_*`）。
+探针工作目录镜像/日志在 `<WORK>/natfat32`；本轮回归日志在 `<WORK>/regression/`（`sst_*` / `spn_*`）。

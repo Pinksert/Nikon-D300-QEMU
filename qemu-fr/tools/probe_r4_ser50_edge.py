@@ -44,7 +44,7 @@ sys.path.insert(0, str(HERE))
 import probe_natural_fat32 as pnf  # noqa: E402
 
 FW = os.environ.get("BIOS", str(REPO / "data" / "B3000111.bin"))
-QEMU = os.environ.get("QEMU", "/home/poohfch/qemu/build-fr/qemu-system-fr")
+QEMU = os.environ.get("QEMU", "<QEMU_BUILD>/qemu-system-fr")
 TICKS = int(os.environ.get("D300_TIMER_MAX", "400"))
 EDGE_MS = os.environ.get("D300_SER50_STS104_EDGE_MS", "150")
 

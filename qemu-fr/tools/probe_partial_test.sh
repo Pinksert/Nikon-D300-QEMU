@@ -4,7 +4,7 @@
 #
 #   bash tools/probe_partial_test.sh TAG CTX [EXTRA_POKE]
 #
-#   TAG        输出文件前缀（写到 ~/d300work/<TAG>.raw/.json/.log 与 _fb0/1/2.png）
+#   TAG        输出文件前缀（写到 <WORK>/<TAG>.raw/.json/.log 与 _fb0/1/2.png）
 #   CTX        屏幕上下文 C（poke 到 u32[0x9F5A3118]）
 #   EXTRA_POKE 追加到 poke-set 的项（如 "9F5B7BCC:0001,9F597034:0001"）；最多共 8 组
 #

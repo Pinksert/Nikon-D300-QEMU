@@ -1,6 +1,6 @@
 # 物理按键输入线逆向与 `D300_KEY` 模型（2026-12-22）
 
-固件 `data/B3000112.bin`（基址 `0x40000`，大端）；QEMU `/home/poohfch/qemu/build-fr/qemu-system-fr`。
+固件 `data/B3000112.bin`（基址 `0x40000`，大端）；QEMU `<QEMU_BUILD>/qemu-system-fr`。
 本轮新增：`qemu-fr/hw/fr/d300_key.c/.h`（默认关模型）、`qemu-fr/hw/fr/meson.build`、
 `qemu-fr/hw/fr/nikon_d300.c` 最小接入、`qemu-fr/tools/probe_key_matrix.py`（**23/23 PASS**）。
 

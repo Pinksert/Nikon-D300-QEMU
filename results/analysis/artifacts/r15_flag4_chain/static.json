@@ -1,7 +1,7 @@
 {
   "static": {
     "firmware": {
-      "path": "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/data/A3000111.bin",
+      "path": "<WORKSPACE>/D300-emulator-analysis/data/A3000111.bin",
       "size": 524290,
       "base": "0x80000",
       "tbr": "0xFFC00"

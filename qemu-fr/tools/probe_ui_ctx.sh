@@ -37,7 +37,7 @@
 #   ITEMS 每项 name:ctx:fb0_nonzero[:step[:fb1_min]]，step 缺省 0x1FB206（屏幕 11 step），
 #   fb1_min 缺省 75000；start_pause/char_input 用其它屏幕 step（0x216870 / 0x227A62），
 #   它们只部分更新 FB1，故 fb1_min 设 40000。
-#   输出 PNG：~/d300work/ctx_<name>_fb0.png
+#   输出 PNG：<WORK>/ctx_<name>_fb0.png
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WSK="$HOME/d300work"

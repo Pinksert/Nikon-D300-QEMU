@@ -118,13 +118,13 @@
 
 ### 交付路径（WSL 绝对路径）
 
-- `/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/qemu-fr/tools/probe_r38_proto_byte06.py`
-- `/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/r38_proto_byte06.md`
-- `/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r38_proto_byte06/r38_proto_byte06.json`
+- `<WORKSPACE>/D300-emulator-analysis/qemu-fr/tools/probe_r38_proto_byte06.py`
+- `<WORKSPACE>/D300-emulator-analysis/results/analysis/r38_proto_byte06.md`
+- `<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r38_proto_byte06/r38_proto_byte06.json`
 
 ## 8. 清理情况
 
-- 探针临时工作目录 `/home/poohfch/d300work/r38_scratch` 由本轮人工脚本使用，
+- 探针临时工作目录 `<WORK>/r38_scratch` 由本轮人工脚本使用，
   结束后删除；`qemu-fr/tools/__pycache__/` 下本轮 `.pyc` 已移除。
 - 未触碰 `B3000112.bin`、`ctx_*.raw`、`gate_*.log` 及其他轮次既有工件；未改动
   任何 C/H，未重建 QEMU，未做 git add/commit/push。

@@ -38,7 +38,7 @@
 ## 4. 验证结果
 
 - `probe_r68_uart_bgr_timing.py`：**10 PASS / 0 FAIL**（静态 4：11 处 C 锚点、环境变量文档、外部手册来源、既有 BGR 回归锚点；动态 6：公式逐行纯函数核验、UART3 16MHz/24MHz 精确值、默认关零改动、三组 UART BGR 全覆盖），artifact [`r68_uart_bgr_timing.json`](artifacts/r68_uart_bgr_timing/r68_uart_bgr_timing.json)。
-- `ninja -C ~/qemu/build-fr qemu-system-fr`（`-Werror`）：1227/1227 全绿，零告警。
+- `ninja -C <QEMU_BUILD> qemu-system-fr`（`-Werror`）：1227/1227 全绿，零告警。
 - 快速回归全绿：`--spi-selftest` 20/20、`--spi-duplex` 默认 PASS、`probe_acpu_uarts.py` 7/7、`wsl_smoke.sh` 固件装载正常、`py_compile` OK。
 - 审计：`audit_assertions.py` **237 探针 0 FAIL / 75 既有 WARN**（新探针无新增 WARN）、`audit_boundaries.py` `device_vars=184`（+2 为新增两旋钮，已入文档）/ `undocumented_device=31` 不变、文档相对链接 0 broken。
 
@@ -46,4 +46,4 @@
 
 - Φ 真机频率未测定，`D300_A_UART_CLK_HZ` 仍是显式模型旋钮；FR60 分频公式与 D300 FR80 UART 硬件一致性未做硅级验证。
 - 尚未实现脱离客户机 CLK 的自主逐位波形引擎与停止位建模；位/帧时长目前驱动 RX/TX 定时器完成时序，非真实移位寄存器逐位采样。
-- 复现：`QEMU=~/qemu/build-fr/qemu-system-fr python3 qemu-fr/tools/probe_r68_uart_bgr_timing.py`。
+- 复现：`QEMU=qemu-system-fr python3 qemu-fr/tools/probe_r68_uart_bgr_timing.py`。

@@ -45,7 +45,7 @@ R31_JSON = os.path.join(
 ART = os.path.join(REPO, "results", "analysis", "artifacts",
                    "r32_task8_frame2")
 WORK = os.environ.get("D300_R32_WORK",
-                      "/home/poohfch/d300work/r32_task8_frame2")
+                      "<WORK>/r32_task8_frame2")
 
 BASE = 0x80000
 TBR = 0xFFC00

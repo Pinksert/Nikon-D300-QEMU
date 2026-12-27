@@ -89,8 +89,8 @@ RAM_LO, RAM_HI = 0x00002000, 0x0003E000   # 只用 d300-b 低端 RAM（0x1000..0
 M32 = 0xFFFFFFFF
 PS_MASK = 0x001F073F     # 与 target/fr/cpu.h 的 FR_PS_MASK 一致
 
-QEMU = os.environ.get("QEMU", os.path.expanduser("~/qemu/build-fr/qemu-system-fr"))
-WORK = os.environ.get("INSN_DIFF_WORK", os.path.expanduser("~/d300work/insn_diff"))
+QEMU = os.environ.get("QEMU", os.path.expanduser("qemu-system-fr"))
+WORK = os.environ.get("INSN_DIFF_WORK", os.path.expanduser("<WORK>/insn_diff"))
 
 # 控制流 / 陷阱：单指令机制测不了（它们改 PC，"执行完"没有唯一含义）
 CONTROL_NAMES = {

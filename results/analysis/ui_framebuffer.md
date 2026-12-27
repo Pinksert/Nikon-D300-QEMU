@@ -127,7 +127,7 @@ A/B/C 全 PASS
 5. 复现：
    ```bash
    cd qemu-fr && bash tools/probe_ui_fb.sh          # 断言 + A/B 对照（~1s）
-   bash tools/probe_call_ui_fb.sh 4300000 fb 1     # dump + 转 PNG 到 ~/d300work/fb_*.png
+   bash tools/probe_call_ui_fb.sh 4300000 fb 1     # dump + 转 PNG 到 <WORK>/fb_*.png
    ```
 
 

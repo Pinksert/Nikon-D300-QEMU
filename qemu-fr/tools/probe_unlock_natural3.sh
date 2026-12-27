@@ -94,7 +94,7 @@ WANT = {0x42E72: "vec2C入口", 0x1A4902: "ISR子函数", 0x1A4924: "gate1判",
 
 
 def stats(tag):
-    p = os.path.expanduser("~/d300work/uln3_%s.tr" % tag)
+    p = os.path.expanduser("<WORK>/uln3_%s.tr" % tag)
     c = collections.Counter()
     n = 0
     if os.path.exists(p):
@@ -116,7 +116,7 @@ for tag in ("base", "inj_ev", "inj_noev"):
     print("%-8s 条=%-8d %s" % (tag, n, "  ".join("%s=%d" % (WANT[k], c[k]) for k in WANT)))
 
 # 注入落地证据：日志里有没有 "注入请求 vec=0x2C"
-log = os.path.expanduser("~/d300work/uln3_inj_ev.log")
+log = os.path.expanduser("<WORK>/uln3_inj_ev.log")
 if os.path.exists(log):
     hits = [ln.strip() for ln in open(log, errors="ignore") if "注入请求" in ln or "EVT_WR" in ln]
     print("inj_ev 日志相关行（前 6）:")

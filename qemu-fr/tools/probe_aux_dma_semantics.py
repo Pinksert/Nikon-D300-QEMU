@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """probe_aux_dma_semantics.py —— 辅助 DMA 通道语义补全取证（写者链/描述符影子/命令字）
 
-    QEMU=/home/poohfch/qemu-w2/build-fr/qemu-system-fr \
+    QEMU=<QEMU_SRC>-w2/build-fr/qemu-system-fr \
         python3 qemu-fr/tools/probe_aux_dma_semantics.py
 
 静态结论（results/analysis/aux_dma_semantics.md，B3000112.bin 基址 0x40000）：

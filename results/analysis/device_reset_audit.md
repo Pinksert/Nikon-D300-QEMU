@@ -4,7 +4,7 @@
 - 审计范围：`qemu-fr/hw/fr/*.c`（`nikon_d300.c`、`d300_cf.c`、`d300_ser50.c`、`d300_expeed.c`、`d300_expeed_trace.c`/iolog 即 `d300_iolog.c`、`d300_lcd.c`、`d300_disp.c`、`d300_done.c`、`d300_dev5c.c`、`d300_dual60.c`、`d300_ctr5c.c`、`d300_watch.c`、`d300_evt.c`、`d300_ui.c`、`d300_cam.h`、`d300_fwpeer.c`、`d300_flash.c`、`nikon_d300.c` 内 `D300Clk` / 冷复位）、`target/fr/cpu.c`、`target/fr/helper.c`、`target/fr/cpu.h`。
 - 操作纪律：**只读审计**。未修改源码、未重新编译、未 `git commit/push`、未杀任何进程。
 - 进程检查：`pgrep -a qemu-system-fr` 无输出，当前没有运行中的 QEMU 进程。
-- 参考的 QEMU 8.2 复位实现（本机 WSL 源码）：`/home/poohfch/qemu/hw/core/reset.c:74-87`、`/home/poohfch/qemu/system/runstate.c:483-505`、`/home/poohfch/qemu/hw/core/machine.c:1543-1558`、`/home/poohfch/qemu/hw/core/cpu-common.c:112-140`。
+- 参考的 QEMU 8.2 复位实现（本机 WSL 源码）：`<QEMU_SRC>/hw/core/reset.c:74-87`、`<QEMU_SRC>/system/runstate.c:483-505`、`<QEMU_SRC>/hw/core/machine.c:1543-1558`、`<QEMU_SRC>/hw/core/cpu-common.c:112-140`。
 
 ---
 

@@ -80,13 +80,13 @@ STATIC 断言：表 18 字与 `r32_static_tables.md` §1 完全一致；`0x20/0x
 ## 4. 复现命令与清理
 
 ```bash
-cd "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis"
+cd "<WORKSPACE>/D300-emulator-analysis"
 PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile qemu-fr/tools/probe_r32_flag9_eventmap.py
 PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/probe_r32_flag9_eventmap.py
 PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools
 ```
 
-- 临时工作目录：`/home/poohfch/d300work/r32_flag9_eventmap`（探针结束自动 rmtree；`--keep` 保留）。
+- 临时工作目录：`<WORK>/r32_flag9_eventmap`（探针结束自动 rmtree；`--keep` 保留）。
 - 保留未动：`data/B3000112.bin`、`ctx_*.raw`、`gate_*.log` 等既有夹具与工件；本轮未新增 ctx/gate 文件，未改仓库其它文件。
 
 ## 5. 工件索引

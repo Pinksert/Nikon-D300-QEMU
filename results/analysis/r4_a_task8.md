@@ -2,7 +2,7 @@
 
 - 日期：2026-12-23
 - 镜像：`data/A3000111.bin`（A 段，CPU 基址 `0x80000`；任务表 `0xFE0E4`，TCB `0x4699C`）
-- 模型：只读快照 `/home/poohfch/d300work/qemu-system-fr-r3`（与 e5cfd6d 状态一致），未改任何 C/H 源码、未重编、未 git 操作。
+- 模型：只读快照 `<WORK>/qemu-system-fr-r3`（与 e5cfd6d 状态一致），未改任何 C/H 源码、未重编、未 git 操作。
 - 回应：`KNOWN_ISSUES.md §一.1`（P1 A↔B 真实 IPC）——动态核对任务 8 创建/唤醒链在自然启动下走到哪一步，定位缺失触发源。
 - 方法：5 场景自然/诊断跑批（GDB stub + HMP monitor + `-d in_asm` 轨迹），静态反汇编复用 `emu/fr_emu.py`/`fr_dis.py` 与 `qemu-fr/tools/analyze_r3_a_entry.py`。自然运行与注入/替身严格分开；未闭环项只标 INFO，不冒充自然。
 

@@ -56,4 +56,4 @@ Oracle：`frbox.machine.create('d300-b', dispatch=True)` + `load(<stub>)`，
 - `python3 tools/disp_regs_diff.py` → **13/13 PASS**
 - `bash tools/probe_disp.sh` → 固件 A/B/C + 微差分全 PASS
 - `frbox_selftest.test_sched` → 全 OK
-- `bash tools/gate_all.sh` → **32 行全绿**（`~/d300work/gate_35.log`）
+- `bash tools/gate_all.sh` → **32 行全绿**（`<WORK>/gate_35.log`）

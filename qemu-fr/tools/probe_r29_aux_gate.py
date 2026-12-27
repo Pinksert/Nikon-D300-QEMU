@@ -602,7 +602,7 @@ def main():
         info("静态可达 0x%X" % pc, "ok=%s entry=%s hops=%d" % (ok, entry, hops))
     REPORT["static"]["reach"] = reach
 
-    workdir = Path("/home/poohfch/d300work/r29_aux_gate")
+    workdir = Path("<WORK>/r29_aux_gate")
     workdir.mkdir(parents=True, exist_ok=True)
     # 清掉上一轮残留镜像/日志/trace，避免混入本轮样本
     for stale in workdir.iterdir():

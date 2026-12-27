@@ -87,7 +87,7 @@ poke 例 `0x1A3898` 未达，与 R34-A 一致：守卫 `r0==1` 时 fall-through�
 ## 复现与校验
 
 ```bash
-cd "/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis"
+cd "<WORKSPACE>/D300-emulator-analysis"
 PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile qemu-fr/tools/probe_r35_aux_gate.py
 PYTHONDONTWRITEBYTECODE=1 python3 -u qemu-fr/tools/probe_r35_aux_gate.py
 PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools
@@ -98,6 +98,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tool
 
 ## 产物
 
-- 探针：`/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/qemu-fr/tools/probe_r35_aux_gate.py`
-- 报告：`/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/r35_aux_gate.md`
-- 工件：`/mnt/d/Documents/Workbuddy/D300模拟器/D300-emulator-analysis/results/analysis/artifacts/r35_aux_gate/r35_aux_gate.json`
+- 探针：`<WORKSPACE>/D300-emulator-analysis/qemu-fr/tools/probe_r35_aux_gate.py`
+- 报告：`<WORKSPACE>/D300-emulator-analysis/results/analysis/r35_aux_gate.md`
+- 工件：`<WORKSPACE>/D300-emulator-analysis/results/analysis/artifacts/r35_aux_gate/r35_aux_gate.json`

@@ -70,7 +70,7 @@
 
 ### 3.1 用例与方法
 
-- QEMU `/home/poohfch/qemu/build-fr/qemu-system-fr`；`tick-every=10000`，`trace-insn=15,000,000`。
+- QEMU `<QEMU_BUILD>/qemu-system-fr`；`tick-every=10000`，`trace-insn=15,000,000`。
 - 用例：`off`（无 `D300_B_DEV700`）、`on`（`D300_B_DEV700=1`，R26 复现基线）、`on_watch4f`（挂 watch `0x4F` len=1，等价性对照）、`cfA_clr_watch`（poke `4F:!0200` @`0x4049E` + watch `0x4F`，诊断激励）。
 - 未挂内核 RAM 字节 watchpoint（R18-C 陷阱口径）；`0x4F` 属底层 d300-b.mmio RAM，挂 watch 前先做无 watch 基线等价性对照（§3.2）。
 - poke/reglog/dumpmem helper 为“指令执行后”语义；诊断注入 / poke 结果不等同自然启动或真机行为。
@@ -166,7 +166,7 @@
 
 ## 6. 验证 / 清理
 
-- 探针：`PYTHONDONTWRITEBYTECODE=1 D300_QEMU=/home/poohfch/qemu/build-fr/qemu-system-fr python3 -u qemu-fr/tools/probe_r27_dev700_upstream.py` → **PASS=45 FAIL=0 INFO=510 STATIC=16**。
+- 探针：`PYTHONDONTWRITEBYTECODE=1 D300_QEMU=<QEMU_BUILD>/qemu-system-fr python3 -u qemu-fr/tools/probe_r27_dev700_upstream.py` → **PASS=45 FAIL=0 INFO=510 STATIC=16**。
 - 恒真断言自检：`PYTHONDONTWRITEBYTECODE=1 python3 qemu-fr/tools/audit_assertions.py qemu-fr/tools` → **0 FAIL**；新探针无新增 WARN（既有 75 条 W1 宽捕获提示不阻断）。
 - 静态与动态证据分列：§2 为固件反汇编结论，§3 为 QEMU 快照 / 诊断观测；poke/注入组未表述为自然启动或真机行为。
-- 临时目录 `/home/poohfch/d300work/r27_dev700_upstream/` 下 `r27_up_*` 大 trace/raw/img.bin：子代理首轮清理后，扩展用例（§3.5）又残留约 12GB，已由主控收尾时整体删除，`/home/poohfch/d300work` 回到 90M；`B3000112.bin`、`ctx_*.raw`、`gate_*.log` 等夹具保留在 `d300work` 根目录。
+- 临时目录 `<WORK>/r27_dev700_upstream/` 下 `r27_up_*` 大 trace/raw/img.bin：子代理首轮清理后，扩展用例（§3.5）又残留约 12GB，已由主控收尾时整体删除，`<WORK>` 回到 90M；`B3000112.bin`、`ctx_*.raw`、`gate_*.log` 等夹具保留在 `d300work` 根目录。

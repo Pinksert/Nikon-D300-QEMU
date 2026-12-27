@@ -25,7 +25,7 @@ sys.path.insert(0, HERE)
 REPO = os.path.dirname(os.path.dirname(HERE))
 FWA = os.path.join(REPO, "data", "A3000111.bin")
 QEMU = (os.environ.get("QEMU") or os.environ.get("D300_QEMU")
-        or "/home/poohfch/qemu/build-fr/qemu-system-fr")
+        or "<QEMU_BUILD>/qemu-system-fr")
 ART = Path(REPO) / "results" / "analysis" / "artifacts" / "r8_wup_bp"
 PASS = 0
 FAIL = 0

@@ -2,7 +2,7 @@
 
 日期：2026-12-22　分支：`agent-spansion`（工作树 `wt-spansion`）
 固件：`data/B3000111.bin`（7MB 原版，`probe_flash_model.py` 使用）
-QEMU：`/home/poohfch/qemu-w1/build-fr/qemu-system-fr`（本次重建）
+QEMU：`<QEMU_SRC>-w1/build-fr/qemu-system-fr`（本次重建）
 
 改动范围：
 - `qemu-fr/hw/fr/d300_flash.c` / `d300_flash.h`：新增默认关闭的器件 profile

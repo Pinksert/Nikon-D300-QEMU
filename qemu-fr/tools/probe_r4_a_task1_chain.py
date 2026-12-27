@@ -57,7 +57,7 @@ import probe_fw_update_full as pf   # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(HERE))
 # 只读快照二进制（与 build-fr 同为 e5cfd6d 状态；不依赖他人正在重建的 build-fr）
-QEMU = os.environ.get("QEMU", "/home/poohfch/d300work/qemu-system-fr-r3")
+QEMU = os.environ.get("QEMU", "<WORK>/qemu-system-fr-r3")
 FWA = os.environ.get("FWA", os.path.join(REPO, "data", "A3000111.bin"))
 
 TRACE_LIMIT = 2_000_000
