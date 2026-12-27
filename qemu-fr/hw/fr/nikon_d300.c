@@ -37,6 +37,7 @@
 #include "d300_dev5c.h"
 #include "d300_disp.h"
 #include "d300_icr.h"
+#include "d300_dim.h"
 #include "d300_done.h"
 #include "d300_expeed.h"
 #include "d300_iolog.h"
@@ -1926,9 +1927,20 @@ static void d300_a_init(MachineState *machine)
      * BSD0(0 检测)/BSDC(变化点检测)/BSD1 读回保存恢复语义。默认均不建，
      * 逐字节零改动。
      */
+    /*
+     * Round 74：FR60 Delayed Interrupt Module（DICR/DLYI，默认关
+     * D300_A_DIM=1）。固件实测 0x44 写 1 → vec 0x3F 调度器（KI#42），
+     * 本轮锚定到 FR60 Hardware Manual Ch.11 / MB91460 Ch.27 / AN205265
+     * 一手规格，并补 DLYI 读回/软件清除、IOS[0](0x0C03) 选择 ICR23/ICR47
+     * 级别源。与 D300_A_DISPATCH 同映射 0x44 故互斥；默认均不建，零改动。
+     */
+    if (d300_env_on("D300_A_DIM") && cpu != NULL) {
+        d300_add_dim(machine, &cpu->env);
+    }
     if (d300_env_on("D300_A_BSM") && cpu != NULL) {
         d300_add_bsm(machine);
-    } else if (d300_env_on("D300_A_DISPATCH") && cpu != NULL) {
+    } else if (d300_env_on("D300_A_DISPATCH") && cpu != NULL
+               && !d300_env_on("D300_A_DIM")) {
         d300_add_disp(machine, &cpu->env);
     }
     if (uart1 && d300_env_on("D300_A_UART1_IRQ")) {

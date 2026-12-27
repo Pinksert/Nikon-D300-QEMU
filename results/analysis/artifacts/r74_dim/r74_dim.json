@@ -1,0 +1,392 @@
+{
+  "round": 74,
+  "reference": "docs/d300-open-source-references.md §1 first tier: Fujitsu/Infineon FR60 Hardware Manual Ch.11 §11.1 / MB91460 FR60 User Manual Ch.27 / AN205265 §2.2-2.3 (Delayed Interrupt Module DICR/DLYI)",
+  "pass": 23,
+  "fail": 0,
+  "checks": [
+    {
+      "name": "静态:d300_dim.c 纯函数/自检/手册锚点齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_dim.h 四寄存器与 vec 0x3F 正确",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:nikon_d300.c 默认关 D300_A_DIM 接线",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:D300_A_DIM 与 D300_A_DISPATCH 互斥",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:meson.build 纳入 d300_dim.c",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_DIM=1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_DIM_SELFTEST=1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_DIM_IOS=1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:纯函数重放 12 条 FR60 手册/固件样例 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:DICR 掩码非恒真（0x01→1、0xFE→0、0xFF→1）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:ICR 钳位与反事实（0x0F→0x10≠0x0F、0x17→0x17）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:IOS[0] 级别源切换反事实（ICR23=0x1F, ICR47=0x1E）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:开 DIM 自检重放全部 12 条手册/固件样例",
+      "ok": true,
+      "detail": "got=12 expect=12"
+    },
+    {
+      "name": "动态:12 条 FR-DIM-TEST 经真实 MMIO 读写 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:每条 tag/reg/expect 与手册样例表一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:DIM 建模日志存在（默认关开关生效）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:钳位/掩码/清除样例均 PASS（非恒真）",
+      "ok": true,
+      "detail": "['dicr_all_ones_mask', 'dicr_dlyi_set', 'dicr_manual_clear', 'dicr_reset_0', 'dicr_upper_write0', 'icr23_clamp_0F', 'icr23_fw_17', 'icr23_reset_1F', 'icr47_fw_1E', 'ios0_set_1', 'ios_reset_0', 'ios_upper_mask']"
+    },
+    {
+      "name": "动态:IOS=1 客户机自然写 ICR23=0x1F 与 ICR47=0x1E",
+      "ok": true,
+      "detail": "[{'icr': '23', 'addr': '457', 'raw': '1f', 'stored': '1f', 'ios0': '1', 'level': 31}, {'icr': '47', 'addr': '46f', 'raw': '1f', 'stored': '1f', 'ios0': '1', 'level': 31}, {'icr': '47', 'addr': '46f', 'raw': '1e', 'stored': '1e', 'ios0': '1', 'level': 30}]"
+    },
+    {
+      "name": "动态:IOS=1 客户机自然 0x44=1 按 ICR47=0x1E 投递 level=30",
+      "ok": true,
+      "detail": "[{'addr': '044', 'raw': '01', 'dlyi': 1, 'level': '30', 'icr': '47', 'icraddr': '46f', 'icrval': '1e', 'ios0': '1', 'action': 'raise', 'prev': 0}, {'addr': '044', 'raw': '01', 'dlyi': 1, 'level': '30', 'icr': '47', 'icraddr': '46f', 'icrval': '1e', 'ios0': '1', 'action': 'raise', 'prev': 1}, {'addr': '044', 'raw': '01', 'dlyi': 1, 'level': '30', 'icr': '47', 'icraddr': '46f', 'icrval': '1e', 'ios0': '1', 'action': 'raise', 'prev': 1}]"
+    },
+    {
+      "name": "动态:IOS=1 客户机 0x44=0 软件清除 DLYI（非恒真 raise/clear）",
+      "ok": true,
+      "detail": "raises=3 clears=1"
+    },
+    {
+      "name": "动态:客户机 DICR 与 ICR 写多值一致（地址/钳位/时序 level 核验）",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:IOS=0 反事实——ICR23=0x1F 时 0x44=1 不投递（disabled）",
+      "ok": true,
+      "detail": "[{'addr': '044', 'raw': '01', 'dlyi': 1, 'level': '31', 'icr': '23', 'icraddr': '457', 'icrval': '1f', 'ios0': '0', 'action': 'disabled', 'prev': 0}, {'addr': '044', 'raw': '01', 'dlyi': 1, 'level': '31', 'icr': '23', 'icraddr': '457', 'icrval': '1f', 'ios0': '0', 'action': 'disabled', 'prev': 1}, {'addr': '044', 'raw': '01', 'dlyi': 1, 'level': '31', 'icr': '23', 'icraddr': '457', 'icrval': '1f', 'ios0': '0', 'action': 'disabled', 'prev': 1}]"
+    },
+    {
+      "name": "动态:默认关组 0 条 FR-DIM 行（零回归）",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "static": {
+    "anchors_checked": 12,
+    "manual_vectors": 12
+  },
+  "dynamic": {
+    "selftest": {
+      "test_count": 12,
+      "tests": [
+        {
+          "tag": "dicr_reset_0",
+          "reg": "044",
+          "got": "00",
+          "expect": "00",
+          "level": 31,
+          "enabled": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "dicr_upper_write0",
+          "reg": "044",
+          "got": "00",
+          "expect": "00",
+          "level": 31,
+          "enabled": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "dicr_dlyi_set",
+          "reg": "044",
+          "got": "01",
+          "expect": "01",
+          "level": 31,
+          "enabled": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "dicr_all_ones_mask",
+          "reg": "044",
+          "got": "01",
+          "expect": "01",
+          "level": 31,
+          "enabled": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "dicr_manual_clear",
+          "reg": "044",
+          "got": "00",
+          "expect": "00",
+          "level": 31,
+          "enabled": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "icr23_reset_1F",
+          "reg": "457",
+          "got": "1f",
+          "expect": "1f",
+          "level": 31,
+          "enabled": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "icr23_clamp_0F",
+          "reg": "457",
+          "got": "10",
+          "expect": "10",
+          "level": 16,
+          "enabled": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "icr23_fw_17",
+          "reg": "457",
+          "got": "17",
+          "expect": "17",
+          "level": 23,
+          "enabled": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "icr47_fw_1E",
+          "reg": "46f",
+          "got": "1e",
+          "expect": "1e",
+          "level": 23,
+          "enabled": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "ios_reset_0",
+          "reg": "c03",
+          "got": "00",
+          "expect": "00",
+          "level": 23,
+          "enabled": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "ios0_set_1",
+          "reg": "c03",
+          "got": "01",
+          "expect": "01",
+          "level": 30,
+          "enabled": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "ios_upper_mask",
+          "reg": "c03",
+          "got": "00",
+          "expect": "00",
+          "level": 23,
+          "enabled": 1,
+          "verdict": "PASS"
+        }
+      ],
+      "modeled": [
+        "FR-DIM: 0x044(DICR)/0x457(ICR23)/0x46f(ICR47)/0xc03(IOS[0]) vec=0x3f（FR60 Delayed Interrupt Module，默认关）已建模"
+      ]
+    },
+    "ios": {
+      "icrs": [
+        {
+          "icr": "23",
+          "addr": "457",
+          "raw": "1f",
+          "stored": "1f",
+          "ios0": "1",
+          "level": 31
+        },
+        {
+          "icr": "47",
+          "addr": "46f",
+          "raw": "1f",
+          "stored": "1f",
+          "ios0": "1",
+          "level": 31
+        },
+        {
+          "icr": "47",
+          "addr": "46f",
+          "raw": "1e",
+          "stored": "1e",
+          "ios0": "1",
+          "level": 30
+        }
+      ],
+      "dicr": [
+        {
+          "addr": "044",
+          "raw": "01",
+          "dlyi": 1,
+          "level": "30",
+          "icr": "47",
+          "icraddr": "46f",
+          "icrval": "1e",
+          "ios0": "1",
+          "action": "raise",
+          "prev": 0
+        },
+        {
+          "addr": "044",
+          "raw": "01",
+          "dlyi": 1,
+          "level": "30",
+          "icr": "47",
+          "icraddr": "46f",
+          "icrval": "1e",
+          "ios0": "1",
+          "action": "raise",
+          "prev": 1
+        },
+        {
+          "addr": "044",
+          "raw": "01",
+          "dlyi": 1,
+          "level": "30",
+          "icr": "47",
+          "icraddr": "46f",
+          "icrval": "1e",
+          "ios0": "1",
+          "action": "raise",
+          "prev": 1
+        },
+        {
+          "addr": "044",
+          "raw": "00",
+          "dlyi": 0,
+          "level": null,
+          "icr": null,
+          "icraddr": null,
+          "icrval": null,
+          "ios0": null,
+          "action": "clear",
+          "prev": 1
+        }
+      ]
+    },
+    "defaultios": {
+      "icrs": [
+        {
+          "icr": "23",
+          "addr": "457",
+          "raw": "1f",
+          "stored": "1f",
+          "ios0": "0",
+          "level": 31
+        },
+        {
+          "icr": "47",
+          "addr": "46f",
+          "raw": "1f",
+          "stored": "1f",
+          "ios0": "0",
+          "level": 31
+        },
+        {
+          "icr": "47",
+          "addr": "46f",
+          "raw": "1e",
+          "stored": "1e",
+          "ios0": "0",
+          "level": 31
+        }
+      ],
+      "dicr": [
+        {
+          "addr": "044",
+          "raw": "01",
+          "dlyi": 1,
+          "level": "31",
+          "icr": "23",
+          "icraddr": "457",
+          "icrval": "1f",
+          "ios0": "0",
+          "action": "disabled",
+          "prev": 0
+        },
+        {
+          "addr": "044",
+          "raw": "01",
+          "dlyi": 1,
+          "level": "31",
+          "icr": "23",
+          "icraddr": "457",
+          "icrval": "1f",
+          "ios0": "0",
+          "action": "disabled",
+          "prev": 1
+        },
+        {
+          "addr": "044",
+          "raw": "01",
+          "dlyi": 1,
+          "level": "31",
+          "icr": "23",
+          "icraddr": "457",
+          "icrval": "1f",
+          "ios0": "0",
+          "action": "disabled",
+          "prev": 1
+        }
+      ]
+    },
+    "off": {
+      "dim_lines": []
+    }
+  }
+}

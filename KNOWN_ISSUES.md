@@ -143,6 +143,17 @@
   `probe_r73_icr.py` **22 PASS / 0 FAIL**，见 [`r73_icr.md`](results/analysis/r73_icr.md)。
   **仍开放**：不接管 `fr_request_irq` 仲裁（各设备中断级别仍按既有硬编码），ICR 与设备
   实际请求级别未建立动态联动；bit[7:5] 读回 0、未做真机硅级测定。
+- **Delayed Interrupt Module（DICR/DLYI）**：Round 74 依据 FR60 Hardware Manual
+  Ch.11 §11.1 / MB91460 Ch.27 / AN205265 §2.2–2.3，把 KI#42 的 `0x44` 请求调度
+  替身正式锚定为 Delayed Interrupt Control Register（默认关 `D300_A_DIM=1`）：
+  `0x44` DICR bit0 DLYI（bit[7:1] 未定义读回 0，写 1 产生 vec `0x3F` 请求、
+  写 0 由软件清除且不自清）、`0x0C03` IOS[0] 选择级别源（0→ICR23 `0x457`、
+  1→ICR47 `0x46F`，钳位 `max(raw&0x1F,16)`、31 禁用）；`D300_A_DIM_IOS=1`
+  预置 IOS[0]=1 复现客户机自然 `ICR47=0x1E` → `0x44=1` level 30 投递 → `0x44=0`
+  清除链，`D300_A_DIM_SELFTEST=1` 重放 12 条手册样例（`probe_r74_dim.py`
+  **23 PASS / 0 FAIL**，见 [`r74_dim.md`](results/analysis/r74_dim.md)）。
+  **仍开放**：IOS[0] 真机置位来源未定位、D300_A_DISPATCH 互斥未同时建模、
+  `0x38` 别名未建、未建独立 DIM 延迟队列、未做硅级测定。
 - 详见 [`ser50_baud_timing.md`](results/analysis/ser50_baud_timing.md)。
 
 ### 5. `[OPEN]` Flash/升级链路剩余的验证边界（P2）

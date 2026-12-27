@@ -7,7 +7,7 @@
 
 > **唯一运行时为 QEMU 8.2+ `fr-softmmu`（`qemu-system-fr`）**，支持 Nikon D300 A/B 两段大端序固件（`-M d300-a` / `-M d300-b`）。早期纯 Python 实现 `emu/frbox` 仅保留为**只读 Oracle**，用于生成黄金快照与校验基准。
 
-| 维度 | 现状（2026-12-27，Round 67） |
+| 维度 | 现状（2026-12-27，Round 74） |
 | --- | --- |
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
@@ -47,9 +47,9 @@
 
 ## 当前状态
 
-**最新提交**：Round 73（2026-12-27）——依据 [`docs/d300-open-source-references.md`](docs/d300-open-source-references.md) 第一梯队 Infineon FR60 MB91460 Ch.24 §4.1 / MB91470/480 Ch.6 / AN205263 §2.5.3 Table 7，落地 B 侧 `0x440..0x47F` 的 ICR00–ICR63 中断控制寄存器默认关模型（`D300_ICR=1`，ICRnn 对应 vec 16+nn，`max(raw&0x1F,16)` 钳位软件不可写 <16 级别、写 `0x0F`→`0x10`，复位 `0x1F` 禁用；`D300_ICR_SELFTEST=1` 经真实 MMIO 读写函数重放 10 条样例）。固件实测 `0x448`/`0x455`/`0x457`/`0x467`/`0x468` 全部命中，客户机自然写多值非恒真、默认关 0 行零回归（`probe_r73_icr.py` **22 PASS / 0 FAIL**，`-Werror` 编译全绿，不接管 `fr_request_irq` 仲裁）。本轮同时把 [外部项目汇总文档](docs/d300-open-source-references.md) §4.5 补齐「已借鉴并落地清单」（R68–R73 逐轮标注一手来源、开关、探针与报告，避免重复引入）。随后清理历史交接包 `docs/handover-20261226/`（第 1–29 节旧快照，仅 1 处引用、已由 `KNOWN_ISSUES.md` 与归档承接）；`docs/archive/` 仍被 README、KNOWN_ISSUES、BUILD 等活跃文档引用，保留不动。当前主线：A↔B 已确认为 1 字节全双工 SPI 移位寄存器，`cmd 0x02` 双固件自然通过；`cmd 0x03+` 推进收敛到 `[0x41A5E]` 自然推进到 cmd5/cmd7、Task8 自然激活与 A Task8 / B tid8 外设事件源缺口；P2 外设时序按 FR60/FR80 手册持续加固（Φ 真机未测定、自主逐位波形仍开放）。**上传硬性规定（写死）**：① 每次上传必须同步更新本 README「当前状态」段；② 全仓禁止本地路径。提交前跑 `check_upload_rules.py` 至 PASS（见 [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md)）。本轮同步全仓 README 至 Round 73 现状：`qemu-fr/README.md` 补文首当前状态与可移植路径及文末入口、`results/README.md` 与 `docs/README.md` 更新过时计数/轮次、`qemu-fr/docs/README.md` 补基线入口。新增 [`qemu-fr/tools/clean_gate_cache.sh`](qemu-fr/tools/clean_gate_cache.sh)：全量 gate 后清理运行期缓存（默认干跑，`--apply` 清 `__pycache__` 与 `/tmp` 诊断文件，可选开关清历史 QEMU 构建副本与旧探针工作目录，绝不碰受跟踪产物、生产 QEMU 与固件镜像）；每小时定时任务已接入「每 50 轮全量 gate（Round 123/173/…）→ gate 后清缓存 → 继续」节奏。
+**最新提交**：Round 74（2026-12-27）——依据 [`docs/d300-open-source-references.md`](docs/d300-open-source-references.md) 第一梯队 Fujitsu/Infineon FR60 Hardware Manual Ch.11 §11.1 / MB91460 Ch.27 / AN205265 §2.2–2.3，把 KI#42 的 `0x44` 请求调度替身正式锚定为 Delayed Interrupt Module（DICR/DLYI，默认关 `D300_A_DIM=1`）：`0x44` DICR bit0 DLYI（bit[7:1] 未定义读回 0，写 1 投递 vec `0x3F`、写 0 软件清除且不自清）、`0x0C03` IOS[0] 选择级别源（0→ICR23 `0x457`、1→ICR47 `0x46F`，`max(raw&0x1F,16)` 钳位、31 禁用；`D300_A_DIM_IOS=1` 预置 REALOS 兼容位）；与 `D300_A_DISPATCH` 互斥、默认关逐字节零改动。客户机自然写 `ICR47=0x1E` → `0x44=1` 以 level 30 投递 → `0x44=0` 清除，IOS=0 反事实不投递，12 条自检样例与 23 项断言全 PASS（`probe_r74_dim.py` **23 PASS / 0 FAIL**，`-Werror` 编译全绿）。上一轮 Round 73 落地 B 侧 `0x440..0x47F` ICR00–ICR63 中断控制寄存器（`D300_ICR=1`，`probe_r73_icr.py` 22 PASS）并补齐外部汇总 §4.5「已借鉴并落地清单」（R68–R74 一手来源逐轮标注）。当前主线：A↔B 已确认为 1 字节全双工 SPI 移位寄存器，`cmd 0x02` 双固件自然通过；`cmd 0x03+` 推进收敛到 `[0x41A5E]` 自然推进到 cmd5/cmd7、Task8 自然激活与 A Task8 / B tid8 外设事件源缺口；P2 外设时序按 FR60/FR80 手册持续加固（Φ 真机未测定、自主逐位波形仍开放）。**上传硬性规定（写死）**：① 每次上传必须同步更新本 README「当前状态」段；② 全仓禁止本地路径。提交前跑 `check_upload_rules.py` 至 PASS（见 [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md)）。全量 gate 仍为 71 维全绿，快速验证（`--spi-selftest` 20/20、`--spi-duplex` 默认 PASS、`probe_acpu_uarts.py` 7/7、245 探针 0 FAIL/75 既有 WARN）全绿；按约定普通轮次不跑全量 `gate_all.sh`。新增 [`qemu-fr/tools/clean_gate_cache.sh`](qemu-fr/tools/clean_gate_cache.sh)：全量 gate 后清理运行期缓存（默认干跑，`--apply` 清 `__pycache__` 与 `/tmp` 诊断文件，可选开关清历史 QEMU 构建副本与旧探针工作目录，绝不碰受跟踪产物、生产 QEMU 与固件镜像）；每小时定时任务已接入「每 50 轮全量 gate（Round 123/173/…）→ gate 后清缓存 → 继续」节奏。
 
-**文档分工（README 不随轮次膨胀）**：本文件只维护当前状态与入口，不逐轮追加长段落；活跃问题与验证边界见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，Round 2–73 逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)，逐轮取证明细见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md)。
+**文档分工（README 不随轮次膨胀）**：本文件只维护当前状态与入口，不逐轮追加长段落；活跃问题与验证边界见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，Round 2–74 逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)，逐轮取证明细见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md)。
 
 ## 快速开始
 
