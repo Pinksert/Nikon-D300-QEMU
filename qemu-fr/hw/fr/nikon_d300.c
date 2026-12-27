@@ -46,6 +46,7 @@
 #include "d300_uart_frii.h"
 #include "d300_uart_rtx.h"
 #include "d300_uart_wave.h"
+#include "d300_uart_rxwave.h"
 #include "d300_dim.h"
 #include "d300_done.h"
 #include "d300_expeed.h"
@@ -1191,6 +1192,10 @@ typedef struct D300AUart {
      * 仅 UART1(reg_size>=16) 在 TDR 写路径按 SMR/ESCR/data 输出 WAVE-STATE
      * 诊断；默认 wave==0 逐字节零改动、无新定时器/IRQ。 */
     int wave;
+    /* Round 85: FR80 逐位 RX NRZ 波形采样与 PE/FRE 误码检测引擎（默认关
+     * D300_A_UART_RXWAVE=1）。仅 UART1(reg_size>=16) 在 RX 字节路径输出
+     * RXWAVE-STATE 诊断；默认 rxwave==0 逐字节零改动、无新定时器/IRQ。 */
+    int rxwave;
 } D300AUart;
 
 /* 零延迟单字节映射，结果写 out[0]，恒返回 1。
@@ -1423,6 +1428,44 @@ static void d300_a_uart_wave_diag(D300AUart *u, uint8_t data)
                   d300_uart_wave_msb_first(smr) ? 1 : 0, bits);
 }
 
+/* Round 85：FR80 MB91610 §24.5.1 Fig.24-13 / §24.4.3 Table 24-7 /
+ * §24.4.4 Table 24-8 / §24.6 Fig.24-21 逐位 RX NRZ 采样与 PE/FRE 诊断行。
+ * 用 Round 84 逐位波形引擎按当前 SMR/ESCR/data 生成 0/1 逻辑电平序列，
+ * 再以 RX 采样纯函数做去反相/位序重组/校验与停止位核验；仅启用新模型
+ * （u->rxwave）且 UART1 RX 字节路径调用，输出纯函数全部输入与结果供探针
+ * 逐行确定性重放；默认关路径不调用。 */
+static void d300_a_uart_rxwave_diag(D300AUart *u, uint8_t data)
+{
+    uint8_t smr = u->regs[3];
+    uint8_t escr = u->regs[1];
+    int len = d300_uart_wave_len(smr, escr);
+    uint8_t bits[16] = { 0 };
+    uint8_t err, ssr;
+    uint16_t dec;
+    int pos;
+
+    if (len <= 0 || len > (int)sizeof(bits)) {
+        return;
+    }
+    for (pos = 0; pos < len; pos++) {
+        bits[pos] = d300_uart_wave_bit(smr, escr, data, pos);
+    }
+    err = d300_uart_rxwave_errors(smr, escr, bits);
+    dec = d300_uart_rxwave_decode(smr, escr, bits);
+    ssr = d300_uart_rxwave_ssr_on_frame(u->regs[0], smr, escr, bits,
+                                        (u->regs[0] & D300_UART_SSR_RDRF) != 0);
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-A-UART[0x%05llx]: RXWAVE-STATE smr=0x%02x escr=0x%02x "
+                  "data=0x%02x ssr_in=0x%02x len=%d start_ok=%u parity_ok=%u "
+                  "stop_ok=%u err=0x%02x decoded=0x%03x ssr=0x%02x\n",
+                  (unsigned long long)u->base, smr, escr, data, u->regs[0],
+                  len,
+                  d300_uart_rxwave_start_ok(escr, bits) ? 1 : 0,
+                  d300_uart_rxwave_parity_ok(smr, escr, bits) ? 1 : 0,
+                  d300_uart_rxwave_stop_ok(smr, escr, bits) ? 1 : 0,
+                  err, (unsigned)dec, ssr);
+}
+
 /* Round 83：按当前 FCR0/FCR1 与指针快照推进 RTX 状态（仅 FCR0 写路径调用）。
  * Table 24-46：FSET=1 保存读指针；写 1 到 FLST 或对应 FCLx 复位 FLST；
  * FLD=1 且 FLST=0 且发送 FIFO 禁能时重载读指针。 */
@@ -1451,6 +1494,10 @@ static void d300_a_uart_rx_poll(D300AUart *u)
         }
         uint8_t b;
         d300_a_uart_ipc_remap(u, rx, &b);
+        if (u->rxwave && u->reg_size >= 16
+            && d300_env_on("D300_A_UART_RXWAVE_LOG")) {
+            d300_a_uart_rxwave_diag(u, b);
+        }
         if (u->ssr_ore) {
             /* FR80 Table 24-7 / Fig.24-13：RDRF=1 时又来新字节 → ORE=1。 */
             uint8_t prev = u->regs[0];
@@ -1980,6 +2027,8 @@ static D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
     u->rtx = d300_env_on("D300_A_UART_RTX");
     /* Round 84：FR80 逐位 TX NRZ 波形引擎，默认关 D300_A_UART_WAVE=1。 */
     u->wave = d300_env_on("D300_A_UART_WAVE");
+    /* Round 85：FR80 逐位 RX NRZ 采样与 PE/FRE 误码检测，默认关 D300_A_UART_RXWAVE=1。 */
+    u->rxwave = d300_env_on("D300_A_UART_RXWAVE");
     if (sp && sp[0]) {
         int fd = socket(AF_UNIX, SOCK_STREAM, 0);
         if (fd >= 0) {
@@ -2319,6 +2368,12 @@ static void d300_a_init(MachineState *machine)
     if (d300_env_on("D300_A_UART_WAVE")
         && d300_env_on("D300_A_UART_WAVE_SELFTEST")) {
         d300_uart_wave_selftest();
+    }
+    /* Round 85：设备级一次性自检（D300_A_UART_RXWAVE_SELFTEST=1），
+     * 经真实纯函数重放 14 条 FR80 Fig.24-13 / Table 24-7/24-8 接收误码样例。 */
+    if (d300_env_on("D300_A_UART_RXWAVE")
+        && d300_env_on("D300_A_UART_RXWAVE_SELFTEST")) {
+        d300_uart_rxwave_selftest();
     }
     if (d300_env_on("D300_A_AF")) {
         D300AAf *a = g_new0(D300AAf, 1);

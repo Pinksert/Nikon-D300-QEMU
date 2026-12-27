@@ -1,0 +1,477 @@
+{
+  "round": 85,
+  "topic": "FR80 MB91610 UART bit-by-bit RX NRZ sampling / PE / FRE error detection",
+  "spec": "MB91610 FR80 Hardware Manual Ch.24 §24.5.1 Fig.24-13 / §24.4.3 Table 24-7 / §24.4.4 Table 24-8 / §24.6 Fig.24-21 / §24.5 Table 24-12",
+  "pass": 20,
+  "fail": 0,
+  "static": {
+    "manual_vectors": 14
+  },
+  "dynamic": {
+    "selftest": {
+      "test_count": 14,
+      "tests": [
+        {
+          "tag": "8n1_0x55_ok",
+          "smr": 0,
+          "escr": 0,
+          "ssr_in": 0,
+          "rdrf_was": 0,
+          "nbits": 10,
+          "err": 0,
+          "expect_err": 0,
+          "data": 85,
+          "expect_data": 85,
+          "ssr": 4,
+          "expect_ssr": 4,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "8n1_0x55_stop_low",
+          "smr": 0,
+          "escr": 0,
+          "ssr_in": 0,
+          "rdrf_was": 0,
+          "nbits": 10,
+          "err": 16,
+          "expect_err": 16,
+          "data": 85,
+          "expect_data": 85,
+          "ssr": 20,
+          "expect_ssr": 20,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "8n1_0x55_start_high",
+          "smr": 0,
+          "escr": 0,
+          "ssr_in": 0,
+          "rdrf_was": 0,
+          "nbits": 10,
+          "err": 16,
+          "expect_err": 16,
+          "data": 85,
+          "expect_data": 85,
+          "ssr": 20,
+          "expect_ssr": 20,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "8e2_0xff_ok",
+          "smr": 16,
+          "escr": 16,
+          "ssr_in": 0,
+          "rdrf_was": 0,
+          "nbits": 12,
+          "err": 0,
+          "expect_err": 0,
+          "data": 255,
+          "expect_data": 255,
+          "ssr": 4,
+          "expect_ssr": 4,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "8e2_0xff_parity_flip",
+          "smr": 16,
+          "escr": 16,
+          "ssr_in": 0,
+          "rdrf_was": 0,
+          "nbits": 12,
+          "err": 32,
+          "expect_err": 32,
+          "data": 255,
+          "expect_data": 255,
+          "ssr": 36,
+          "expect_ssr": 36,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "8e2_0xff_both_err",
+          "smr": 16,
+          "escr": 16,
+          "ssr_in": 0,
+          "rdrf_was": 0,
+          "nbits": 12,
+          "err": 48,
+          "expect_err": 48,
+          "data": 255,
+          "expect_data": 255,
+          "ssr": 52,
+          "expect_ssr": 52,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "8n1_0x55_inv_ok",
+          "smr": 0,
+          "escr": 32,
+          "ssr_in": 0,
+          "rdrf_was": 0,
+          "nbits": 10,
+          "err": 0,
+          "expect_err": 0,
+          "data": 85,
+          "expect_data": 85,
+          "ssr": 4,
+          "expect_ssr": 4,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "8n1_0x55_inv_stop_err",
+          "smr": 0,
+          "escr": 32,
+          "ssr_in": 0,
+          "rdrf_was": 0,
+          "nbits": 10,
+          "err": 16,
+          "expect_err": 16,
+          "data": 85,
+          "expect_data": 85,
+          "ssr": 20,
+          "expect_ssr": 20,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "m2_9bit_msb_ok",
+          "smr": 84,
+          "escr": 4,
+          "ssr_in": 0,
+          "rdrf_was": 0,
+          "nbits": 12,
+          "err": 0,
+          "expect_err": 0,
+          "data": 511,
+          "expect_data": 511,
+          "ssr": 4,
+          "expect_ssr": 4,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "m2_9bit_msb_stop_err",
+          "smr": 84,
+          "escr": 4,
+          "ssr_in": 0,
+          "rdrf_was": 0,
+          "nbits": 12,
+          "err": 16,
+          "expect_err": 16,
+          "data": 511,
+          "expect_data": 511,
+          "ssr": 20,
+          "expect_ssr": 20,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "8o1_0x00_inv_ok",
+          "smr": 0,
+          "escr": 56,
+          "ssr_in": 0,
+          "rdrf_was": 0,
+          "nbits": 11,
+          "err": 0,
+          "expect_err": 0,
+          "data": 0,
+          "expect_data": 0,
+          "ssr": 4,
+          "expect_ssr": 4,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "8o1_0x00_inv_par_err",
+          "smr": 0,
+          "escr": 56,
+          "ssr_in": 0,
+          "rdrf_was": 0,
+          "nbits": 11,
+          "err": 32,
+          "expect_err": 32,
+          "data": 0,
+          "expect_data": 0,
+          "ssr": 36,
+          "expect_ssr": 36,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "8n1_0x55_ore_compose",
+          "smr": 0,
+          "escr": 0,
+          "ssr_in": 4,
+          "rdrf_was": 1,
+          "nbits": 10,
+          "err": 0,
+          "expect_err": 0,
+          "data": 85,
+          "expect_data": 85,
+          "ssr": 12,
+          "expect_ssr": 12,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "8n1_0x55_rec_read0",
+          "smr": 0,
+          "escr": 0,
+          "ssr_in": 128,
+          "rdrf_was": 0,
+          "nbits": 10,
+          "err": 16,
+          "expect_err": 16,
+          "data": 85,
+          "expect_data": 85,
+          "ssr": 20,
+          "expect_ssr": 20,
+          "verdict": "PASS"
+        }
+      ]
+    },
+    "on": {
+      "state_count": 9,
+      "samples": [
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 85,
+          "ssr_in": 128,
+          "len": 10,
+          "start_ok": 1,
+          "parity_ok": 1,
+          "stop_ok": 1,
+          "err": 0,
+          "decoded": 85,
+          "ssr": 4
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 170,
+          "ssr_in": 128,
+          "len": 10,
+          "start_ok": 1,
+          "parity_ok": 1,
+          "stop_ok": 1,
+          "err": 0,
+          "decoded": 170,
+          "ssr": 4
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 0,
+          "ssr_in": 128,
+          "len": 10,
+          "start_ok": 1,
+          "parity_ok": 1,
+          "stop_ok": 1,
+          "err": 0,
+          "decoded": 0,
+          "ssr": 4
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 255,
+          "ssr_in": 128,
+          "len": 10,
+          "start_ok": 1,
+          "parity_ok": 1,
+          "stop_ok": 1,
+          "err": 0,
+          "decoded": 255,
+          "ssr": 4
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 1,
+          "ssr_in": 128,
+          "len": 10,
+          "start_ok": 1,
+          "parity_ok": 1,
+          "stop_ok": 1,
+          "err": 0,
+          "decoded": 1,
+          "ssr": 4
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 3,
+          "ssr_in": 128,
+          "len": 10,
+          "start_ok": 1,
+          "parity_ok": 1,
+          "stop_ok": 1,
+          "err": 0,
+          "decoded": 3,
+          "ssr": 4
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 5,
+          "ssr_in": 128,
+          "len": 10,
+          "start_ok": 1,
+          "parity_ok": 1,
+          "stop_ok": 1,
+          "err": 0,
+          "decoded": 5,
+          "ssr": 4
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 129,
+          "ssr_in": 128,
+          "len": 10,
+          "start_ok": 1,
+          "parity_ok": 1,
+          "stop_ok": 1,
+          "err": 0,
+          "decoded": 129,
+          "ssr": 4
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 126,
+          "ssr_in": 128,
+          "len": 10,
+          "start_ok": 1,
+          "parity_ok": 1,
+          "stop_ok": 1,
+          "err": 0,
+          "decoded": 126,
+          "ssr": 4
+        }
+      ],
+      "data_dist": [
+        0,
+        1,
+        3,
+        5,
+        85,
+        126,
+        129,
+        170,
+        255
+      ],
+      "ssr_in_dist": [
+        128
+      ]
+    },
+    "off": {
+      "rxwave_state_lines": []
+    }
+  },
+  "checks": [
+    {
+      "name": "静态:d300_uart_rxwave.h 逐位采样纯函数声明齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_uart_rxwave.c 一手 Fig.24-13/Table 24-7 锚点与 7 纯函数齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:nikon_d300.c A-CPU UART 默认关 RXWAVE 接线齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:hw/fr/meson.build 已纳入 d300_uart_rxwave.c",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_RXWAVE",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_RXWAVE_LOG",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_RXWAVE_SELFTEST",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:独立 Python 规格重放 14 条 FR80 接收误码样例 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:FRE 起始/停止位错与 PE 校验错正交（非恒真）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:ESCR:INV 去反相后正确解码与判错（反事实）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:仅 mode0 且 PEN=1 校验收紧，INV 不改变位序（反事实）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:ORE 组合与 REC 读恒 0 语义（非恒真）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:开 D300_A_UART_RXWAVE 自检重放全部 14 条手册样例",
+      "ok": true,
+      "detail": "got=14 expect=14"
+    },
+    {
+      "name": "动态:14 条 FR-UART-RXWAVE-TEST 经真实纯函数 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:每条 tag/参数/期望值与手册样例表一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:UART1 socket 注入触发 RXWAVE-STATE 行",
+      "ok": true,
+      "detail": "state_count=9"
+    },
+    {
+      "name": "动态:全部 RXWAVE-STATE 行按 FR80 逐位采样纯函数重放 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:注入字节数据多值非恒真",
+      "ok": true,
+      "detail": "data_dist=[0, 1, 3, 5, 85, 126, 129, 170, 255]"
+    },
+    {
+      "name": "动态:全部注入字节经自洽波形解码无 PE/FRE 误报",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:默认关组 0 条 RXWAVE-STATE（默认 RX 路径逐字节零改动）",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

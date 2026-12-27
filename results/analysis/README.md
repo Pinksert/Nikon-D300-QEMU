@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-27） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 245 篇（含本 README；专题报告 244 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 247 篇（含本 README；专题报告 246 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r81_*` 子目录） | 137 个目录 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r85_*` 子目录） | 148 个目录 |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -586,3 +586,9 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 |---|---|---|
 | [r83_uart_rtx.md](r83_uart_rtx.md) | 23 PASS / 0 FAIL | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) §1 第一梯队 Cypress/Infineon MB91610 FR80 Hardware Manual Ch.24 §24.4.7 Table 24-9 / §24.4.8 Table 24-23 / §24.21.10 Table 24-46，闭环 Round 80/82 §4 的 FSET/FLD/FLST 重传边界，落地 A-CPU UART1 `FCR0:FSET/FLD/FLST` 与 `FCR1:FLSTE/FDRQ/FTIE/FSEL` 发送 FIFO 指针保存/重载/重传丢失 11 纯函数默认关模型（`D300_A_UART_RTX=1`，`_LOG=1` 输出 `RTX-STATE`，`_SELFTEST=1` 重放 38 条手册样例）：FSEL=0→TX=FIFO1/1→FIFO2 与 RX 相反、FSET 保存读指针、`FLSTE=1 && wp==saved_rp` 写 FIFO 置 FLST=1、FLD 在 `!FLST` 且 TX FIFO 禁能时重载读指针、FLST 由写 1 FLST 或对应 FCLx 清 0、发送中断 `FTIE && FDRQ`。38 条手册样例与真实 QEMU 160 条 `RTX-STATE` 行按纯函数+状态机重放 0 失配、`fe_on` 非恒真，默认关 0 条零回归。`-Werror` 编译全绿、254 探针 0 FAIL/75 既有 WARN、新 3 旋钮全部已文档化；自然重传事件源与双 FIFO 独立物理缓冲仍开放 |
 | [r84_uart_wave.md](r84_uart_wave.md) | 21 PASS / 0 FAIL | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) §1 第一梯队 Cypress/Infineon MB91610 FR80 Hardware Manual Ch.24 §24.5.3 Fig.24-16/24-17（逐位发送时序）/ §24.4.2 Table 24-6（SMR:MD/BDS 位序）/ §24.4.4 Table 24-8（ESCR:INV/L/PEN/P/ESBL）/ §24.6 Fig.24-21（NRZ / inverted NRZ），闭环 Round 78/79/81 §4 的自主逐位 TX 波形引擎与停止位级时序 / INV 与 BDS 落波形边界，落地 A-CPU UART1 逐位发送 NRZ 波形引擎 9 纯函数默认关模型（`D300_A_UART_WAVE=1`，`_LOG=1` 输出 `WAVE-STATE`，`_SELFTEST=1` 重放 8 条手册样例）：空闲/停止 mark=1、起始 space=0、INV=1 整体反相；数据位宽 8/5/6/7/9、异步固定 LSB first、仅同步 mode 2 且 BDS=1 为 MSB first；偶/奇校验、停止位 1..4、帧长 7..15。8 条手册样例与真实 QEMU 50 条 `WAVE-STATE` 行（`smr=0x4F`/`escr=0x00`、`len=10`、`data=[0x00,0x03,0x05]`、波形串 3 种非恒真）按独立逐位波形纯函数重放 0 失配，默认关 0 条零回归。`-Werror` 编译全绿、255 探针 0 FAIL/75 既有 WARN、新 3 旋钮全部已文档化；自然 INV=1/异步/校验事件源与硅级电压波形仍开放 |
+
+## Round 85 新增（2026-12-28）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r85_uart_rxwave.md](r85_uart_rxwave.md) | 20 PASS / 0 FAIL | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) §1 第一梯队 Cypress/Infineon MB91610 FR80 Hardware Manual Ch.24 §24.5.1 Fig.24-13 / §24.4.3 Table 24-7 / §24.4.2 Table 24-6 / §24.4.4 Table 24-8 / §24.6 Fig.24-21 / §24.5 Table 24-12，闭环 Round 77 §4「PE/FRE 逐位波形级误码注入」边界，落地 A-CPU UART1 逐位接收 NRZ 波形采样与 PE/FRE 误码检测 7 纯函数默认关模型（`D300_A_UART_RXWAVE=1`，`_LOG=1` 输出 `RXWAVE-STATE`，`_SELFTEST=1` 重放 14 条手册样例）：按 `ESCR:INV` 去反相，起始位非 space 或任一停止位非 mark 置 `FRE(0x10)`，仅 mode 0 且 `PEN=1` 时按数据位重算偶/奇校验不符置 `PE(0x20)`，按 SMR 位序重组数据位，SSR 更新组合 Round 77 ORE/RDRF/REC 语义，与 Round 84 逐位 TX 引擎构成收发两端逐位规格。14 条手册样例与真实 QEMU 经 UART1 AF_UNIX 注入的全部 9 条 `RXWAVE-STATE` 行按独立逐位采样纯函数重放 0 失配、`data_dist` 9 值与 `ssr_in=0x80`（REC 读恒 0）非恒真，默认关 0 条零回归。`-Werror` 编译全绿、256 探针 0 FAIL/75 既有 WARN、新 3 旋钮全部已文档化；线上真实电压/边沿级 PE/FRE 激励与硅级测定仍开放 |

@@ -15,12 +15,12 @@
 | 上传规范 | 两条硬性规定（2026-12-27 起强制）：① 每次上传必须同步更新 `README.md` 当前状态段；② 全仓禁止本地主机路径（客户机 `A:\` 与 `$HOME/d300work` 可移植变量豁免）。统一由 `check_upload_rules.py` 校验 | [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md) |
 | 机器模型 | `d300-a`（A-CPU，512KB+2）与 `d300-b`（B-CPU，7MB 固件；`D300_FLASH=1` 为整颗 8MB flash 模型） | `qemu-fr/hw/fr/` |
 | 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维全绿：71 通过、0 SKIP、0 失败、0 `KNOWN-FLAKY`**（`GATE_TIERS: SPEC=37 PARITY=8 BASELINE=5 STUB=21`；Round 55/56 复跑 `gate_r55.log`/`gate_r56.log` 均 71/71，Round 62 全量 71/71；Round 64 全量 70/71 + D442 并发冲突单独复跑 28/28 → 合并 71/71） | `gate_all.sh`、[`README.md`](README.md) |
-| 断言审计 | `audit_assertions.py qemu-fr/tools` **PASS：255 个探针 0 FAIL / 75 条既有 WARN**；恒真/伪证据由 AST 扫描拦截，观测记录列为 INFO | `qemu-fr/tools/audit_assertions.py`、`test_tautology_audit.md` |
+| 断言审计 | `audit_assertions.py qemu-fr/tools` **PASS：256 个探针 0 FAIL / 75 条既有 WARN**；恒真/伪证据由 AST 扫描拦截，观测记录列为 INFO | `qemu-fr/tools/audit_assertions.py`、`test_tautology_audit.md` |
 | 指令语义 | 168/168 编码覆盖；A/B 黄金快照 35/35 逐位一致；检查点 13/13（共模契约边界见 README） | [`README.md`](README.md)「证据边界」 |
 | 自然启动 | `d300-b` 推荐组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；其余任务 dormant/等外部事件 | [`README.md`](README.md)、[`qemu-fr/docs/code-review-handover.md`](qemu-fr/docs/code-review-handover.md) |
 | 屏幕/UI | 180 个真实固件上下文 640×480 8bpp 屏幕、Web 控制台 + live-cmd（71 状态 / 768 绑定） | [`results/analysis/README.md`](results/analysis/README.md)、[`ui_gallery.html`](results/analysis/ui_gallery.html) |
-| 专题报告 | **245 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r84_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
-| 最近提交 | Round 84（依据 [`d300-open-source-references.md`](docs/d300-open-source-references.md) §1 第一梯队 Cypress/Infineon MB91610 FR80 Hardware Manual Ch.24 §24.5.3 Fig.24-16/24-17（逐位发送时序）/ §24.4.2 Table 24-6（SMR:MD/BDS 位序）/ §24.4.4 Table 24-8（ESCR:INV/L/PEN/P/ESBL）/ §24.6 Fig.24-21（NRZ / inverted NRZ），以 9 纯函数落地默认关 A-CPU UART1 逐位发送 NRZ 波形引擎 `D300_A_UART_WAVE=1`：空闲/停止 mark=1、起始 space=0、INV=1 整体反相；数据位宽 8/5/6/7/9、异步固定 LSB first、仅同步 mode 2 且 BDS=1 为 MSB first；偶/奇校验、停止位 1..4、帧长 7..15，闭环 Round 78/79/81 §4「自主逐位 TX 波形引擎与停止位级时序 / INV 与 BDS 落波形」边界；默认 `wave==0` 逐字节零改动；8 条手册波形样例与真实 QEMU 全部 50 条 `WAVE-STATE` 行按独立逐位波形纯函数重放 0 失配，`probe_r84_uart_wave.py` **21 PASS / 0 FAIL**）；`audit_boundaries.py` `device_vars=225`/`undocumented_device=35`（本轮新 3 旋钮全部已文档化） | `git log` |
+| 专题报告 | **246 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r85_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
+| 最近提交 | Round 85（依据 [`d300-open-source-references.md`](docs/d300-open-source-references.md) §1 第一梯队 Cypress/Infineon MB91610 FR80 Hardware Manual Ch.24 §24.5.1 Fig.24-13（串行接收时序与误码时 RDR 无效）/ §24.4.3 Table 24-7（SSR: PE/FRE/ORE/RDRF/REC）/ §24.4.2 Table 24-6（SMR:MD/BDS 位序）/ §24.4.4 Table 24-8（ESCR:INV/L/PEN/P/ESBL）/ §24.6 Fig.24-21（NRZ/inverted NRZ）/ §24.5 Table 24-12（接收中断条件），以 7 纯函数落地默认关 A-CPU UART1 逐位接收 NRZ 波形采样与 PE/FRE 误码检测引擎 `D300_A_UART_RXWAVE=1`：按 `ESCR:INV` 去反相、起始位非 space 或任一停止位非 mark 置 `FRE(0x10)`、仅 mode 0 且 `PEN=1` 时按数据位重算偶/奇校验不符置 `PE(0x20)`、SSR 更新组合 Round 77 ORE/RDRF/REC 语义，闭环 Round 77 §4「PE/FRE 逐位波形级误码注入」边界并与 Round 84 逐位 TX 引擎构成收发两端逐位规格；默认 `rxwave==0` 逐字节零改动；14 条手册样例与真实 QEMU 全部 9 条 `RXWAVE-STATE` 行按独立逐位采样纯函数重放 0 失配，`probe_r85_uart_rxwave.py` **20 PASS / 0 FAIL**）；`audit_boundaries.py` `device_vars=228`/`undocumented_device=35`（本轮新 3 旋钮全部已文档化） | `git log` |
 
 > 历史结论中“QEMU 跑不了”“frbox 没有 gdbstub”“像素输出未接上”“覆盖率 0.144%”等只描述
 > 早期阶段，不再代表当前树；逐条校准与原文见归档。
@@ -114,7 +114,7 @@
   （`D300_A_UART_BGR_TIMING=1`/`D300_A_UART_CLK_HZ`，实测 UART0/1/3 BGR
   `0x1457`/`0x000f`/`0x0031` 纳入 10 位帧时长驱动 RX/TX 定时器，`probe_r68_uart_bgr_timing.py`
   **10 PASS / 0 FAIL**，见 [`r68_uart_bgr_timing.md`](results/analysis/r68_uart_bgr_timing.md)）。Round 70 补异步过采样下限门控（`D300_A_UART_BGR_OVERSAMPLE`/`D300_A_UART_BGR_MIN_V`，`probe_r70_bgr_oversample.py` **8 PASS / 0 FAIL**）。Round 71 依据同 CPU 家族 FR80 MB91610 Series Hardware Manual（CM71-10148 / 002-04478 Rev.*A）Ch.24 §24.4.7–24.4.9 / §24.5 Table 24-12，为 A-CPU UART1（`0x00080..0x0008F`）接收 FIFO 触发级补默认关相等匹配模型（`D300_A_UART_FIFO_FBYTE=1`，FCR1(+0x0e) FSEL 选 FIFO/FBYTE、FCR0(+0x0f) FE 门控，判 `cnt==target` 而非 `>=`；固件 `0x0008e=0x04`/`0x0008c=0x02`/`0x0008f=0x0f` 与 `thresh=2` 对齐；`probe_r71_uart_fbyte_trig.py` **13 PASS / 0 FAIL**，含 5 字节突发 `match=ne` 不触发 IRQ 的反事实，见 [`r71_uart_fbyte_trig.md`](results/analysis/r71_uart_fbyte_trig.md)）。
-  **仍开放**：未做脱离客户机 CLK 的自主逐位波形引擎；未建模停止位；位周期与 Φ 是模型旋钮，
+  **仍开放**：Round 84/85 已以逐位逻辑电平引擎覆盖 TX/RX 起始/停止/校验/反相/位序与 PE/FRE 误码检测，但脱离虚拟时钟的自主逐位电压/边沿定时引擎与真机停止位级时序仍未建模；位周期与 Φ 是模型旋钮，
   D300 真机 Φ 未测定、分频公式未做硅级验证；稀疏边沿下看门狗可误报。
 - **SER50 固件引用核对**：`B3000111.bin` 共 93 处 `ldi:32` 引用 `0x50000000..0x50000020` /
   `0x50000100..0x50000110`，无标准异步 UART 波特率分频寄存器证据，维持 `D300_SER50_BAUD_HZ`
@@ -187,7 +187,8 @@
   逐行时序重放 0 失配，首字节 `ore=0` 后续 `rdrf_was=1 ore=1` 非恒真，
   `probe_r77_uart_ssr_ore.py` **22 PASS / 0 FAIL**（见
   [`r77_uart_ssr_ore.md`](results/analysis/r77_uart_ssr_ore.md)）。
-  **仍开放**：PE/FRE 逐位波形误码注入与真机硅级测定；客户机自然 REC 清已置位
+  **PE/FRE 逐位波形误码检测已由 Round 85 闭环**（见下文 Round 85 条目）；
+  **仍开放**：真实线上逐位电压/边沿级误码激励与真机硅级测定；客户机自然 REC 清已置位
   ORE 的时序受 ISR/socket 竞争，由 12 条纯函数自检确定性覆盖，不以偶发时序充数。
 - **A-CPU UART SSR 发送侧 TDRE/TBI 状态机**：Round 78 依据 FR80 MB91610
   Hardware Manual Ch.24 §24.4.1 Table 24-5 / §24.4.3 Table 24-7 / §24.5.3
@@ -237,6 +238,8 @@
   **仍开放**：客户机自然启动 `FCR0:FSET/FLD/FLST` 与 `FCR1:FTIE/FLSTE` 写位恒 0，重传丢失/指针重载无自然事件源，仍为纯函数/诊断层验证；FCR1/FCR0 双 FIFO 独立物理缓冲未建（仍单一 `rx_buf`），指针为 6 位环形诊断快照而非硅级 FIFO 深度；字节视图映射依固件推定、未做真机硅级测定。
 - **A-CPU UART 逐位 TX NRZ 波形引擎（起始/停止/反相/位序）**：Round 84 依据 FR80 MB91610 Hardware Manual Ch.24 §24.5.3 Fig.24-16/24-17（逐位发送时序）、§24.4.2 Table 24-6（SMR:MD/BDS 位序）、§24.4.4 Table 24-8（ESCR:INV/L/PEN/P/ESBL）、§24.6 Fig.24-21（NRZ / inverted NRZ），在 `d300_uart_wave.c/.h` 以 9 纯函数落地默认关一手规格（`D300_A_UART_WAVE=1`：空闲/停止位 mark=1、起始位 space=0、`ESCR:INV=1` 整体反相；数据位宽 8/5/6/7/9，异步固定 LSB first、仅同步 mode 2 且 `BDS=1` 为 MSB first；`PEN` 偶/奇校验、停止位数 `1+SBL+2*ESBL` 1..4、帧长 7..15），闭环 Round 78/79/81 §4 的「自主逐位 TX 波形引擎与停止位级时序 / INV 与 BDS 落波形」边界；`nikon_d300.c` 仅 UART1（`reg_size>=16`）TDR 写路径输出 `WAVE-STATE` 诊断行，`_SELFTEST=1` 重放 8 条手册波形样例，默认 `wave==0` 逐字节零改动、无新定时器/伪造 IRQ。8 条手册样例与真实 `d300-a` QEMU 全部 50 条 `WAVE-STATE` 行（`smr=0x4F`/`escr=0x00`、`len=10`、`data=[0x00,0x03,0x05]`、波形串 3 种非恒真）按独立 Python 逐位波形纯函数重放 0 失配，`probe_r84_uart_wave.py` **21 PASS / 0 FAIL**（见 [`r84_uart_wave.md`](results/analysis/r84_uart_wave.md)）。
   **仍开放**：客户机自然启动 `ESCR:INV=0`、`PEN=0`、`SMR=0x4F`（mode 2 同步、`BDS=1`）固定，反相 NRZ、异步 mode 0/1、奇偶校验、5/6/7/9 位数据与 2/3/4 停止位无自然事件源，仍为纯函数/诊断层验证；本引擎输出逐位 0/1 逻辑电平序列而非硅级电压/边沿定时波形，Φ 真机未测定、未做硅级测定。
+- **A-CPU UART 逐位 RX NRZ 波形采样与 PE/FRE 误码检测引擎**：Round 85 依据 FR80 MB91610 Hardware Manual Ch.24 §24.5.1 Fig.24-13 / §24.4.3 Table 24-7 / §24.4.2 Table 24-6 / §24.4.4 Table 24-8 / §24.6 Fig.24-21 / §24.5 Table 24-12，在 `d300_uart_rxwave.c/.h` 以 7 纯函数落地默认关一手规格（`D300_A_UART_RXWAVE=1`：按 `ESCR:INV` 去反相，起始位非 space 或任一停止位非 mark 置 `FRE(0x10)`，仅 mode 0 且 `PEN=1` 时按数据位重算偶/奇校验不符置 `PE(0x20)`，按 SMR 位序重组数据位，SSR 更新组合 Round 77 `d300_uart_ore_on_rx()` 的 ORE/RDRF/REC 语义），闭环 Round 77 §4「PE/FRE 逐位波形级误码注入」边界并与 Round 84 逐位 TX 引擎构成收发两端逐位逻辑电平规格；`nikon_d300.c` 仅 UART1（`reg_size>=16`）在 RX 字节路径按当前 `SMR`/`ESCR`/接收字节经 Round 84 `d300_uart_wave_bit()` 生成自洽 NRZ 位序列并输出 `RXWAVE-STATE` 诊断，`_SELFTEST=1` 重放 14 条手册样例，默认 `rxwave==0` 逐字节零改动、无新定时器/伪造 IRQ。14 条手册样例与真实 `d300-a` QEMU 经 UART1 AF_UNIX 注入的全部 9 条 `RXWAVE-STATE` 行按独立逐位采样纯函数重放 0 失配，`data_dist=[0,1,3,5,85,126,129,170,255]`、`ssr_in=0x80`（REC 读恒 0）非恒真，`probe_r85_uart_rxwave.py` **20 PASS / 0 FAIL**（见 [`r85_uart_rxwave.md`](results/analysis/r85_uart_rxwave.md)）。
+  **仍开放**：诊断位序列由当前 `SMR`/`ESCR` 与接收字节自洽生成，真实线上 PE/FRE 误码注入需外部逐位电压/线级故障激励，仍为纯函数/诊断层验证；输出逐位 0/1 逻辑电平而非硅级电压/边沿定时波形，Φ 真机未测定、未做硅级测定。
 - 详见 [`ser50_baud_timing.md`](results/analysis/ser50_baud_timing.md)。
 
 ### 5. `[OPEN]` Flash/升级链路剩余的验证边界（P2）
