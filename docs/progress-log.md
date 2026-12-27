@@ -571,3 +571,9 @@
 - **真实双机 QEMU 动态取证（无侵入 `reglog-on-pc`）**：R60 反事实 `a_rx_response_first_override=0x03` 令 `[0x41A5E]` 精确 `[1,2,2,3,3]`，但 `[0x4184E]`（`0x0ACE44` r0）与 `0x0ACE7C` r4 在 natural 与反事实均为 `[0,2,2,0,0,0]`，`0x0AD658` r13 首字节仍 `02 06`、MOSI 恒 `cmd 0x02` 帧，c01 协商与 cmd02 窗口 `[0,14]` 保真。故要令 MOSI 发 `cmd 0x03` 必须让 `[0x41A5C]=3`（`[0x41A5F]` 或位图 bit3），仅改应答帧首字节不足以跨越。
 - **验证**：Windows 静态 10/10、WSL Debian 真实 QEMU 全量 22/22、`py_compile` OK、`--spi-selftest` 20/20、`--spi-duplex` 回归 PASS、`audit_assertions.py` **230 探针 0 FAIL / 75 既有 WARN**（无新增）、`audit_boundaries.py` `device_vars=180`/`undocumented_device=31` 不变。未改 C/H、默认路径零改动；按用户约定未跑全量 `gate_all.sh`。
 - **仍遗留**：令 `[0x41A5C]=3` 的上游触发（`[0x41A5F]` 锁存或位图 `0x3F8C6` bit3 置位源）+ 帧重映射落实 B 侧协议栈/桥接帧模型（涉及 `nikon_d300.c` 与 71 维 gate 影响评估，需授权全量 gate）；A 侧 Task8 / B 侧 tid8 自然外设事件源缺口。
+
+### 全量 gate 验收（2026-12-27，用户明确授权「全量gate」）
+
+- **71 维中 71 通过，0 SKIP，0 失败**（`bash qemu-fr/tools/gate_all.sh`，WSL Debian `/home/poohfch/qemu/build-fr/qemu-system-fr`，耗时约 27 分钟）；分层 `SPEC=37 PARITY=8 BASELINE=5 STUB=21`，本轮 `$HOME/d300work/ctx_*.raw` 夹具齐备故「多上下文真实屏幕」亦实跑（180 个不同 md5）未 SKIP。
+- 关键维度全绿：单指令差分 2624/2624、条件分支差分 320/320、除法定向 12006 组失配 0、固件升级负路径 80/80（普通+Spansion）、物理按键输入线 84/84、覆盖总账 168/168（100%）、恒真断言审计 230 探针 0 FAIL / 75 既有 WARN、夹具边界清点通过。
+- 时间线：gate 启动于 Round 60（`59df4a1`）HEAD，期间定时任务提交 Round 61（`1fa170c`，仅新增 `probe_r61_tx_rearm.py` 与文档、未改 C/H 或核心桥接），故该全量结论对当前 HEAD 有效。gate 仅刷新 5 个既有运行时产物 JSON，按约定未提交。
