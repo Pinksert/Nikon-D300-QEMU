@@ -748,3 +748,9 @@
 - **动态定案**：两桥打通 `cmd 0x02` 验收后仍不推进 `0x03` 的原因在**输入源**——natural `[0x41A5D]∈{0,1}`、`[0x41A5C]∈{0,2}` 均无 3，MOSI 恒 `cmd 0x02`；反事实 `a_rx_first_override=0x03` 令 `[0x41A5D]`/`[0x41A5E]` 精确装载 `0x3`，证明 A 侧命令调度器无缺陷，但该首字节同时承担 c01 协商角色（改写后 `windows=[]`），故自然链不可能产出 3。
 - **验证**：Windows 静态 9/9、WSL 真实 QEMU 全量 16/16、`py_compile` OK、`--spi-selftest` 20/20、`audit_assertions.py` 228 探针 0 FAIL / 75 既有 WARN（无新增）、`audit_boundaries.py` 口径不变。按用户约定未跑全量 gate。
 - **仍遗留**：A 侧 `cmd 0x03+` 自然推进需 B→A 应答帧首字节=3（维持 11 字节帧 + `frame[9]==0` + `X+Y==0xFF` 统一校验）或位图 bit3 置位，与 c01 协商耦合，涉及 B 侧协议栈/桥接帧模型与 71 维 gate 影响评估（需授权全量 gate）；A 侧 Task8 / B 侧 tid8 自然触发链（外部事件源/外设模型缺口，见 R23/R25/R45）。
+
+## Round 60 补充记录（2026-12-27，时机分离解开应答帧首字节=3 与 c01 协商耦合；未改 C/H、默认路径零改动）
+
+- **解开 R59 耦合挂账**（`probe_r60_response_first_byte.py` 16 PASS / 0 FAIL，报告 [r60_response_first_byte.md](results/analysis/r60_response_first_byte.md)）：c01 协商 8 字节 `01 03 31 31 31 68 00 00` 与 spi 应答帧 `01 00×9 FE` 属不同阶段；`d300_ab_bridge.py` 新增默认 `None` 的 `a_rx_response_first_override` 与只读 `a_rx_stream`，仅在 `phase==spi` 分支成对重映射 `0x01→X'`、`0xFE→~X'` 维持统一约定。取 `X'=0x03`（帧 `03 00×9 FC`）：c01 协商不变、cmd 0x02 窗口 `[0,14]` 保留、`0x0AD316` 校验门命中 `r0=0xFF`，`[0x41A5D]`/`[0x41A5E]` 精确装载 `0x3`。证明耦合严格局限于 c01 阶段、可用时机分离解开。
+- **验证**：Windows 静态 6/6、WSL 真实 QEMU 全量 16/16、`py_compile` OK、`--spi-selftest` 20/20、`--spi-duplex` 回归 PASS、`audit_assertions.py` 229 探针 0 FAIL / 75 既有 WARN（无新增）、`audit_boundaries.py` 口径不变。按用户约定未跑全量 gate。
+- **仍遗留**：从 `[0x41A5E]=3` 到 MOSI 发 cmd 0x03 帧的 TX 重新武装/时钟窗条件 + 帧重映射落实 B 侧协议栈/桥接帧模型（涉及 `nikon_d300.c` 与 71 维 gate 影响评估，需授权全量 gate）；A 侧 Task8 / B 侧 tid8 自然外设事件源缺口（R22/R23/R25/R31/R45）。

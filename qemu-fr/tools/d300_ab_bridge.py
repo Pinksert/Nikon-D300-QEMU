@@ -499,7 +499,7 @@ class SpiDuplexBridge:
 
     def __init__(self, qemu, fwa, fwb, runtime_a=2.45, runtime_b=9.5, reg_pc="0x0AD316",
                  watch_a=None, watch_b=None, spi_clock_ms=None,
-                 a_rx_first_override=None):
+                 a_rx_first_override=None, a_rx_response_first_override=None):
         self.qemu = qemu
         self.fwa = fwa
         self.fwb = fwb
@@ -518,6 +518,12 @@ class SpiDuplexBridge:
         # 用于验证 A 侧 [0x41A5D]（=RX 缓冲 [0x41952] 首字节）对下一命令的支配关系；
         # 默认 None = 完全不改写，保持默认运行路径零改动。
         self.a_rx_first_override = a_rx_first_override
+        # Round 60 时机分离反事实：c01 协商阶段完全不动（保住 8 字节握手与 cmd 0x02 窗口），
+        # 仅在 spi 阶段识别完整 11 字节应答帧 `01 00×9 FE` 后，把帧首字节 (X) 与末字节
+        # (Y=~X) 一起重映射为 `X' 00×9 (~X')`，维持 frame[9]==0 且 X'+Y'==0xFF 的统一校验约定。
+        # 例如 0x03 -> `03 00×9 FC`，用于验证 B->A 应答帧首字节=3 能否在保住 cmd 0x02
+        # 验收的同时令 A 侧 [0x41A5D]/[0x41A5E] 装载 cmd 0x03；默认 None 零改动。
+        self.a_rx_response_first_override = a_rx_response_first_override
 
     def run(self, label="spi_duplex"):
         td = tempfile.mkdtemp(prefix=f"d300_ab_spi_{label}_")
@@ -533,6 +539,9 @@ class SpiDuplexBridge:
         conn_a, conn_b = [None], [None]
         sr = SpiDuplexShiftRegister(cmd_b=0x01)
         auto_clocks = [0]  # 主动时钟模式下桥接主动送 MISO 的次数
+        # 只读观测：桥接实际发给 A 的字节流（c01 协商 / spi 应答），
+        # 用于对拍 A 侧 RX 缓冲首字节 [0x41952] -> [0x41A5D] 的来源；零行为改动。
+        a_rx_stream = []
 
         def serve_u1():
             srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -591,8 +600,19 @@ class SpiDuplexBridge:
                                     sr.xfers.append({
                                         "mosi": byte, "miso": miso, "next": next_miso,
                                     })
+                                # Round 60 时机分离：仅 spi 阶段对发给 A 的字节做帧首/末字节
+                                # 同步重映射，c01 协商阶段完全不动。X=0x01 碰撞字节 -> X'，
+                                # Y=~0x01=0xFE 校验字节 -> ~X'，维持 X'+Y'==0xFF、frame[9]==0。
+                                tx_miso = miso
+                                if self.a_rx_response_first_override is not None:
+                                    x1 = self.a_rx_response_first_override & 0xFF
+                                    if miso == SpiDuplexShiftRegister.COLLISION_BYTE:
+                                        tx_miso = x1
+                                    elif miso == b_complement(SpiDuplexShiftRegister.COLLISION_BYTE):
+                                        tx_miso = b_complement(x1)
                                 try:
-                                    c.sendall(bytes([miso]))
+                                    c.sendall(bytes([tx_miso]))
+                                    a_rx_stream.append(("spi", tx_miso))
                                 except OSError:
                                     pass
                     except socket.timeout:
@@ -606,8 +626,16 @@ class SpiDuplexBridge:
                             # 只在首个 11 时钟 cmd 0x02 窗口完成后才补拍，
                             # 避免打乱已验证的 c01->spi 与 cmd 0x02 精确时序。
                             if phase == "spi" and xfer_n >= len(SpiDuplexShiftRegister.CMD02_MOSI):
+                                tx_miso = miso
+                                if self.a_rx_response_first_override is not None:
+                                    x1 = self.a_rx_response_first_override & 0xFF
+                                    if miso == SpiDuplexShiftRegister.COLLISION_BYTE:
+                                        tx_miso = x1
+                                    elif miso == b_complement(SpiDuplexShiftRegister.COLLISION_BYTE):
+                                        tx_miso = b_complement(x1)
                                 try:
-                                    c.sendall(bytes([miso]))
+                                    c.sendall(bytes([tx_miso]))
+                                    a_rx_stream.append(("auto", tx_miso))
                                     auto_clocks[0] += 1
                                 except OSError:
                                     break
@@ -653,6 +681,7 @@ class SpiDuplexBridge:
                                 if conn_a[0]:
                                     try:
                                         conn_a[0].sendall(bytes([tx_byte]))
+                                        a_rx_stream.append(("c01", tx_byte))
                                     except OSError:
                                         pass
                                 if n == 1:
@@ -747,6 +776,7 @@ class SpiDuplexBridge:
             "cmd02_windows": wins,
             "checksum_frames": chk_frames,
             "spi_xfers": sr.xfers, "auto_clocks": auto_clocks[0],
+            "a_rx_stream": a_rx_stream,
             "a_log": la, "b_log": lb,
             "watch_a_log": (self.watch_a or {}).get("D300_WATCH_LOG"),
             "watch_b_log": (self.watch_b or {}).get("D300_WATCH_LOG"),
