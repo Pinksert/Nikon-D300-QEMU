@@ -1119,6 +1119,21 @@ typedef struct D300AUart {
      * 异步过采样非法，d300_a_uart_bps 返回 0（回退固定定时器时长）。 */
     int bgr_oversample;
     uint32_t bgr_min_v;
+    /* Round 71: FR80 MB91610 Ch.24 §24.4.7-24.4.9 / §24.5 Table 24-12
+     * RX FIFO 相等匹配触发级（默认关，D300_A_UART_FIFO_FBYTE=1）。
+     * 依据 Cypress/Infineon FR80 Family MB91610 Series Hardware Manual
+     * (CM71-10148 / Spec. # 002-04478 Rev.*A) 一手位定义：
+     *   FCR1(+0x0e, 16 位高半字节 bit12..8 映射到字节 bit4..0)：
+     *     FSEL=bit0(手册 bit8,0x01)：0→TX=FIFO1/RX=FIFO2；1→TX=FIFO2/RX=FIFO1。
+     *   FCR0(+0x0f, 低半字节 bit7..0)：
+     *     FE1=bit0(0x01)、FE2=bit1(0x02)、FCL1=bit2(0x04)、FCL2=bit3(0x08)、
+     *     FSET=bit4(0x10)、FLD=bit5(0x20)、FLST=bit6(0x40)。
+     *   FBYTE2(+0x0c)/FBYTE1(+0x0d)：写=触发接收中断的传送数，读=有效数据数。
+     *   §24.5 Table 24-12：RDRF 在「接收数 == FBYTE_RX 设定数」相等匹配时置 1，
+     *     而非 >=。FSEL=0→RX=FIFO2/FBYTE2/FE2，FSEL=1→RX=FIFO1/FBYTE1/FE1。
+     * 默认 fifo_fbyte=0 完全沿用原 `cnt>=thresh` 路径，逐字节零改动。 */
+    int fifo_fbyte;
+    uint32_t fbyte_fires; /* 相等匹配触发计数（reset 清） */
 } D300AUart;
 
 /* 零延迟单字节映射，结果写 out[0]，恒返回 1。
@@ -1205,6 +1220,54 @@ static int d300_a_uart_rx_count(D300AUart *u)
     return (u->rx_tail - u->rx_head + (int)sizeof(u->rx_buf)) % (int)sizeof(u->rx_buf);
 }
 
+/* FR80 MB91610 Ch.24：FCR1(+0x0e):FSEL 选 RX FIFO 与 FBYTE 寄存器；
+ * FSEL=0→RX=FIFO2/FBYTE2(+0x0c)/FE2(bit1)；FSEL=1→RX=FIFO1/FBYTE1(+0x0d)/FE1(bit0)。
+ * 默认关（fifo_fbyte==0）或 reg_size<16 返回 0，调用方逐字节沿用原路径。 */
+static int d300_a_uart_fbyte_target(D300AUart *u)
+{
+    if (!u->fifo_fbyte || u->reg_size < 16) {
+        return 0;
+    }
+    return (u->regs[0x0e] & 0x01u) ? (int)u->regs[0x0d] : (int)u->regs[0x0c];
+}
+
+/* 确定性纯函数：FR80 MB91610 §24.4.9 / §24.5 Table 24-12 接收中断相等匹配判据。
+ * 启用时按 FSEL 选 target、按 FE 门控对应 FIFO，判 target != 0 && cnt == target；
+ * 默认关（fifo_fbyte==0）恒返回 false（调用方完全沿用原 cnt>=thresh 路径）。
+ * 非恒真：cnt > target 时返回 false，与旧 >= 判据刻意区分。 */
+static bool d300_a_uart_fbyte_rx_fire(D300AUart *u, int cnt)
+{
+    uint8_t fcr0, fcr1;
+    int target, fe_mask;
+
+    if (!u->fifo_fbyte || u->reg_size < 16) {
+        return false;
+    }
+    fcr1 = u->regs[0x0e];
+    fcr0 = u->regs[0x0f];
+    target = d300_a_uart_fbyte_target(u);
+    fe_mask = (fcr1 & 0x01u) ? 0x01u : 0x02u; /* FSEL=1→FE1, FSEL=0→FE2 */
+    return target != 0 && (fcr0 & fe_mask) != 0 && cnt == target;
+}
+
+/* FBYTE-TRIG 诊断行：仅在启用新模型时由 +0x0c..+0x0f 写/读与 RX 触发输出。
+ * 严禁在默认关路径调用，保证默认路径逐字节零改动。 */
+static void d300_a_uart_fbyte_diag(D300AUart *u, const char *event)
+{
+    uint8_t fcr0 = u->regs[0x0f];
+    uint8_t fcr1 = u->regs[0x0e];
+    int fsel = (fcr1 & 0x01u) ? 1 : 0;
+    int fbyte = fsel ? (int)u->regs[0x0d] : (int)u->regs[0x0c];
+    int cnt = d300_a_uart_rx_count(u);
+    bool eq = d300_a_uart_fbyte_rx_fire(u, cnt);
+
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-A-UART[0x%05llx]: FBYTE-TRIG %s cnt=%d fbyte=%d "
+                  "fcr0=0x%02x fcr1=0x%02x fsel=%d match=%s fires=%u\n",
+                  (unsigned long long)u->base, event, cnt, fbyte, fcr0, fcr1,
+                  fsel, eq ? "eq" : "ne", (unsigned)u->fbyte_fires);
+}
+
 static void d300_a_uart_rx_poll(D300AUart *u)
 {
     uint8_t rx;
@@ -1236,14 +1299,28 @@ static void d300_a_uart_rx_cb(void *opaque)
 {
     D300AUart *u = opaque;
     d300_a_uart_rx_poll(u);
-    if (u->env && u->reg_size >= 16 && (u->regs[0x0f] & 0x01u) && !u->rx_pending_irq) {
+    if (u->env && u->reg_size >= 16 && !u->rx_pending_irq) {
         int cnt = d300_a_uart_rx_count(u);
-        int thresh = u->regs[0x0c] > 0 ? u->regs[0x0c] : 1;
-        if (cnt >= thresh) {
-            u->rx_pending_irq = 1;
-            qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: raise RX IRQ vec=0x%02x lvl=%u (cnt=%d thresh=%d)\n",
-                          (unsigned long long)u->base, u->rx_vec, u->rx_lvl, cnt, thresh);
-            fr_request_irq(u->env, u->rx_vec, u->rx_lvl);
+        if (u->fifo_fbyte) {
+            if (d300_a_uart_fbyte_rx_fire(u, cnt)) {
+                int thresh = d300_a_uart_fbyte_target(u);
+                u->rx_pending_irq = 1;
+                u->fbyte_fires++;
+                d300_a_uart_fbyte_diag(u, "fire");
+                qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: raise RX IRQ vec=0x%02x lvl=%u (cnt=%d thresh=%d)\n",
+                              (unsigned long long)u->base, u->rx_vec, u->rx_lvl, cnt, thresh);
+                fr_request_irq(u->env, u->rx_vec, u->rx_lvl);
+            } else if (cnt > 0) {
+                d300_a_uart_fbyte_diag(u, "poll");
+            }
+        } else if ((u->regs[0x0f] & 0x01u)) {
+            int thresh = u->regs[0x0c] > 0 ? u->regs[0x0c] : 1;
+            if (cnt >= thresh) {
+                u->rx_pending_irq = 1;
+                qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: raise RX IRQ vec=0x%02x lvl=%u (cnt=%d thresh=%d)\n",
+                              (unsigned long long)u->base, u->rx_vec, u->rx_lvl, cnt, thresh);
+                fr_request_irq(u->env, u->rx_vec, u->rx_lvl);
+            }
         }
     } else if (u->env && u->reg_size < 16 && (u->regs[0x02] & 0x02u) && !u->rx_pending_irq) {
         int cnt = d300_a_uart_rx_count(u);
@@ -1289,9 +1366,13 @@ static uint64_t d300_a_uart_read(void *opaque, hwaddr off, unsigned size)
             v = (v << 8) | ssr;
             continue;
         }
-        if (u->rx_timer && u->reg_size >= 16 && a == 0x0c) {
+        if (u->rx_timer && u->reg_size >= 16 && (a == 0x0c ||
+            (u->fifo_fbyte && a == 0x0d))) {
             d300_a_uart_rx_poll(u);
             v = (v << 8) | (uint8_t)d300_a_uart_rx_count(u);
+            if (u->fifo_fbyte) {
+                d300_a_uart_fbyte_diag(u, "rd");
+            }
             continue;
         }
         if (a == u->dr_off && u->sock_fd >= 0) {
@@ -1347,17 +1428,27 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
                 u->tx_ack_pending = 0;
                 timer_del(u->tx_timer);
             }
-            if (a == 0x0f && (b & 0x01u) == 0) {
-                u->rx_pending_irq = 0;
+            if (a == 0x0f) {
+                /* 默认关沿用 FE1(bit0) 门控；启用时按 FSEL 选 FE2/FE1 门控。 */
+                uint8_t fe_mask = u->fifo_fbyte
+                    ? ((u->regs[0x0e] & 0x01u) ? 0x01u : 0x02u)
+                    : 0x01u;
+                if ((b & fe_mask) == 0) {
+                    u->rx_pending_irq = 0;
+                }
             }
-            if (a == 0x0c) {
+            if (a == 0x0c || (u->fifo_fbyte && a == 0x0d)) {
                 u->tx_since_fcr = 0;
             }
-            if (a == 0x0f && (b & 0x04u)) {
+            if (a == 0x0f && (b & (u->fifo_fbyte ? 0x0cu : 0x04u))) {
+                /* 默认关 FCL1(bit2)；启用时 FCL1|FCL2(bit3) 均复位单 rx_buf。 */
                 u->rx_head = 0;
                 u->rx_tail = 0;
                 u->rx_pending_irq = 0;
                 u->tx_since_fcr = 0;
+            }
+            if (u->fifo_fbyte && a >= 0x0c && a <= 0x0f) {
+                d300_a_uart_fbyte_diag(u, "wr");
             }
             if (a == u->dr_off) {
                 qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: tx 0x%02x (pc=0x%08x)\n",
@@ -1369,7 +1460,9 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
                 int64_t frame_ns = d300_a_uart_frame_ns(u);
                 int64_t rx_delay = frame_ns > 0 ? frame_ns : 10000LL;
                 if (u->rx_timer && u->reg_size >= 16) {
-                    int thresh = u->regs[0x0c] > 0 ? u->regs[0x0c] : 1;
+                    int thresh = u->fifo_fbyte
+                        ? (d300_a_uart_fbyte_target(u) > 0 ? d300_a_uart_fbyte_target(u) : 1)
+                        : (u->regs[0x0c] > 0 ? u->regs[0x0c] : 1);
                     u->tx_since_fcr++;
                     if (u->tx_since_fcr >= thresh) {
                         u->rx_pending_irq = 0;
@@ -1473,6 +1566,8 @@ static D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
         unsigned long mv = (ms && ms[0]) ? strtoul(ms, NULL, 0) : 4UL;
         u->bgr_min_v = (mv >= 1 && mv <= 65535) ? (uint32_t)mv : 4U;
     }
+    /* Round 71：FR80 MB91610 RX FIFO 相等匹配触发级，默认关。 */
+    u->fifo_fbyte = d300_env_on("D300_A_UART_FIFO_FBYTE");
     if (sp && sp[0]) {
         int fd = socket(AF_UNIX, SOCK_STREAM, 0);
         if (fd >= 0) {
@@ -1542,6 +1637,7 @@ static void d300_a_uart_reset(D300AUart *u)
     u->bgr = 0;
     u->ipc_c01_pos = 0;
     u->ipc_resp_frames = 0;
+    u->fbyte_fires = 0;
     if (u->tdre_ready) {
         u->regs[0] |= 0x02u; /* 初始模型：SSR.TDRE=1（仅 UART3） */
     }

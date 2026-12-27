@@ -15,12 +15,12 @@
 | 上传规范 | 两条硬性规定（2026-12-27 起强制）：① 每次上传必须同步更新 `README.md` 当前状态段；② 全仓禁止本地主机路径（客户机 `A:\` 与 `$HOME/d300work` 可移植变量豁免）。统一由 `check_upload_rules.py` 校验 | [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md) |
 | 机器模型 | `d300-a`（A-CPU，512KB+2）与 `d300-b`（B-CPU，7MB 固件；`D300_FLASH=1` 为整颗 8MB flash 模型） | `qemu-fr/hw/fr/` |
 | 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维全绿：71 通过、0 SKIP、0 失败、0 `KNOWN-FLAKY`**（`GATE_TIERS: SPEC=37 PARITY=8 BASELINE=5 STUB=21`；Round 55/56 复跑 `gate_r55.log`/`gate_r56.log` 均 71/71，Round 62 全量 71/71；Round 64 全量 70/71 + D442 并发冲突单独复跑 28/28 → 合并 71/71） | `gate_all.sh`、[`README.md`](README.md) |
-| 断言审计 | `audit_assertions.py qemu-fr/tools` **PASS：240 个探针 0 FAIL / 75 条既有 WARN**；恒真/伪证据由 AST 扫描拦截，观测记录列为 INFO | `qemu-fr/tools/audit_assertions.py`、`test_tautology_audit.md` |
+| 断言审计 | `audit_assertions.py qemu-fr/tools` **PASS：242 个探针 0 FAIL / 75 条既有 WARN**；恒真/伪证据由 AST 扫描拦截，观测记录列为 INFO | `qemu-fr/tools/audit_assertions.py`、`test_tautology_audit.md` |
 | 指令语义 | 168/168 编码覆盖；A/B 黄金快照 35/35 逐位一致；检查点 13/13（共模契约边界见 README） | [`README.md`](README.md)「证据边界」 |
 | 自然启动 | `d300-b` 推荐组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；其余任务 dormant/等外部事件 | [`README.md`](README.md)、[`qemu-fr/docs/code-review-handover.md`](qemu-fr/docs/code-review-handover.md) |
 | 屏幕/UI | 180 个真实固件上下文 640×480 8bpp 屏幕、Web 控制台 + live-cmd（71 状态 / 768 绑定） | [`results/analysis/README.md`](results/analysis/README.md)、[`ui_gallery.html`](results/analysis/ui_gallery.html) |
-| 专题报告 | **231 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r70_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
-| 最近提交 | Round 70（依据 [`d300-open-source-references.md`](docs/d300-open-source-references.md) 第一梯队 Infineon FR60 手册 AN205225 §2.3.6 / MB91460 Ch.32，为 R68 BGR 分频模型补默认关异步过采样下限门控 `D300_A_UART_BGR_OVERSAMPLE`/`D300_A_UART_BGR_MIN_V`，纯函数判 `v>=min_v`；真实 QEMU 三组对照含反事实 `MIN_V=6000` 证明非恒真，`probe_r70_bgr_oversample.py` **8 PASS / 0 FAIL**，`-Werror` 编译全绿、默认路径零改动）；`audit_boundaries.py` `device_vars=186`/`undocumented_device=31` | `git log` |
+| 专题报告 | **232 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r71_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
+| 最近提交 | Round 71（依据 [`d300-open-source-references.md`](docs/d300-open-source-references.md) 第一梯队 FR80 MB91610 Series Hardware Manual CM71-10148 / 002-04478 Rev.*A Ch.24 §24.4.7–24.4.9 / §24.5 Table 24-12，为 A-CPU UART1 接收 FIFO 触发级补默认关相等匹配模型 `D300_A_UART_FIFO_FBYTE`，纯函数按 FSEL 选 FBYTE 目标、按 FE 门控、判 `cnt==target`；固件 `0x0008e=0x04`/`0x0008c=0x02`/`0x0008f=0x0f` 与 `thresh=2` 对齐，真实 QEMU 三组对照含反事实 5 字节突发 `cnt=5 fbyte=2 match=ne` 不触发 IRQ 证明非恒真，`probe_r71_uart_fbyte_trig.py` **13 PASS / 0 FAIL**，`-Werror` 编译全绿、默认路径零改动）；`audit_boundaries.py` `device_vars=187`/`undocumented_device=31` | `git log` |
 
 > 历史结论中“QEMU 跑不了”“frbox 没有 gdbstub”“像素输出未接上”“覆盖率 0.144%”等只描述
 > 早期阶段，不再代表当前树；逐条校准与原文见归档。
@@ -113,7 +113,7 @@
   FR60 硬件手册 `b=Φ/(v+1)` 一手公式，把 A-CPU UART BGR 落地为默认关的分频时序模型
   （`D300_A_UART_BGR_TIMING=1`/`D300_A_UART_CLK_HZ`，实测 UART0/1/3 BGR
   `0x1457`/`0x000f`/`0x0031` 纳入 10 位帧时长驱动 RX/TX 定时器，`probe_r68_uart_bgr_timing.py`
-  **10 PASS / 0 FAIL**，见 [`r68_uart_bgr_timing.md`](results/analysis/r68_uart_bgr_timing.md)）。
+  **10 PASS / 0 FAIL**，见 [`r68_uart_bgr_timing.md`](results/analysis/r68_uart_bgr_timing.md)）。Round 70 补异步过采样下限门控（`D300_A_UART_BGR_OVERSAMPLE`/`D300_A_UART_BGR_MIN_V`，`probe_r70_bgr_oversample.py` **8 PASS / 0 FAIL**）。Round 71 依据同 CPU 家族 FR80 MB91610 Series Hardware Manual（CM71-10148 / 002-04478 Rev.*A）Ch.24 §24.4.7–24.4.9 / §24.5 Table 24-12，为 A-CPU UART1（`0x00080..0x0008F`）接收 FIFO 触发级补默认关相等匹配模型（`D300_A_UART_FIFO_FBYTE=1`，FCR1(+0x0e) FSEL 选 FIFO/FBYTE、FCR0(+0x0f) FE 门控，判 `cnt==target` 而非 `>=`；固件 `0x0008e=0x04`/`0x0008c=0x02`/`0x0008f=0x0f` 与 `thresh=2` 对齐；`probe_r71_uart_fbyte_trig.py` **13 PASS / 0 FAIL**，含 5 字节突发 `match=ne` 不触发 IRQ 的反事实，见 [`r71_uart_fbyte_trig.md`](results/analysis/r71_uart_fbyte_trig.md)）。
   **仍开放**：未做脱离客户机 CLK 的自主逐位波形引擎；未建模停止位；位周期与 Φ 是模型旋钮，
   D300 真机 Φ 未测定、分频公式未做硅级验证；稀疏边沿下看门狗可误报。
 - **SER50 固件引用核对**：`B3000111.bin` 共 93 处 `ldi:32` 引用 `0x50000000..0x50000020` /
@@ -283,8 +283,8 @@
 | `realos-systemcalls.properties` | 6,102 B | RealOS 系统调用编号表 |
 | `README.md` | 1,305 B | 数据来源与校验说明 |
 
-`results/analysis/` 当前含 **228 篇专题报告**（`*.md`，不含 README）+ `ui_gallery.html`
-（180 条屏幕索引）+ `screens/`（243 张 PNG）+ `artifacts/`（JSON/日志与 `r3_*`–`r67_*`
+`results/analysis/` 当前含 **232 篇专题报告**（`*.md`，不含 README）+ `ui_gallery.html`
+（180 条屏幕索引）+ `screens/`（243 张 PNG）+ `artifacts/`（134 个子目录，JSON/日志与 `r3_*`–`r71_*`
 子目录）+ `round2_logs/`，另有 `results/round2_logs/` 原始证据日志。完整清单与生成方式见
 [`results/analysis/README.md`](results/analysis/README.md) 和 [`results/README.md`](results/README.md)。
 ## 五、历史归档与引用
