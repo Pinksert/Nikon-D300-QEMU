@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-27） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 233 篇（含本 README；专题报告 232 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 234 篇（含本 README；专题报告 233 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r71_*` 子目录） | 134 个目录 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r72_*` 子目录） | 135 个目录 |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -533,3 +533,4 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | 报告 | 计数 | 结论摘要 |
 |---|---|---|
 | [r71_uart_fbyte_trig.md](r71_uart_fbyte_trig.md) | 13 PASS / 0 FAIL | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) 第一梯队 FR80 MB91610 Series Hardware Manual（CM71-10148 / 002-04478 Rev.*A）Ch.24 §24.4.7–24.4.9 / §24.5 Table 24-12，为 A-CPU UART1 接收 FIFO 触发级补默认关相等匹配模型（默认关 `D300_A_UART_FIFO_FBYTE=1`，纯函数按 FSEL 选 FBYTE 目标、按 FE 门控、判 `cnt==target` 而非 `>=`；输出 `FBYTE-TRIG ... match=eq\|ne`）。固件 `wr 0x0008e=0x04`/`0x0008c=0x02`/`0x0008f=0x0f` 与 `thresh=2` 对齐；真实 QEMU 三组：默认关 `probe_acpu_uarts.py` 7/7 且 `raise(cnt=2 thresh=2)` 不变、开模型 2 字节注入 `FBYTE-TRIG fire cnt=2 fbyte=2 fcr0=0x0f fcr1=0x04 fsel=0 match=eq` 且 vec `0x23` 触发、反事实 5 字节突发 `cnt=5 fbyte=2 match=ne` 0 条 vec `0x23`（默认关同刺激触发作反向对照）。`-Werror` 编译全绿、242 探针 0 FAIL/75 既有 WARN、device_vars=187 |
+| [r72_bsm.md](r72_bsm.md) | 16 PASS / 0 FAIL | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) 第一梯队 Infineon FR60 MB91460/91470/480 手册 Bit Search Module（Ch.8/Ch.28），把既有 `0x3F4`→`0x3FC` 优先级编码器替身正式锚定为 BSD1(1 检测=`clz32`)→BSRR 一手规格，并补齐 0x3F0 BSD0(0 检测=`clz32(~data)`)、0x3F8 BSDC(变化点检测)与 BSD1 读回保存/恢复语义（默认关 `D300_A_BSM=1`，与 `D300_A_DISPATCH` 互斥；`D300_A_BSM_SELFTEST=1` 经真实 MMIO 读写函数重放 13 条手册样例）。真实 QEMU 13 条 `FR-BSM-TEST` 逐条与手册期望一致、BSD0/BSD1 输出多值非恒定、默认关 0 行零回归。`-Werror` 编译全绿、243 探针 0 FAIL/75 既有 WARN、device_vars=189；字节视图口径与 BSDC 逐条样例未确证记为边界 |

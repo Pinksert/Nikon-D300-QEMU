@@ -24,7 +24,9 @@
 | `D300_DISP_DONE_DELAY_US=<n>` / `D300_DISP_DMA_DELAY_US=<n>` | 默认 0（写命令即完成）：显示块/DMA 主块完成延迟（虚拟时钟 us；`QEMU_CLOCK_VIRTUAL` 定时器，忙中重写命令合并 pending 并重装，写 0 停机取消 pending，复位取消定时器）。`D300_DISP_DONE_IRQ=1` 时同时建模三块共享 vec `0x27` 的辅助 DMA 块：`0x400F0000` +0x0A bit0x8000→flag4 0x100000、`0x401F0000` +0x0A bit0x8000→flag4 0x200000、`0x400B0000` +0x06 bit0x80→flag6 0x20000（写 +0x00 非 0 触发，状态支持读回与 W1C） |
 | `D300_AUX_DESC_RAM=1` | 默认关：§1.3 辅助 DMA 描述符缓冲取证观测窗口，映射 `0x9E6C4000+0x24000`、`0x91F56000+0x10000`、`0x977E8000+0x20000`（覆盖 `0x9E6C4900..+0x22100` 及 `0x91F56B00/0x977E8900/0x97801B00`；非已确认硬件 SDRAM 边界） |
 | `D300_B_STAT6500=1` | B 侧 `0x65000000` 状态块只读取证观测窗口（默认关不建窗口）：映射纯 RAM `0x65000000+0x190`（覆盖 ISR `0x172ECA` 最高常量偏移 `0x184` 与最大 disp `0xFF`），无器件语义/中断，仅用于观测 ISR 对状态块的读写 |
-| `D300_DISPATCH=1` / `D300_A_DISPATCH=1` | 调度器替身（`0x044` 请求 + `0x3F4/0x3FC` 优先级编码器）；B 侧 / A 侧各自默认关，A 侧由 `d300_a_init` 在 `d300_create_cpu()` 后接入 |
+| `D300_DISPATCH=1` / `D300_A_DISPATCH=1` | 调度器替身（`0x044` 请求 + `0x3F4/0x3FC` 优先级编码器）；B 侧 / A 侧各自默认关，A 侧由 `d300_a_init` 在 `d300_create_cpu()` 后接入；A 侧与 `D300_A_BSM=1` 互斥（两者都映射 `0x3F4..0x3FF`） |
+| `D300_A_BSM_SELFTEST=1` | 默认关（须配 `D300_A_BSM=1`）：在 `d300_add_bsm` 内经真实 MMIO 读写函数重放 13 条 FR60 手册执行样例（BSD0 0 检测 4 条、BSD1 1 检测 7 条含既有 `0x50800000→1`/`0x80000000→0` 固件实测、BSDC 无变化 2 条），输出 `FR-BSM-TEST ... PASS\|FAIL` 后立即复位恢复状态；设备级模型级自检，非客户机自然驱动（见 `results/analysis/r72_bsm.md`） |
+| `D300_A_BSM=1` | 默认关：A 段 `0x3F0..0x3FF` FR60 Bit Search Module（BSM）四寄存器模型，依据 [`d300-open-source-references.md`](../../docs/d300-open-source-references.md) 第一梯队 Infineon FR60 MB91460/91470/480 手册 Bit Search Module 章；`0x3F0 BSD0[W]` 0 检测、`0x3F4 BSD1[R/W]` 写=1 检测/读=内部状态保存恢复、`0x3F8 BSDC[W]` 变化点检测、`0x3FC BSRR[R]` 检测结果（从 MSB 起位置 0..31，未检出 32）。1 检测 `clz32(data)` 与既有 `0x3F4`→`0x3FC` 前导零判据及手册样例逐条一致；BSD0=`clz32(~data)`。字节视图口径、BSDC 逐条样例未逐字确证记为边界（见 `results/analysis/r72_bsm.md`）。与 `D300_A_DISPATCH=1` 互斥；默认关路径逐字节零改动 |
 | `D300_EVT=1` / `D300_DONE=1` | 事件应答 / 完成应答 |
 
 ## CF 卡、DMAC 与卡检

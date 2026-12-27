@@ -16,4 +16,12 @@
 
 void d300_add_disp(MachineState *machine, CPUArchState *env);
 
+/*
+ * Round 72：FR60 Bit Search Module（BSM，默认关 D300_A_BSM=1）。
+ * 0x3F0 BSD0(0 检测[W]) / 0x3F4 BSD1(1 检测[R/W]) /
+ * 0x3F8 BSDC(变化点检测[W]) / 0x3FC BSRR(检测结果[R])。
+ * 与 d300_add_disp 的 0x3F4..0x3FF 区域互斥，默认不建。
+ */
+void d300_add_bsm(MachineState *machine);
+
 #endif

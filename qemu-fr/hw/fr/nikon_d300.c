@@ -1918,7 +1918,16 @@ static void d300_a_init(MachineState *machine)
      * 回调（清 latch/bmp + fr_cancel_irq(vec 0x3F)），本身不挂定时器；
      * 热/冷复位都不会留下悬挂 IRQ 或残留请求，无需并入 d300_a_reset。
      */
-    if (d300_env_on("D300_A_DISPATCH") && cpu != NULL) {
+    /*
+     * Round 72：FR60 Bit Search Module（BSM，默认关 D300_A_BSM=1）。
+     * 与 D300_A_DISPATCH 互斥：两者都映射 0x3F4..0x3FF，不能同时建。
+     * BSM 把既有 0x3F4→0x3FC 前导零判据正式锚定到一手 FR60 手册，并补齐
+     * BSD0(0 检测)/BSDC(变化点检测)/BSD1 读回保存恢复语义。默认均不建，
+     * 逐字节零改动。
+     */
+    if (d300_env_on("D300_A_BSM") && cpu != NULL) {
+        d300_add_bsm(machine);
+    } else if (d300_env_on("D300_A_DISPATCH") && cpu != NULL) {
         d300_add_disp(machine, &cpu->env);
     }
     if (uart1 && d300_env_on("D300_A_UART1_IRQ")) {

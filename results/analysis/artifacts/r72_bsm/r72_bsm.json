@@ -1,0 +1,210 @@
+{
+  "round": 72,
+  "reference": "docs/d300-open-source-references.md §1 first tier: Infineon FR60 MB91460/91470/480 Hardware Manual, Bit Search Module (Ch.8 / Ch.28)",
+  "pass": 16,
+  "fail": 0,
+  "checks": [
+    {
+      "name": "静态:d300_disp.c BSM 纯函数/寄存器/自检锚点齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:nikon_d300.c 默认关 D300_A_BSM 接线且与 DISPATCH 互斥",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 记录两旋钮",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:外部项目汇总文档已在 A 侧 BSM 注释中引用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:纯函数重放 13 条 FR60 手册执行样例 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:BSD0 非恒真（0xFFFFF000→20 与 0x8002AAAA→1 不同）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:BSD1 非恒真（0x20000000→2 与 0x00000000→32 不同）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:BSD1 与既有 d300_prio_of 的 clz32 口径完全一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:BSDC 非恒真（0x0000F000→16 与无变化 0x00000000→32 不同）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:开 BSM 自检重放全部 13 条手册样例",
+      "ok": true,
+      "detail": "got=13 expect=13"
+    },
+    {
+      "name": "动态:13 条 FR-BSM-TEST 经真实 MMIO 读写 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:每条 data/expect 与 FR60 手册样例表一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:BSM 建模日志存在（默认关开关生效）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:BSD0 输出非恒定（20/5/1/32 多值）",
+      "ok": true,
+      "detail": "['1', '20', '32', '5']"
+    },
+    {
+      "name": "动态:BSD1 输出非恒定（2/7/14/31/32/1/0 多值）",
+      "ok": true,
+      "detail": "['0', '1', '14', '2', '31', '32', '7']"
+    },
+    {
+      "name": "动态:默认关组 0 条 FR-BSM 行（零回归）",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "static": {
+    "anchors_checked": 14,
+    "manual_vectors": 13
+  },
+  "dynamic": {
+    "on": {
+      "test_count": 13,
+      "tests": [
+        {
+          "mode": "BSD0",
+          "data": "fffff000",
+          "bsrr": "20",
+          "expect": "20",
+          "verdict": "PASS"
+        },
+        {
+          "mode": "BSD0",
+          "data": "f849e0aa",
+          "bsrr": "5",
+          "expect": "5",
+          "verdict": "PASS"
+        },
+        {
+          "mode": "BSD0",
+          "data": "8002aaaa",
+          "bsrr": "1",
+          "expect": "1",
+          "verdict": "PASS"
+        },
+        {
+          "mode": "BSD0",
+          "data": "ffffffff",
+          "bsrr": "32",
+          "expect": "32",
+          "verdict": "PASS"
+        },
+        {
+          "mode": "BSD1",
+          "data": "20000000",
+          "bsrr": "2",
+          "expect": "2",
+          "verdict": "PASS"
+        },
+        {
+          "mode": "BSD1",
+          "data": "01234567",
+          "bsrr": "7",
+          "expect": "7",
+          "verdict": "PASS"
+        },
+        {
+          "mode": "BSD1",
+          "data": "0003ffff",
+          "bsrr": "14",
+          "expect": "14",
+          "verdict": "PASS"
+        },
+        {
+          "mode": "BSD1",
+          "data": "00000001",
+          "bsrr": "31",
+          "expect": "31",
+          "verdict": "PASS"
+        },
+        {
+          "mode": "BSD1",
+          "data": "00000000",
+          "bsrr": "32",
+          "expect": "32",
+          "verdict": "PASS"
+        },
+        {
+          "mode": "BSD1",
+          "data": "50800000",
+          "bsrr": "1",
+          "expect": "1",
+          "verdict": "PASS"
+        },
+        {
+          "mode": "BSD1",
+          "data": "80000000",
+          "bsrr": "0",
+          "expect": "0",
+          "verdict": "PASS"
+        },
+        {
+          "mode": "BSDC",
+          "data": "00000000",
+          "bsrr": "32",
+          "expect": "32",
+          "verdict": "PASS"
+        },
+        {
+          "mode": "BSDC",
+          "data": "ffffffff",
+          "bsrr": "32",
+          "expect": "32",
+          "verdict": "PASS"
+        }
+      ],
+      "modeled": [
+        "FR-BSM: 0x3f0(BSD0)/0x3f4(BSD1)/0x3f8(BSDC)/0x3fc(BSRR) 已建模（FR60 Bit Search Module，默认关）",
+        "FR-BSM: BSD0 data=0xfffff000 → BSRR=20 (#1)",
+        "FR-BSM: BSD0 data=0xf849e0aa → BSRR=5 (#2)",
+        "FR-BSM: BSD0 data=0x8002aaaa → BSRR=1 (#3)",
+        "FR-BSM: BSD0 data=0xffffffff → BSRR=32 (#4)",
+        "FR-BSM: BSD1 data=0x20000000 → BSRR=2 (#5)",
+        "FR-BSM: BSD1 data=0x01234567 → BSRR=7 (#6)",
+        "FR-BSM: BSD1 data=0x0003ffff → BSRR=14 (#7)",
+        "FR-BSM: BSD1 data=0x00000001 → BSRR=31 (#8)",
+        "FR-BSM: BSD1 data=0x00000000 → BSRR=32 (#9)",
+        "FR-BSM: BSD1 data=0x50800000 → BSRR=1 (#10)",
+        "FR-BSM: BSD1 data=0x80000000 → BSRR=0 (#11)",
+        "FR-BSM: BSDC data=0x00000000 → BSRR=32 (#12)",
+        "FR-BSM: BSDC data=0xffffffff → BSRR=32 (#13)"
+      ]
+    },
+    "off": {
+      "bsm_lines": []
+    }
+  },
+  "infos": []
+}
