@@ -46,7 +46,6 @@
 > **证据边界（避免把“一致”当“正确”）**：Oracle 与 QEMU 并非在所有细节上独立——历史上若干次把两侧一起修到同一手册口径（如 5 处指令语义），个别设备细节也以 Oracle 对齐 QEMU（`PrioEncoder` 的复位值/逐字节实时编码、`dev_serial` 的 SSR 复位 0x00；见 `qemu-fr/docs/device-acceptance.md` §5.5 与 `disp_regs_diff.py` 的 `*` 标记）。这些点的 `35/35` 或差分全绿只能说明“两侧一致”（共模契约），不能当独立规格证据；独立证据以手册定向测试（`oracle_sem_test.py` 等）与带反向对照的器件 gate 为准。黄金快照是回归刻度，不是规格证明；`D300_TIMER_TICK`、`D300_TICK_INJECT`、`evtat-set` 等是仿真测试桩。所有新探针通过恒真审计（`audit_assertions.py`）：观测记录列为 INFO，硬断言须有独立判据；`gate_all.sh` 按 `SPEC/PARITY/BASELINE/STUB` 分层计数。
 
 ## 当前状态
-## 当前状态
 
 **最新提交**：Round 65（2026-12-27）——静态闭环 `[0x3F8C6]` bit3 → `[0x41A5C]=3` → `[0x4184E]=3` → MOSI `cmd 0x03` 全链，真实双机定位 A 侧 Task1 首个阻塞点 `0x081622 wai_flg(4,0x2000)`（A flag4 外设事件源缺口）；`probe_r65_task1_flag4_bit3.py` **20 PASS / 0 FAIL**，未改 C/H、默认路径零改动。当前主线：A↔B 已确认为 1 字节全双工 SPI 移位寄存器，`cmd 0x02` 双固件自然通过；`cmd 0x03+` 推进收敛到 A 侧 flag4 外设事件源自然建模，以及 A Task8 / B tid8 自然外设事件源缺口。
 
