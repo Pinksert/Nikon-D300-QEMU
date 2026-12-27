@@ -773,3 +773,8 @@
 - **R62 归因勘误**：真实双机动态证伪 R62 把 `0x09DF96`（`0x3F8C6` bit3 置位 `borl #8`）当作 `[0x41A5C]=3` 自然上游的静态推断——`0x09DF8E`（比较点）与 `0x09DF96` 均 0 命中，`0x09DD..0x09DF` 同步函数族在 cmd 0x02 交互期未执行；真正命中的位图置位是 Task1 启动链 `0x08160C call:d r12 → 0x09DB48 → 0x09DB90 borl #4`（bit2）。故 `[0x41A5C]=3` 缺口比 R62 所述更深：bit3 置位函数族从未被调用，与 A Task8 / B tid8 自然外设事件源缺口同源（见 `results/analysis/r63_bitmap_caller.md`）。
 - **C 侧帧重映射双桥边界**：`D300_A_IPC_RESP_FIRST=0x03` 在 SPI 桥稳态 `01 00×9 FE` 下令 `[0x41A5E]` 装载 3，在 CTR 桥（前导 00 + 双 FE 帧相位）下不生效；两桥不宜强行统一。
 - 验证：`probe_r63_bitmap_caller.py` 12 PASS / 0 FAIL；未跑全量 gate（按用户约定）。
+
+## Round 64 补充记录（2026-12-27，C 侧帧重映射可观测性 + CLI；[0x41A5C]=3 上游长窗复核）
+
+- **C 侧可观测性**：`nikon_d300.c` `D300AUart` 新增默认关 `D300_A_IPC_RESP_LOG` 与 `ipc_resp_frames` 计数，帧末 `0xFE→~X'` 打印 `IPC-REMAP frame#N`（免侵入式 `reglog-on-pc`）；`d300_ab_bridge.py` 新增 `--spi-response-first=0xNN` / `--spi-response-log` 透传 C 侧开关（见 `results/analysis/r64_ipc_remap_log.md`）。默认路径零改动。
+- **R63 长窗复核**：25s 下 `0x09DF8E`/`0x09DF96` 仍 0 命中、`0x09DB90` 仍 1 次，`0x09DD..0x09DF` 位图置位函数族从未被调用的结论在时间维度稳固；`[0x41A5C]=3` 自然上游缺口与 A Task8 / B tid8 自然外设事件源同源，维持挂账。

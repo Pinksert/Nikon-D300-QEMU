@@ -500,3 +500,9 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | 报告 | 计数 | 结论摘要 |
 |---|---|---|
 | [r63_bitmap_caller.md](r63_bitmap_caller.md) | 12 PASS / 0 FAIL | 修正 R62 位图 bit3 上游归因：真实双机 `reglog-on-pc` 四点对照证伪 `0x09DF96 borl #8` 为自然上游——`0x09DF8E`(cmp)/`0x09DF96`(bit3 置位) 均 0 命中，`0x09DD..0x09DF` 同步函数族在 cmd 0x02 交互期未执行；真正命中的是 Task1 启动链 `0x08160C call:d r12 → 0x09DB48 → 0x09DB90 borl #4`（bit2，r0=0x3F8C6）+ 重试锁存 `0x0ACD88`(r0=2)。缺口更深一层：非比较条件不满足，而是 bit3 置位函数族从未被调用。实测 C 侧 `D300_A_IPC_RESP_FIRST=0x03` 在 SPI 桥生效（`[0x41A5E]` `[1,2,2,1,1]→[1,2,2,3,3]`）、在 CTR 桥（前导 00 + 双 FE 帧相位）不生效，两桥不宜强行统一。未改 C/H；R62 报告已加勘误注记 |
+
+## Round 64 新增（2026-12-27）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r64_ipc_remap_log.md](r64_ipc_remap_log.md) | 10 PASS / 0 FAIL | C 侧帧重映射可观测性增强 + CLI 接入：`nikon_d300.c` `D300AUart` 新增默认关 `ipc_resp_log`/`ipc_resp_frames`，帧末 `0xFE→~X'` 打印 `IPC-REMAP frame#N 0x01->X' 0xFE->~X' (X'+Y'=0xFF)`，免侵入式 `reglog-on-pc`；`d300_ab_bridge.py` 新增 `--spi-response-first=0xNN` / `--spi-response-log` 透传 C 侧开关并输出 `A/B IPC-REMAP` 行。25s 长窗复核 R63：`0x09DF8E`/`0x09DF96` 仍 0 命中、`0x09DB90` 仍 1 次，bit3 置位函数族从未被调用在时间维度稳固。改 C/H、默认路径零改动 |

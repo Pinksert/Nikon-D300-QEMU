@@ -798,6 +798,12 @@ def main():
     ap.add_argument("--byte-mode", action="store_true", help="启用 B-CPU RealOS + D300_EVT=1 + D300_CTR5C_BYTE_MODE=1（逐字节 RX -> 原生 vec 0x1B / 0x12FDB4）")
     ap.add_argument("--spi-duplex", action="store_true", help="启用 Round 50 的 1 字节全双工 SPI 移位寄存器桥接（D300_A_UART3_TX_ANY_RX=1，cmd 0x02 自然通过并持续供时钟）")
     ap.add_argument("--spi-selftest", action="store_true", help="仅运行 SpiDuplexShiftRegister 纯 Python 自测（不依赖 QEMU）")
+    ap.add_argument("--spi-response-first", type=lambda s: int(s, 0), default=None, metavar="0xNN",
+                    help="Round 62：配合 --spi-duplex 透传 C 侧 D300_A_IPC_RESP_FIRST（1..255），"
+                         "令 A UART3 RX 把应答帧 01 00x9 FE 重映射为 0xNN 00x9 (~0xNN)")
+    ap.add_argument("--spi-response-log", action="store_true",
+                    help="Round 64：配合 --spi-response-first 打开 D300_A_IPC_RESP_LOG=1，"
+                         "在 A 日志打印 IPC-REMAP frame#N 映射帧计数")
     args = ap.parse_args()
 
     if args.spi_selftest:
@@ -818,8 +824,21 @@ def main():
             return 2
 
     if args.spi_duplex:
-        bridge = SpiDuplexBridge(qemu, fwa, fwb)
+        watch_a = {}
+        if args.spi_response_first is not None:
+            if not (1 <= args.spi_response_first <= 255):
+                print("FAIL --spi-response-first 需为 1..255")
+                return 2
+            watch_a["D300_A_IPC_RESP_FIRST"] = "0x%02x" % args.spi_response_first
+            if args.spi_response_log:
+                watch_a["D300_A_IPC_RESP_LOG"] = "1"
+        bridge = SpiDuplexBridge(qemu, fwa, fwb, watch_a=watch_a or None)
         res = bridge.run(label="main")
+        if watch_a:
+            a_txt = open(res["a_log"], errors="replace").read()
+            remaps = [l.strip() for l in a_txt.splitlines() if "IPC-REMAP frame#" in l]
+            print("A/B IPC-REMAP: env=%s frames=%d first=%s" % (
+                watch_a, len(remaps), remaps[0] if remaps else "-"))
         wins = res["cmd02_windows"]
         xfers = res["spi_xfers"]
         miso = [x["miso"] for x in xfers[wins[-1]:wins[-1] + len(SpiDuplexShiftRegister.CMD02_MOSI)]] if wins else []

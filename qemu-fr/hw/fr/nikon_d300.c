@@ -1097,6 +1097,11 @@ typedef struct D300AUart {
      * 默认 ipc_resp_x=0 完全不走映射，默认路径逐字节零改动。 */
     uint8_t ipc_resp_x;   /* 重映射后的帧首字节 X'；0=关闭（默认） */
     int ipc_c01_pos;      /* c01 握手匹配进度 0..8，8=已进入 spi 应答阶段 */
+    /* Round 64: 可选映射帧日志（默认关，D300_A_IPC_RESP_LOG=1）。
+     * 仅当 ipc_resp_x!=0 且 ipc_resp_log!=0 时，每完成一帧 0x01->X' / 0xFE->~X'
+     * 打印一行 `IPC-REMAP frame#N`，使验证 C 侧映射无需侵入式 reglog-on-pc。 */
+    int ipc_resp_log;
+    uint32_t ipc_resp_frames;
 } D300AUart;
 
 /* 零延迟单字节映射，结果写 out[0]，恒返回 1。
@@ -1126,6 +1131,15 @@ static int d300_a_uart_ipc_remap(D300AUart *u, uint8_t rx, uint8_t out[1])
         out[0] = u->ipc_resp_x;
     } else if (rx == Y) {
         out[0] = (uint8_t)(~u->ipc_resp_x & 0xFFu);
+        /* Round 64：帧末 0xFE->~X' 计一帧映射；仅 D300_A_IPC_RESP_LOG=1 打印。 */
+        u->ipc_resp_frames++;
+        if (u->ipc_resp_log) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-A-UART[0x%05llx]: IPC-REMAP frame#%u "
+                          "0x%02x->0x%02x 0x%02x->0x%02x (X'+Y'=0xFF)\n",
+                          (unsigned long long)u->base, u->ipc_resp_frames,
+                          X, u->ipc_resp_x, Y, out[0]);
+        }
     } else {
         out[0] = rx;
     }
@@ -1442,6 +1456,7 @@ static void d300_a_uart_reset(D300AUart *u)
     u->rx_pending_irq = 0;
     u->tx_since_fcr = 0;
     u->ipc_c01_pos = 0;
+    u->ipc_resp_frames = 0;
     if (u->tdre_ready) {
         u->regs[0] |= 0x02u; /* 初始模型：SSR.TDRE=1（仅 UART3） */
     }
@@ -1654,11 +1669,13 @@ static void d300_a_init(MachineState *machine)
             unsigned long xv = strtoul(rx_s, NULL, 0);
             if (xv >= 1 && xv <= 255) {
                 uart3->ipc_resp_x = (uint8_t)xv;
+                uart3->ipc_resp_log = d300_env_on("D300_A_IPC_RESP_LOG");
                 qemu_log_mask(LOG_UNIMP,
                               "FR-A-UART[0x00090]: IPC resp frame remap X'=0x%02x "
-                              "(01 00x9 FE -> %02x 00x9 %02x)\n",
+                              "(01 00x9 FE -> %02x 00x9 %02x) log=%d\n",
                               uart3->ipc_resp_x, uart3->ipc_resp_x,
-                              (unsigned)(~uart3->ipc_resp_x & 0xFFu));
+                              (unsigned)(~uart3->ipc_resp_x & 0xFFu),
+                              uart3->ipc_resp_log);
             }
         }
     }

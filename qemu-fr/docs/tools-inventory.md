@@ -57,7 +57,7 @@
 | `probe_key_matrix.py` / `probe_key_nav.py` / `probe_key_nav2.py` | 物理按键输入线 + 完整按键矩阵 **84 项**；菜单导航链路 **18 项 + 15 INFO**；阻塞溯源 **15 项** |
 | `probe_aux_dma_writers.py` / `probe_aux_dma_semantics.py` | 辅助 DMA 写者/读者取证 **13 项 + 2 INFO**；语义补全 **9 项 + 10 INFO** |
 | `probe_ui266_entry.py` / `probe_acpu_reset.py` / `probe_acpu_uarts.py` / `probe_reset_cpu.py` / `probe_reset_devices.py` | 屏幕 266 入口 **102 项**；A-CPU 复位 **27 项**、UART **7 项**；CPU 复位 **16 项**；设备复位清理 **26 项** |
-| `d300_ab_bridge.py` / `probe_ctr5c_ipc.py` | 双 CPU AF_UNIX 帧桥骨架（`--byte-mode` 无真实流量返回 rc=2）；B-CPU CTR5C IPC 帧口/逐字节 RX/TX **17 项** |
+| `d300_ab_bridge.py` / `probe_ctr5c_ipc.py` | 双 CPU AF_UNIX 帧桥骨架（`--byte-mode` 无真实流量返回 rc=2）；`--spi-duplex` 1B 全双工 SPI 移位寄存器桥（`--spi-response-first=0xNN` / `--spi-response-log` 透传 C 侧帧重映射，见 R62/R64）；B-CPU CTR5C IPC 帧口/逐字节 RX/TX **17 项** |
 | `probe_r13_d592_natural.py` / `probe_r14_flag4_sites.py` | R13 D592 自然 vec 0x1E 闭环 **8 PASS**；R14 Task6 flag4 站点/槽静态定位 **10 PASS** |
 | `probe_r15_task1_ipc.py` / `probe_r15_flag4_chain.py` / `probe_r15_a_vec25.py` | R15 Task1 post-flag3 边界 **18 PASS**；flag4 静态链 **37 PASS**；A vec 0x25 与 `[0x560]` bit3 归属 **10 PASS** |
 | `probe_r16_task1_sched.py` / `probe_r16_task1_gates.py` / `probe_r16_flag4_src.py` | R16 Task1 调度快照 **18 PASS**（结论已被 R17 更正）；返回点门控链（静态 37 + 动态 11）；flag4 两槽写者普查 **48 PASS** |

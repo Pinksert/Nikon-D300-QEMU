@@ -7,13 +7,13 @@
 
 > **The only runtime is QEMU 8.2+ `fr-softmmu` (`qemu-system-fr`)**, supporting both Nikon D300 A/B big-endian firmware sections (`-M d300-a` / `-M d300-b`). The early pure-Python implementation `emu/frbox` is kept only as a **read-only Oracle** for generating golden snapshots and verification baselines.
 
-| Area | Status (2026-12-27, Round 61) |
+| Area | Status (2026-12-27, Round 64) |
 | --- | --- |
 | Instructions & semantics | 168/168 encodings covered; A/B golden snapshots **35/35 bit-exact**; checkpoints **13/13**; zero difference in per-instruction PC sequences |
 | Firmware upgrade chain | Full chain runs without ROM substitutes (`0x17AC50` → record area written → main upgrade → image rewritten); fault/power-off/negative-path/timing profiles all covered by regression |
 | Display & operation | 180 real firmware contexts rendered as 640×480 8bpp screens; Web console + live-cmd menu mapping (71 states / 768 bindings); [screen gallery](results/analysis/ui_gallery.html) |
 | Dual-CPU IPC & protocol | A↔B confirmed as a **1-byte full-duplex SPI shift register**; `cmd 0x02` passes naturally on both firmwares (zero synthetic bytes, `D300_A_UART3_TX_ANY_RX=1`); integrated into `d300_ab_bridge.py` as `--spi-duplex` with continuous clocking, B-side TX poll/response and A-side length/check gates dynamically closed |
-| Full acceptance | `qemu-fr/tools/gate_all.sh` **71/71 dimensions pass, 0 SKIP, 0 FAIL** (`SPEC=37 PARITY=8 BASELINE=5 STUB=21`); `audit_assertions.py` audits **228 tools/probes: 0 FAIL / 75 existing WARN** |
+| Full acceptance | `qemu-fr/tools/gate_all.sh` **71/71 dimensions pass, 0 SKIP, 0 FAIL** (`SPEC=37 PARITY=8 BASELINE=5 STUB=21`); `audit_assertions.py` audits **233 probes: 0 FAIL / 75 existing WARN** |
 
 ## Contents
 
@@ -67,7 +67,13 @@ Three hard rules (effective since 2026-12-06):
 
 **Round 61 (2026-12-27)**: closed R60's leftover "`[0x41A5E]=3` → MOSI sends `cmd 0x03`" — 32 key instruction words verified one by one plus live dual-CPU `reglog-on-pc` prove MOSI's first byte and `[0x41A5E]` belong to **two independent state chains**: (A) command-byte chain `[0x41A5F]` retry latch (`0x0ACD88`←`[0x41A5C]`) or bitmap `0x3F8C6` × command table `0x0E6908` scan (`0x0ACE1C`) → `[0x41A5C]` → `0x0ACE3E..0x0ACE44` sole writer of `[0x4184E]` → `0x0ACE7C` → `0x0AD64E dmovh #150` (direct page `0x96` UART3 TX DR); (B) frame-metadata chain `[0x41A5D]` → `[0x41A5E]` → `0x0ACEF2` writes `[0x4184F]`/`[0x41844]`, never `[0x4184E]+0`. R60's counterfactual loads `[0x41A5E]=[1,2,2,3,3]`, yet `[0x4184E]` is `[0,2,2,0,0,0]` in both natural and counterfactual, `0x0AD658` r13 still starts `02 06`, and MOSI constantly emits the `cmd 0x02` frame; `nikon_d300.c`'s TX re-arm condition governs timing only, not the command number. New `probe_r61_tx_rearm.py` (**22 PASS / 0 FAIL**), report [`r61_tx_rearm.md`](results/analysis/r61_tx_rearm.md). No C/H change; default path untouched.
 
-Open issues and next-round candidates follow [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) (including the Round 61 addendum); the main line has advanced from "locating the dual-CPU IPC break" to "live QEMU review of firmware behavior after protocol closure" (the upstream trigger to set `[0x41A5C]=3` via `[0x41A5F]` latch or bitmap bit3, moving the frame remapping into B's protocol stack / bridge frame model, and the external-event-source gap in A Task8 / B tid8 natural trigger chains). **The complete Round 2–61 log is in [`docs/progress-log.md`](docs/progress-log.md)**.
+**Round 62 (2026-12-27)**: moved the frame remapping from the Python bridge into `nikon_d300.c` (default-off `D300_A_IPC_RESP_FIRST`, 1..255): `d300_a_uart_ipc_remap()` on A UART3 RX passes the 8-byte c01 negotiation through unchanged, then byte-wise reproduces R60's `0x01→X'` / `0xFE→~X'` remapping (keeping `frame[9]==0`, `X'+Y'==0xFF`); `0x03` loads `[0x41A5E]=[1,2,2,3,3]`, default-off path untouched byte-for-byte. Localized the upstream trigger for `[0x41A5C]=3` to bitmap `0x3F8C6` bit3 set `0x09DF96 borl #8` (condition `[0x41A82]!=[0x3F916]`) or `[0x41A5F]` retry latch `0x0ACD88` (r0=2); all three chains converge on mirror region `0x41A70..0x41A82` with no natural hardware writer. New `probe_r62_c_frame_remap.py` (**15 PASS / 0 FAIL**), report [`r62_c_frame_remap.md`](results/analysis/r62_c_frame_remap.md). Full `gate_all.sh` **71/71 green**.
+
+**Round 63 (2026-12-27)**: live dual-CPU forensics falsified R62's static attribution of `0x09DF96 borl #8` as the natural upstream of `[0x41A5C]=3` — `0x09DF8E` (cmp) and `0x09DF96` (bit3 set) both had **0 hits**, and the `0x09DD..0x09DF` sync function family never ran during the cmd 0x02 exchange; the actual bitmap set was Task1's startup chain `0x08160C call:d r12 → 0x09DB48 → 0x09DB90 borl #4` (bit2) plus `0x0ACD88` latch r0=2, so the gap is deeper: the bit3-setting function family is never called. Measured C-side `D300_A_IPC_RESP_FIRST=0x03` works on the SPI bridge but not the CTR bridge (leading 00 + double-FE frame phase), so the two bridges should not be forcibly unified. New `probe_r63_bitmap_caller.py` (**12 PASS / 0 FAIL**), report [`r63_bitmap_caller.md`](results/analysis/r63_bitmap_caller.md); added an erratum note atop R62's report. No C/H change.
+
+**Round 64 (2026-12-27)**: C-side frame-remap observability + CLI integration — `nikon_d300.c` `D300AUart` gains default-off `ipc_resp_log`/`ipc_resp_frames`, counting one frame on trailing `0xFE→~X'` and printing `IPC-REMAP frame#N 0x01->X' 0xFE->~X' (X'+Y'=0xFF)` only when `D300_A_IPC_RESP_LOG=1`, so verifying the C-side remap no longer needs intrusive `reglog-on-pc`; `d300_ab_bridge.py` adds `--spi-response-first=0xNN` / `--spi-response-log` to pass through the C-side knobs (appending an `A/B IPC-REMAP` line to `--spi-duplex`), default `None/False` untouched. A 25s long-window recheck of R63: `0x09DF8E`/`0x09DF96` still 0 hits and `0x09DB90` still 1 hit, confirming the never-called bit3-setting family holds over time. New `probe_r64_ipc_remap_log.py` (**10 PASS / 0 FAIL**), report [`r64_ipc_remap_log.md`](results/analysis/r64_ipc_remap_log.md). C/H changed; default path untouched.
+
+Open issues and next-round candidates follow [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) (including the Round 64 addendum); the main line has advanced from "locating the dual-CPU IPC break" to "live QEMU review of firmware behavior after protocol closure" (the upstream trigger to set `[0x41A5C]=3` requires a real external event source, moving the frame remapping into B's protocol stack / bridge frame model, and the external-event-source gap in A Task8 / B tid8 natural trigger chains). **The complete Round 2–64 log is in [`docs/progress-log.md`](docs/progress-log.md)**.
 
 ## Quick start
 
@@ -140,7 +146,7 @@ D300-emulator-analysis/
 ├── emu/                     # legacy prototype / read-only Oracle (fr30.cpu, fr_emu.py, frbox/)
 ├── data/                    # firmware images and materials (firmware-archive/ holds D300 v1.02–v1.11)
 ├── docs/                    # stage docs, upgrade-chain archive and Round 2–50 progress log (progress-log.md)
-├── results/                 # 223 topic reports, screen gallery and probe artifacts (analysis/, ptp/, realos/, etc.)
+├── results/                 # 226 topic reports, screen gallery and probe artifacts (analysis/, ptp/, realos/, etc.)
 ├── start-d300.bat           # Windows one-click launcher
 ├── KNOWN_ISSUES.md          # known issues
 └── BUILD.md                 # current build entry + early Python-line history
@@ -208,7 +214,7 @@ See [results/ptp/ptp_probe_report.md](results/ptp/ptp_probe_report.md): the devi
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | Engineering handover and reverse-engineering topics (incl. [environment-variable tables](qemu-fr/docs/device-env-vars.en.md), [tool inventory](qemu-fr/docs/tools-inventory.en.md), display controller, device acceptance, RealOS scheduling long-form) | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 per-round handover · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
 | [`docs/`](docs/README.md) | Stage docs, upgrade-chain archive and [`progress-log.md`](docs/progress-log.md) (complete Round 2–50 log) | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) |
-| [`results/analysis/`](results/analysis/README.md) | **223 topic reports** + [screen gallery](results/analysis/ui_gallery.html) (180 real firmware screens, trilingual) + `screens/` (243 PNG) + `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) topic index |
+| [`results/analysis/`](results/analysis/README.md) | **226 topic reports** + [screen gallery](results/analysis/ui_gallery.html) (180 real firmware screens, trilingual) + `screens/` (243 PNG) + `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) topic index |
 | [`results/`](results/README.md) | Real-device PTP probes, RealOS active stats, archived `frbox/` | [`results/README.md`](results/README.md) |
 | Repository root | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) open issues · [`BUILD.md`](BUILD.md) build entry + history · [`data/README.md`](data/README.md) firmware notes · [`emu/NOTICE.md`](emu/NOTICE.md) license | — |
 

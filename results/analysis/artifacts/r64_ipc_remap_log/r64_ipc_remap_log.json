@@ -1,0 +1,82 @@
+{
+  "round": 64,
+  "pass": 10,
+  "fail": 0,
+  "checks": [
+    [
+      "静态:nikon_d300.c 映射日志/计数 7 处锚点齐全",
+      true,
+      "[]"
+    ],
+    [
+      "静态:d300_ab_bridge.py CLI 6 处锚点齐全",
+      true,
+      "[]"
+    ],
+    [
+      "动态:默认关时 IPC-REMAP 日志 0 条（零回归）",
+      true,
+      "{'lines': 0, 'win': [0, 12]}"
+    ],
+    [
+      "动态:X'=0x03 + LOG=1 打印 IPC-REMAP frame#N（≥1 帧）",
+      true,
+      "[\"FR-A-UART[0x00090]: IPC-REMAP frame#1 0x01->0x03 0xfe->0xfc (X'+Y'=0xFF)\"]"
+    ],
+    [
+      "动态:IPC-REMAP 行含 0x01->0x03 0xfe->0xfc 且 X'+Y'=0xFF",
+      true,
+      "[\"FR-A-UART[0x00090]: IPC-REMAP frame#1 0x01->0x03 0xfe->0xfc (X'+Y'=0xFF)\"]"
+    ],
+    [
+      "动态:映射后 [0x41A5E] 仍装载 3 且 cmd02 窗口保留",
+      true,
+      "{'r0': [1, 2, 2, 3, 3], 'win': [0, 14]}"
+    ],
+    [
+      "动态:CLI --spi-response-first=0x03 --spi-response-log 输出 IPC-REMAP 且 PASS",
+      true,
+      "[\"A/B IPC-REMAP: env={'D300_A_IPC_RESP_FIRST': '0x03', 'D300_A_IPC_RESP_LOG': '1'} frames=1 first=FR-A-UART[0x00090]: IPC-REMAP frame#1 0x01->0x03 0xfe->0xfc (X'+Y'=0xFF)\"]"
+    ],
+    [
+      "动态:25s 长窗 bit3_cmp 命中数=0（R63 时间维度稳固）",
+      true,
+      "[]"
+    ],
+    [
+      "动态:25s 长窗 bit3_set 命中数=0（R63 时间维度稳固）",
+      true,
+      "[]"
+    ],
+    [
+      "动态:25s 长窗 bit2_set 命中数=1（R63 时间维度稳固）",
+      true,
+      "[260294]"
+    ]
+  ],
+  "infos": [
+    [
+      "observability",
+      "R64 把 R62 的 C 侧帧重映射从「须挂 reglog-on-pc 读 [0x41A5E] 才能验证」升级为「D300_A_IPC_RESP_LOG=1 直接打印 IPC-REMAP frame#N 计数」，并接入 --spi-duplex --spi-response-first --spi-response-log；25s 长窗复核 bit3 函数族仍 0 命中，R63 归因在时间维度稳固。"
+    ]
+  ],
+  "static": {
+    "c_anchors": 7,
+    "bridge_anchors": 6
+  },
+  "dynamic": {
+    "cli": [
+      "A/B IPC-REMAP: env={'D300_A_IPC_RESP_FIRST': '0x03', 'D300_A_IPC_RESP_LOG': '1'} frames=1 first=FR-A-UART[0x00090]: IPC-REMAP frame#1 0x01->0x03 0xfe->0xfc (X'+Y'=0xFF)"
+    ],
+    "log_lines": [
+      "FR-A-UART[0x00090]: IPC-REMAP frame#1 0x01->0x03 0xfe->0xfc (X'+Y'=0xFF)"
+    ],
+    "41A5E": [
+      1,
+      2,
+      2,
+      3,
+      3
+    ]
+  }
+}
