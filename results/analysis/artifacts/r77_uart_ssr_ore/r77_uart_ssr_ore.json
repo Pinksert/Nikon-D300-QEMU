@@ -1,0 +1,372 @@
+{
+  "round": 77,
+  "topic": "FR80 MB91610 UART SSR overrun error (ORE) / RDRF / REC clear",
+  "spec": "MB91610 FR80 Hardware Manual Ch.24 §24.4.3 Table 24-7 / §24.5.1 Fig.24-13 / §24.5 Table 24-12",
+  "pass": 22,
+  "fail": 0,
+  "static": {
+    "manual_vectors": 12
+  },
+  "dynamic": {
+    "selftest": {
+      "test_count": 12,
+      "tests": [
+        {
+          "tag": "first_byte_rdrf",
+          "ssr": 2,
+          "arg": 0,
+          "got": 6,
+          "expect": 6,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "overrun_second_byte",
+          "ssr": 6,
+          "arg": 1,
+          "got": 14,
+          "expect": 14,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "rdr_read_clears_rdrf",
+          "ssr": 14,
+          "arg": 1,
+          "got": 10,
+          "expect": 10,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "rdr_read_fifo_nonempty",
+          "ssr": 6,
+          "arg": 0,
+          "got": 6,
+          "expect": 6,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "rec_clears_ore",
+          "ssr": 14,
+          "arg": 128,
+          "got": 6,
+          "expect": 6,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "rec_clears_pe_fre_ore",
+          "ssr": 62,
+          "arg": 128,
+          "got": 6,
+          "expect": 6,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "rec_zero_keeps_errors",
+          "ssr": 62,
+          "arg": 0,
+          "got": 62,
+          "expect": 62,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "ssr_read_rec_always_zero",
+          "ssr": 190,
+          "arg": 0,
+          "got": 62,
+          "expect": 62,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "rx_irq_rdrf_rie",
+          "ssr": 6,
+          "arg": 1,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "rx_irq_ore_rie",
+          "ssr": 10,
+          "arg": 1,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "rx_irq_rie_disabled",
+          "ssr": 14,
+          "arg": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "rx_irq_no_flags",
+          "ssr": 2,
+          "arg": 1,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        }
+      ]
+    },
+    "on": {
+      "event_count": 21,
+      "rx_lines": 8,
+      "rx": [
+        {
+          "base": "00090",
+          "prev": 2,
+          "next": 6,
+          "rdrf_was": 0,
+          "ore": 0
+        },
+        {
+          "base": "00090",
+          "prev": 6,
+          "next": 14,
+          "rdrf_was": 1,
+          "ore": 1
+        },
+        {
+          "base": "00090",
+          "prev": 14,
+          "next": 14,
+          "rdrf_was": 1,
+          "ore": 1
+        },
+        {
+          "base": "00090",
+          "prev": 14,
+          "next": 14,
+          "rdrf_was": 1,
+          "ore": 1
+        },
+        {
+          "base": "00080",
+          "prev": 0,
+          "next": 4,
+          "rdrf_was": 0,
+          "ore": 0
+        },
+        {
+          "base": "00080",
+          "prev": 4,
+          "next": 12,
+          "rdrf_was": 1,
+          "ore": 1
+        },
+        {
+          "base": "00080",
+          "prev": 12,
+          "next": 12,
+          "rdrf_was": 1,
+          "ore": 1
+        },
+        {
+          "base": "00080",
+          "prev": 12,
+          "next": 12,
+          "rdrf_was": 1,
+          "ore": 1
+        }
+      ],
+      "rec": [
+        {
+          "base": "00080",
+          "b": 128,
+          "prev": 0,
+          "next": 0
+        },
+        {
+          "base": "00080",
+          "b": 128,
+          "prev": 0,
+          "next": 0
+        },
+        {
+          "base": "00080",
+          "b": 128,
+          "prev": 0,
+          "next": 0
+        },
+        {
+          "base": "00080",
+          "b": 128,
+          "prev": 0,
+          "next": 0
+        },
+        {
+          "base": "00080",
+          "b": 128,
+          "prev": 0,
+          "next": 0
+        },
+        {
+          "base": "00080",
+          "b": 128,
+          "prev": 0,
+          "next": 0
+        },
+        {
+          "base": "00080",
+          "b": 128,
+          "prev": 0,
+          "next": 0
+        },
+        {
+          "base": "00080",
+          "b": 128,
+          "prev": 0,
+          "next": 0
+        },
+        {
+          "base": "00060",
+          "b": 128,
+          "prev": 0,
+          "next": 0
+        }
+      ],
+      "rdr": [
+        {
+          "base": "00090",
+          "fifo": 3,
+          "prev": 14,
+          "next": 14
+        },
+        {
+          "base": "00090",
+          "fifo": 2,
+          "prev": 14,
+          "next": 14
+        },
+        {
+          "base": "00090",
+          "fifo": 1,
+          "prev": 14,
+          "next": 14
+        },
+        {
+          "base": "00090",
+          "fifo": 0,
+          "prev": 14,
+          "next": 10
+        }
+      ]
+    },
+    "off": {
+      "ore_ssr_lines": []
+    }
+  },
+  "checks": [
+    {
+      "name": "静态:d300_uart_ore.h SSR 位定义齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_uart_ore.c 一手 Table 24-7/Fig.24-13 锚点与 5 纯函数齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_uart_ore.h 函数声明齐全",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:nikon_d300.c A-CPU UART 默认关 ORE 接线齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:hw/fr/meson.build 已纳入 d300_uart_ore.c",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_ORE",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_ORE_LOG",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_ORE_SELFTEST",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:纯函数重放 12 条 FR80 手册样例 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:ORE 非恒真（rdrf_was=1 置 ORE，=0 不置）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:RDR 读清 RDRF 但保留 ORE（FIFO 空 vs 非空反事实）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:REC 写 1 清误码 / 写 0 保留 / 读恒 0 反事实",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:接收中断需 RIE=1 且 RDRF 或 PE/FRE/ORE 置位",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:开 D300_A_UART_ORE 自检重放全部 12 条 FR80 手册样例",
+      "ok": true,
+      "detail": "got=12 expect=12"
+    },
+    {
+      "name": "动态:12 条 FR-UART-ORE-TEST 经真实纯函数 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:每条 tag/ssr/arg/expect 与手册样例表一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:UART1 4 字节帧触发真实 ORE-SSR rx 行",
+      "ok": true,
+      "detail": "rx_lines=8"
+    },
+    {
+      "name": "动态:三个 A-CPU UART 的全部 ORE-SSR 事件按 FR80 纯函数时序重放 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:首字节无 ORE、后续字节在 RDRF=1 时置 ORE（非恒真）",
+      "ok": true,
+      "detail": "no_ore=2 ore_hit=6"
+    },
+    {
+      "name": "动态:客户机自然写 SSR=0x80（REC=1）进入 ORE-SSR rec 路径且读回 bit7=0",
+      "ok": true,
+      "detail": "[('00080', '80', '00', '00'), ('00080', '80', '00', '00'), ('00080', '80', '00', '00')]"
+    },
+    {
+      "name": "动态:客户机自然读 RDR 进入 ORE-SSR rdr 路径（RX FIFO 空时清 RDRF）",
+      "ok": true,
+      "detail": "[('00090', '3', '0e', '0e'), ('00090', '2', '0e', '0e'), ('00090', '1', '0e', '0e')]"
+    },
+    {
+      "name": "动态:默认关组 0 条 ORE-SSR（默认路径零改动）",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

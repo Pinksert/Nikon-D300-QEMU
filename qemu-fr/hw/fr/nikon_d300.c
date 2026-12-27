@@ -38,6 +38,7 @@
 #include "d300_disp.h"
 #include "d300_icr.h"
 #include "d300_tbr.h"
+#include "d300_uart_ore.h"
 #include "d300_dim.h"
 #include "d300_done.h"
 #include "d300_expeed.h"
@@ -1137,6 +1138,11 @@ typedef struct D300AUart {
      * 默认 fifo_fbyte=0 完全沿用原 `cnt>=thresh` 路径，逐字节零改动。 */
     int fifo_fbyte;
     uint32_t fbyte_fires; /* 相等匹配触发计数（reset 清） */
+    /* Round 77: FR80 MB91610 Ch.24 §24.4.3 / §24.5.1 SSR ORE/RDRF/REC 误码
+     * 模型（默认关 D300_A_UART_ORE=1）。u->regs[0] 为 SSR 高字节视图：
+     * bit2 RDRF、bit3 ORE、bit4 FRE、bit5 PE、bit7 REC(写 1 清误码、读恒 0)。
+     * 默认 0 完全沿用原 SSR 路径，逐字节零改动。 */
+    int ssr_ore;
 } D300AUart;
 
 /* 零延迟单字节映射，结果写 out[0]，恒返回 1。
@@ -1281,6 +1287,20 @@ static void d300_a_uart_rx_poll(D300AUart *u)
         }
         uint8_t b;
         d300_a_uart_ipc_remap(u, rx, &b);
+        if (u->ssr_ore) {
+            /* FR80 Table 24-7 / Fig.24-13：RDRF=1 时又来新字节 → ORE=1。 */
+            uint8_t prev = u->regs[0];
+            bool was_rdrf = (prev & D300_UART_SSR_RDRF) != 0;
+            u->regs[0] = d300_uart_ore_on_rx(prev, was_rdrf);
+            if (d300_env_on("D300_A_UART_ORE_LOG")) {
+                qemu_log_mask(LOG_UNIMP,
+                              "FR-A-UART[0x%05llx]: ORE-SSR rx ssr=0x%02x->0x%02x "
+                              "rdrf_was=%u ore=%u\n",
+                              (unsigned long long)u->base, prev, u->regs[0],
+                              (unsigned)was_rdrf,
+                              (unsigned)((u->regs[0] & D300_UART_SSR_ORE) != 0));
+            }
+        }
         u->rx_buf[u->rx_tail] = b;
         u->rx_tail = (u->rx_tail + 1) % (int)sizeof(u->rx_buf);
         qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: rx 0x%02x (fifo=%d)\n",
@@ -1359,7 +1379,9 @@ static uint64_t d300_a_uart_read(void *opaque, hwaddr off, unsigned size)
     for (i = 0; i < size && (off + i) < u->reg_size; i++) {
         hwaddr a = off + i;
         if (a == 0 && u->tdre_ready) {
-            uint8_t ssr = (uint8_t)(u->regs[0] | 0x02u); /* TDRE=1 */
+            uint8_t ssr = u->ssr_ore
+                ? d300_uart_ore_ssr_read((uint8_t)(u->regs[0] | 0x02u))
+                : (uint8_t)(u->regs[0] | 0x02u); /* TDRE=1 */
             if (u->rx_timer && u->reg_size < 16) {
                 d300_a_uart_rx_poll(u);
                 if (d300_a_uart_rx_count(u) > 0) {
@@ -1386,7 +1408,19 @@ static uint64_t d300_a_uart_read(void *opaque, hwaddr off, unsigned size)
                     u->rx_head = (u->rx_head + 1) % (int)sizeof(u->rx_buf);
                     if (u->reg_size < 16) {
                         u->rx_pending_irq = 0;
-                        if (d300_a_uart_rx_count(u) == 0) {
+                        if (u->ssr_ore) {
+                            uint8_t prev = u->regs[0];
+                            u->regs[0] = d300_uart_ore_on_rdr_read(
+                                prev, d300_a_uart_rx_count(u) == 0);
+                            if (d300_env_on("D300_A_UART_ORE_LOG")) {
+                                qemu_log_mask(LOG_UNIMP,
+                                              "FR-A-UART[0x%05llx]: ORE-SSR rdr "
+                                              "fifo=%d ssr=0x%02x->0x%02x\n",
+                                              (unsigned long long)u->base,
+                                              d300_a_uart_rx_count(u),
+                                              prev, u->regs[0]);
+                            }
+                        } else if (d300_a_uart_rx_count(u) == 0) {
                             u->regs[0] &= (uint8_t)~0x04u;
                         }
                     }
@@ -1399,6 +1433,10 @@ static uint64_t d300_a_uart_read(void *opaque, hwaddr off, unsigned size)
                     qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: rx 0x%02x\n", (unsigned long long)u->base, rx);
                 }
             }
+        }
+        if (a == 0 && u->ssr_ore) {
+            v = (v << 8) | d300_uart_ore_ssr_read(u->regs[0]);
+            continue;
         }
         v = (v << 8) | u->regs[a];
     }
@@ -1414,13 +1452,27 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
         hwaddr a = off + i;
         uint8_t b = (uint8_t)(val >> (8 * (size - 1 - i)));
         if (a == 0) {
-            /* SSR: bit7 (REC=0x80) clears ORE|FRE|PE (0x38) */
-            if (b & 0x80) {
+            /* SSR: FR80 Table 24-7 —— REC(bit7) 写 1 清 PE/FRE/ORE(0x38)，
+             * 写 0 无效果、读恒 0；默认关沿用既有写法逐字节零改动。 */
+            if (u->ssr_ore) {
+                uint8_t prev = u->regs[0];
+                u->regs[0] = d300_uart_ore_on_rec_write(prev, b);
+                if (u->tdre_ready) {
+                    u->regs[0] |= 0x02u;
+                }
+                if (d300_env_on("D300_A_UART_ORE_LOG")) {
+                    qemu_log_mask(LOG_UNIMP,
+                                  "FR-A-UART[0x%05llx]: ORE-SSR rec b=0x%02x "
+                                  "ssr=0x%02x->0x%02x\n",
+                                  (unsigned long long)u->base, b, prev,
+                                  u->regs[0]);
+                }
+            } else if (b & 0x80) {
                 u->regs[0] = (uint8_t)((u->regs[0] & ~0x38u) | (b & 0x80u));
             } else {
                 u->regs[0] = b;
             }
-            if (u->tdre_ready) {
+            if (u->tdre_ready && !u->ssr_ore) {
                 u->regs[0] |= 0x02u;
             }
         } else {
@@ -1571,6 +1623,8 @@ static D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
     }
     /* Round 71：FR80 MB91610 RX FIFO 相等匹配触发级，默认关。 */
     u->fifo_fbyte = d300_env_on("D300_A_UART_FIFO_FBYTE");
+    /* Round 77：FR80 SSR 接收溢出/误码清除模型，默认关 D300_A_UART_ORE=1。 */
+    u->ssr_ore = d300_env_on("D300_A_UART_ORE");
     if (sp && sp[0]) {
         int fd = socket(AF_UNIX, SOCK_STREAM, 0);
         if (fd >= 0) {
@@ -1862,6 +1916,11 @@ static void d300_a_init(MachineState *machine)
                               uart3->ipc_resp_log);
             }
         }
+    }
+    /* Round 77：设备级一次性自检（D300_A_UART_ORE_SELFTEST=1），
+     * 经真实纯函数重放 12 条 FR80 Table 24-7/24-12/Fig.24-13 样例。 */
+    if (d300_env_on("D300_A_UART_ORE") && d300_env_on("D300_A_UART_ORE_SELFTEST")) {
+        d300_uart_ore_selftest();
     }
     if (d300_env_on("D300_A_AF")) {
         D300AAf *a = g_new0(D300AAf, 1);

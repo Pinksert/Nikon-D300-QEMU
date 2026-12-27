@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-27） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 235 篇（含本 README；专题报告 234 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 239 篇（含本 README；专题报告 238 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r74_*` 子目录） | 137 个目录 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r77_*` 子目录） | 137 个目录 |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -548,3 +548,9 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | 报告 | 计数 | 结论摘要 |
 |---|---|---|
 | [r76_tbr_vectors.md](r76_tbr_vectors.md) | 25 PASS / 0 FAIL | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) §1 第一梯队 Fujitsu MB91460 FR60 User Manual Ch.6 §6 / Ch.24 §4.2（TBR 向量区 1KB、每项 4B、`vctadr=TBR+(3FC_H-4×vct)`、低 2 位恒 00；改写 TBR 后 vec #0/#1 固定 `0x000FFFFC`/`0x000FFFF8`），把此前「TBR 向量公式仍未落地」一手条目经 `fr_set_vec_addr_hook()` 落地为默认关取址模型（`D300_TBR_VEC=1`，`_FIXED=1` 子旋钮、`_LOG=1` 输出 `FR-TBR`、`_SELFTEST=1` 经真实钩子+地址空间读重放 14 条手册/固件/反事实样例）。B/A 固件向量表 9+3 锚点独立转储核对（`B vec#1B→0x000EFF90=0x0012FDB4`、`vec#3F→0x000EFF00=0x00040D32`、`A vec#18→0x000FFF9C=0x00080B4A`）；真实 QEMU 客户机自然 EIT 取址逐行 0 失配、fixed 反事实与低 2 位清零非恒真、默认关 0 行零回归。`-Werror` 编译全绿、247 探针 0 FAIL/75 既有 WARN、新 4 旋钮全部已文档化；B 侧固化 TBR 不套用固定地址规则、真机硅级重定位未测定为边界 |
+
+## Round 77 新增（2026-12-28）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r77_uart_ssr_ore.md](r77_uart_ssr_ore.md) | 22 PASS / 0 FAIL | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) §1 第一梯队 Cypress/Infineon MB91610 FR80 Hardware Manual Ch.24 §24.4.3 Table 24-7 / §24.5.1 Fig.24-13 / §24.5 Table 24-12，落地 A-CPU UART SSR 接收溢出 ORE(bit3)、RDRF(bit2) 读 RDR 清、REC(bit7) 写 1 清 PE/FRE/ORE 且读恒 0 与接收中断条件 `RIE=1 && (RDRF\|PE\|FRE\|ORE)` 的 5 纯函数默认关模型（`D300_A_UART_ORE=1`，`_LOG=1` 输出 `ORE-SSR rx/rec/rdr`，`_SELFTEST=1` 重放 12 条手册样例）。真实 QEMU 18 条 ORE-SSR 事件按三个 UART 初值逐行时序重放 0 失配，首字节 `ore=0` 后续 `rdrf_was=1 ore=1` 非恒真，客户机自然 REC 写/RDR 读路径命中，默认关 0 条零回归。`-Werror` 编译全绿、248 探针 0 FAIL/75 既有 WARN、新 3 旋钮全部已文档化；PE/FRE 逐位波形误码注入与真机硅级测定仍开放 |
