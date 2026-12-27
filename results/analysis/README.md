@@ -482,3 +482,9 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | 报告 | 计数 | 结论摘要 |
 |---|---|---|
 | [r60_response_first_byte.md](r60_response_first_byte.md) | 16 PASS / 0 FAIL | 时机分离解开 R59「应答帧首字节=3 与 c01 协商耦合」：c01 8 字节 `01 03 31 31 31 68 00 00` 与 spi 应答帧 `01 00×9 FE` 属不同阶段；`SpiDuplexBridge` 新增默认 `None` 的 `a_rx_response_first_override` 与只读 `a_rx_stream`，仅 `phase==spi` 成对重映射 `0x01→X'`/`0xFE→~X'` 维持 11 字节 + `frame[9]==0` + `X'+Y'==0xFF`。真实双机取 `X'=0x03`（`03 00×9 FC`）：c01 协商不变、cmd 0x02 窗口 `[0,14]` 保留、`0x0AD316` 命中 `r0=0xFF`、`[0x41A5D]` `[1,0,1,1,0,1]→[1,0,3,3,0,3]`、`[0x41A5E]` `[1,2,2,1,1]→[1,2,2,3,3]` 精确装载 3（对照 R59 改 c01 致 `windows=[]`）；边界 MOSI 仍发 `cmd 0x02` 未发 `0x03`，TX 重新武装属下一环。并收敛 A Task8/B tid8 自然外设事件源缺口（R22/R23/R25/R31/R45）。未改 C/H、默认路径零改动 |
+
+## Round 61 新增（2026-12-27）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r61_tx_rearm.md](r61_tx_rearm.md) | 22 PASS / 0 FAIL | 闭环 R60 遗留「`[0x41A5E]=3` → MOSI 发 `cmd 0x03`」缺口：静态 32 条关键指令字逐条核验 + 真实双机 `reglog-on-pc` 证明 MOSI 首字节与 `[0x41A5E]` 分属两条独立状态链——(A) 命令字节链 `[0x41A5F]` 重试锁存（`0x0ACD88`←`[0x41A5C]`）或位图 `0x3F8C6`×命令表 `0x0E6908` 扫描（`0x0ACE1C`）→`[0x41A5C]`→`0x0ACE3E..0x0ACE44` 唯一写 `[0x4184E]`→`0x0ACE7C`→`0x0AD64E dmovh #150`（直接页 `0x96` UART3 TX DR）；(B) 帧元数据链 `[0x41A5D]`→`[0x41A5E]`→`0x0ACEF2` 写 `[0x4184F]`/`[0x41844]`，从不写 `[0x4184E]+0`。R60 反事实令 `[0x41A5E]=[1,2,2,3,3]` 但 `[0x4184E]` 在 natural 与反事实均 `[0,2,2,0,0,0]`、`0x0ACE7C` r4 与 `0x0AD658` r13 首字节仍 `02 06`、MOSI 恒 `cmd 0x02` 帧。`nikon_d300.c` TX 重新武装条件只控时序不控命令号。未改 C/H、默认路径零改动 |

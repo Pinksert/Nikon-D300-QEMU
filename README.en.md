@@ -7,7 +7,7 @@
 
 > **The only runtime is QEMU 8.2+ `fr-softmmu` (`qemu-system-fr`)**, supporting both Nikon D300 A/B big-endian firmware sections (`-M d300-a` / `-M d300-b`). The early pure-Python implementation `emu/frbox` is kept only as a **read-only Oracle** for generating golden snapshots and verification baselines.
 
-| Area | Status (2026-12-27, Round 59) |
+| Area | Status (2026-12-27, Round 61) |
 | --- | --- |
 | Instructions & semantics | 168/168 encodings covered; A/B golden snapshots **35/35 bit-exact**; checkpoints **13/13**; zero difference in per-instruction PC sequences |
 | Firmware upgrade chain | Full chain runs without ROM substitutes (`0x17AC50` → record area written → main upgrade → image rewritten); fault/power-off/negative-path/timing profiles all covered by regression |
@@ -63,7 +63,11 @@ Three hard rules (effective since 2026-12-06):
 
 **Round 59 (2026-12-27)**: closed A's `cmd 0x03+` response-chain advance condition — statically closed Task8 entry `0x0ACC32`'s four-call round (`0x0ACDC0` bitmap command select → `0x0ACE4A` frame send/RX → `0x0ACEAC` command load → `0x0ACEF2` TX frame build; 29 key instruction words verified one by one), confirming `[0x41A5E]` load priority `[0x41A5C]` (bitmap `0x3F8C6`) > `[0x41A5D]` (=RX buffer `[0x41952]` first byte, sole writer `0x0ACE90`) > `0`, with `0x0ACEE6` as a `bra:d` delay slot; live dual-CPU `reglog-on-pc` forensics shows natural `[0x41A5D]∈{0,1}`, `[0x41A5C]∈{0,2}`, `[0x41A5E]=[1,2,2,1,1]`, none equal to 3, MOSI always `cmd 0x02`, while counterfactual `a_rx_first_override=0x03` loads `[0x41A5D]`/`[0x41A5E]` with exactly `0x3` (proving the load chain is governed by the RX first byte and A's scheduler is sound; that first byte also carries the c01 negotiation role, so the natural chain can never yield 3). New `probe_r59_cmd03_advance.py` (**16 PASS / 0 FAIL**), report [`r59_cmd03_advance.md`](results/analysis/r59_cmd03_advance.md). No C/H change; default path untouched.
 
-Open issues and next-round candidates follow [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) (including the Round 59 addendum); the main line has advanced from "locating the dual-CPU IPC break" to "live QEMU review of firmware behavior after protocol closure" (A's natural `cmd 0x03+` advance requiring B→A first byte=3 / bitmap bit3, coupled with c01 negotiation; external-event-source gap in A Task8 / B tid8 natural trigger chains). **The complete Round 2–59 log is in [`docs/progress-log.md`](docs/progress-log.md)**.
+**Round 60 (2026-12-27)**: timing separation untangled R59's "response first byte=3 coupled with c01 negotiation" — c01's 8 bytes `01 03 31 31 31 68 00 00` and the spi response frame `01 00×9 FE` belong to distinct phases; `SpiDuplexBridge` adds a default-`None` `a_rx_response_first_override`, remapping `0x01→X'` / `0xFE→~X'` in pairs only during `phase==spi` to keep R58's unified convention (11 bytes, `frame[9]==0`, `X'+Y'==0xFF`). On real dual-CPU QEMU with `X'=0x03` (`03 00×9 FC`), c01 negotiation is unchanged, cmd 0x02 windows `[0,14]` survive, `0x0AD316` hits `r0=0xFF`, and `[0x41A5D]`/`[0x41A5E]` load exactly `3` (contrast R59's c01 rewrite → `windows=[]`); the boundary MOSI still sends `cmd 0x02`. Also converged the A Task8 / B tid8 natural external-event-source gap (R22/R23/R25/R31/R45). New `probe_r60_response_first_byte.py` (**16 PASS / 0 FAIL**), report [`r60_response_first_byte.md`](results/analysis/r60_response_first_byte.md). No C/H change; default path untouched.
+
+**Round 61 (2026-12-27)**: closed R60's leftover "`[0x41A5E]=3` → MOSI sends `cmd 0x03`" — 32 key instruction words verified one by one plus live dual-CPU `reglog-on-pc` prove MOSI's first byte and `[0x41A5E]` belong to **two independent state chains**: (A) command-byte chain `[0x41A5F]` retry latch (`0x0ACD88`←`[0x41A5C]`) or bitmap `0x3F8C6` × command table `0x0E6908` scan (`0x0ACE1C`) → `[0x41A5C]` → `0x0ACE3E..0x0ACE44` sole writer of `[0x4184E]` → `0x0ACE7C` → `0x0AD64E dmovh #150` (direct page `0x96` UART3 TX DR); (B) frame-metadata chain `[0x41A5D]` → `[0x41A5E]` → `0x0ACEF2` writes `[0x4184F]`/`[0x41844]`, never `[0x4184E]+0`. R60's counterfactual loads `[0x41A5E]=[1,2,2,3,3]`, yet `[0x4184E]` is `[0,2,2,0,0,0]` in both natural and counterfactual, `0x0AD658` r13 still starts `02 06`, and MOSI constantly emits the `cmd 0x02` frame; `nikon_d300.c`'s TX re-arm condition governs timing only, not the command number. New `probe_r61_tx_rearm.py` (**22 PASS / 0 FAIL**), report [`r61_tx_rearm.md`](results/analysis/r61_tx_rearm.md). No C/H change; default path untouched.
+
+Open issues and next-round candidates follow [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) (including the Round 61 addendum); the main line has advanced from "locating the dual-CPU IPC break" to "live QEMU review of firmware behavior after protocol closure" (the upstream trigger to set `[0x41A5C]=3` via `[0x41A5F]` latch or bitmap bit3, moving the frame remapping into B's protocol stack / bridge frame model, and the external-event-source gap in A Task8 / B tid8 natural trigger chains). **The complete Round 2–61 log is in [`docs/progress-log.md`](docs/progress-log.md)**.
 
 ## Quick start
 
@@ -136,7 +140,7 @@ D300-emulator-analysis/
 ├── emu/                     # legacy prototype / read-only Oracle (fr30.cpu, fr_emu.py, frbox/)
 ├── data/                    # firmware images and materials (firmware-archive/ holds D300 v1.02–v1.11)
 ├── docs/                    # stage docs, upgrade-chain archive and Round 2–50 progress log (progress-log.md)
-├── results/                 # 213 topic reports, screen gallery and probe artifacts (analysis/, ptp/, realos/, etc.)
+├── results/                 # 223 topic reports, screen gallery and probe artifacts (analysis/, ptp/, realos/, etc.)
 ├── start-d300.bat           # Windows one-click launcher
 ├── KNOWN_ISSUES.md          # known issues
 └── BUILD.md                 # current build entry + early Python-line history
@@ -204,7 +208,7 @@ See [results/ptp/ptp_probe_report.md](results/ptp/ptp_probe_report.md): the devi
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | Engineering handover and reverse-engineering topics (incl. [environment-variable tables](qemu-fr/docs/device-env-vars.en.md), [tool inventory](qemu-fr/docs/tools-inventory.en.md), display controller, device acceptance, RealOS scheduling long-form) | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 per-round handover · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
 | [`docs/`](docs/README.md) | Stage docs, upgrade-chain archive and [`progress-log.md`](docs/progress-log.md) (complete Round 2–50 log) | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) |
-| [`results/analysis/`](results/analysis/README.md) | **213 topic reports** + [screen gallery](results/analysis/ui_gallery.html) (180 real firmware screens, trilingual) + `screens/` (243 PNG) + `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) topic index |
+| [`results/analysis/`](results/analysis/README.md) | **223 topic reports** + [screen gallery](results/analysis/ui_gallery.html) (180 real firmware screens, trilingual) + `screens/` (243 PNG) + `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) topic index |
 | [`results/`](results/README.md) | Real-device PTP probes, RealOS active stats, archived `frbox/` | [`results/README.md`](results/README.md) |
 | Repository root | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) open issues · [`BUILD.md`](BUILD.md) build entry + history · [`data/README.md`](data/README.md) firmware notes · [`emu/NOTICE.md`](emu/NOTICE.md) license | — |
 

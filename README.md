@@ -7,7 +7,7 @@
 
 > **唯一运行时为 QEMU 8.2+ `fr-softmmu`（`qemu-system-fr`）**，支持 Nikon D300 A/B 两段大端序固件（`-M d300-a` / `-M d300-b`）。早期纯 Python 实现 `emu/frbox` 仅保留为**只读 Oracle**，用于生成黄金快照与校验基准。
 
-| 维度 | 现状（2026-12-27，Round 59） |
+| 维度 | 现状（2026-12-27，Round 61） |
 | --- | --- |
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
@@ -63,7 +63,11 @@
 
 **Round 59（2026-12-27）**：闭环 A 侧 `cmd 0x03+` 应答链推进条件——静态闭环 Task8 入口 `0x0ACC32` 一轮四段调用（`0x0ACDC0` 位图选命令→`0x0ACE4A` 发帧收 RX→`0x0ACEAC` 命令装载→`0x0ACEF2` TX 组帧，29 条关键指令字逐条核验），确认 `[0x41A5E]` 装载优先级 `[0x41A5C]`(位图 `0x3F8C6`) > `[0x41A5D]`(=RX 缓冲 `[0x41952]` 首字节，唯一写者 `0x0ACE90`) > `0`，`0x0ACEE6` 为 `bra:d` 延迟槽；真实双机 `reglog-on-pc` 取证 natural `[0x41A5D]∈{0,1}`、`[0x41A5C]∈{0,2}`、`[0x41A5E]=[1,2,2,1,1]` 均无 3、MOSI 恒 `cmd 0x02`，反事实 `a_rx_first_override=0x03` 使 `[0x41A5D]`/`[0x41A5E]` 精确装载 `0x3`（证实装载链由 RX 首字节支配、A 侧调度器无缺陷，而该首字节与 c01 协商耦合致自然链不可能为 3）。新增 `probe_r59_cmd03_advance.py`（**16 PASS / 0 FAIL**），报告 [`r59_cmd03_advance.md`](results/analysis/r59_cmd03_advance.md)。未改 C/H、默认路径零改动。
 
-未决问题与下一轮候选以 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)（含 Round 59 补充记录）为准；当前主线已从「定位双机 IPC 断点」推进到「真实 QEMU 动态复核协议闭环后的固件行为」（A 侧 `cmd 0x03+` 自然推进所需的 B→A 首字节=3/位图 bit3 与 c01 协商耦合、A 侧 Task8/B 侧 tid8 自然触发链的外设事件源缺口）。**Round 2–59 完整逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)**。
+**Round 60（2026-12-27）**：时机分离解开 R59「应答帧首字节=3 与 c01 协商耦合」——c01 8 字节 `01 03 31 31 31 68 00 00` 与 spi 应答帧 `01 00×9 FE` 属不同阶段；`SpiDuplexBridge` 新增默认 `None` 的 `a_rx_response_first_override`，仅 `phase==spi` 成对重映射 `0x01→X'`、`0xFE→~X'` 维持 R58 统一约定（11 字节、`frame[9]==0`、`X'+Y'==0xFF`）。真实双机取 `X'=0x03`（`03 00×9 FC`）：c01 协商不变、cmd 0x02 窗口 `[0,14]` 保留、`0x0AD316` 命中 `r0=0xFF`、`[0x41A5D]`/`[0x41A5E]` 精确装载 `3`（对照 R59 改 c01 致 `windows=[]`）；边界 MOSI 仍发 `cmd 0x02` 未发 `0x03`。并收敛 A Task8/B tid8 自然外设事件源缺口（R22/R23/R25/R31/R45）。新增 `probe_r60_response_first_byte.py`（**16 PASS / 0 FAIL**），报告 [`r60_response_first_byte.md`](results/analysis/r60_response_first_byte.md)。未改 C/H、默认路径零改动。
+
+**Round 61（2026-12-27）**：闭环 R60 遗留「`[0x41A5E]=3` → MOSI 发 `cmd 0x03`」缺口——静态 32 条关键指令字 + 真实双机 `reglog-on-pc` 证明 MOSI 首字节与 `[0x41A5E]` 分属两条独立状态链：(A) 命令字节链 `[0x41A5F]` 重试锁存（`0x0ACD88`←`[0x41A5C]`）或位图 `0x3F8C6`×命令表 `0x0E6908` 扫描（`0x0ACE1C`）→`[0x41A5C]`→`0x0ACE3E..0x0ACE44` 唯一写 `[0x4184E]`→`0x0ACE7C`→`0x0AD64E dmovh #150`（直接页 `0x96` UART3 TX DR）；(B) 帧元数据链 `[0x41A5D]`→`[0x41A5E]`→`0x0ACEF2` 写 `[0x4184F]`/`[0x41844]`，从不写 `[0x4184E]+0`。R60 反事实令 `[0x41A5E]=[1,2,2,3,3]`，但 `[0x4184E]` 在 natural 与反事实均 `[0,2,2,0,0,0]`、`0x0AD658` r13 首字节仍 `02 06`、MOSI 恒 `cmd 0x02` 帧；`nikon_d300.c` TX 重新武装条件只控时序不控命令号。新增 `probe_r61_tx_rearm.py`（**22 PASS / 0 FAIL**），报告 [`r61_tx_rearm.md`](results/analysis/r61_tx_rearm.md)。未改 C/H、默认路径零改动。
+
+未决问题与下一轮候选以 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)（含 Round 61 补充记录）为准；当前主线已从「定位双机 IPC 断点」推进到「真实 QEMU 动态复核协议闭环后的固件行为」（令 `[0x41A5C]=3` 的上游触发 = `[0x41A5F]` 锁存或位图 bit3、帧重映射落实 B 侧协议栈/桥接帧模型、A 侧 Task8/B 侧 tid8 自然触发链的外设事件源缺口）。**Round 2–61 完整逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)**。
 
 ## 快速开始
 
@@ -136,7 +140,7 @@ D300-emulator-analysis/
 ├── emu/                     # 历史原型 / 只读 Oracle（fr30.cpu, fr_emu.py, frbox/）
 ├── data/                    # 固件镜像与资料（firmware-archive/ 收藏 D300 v1.02–v1.11 全版本固件）
 ├── docs/                    # 阶段文档、升级链归档与 Round 2–50 进展日志（progress-log.md）
-├── results/                 # 213 篇专题报告、屏幕画廊与探测产物（analysis/、ptp/、realos/ 等）
+├── results/                 # 223 篇专题报告、屏幕画廊与探测产物（analysis/、ptp/、realos/ 等）
 ├── start-d300.bat           # Windows 一键启动脚本
 ├── KNOWN_ISSUES.md          # 已知问题清单
 └── BUILD.md                 # 当前构建入口 + 早期 Python 线历史说明
@@ -204,7 +208,7 @@ D300_DUAL60_DEV=1 D300_DUAL60_STATUS=0x8C \
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | 工程交接与逆向专题（含 [环境变量全表](qemu-fr/docs/device-env-vars.md)、[工具清单](qemu-fr/docs/tools-inventory.md)、显示控制器、设备验收、RealOS 调度长文） | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 逐轮交接 · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
 | [`docs/`](docs/README.md) | 阶段文档、升级链归档与 [`progress-log.md`](docs/progress-log.md)（Round 2–50 完整进展日志） | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) |
-| [`results/analysis/`](results/analysis/README.md) | **213 篇专题报告** + [屏幕画廊](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
+| [`results/analysis/`](results/analysis/README.md) | **223 篇专题报告** + [屏幕画廊](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
 | [`results/`](results/README.md) | 真机 PTP 探测、RealOS 活跃统计、历史 `frbox/` 存档 | [`results/README.md`](results/README.md) |
 | 根目录 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 已知问题 · [`BUILD.md`](BUILD.md) 构建入口与历史 · [`data/README.md`](data/README.md) 固件说明 · [`emu/NOTICE.md`](emu/NOTICE.md) 许可证 | — |
 
