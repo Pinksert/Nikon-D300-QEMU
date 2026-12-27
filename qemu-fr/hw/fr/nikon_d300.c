@@ -36,6 +36,7 @@
 #include "d300_evt.h"
 #include "d300_dev5c.h"
 #include "d300_disp.h"
+#include "d300_icr.h"
 #include "d300_done.h"
 #include "d300_expeed.h"
 #include "d300_iolog.h"
@@ -2209,6 +2210,16 @@ static void d300_b_init(MachineState *machine)
          */
         if (d300_env_on("D300_DISPATCH") && cpu != NULL) {
             d300_add_disp(machine, &cpu->env);
+        }
+        /*
+         * Round 73：FR60 Interrupt Control Register（ICR00..ICR63，
+         * 0x440..0x47F，默认关 D300_ICR=1）。固件实测 0x448/0x455/0x457/
+         * 0x467/0x468 与 ICRnn=vec 16+nn 映射一致，按 FR60 手册钳位软件
+         * 不可写 <16 的级别（AN205263 Table 7：写 0x0F→0x10）。仅观测/
+         * 钳位模型层，不接管 fr_request_irq 仲裁；默认不建，逐字节零改动。
+         */
+        if (d300_env_on("D300_ICR")) {
+            d300_add_icr(machine);
         }
         /*
          * 0x401C0000 块的完成位（docs §53）：vec 0x29 的 ISR 读 `@(r13,r5)`，

@@ -15,12 +15,12 @@
 | 上传规范 | 两条硬性规定（2026-12-27 起强制）：① 每次上传必须同步更新 `README.md` 当前状态段；② 全仓禁止本地主机路径（客户机 `A:\` 与 `$HOME/d300work` 可移植变量豁免）。统一由 `check_upload_rules.py` 校验 | [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md) |
 | 机器模型 | `d300-a`（A-CPU，512KB+2）与 `d300-b`（B-CPU，7MB 固件；`D300_FLASH=1` 为整颗 8MB flash 模型） | `qemu-fr/hw/fr/` |
 | 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维全绿：71 通过、0 SKIP、0 失败、0 `KNOWN-FLAKY`**（`GATE_TIERS: SPEC=37 PARITY=8 BASELINE=5 STUB=21`；Round 55/56 复跑 `gate_r55.log`/`gate_r56.log` 均 71/71，Round 62 全量 71/71；Round 64 全量 70/71 + D442 并发冲突单独复跑 28/28 → 合并 71/71） | `gate_all.sh`、[`README.md`](README.md) |
-| 断言审计 | `audit_assertions.py qemu-fr/tools` **PASS：243 个探针 0 FAIL / 75 条既有 WARN**；恒真/伪证据由 AST 扫描拦截，观测记录列为 INFO | `qemu-fr/tools/audit_assertions.py`、`test_tautology_audit.md` |
+| 断言审计 | `audit_assertions.py qemu-fr/tools` **PASS：244 个探针 0 FAIL / 75 条既有 WARN**；恒真/伪证据由 AST 扫描拦截，观测记录列为 INFO | `qemu-fr/tools/audit_assertions.py`、`test_tautology_audit.md` |
 | 指令语义 | 168/168 编码覆盖；A/B 黄金快照 35/35 逐位一致；检查点 13/13（共模契约边界见 README） | [`README.md`](README.md)「证据边界」 |
 | 自然启动 | `d300-b` 推荐组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；其余任务 dormant/等外部事件 | [`README.md`](README.md)、[`qemu-fr/docs/code-review-handover.md`](qemu-fr/docs/code-review-handover.md) |
 | 屏幕/UI | 180 个真实固件上下文 640×480 8bpp 屏幕、Web 控制台 + live-cmd（71 状态 / 768 绑定） | [`results/analysis/README.md`](results/analysis/README.md)、[`ui_gallery.html`](results/analysis/ui_gallery.html) |
-| 专题报告 | **233 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r72_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
-| 最近提交 | Round 72（依据 [`d300-open-source-references.md`](docs/d300-open-source-references.md) 第一梯队 Infineon FR60 MB91460/91470/480 手册 Bit Search Module Ch.8/Ch.28，把 `d300_disp.c` 既有 `0x3F4`→`0x3FC` 优先级编码器替身锚定为 BSD1(1 检测=`clz32`)→BSRR 一手规格，并补齐 `0x3F0 BSD0`(0 检测)/`0x3F8 BSDC`(变化点检测)/BSD1 读回保存恢复语义，默认关 `D300_A_BSM=1` 且与 `D300_A_DISPATCH` 互斥；`D300_A_BSM_SELFTEST=1` 经真实 MMIO 读写函数重放 13 条手册样例逐条一致，`probe_r72_bsm.py` **16 PASS / 0 FAIL**，`-Werror` 编译全绿、默认路径零改动）；`audit_boundaries.py` `device_vars=189`/`undocumented_device=31` | `git log` |
+| 专题报告 | **234 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r73_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
+| 最近提交 | Round 73（依据 [`d300-open-source-references.md`](docs/d300-open-source-references.md) 第一梯队 FR60 MB91460 Ch.24 §4.1 / AN205263 Table 7，落地 B 侧 `0x440..0x47F` ICR00–ICR63 默认关寄存器级观测/钳位模型 `D300_ICR=1`，`max(raw&0x1F,16)` 钳位 <16 级别、写 `0x0F`→`0x10`，固件实测 5 处锚点全命中，`probe_r73_icr.py` **22 PASS / 0 FAIL**，`-Werror` 编译全绿、默认路径零改动；并补齐该汇总文档 §4.5 已借鉴并落地清单 R68–R73 标注）；`audit_boundaries.py` `device_vars=191`/`undocumented_device=31` | `git log` |
 
 > 历史结论中“QEMU 跑不了”“frbox 没有 gdbstub”“像素输出未接上”“覆盖率 0.144%”等只描述
 > 早期阶段，不再代表当前树；逐条校准与原文见归档。
@@ -135,6 +135,14 @@
   **仍开放**：字节视图口径（手册 32 位字访问 vs D300 字节/半字访问）与 BSDC 逐条样例未
   逐字确证、未做真机硅级测定；固件启动期未自然访问 `0x3F0..0x3FF`，BSM 与 RealOS 调度器
   的自然耦合未闭环。
+- **Interrupt Control Register（ICR）**：Round 73 依据 FR60 MB91460 Ch.24 §4.1 /
+  MB91470/480 Ch.6 / AN205263 §2.5.3 Table 7，落地 B 侧 `0x440..0x47F` ICR00–ICR63
+  默认关寄存器级观测/钳位模型（`D300_ICR=1`，ICRnn=vec 16+nn，`max(raw&0x1F,16)` 钳位
+  <16 级别、写 `0x0F`→`0x10`，复位 `0x1F` 禁用；`D300_ICR_SELFTEST=1` 经真实 MMIO 重放
+  10 条样例）；固件实测 `0x448`/`0x455`/`0x457`/`0x467`/`0x468` 全部命中，
+  `probe_r73_icr.py` **22 PASS / 0 FAIL**，见 [`r73_icr.md`](results/analysis/r73_icr.md)。
+  **仍开放**：不接管 `fr_request_irq` 仲裁（各设备中断级别仍按既有硬编码），ICR 与设备
+  实际请求级别未建立动态联动；bit[7:5] 读回 0、未做真机硅级测定。
 - 详见 [`ser50_baud_timing.md`](results/analysis/ser50_baud_timing.md)。
 
 ### 5. `[OPEN]` Flash/升级链路剩余的验证边界（P2）

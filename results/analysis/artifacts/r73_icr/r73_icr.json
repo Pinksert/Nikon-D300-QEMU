@@ -1,0 +1,672 @@
+{
+  "round": 73,
+  "reference": "docs/d300-open-source-references.md §1 first tier: Infineon FR60 MB91460 User Manual Ch.24 §4.1 / MB91470/480 Hardware Manual Ch.6 / AN205263 §2.5.3 Table 7 (Interrupt Control Register ICR00-ICR63)",
+  "pass": 22,
+  "fail": 0,
+  "checks": [
+    {
+      "name": "静态:d300_icr.c 纯函数/自检/手册锚点齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_icr.h 基址 0x440 与长度 0x40 正确",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:nikon_d300.c 默认关 D300_ICR 接线",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:meson.build 纳入 d300_icr.c",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步两旋钮",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:纯函数重放 10 条 FR60 手册/固件样例 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:ICRnn=vec16+nn 地址映射 8 条锚点一致",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:store 非恒真（0x0F→0x10 与 0x17→0x17 不同）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:bit[7:5] 忽略（0x92→0x12、0xFF→0x1F）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:<16 级别全钳到 16（0x00/0x05/0x0F 均 0x10）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:enabled 仅 31 禁用（0x1E=True、0x1F=False）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:反事实——若写规则用 raw&0x1F 则 0x0F 得 0x0F≠0x10",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:开 ICR 自检重放全部 10 条手册/固件样例",
+      "ok": true,
+      "detail": "got=10 expect=10"
+    },
+    {
+      "name": "动态:10 条 FR-ICR-TEST 经真实 MMIO 读写 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:每条 addr/vec/raw/expect 与手册样例表一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:ICR 建模日志存在（默认关开关生效）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:钳位样例与禁用样例均 PASS（非恒真）",
+      "ok": true,
+      "detail": "['AN205263_Table7_0x0F_to_0x10', 'clamp_lt16_to_16', 'clamp_zero_to_16', 'disable_31', 'fw_dev700_vec37', 'fw_dev700_vec38', 'fw_disp_vec3F', 'fw_dispdone_vec25', 'fw_dma_vec27', 'fw_tick_vec18']"
+    },
+    {
+      "name": "动态:仅开 D300_ICR=1 客户机自然写出多条 FR-ICR 行",
+      "ok": true,
+      "detail": "got=49"
+    },
+    {
+      "name": "动态:客户机所有 FR-ICR 写地址/vec/级别/使能标记一致",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:客户机 ICR 写输出多值非恒真（级别与地址集合均 >1）",
+      "ok": true,
+      "detail": "levels=[16, 17, 18, 19, 20, 22, 23, 24, 25, 28, 30, 31] addrs=48"
+    },
+    {
+      "name": "动态:固件实测 ICR 锚点 0x448/0x455/0x457/0x467/0x468 全部命中",
+      "ok": true,
+      "detail": "missing=[]"
+    },
+    {
+      "name": "动态:默认关组 0 条 FR-ICR 行（零回归）",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "static": {
+    "anchors_checked": 11,
+    "manual_vectors": 10
+  },
+  "dynamic": {
+    "on": {
+      "test_count": 10,
+      "tests": [
+        {
+          "addr": "448",
+          "vec": "18",
+          "raw": "12",
+          "stored": "12",
+          "expect": "12",
+          "verdict": "PASS",
+          "tag": "fw_tick_vec18"
+        },
+        {
+          "addr": "455",
+          "vec": "25",
+          "raw": "17",
+          "stored": "17",
+          "expect": "17",
+          "verdict": "PASS",
+          "tag": "fw_dispdone_vec25"
+        },
+        {
+          "addr": "457",
+          "vec": "27",
+          "raw": "17",
+          "stored": "17",
+          "expect": "17",
+          "verdict": "PASS",
+          "tag": "fw_dma_vec27"
+        },
+        {
+          "addr": "467",
+          "vec": "37",
+          "raw": "18",
+          "stored": "18",
+          "expect": "18",
+          "verdict": "PASS",
+          "tag": "fw_dev700_vec37"
+        },
+        {
+          "addr": "468",
+          "vec": "38",
+          "raw": "18",
+          "stored": "18",
+          "expect": "18",
+          "verdict": "PASS",
+          "tag": "fw_dev700_vec38"
+        },
+        {
+          "addr": "46f",
+          "vec": "3f",
+          "raw": "1e",
+          "stored": "1e",
+          "expect": "1e",
+          "verdict": "PASS",
+          "tag": "fw_disp_vec3F"
+        },
+        {
+          "addr": "440",
+          "vec": "10",
+          "raw": "0f",
+          "stored": "10",
+          "expect": "10",
+          "verdict": "PASS",
+          "tag": "AN205263_Table7_0x0F_to_0x10"
+        },
+        {
+          "addr": "441",
+          "vec": "11",
+          "raw": "00",
+          "stored": "10",
+          "expect": "10",
+          "verdict": "PASS",
+          "tag": "clamp_zero_to_16"
+        },
+        {
+          "addr": "442",
+          "vec": "12",
+          "raw": "05",
+          "stored": "10",
+          "expect": "10",
+          "verdict": "PASS",
+          "tag": "clamp_lt16_to_16"
+        },
+        {
+          "addr": "443",
+          "vec": "13",
+          "raw": "1f",
+          "stored": "1f",
+          "expect": "1f",
+          "verdict": "PASS",
+          "tag": "disable_31"
+        }
+      ],
+      "modeled": [
+        "FR-ICR: 0x440..0x47f（ICR00..ICR63，FR60 Interrupt Control Register，默认关）已建模"
+      ]
+    },
+    "guest": {
+      "write_count": 49,
+      "writes": [
+        {
+          "icr": "47",
+          "addr": "46f",
+          "vec": "3f",
+          "raw": "10",
+          "stored": "10",
+          "level": "16",
+          "state": "enabled"
+        },
+        {
+          "icr": "08",
+          "addr": "448",
+          "vec": "18",
+          "raw": "12",
+          "stored": "12",
+          "level": "18",
+          "state": "enabled"
+        },
+        {
+          "icr": "00",
+          "addr": "440",
+          "vec": "10",
+          "raw": "1c",
+          "stored": "1c",
+          "level": "28",
+          "state": "enabled"
+        },
+        {
+          "icr": "01",
+          "addr": "441",
+          "vec": "11",
+          "raw": "1f",
+          "stored": "1f",
+          "level": "31",
+          "state": "disabled"
+        },
+        {
+          "icr": "02",
+          "addr": "442",
+          "vec": "12",
+          "raw": "1c",
+          "stored": "1c",
+          "level": "28",
+          "state": "enabled"
+        },
+        {
+          "icr": "03",
+          "addr": "443",
+          "vec": "13",
+          "raw": "17",
+          "stored": "17",
+          "level": "23",
+          "state": "enabled"
+        },
+        {
+          "icr": "04",
+          "addr": "444",
+          "vec": "14",
+          "raw": "1f",
+          "stored": "1f",
+          "level": "31",
+          "state": "disabled"
+        },
+        {
+          "icr": "05",
+          "addr": "445",
+          "vec": "15",
+          "raw": "16",
+          "stored": "16",
+          "level": "22",
+          "state": "enabled"
+        },
+        {
+          "icr": "06",
+          "addr": "446",
+          "vec": "16",
+          "raw": "16",
+          "stored": "16",
+          "level": "22",
+          "state": "enabled"
+        },
+        {
+          "icr": "07",
+          "addr": "447",
+          "vec": "17",
+          "raw": "16",
+          "stored": "16",
+          "level": "22",
+          "state": "enabled"
+        },
+        {
+          "icr": "09",
+          "addr": "449",
+          "vec": "19",
+          "raw": "1f",
+          "stored": "1f",
+          "level": "31",
+          "state": "disabled"
+        },
+        {
+          "icr": "10",
+          "addr": "44a",
+          "vec": "1a",
+          "raw": "1f",
+          "stored": "1f",
+          "level": "31",
+          "state": "disabled"
+        },
+        {
+          "icr": "11",
+          "addr": "44b",
+          "vec": "1b",
+          "raw": "14",
+          "stored": "14",
+          "level": "20",
+          "state": "enabled"
+        },
+        {
+          "icr": "12",
+          "addr": "44c",
+          "vec": "1c",
+          "raw": "1f",
+          "stored": "1f",
+          "level": "31",
+          "state": "disabled"
+        },
+        {
+          "icr": "13",
+          "addr": "44d",
+          "vec": "1d",
+          "raw": "1f",
+          "stored": "1f",
+          "level": "31",
+          "state": "disabled"
+        },
+        {
+          "icr": "14",
+          "addr": "44e",
+          "vec": "1e",
+          "raw": "13",
+          "stored": "13",
+          "level": "19",
+          "state": "enabled"
+        },
+        {
+          "icr": "15",
+          "addr": "44f",
+          "vec": "1f",
+          "raw": "12",
+          "stored": "12",
+          "level": "18",
+          "state": "enabled"
+        },
+        {
+          "icr": "16",
+          "addr": "450",
+          "vec": "20",
+          "raw": "14",
+          "stored": "14",
+          "level": "20",
+          "state": "enabled"
+        },
+        {
+          "icr": "17",
+          "addr": "451",
+          "vec": "21",
+          "raw": "16",
+          "stored": "16",
+          "level": "22",
+          "state": "enabled"
+        },
+        {
+          "icr": "18",
+          "addr": "452",
+          "vec": "22",
+          "raw": "11",
+          "stored": "11",
+          "level": "17",
+          "state": "enabled"
+        },
+        {
+          "icr": "19",
+          "addr": "453",
+          "vec": "23",
+          "raw": "16",
+          "stored": "16",
+          "level": "22",
+          "state": "enabled"
+        },
+        {
+          "icr": "20",
+          "addr": "454",
+          "vec": "24",
+          "raw": "1f",
+          "stored": "1f",
+          "level": "31",
+          "state": "disabled"
+        },
+        {
+          "icr": "21",
+          "addr": "455",
+          "vec": "25",
+          "raw": "17",
+          "stored": "17",
+          "level": "23",
+          "state": "enabled"
+        },
+        {
+          "icr": "22",
+          "addr": "456",
+          "vec": "26",
+          "raw": "17",
+          "stored": "17",
+          "level": "23",
+          "state": "enabled"
+        },
+        {
+          "icr": "23",
+          "addr": "457",
+          "vec": "27",
+          "raw": "17",
+          "stored": "17",
+          "level": "23",
+          "state": "enabled"
+        },
+        {
+          "icr": "24",
+          "addr": "458",
+          "vec": "28",
+          "raw": "1c",
+          "stored": "1c",
+          "level": "28",
+          "state": "enabled"
+        },
+        {
+          "icr": "25",
+          "addr": "459",
+          "vec": "29",
+          "raw": "17",
+          "stored": "17",
+          "level": "23",
+          "state": "enabled"
+        },
+        {
+          "icr": "26",
+          "addr": "45a",
+          "vec": "2a",
+          "raw": "17",
+          "stored": "17",
+          "level": "23",
+          "state": "enabled"
+        },
+        {
+          "icr": "27",
+          "addr": "45b",
+          "vec": "2b",
+          "raw": "18",
+          "stored": "18",
+          "level": "24",
+          "state": "enabled"
+        },
+        {
+          "icr": "28",
+          "addr": "45c",
+          "vec": "2c",
+          "raw": "18",
+          "stored": "18",
+          "level": "24",
+          "state": "enabled"
+        },
+        {
+          "icr": "29",
+          "addr": "45d",
+          "vec": "2d",
+          "raw": "14",
+          "stored": "14",
+          "level": "20",
+          "state": "enabled"
+        },
+        {
+          "icr": "30",
+          "addr": "45e",
+          "vec": "2e",
+          "raw": "16",
+          "stored": "16",
+          "level": "22",
+          "state": "enabled"
+        },
+        {
+          "icr": "31",
+          "addr": "45f",
+          "vec": "2f",
+          "raw": "16",
+          "stored": "16",
+          "level": "22",
+          "state": "enabled"
+        },
+        {
+          "icr": "32",
+          "addr": "460",
+          "vec": "30",
+          "raw": "1f",
+          "stored": "1f",
+          "level": "31",
+          "state": "disabled"
+        },
+        {
+          "icr": "33",
+          "addr": "461",
+          "vec": "31",
+          "raw": "1f",
+          "stored": "1f",
+          "level": "31",
+          "state": "disabled"
+        },
+        {
+          "icr": "34",
+          "addr": "462",
+          "vec": "32",
+          "raw": "1f",
+          "stored": "1f",
+          "level": "31",
+          "state": "disabled"
+        },
+        {
+          "icr": "35",
+          "addr": "463",
+          "vec": "33",
+          "raw": "19",
+          "stored": "19",
+          "level": "25",
+          "state": "enabled"
+        },
+        {
+          "icr": "36",
+          "addr": "464",
+          "vec": "34",
+          "raw": "1f",
+          "stored": "1f",
+          "level": "31",
+          "state": "disabled"
+        },
+        {
+          "icr": "37",
+          "addr": "465",
+          "vec": "35",
+          "raw": "1f",
+          "stored": "1f",
+          "level": "31",
+          "state": "disabled"
+        },
+        {
+          "icr": "38",
+          "addr": "466",
+          "vec": "36",
+          "raw": "16",
+          "stored": "16",
+          "level": "22",
+          "state": "enabled"
+        },
+        {
+          "icr": "39",
+          "addr": "467",
+          "vec": "37",
+          "raw": "18",
+          "stored": "18",
+          "level": "24",
+          "state": "enabled"
+        },
+        {
+          "icr": "40",
+          "addr": "468",
+          "vec": "38",
+          "raw": "18",
+          "stored": "18",
+          "level": "24",
+          "state": "enabled"
+        },
+        {
+          "icr": "41",
+          "addr": "469",
+          "vec": "39",
+          "raw": "1f",
+          "stored": "1f",
+          "level": "31",
+          "state": "disabled"
+        },
+        {
+          "icr": "42",
+          "addr": "46a",
+          "vec": "3a",
+          "raw": "1f",
+          "stored": "1f",
+          "level": "31",
+          "state": "disabled"
+        },
+        {
+          "icr": "43",
+          "addr": "46b",
+          "vec": "3b",
+          "raw": "1f",
+          "stored": "1f",
+          "level": "31",
+          "state": "disabled"
+        },
+        {
+          "icr": "44",
+          "addr": "46c",
+          "vec": "3c",
+          "raw": "18",
+          "stored": "18",
+          "level": "24",
+          "state": "enabled"
+        },
+        {
+          "icr": "45",
+          "addr": "46d",
+          "vec": "3d",
+          "raw": "18",
+          "stored": "18",
+          "level": "24",
+          "state": "enabled"
+        },
+        {
+          "icr": "46",
+          "addr": "46e",
+          "vec": "3e",
+          "raw": "1f",
+          "stored": "1f",
+          "level": "31",
+          "state": "disabled"
+        },
+        {
+          "icr": "47",
+          "addr": "46f",
+          "vec": "3f",
+          "raw": "1e",
+          "stored": "1e",
+          "level": "30",
+          "state": "enabled"
+        }
+      ]
+    },
+    "off": {
+      "icr_lines": []
+    }
+  },
+  "infos": []
+}
