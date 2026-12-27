@@ -1102,6 +1102,15 @@ typedef struct D300AUart {
      * 打印一行 `IPC-REMAP frame#N`，使验证 C 侧映射无需侵入式 reglog-on-pc。 */
     int ipc_resp_log;
     uint32_t ipc_resp_frames;
+    /* Round 68: FR60 一手 BGR 分频时序（默认关，D300_A_UART_BGR_TIMING=1）。
+     * 依据文档汇总的 Infineon FR60 MB91460/91470 硬件手册 USART 章：
+     * BGR(+4..+5) 是 16 位重载计数器，精确波特率 b = Φ / (v + 1)，
+     * 其中 v=BGR 重载值、Φ=外设机器时钟（D300_A_UART_CLK_HZ，默认 16MHz）。
+     * v=0 停止重载计数器；异步模式因内部过采样建议 v>=4。
+     * 默认 bgr_timing=0 时仅保留原 BGR 日志、定时器时长逐字节零改动。 */
+    int bgr_timing;
+    uint64_t clk_hz;
+    uint16_t bgr;
 } D300AUart;
 
 /* 零延迟单字节映射，结果写 out[0]，恒返回 1。
@@ -1146,6 +1155,29 @@ static int d300_a_uart_ipc_remap(D300AUart *u, uint8_t rx, uint8_t out[1])
     return 1;
 }
 
+/* FR60 手册：精确波特率 b = Φ / (v + 1)，v=BGR 重载值、Φ=外设机器时钟。
+ * v=0 时重载计数器停止；默认关（bgr_timing==0）或未配置时钟返回 0，
+ * 表示沿用原固定定时器时长（默认路径逐字节零改动）。 */
+static uint64_t d300_a_uart_bps(D300AUart *u)
+{
+    uint32_t v = u->bgr;
+    if (!u->bgr_timing || v == 0 || u->clk_hz == 0) {
+        return 0;
+    }
+    return u->clk_hz / (uint64_t)(v + 1);
+}
+
+/* 10 位异步帧（1 start + 8 data + 1 stop）时长（ns，四舍五入）。
+ * bps==0 时返回 0，调用方据此回退到既有固定时长。 */
+static int64_t d300_a_uart_frame_ns(D300AUart *u)
+{
+    uint64_t bps = d300_a_uart_bps(u);
+    if (bps == 0) {
+        return 0;
+    }
+    return (int64_t)((10000000000ULL + bps / 2) / bps);
+}
+
 static int d300_a_uart_rx_count(D300AUart *u)
 {
     return (u->rx_tail - u->rx_head + (int)sizeof(u->rx_buf)) % (int)sizeof(u->rx_buf);
@@ -1167,7 +1199,9 @@ static void d300_a_uart_rx_poll(D300AUart *u)
                       (unsigned long long)u->base, b, d300_a_uart_rx_count(u));
         if (u->tx_timer && u->tx_irq_en && u->tx_ack_pending) {
             if ((u->tx_any_rx || b == 0x00u) && (u->regs[0x02] & 0x10u)) {
-                timer_mod(u->tx_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 2000000LL);
+                int64_t delay = d300_a_uart_frame_ns(u);
+                timer_mod(u->tx_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) +
+                          (delay > 0 ? delay : 2000000LL));
             } else if (b != 0x00u) {
                 u->tx_ack_pending = 0;
                 timer_del(u->tx_timer);
@@ -1310,16 +1344,18 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
                     ssize_t ignored = send(u->sock_fd, &b, 1, MSG_DONTWAIT | MSG_NOSIGNAL);
                     (void)ignored;
                 }
+                int64_t frame_ns = d300_a_uart_frame_ns(u);
+                int64_t rx_delay = frame_ns > 0 ? frame_ns : 10000LL;
                 if (u->rx_timer && u->reg_size >= 16) {
                     int thresh = u->regs[0x0c] > 0 ? u->regs[0x0c] : 1;
                     u->tx_since_fcr++;
                     if (u->tx_since_fcr >= thresh) {
                         u->rx_pending_irq = 0;
-                        timer_mod(u->rx_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 10000LL);
+                        timer_mod(u->rx_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + rx_delay);
                     }
                 } else if (u->rx_timer && u->reg_size < 16) {
                     u->rx_pending_irq = 0;
-                    timer_mod(u->rx_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 10000LL);
+                    timer_mod(u->rx_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + rx_delay);
                 }
                 if (u->tx_timer && u->tx_irq_en && b != 0x00u) {
                     u->tx_ack_pending = 1;
@@ -1331,7 +1367,18 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
     }
     if (off <= 5 && (off + size) >= 6) {
         uint16_t bgr = (uint16_t)(((uint16_t)u->regs[4] << 8) | u->regs[5]);
-        qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: BGR = 0x%04x (%u)\n", (unsigned long long)u->base, bgr, bgr);
+        u->bgr = bgr;
+        qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: BGR = 0x%04x (%u)\n",
+                      (unsigned long long)u->base, bgr, bgr);
+        if (u->bgr_timing) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-A-UART[0x%05llx]: BGR-TIMING v=%u clk=%llu "
+                          "bps=%llu frame_ns=%lld (FR60 b=Phi/(v+1))\n",
+                          (unsigned long long)u->base, (unsigned)bgr,
+                          (unsigned long long)u->clk_hz,
+                          (unsigned long long)d300_a_uart_bps(u),
+                          (long long)d300_a_uart_frame_ns(u));
+        }
     }
 }
 
@@ -1389,6 +1436,13 @@ static D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
     u->reg_size = reg_size;
     u->dr_off = dr_off;
     u->sock_fd = -1;
+    /* Round 68：FR60 一手 BGR 分频时序，默认关；Φ 显式模型旋钮默认 16MHz。 */
+    u->bgr_timing = d300_env_on("D300_A_UART_BGR_TIMING");
+    {
+        const char *cs = getenv("D300_A_UART_CLK_HZ");
+        unsigned long long hz = (cs && cs[0]) ? strtoull(cs, NULL, 0) : 16000000ULL;
+        u->clk_hz = hz ? hz : 16000000ULL;
+    }
     if (sp && sp[0]) {
         int fd = socket(AF_UNIX, SOCK_STREAM, 0);
         if (fd >= 0) {
@@ -1455,6 +1509,7 @@ static void d300_a_uart_reset(D300AUart *u)
     u->rx_tail = 0;
     u->rx_pending_irq = 0;
     u->tx_since_fcr = 0;
+    u->bgr = 0;
     u->ipc_c01_pos = 0;
     u->ipc_resp_frames = 0;
     if (u->tdre_ready) {

@@ -14,12 +14,12 @@
 | 唯一运行时 | QEMU 8.2+ `fr-softmmu`（`qemu-system-fr`）；`emu/frbox` 仅作只读 Oracle | [`README.md`](README.md) |
 | 机器模型 | `d300-a`（A-CPU，512KB+2）与 `d300-b`（B-CPU，7MB 固件；`D300_FLASH=1` 为整颗 8MB flash 模型） | `qemu-fr/hw/fr/` |
 | 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维全绿：71 通过、0 SKIP、0 失败、0 `KNOWN-FLAKY`**（`GATE_TIERS: SPEC=37 PARITY=8 BASELINE=5 STUB=21`；Round 55/56 复跑 `gate_r55.log`/`gate_r56.log` 均 71/71，Round 62 全量 71/71；Round 64 全量 70/71 + D442 并发冲突单独复跑 28/28 → 合并 71/71） | `gate_all.sh`、[`README.md`](README.md) |
-| 断言审计 | `audit_assertions.py qemu-fr/tools` **PASS：236 个探针 0 FAIL / 75 条既有 WARN**；恒真/伪证据由 AST 扫描拦截，观测记录列为 INFO | `qemu-fr/tools/audit_assertions.py`、`test_tautology_audit.md` |
+| 断言审计 | `audit_assertions.py qemu-fr/tools` **PASS：237 个探针 0 FAIL / 75 条既有 WARN**；恒真/伪证据由 AST 扫描拦截，观测记录列为 INFO | `qemu-fr/tools/audit_assertions.py`、`test_tautology_audit.md` |
 | 指令语义 | 168/168 编码覆盖；A/B 黄金快照 35/35 逐位一致；检查点 13/13（共模契约边界见 README） | [`README.md`](README.md)「证据边界」 |
 | 自然启动 | `d300-b` 推荐组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；其余任务 dormant/等外部事件 | [`README.md`](README.md)、[`qemu-fr/docs/code-review-handover.md`](qemu-fr/docs/code-review-handover.md) |
 | 屏幕/UI | 180 个真实固件上下文 640×480 8bpp 屏幕、Web 控制台 + live-cmd（71 状态 / 768 绑定） | [`results/analysis/README.md`](results/analysis/README.md)、[`ui_gallery.html`](results/analysis/ui_gallery.html) |
-| 专题报告 | **228 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r67_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
-| 最近提交 | Round 67（闭环 G2 上游回调表事件源链，`[0x41A5E]`→cmd5/cmd7 双边 AND 握手 → `set_flg(9,0x1000)`，真实双机首次经固件自身链打通 bit3 置位；`probe_r67_callback_g2_chain.py` **39 PASS / 0 FAIL**；未改 C/H、默认路径零改动）；`audit_boundaries.py` `device_vars=182`/`undocumented_device=31` | `git log` |
+| 专题报告 | **229 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r68_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
+| 最近提交 | Round 68（依据 [`d300-open-source-references.md`](docs/d300-open-source-references.md) 第一梯队 Infineon FR60 手册 `b=Φ/(v+1)` 一手公式，把 A-CPU UART BGR 落地为默认关的分频时序模型 `D300_A_UART_BGR_TIMING`/`D300_A_UART_CLK_HZ`；`probe_r68_uart_bgr_timing.py` **10 PASS / 0 FAIL**，真实 QEMU 捕获 UART0/1/3 BGR `0x1457`/`0x000f`/`0x0031`；`-Werror` 编译全绿、默认路径零改动）；`audit_boundaries.py` `device_vars=184`/`undocumented_device=31` | `git log` |
 
 > 历史结论中“QEMU 跑不了”“frbox 没有 gdbstub”“像素输出未接上”“覆盖率 0.144%”等只描述
 > 早期阶段，不再代表当前树；逐条校准与原文见归档。
@@ -108,9 +108,13 @@
 
 - **串口（SER50/UART）**：已有寄存器/位边沿/事件与应答桩，A-CPU UART0/1/3 有 7/7 回归
   （UART3 4 字节逐字节 vec `0x24` IRQ）；`D300_SER50_BAUD=1` 为默认关的模型级位时序层，
-  `probe_ser50_baud_timing.py` **8/8 PASS**。**仍开放**：未做脱离客户机 CLK 的自主逐位波形引擎；
-  未建模停止位；位周期是模型旋钮，帧时长由客户机节拍决定；稀疏边沿下看门狗可误报；
-  A-CPU UART BGR 分频仅记日志、未参与移位/完成时序。
+  `probe_ser50_baud_timing.py` **8/8 PASS**。Round 68 依据外部汇总文档第一梯队 Infineon
+  FR60 硬件手册 `b=Φ/(v+1)` 一手公式，把 A-CPU UART BGR 落地为默认关的分频时序模型
+  （`D300_A_UART_BGR_TIMING=1`/`D300_A_UART_CLK_HZ`，实测 UART0/1/3 BGR
+  `0x1457`/`0x000f`/`0x0031` 纳入 10 位帧时长驱动 RX/TX 定时器，`probe_r68_uart_bgr_timing.py`
+  **10 PASS / 0 FAIL**，见 [`r68_uart_bgr_timing.md`](results/analysis/r68_uart_bgr_timing.md)）。
+  **仍开放**：未做脱离客户机 CLK 的自主逐位波形引擎；未建模停止位；位周期与 Φ 是模型旋钮，
+  D300 真机 Φ 未测定、分频公式未做硅级验证；稀疏边沿下看门狗可误报。
 - **SER50 固件引用核对**：`B3000111.bin` 共 93 处 `ldi:32` 引用 `0x50000000..0x50000020` /
   `0x50000100..0x50000110`，无标准异步 UART 波特率分频寄存器证据，维持 `D300_SER50_BAUD_HZ`
   为显式模型旋钮。

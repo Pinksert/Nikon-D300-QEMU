@@ -47,9 +47,9 @@
 
 ## 当前状态
 
-**最新提交**：Round 67（2026-12-27）——闭环 A Task1 G2 上游事件源链：启动链 `0x081516`→`0x0AD144` 安装 1-based 回调表 `[0x3F15C+4*slot]`，`0x0AD112` 分发器以 `[0x41A5E]`×12+`0x0E6908` 取命令项、项+3 字节取 slot → `call r0`；cmd7→`0x0825DC`、cmd5→`0x0825FC` 双边 AND 握手置齐 `[0x3F0EA]` bit4/bit5 才 `set_flg(9,0x1000)` 释放 G2，natural `[0x41A5E]` 卡 2 致两回调 0 命中；真实双机反事实一次性投 `set_flg(9,0x1100)` 首次经固件自身链打通 G1→G2→G3→门后→`0x09DF96` bit3 置位（未发 cmd 0x03，记为边界）；`probe_r67_callback_g2_chain.py` **39 PASS / 0 FAIL**，未改 C/H、默认路径零改动。当前主线：A↔B 已确认为 1 字节全双工 SPI 移位寄存器，`cmd 0x02` 双固件自然通过；`cmd 0x03+` 推进收敛到 `[0x41A5E]` 自然推进到 cmd5/cmd7、Task8 自然激活与 A Task8 / B tid8 外设事件源缺口。
+**最新提交**：Round 68（2026-12-27）——依据 [`docs/d300-open-source-references.md`](docs/d300-open-source-references.md) 第一梯队 Infineon FR60 MB91470/480 硬件手册 `b=Φ/(v+1)` 一手公式，把 A-CPU UART BGR 从「仅记日志」落地为默认关的分频时序模型（`D300_A_UART_BGR_TIMING=1` / `D300_A_UART_CLK_HZ` 默认 16MHz，10 位异步帧时长驱动 RX/TX 定时器）；真实 QEMU 捕获 UART0/1/3 固件 BGR `0x1457`/`0x000f`/`0x0031` 并按公式缩放，`probe_r68_uart_bgr_timing.py` **10 PASS / 0 FAIL**，`-Werror` 编译全绿、默认路径零改动。当前主线：A↔B 已确认为 1 字节全双工 SPI 移位寄存器，`cmd 0x02` 双固件自然通过；`cmd 0x03+` 推进收敛到 `[0x41A5E]` 自然推进到 cmd5/cmd7、Task8 自然激活与 A Task8 / B tid8 外设事件源缺口；P2 外设时序按外部一手规格逐项加固（Φ 真机未测定、自主逐位波形仍开放）。
 
-**文档分工（README 不随轮次膨胀）**：本文件只维护当前状态与入口，不逐轮追加长段落；活跃问题与验证边界见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，Round 2–67 逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)，逐轮取证明细见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md)。
+**文档分工（README 不随轮次膨胀）**：本文件只维护当前状态与入口，不逐轮追加长段落；活跃问题与验证边界见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，Round 2–68 逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)，逐轮取证明细见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md)。
 
 ## 快速开始
 
