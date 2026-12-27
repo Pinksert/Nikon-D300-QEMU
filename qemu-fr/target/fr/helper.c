@@ -2061,10 +2061,44 @@ void fr_irq_recheck(CPUArchState *env)
     }
 }
 
+/* Round 75：默认关的 FR60 ICR 中断级别联动钩子（NULL=不联动，逐字节零改动）。
+ * 注册方（d300_icr.c）仅在 D300_ICR=1 且 D300_ICU_ICR_LEVELS=1 时设置。 */
+static fr_icr_level_fn fr_icr_level_cb;
+static void *fr_icr_level_opaque;
+
+void fr_set_icr_level_hook(fr_icr_level_fn fn, void *opaque)
+{
+    fr_icr_level_cb = fn;
+    fr_icr_level_opaque = opaque;
+}
+
 void fr_request_irq(CPUArchState *env, unsigned vec, unsigned level)
 {
     CPUState *cs = env_cpu(env);
     unsigned v = vec & 0xFF;
+    unsigned hw_level = level & 0x1Fu;
+
+    /*
+     * Round 75：FR60 ICR 动态级别联动（默认关）。AN205263 §2.1.1.1 /
+     * §2.3 Table 1 规定外设中断级别由对应 ICRxx 决定，31=禁用；
+     * 通过钩子把设备硬编码级别替换为 ICR 当前值，使 ICR 与 fr_request_irq
+     * 仲裁建立联动。默认钩子为 NULL，行为与既有一致。
+     */
+    if (fr_icr_level_cb != NULL) {
+        unsigned icr_level = fr_icr_level_cb(v, hw_level, fr_icr_level_opaque);
+
+        if (fr_env_on("D300_ICU_LOG")) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-ICU: vec=0x%02x sw=%u icr=%u %s\n",
+                          v, hw_level, icr_level,
+                          icr_level == 31U ? "disabled" : "enabled");
+        }
+        if (icr_level == 31U) {
+            /* ICR=0x1F（复位值/禁用）：不锁存该请求 */
+            return;
+        }
+        hw_level = icr_level & 0x1Fu;
+    }
 
     /*
      * 锁存到"按向量"的位图里（docs §51）：多个设备源可以同时挂着，仲裁在
@@ -2074,7 +2108,7 @@ void fr_request_irq(CPUArchState *env, unsigned vec, unsigned level)
      * 会被设备请求顶掉，反之亦然）。
      */
     env->irq_pend[v] = 1;
-    env->irq_lvl[v] = level & 0x1F;
+    env->irq_lvl[v] = hw_level;
 
     cs->interrupt_request |= CPU_INTERRUPT_HARD;
     /* 停在单指令自环里时 TB 之间是直连的，不打断就永远不会回来仲裁 */

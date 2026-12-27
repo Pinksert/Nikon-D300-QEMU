@@ -1,9 +1,9 @@
 # Nikon D300 QEMU 模拟器 — 可完善项目的完整汇总
 
-> **更新日期**：2026-12-27
-> **对应基线**：`Pinksert/Nikon-D300-QEMU` @ Round 74（DICR/DLYI 延迟中断模型）
+> **更新日期**：2026-12-28
+> **对应基线**：`Pinksert/Nikon-D300-QEMU` @ Round 75（ICR↔`fr_request_irq` 动态级别联动）
 > **来源**：整合用户清单 `<DOWNLOAD>/d300_open_source_references.md` 与多轮联网检索增量，去重、分级并对齐本地开放缺口。
-> **已借鉴标注**：凡已在本仓库落地的外部项目/手册，均在表中以 `✅ 已借鉴：Round NN` 标明，并在 [§4.5 已借鉴并落地清单](#45-已借鉴并落地清单截至-round-72) 汇总对应开关、探针与报告，避免后续轮次重复引入；未标者仍为待选。
+> **已借鉴标注**：凡已在本仓库落地的外部项目/手册，均在表中以 `✅ 已借鉴：Round NN` 标明，并在 [§4.5 已借鉴并落地清单](#45-已借鉴并落地清单截至-round-75) 汇总对应开关、探针与报告，避免后续轮次重复引入；未标者仍为待选。
 
 ## 0. 架构前提与已集成底座（必读，避免误判 / 重复引入）
 
@@ -22,7 +22,7 @@
 | `nikon-firmware-tools` | https://github.com/simeonpilgrim/nikon-firmware-tools | `FR IDA Plugin`（FR65/FR80）、`Java/Emulator`（`FrEmulator` 基于富士通 FR/FR80 官方手册，独立 `FrInstructionSet` + `FrEmulatorTest`）、`FrSysCallEnvironment`、`firmware decode`、`PTP Tools`、`USB/wireshark/release`、`FirmwareNotes`、`GNU Patches`（FR80 GCC 3.4.5/binutils）、`softune` | ① 第三方独立指令语义参照（加固 Oracle↔QEMU 共模证据边界）；② uITRON/Softune 调度与 syscall 语义；③ USB/PTP 抓包解析、固件校验。**✅ 已借鉴：Round 69**（`FrEmulatorTest.java` 44 条富士通手册单指令向量 + `realos-systemcalls.properties` 58 条 syscall 固化离线交叉校验，`probe_r69_third_party_oracle.py`；另核实 `FrSysCallEnvironment` 的 µITRON 3.0 语义）；②③ 尚未落地 |
 | `ghidra-fr60` | https://github.com/desrdev/ghidra-fr60 | 面向 Fujitsu FR60（Sony PSX MB91302A）的 Ghidra 插件（45★）；含 `ResolveUTronSyscalls`、富士通 `cspec`、`LoadInternalMaskRomScript`、`os/` 目录 | 交叉核对 `data/realos-systemcalls.properties` 与富士通 C/C++ 调用约定/函数签名 |
 | `ghidra_fujitsu_fr` | https://github.com/simeonpilgrim/ghidra_fujitsu_fr | NikonHacker 作者专为老款尼康 DSLR Fujitsu FR 写的 Ghidra 处理器模块（Apache-2.0） | 怀疑 Ghidra 11.3.2 自带 `FujitsuFR` 对个别指令解码有误时做 diff |
-| **Infineon FR60 MB91470/480 硬件手册**（公开 PDF） | https://www.infineon.com/dgdl/Infineon-FR60_MB91470_480_Series_HARDWARE_MANUAL-AdditionalTechnicalInformation-v08_00-EN.pdf?fileId=8ac78c8c7d0d8da4017d0f933f71007e | **Ch.8「REALOS-RELATED HARDWARE」**（Delayed Interrupt Module + Bit Search Module）、Ch.6 中断控制器 ICR、Ch.15 UART `BGR`/`FCR`/`FBYTE` 与接收中断时序、中断向量表；同类 [MB91460 FR60 User Manual](https://www.manualsdir.com/manuals/104085/fujitsu-mb91460-series-fr60.html?page=333)（TBR+3FC−4×vec 公式） | 直接补 P2「外设时序近似 / UART BGR 仅记日志 / 中断向量」的一手寄存器级依据。⚠ FR60 与 D300 的 FR80 同指令族但片内外设地址需逐一核对，勿照搬偏移。**✅ 已借鉴：Round 68**（USART 章 `b=Φ/(v+1)` BGR 分频时序）、**Round 70**（AN205225 §2.3.6 / MB91460 Ch.32 异步过采样下限 v≥4）、**Round 72**（Ch.8/Ch.28 Bit Search Module 四寄存器 BSD0/BSD1/BSDC/BSRR）、**Round 73**（Ch.6/Ch.24 ICR00–ICR63 中断控制寄存器与 AN205263 Table 7 写入钳位）、**Round 74**（Ch.8/Ch.11 Delayed Interrupt Module DICR/DLYI、IOS[0] 级别源与 AN205265 §2.2–2.3）；TBR 向量公式仍未落地 |
+| **Infineon FR60 MB91470/480 硬件手册**（公开 PDF） | https://www.infineon.com/dgdl/Infineon-FR60_MB91470_480_Series_HARDWARE_MANUAL-AdditionalTechnicalInformation-v08_00-EN.pdf?fileId=8ac78c8c7d0d8da4017d0f933f71007e | **Ch.8「REALOS-RELATED HARDWARE」**（Delayed Interrupt Module + Bit Search Module）、Ch.6 中断控制器 ICR、Ch.15 UART `BGR`/`FCR`/`FBYTE` 与接收中断时序、中断向量表；同类 [MB91460 FR60 User Manual](https://www.manualsdir.com/manuals/104085/fujitsu-mb91460-series-fr60.html?page=333)（TBR+3FC−4×vec 公式） | 直接补 P2「外设时序近似 / UART BGR 仅记日志 / 中断向量」的一手寄存器级依据。⚠ FR60 与 D300 的 FR80 同指令族但片内外设地址需逐一核对，勿照搬偏移。**✅ 已借鉴：Round 68**（USART 章 `b=Φ/(v+1)` BGR 分频时序）、**Round 70**（AN205225 §2.3.6 / MB91460 Ch.32 异步过采样下限 v≥4）、**Round 72**（Ch.8/Ch.28 Bit Search Module 四寄存器 BSD0/BSD1/BSDC/BSRR）、**Round 73**（Ch.6/Ch.24 ICR00–ICR63 中断控制寄存器与 AN205263 Table 7 写入钳位）、**Round 74**（Ch.8/Ch.11 Delayed Interrupt Module DICR/DLYI、IOS[0] 级别源与 AN205265 §2.2–2.3）、**Round 75**（AN205263 §2.1.1.1 / §2.3 Table 1 外设中断级别由 ICRxx 决定 → ICR↔`fr_request_irq` 动态联动）；TBR 向量公式仍未落地 |
 | **TOPPERS/ASP、TOPPERS/JSP 内核** | http://toppers.jp/en/asp-kernel.html （[`morioka/toppers-asp-for-linux`](https://github.com/morioka/toppers-asp-for-linux)） | 公开源码的 µITRON 4.0 实时内核，实现「多任务等待事件标志」「中断服务例程」「对象状态参照」 | 对照 `wai_flg(4,0x2000)` / `wai_flg(9,0x1000)` / `wai_flg(9,0x100)` 与 `sys_set_flg` 的等待队列/清除模式语义，判断 Task1 启动链阻塞是模型偏差还是确缺自然事件源。⚠ 无 FR 移植，仅作 RTOS 语义参照 |
 | **Infineon RealOS 官方页** | https://www.infineon.com/cms/en/design-support/tools/sdk/fmx-softune-ide/realos-real-time-operating-system/ | Softune IDE 内嵌 RealOS（D300 所用 RTOS）官方通道 | 查 RealOS 内核机制与配套 FR60 手册 |
 | `D750-QEMU` / `D850-QEMU` / `Nikon-Expeed-4-and-5-firmware-tool` | https://github.com/LuoStickmin/D750-QEMU · https://github.com/LuoStickmin/Nikon-Expeed-4-and-5-firmware-tool | EXPEED 4/5 ARM 的 QEMU 原型与固件解包；`runs/<timestamp>/{command.json,session.json}`、MMIO 统计 | **✅ 已借鉴并落地为 `gate_json_runner.py`**；可扩展更多 `mmio.first_*` 细粒度统计 |
@@ -56,7 +56,7 @@
 - **Unicorn Engine**：支持 ARM/MIPS/RISC-V 等，**不支持 Fujitsu FR**，无法替代本地 QEMU FR 目标。
 - **`FrSysCallEnvironment`**：已核实存在于 `nikon-firmware-tools` 的 `Java/Emulator/src/main/com/nikonhacker/itron/fr/FrSysCallEnvironment.java`（原清单 §4 标「未命中」，本轮经 DeepWiki 源码索引核实）。
 
-### 4.5 已借鉴并落地清单（截至 Round 74）
+### 4.5 已借鉴并落地清单（截至 Round 75）
 
 下表逐条列出已从本汇总文档（及同 CPU 家族一手手册）借鉴并真正落到模拟器代码/探针的外部来源；未列者均为「待选」，尚未落地。
 
@@ -69,6 +69,7 @@
 | Round 72 | FR60 MB91460/91470/480 手册 Bit Search Module（Ch.8/Ch.28，BSD0/BSD1/BSDC/BSRR，含 MB91460 User Manual Ch.28 §5.1–5.3 样例） | `D300_A_BSM` / `D300_A_BSM_SELFTEST`（把 `0x3F4→0x3FC` 替身锚定为一手 BSM 规格并补 0 检测/变化点检测） | `probe_r72_bsm.py`（16 PASS）、[`r72_bsm.md`](../results/analysis/r72_bsm.md) | 是 |
 | Round 73 | FR60 MB91460 Ch.24 §4.1 / MB91470/480 Ch.6 / AN205263 §2.5.3 Table 7（ICR00–ICR63 中断控制寄存器，ICRnn=vec 16+nn，写 `0x0F`→`0x10`） | `D300_ICR` / `D300_ICR_SELFTEST`（`0x440..0x47F` 寄存器级观测/钳位层，`max(raw&0x1F,16)`，锚定固件实测 0x448/0x455/0x467） | `probe_r73_icr.py`（22 PASS）、[`r73_icr.md`](../results/analysis/r73_icr.md) | 是 |
 | Round 74 | FR60 Hardware Manual Ch.11 §11.1 / MB91460 Ch.27 / AN205265 §2.2–2.3（Delayed Interrupt Module DICR/DLYI，vec #63，ICR23/ICR47 级别源与 IOS[0] @0x0C03） | `D300_A_DIM` / `D300_A_DIM_SELFTEST` / `D300_A_DIM_IOS`（`0x44` DICR bit0 DLYI、`0x457` ICR23、`0x46F` ICR47、`0xC03` IOS[0]，锚定 KI#42 固件 `0x0FECF0 dmovb @0x44`→vec `0x3F` lvl `0x1E`） | `probe_r74_dim.py`（23 PASS）、[`r74_dim.md`](../results/analysis/r74_dim.md) | 是 |
+| Round 75 | AN205263 §2.1.1.1 / §2.3 Table 1（外设中断级别由对应 ICRxx 决定，16=最高可编程、31=禁用，vec≥16） | `D300_ICU_ICR_LEVELS` / `D300_ICU_LOG` / `D300_ICU_ICR_LEVELS_SELFTEST`（`fr_set_icr_level_hook()` 把 ICR 接到 `fr_request_irq`，vec 16..79 动态覆盖级别、ICR=`0x1F` 不锁存；A/B 两侧均受 `D300_ICR` 门控） | `probe_r75_icu_levels.py`（21 PASS）、[`r75_icu_levels.md`](../results/analysis/r75_icu_levels.md) | 是 |
 | 早期 | `D750-QEMU` / `D850-QEMU` 的 `runs/<timestamp>/{command.json,session.json}` 与 MMIO 统计 | `qemu-fr/tools/gate_json_runner.py`（JSON 验收包装器） | `gate_all.sh` 71 维验收 | 是（只做验收统计） |
 
 > **统一口径**：以上均为「默认关、零回归」的一手规格参照模型层；FR60/FR80 与 D300 的 FR80 同指令族但片内外设地址需逐一核对，所有寄存器布局沿用固件实测，未照搬手册偏移；Φ 等真机参数未测定，仍为显式模型旋钮。仍待落地的一手条目：TBR 向量公式、TOPPERS/ASP µITRON 事件标志语义核对等。
@@ -80,7 +81,7 @@
 | P1 A↔B IPC / Task1 启动链 `wai_flg(9,0x1000)` / flag4·flag9 自然事件源 | `TOPPERS/ASP`、`nikon-firmware-tools` 的 `FrSysCallEnvironment`、`EPM2Mod`、`qemu-eos`/`magiclantern_70D` |
 | P1 物理按键到菜单导航阻塞 | `WonderLantern` 按键/UI Harness、`qemu-eos`、`nikon-firmware-tools` 的 `Java/Emulator` |
 | P1 辅助 DMA 运行期未自然驱动 | `DICE`、`Avatar2`、`nikon-firmware-tools` 的 `dmaController`、`qemu-expeed` |
-| P2 外设时序近似 / UART BGR 仅记日志 | **Infineon FR60 MB91470/480 硬件手册 Ch.8/15**、`ghidra-fr60`（✅ BGR 分频 R68 / 过采样下限 R70 / BSM R72 / FR80 FIFO R71 / ICR R73 / Delayed Interrupt Module R74 已落地） |
+| P2 外设时序近似 / UART BGR 仅记日志 | **Infineon FR60 MB91470/480 硬件手册 Ch.8/15、AN205263**、`ghidra-fr60`（✅ BGR 分频 R68 / 过采样下限 R70 / BSM R72 / FR80 FIFO R71 / ICR R73 / Delayed Interrupt Module R74 / ICR↔中断仲裁联动 R75 已落地） |
 | 指令语义 / 解码 / syscall 号核对 | `ghidra_fujitsu_fr`、`ghidra-fr60`、`nikon-firmware-tools` 的 `FrEmulator`/`FR IDA Plugin`、`ammaraskar/ghidra-fujitsu-risc`、`GNU Binutils/CGEN`（✅ `nikon-firmware-tools` 44 向量 + 58 syscall 交叉校验 R69 已落地） |
 | EXPEED 1 固件格式 / 打包 / 校验 | `OpenEXPEED-Nikon-D90-Firmware-Research`、`nikon-d200-to-e3-evidence`、`nikon-firmware-tools` 的 `firmware decode` |
 

@@ -22,9 +22,18 @@
  *   0x467/0x468(vec 0x37/0x38)=0x18、vec 0x3F=0x1E，均与 ICRnn=vec 16+nn
  *   映射及「级别 16..30」口径一致。
  *
+ * Round 75 联动扩展（默认关 D300_ICU_ICR_LEVELS=1）：
+ *   - AN205263 §2.1.1.1 / §2.3 Table 1 明确「外设中断级别由对应 ICRxx
+ *     决定（16=最高可编程级，31=禁用），vec>=16」。本轮把 Round 73 的
+ *     观测/钳位层通过 fr_set_icr_level_hook() 接到 fr_request_irq：
+ *     设备请求的级别由 ICR 当前值动态覆盖，ICR=0x1F 时不锁存请求；
+ *     vec<16 或 vec>79 的保留异常/陷阱向量原样透传。
+ *   - 仅当 D300_ICR=1 且 D300_ICU_ICR_LEVELS=1 时注册钩子；默认钩子为
+ *     NULL，fr_request_irq 逐字节零改动。
+ *
  * 架构边界（如实记）：
- *   - 本模型是默认关的寄存器级观测/钳位层，不接管 fr_request_irq 仲裁
- *     （各设备中断级别仍按既有硬编码，默认路径逐字节零改动）。
+ *   - 默认（未开 D300_ICU_ICR_LEVELS）时本模型仍是观测/钳位层，不接管
+ *     fr_request_irq 仲裁（各设备中断级别仍按既有硬编码，默认路径零改动）。
  *   - bit[7:5] 读回 0（手册标未定义/读值不确定）；级别 0..14 保留、15=NMI
  *     不可由软件写入，统一钳到 16；未做真机硅级测定。
  *   - D300_ICR_SELFTEST=1 为设备级自检：经真实 MMIO 读写函数重放固件实测
@@ -40,9 +49,12 @@
 #include "cpu.h"
 
 #include "d300_icr.h"
+#include "d300_env.h"
 
 #define ICR_LEVEL_MIN 16U          /* 软件可编程最低级别号（最高优先级） */
 #define ICR_LEVEL_DISABLE 31U      /* 禁用中断（复位值 0x1F） */
+#define ICR_VEC_FIRST 16U          /* ICR00 对应 vec 16 */
+#define ICR_VEC_LAST  79U          /* ICR63 对应 vec 79 */
 
 typedef struct D300Icr {
     MemoryRegion iomem;
@@ -125,6 +137,25 @@ static const MemoryRegionOps d300_icr_ops = {
     .impl = { .min_access_size = 1, .max_access_size = 1 },
 };
 
+/* 纯函数：FR60 外设中断级别由对应 ICRxx 决定（ICRnn = vec 16+nn）。
+ * AN205263 §2.1.1.1 / §2.3 Table 1：用户中断 vec>=16，级别 16..30，31=禁用；
+ * 保留向量（vec<16 或 vec>79，异常/陷阱）无 ICR，原样返回 level。 */
+static unsigned d300_icr_level_for_vec(const D300Icr *s, unsigned vec,
+                                       unsigned level)
+{
+    if (vec >= ICR_VEC_FIRST && vec <= ICR_VEC_LAST) {
+        return (unsigned)d300_icr_level(s->regs[vec - ICR_VEC_FIRST]);
+    }
+    return level & 0x1Fu;
+}
+
+/* Round 75：fr_request_irq 动态级别联动回调（默认关，仅在
+ * D300_ICR=1 且 D300_ICU_ICR_LEVELS=1 时注册到 target/fr）。 */
+static unsigned d300_icr_level_cb(unsigned vec, unsigned level, void *opaque)
+{
+    return d300_icr_level_for_vec((const D300Icr *)opaque, vec, level);
+}
+
 static void d300_icr_reset(void *opaque)
 {
     D300Icr *s = opaque;
@@ -177,10 +208,59 @@ static void d300_icr_selftest(D300Icr *s)
     d300_icr_reset(s);
 }
 
+/* Round 75 设备级自检（默认关 D300_ICU_ICR_LEVELS_SELFTEST=1）：
+ * 经真实 MMIO 写函数 + 联动回调重放 AN205263 §2.3 Table 1 / §3.2 样例。
+ * 期望值独立取自手册（vec>=16 级别由 ICR 决定、16..30、31 禁用、<16 钳到 16）
+ * 与固件实测 ICR 值，顺序与下面的 icu_selftest_vec 一致。 */
+typedef struct IcuVec {
+    const char *tag;
+    unsigned vec;         /* 请求向量 */
+    unsigned sw_level;    /* 设备硬编码级别（被 ICR 覆盖的反事实基线） */
+    uint8_t off;          /* 要写的 ICR 相对偏移（0xFF=不写） */
+    uint8_t raw;          /* 写入 ICR 的原始值 */
+    unsigned expect;      /* 期望联动后的有效级别（31=禁用） */
+} IcuVec;
+
+static const IcuVec icu_selftest_vec[] = {
+    { "icr_reset_disable",   0x18U, 0x12U, 0xFF, 0x00, 31U },
+    { "fw_icr08_vec18_12",   0x18U, 0x12U, 0x08, 0x12, 0x12U },
+    { "fw_icr15_vec25_17",   0x25U, 0x17U, 0x15, 0x17, 0x17U },
+    { "fw_icr17_vec27_17",   0x27U, 0x12U, 0x17, 0x17, 0x17U },
+    { "fw_icr39_vec37_18",   0x37U, 0x12U, 0x27, 0x18, 0x18U },
+    { "fw_icr47_vec3F_1E",   0x3FU, 0x12U, 0x2F, 0x1E, 0x1EU },
+    { "AN205263_clamp_0F",   0x18U, 0x12U, 0x08, 0x0F, 16U },
+    { "icr_disable_1F",      0x25U, 0x17U, 0x15, 0x1F, 31U },
+    { "reserved_vec07_pass", 0x07U, 0x04U, 0xFF, 0x00, 0x04U },
+    { "reserved_vec50_pass", 0x50U, 0x11U, 0xFF, 0x00, 0x11U },
+};
+
+static void d300_icr_icu_selftest(D300Icr *s)
+{
+    size_t i;
+
+    d300_icr_reset(s);
+    for (i = 0; i < ARRAY_SIZE(icu_selftest_vec); i++) {
+        const IcuVec *v = &icu_selftest_vec[i];
+        unsigned got;
+
+        if (v->off != 0xFFU) {
+            d300_icr_write(s, v->off, v->raw, 1);
+        }
+        got = d300_icr_level_cb(v->vec, v->sw_level, s);
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-ICU-TEST: %s vec=0x%02x sw=%u got=%u expect=%u "
+                      "%s\n",
+                      v->tag, v->vec, v->sw_level, got, v->expect,
+                      got == v->expect ? "PASS" : "FAIL");
+    }
+    d300_icr_reset(s);
+}
+
 void d300_add_icr(MachineState *machine)
 {
     D300Icr *s = g_new0(D300Icr, 1);
     const char *st = getenv("D300_ICR_SELFTEST");
+    const char *icu_st = getenv("D300_ICU_ICR_LEVELS_SELFTEST");
 
     d300_icr_reset(s);
     qemu_register_reset(d300_icr_reset, s);
@@ -192,7 +272,16 @@ void d300_add_icr(MachineState *machine)
                   "FR-ICR: 0x%03x..0x%03x（ICR00..ICR63，FR60 Interrupt "
                   "Control Register，默认关）已建模\n",
                   D300_ICR_BASE, D300_ICR_BASE + D300_ICR_SIZE - 1);
+    if (d300_env_on("D300_ICU_ICR_LEVELS")) {
+        fr_set_icr_level_hook(d300_icr_level_cb, s);
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-ICU: ICR 动态级别联动已启用（vec 16..79，"
+                      "ICR=0x1F 禁用，默认关）\n");
+    }
     if (st && st[0] == '1') {
         d300_icr_selftest(s);
+    }
+    if (icu_st && icu_st[0] == '1') {
+        d300_icr_icu_selftest(s);
     }
 }

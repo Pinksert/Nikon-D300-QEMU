@@ -519,6 +519,17 @@ static inline void fr_set_ps(CPUArchState *env, uint32_t v)
     env->ps = v & FR_PS_MASK;
 }
 
+/*
+ * Round 75：FR60 ICR 中断级别联动钩子（默认关，NULL=不联动）。
+ *
+ * AN205263 §2.1.1.1 / §2.3 Table 1：外设中断级别由对应 ICRxx 决定（16=
+ * 最高可编程级，31=禁用）。由 hw/fr/d300_icr.c 在 D300_ICR=1 且
+ * D300_ICU_ICR_LEVELS=1 时注册；返回 vec 的有效级别（31=禁用）。
+ * 对无 ICR 的保留向量（vec<16 或 vec>79）应原样返回 level。
+ */
+typedef unsigned (*fr_icr_level_fn)(unsigned vec, unsigned level, void *opaque);
+void fr_set_icr_level_hook(fr_icr_level_fn fn, void *opaque);
+
 void fr_request_irq(CPUArchState *env, unsigned vec, unsigned level);
 void fr_cancel_irq(CPUArchState *env, unsigned vec);
 /*

@@ -7,7 +7,7 @@
 
 ---
 
-## 当前基线（2026-12-27）
+## 当前基线（2026-12-28）
 
 | 项 | 现状 | 依据 |
 |---|---|---|
@@ -141,8 +141,18 @@
   <16 级别、写 `0x0F`→`0x10`，复位 `0x1F` 禁用；`D300_ICR_SELFTEST=1` 经真实 MMIO 重放
   10 条样例）；固件实测 `0x448`/`0x455`/`0x457`/`0x467`/`0x468` 全部命中，
   `probe_r73_icr.py` **22 PASS / 0 FAIL**，见 [`r73_icr.md`](results/analysis/r73_icr.md)。
-  **仍开放**：不接管 `fr_request_irq` 仲裁（各设备中断级别仍按既有硬编码），ICR 与设备
-  实际请求级别未建立动态联动；bit[7:5] 读回 0、未做真机硅级测定。
+  **仍开放**：默认仍不接管 `fr_request_irq` 仲裁；bit[7:5] 读回 0、未做真机硅级测定。
+  Round 75 依据 AN205263 §2.1.1.1 / §2.3 Table 1（外设中断级别由对应 ICRxx 决定，
+  16=最高可编程、31=禁用，vec≥16），经 `fr_set_icr_level_hook()` 把 ICR 接到
+  `fr_request_irq`（默认关 `D300_ICR=1` + `D300_ICU_ICR_LEVELS=1`）：vec 16..79
+  的设备请求级别由 ICR 当前值动态覆盖、ICR=`0x1F` 不锁存，保留向量透传；
+  `D300_ICU_LOG=1` 输出 `FR-ICU`，`D300_ICU_ICR_LEVELS_SELFTEST=1` 重放 10 条
+  样例（`probe_r75_icu_levels.py` **21 PASS / 0 FAIL**，见
+  [`r75_icu_levels.md`](results/analysis/r75_icu_levels.md)）。客户机自然写
+  `ICR08(0x448)=0x1A`→vec `0x18` 覆盖 level 26、`ICR47(0x46F)=0x1E`→vec `0x3F`
+  覆盖 level 30，复位态 `0x1F` 禁用；未开联动反事实 0 条 `FR-ICU`。
+  **仍开放**：ICR 改写时不对已挂起请求重仲裁、未与 DIM `IOS[0]` 级别源交叉联动、
+  未做真机硅级测定。
 - **Delayed Interrupt Module（DICR/DLYI）**：Round 74 依据 FR60 Hardware Manual
   Ch.11 §11.1 / MB91460 Ch.27 / AN205265 §2.2–2.3，把 KI#42 的 `0x44` 请求调度
   替身正式锚定为 Delayed Interrupt Control Register（默认关 `D300_A_DIM=1`）：

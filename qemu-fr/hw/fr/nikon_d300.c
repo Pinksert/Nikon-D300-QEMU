@@ -1928,6 +1928,17 @@ static void d300_a_init(MachineState *machine)
      * 逐字节零改动。
      */
     /*
+     * Round 75：FR60 ICR（0x440..0x47F）与 fr_request_irq 动态级别联动，
+     * 默认关 D300_ICR=1（+ D300_ICU_ICR_LEVELS=1 才注册钩子）。A 侧开
+     * D300_A_TICK/TICK2 时设备经 fr_request_irq 自然请求 vec 0x18/0x3F，
+     * 其级别由客户机写入的 ICR08(0x448)/ICR47(0x46F) 动态决定。
+     * 与 D300_A_DIM 的 ICR23/ICR47 单字节窗口重叠时后者优先级更高，
+     * 默认均不建，逐字节零改动。
+     */
+    if (d300_env_on("D300_ICR")) {
+        d300_add_icr(machine);
+    }
+    /*
      * Round 74：FR60 Delayed Interrupt Module（DICR/DLYI，默认关
      * D300_A_DIM=1）。固件实测 0x44 写 1 → vec 0x3F 调度器（KI#42），
      * 本轮锚定到 FR60 Hardware Manual Ch.11 / MB91460 Ch.27 / AN205265

@@ -1,0 +1,462 @@
+{
+  "round": 75,
+  "topic": "FR60 ICR ↔ fr_request_irq dynamic interrupt level linkage",
+  "spec": "AN205263 §2.1.1.1 / §2.3 Table 1 / §3.1-3.3",
+  "pass": 21,
+  "fail": 0,
+  "static": {
+    "anchors_checked": 15,
+    "manual_vectors": 10
+  },
+  "dynamic": {
+    "selftest": {
+      "test_count": 10,
+      "tests": [
+        {
+          "tag": "icr_reset_disable",
+          "vec": 24,
+          "sw": 18,
+          "got": 31,
+          "expect": 31,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fw_icr08_vec18_12",
+          "vec": 24,
+          "sw": 18,
+          "got": 18,
+          "expect": 18,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fw_icr15_vec25_17",
+          "vec": 37,
+          "sw": 23,
+          "got": 23,
+          "expect": 23,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fw_icr17_vec27_17",
+          "vec": 39,
+          "sw": 18,
+          "got": 23,
+          "expect": 23,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fw_icr39_vec37_18",
+          "vec": 55,
+          "sw": 18,
+          "got": 24,
+          "expect": 24,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fw_icr47_vec3F_1E",
+          "vec": 63,
+          "sw": 18,
+          "got": 30,
+          "expect": 30,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "AN205263_clamp_0F",
+          "vec": 24,
+          "sw": 18,
+          "got": 16,
+          "expect": 16,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "icr_disable_1F",
+          "vec": 37,
+          "sw": 23,
+          "got": 31,
+          "expect": 31,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "reserved_vec07_pass",
+          "vec": 7,
+          "sw": 4,
+          "got": 4,
+          "expect": 4,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "reserved_vec50_pass",
+          "vec": 80,
+          "sw": 17,
+          "got": 17,
+          "expect": 17,
+          "verdict": "PASS"
+        }
+      ],
+      "hook_enabled": [
+        "FR-ICU: ICR 动态级别联动已启用（vec 16..79，ICR=0x1F 禁用，默认关）"
+      ]
+    },
+    "linked": {
+      "icr_writes": 49,
+      "icu_requests": 678,
+      "icu_sample": [
+        {
+          "vec": 24,
+          "sw": 18,
+          "icr": 31,
+          "state": "disabled"
+        },
+        {
+          "vec": 63,
+          "sw": 18,
+          "icr": 31,
+          "state": "disabled"
+        },
+        {
+          "vec": 24,
+          "sw": 18,
+          "icr": 31,
+          "state": "disabled"
+        },
+        {
+          "vec": 63,
+          "sw": 18,
+          "icr": 31,
+          "state": "disabled"
+        },
+        {
+          "vec": 24,
+          "sw": 18,
+          "icr": 31,
+          "state": "disabled"
+        },
+        {
+          "vec": 63,
+          "sw": 18,
+          "icr": 31,
+          "state": "disabled"
+        },
+        {
+          "vec": 24,
+          "sw": 18,
+          "icr": 31,
+          "state": "disabled"
+        },
+        {
+          "vec": 63,
+          "sw": 18,
+          "icr": 31,
+          "state": "disabled"
+        },
+        {
+          "vec": 24,
+          "sw": 18,
+          "icr": 31,
+          "state": "disabled"
+        },
+        {
+          "vec": 63,
+          "sw": 18,
+          "icr": 31,
+          "state": "disabled"
+        },
+        {
+          "vec": 24,
+          "sw": 18,
+          "icr": 31,
+          "state": "disabled"
+        },
+        {
+          "vec": 63,
+          "sw": 18,
+          "icr": 31,
+          "state": "disabled"
+        },
+        {
+          "vec": 24,
+          "sw": 18,
+          "icr": 31,
+          "state": "disabled"
+        },
+        {
+          "vec": 63,
+          "sw": 18,
+          "icr": 31,
+          "state": "disabled"
+        },
+        {
+          "vec": 24,
+          "sw": 18,
+          "icr": 31,
+          "state": "disabled"
+        },
+        {
+          "vec": 63,
+          "sw": 18,
+          "icr": 31,
+          "state": "disabled"
+        },
+        {
+          "vec": 24,
+          "sw": 18,
+          "icr": 26,
+          "state": "enabled"
+        },
+        {
+          "vec": 63,
+          "sw": 18,
+          "icr": 31,
+          "state": "disabled"
+        },
+        {
+          "vec": 24,
+          "sw": 18,
+          "icr": 26,
+          "state": "enabled"
+        },
+        {
+          "vec": 63,
+          "sw": 18,
+          "icr": 31,
+          "state": "disabled"
+        },
+        {
+          "vec": 24,
+          "sw": 18,
+          "icr": 26,
+          "state": "enabled"
+        },
+        {
+          "vec": 63,
+          "sw": 18,
+          "icr": 31,
+          "state": "disabled"
+        },
+        {
+          "vec": 24,
+          "sw": 18,
+          "icr": 26,
+          "state": "enabled"
+        },
+        {
+          "vec": 63,
+          "sw": 18,
+          "icr": 31,
+          "state": "disabled"
+        },
+        {
+          "vec": 24,
+          "sw": 18,
+          "icr": 26,
+          "state": "enabled"
+        },
+        {
+          "vec": 63,
+          "sw": 18,
+          "icr": 31,
+          "state": "disabled"
+        },
+        {
+          "vec": 24,
+          "sw": 18,
+          "icr": 26,
+          "state": "enabled"
+        },
+        {
+          "vec": 63,
+          "sw": 18,
+          "icr": 30,
+          "state": "enabled"
+        },
+        {
+          "vec": 24,
+          "sw": 18,
+          "icr": 26,
+          "state": "enabled"
+        },
+        {
+          "vec": 63,
+          "sw": 18,
+          "icr": 30,
+          "state": "enabled"
+        },
+        {
+          "vec": 24,
+          "sw": 18,
+          "icr": 26,
+          "state": "enabled"
+        },
+        {
+          "vec": 63,
+          "sw": 18,
+          "icr": 30,
+          "state": "enabled"
+        },
+        {
+          "vec": 24,
+          "sw": 18,
+          "icr": 26,
+          "state": "enabled"
+        },
+        {
+          "vec": 63,
+          "sw": 18,
+          "icr": 30,
+          "state": "enabled"
+        },
+        {
+          "vec": 24,
+          "sw": 18,
+          "icr": 26,
+          "state": "enabled"
+        },
+        {
+          "vec": 63,
+          "sw": 18,
+          "icr": 30,
+          "state": "enabled"
+        },
+        {
+          "vec": 24,
+          "sw": 18,
+          "icr": 26,
+          "state": "enabled"
+        },
+        {
+          "vec": 63,
+          "sw": 18,
+          "icr": 30,
+          "state": "enabled"
+        },
+        {
+          "vec": 24,
+          "sw": 18,
+          "icr": 26,
+          "state": "enabled"
+        },
+        {
+          "vec": 63,
+          "sw": 18,
+          "icr": 30,
+          "state": "enabled"
+        }
+      ]
+    },
+    "icronly": {
+      "icr_writes": 49,
+      "icu_requests": 0
+    },
+    "off": {
+      "icr_lines": [],
+      "icu_lines": []
+    }
+  },
+  "checks": [
+    {
+      "name": "静态:d300_icr.c 联动回调/自检/AN205263 锚点齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:helper.c 默认关钩子接线与 FR-ICU 日志齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:cpu.h 钩子类型声明存在",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:nikon_d300.c A/B 两侧默认关 D300_ICR 接线",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_ICU_ICR_LEVELS",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_ICU_LOG",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_ICU_ICR_LEVELS_SELFTEST",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:纯函数重放 10 条 AN205263/固件样例 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:ICR 级别覆盖非恒真（sw=0x12 与 icr=0x18 不同）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:ICR=0x1F 禁用与保留向量透传反事实",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:ICR 钳位反事实（0x0F→0x10≠0x0F、0x17→0x17）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:开联动自检重放全部 10 条 AN205263/固件样例",
+      "ok": true,
+      "detail": "got=10 expect=10"
+    },
+    {
+      "name": "动态:10 条 FR-ICU-TEST 经真实 MMIO+回调 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:每条 tag/vec/sw/expect 与手册样例表一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:FR-ICU 联动启用日志存在（默认关开关生效）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:客户机自然写 ICR 且触发 FR-ICU 请求",
+      "ok": true,
+      "detail": "icr_writes=49 icu_requests=678"
+    },
+    {
+      "name": "动态:逐行时序重放 ICR 状态与每条 FR-ICU 级别 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:ICR 覆盖设备硬编码级别确实发生（sw!=icr，非恒真）",
+      "ok": true,
+      "detail": "[('18', '18', '31', 'disabled'), ('3f', '18', '31', 'disabled'), ('18', '18', '31', 'disabled')]"
+    },
+    {
+      "name": "动态:ICR=0x1F 禁用与已使能两态均自然出现",
+      "ok": true,
+      "detail": "disabled=21 enabled=657"
+    },
+    {
+      "name": "动态:反事实——未开 D300_ICU_ICR_LEVELS 时 ICR 有自然写但 0 条 FR-ICU",
+      "ok": true,
+      "detail": "icr=49 icu=0"
+    },
+    {
+      "name": "动态:默认关组 0 条 FR-ICR / FR-ICU 行（零回归）",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}
