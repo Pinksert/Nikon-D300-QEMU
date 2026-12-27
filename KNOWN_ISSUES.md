@@ -15,12 +15,12 @@
 | 上传规范 | 两条硬性规定（2026-12-27 起强制）：① 每次上传必须同步更新 `README.md` 当前状态段；② 全仓禁止本地主机路径（客户机 `A:\` 与 `$HOME/d300work` 可移植变量豁免）。统一由 `check_upload_rules.py` 校验 | [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md) |
 | 机器模型 | `d300-a`（A-CPU，512KB+2）与 `d300-b`（B-CPU，7MB 固件；`D300_FLASH=1` 为整颗 8MB flash 模型） | `qemu-fr/hw/fr/` |
 | 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维全绿：71 通过、0 SKIP、0 失败、0 `KNOWN-FLAKY`**（`GATE_TIERS: SPEC=37 PARITY=8 BASELINE=5 STUB=21`；Round 55/56 复跑 `gate_r55.log`/`gate_r56.log` 均 71/71，Round 62 全量 71/71；Round 64 全量 70/71 + D442 并发冲突单独复跑 28/28 → 合并 71/71） | `gate_all.sh`、[`README.md`](README.md) |
-| 断言审计 | `audit_assertions.py qemu-fr/tools` **PASS：244 个探针 0 FAIL / 75 条既有 WARN**；恒真/伪证据由 AST 扫描拦截，观测记录列为 INFO | `qemu-fr/tools/audit_assertions.py`、`test_tautology_audit.md` |
+| 断言审计 | `audit_assertions.py qemu-fr/tools` **PASS：247 个探针 0 FAIL / 75 条既有 WARN**；恒真/伪证据由 AST 扫描拦截，观测记录列为 INFO | `qemu-fr/tools/audit_assertions.py`、`test_tautology_audit.md` |
 | 指令语义 | 168/168 编码覆盖；A/B 黄金快照 35/35 逐位一致；检查点 13/13（共模契约边界见 README） | [`README.md`](README.md)「证据边界」 |
 | 自然启动 | `d300-b` 推荐组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；其余任务 dormant/等外部事件 | [`README.md`](README.md)、[`qemu-fr/docs/code-review-handover.md`](qemu-fr/docs/code-review-handover.md) |
 | 屏幕/UI | 180 个真实固件上下文 640×480 8bpp 屏幕、Web 控制台 + live-cmd（71 状态 / 768 绑定） | [`results/analysis/README.md`](results/analysis/README.md)、[`ui_gallery.html`](results/analysis/ui_gallery.html) |
-| 专题报告 | **234 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r73_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
-| 最近提交 | Round 73（依据 [`d300-open-source-references.md`](docs/d300-open-source-references.md) 第一梯队 FR60 MB91460 Ch.24 §4.1 / AN205263 Table 7，落地 B 侧 `0x440..0x47F` ICR00–ICR63 默认关寄存器级观测/钳位模型 `D300_ICR=1`，`max(raw&0x1F,16)` 钳位 <16 级别、写 `0x0F`→`0x10`，固件实测 5 处锚点全命中，`probe_r73_icr.py` **22 PASS / 0 FAIL**，`-Werror` 编译全绿、默认路径零改动；并补齐该汇总文档 §4.5 已借鉴并落地清单 R68–R73 标注）；`audit_boundaries.py` `device_vars=191`/`undocumented_device=31` | `git log` |
+| 专题报告 | **235 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r76_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
+| 最近提交 | Round 76（依据 [`d300-open-source-references.md`](docs/d300-open-source-references.md) §1 第一梯队 Fujitsu MB91460 FR60 User Manual Ch.6 §6 / Ch.24 §4.2，经 `fr_set_vec_addr_hook()` 落地默认关 EIT 向量表取址模型 `D300_TBR_VEC=1`：`vctadr=TBR+(3FC_H−4×vct)`、低 2 位恒清 00、`_FIXED=1` 子旋钮复现手册「改写 TBR 后 vec #0/#1 固定 `0x000FFFFC`/`0x000FFFF8`」，默认 NULL 钩子逐字节零改动；B/A 固件向量表锚点独立转储核对，`probe_r76_tbr_vectors.py` **25 PASS / 0 FAIL**）；`audit_boundaries.py` `device_vars=201`/`undocumented_device=35`（本轮新 4 旋钮全部已文档化） | `git log` |
 
 > 历史结论中“QEMU 跑不了”“frbox 没有 gdbstub”“像素输出未接上”“覆盖率 0.144%”等只描述
 > 早期阶段，不再代表当前树；逐条校准与原文见归档。
@@ -164,6 +164,18 @@
   **23 PASS / 0 FAIL**，见 [`r74_dim.md`](results/analysis/r74_dim.md)）。
   **仍开放**：IOS[0] 真机置位来源未定位、D300_A_DISPATCH 互斥未同时建模、
   `0x38` 别名未建、未建独立 DIM 延迟队列、未做硅级测定。
+- **EIT 向量表取址（TBR + 3FC_H − 4×vct）**：Round 76 依据 FR60 MB91460 User
+  Manual Ch.6 §6 / Ch.24 §4.2 / MB91470/480 Ch.3 §3.7.6，经
+  `fr_set_vec_addr_hook()` 把 `fr_eit_ex()` 取址锚定为默认关一手规格
+  （`D300_TBR_VEC=1`：1KB 向量区、每项 4B、`vctadr = TBR + (3FC_H − 4×vct)`、
+  加法低 2 位恒清 00；`D300_TBR_VEC_FIXED=1` 额外启用手册「改写 TBR 后
+  vec #0/#1 固定 `0x000FFFFC`/`0x000FFFF8`」；`_LOG=1` 输出 `FR-TBR`、
+  `_SELFTEST=1` 经真实钩子+地址空间读重放 14 条手册/固件/反事实样例）。
+  B/A 固件向量表锚点独立转储核对一致，`probe_r76_tbr_vectors.py`
+  **25 PASS / 0 FAIL**，默认 NULL 钩子逐字节零改动（见
+  [`r76_tbr_vectors.md`](results/analysis/r76_tbr_vectors.md)）。
+  **仍开放**：真机硅级 TBR 重定位未测定；D300 B 侧 TBR=`0x000EFC00` 属芯片
+  固化基址，故 `_FIXED=1` 默认不套用 vec #0/#1 固定地址规则。
 - 详见 [`ser50_baud_timing.md`](results/analysis/ser50_baud_timing.md)。
 
 ### 5. `[OPEN]` Flash/升级链路剩余的验证边界（P2）

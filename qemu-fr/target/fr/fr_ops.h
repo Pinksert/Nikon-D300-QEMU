@@ -182,7 +182,12 @@ static inline uint32_t fr_eit_ex(CPUArchState *env, unsigned vec, int level,
         env->ps &= ~(1u << 4);      /* 进 EIT 先关中断（INTE 例外，I 不变） */
     }
 
-    env->pc = fr_ops_ldl_be(env->tbr + (255 - (vec & 0xFFu)) * 4u);
+    if (fr_vec_addr_cb != NULL) {
+        env->pc = fr_ops_ldl_be(
+            fr_vec_addr_cb(env->tbr, vec & 0xFFu, fr_vec_addr_opaque));
+    } else {
+        env->pc = fr_ops_ldl_be(env->tbr + (255 - (vec & 0xFFu)) * 4u);
+    }
     return env->pc;
 }
 

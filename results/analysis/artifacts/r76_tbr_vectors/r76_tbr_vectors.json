@@ -1,0 +1,301 @@
+{
+  "round": 76,
+  "topic": "FR60 EIT vector table address formula (TBR + 3FC - 4*vec)",
+  "spec": "MB91460 FR60 User Manual Ch.6 §6 / Ch.24 §4.2 / MB91470/480 Ch.3 §3.7.6",
+  "pass": 25,
+  "fail": 0,
+  "static": {
+    "anchors_checked": 18,
+    "vectors": 256,
+    "fw_isr_anchors": 9
+  },
+  "dynamic": {
+    "selftest": {
+      "test_count": 14,
+      "tests": [
+        {
+          "tag": "fw_B_reset_vec00",
+          "vec": 0,
+          "tbr": 982016,
+          "slot": 983036,
+          "expect": 983036,
+          "isr": 262144,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fw_B_mode_vec01",
+          "vec": 1,
+          "tbr": 982016,
+          "slot": 983032,
+          "expect": 983032,
+          "isr": 263416,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fw_B_inte_vec09",
+          "vec": 9,
+          "tbr": 982016,
+          "slot": 983000,
+          "expect": 983000,
+          "isr": 263416,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fw_B_tick_vec18",
+          "vec": 24,
+          "tbr": 982016,
+          "slot": 982940,
+          "expect": 982940,
+          "isr": 263278,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fw_B_ctr5c_vec1B",
+          "vec": 27,
+          "tbr": 982016,
+          "slot": 982928,
+          "expect": 982928,
+          "isr": 1244596,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fw_B_dispdone_vec25",
+          "vec": 37,
+          "tbr": 982016,
+          "slot": 982888,
+          "expect": 982888,
+          "isr": 273106,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fw_B_dev700_vec37",
+          "vec": 55,
+          "tbr": 982016,
+          "slot": 982816,
+          "expect": 982816,
+          "isr": 1519262,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fw_B_dispatch_vec3F",
+          "vec": 63,
+          "tbr": 982016,
+          "slot": 982784,
+          "expect": 982784,
+          "isr": 265522,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fw_B_last_vecFF",
+          "vec": 255,
+          "tbr": 982016,
+          "slot": 982016,
+          "expect": 982016,
+          "isr": 263416,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "manual_A_reset_vec00",
+          "vec": 0,
+          "tbr": 1047552,
+          "slot": 1048572,
+          "expect": 1048572,
+          "isr": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "manual_A_ctr5c_vec1B",
+          "vec": 27,
+          "tbr": 1047552,
+          "slot": 1048464,
+          "expect": 1048464,
+          "isr": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fixed_reset_vec00",
+          "vec": 0,
+          "tbr": 982016,
+          "slot": 1048572,
+          "expect": 1048572,
+          "isr": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fixed_mode_vec01",
+          "vec": 1,
+          "tbr": 982016,
+          "slot": 1048568,
+          "expect": 1048568,
+          "isr": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "low2_clear_tbr_efc02",
+          "vec": 24,
+          "tbr": 982018,
+          "slot": 982940,
+          "expect": 982940,
+          "isr": 0,
+          "verdict": "PASS"
+        }
+      ]
+    },
+    "fixed": {
+      "test_count": 14,
+      "fixed_slots": {
+        "fixed_reset_vec00": 1048572,
+        "fixed_mode_vec01": 1048568
+      }
+    },
+    "linked_a": {
+      "fetch_count": 2,
+      "fetches": [
+        {
+          "vec": 24,
+          "tbr": 1047552,
+          "slot": 1048476,
+          "isr": 527178,
+          "fixed": 0
+        },
+        {
+          "vec": 63,
+          "tbr": 1047552,
+          "slot": 1048320,
+          "isr": 1042294,
+          "fixed": 0
+        }
+      ]
+    },
+    "off": {
+      "fr_tbr_lines": []
+    }
+  },
+  "checks": [
+    {
+      "name": "静态:d300_tbr.c 一手公式/固定向量/自检/钩子锚点齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_tbr.h 声明 d300_add_tbr",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:fr_ops.h 默认关取址钩子接线",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:cpu.h/helper.c 钩子声明与定义齐全",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:nikon_d300.c A/B 两侧默认关 D300_TBR_VEC 接线",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:hw/fr/meson.build 已纳入 d300_tbr.c",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_TBR_VEC",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_TBR_VEC_FIXED",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_TBR_VEC_LOG",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_TBR_VEC_SELFTEST",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:既有公式 TBR+(255-v)*4 与 3FC-4*v 全 256 向量等价",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:fixed=1 时 vec #0/#1 固定地址反事实",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:低 2 位清零反事实（TBR=0xEFC02 vec0x18）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:TBR 初值 0xFFC00 时 vec #0/#1 与固定地址重合",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:14 条自检期望槽地址 + 9 条 B 固件 ISR 与静态转储 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:开 D300_TBR_VEC 自检重放全部 14 条手册/固件样例",
+      "ok": true,
+      "detail": "got=14 expect=14"
+    },
+    {
+      "name": "动态:14 条 FR-TBR-TEST 经真实钩子+地址空间读 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:每条 tag/vec/tbr/slot 与手册样例表一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:9 条 B 固件 ISR 读回与静态转储一致",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:fixed=1 自检 14 条 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:fixed=1 反事实 vec#0/#1 取固定地址且 ≠ B-TBR 公式槽",
+      "ok": true,
+      "detail": "{'fixed_reset_vec00': 1048572, 'fixed_mode_vec01': 1048568}"
+    },
+    {
+      "name": "动态:d300-a 客户机自然 EIT 触发 FR-TBR 取址",
+      "ok": true,
+      "detail": "fetch_count=2"
+    },
+    {
+      "name": "动态:自然 FR-TBR 每行 slot/isr/fixed 与 A 固件向量表 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:自然取址覆盖 vec 0x18 与 0x3F 且非恒真（不同槽地址）",
+      "ok": true,
+      "detail": "['0x18', '0x3f']"
+    },
+    {
+      "name": "动态:默认关组 0 条 FR-TBR（钩子 NULL，零回归）",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

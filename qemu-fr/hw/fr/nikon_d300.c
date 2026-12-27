@@ -37,6 +37,7 @@
 #include "d300_dev5c.h"
 #include "d300_disp.h"
 #include "d300_icr.h"
+#include "d300_tbr.h"
 #include "d300_dim.h"
 #include "d300_done.h"
 #include "d300_expeed.h"
@@ -1939,6 +1940,15 @@ static void d300_a_init(MachineState *machine)
         d300_add_icr(machine);
     }
     /*
+     * Round 76：FR60 EIT 向量表取址（TBR + 3FC_H - 4*vec，默认关
+     * D300_TBR_VEC=1）。依据 MB91460 FR60 User Manual Ch.6 §6 / Ch.24 §4.2，
+     * 注册默认关取址钩子到 target/fr；默认 NULL 时 fr_eit_ex 逐字节零改动。
+     * D300_TBR_VEC_FIXED=1 额外启用手册的 TBR 改写后 vec #0/#1 固定地址规则。
+     */
+    if (d300_env_on("D300_TBR_VEC")) {
+        d300_add_tbr(machine);
+    }
+    /*
      * Round 74：FR60 Delayed Interrupt Module（DICR/DLYI，默认关
      * D300_A_DIM=1）。固件实测 0x44 写 1 → vec 0x3F 调度器（KI#42），
      * 本轮锚定到 FR60 Hardware Manual Ch.11 / MB91460 Ch.27 / AN205265
@@ -2243,6 +2253,13 @@ static void d300_b_init(MachineState *machine)
          */
         if (d300_env_on("D300_ICR")) {
             d300_add_icr(machine);
+        }
+        /*
+         * Round 76：FR60 EIT 向量表取址钩子（默认关 D300_TBR_VEC=1），
+         * 与 A 侧共用 d300_tbr.c；默认不注册，逐字节零改动。
+         */
+        if (d300_env_on("D300_TBR_VEC")) {
+            d300_add_tbr(machine);
         }
         /*
          * 0x401C0000 块的完成位（docs §53）：vec 0x29 的 ISR 读 `@(r13,r5)`，

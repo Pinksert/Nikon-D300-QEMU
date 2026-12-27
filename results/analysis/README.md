@@ -542,3 +542,9 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | 报告 | 计数 | 结论摘要 |
 |---|---|---|
 | [r75_icu_levels.md](r75_icu_levels.md) | 21 PASS / 0 FAIL | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) §1 第一梯队 AN205263 §2.1.1.1 / §2.3 Table 1（外设中断级别由对应 ICRxx 决定，16=最高可编程、31=禁用，vec≥16），经 `fr_set_icr_level_hook()` 把 Round 73 的 ICR 接到 `fr_request_irq`（默认关 `D300_ICR=1` + `D300_ICU_ICR_LEVELS=1`，vec 16..79 动态覆盖级别、ICR=`0x1F` 不锁存、保留向量透传；A/B 两侧均接入 ICR 窗口）。客户机自然写 49 个 ICR 且 tick 自然请求 678 次 vec `0x18`/`0x3F`，按日志时序逐条重放 ICR 状态 0 失配（`ICR08=0x1A`→level 26、`ICR47=0x1E`→level 30，复位 `0x1F` disabled 与 enabled 并存）；未开联动反事实 0 条 `FR-ICU`、默认关 0 行零回归。`-Werror` 编译全绿、246 探针 0 FAIL/75 既有 WARN；ICR 改写不重仲裁与硅级测定记为边界 |
+
+## Round 76 新增（2026-12-28）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r76_tbr_vectors.md](r76_tbr_vectors.md) | 25 PASS / 0 FAIL | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) §1 第一梯队 Fujitsu MB91460 FR60 User Manual Ch.6 §6 / Ch.24 §4.2（TBR 向量区 1KB、每项 4B、`vctadr=TBR+(3FC_H-4×vct)`、低 2 位恒 00；改写 TBR 后 vec #0/#1 固定 `0x000FFFFC`/`0x000FFFF8`），把此前「TBR 向量公式仍未落地」一手条目经 `fr_set_vec_addr_hook()` 落地为默认关取址模型（`D300_TBR_VEC=1`，`_FIXED=1` 子旋钮、`_LOG=1` 输出 `FR-TBR`、`_SELFTEST=1` 经真实钩子+地址空间读重放 14 条手册/固件/反事实样例）。B/A 固件向量表 9+3 锚点独立转储核对（`B vec#1B→0x000EFF90=0x0012FDB4`、`vec#3F→0x000EFF00=0x00040D32`、`A vec#18→0x000FFF9C=0x00080B4A`）；真实 QEMU 客户机自然 EIT 取址逐行 0 失配、fixed 反事实与低 2 位清零非恒真、默认关 0 行零回归。`-Werror` 编译全绿、247 探针 0 FAIL/75 既有 WARN、新 4 旋钮全部已文档化；B 侧固化 TBR 不套用固定地址规则、真机硅级重定位未测定为边界 |

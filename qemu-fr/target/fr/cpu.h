@@ -530,6 +530,19 @@ static inline void fr_set_ps(CPUArchState *env, uint32_t v)
 typedef unsigned (*fr_icr_level_fn)(unsigned vec, unsigned level, void *opaque);
 void fr_set_icr_level_hook(fr_icr_level_fn fn, void *opaque);
 
+/*
+ * Round 76：FR60 EIT 向量表取址钩子（默认关，NULL=沿用既有公式，逐字节
+ * 零改动）。Fujitsu MB91460 FR60 User Manual Ch.6 §6「EIT Vector Table」/
+ * Ch.24 §4.2「Interrupt Vector」：
+ *   vctadr = TBR + (3FC_H - 4 × vct)，加法结果低 2 位恒按 00 处理；
+ *   若改写 TBR，向量 #0(复位)/#1(模式) 仍固定取 0x000FFFFC/0x000FFFF8。
+ * 由 hw/fr/d300_tbr.c 在 D300_TBR_VEC=1 时注册；返回 ISR 向量槽地址。
+ */
+typedef uint32_t (*fr_vec_addr_fn)(uint32_t tbr, unsigned vec, void *opaque);
+void fr_set_vec_addr_hook(fr_vec_addr_fn fn, void *opaque);
+extern fr_vec_addr_fn fr_vec_addr_cb;
+extern void *fr_vec_addr_opaque;
+
 void fr_request_irq(CPUArchState *env, unsigned vec, unsigned level);
 void fr_cancel_irq(CPUArchState *env, unsigned vec);
 /*

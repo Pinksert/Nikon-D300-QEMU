@@ -2072,6 +2072,17 @@ void fr_set_icr_level_hook(fr_icr_level_fn fn, void *opaque)
     fr_icr_level_opaque = opaque;
 }
 
+/* Round 76：默认关的 FR60 EIT 向量表取址钩子（NULL=逐字节零改动）。
+ * 注册方（d300_tbr.c）仅在 D300_TBR_VEC=1 时设置。 */
+fr_vec_addr_fn fr_vec_addr_cb;
+void *fr_vec_addr_opaque;
+
+void fr_set_vec_addr_hook(fr_vec_addr_fn fn, void *opaque)
+{
+    fr_vec_addr_cb = fn;
+    fr_vec_addr_opaque = opaque;
+}
+
 void fr_request_irq(CPUArchState *env, unsigned vec, unsigned level)
 {
     CPUState *cs = env_cpu(env);
