@@ -533,3 +533,11 @@
 - **真实双机动态取证（无侵入 `reglog-on-pc`，3 例）**：`natural` `[0x41A5E]=[1,2,2,2,2]` 卡 2、A→B 23 帧、B→A 末 `fe`；桥接 `FE→00+FF` 重映射 `rewrite` `[0x41A5E]=[1,2,2,0,0]` 脱离卡 2、A→B 降至 15 帧（停止重发 `0x02`）、B→A 出现 cmd01 载荷尾 `68 00 00 00 01`；`rewrite` 校验门 `0x0AD316` 命中 `r0=0xFF`、`r9=0x4184C`、`r10=0x41A63`、`r11=0x41848`。首次在串口 CTR 桥打通 `cmd 0x02` 应答验收与命令推进。
 - **验证**：Windows 静态 11/11、WSL Debian 真实 QEMU 全量 23/23、`py_compile` OK、`audit_assertions.py` **225 探针 0 FAIL / 75 既有 WARN**（新探针无 WARN）、`audit_boundaries.py` 口径不变、`gate_all.sh` **71/71 全绿**。未改 C/H。
 - **仍遗留**：串口 CTR 桥与全双工 SPI 桥 `0xFF`/`0xFE` 校验约定统一（CTR 桥是否模拟 Clock 0 碰撞字节或做帧重映射，涉及 `nikon_d300.c` 需评估 gate 影响）；`cmd 0x07` 的 `r4=7` 入队来源动态取证。
+
+## Round 57（2026-12-27）
+
+- **闭环 R52 遗留 2**（`probe_r57_cmd07_enqueue.py` 17 PASS / 0 FAIL，报告 [`r57_cmd07_enqueue.md`](../results/analysis/r57_cmd07_enqueue.md)）：按 QEMU `trans_callrd`（RP=pc+4）/`fr_jump_to(delay=true)`（pending_pc 先执行延迟槽再跳转）修正回溯口径——`call:d 0x12E6F8` 传入的 r4 由**延迟槽**（call+2）决定而非前序。全量 317 个调用边（307 `call:d` + 10 非延迟）中 `ldi:8 #0x7, r4` 共 **45 处**（43 延迟槽 + 2 前置），有效 r4 立即数分布 `0xB:110`/`0x5:84`/`0x7:45`/`0x13:23`…；R52 前向 16 字节扫描漏检延迟槽致误判「运行期计算、无法静态归属」，证据边界作废。
+- **业务归属**：`cmd 0x07`（B→A、18B、缓冲 `0x9F58D475`、处理函数 `0x12E8E2`、队列项 `0x9F58D55C`）入队源为「记录/设置状态块 `0x9F58D475..0x9F58D47F` × 记录表 `0x9F596DEC`」变更通知；代表 3 处 S1 `0x120642+0x120644`(延迟槽，动态命中)、S2 `0x12654C→0x12655A`、S3 `0x126590→0x12659E`（后两处含 `0x9F69CEC0` 计数递增）。12 条业务锚点操作码逐条核验，与 `fw_update_ac50_context.md` 互证。
+- **真实 QEMU 动态取证（单机 d300-b，无侵入 `reglog-on-pc=0x12E6F8`）**：6 次入队 r4∈{1,5,7,0xB,0x29,0x45} 全部落在静态有效立即数集合（双向印证延迟槽语义）；r4=7 样本 `r0=0x9F58D486`、`r8=0x9F58D475`、`r9=0x9F596DEC`、`r10=0x9F595AAC`、`r13=0x8`，`r0=r8+0x11` 锁定 S1；`0x12064C` 交叉命中入口 r4=0x11（`0x12E6F8` 内部返回值），印证 `0x120644` 属前一条 `call:d` 延迟槽。
+- **验证**：Windows 静态 10/10、WSL Debian 真实 QEMU 全量 17/17、`py_compile` OK、`audit_assertions.py` **226 探针 0 FAIL / 75 既有 WARN**（无新增）、`audit_boundaries.py` `device_vars=180`/`undocumented_device=31` 不变。未改 C/H；按用户约定未跑全量 `gate_all.sh`。
+- **仍遗留**：串口 CTR 桥与全双工 SPI 桥 `0xFF`/`0xFE` 校验约定统一（涉及 `nikon_d300.c` 与 gate 影响评估，需授权全量 gate）；A 侧 `cmd 0x03+` 应答链在打通 `cmd 0x02` 验收后的推进。

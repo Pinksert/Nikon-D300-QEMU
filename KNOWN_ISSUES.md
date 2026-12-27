@@ -727,3 +727,10 @@
 - **真实双机动态验证（无侵入 `reglog-on-pc`，3 例）**：桥接把 FE→00+追加 FF（等价 `00×10 FF`）后，校验门 `0x0AD316` 命中 `r0=0xFF`（`r9=0x4184C`/`r10=0x41A63`/`r11=0x41848`），A 组帧 `[0x41A5E]` 由 `[1,2,2,2,2]` 卡 2 变为 `[1,2,2,0,0]`、A→B 帧数 23→15（停止重发 `0x02`）、B→A 出现 cmd01 载荷尾；自然对照不变。首次在串口桥打通 `cmd 0x02` 应答验收与命令推进。
 - **验证**：Windows 静态 11/11、WSL Debian 真实 QEMU 全量 23/23、`py_compile` OK、`audit_assertions.py` 225 探针 0 FAIL / 75 既有 WARN（无新增）、`audit_boundaries.py` 口径不变、`gate_all.sh` 71/71 全绿。
 - **仍遗留**：串口 CTR 桥与全双工 SPI 桥 `0xFF`/`0xFE` 校验约定统一（CTR 桥是否模拟 Clock 0 碰撞字节或在桥接层做 `00×9 FE → 00×10 FF` 重映射，涉及 `nikon_d300.c` 行为与 71 维 gate 影响评估，本轮未改 C/H）；`cmd 0x07` 的 `r4=7` 入队来源动态取证。
+
+## Round 57 补充记录（2026-12-27，闭环 R52 遗留 2「cmd 0x07 的 r4=7 入队来源」；未改 C/H）
+
+- **闭环 R52 挂账**（`probe_r57_cmd07_enqueue.py` 17 PASS / 0 FAIL，报告 [r57_cmd07_enqueue.md](results/analysis/r57_cmd07_enqueue.md)）：按 QEMU 翻译层 `trans_callrd`/`fr_jump_to` 语义，`call:d 0x12E6F8` 的 r4 由延迟槽（call+2，先于跳转执行）决定。317 调用边（307 `call:d` + 10 非延迟）中 `ldi:8 #0x7, r4` 共 **45 处**（43 延迟槽 + 2 前置），静态可唯一归属；R52 前向 16 字节扫描漏检延迟槽致误判「运行期计算、需动态取证」，其证据边界作废。
+- **业务来源**：`cmd 0x07`（B→A、18B、缓冲 `0x9F58D475`、处理函数 `0x12E8E2`、队列项 `0x9F58D55C`）由「记录/设置状态块 `0x9F58D475..0x9F58D47F` × 记录表 `0x9F596DEC`」变更通知入队；S1 `0x120642+0x120644` 动态实测命中（r4=7 样本 `r8=0x9F58D475`/`r9=0x9F596DEC`/`r0=r8+0x11`），S2/S3 为 `0x9F69CEC0` 计数分支。
+- **验证**：Windows 静态 10/10、WSL Debian 真实 QEMU 全量 17/17、`py_compile` OK、`audit_assertions.py` 226 探针 0 FAIL / 75 既有 WARN（无新增）、`audit_boundaries.py` 口径不变。按用户约定本轮未跑全量 gate。
+- **仍遗留**：串口 CTR 桥与全双工 SPI 桥 `0xFF`/`0xFE` 校验约定统一（涉及 `nikon_d300.c` 与 71 维 gate 影响评估，需授权全量 gate）；A 侧 `cmd 0x03+` 应答链在打通 `cmd 0x02` 验收后的推进。

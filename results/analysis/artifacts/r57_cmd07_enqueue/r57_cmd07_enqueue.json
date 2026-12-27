@@ -1,0 +1,426 @@
+{
+  "round": 57,
+  "pass": 17,
+  "fail": 0,
+  "checks": [
+    [
+      "静态:0x120642 为 call:d r12，0x12655A/0x12659E 为 call r12",
+      true,
+      ""
+    ],
+    [
+      "静态:3 处代表样本 r4=7 装载均为 ldi:8 #0x7, r4 (0xC074)",
+      true,
+      ""
+    ],
+    [
+      "静态:0x12E6F8 直接 call 边 = 317",
+      true,
+      "317"
+    ],
+    [
+      "静态:307 个 call:d + 10 个非延迟 call",
+      true,
+      "(307, 10)"
+    ],
+    [
+      "静态:有效 r4 立即数装载共 45 处 ldi:8 #7,r4（43 延迟槽 + 2 前置）",
+      true,
+      "(45, 43)"
+    ],
+    [
+      "静态:3 处代表样本均在 45 处 ldi:8 #7,r4 集合中",
+      true,
+      ""
+    ],
+    [
+      "静态:S1 的 r4=7 装载位于 call:d 延迟槽 (0x120642+2)",
+      true,
+      ""
+    ],
+    [
+      "静态:12 条业务锚点操作码逐条匹配",
+      true,
+      "[]"
+    ],
+    [
+      "静态:cmd 0x07 队列项地址 Q_BASE+7*12 = 0x9F58D55C",
+      true,
+      ""
+    ],
+    [
+      "静态:状态块 0x9F58D47F = cmd 0x07 缓冲 0x9F58D475 + 10",
+      true,
+      ""
+    ],
+    [
+      "动态:0x12E6F8 入口成功无侵入采样 >= 3 次",
+      true,
+      "6"
+    ],
+    [
+      "动态:真实入队索引 r4 出现 7",
+      true,
+      "{1: 1, 7: 1, 41: 1, 5: 1, 69: 1, 11: 1}"
+    ],
+    [
+      "动态:观测 r4 值全部落在静态有效立即数装载集合",
+      true,
+      "{'observed': [1, 5, 7, 11, 41, 69], 'static': [1, 5, 7, 9, 10, 11, 13, 16, 18, 19, 23, 30, 31, 33, 41, 43, 49, 51, 53, 58, 61, 65, 69]}"
+    ],
+    [
+      "动态:r4=7 样本的 r8=0x9F58D475（cmd 0x07 状态块）",
+      true,
+      "[['0x9f58d486', '0x7', '0x9f58d475', '0x9f596dec', '0x9f595aac', '0x8']]"
+    ],
+    [
+      "动态:r4=7 样本的 r9=0x9F596DEC（记录表，锁定 S1）",
+      true,
+      "[['0x9f58d486', '0x7', '0x9f58d475', '0x9f596dec', '0x9f595aac', '0x8']]"
+    ],
+    [
+      "动态:r4=7 样本的 r0=r8+0x11（S1 段 0x12060A add r8,r0）",
+      true,
+      "[['0x9f58d486', '0x7', '0x9f58d475', '0x9f596dec', '0x9f595aac', '0x8']]"
+    ],
+    [
+      "动态:0x12064C 命中且入口 r4 != 7（印证 0x120644 属前一条 call:d 延迟槽）",
+      true,
+      "['0x11']"
+    ]
+  ],
+  "infos": [],
+  "static": {
+    "sites": [
+      {
+        "id": "S1",
+        "load": "0x120644",
+        "call": "0x120642",
+        "delay_slot": true,
+        "call_op": "0x9f1c"
+      },
+      {
+        "id": "S2",
+        "load": "0x12654c",
+        "call": "0x12655a",
+        "delay_slot": false,
+        "call_op": "0x971c"
+      },
+      {
+        "id": "S3",
+        "load": "0x126590",
+        "call": "0x12659e",
+        "delay_slot": false,
+        "call_op": "0x971c"
+      }
+    ],
+    "r4_imm_dist": {
+      "11": 110,
+      "5": 84,
+      "7": 45,
+      "19": 23,
+      "18": 9,
+      "51": 7,
+      "69": 6,
+      "13": 6,
+      "41": 5,
+      "33": 4,
+      "23": 3,
+      "49": 2,
+      "30": 2,
+      "1": 1,
+      "61": 1,
+      "53": 1,
+      "43": 1,
+      "58": 1,
+      "16": 1,
+      "65": 1,
+      "31": 1,
+      "9": 1,
+      "10": 1
+    },
+    "r4_kind_dist": {
+      "dyn:mov": 1
+    },
+    "ldi7_count": 45,
+    "ldi7_call_sites": [
+      {
+        "call": "0x120642",
+        "load": "0x120644",
+        "delay_slot": true
+      },
+      {
+        "call": "0x1223c0",
+        "load": "0x1223c2",
+        "delay_slot": true
+      },
+      {
+        "call": "0x12241a",
+        "load": "0x12241c",
+        "delay_slot": true
+      },
+      {
+        "call": "0x12655a",
+        "load": "0x12654c",
+        "delay_slot": false
+      },
+      {
+        "call": "0x12659e",
+        "load": "0x126590",
+        "delay_slot": false
+      },
+      {
+        "call": "0x12eb8e",
+        "load": "0x12eb90",
+        "delay_slot": true
+      },
+      {
+        "call": "0x12ec34",
+        "load": "0x12ec36",
+        "delay_slot": true
+      },
+      {
+        "call": "0x131598",
+        "load": "0x13159a",
+        "delay_slot": true
+      },
+      {
+        "call": "0x14d836",
+        "load": "0x14d838",
+        "delay_slot": true
+      },
+      {
+        "call": "0x15cdc8",
+        "load": "0x15cdca",
+        "delay_slot": true
+      },
+      {
+        "call": "0x170428",
+        "load": "0x17042a",
+        "delay_slot": true
+      },
+      {
+        "call": "0x1705b6",
+        "load": "0x1705b8",
+        "delay_slot": true
+      },
+      {
+        "call": "0x17da68",
+        "load": "0x17da6a",
+        "delay_slot": true
+      },
+      {
+        "call": "0x17dca2",
+        "load": "0x17dca4",
+        "delay_slot": true
+      },
+      {
+        "call": "0x17df0e",
+        "load": "0x17df10",
+        "delay_slot": true
+      },
+      {
+        "call": "0x17ff8c",
+        "load": "0x17ff8e",
+        "delay_slot": true
+      },
+      {
+        "call": "0x181dd4",
+        "load": "0x181dd6",
+        "delay_slot": true
+      },
+      {
+        "call": "0x182072",
+        "load": "0x182074",
+        "delay_slot": true
+      },
+      {
+        "call": "0x182340",
+        "load": "0x182342",
+        "delay_slot": true
+      },
+      {
+        "call": "0x18264c",
+        "load": "0x18264e",
+        "delay_slot": true
+      },
+      {
+        "call": "0x18294e",
+        "load": "0x182950",
+        "delay_slot": true
+      },
+      {
+        "call": "0x182c5a",
+        "load": "0x182c5c",
+        "delay_slot": true
+      },
+      {
+        "call": "0x182f5c",
+        "load": "0x182f5e",
+        "delay_slot": true
+      },
+      {
+        "call": "0x183268",
+        "load": "0x18326a",
+        "delay_slot": true
+      },
+      {
+        "call": "0x183490",
+        "load": "0x183492",
+        "delay_slot": true
+      },
+      {
+        "call": "0x183668",
+        "load": "0x18366a",
+        "delay_slot": true
+      },
+      {
+        "call": "0x184548",
+        "load": "0x18454a",
+        "delay_slot": true
+      },
+      {
+        "call": "0x185944",
+        "load": "0x185946",
+        "delay_slot": true
+      },
+      {
+        "call": "0x1870f6",
+        "load": "0x1870f8",
+        "delay_slot": true
+      },
+      {
+        "call": "0x187532",
+        "load": "0x187534",
+        "delay_slot": true
+      },
+      {
+        "call": "0x18d516",
+        "load": "0x18d518",
+        "delay_slot": true
+      },
+      {
+        "call": "0x18d69a",
+        "load": "0x18d69c",
+        "delay_slot": true
+      },
+      {
+        "call": "0x18d82e",
+        "load": "0x18d830",
+        "delay_slot": true
+      },
+      {
+        "call": "0x18db0c",
+        "load": "0x18db0e",
+        "delay_slot": true
+      },
+      {
+        "call": "0x18de68",
+        "load": "0x18de6a",
+        "delay_slot": true
+      },
+      {
+        "call": "0x18e0fc",
+        "load": "0x18e0fe",
+        "delay_slot": true
+      },
+      {
+        "call": "0x18e390",
+        "load": "0x18e392",
+        "delay_slot": true
+      },
+      {
+        "call": "0x18e624",
+        "load": "0x18e626",
+        "delay_slot": true
+      },
+      {
+        "call": "0x18e8b8",
+        "load": "0x18e8ba",
+        "delay_slot": true
+      },
+      {
+        "call": "0x18ed1a",
+        "load": "0x18ed1c",
+        "delay_slot": true
+      },
+      {
+        "call": "0x18f70c",
+        "load": "0x18f70e",
+        "delay_slot": true
+      },
+      {
+        "call": "0x190524",
+        "load": "0x190526",
+        "delay_slot": true
+      },
+      {
+        "call": "0x1906a4",
+        "load": "0x1906a6",
+        "delay_slot": true
+      },
+      {
+        "call": "0x195de2",
+        "load": "0x195de4",
+        "delay_slot": true
+      },
+      {
+        "call": "0x228a66",
+        "load": "0x228a68",
+        "delay_slot": true
+      }
+    ],
+    "anchors": {
+      "0x120620": "0x9f89",
+      "0x120644": "0xc074",
+      "0x12654c": "0xc074",
+      "0x126590": "0xc074",
+      "0x12654e": "0x9f8a",
+      "0x126592": "0x9f8a",
+      "0x126508": "0x9f8c",
+      "0x12e8e4": "0x9f84",
+      "0x12e8ea": "0x9f85",
+      "0x12e6fe": "0xc0c0",
+      "0x12e700": "0xaf04",
+      "0x12e704": "0x9f88"
+    },
+    "cmd07": {
+      "buf": "0x9f58d475",
+      "buf10": "0x9f58d47f",
+      "handler": "0x12e8e2",
+      "record_table": "0x9f596dec",
+      "counter": "0x9f69cec0",
+      "queue_item": "0x9f58d55c"
+    }
+  },
+  "dynamic": {
+    "enqueue": {
+      "r4_hist": {
+        "0x1": 1,
+        "0x7": 1,
+        "0x29": 1,
+        "0x5": 1,
+        "0x45": 1,
+        "0xb": 1
+      },
+      "r4_7_regs": [
+        [
+          "0x9f58d486",
+          "0x7",
+          "0x9f58d475",
+          "0x9f596dec",
+          "0x9f595aac",
+          "0x8"
+        ]
+      ],
+      "hits": 6
+    },
+    "call_d_crosscheck": {
+      "pc": "0x12064C",
+      "r4": [
+        "0x11"
+      ],
+      "hits": 1
+    }
+  }
+}
