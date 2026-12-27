@@ -494,3 +494,9 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | 报告 | 计数 | 结论摘要 |
 |---|---|---|
 | [r62_c_frame_remap.md](r62_c_frame_remap.md) | 15 PASS / 0 FAIL | 帧重映射落实到 `nikon_d300.c`（默认关 `D300_A_IPC_RESP_FIRST`）：A UART3 RX `d300_a_uart_ipc_remap()` 在 c01 8 字节零延迟原样透传后逐字节等价 R60 桥接 `0x01→X'`/`0xFE→~X'`，维持 11 字节 + `frame[9]==0` + `X'+Y'==0xFF`。真实双机取 X'=0x03：`[0x41A5E]` `[1,2,2,1,1]→[1,2,2,3,3]`、c01 保真、cmd02 窗口 `[0,14]`、`[0x41A5C]`/`[0x4184E]` 与 MOSI 仍 cmd 0x02。闭环 `[0x41A5C]=3` 上游触发站点：位图 `0x3F8C6` bit3 置位 `0x09DF96 borl #8`（条件 `[0x41A82]!=[0x3F916]`，natural 0 命中）与重试锁存 `0x0ACD88`（r0=2）；三条链收敛到 A `0x41A70..0x41A82`/`0x41A56` bit7 与 B `gate5AB0` bit0 无自然硬件写者。默认路径零改动，同步 device-env-vars(.en) |
+
+## Round 63 新增（2026-12-27）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r63_bitmap_caller.md](r63_bitmap_caller.md) | 12 PASS / 0 FAIL | 修正 R62 位图 bit3 上游归因：真实双机 `reglog-on-pc` 四点对照证伪 `0x09DF96 borl #8` 为自然上游——`0x09DF8E`(cmp)/`0x09DF96`(bit3 置位) 均 0 命中，`0x09DD..0x09DF` 同步函数族在 cmd 0x02 交互期未执行；真正命中的是 Task1 启动链 `0x08160C call:d r12 → 0x09DB48 → 0x09DB90 borl #4`（bit2，r0=0x3F8C6）+ 重试锁存 `0x0ACD88`(r0=2)。缺口更深一层：非比较条件不满足，而是 bit3 置位函数族从未被调用。实测 C 侧 `D300_A_IPC_RESP_FIRST=0x03` 在 SPI 桥生效（`[0x41A5E]` `[1,2,2,1,1]→[1,2,2,3,3]`）、在 CTR 桥（前导 00 + 双 FE 帧相位）不生效，两桥不宜强行统一。未改 C/H；R62 报告已加勘误注记 |

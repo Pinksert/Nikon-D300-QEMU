@@ -767,3 +767,9 @@
 - **C 侧落地**：`nikon_d300.c` 新增默认关 `D300_A_IPC_RESP_FIRST`（1..255），A UART3 RX `d300_a_uart_ipc_remap()` 在 c01 8 字节原样透传后逐字节等价 R60 桥接重映射 `0x01→X'`、`0xFE→~X'`，维持统一 11 字节 + `frame[9]==0` + `X'+Y'==0xFF` 约定。取 `0x03` 令 `[0x41A5E]=[1,2,2,3,3]`、c01 与 cmd 0x02 窗口 `[0,14]` 保真；默认关逐字节零改动（见 `results/analysis/r62_c_frame_remap.md`）。
 - **上游触发站点**：`[0x41A5C]=3` 的自然上游为位图 `0x3F8C6` bit3 置位 `0x09DF96 borl #8`（条件 `[0x41A82]!=[0x3F916]`，natural 0 命中）或 `[0x41A5F]` 重试锁存（natural 恒 2）；`0x41A82` 在 A 固件无写者，与 A Task8 / B tid8 自然外设事件源缺口同源，如实挂账。
 - 验证：`probe_r62_c_frame_remap.py` 15 PASS / 0 FAIL、`ninja` 编译通过、`--spi-selftest` 20/20、`--spi-duplex` PASS、`audit_assertions.py` 231 探针 0 FAIL / 75 既有 WARN。
+
+## Round 63 补充记录（2026-12-27，修正 R62 bit3 上游归因；未改 C/H）
+
+- **R62 归因勘误**：真实双机动态证伪 R62 把 `0x09DF96`（`0x3F8C6` bit3 置位 `borl #8`）当作 `[0x41A5C]=3` 自然上游的静态推断——`0x09DF8E`（比较点）与 `0x09DF96` 均 0 命中，`0x09DD..0x09DF` 同步函数族在 cmd 0x02 交互期未执行；真正命中的位图置位是 Task1 启动链 `0x08160C call:d r12 → 0x09DB48 → 0x09DB90 borl #4`（bit2）。故 `[0x41A5C]=3` 缺口比 R62 所述更深：bit3 置位函数族从未被调用，与 A Task8 / B tid8 自然外设事件源缺口同源（见 `results/analysis/r63_bitmap_caller.md`）。
+- **C 侧帧重映射双桥边界**：`D300_A_IPC_RESP_FIRST=0x03` 在 SPI 桥稳态 `01 00×9 FE` 下令 `[0x41A5E]` 装载 3，在 CTR 桥（前导 00 + 双 FE 帧相位）下不生效；两桥不宜强行统一。
+- 验证：`probe_r63_bitmap_caller.py` 12 PASS / 0 FAIL；未跑全量 gate（按用户约定）。

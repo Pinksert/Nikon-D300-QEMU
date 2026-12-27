@@ -586,3 +586,9 @@
 - **A Task8 / B tid8 自然外设事件源**：三条链共同收敛到 A 侧镜像区 `0x41A70..0x41A82`、门控 `0x41A56` bit7、B 侧 `gate5AB0` bit0 无自然硬件写者；按 R22 §5.2 口径如实挂账。
 - 新增 `probe_r62_c_frame_remap.py`（**15 PASS / 0 FAIL**，静态 5、动态 10）+ `r62_c_frame_remap.md` + artifact `r62_c_frame_remap.json`；`ninja qemu-system-fr` 编译通过、`--spi-selftest` 20/20、`--spi-duplex` PASS、`audit_assertions.py` 231 探针 0 FAIL / 75 既有 WARN、`audit_boundaries.py` 口径不变。全量 gate 见下。
 - **全量 gate 结论**：`bash qemu-fr/tools/gate_all.sh`（WSL Debian，约 27 分钟）**71/71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`），涉及本次 C 改动的 `A-CPU UART 模型` 7/7、`A/B 双 CPU 桥接`、`B-CPU IPC帧口/逐字节RX` 17/17 等全绿；`D300_A_IPC_RESP_FIRST` 默认关、71 维零回归。
+
+## Round 63（2026-12-27）
+
+- **修正 R62 位图 bit3 上游归因（真实双机动态证伪）**（`probe_r63_bitmap_caller.py` 12 PASS / 0 FAIL，报告 [`r63_bitmap_caller.md`](../results/analysis/r63_bitmap_caller.md)）：R62 把 `0x09DF96 borl #8`（`0x3F8C6` bit3 置位，条件 `0x09DF8E cmp [0x41A82] vs [0x3F916]`）当作 `[0x41A5C]=3` 的自然上游；本轮 `reglog-on-pc` 四点对照证明 `0x09DF8E` 与 `0x09DF96` 均 **0 命中**，`0x09DD..0x09DF` 镜像同步函数族在 cmd 0x02 交互期间根本未执行。真正命中的位图置位是 Task1 启动链 `0x08160C call:d r12`（r12=`0x9DB48`）→ `0x09DB48` ROM 初始化 helper → `0x09DB90 borl #4`（bit2，`r0=0x3F8C6`），各命中 1 次；配合 `0x0ACD88` 重试锁存 `r0=2`，解释 `[0x41A5C]` 恒 2。缺口比 R62 所述更深一层：非「比较条件不满足」，而是「bit3 置位函数族从未被调用」。已在 R62 报告顶部加 R63 勘误注记。
+- **实测 C 侧 `D300_A_IPC_RESP_FIRST` 双桥边界**：SPI 桥稳态 `01 00×9 FE` 下 C 侧 X'=0x03 令 `[0x41A5E]` `[1,2,2,1,1]→[1,2,2,3,3]`（复现 R62）；CTR 桥 natural 流 `01 03 31 31 31 68 00 00 | 00 01 00×8 FE FE | 01 00×9 FE` 含前导 0x00 与双 FE、帧相位不同，C 侧逐字节映射不生效（`[0x41A5E]` 仍 `[1,2,2,2,2]`）。两桥不宜强行统一，避免回归。给 `probe_r56_len_gate_extension.run_pair` 加默认 None 的 `extra_env_a` 透传参数（零改动）。
+- 未改 C/H、默认路径零改动；按用户约定「根据情况不一定必须跑 gate」，仅做快速验证（`--spi-selftest` 20/20、`--spi-duplex` PASS、`audit_assertions.py` 232 探针 0 FAIL / 75 既有 WARN），未跑全量 `gate_all.sh`。

@@ -209,8 +209,10 @@ def static_checks():
     }
 
 
-def run_pair(mode, reg_pc):
-    """真实双机 QEMU 一对；mode='natural' 原样转发，否则 FE->00+追加 FF。"""
+def run_pair(mode, reg_pc, extra_env_a=None):
+    """真实双机 QEMU 一对；mode='natural' 原样转发，否则 FE->00+追加 FF。
+    extra_env_a：Round 63 可选 A 侧环境变量透传（默认 None，零改动），
+    用于验证 C 侧 D300_A_IPC_RESP_FIRST 帧重映射在 CTR 桥的效果。"""
     td = tempfile.mkdtemp(prefix="r56_")
     u1, u3, ctr = (os.path.join(td, x) for x in ("u1", "u3", "ctr"))
     la, lb = (os.path.join(td, x) for x in ("la", "lb"))
@@ -315,6 +317,8 @@ def run_pair(mode, reg_pc):
         D300_A_TICK2="1", D300_TIMER2_VEC="0x13", D300_TIMER2_LVL="0x10",
         D300_TIMER2_MS="2400", D300_TIMER2_MAX="6",
     ))
+    if extra_env_a:
+        env_a.update(extra_env_a)
     env_b = os.environ.copy()
     env_b.update(dict(
         D300_DISPATCH="1", D300_EVT="1", D300_DONE="1",
