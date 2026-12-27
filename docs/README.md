@@ -13,6 +13,7 @@
 | [`progress-log.md`](progress-log.md) | Round 2–20 进展日志：逐轮实证、升级/显示/IPC/按键等子系统摘要（自根目录 README 归档，按时间倒序） | 活跃维护 |
 | [`handover-20261226/`](handover-20261226/) | DeepSeek / 双固件 IPC 工作线交接包（2026-12-26）：`README_DEEPSEEK_HANDOVER.md` 与 `d300_known_issues_handover.md`（第 1–29 节逆向/联调记录） | 存档 |
 | [`archive/build-historical.md`](archive/build-historical.md) | 根目录 `BUILD.md` 2026-12-24 整理前全文快照：早期 frbox 与 NikonEmulator 环境搭建、驱动与探针手册 | 历史归档 |
+| [`archive/known-issues-round-log-r18-r65.md`](archive/known-issues-round-log-r18-r65.md) | 根目录 `KNOWN_ISSUES.md` 2026-12-27 整理迁出的逐轮取证明细（§A–§D：R17–R30 内联明细；§E：Round 28–65 补充记录，逐字保留） | 历史归档 |
 | [`archive/known-issues-round-log.md`](archive/known-issues-round-log.md) | 根目录 `KNOWN_ISSUES.md` 2026-12-24 整理前全文快照（含 Round 1–17 原始长记录与旧基线） | 历史归档 |
 | [`archive/known-issues-history.md`](archive/known-issues-history.md) | 根目录 `KNOWN_ISSUES.md` 整理前完整历史台账（KI#1–#422，NikonEmulator / frbox 时代，旧编号引用目标） | 历史归档 |
 | `oracle.lock` | Oracle 只读锁：`emu/` 子树 tree hash，由 `scripts/check-oracle-frozen.sh` 维护 | 数据文件 |

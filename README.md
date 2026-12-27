@@ -75,7 +75,7 @@
 
 **Round 65（2026-12-27）**：闭环 `[0x3F8C6]` bit3 → `[0x41A5C]=3` → `[0x4184E]=3` → MOSI `cmd 0x03` 的完整静态链（41 条关键指令字逐条核验），并证明 bit3 置位函数 `0x09DF96` 的唯一静态入口为 Task1 启动链 `0x0816E2 ldi:20 #0x9DC94,r12` + `0x0816E6 call:d r12`（延迟槽 `r4=1` 旁路 19 字段比较链）。真实双机动态精确定位首个阻塞点 `0x081622 svc 0xD2 = wai_flg(flgid=4, waiptn=0x2000, mode=2)`：natural 下 `0x081604`/`0x08160C`/`0x081610`/`0x081614`/`0x081622` 各命中 1 次、`0x081624` 0 命中，下游 `0x0816E2`/`0x09DC94`/`0x09DEAE`/`0x09DF96` 全 0 命中；A 镜 `set_flg(4,0x2000)` 恰 7 处全在 `0x0A6A..0x0A91`（Task6/Task7 模块，natural 0 命中）。经真实 `sys_set_flg` 反事实证实该门可解除但仍不足以驱动整链，缺口收敛到 A 侧 flag4 外设事件模型（与 R6/R7 同源）。新增 `probe_r65_task1_flag4_bit3.py`（**20 PASS / 0 FAIL**），报告 [`r65_task1_flag4_bit3.md`](results/analysis/r65_task1_flag4_bit3.md)。未改 C/H、默认路径零改动。
 
-未决问题与下一轮候选以 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)（含 Round 65 补充记录）为准；当前主线已从「定位双机 IPC 断点」推进到「真实 QEMU 动态复核协议闭环后的固件行为」（令 `[0x41A5C]=3` 的上游触发收敛到 A 侧 flag4 外设事件源自然建模、帧重映射落实 B 侧协议栈/桥接帧模型、A 侧 Task8/B 侧 tid8 自然触发链的外设事件源缺口）。**Round 2–65 完整逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)**。
+未决问题与下一轮候选以 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)（2026-12-27 整理，逐轮补充记录见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md)）为准；当前主线已从「定位双机 IPC 断点」推进到「真实 QEMU 动态复核协议闭环后的固件行为」（令 `[0x41A5C]=3` 的上游触发收敛到 A 侧 flag4 外设事件源自然建模、帧重映射落实 B 侧协议栈/桥接帧模型、A 侧 Task8/B 侧 tid8 自然触发链的外设事件源缺口）。**Round 2–65 完整逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)**。
 
 ## 快速开始
 
