@@ -40,6 +40,7 @@
 #include "d300_tbr.h"
 #include "d300_uart_ore.h"
 #include "d300_uart_tx.h"
+#include "d300_uart_fmt.h"
 #include "d300_dim.h"
 #include "d300_done.h"
 #include "d300_expeed.h"
@@ -1151,6 +1152,10 @@ typedef struct D300AUart {
     int ssr_tx;
     int tx_shift_pending;
     int64_t tx_done_ns;
+    /* Round 79: FR80 ESCR/SMR 帧格式解码（默认关 D300_A_UART_FRAME_FMT=1）。
+     * 仅 UART1(reg_size>=16，ESCR=+1/SMR=+3) 由寄存器推导帧位数，
+     * 替代原硬编码 10 位帧；默认 ssr_fmt=0 逐字节零改动。 */
+    int ssr_fmt;
 } D300AUart;
 
 /* 零延迟单字节映射，结果写 out[0]，恒返回 1。
@@ -1221,15 +1226,25 @@ static uint64_t d300_a_uart_bps(D300AUart *u)
     return u->clk_hz / (uint64_t)(v + 1);
 }
 
-/* 10 位异步帧（1 start + 8 data + 1 stop）时长（ns，四舍五入）。
+/* 异步帧时长（ns，四舍五入）。默认 10 位帧（1 start + 8 data + 1 stop）；
+ * 默认关 D300_A_UART_FRAME_FMT=1 时仅 UART1（reg_size>=16，ESCR=+1/SMR=+3）
+ * 按 FR80 Table 24-6/24-8 推导 7..14 位帧，非法数据长度回退 10 位。
  * bps==0 时返回 0，调用方据此回退到既有固定时长。 */
 static int64_t d300_a_uart_frame_ns(D300AUart *u)
 {
     uint64_t bps = d300_a_uart_bps(u);
+    uint64_t frame_bits = 10ULL;
+
     if (bps == 0) {
         return 0;
     }
-    return (int64_t)((10000000000ULL + bps / 2) / bps);
+    if (u->ssr_fmt && u->reg_size >= 16) {
+        int bits = d300_uart_fmt_frame_bits(u->regs[3], u->regs[1]);
+        if (bits > 0) {
+            frame_bits = (uint64_t)bits;
+        }
+    }
+    return (int64_t)((frame_bits * 1000000000ULL + bps / 2) / bps);
 }
 
 static int d300_a_uart_rx_count(D300AUart *u)
@@ -1599,6 +1614,21 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
         }
         qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: wr 0x%05llx = 0x%02x\n",
                       (unsigned long long)u->base, (unsigned long long)(u->base + a), u->regs[a]);
+        if (u->ssr_fmt && u->reg_size >= 16 && (a == 1 || a == 3)
+            && d300_env_on("D300_A_UART_FRAME_FMT_LOG")) {
+            uint8_t smr = u->regs[3], escr = u->regs[1];
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-A-UART[0x%05llx]: FRAME-FMT a=0x%02x "
+                          "smr=0x%02x escr=0x%02x data=%d stop=%d "
+                          "parity=%s frame_bits=%d\n",
+                          (unsigned long long)u->base, (unsigned)a, smr, escr,
+                          d300_uart_fmt_data_bits(escr),
+                          d300_uart_fmt_stop_bits(smr, escr),
+                          d300_uart_fmt_parity_en(smr, escr)
+                              ? (d300_uart_fmt_parity_odd(escr) ? "odd" : "even")
+                              : "off",
+                          d300_uart_fmt_frame_bits(smr, escr));
+        }
     }
     if (off <= 5 && (off + size) >= 6) {
         uint16_t bgr = (uint16_t)(((uint16_t)u->regs[4] << 8) | u->regs[5]);
@@ -1692,6 +1722,8 @@ static D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
     u->ssr_ore = d300_env_on("D300_A_UART_ORE");
     /* Round 78：FR80 SSR 发送侧 TDRE/TBI 模型，默认关 D300_A_UART_TX=1。 */
     u->ssr_tx = d300_env_on("D300_A_UART_TX");
+    /* Round 79：FR80 ESCR/SMR 帧格式解码，默认关 D300_A_UART_FRAME_FMT=1。 */
+    u->ssr_fmt = d300_env_on("D300_A_UART_FRAME_FMT");
     if (sp && sp[0]) {
         int fd = socket(AF_UNIX, SOCK_STREAM, 0);
         if (fd >= 0) {
@@ -1995,6 +2027,12 @@ static void d300_a_init(MachineState *machine)
      * 经真实纯函数重放 14 条 FR80 Table 24-7/24-12/Fig.24-16/17 样例。 */
     if (d300_env_on("D300_A_UART_TX") && d300_env_on("D300_A_UART_TX_SELFTEST")) {
         d300_uart_tx_selftest();
+    }
+    /* Round 79：设备级一次性自检（D300_A_UART_FRAME_FMT_SELFTEST=1），
+     * 经真实纯函数重放 20 条 FR80 Table 24-6/24-8/Fig.24-20 样例。 */
+    if (d300_env_on("D300_A_UART_FRAME_FMT")
+        && d300_env_on("D300_A_UART_FRAME_FMT_SELFTEST")) {
+        d300_uart_fmt_selftest();
     }
     if (d300_env_on("D300_A_AF")) {
         D300AAf *a = g_new0(D300AAf, 1);

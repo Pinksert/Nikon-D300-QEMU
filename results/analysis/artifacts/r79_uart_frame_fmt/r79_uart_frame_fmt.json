@@ -1,0 +1,557 @@
+{
+  "round": 79,
+  "topic": "FR80 MB91610 UART ESCR/SMR frame format (data bits / parity / stop bits)",
+  "spec": "MB91610 FR80 Hardware Manual Ch.24 §24.4.2 Table 24-6 / §24.4.4 Table 24-8 / §24.6 Fig.24-20·21 + AN99218 §2.2",
+  "pass": 21,
+  "fail": 0,
+  "static": {
+    "manual_vectors": 20
+  },
+  "dynamic": {
+    "selftest": {
+      "test_count": 20,
+      "tests": [
+        {
+          "tag": "escr_000_8bit",
+          "smr": 0,
+          "escr": 0,
+          "data": 0,
+          "got": 8,
+          "expect": 8,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "escr_001_5bit",
+          "smr": 0,
+          "escr": 1,
+          "data": 0,
+          "got": 5,
+          "expect": 5,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "escr_010_6bit",
+          "smr": 0,
+          "escr": 2,
+          "data": 0,
+          "got": 6,
+          "expect": 6,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "escr_011_7bit",
+          "smr": 0,
+          "escr": 3,
+          "data": 0,
+          "got": 7,
+          "expect": 7,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "escr_100_9bit",
+          "smr": 0,
+          "escr": 4,
+          "data": 0,
+          "got": 9,
+          "expect": 9,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "escr_101_prohibited",
+          "smr": 0,
+          "escr": 5,
+          "data": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "sbl0_esbl0_1stop",
+          "smr": 0,
+          "escr": 0,
+          "data": 0,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "sbl1_esbl0_2stop",
+          "smr": 16,
+          "escr": 0,
+          "data": 0,
+          "got": 2,
+          "expect": 2,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "sbl0_esbl1_3stop",
+          "smr": 0,
+          "escr": 64,
+          "data": 0,
+          "got": 3,
+          "expect": 3,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "sbl1_esbl1_4stop",
+          "smr": 16,
+          "escr": 64,
+          "data": 0,
+          "got": 4,
+          "expect": 4,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "pen_mode0_even",
+          "smr": 0,
+          "escr": 16,
+          "data": 0,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "pen_mode1_disabled",
+          "smr": 32,
+          "escr": 16,
+          "data": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "frame_8n1",
+          "smr": 0,
+          "escr": 0,
+          "data": 0,
+          "got": 10,
+          "expect": 10,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "frame_8e2",
+          "smr": 16,
+          "escr": 16,
+          "data": 0,
+          "got": 12,
+          "expect": 12,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "frame_7o4",
+          "smr": 16,
+          "escr": 91,
+          "data": 0,
+          "got": 13,
+          "expect": 13,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "frame_illegal_len",
+          "smr": 0,
+          "escr": 5,
+          "data": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "parity_even_0x55",
+          "smr": 0,
+          "escr": 16,
+          "data": 85,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "parity_odd_0x55",
+          "smr": 0,
+          "escr": 24,
+          "data": 85,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "parity_even_0xFF",
+          "smr": 0,
+          "escr": 4,
+          "data": 255,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "parity_odd_0x100_mask",
+          "smr": 0,
+          "escr": 24,
+          "data": 257,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        }
+      ]
+    },
+    "on": {
+      "fmt_count": 44,
+      "bgr_count": 24,
+      "samples": [
+        {
+          "base": "00080",
+          "a": 3,
+          "smr": 79,
+          "escr": 0,
+          "data": 8,
+          "stop": 1,
+          "parity": "off",
+          "frame_bits": 10
+        },
+        {
+          "base": "00080",
+          "a": 1,
+          "smr": 79,
+          "escr": 0,
+          "data": 8,
+          "stop": 1,
+          "parity": "off",
+          "frame_bits": 10
+        },
+        {
+          "base": "00080",
+          "a": 3,
+          "smr": 79,
+          "escr": 0,
+          "data": 8,
+          "stop": 1,
+          "parity": "off",
+          "frame_bits": 10
+        },
+        {
+          "base": "00080",
+          "a": 1,
+          "smr": 79,
+          "escr": 0,
+          "data": 8,
+          "stop": 1,
+          "parity": "off",
+          "frame_bits": 10
+        },
+        {
+          "base": "00080",
+          "a": 3,
+          "smr": 79,
+          "escr": 0,
+          "data": 8,
+          "stop": 1,
+          "parity": "off",
+          "frame_bits": 10
+        },
+        {
+          "base": "00080",
+          "a": 1,
+          "smr": 79,
+          "escr": 0,
+          "data": 8,
+          "stop": 1,
+          "parity": "off",
+          "frame_bits": 10
+        },
+        {
+          "base": "00080",
+          "a": 3,
+          "smr": 79,
+          "escr": 0,
+          "data": 8,
+          "stop": 1,
+          "parity": "off",
+          "frame_bits": 10
+        },
+        {
+          "base": "00080",
+          "a": 1,
+          "smr": 79,
+          "escr": 0,
+          "data": 8,
+          "stop": 1,
+          "parity": "off",
+          "frame_bits": 10
+        },
+        {
+          "base": "00080",
+          "a": 3,
+          "smr": 79,
+          "escr": 0,
+          "data": 8,
+          "stop": 1,
+          "parity": "off",
+          "frame_bits": 10
+        },
+        {
+          "base": "00080",
+          "a": 1,
+          "smr": 79,
+          "escr": 0,
+          "data": 8,
+          "stop": 1,
+          "parity": "off",
+          "frame_bits": 10
+        },
+        {
+          "base": "00080",
+          "a": 3,
+          "smr": 79,
+          "escr": 0,
+          "data": 8,
+          "stop": 1,
+          "parity": "off",
+          "frame_bits": 10
+        },
+        {
+          "base": "00080",
+          "a": 1,
+          "smr": 79,
+          "escr": 0,
+          "data": 8,
+          "stop": 1,
+          "parity": "off",
+          "frame_bits": 10
+        },
+        {
+          "base": "00080",
+          "a": 3,
+          "smr": 79,
+          "escr": 0,
+          "data": 8,
+          "stop": 1,
+          "parity": "off",
+          "frame_bits": 10
+        },
+        {
+          "base": "00080",
+          "a": 1,
+          "smr": 79,
+          "escr": 0,
+          "data": 8,
+          "stop": 1,
+          "parity": "off",
+          "frame_bits": 10
+        },
+        {
+          "base": "00080",
+          "a": 3,
+          "smr": 79,
+          "escr": 0,
+          "data": 8,
+          "stop": 1,
+          "parity": "off",
+          "frame_bits": 10
+        },
+        {
+          "base": "00080",
+          "a": 1,
+          "smr": 79,
+          "escr": 0,
+          "data": 8,
+          "stop": 1,
+          "parity": "off",
+          "frame_bits": 10
+        },
+        {
+          "base": "00080",
+          "a": 3,
+          "smr": 79,
+          "escr": 0,
+          "data": 8,
+          "stop": 1,
+          "parity": "off",
+          "frame_bits": 10
+        },
+        {
+          "base": "00080",
+          "a": 1,
+          "smr": 79,
+          "escr": 0,
+          "data": 8,
+          "stop": 1,
+          "parity": "off",
+          "frame_bits": 10
+        },
+        {
+          "base": "00080",
+          "a": 3,
+          "smr": 79,
+          "escr": 0,
+          "data": 8,
+          "stop": 1,
+          "parity": "off",
+          "frame_bits": 10
+        },
+        {
+          "base": "00080",
+          "a": 1,
+          "smr": 79,
+          "escr": 0,
+          "data": 8,
+          "stop": 1,
+          "parity": "off",
+          "frame_bits": 10
+        }
+      ],
+      "bgr": [
+        {
+          "base": "00080",
+          "v": 15,
+          "clk": 16000000,
+          "bps": 1000000,
+          "frame_ns": 10000
+        },
+        {
+          "base": "00080",
+          "v": 15,
+          "clk": 16000000,
+          "bps": 1000000,
+          "frame_ns": 10000
+        },
+        {
+          "base": "00080",
+          "v": 15,
+          "clk": 16000000,
+          "bps": 1000000,
+          "frame_ns": 10000
+        },
+        {
+          "base": "00080",
+          "v": 15,
+          "clk": 16000000,
+          "bps": 1000000,
+          "frame_ns": 10000
+        },
+        {
+          "base": "00080",
+          "v": 15,
+          "clk": 16000000,
+          "bps": 1000000,
+          "frame_ns": 10000
+        },
+        {
+          "base": "00080",
+          "v": 15,
+          "clk": 16000000,
+          "bps": 1000000,
+          "frame_ns": 10000
+        }
+      ]
+    },
+    "off": {
+      "frame_fmt_lines": []
+    }
+  },
+  "checks": [
+    {
+      "name": "静态:d300_uart_fmt.h ESCR/SMR 位定义齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_uart_fmt.c 一手 Table 24-6/24-8 锚点与 6 纯函数齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_uart_fmt.h 函数声明齐全",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:nikon_d300.c A-CPU UART 默认关帧格式接线齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:hw/fr/meson.build 已纳入 d300_uart_fmt.c",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_FRAME_FMT",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_FRAME_FMT_LOG",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_FRAME_FMT_SELFTEST",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:纯函数重放 20 条 FR80 手册样例 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:数据位宽 5..9 与禁用编码 101/110/111 反事实",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:停止位 1..4 由 SBL/ESBL 组合决定（非恒真）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:校验仅 mode 0 有效且偶/奇非恒真",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:帧位数 7..15 与非法编码回退 0（反事实）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:开 D300_A_UART_FRAME_FMT 自检重放全部 20 条手册样例",
+      "ok": true,
+      "detail": "got=20 expect=20"
+    },
+    {
+      "name": "动态:20 条 FR-UART-FMT-TEST 经真实纯函数 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:每条 tag/smr/escr/data/expect 与手册样例表一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:客户机自然写 SMR/ESCR 触发 FRAME-FMT 行",
+      "ok": true,
+      "detail": "fmt_count=44"
+    },
+    {
+      "name": "动态:全部 FRAME-FMT 行按 FR80 纯函数重放 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:客户机真实 SMR=0x4F/ESCR=0x00 解码为 8 数据位/1 停止位/无校验/10 位帧",
+      "ok": true,
+      "detail": "[('00080', '03', '4f', '00', '8', '1', 'off', '10'), ('00080', '01', '4f', '00', '8', '1', 'off', '10')]"
+    },
+    {
+      "name": "动态:帧位数 10 接入 BGR 帧时长（1 Mbps → frame_ns=10000=10×1e9/1e6）",
+      "ok": true,
+      "detail": "[('00080', '15', '16000000', '1000000', '10000'), ('00080', '15', '16000000', '1000000', '10000')]"
+    },
+    {
+      "name": "动态:默认关组 0 条 FRAME-FMT（默认 10 位帧逐字节零改动）",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}
