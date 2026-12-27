@@ -608,3 +608,9 @@
   - `set_flg(4,0x2000)` 全镜像静态普查恰 7 处（`0x0A6AF2`/`0x0A6BB4`/`0x0A6CA0`/`0x0A6CD2`/`0x0A73F6`/`0x0A8EAE`/`0x0A9166`），全在 `0x0A6A..0x0A91` Task6/Task7 事件模块；`0x0A6AF8`/`0x0A73FC` 动态 0 命中（R7 已证 Task6 等待 `wai_flg(4,0x780)` 全 0）。完整因果链：flag4 外设事件源缺口 → Task1 阻塞 `0x081622` → bit3 不置位 → 无自然 `cmd 0x03`。
   - 反事实诊断（QEMU `setflg-on-pc=0x081622 / setflg-id=4 / setflg-bits=0x2000`，真实 `sys_set_flg`、不覆写 SDRAM）：日志确认 `FR: 投事件 set_flg(4, 0x00002000)`，`0x081624`/`0x081626`/`0x08162E`/`0x081636` 解除阻塞并推进，但 `0x0816E2`/`0x09DF96` 仍 0 命中、A 未发 Clock 0（`spi_xfers=[]`），证明单一 flag4 bit0x2000 不足以驱动整链；如实记为边界，未伪造上游触发。
 - 未改 C/H、默认路径零改动；快速验证全绿（`py_compile` OK、`audit_assertions.py` 234 探针 0 FAIL / 75 既有 WARN、`audit_boundaries.py` device_vars=182/undocumented_device=31、`--spi-selftest` 20/20、`--spi-duplex` 默认 PASS、链接 0 broken）；按用户约定未跑全量 `gate_all.sh`。
+
+## Ghidra 重建映射归档（2026-12-27）
+
+- 核实仓库外 `D:/Documents/Workbuddy/gh/` 为完整 Ghidra 11.3.2 + JDK 21 重建映射环境（FR 处理器 `FujitsuFR` 为 Ghidra 自带，语言 `Fujitsu:BE:32:FRn:default`）：A `A3000111.bin`/`0x80000`、B `B3000111.bin`·`d600b103.bin`/`0x40000`，MIPS 附属固件 `0xBFC00000`；11 个 `.gpr` 均为完整持久数据库（`~00000000.db` 为目录、内含 `db.N.gbf` 分块，21–96 MB）。`gh/out/` 76 MB 含函数表（A 799 / B 2561 / D600A103 614）、134 txt 反汇编、7 Java 脚本、6 份导入日志。
+- 复现验证：`AnalyzeHeadless` 用 `-loader BinaryLoader -loader-baseAddr 0x80000 -processor Fujitsu:BE:32:FRn` 重建 `A3000111.bin` 约 136 s，导出 799 函数与 `d300a_funcs.txt` 逐字节一致；R59–R64 的 12 个 A 侧关键地址全部落在 Ghidra 函数表对应函数内。临时测试项目已清理，原 11 个项目完好。
+- 新增 [`docs/ghidra-reconstruction.md`](ghidra-reconstruction.md) 固化基址/语言/项目清单/产物/锚点对照/复现命令与避坑，同步 README(.en) 文档索引。未改 C/H、默认路径零改动，未跑 gate。
