@@ -715,3 +715,9 @@
 - **快速验证全绿**：`wsl_build.sh -Werror` 全绿；`--spi-selftest` 20/20、`--spi-duplex` 默认 PASS、`probe_acpu_uarts.py` 7/7、`probe_r68_uart_bgr_timing.py` 10/10、`probe_r70_bgr_oversample.py` 8/8、`probe_r71_uart_fbyte_trig.py` 13/13、`probe_r72_bsm.py` 16/16；`audit_assertions.py` 244 探针 0 FAIL / 75 既有 WARN（新探针 0 WARN）；`audit_boundaries.py` `device_vars=191`（+2 旋钮已入文档）/ `undocumented_device=31` 不增；`check_upload_rules.py` 两条规定 PASS。按约定未跑全量 `gate_all.sh`。
 - **并发协同说明**：每小时定时任务在 22:30 触发且独立选到同一 ICR 缺口，基于本轮已落地的 `d300_icr.c` 补写了更完整的 `probe_r73_icr.py`（三组动态对照），两者产物兼容、无代码覆盖冲突，统一由本轮收尾提交。
 - **仍开放**：不接管 `fr_request_irq` 仲裁（ICR 级别与设备实际请求级别未建立动态联动）；bit[7:5] 读回 0、级别 0..14/15=NMI 统一钳到 16、未做真机硅级测定。
+
+## 文档清理（2026-12-27 23:10）
+
+- 删除 `docs/handover-20261226/`（2 个文件 56 KB：DeepSeek / 双固件 IPC 交接包，第 1–29 节旧快照，仅 `docs/README.md` 一处引用、标「存档」，内容已由 `KNOWN_ISSUES.md` 与 `docs/archive/` 承接），并同步移除 `docs/README.md` 对应表格行与 README(.en) 当前状态段说明。
+- 保留 `docs/archive/`（4 个文件 728 KB）：虽为历史归档，但被 `README.md`、`README.en.md`、`KNOWN_ISSUES.md`、`BUILD.md` 等 12 个文件引用，是当前「逐轮取证明细」「KI#1–#422 旧编号引用目标」的落点，删除将造成大量断链与历史取证丢失，故不删。
+- 工具链升级评估（同日）：QEMU 11.2 / Ghidra 12.2 隔离试升均未达「全绿再切换」标准，生产环境保持 8.2.9 / 11.3.2（详见工作日志）。
