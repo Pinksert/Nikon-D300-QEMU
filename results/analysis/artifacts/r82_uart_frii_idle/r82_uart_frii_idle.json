@@ -1,0 +1,871 @@
+{
+  "round": 82,
+  "topic": "FR80 MB91610 UART FCR1:FRIIE 8-clock reception idle detection",
+  "spec": "MB91610 FR80 Hardware Manual Ch.24 §24.4.7 / §24.14.2 / Table 24-47",
+  "pass": 21,
+  "fail": 0,
+  "static": {
+    "manual_vectors": 29
+  },
+  "dynamic": {
+    "selftest": {
+      "test_count": 29,
+      "tests": [
+        {
+          "tag": "frii_dis_fcr1_04",
+          "fcr1": 4,
+          "fcr0": 15,
+          "cnt": 2,
+          "target": 8,
+          "idle": 12,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "frii_en_fcr1_0c",
+          "fcr1": 12,
+          "fcr0": 15,
+          "cnt": 2,
+          "target": 8,
+          "idle": 12,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "frii_en_fcr1_08",
+          "fcr1": 8,
+          "fcr0": 15,
+          "cnt": 2,
+          "target": 8,
+          "idle": 12,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "match_eq_4_4",
+          "fcr1": 12,
+          "fcr0": 15,
+          "cnt": 4,
+          "target": 4,
+          "idle": 0,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "match_lt_3_4",
+          "fcr1": 12,
+          "fcr0": 15,
+          "cnt": 3,
+          "target": 4,
+          "idle": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "match_gt_5_4",
+          "fcr1": 12,
+          "fcr0": 15,
+          "cnt": 5,
+          "target": 4,
+          "idle": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "match_target0_no",
+          "fcr1": 12,
+          "fcr0": 15,
+          "cnt": 0,
+          "target": 0,
+          "idle": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "idle_7_no",
+          "fcr1": 12,
+          "fcr0": 15,
+          "cnt": 2,
+          "target": 8,
+          "idle": 7,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "idle_8_yes",
+          "fcr1": 12,
+          "fcr0": 15,
+          "cnt": 2,
+          "target": 8,
+          "idle": 8,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "idle_12_yes",
+          "fcr1": 12,
+          "fcr0": 15,
+          "cnt": 2,
+          "target": 8,
+          "idle": 12,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "idle_eq_target_no",
+          "fcr1": 12,
+          "fcr0": 15,
+          "cnt": 8,
+          "target": 8,
+          "idle": 12,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "idle_gt_target_no",
+          "fcr1": 12,
+          "fcr0": 15,
+          "cnt": 9,
+          "target": 8,
+          "idle": 12,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "idle_frii_dis_no",
+          "fcr1": 4,
+          "fcr0": 15,
+          "cnt": 2,
+          "target": 8,
+          "idle": 12,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "idle_target0_no",
+          "fcr1": 12,
+          "fcr0": 15,
+          "cnt": 0,
+          "target": 0,
+          "idle": 12,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "rdrf_match_no_idle",
+          "fcr1": 12,
+          "fcr0": 15,
+          "cnt": 4,
+          "target": 4,
+          "idle": 0,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "rdrf_idle_no_match",
+          "fcr1": 12,
+          "fcr0": 15,
+          "cnt": 2,
+          "target": 8,
+          "idle": 8,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "rdrf_both_no",
+          "fcr1": 4,
+          "fcr0": 15,
+          "cnt": 2,
+          "target": 8,
+          "idle": 12,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "rdr_cnt3_reset",
+          "fcr1": 12,
+          "fcr0": 15,
+          "cnt": 2,
+          "target": 8,
+          "idle": 3,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "rdr_cnt7_reset",
+          "fcr1": 12,
+          "fcr0": 15,
+          "cnt": 2,
+          "target": 8,
+          "idle": 7,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "rdr_cnt8_keep",
+          "fcr1": 12,
+          "fcr0": 15,
+          "cnt": 2,
+          "target": 8,
+          "idle": 8,
+          "got": 8,
+          "expect": 8,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "rdr_frii_dis_keep",
+          "fcr1": 4,
+          "fcr0": 15,
+          "cnt": 2,
+          "target": 8,
+          "idle": 3,
+          "got": 3,
+          "expect": 3,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "dis_fsel0_fe2_off",
+          "fcr1": 4,
+          "fcr0": 13,
+          "cnt": 2,
+          "target": 8,
+          "idle": 5,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "dis_fsel0_fe2_on",
+          "fcr1": 4,
+          "fcr0": 15,
+          "cnt": 2,
+          "target": 8,
+          "idle": 5,
+          "got": 5,
+          "expect": 5,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "dis_fsel1_fe1_off",
+          "fcr1": 5,
+          "fcr0": 14,
+          "cnt": 2,
+          "target": 8,
+          "idle": 5,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "dis_fsel1_fe1_on",
+          "fcr1": 5,
+          "fcr0": 15,
+          "cnt": 2,
+          "target": 8,
+          "idle": 5,
+          "got": 5,
+          "expect": 5,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "irq_rie0_no",
+          "fcr1": 12,
+          "fcr0": 15,
+          "cnt": 2,
+          "target": 8,
+          "idle": 8,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "irq_rie1_idle_yes",
+          "fcr1": 12,
+          "fcr0": 15,
+          "cnt": 2,
+          "target": 8,
+          "idle": 8,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "irq_rie1_match_yes",
+          "fcr1": 12,
+          "fcr0": 15,
+          "cnt": 4,
+          "target": 4,
+          "idle": 0,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "irq_rie1_idle7_no",
+          "fcr1": 12,
+          "fcr0": 15,
+          "cnt": 2,
+          "target": 8,
+          "idle": 7,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        }
+      ]
+    },
+    "on": {
+      "state_count": 187,
+      "samples": [
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 0,
+          "cnt": 0,
+          "target": 0,
+          "idle": 255,
+          "en": 0,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        },
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 12,
+          "cnt": 0,
+          "target": 0,
+          "idle": 1,
+          "en": 0,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        },
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 12,
+          "cnt": 0,
+          "target": 14,
+          "idle": 11,
+          "en": 0,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        },
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 12,
+          "cnt": 0,
+          "target": 14,
+          "idle": 22,
+          "en": 0,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        },
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 12,
+          "cnt": 0,
+          "target": 14,
+          "idle": 2,
+          "en": 0,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        },
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 12,
+          "cnt": 0,
+          "target": 2,
+          "idle": 104,
+          "en": 0,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        },
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 13,
+          "cnt": 0,
+          "target": 2,
+          "idle": 0,
+          "en": 0,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        },
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 15,
+          "cnt": 0,
+          "target": 2,
+          "idle": 16,
+          "en": 1,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        },
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 15,
+          "cnt": 0,
+          "target": 2,
+          "idle": 255,
+          "en": 1,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        },
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 12,
+          "cnt": 0,
+          "target": 2,
+          "idle": 0,
+          "en": 0,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        },
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 12,
+          "cnt": 0,
+          "target": 14,
+          "idle": 3,
+          "en": 0,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        },
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 12,
+          "cnt": 0,
+          "target": 14,
+          "idle": 5,
+          "en": 0,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        },
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 12,
+          "cnt": 0,
+          "target": 14,
+          "idle": 0,
+          "en": 0,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        },
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 12,
+          "cnt": 0,
+          "target": 2,
+          "idle": 11,
+          "en": 0,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        },
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 13,
+          "cnt": 0,
+          "target": 2,
+          "idle": 0,
+          "en": 0,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        },
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 15,
+          "cnt": 0,
+          "target": 2,
+          "idle": 2,
+          "en": 1,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        },
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 12,
+          "cnt": 0,
+          "target": 2,
+          "idle": 0,
+          "en": 0,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        },
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 12,
+          "cnt": 0,
+          "target": 14,
+          "idle": 66,
+          "en": 0,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        },
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 12,
+          "cnt": 0,
+          "target": 14,
+          "idle": 105,
+          "en": 0,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        },
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 13,
+          "cnt": 0,
+          "target": 14,
+          "idle": 3,
+          "en": 0,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        },
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 15,
+          "cnt": 0,
+          "target": 14,
+          "idle": 26,
+          "en": 1,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        },
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 15,
+          "cnt": 0,
+          "target": 14,
+          "idle": 46,
+          "en": 1,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        },
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 15,
+          "cnt": 0,
+          "target": 14,
+          "idle": 243,
+          "en": 1,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        },
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 12,
+          "cnt": 0,
+          "target": 14,
+          "idle": 0,
+          "en": 0,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        },
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 12,
+          "cnt": 0,
+          "target": 14,
+          "idle": 2,
+          "en": 0,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        },
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 12,
+          "cnt": 0,
+          "target": 14,
+          "idle": 4,
+          "en": 0,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        },
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 12,
+          "cnt": 0,
+          "target": 14,
+          "idle": 0,
+          "en": 0,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        },
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 12,
+          "cnt": 0,
+          "target": 2,
+          "idle": 6,
+          "en": 0,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        },
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 13,
+          "cnt": 0,
+          "target": 2,
+          "idle": 0,
+          "en": 0,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        },
+        {
+          "base": "00080",
+          "event": "wr",
+          "fcr1": 4,
+          "fcr0": 15,
+          "cnt": 0,
+          "target": 2,
+          "idle": 30,
+          "en": 1,
+          "frii": 0,
+          "match": 0,
+          "idle_rdrf": 0,
+          "rdrf": 0
+        }
+      ]
+    },
+    "off": {
+      "frii_state_lines": []
+    }
+  },
+  "checks": [
+    {
+      "name": "静态:d300_uart_frii.h FRIIE 位/8 时钟/函数声明齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_uart_frii.c 一手 Table 24-47 锚点与 7 纯函数齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_uart_frii.h 函数声明齐全",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:nikon_d300.c A-CPU UART 默认关 FRIIE 接线齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:hw/fr/meson.build 已纳入 d300_uart_frii.c",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_FRIIE",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_FRIIE_LOG",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_FRIIE_SELFTEST",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:纯函数重放 29 条 FR80 手册样例 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:8 时钟边界 idle=7 未触发 / idle=8 触发（非恒真）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:FRIIE=0 / rx_cnt>=target 不触发空闲（反事实）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:读 RDR 仅计数中清 0、计满 8 保持（反事实）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:RX FIFO 禁能清 0、使能保持（反事实）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:接收中断 RIE 门控与相等匹配/空闲触发（非恒真）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:开 D300_A_UART_FRIIE 自检重放全部 29 条手册样例",
+      "ok": true,
+      "detail": "got=29 expect=29"
+    },
+    {
+      "name": "动态:29 条 FR-UART-FRII-TEST 经真实纯函数 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:每条 tag/fcr1/fcr0/cnt/target/idle/expect 与手册样例表一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:客户机自然写 FCR/FBYTE 触发 FRII-STATE 行",
+      "ok": true,
+      "detail": "state_count=187"
+    },
+    {
+      "name": "动态:全部 FRII-STATE 行按 FR80 纯函数重放 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:客户机自然 FCR/FBYTE 写期间空闲时钟 idle 取值非恒真（多值）",
+      "ok": true,
+      "detail": "distinct=[0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 15, 16]"
+    },
+    {
+      "name": "动态:默认关组 0 条 FRII-STATE（默认 FCR/FBYTE 写路径逐字节零改动）",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

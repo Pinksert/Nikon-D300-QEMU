@@ -6,7 +6,7 @@
 
 | 路径 | 内容 | 当前数量（2026-12-27） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 243 篇（含本 README；专题报告 242 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 244 篇（含本 README；专题报告 243 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
 | `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r81_*` 子目录） | 137 个目录 |
@@ -578,3 +578,4 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | 报告 | 计数 | 结论摘要 |
 |---|---|---|
 | [r81_uart_smr_mode.md](r81_uart_smr_mode.md) | 19 PASS / 0 FAIL | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) §1 第一梯队 Cypress/Infineon MB91610 FR80 Hardware Manual Ch.24 §24.4.2 Table 24-6，闭环 Round 79 §4 的模式/位序解码边界，落地 A-CPU UART1 SMR 工作模式/时钟/位序解码 6 纯函数默认关模型（`D300_A_UART_SMR_MODE=1`，`_LOG=1` 输出 `SMR-MODE`，`_SELFTEST=1` 重放 30 条手册样例）：MD2MD1MD0 解码 mode 0/1/2/4（3/5/6/7 禁止）、同步类 mode 2/4、BDS 仅 mode 2 时钟同步下 1=MSB first（异步固定 LSB first）、SCKE 仅 mode 2 主控输出时钟、SOE 独立于模式。客户机自然 `SMR=0x4F` 解码 `mode=2/valid=1/sync=1/msb=1/clk=1/oe=1`，全部 `SMR-MODE` 行按纯函数重放 0 失配，默认关 0 条零回归。`-Werror` 编译全绿、252 探针 0 FAIL/75 既有 WARN、新 3 旋钮全部已文档化；逐位波形引擎与真机硅级测定仍开放 |
+| [r82_uart_frii_idle.md](r82_uart_frii_idle.md) | 21 PASS / 0 FAIL | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) §1 第一梯队 Cypress/Infineon MB91610 FR80 Hardware Manual Ch.24 §24.4.7 FCR1 / §24.14.2 / §24.21.11 Table 24-47，闭环 Round 71/80 §4/§5 的 FRIIE 空闲触发边界，落地 A-CPU UART1 FCR1:FRIIE(bit3) 8 时钟接收空闲检测 7 纯函数默认关模型（`D300_A_UART_FRIIE=1`，`_LOG=1` 输出 `FRII-STATE`，`_SELFTEST=1` 重放 29 条手册样例）：FRIIE=1 且 `rx_cnt<FBYTE_RX`、空闲≥8 波特率时钟置 `SSR:RDRF`（相等匹配亦置 RDRF、接收中断 `RIE && RDRF`），8 时钟计数中读 RDR 或 RX FIFO 禁能清 0 重计。客户机自然 `FCR1=0x04`（FRIIE=0），29 条手册样例与真实 QEMU 114 条 `FRII-STATE` 行按纯函数重放 0 失配、`idle` 多值非恒真，默认关 0 条零回归。`-Werror` 编译全绿、253 探针 0 FAIL/75 既有 WARN、新 3 旋钮全部已文档化；自然 FRIIE=1 事件源与硅级计数仍开放 |

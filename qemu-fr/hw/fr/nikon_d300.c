@@ -43,6 +43,7 @@
 #include "d300_uart_fmt.h"
 #include "d300_uart_fcr.h"
 #include "d300_uart_smr.h"
+#include "d300_uart_frii.h"
 #include "d300_dim.h"
 #include "d300_done.h"
 #include "d300_expeed.h"
@@ -1167,6 +1168,12 @@ typedef struct D300AUart {
      * D300_A_UART_SMR_MODE=1）。仅 UART1(SMR=+3) 诊断输出；
      * 默认 smr_mode=0 逐字节零改动。 */
     int smr_mode;
+    /* Round 82: FR80 FCR1:FRIIE 8 时钟接收空闲检测（默认关
+     * D300_A_UART_FRIIE=1）。仅 UART1(reg_size>=16) 在 FCR/FBYTE 写路径
+     * 输出 FRII-STATE 诊断；frii_last_ns 记录最近接收活动虚拟时刻，
+     * 读 RDR / 禁能 FIFO 清 0 重计；默认 frii=0 逐字节零改动。 */
+    int frii;
+    int64_t frii_last_ns;
 } D300AUart;
 
 /* 零延迟单字节映射，结果写 out[0]，恒返回 1。
@@ -1311,6 +1318,41 @@ static void d300_a_uart_fbyte_diag(D300AUart *u, const char *event)
                   fsel, eq ? "eq" : "ne", (unsigned)u->fbyte_fires);
 }
 
+/* Round 82：FR80 MB91610 §24.14.2 / §24.21.11 Table 24-47 FRIIE 8 时钟
+ * 接收空闲诊断行。仅在启用新模型（u->frii）时由 UART1 FCR/FBYTE 写路径
+ * 调用，输出纯函数全部输入与结果，供探针逐行确定性重放；默认关路径不调用。 */
+static void d300_a_uart_frii_diag(D300AUart *u, const char *event)
+{
+    uint8_t fcr0 = u->regs[0x0f];
+    uint8_t fcr1 = u->regs[0x0e];
+    int fsel = d300_uart_fcr_rx_fifo(fcr1);
+    int target = fsel ? (int)u->regs[0x0d] : (int)u->regs[0x0c];
+    int cnt = d300_a_uart_rx_count(u);
+    int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+    uint64_t bps = d300_a_uart_bps(u);
+    int64_t bit_ns = (bps > 0) ? (1000000000LL / (int64_t)bps) : 10000LL;
+    int64_t dt = now - u->frii_last_ns;
+    int idle_clocks = (dt > 0 && bit_ns > 0) ? (int)(dt / bit_ns) : 0;
+    bool en = d300_uart_fcr_rx_enabled(fcr0, fcr1);
+    bool frii_en = d300_uart_frii_enabled(fcr1);
+    bool match = d300_uart_frii_match_rdrf(cnt, target);
+    bool idle_rdrf = d300_uart_frii_idle_rdrf(fcr1, cnt, target, idle_clocks);
+    bool rdrf = d300_uart_frii_rdrf(fcr1, cnt, target, idle_clocks);
+
+    if (idle_clocks > 255) {
+        idle_clocks = 255; /* 诊断行上限钳位，纯函数判 >=8 不受影响 */
+    }
+    /* 接收中断 SCR:RIE 位偏移沿用固件实测、未在本模型强行接管；
+     * rx_irq 纯函数由 selftest 显式 rie 输入确定性覆盖，诊断行仅记录 RDRF 置位。 */
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-A-UART[0x%05llx]: FRII-STATE %s fcr1=0x%02x fcr0=0x%02x "
+                  "cnt=%d target=%d idle=%d en=%d frii=%d match=%d "
+                  "idle_rdrf=%d rdrf=%d\n",
+                  (unsigned long long)u->base, event, fcr1, fcr0,
+                  cnt, target, idle_clocks, en ? 1 : 0, frii_en ? 1 : 0,
+                  match ? 1 : 0, idle_rdrf ? 1 : 0, rdrf ? 1 : 0);
+}
+
 static void d300_a_uart_rx_poll(D300AUart *u)
 {
     uint8_t rx;
@@ -1337,6 +1379,9 @@ static void d300_a_uart_rx_poll(D300AUart *u)
         }
         u->rx_buf[u->rx_tail] = b;
         u->rx_tail = (u->rx_tail + 1) % (int)sizeof(u->rx_buf);
+        if (u->frii) {
+            u->frii_last_ns = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+        }
         qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: rx 0x%02x (fifo=%d)\n",
                       (unsigned long long)u->base, b, d300_a_uart_rx_count(u));
         if (u->tx_timer && u->tx_irq_en && u->tx_ack_pending) {
@@ -1476,6 +1521,21 @@ static uint64_t d300_a_uart_read(void *opaque, hwaddr off, unsigned size)
                 if (d300_a_uart_rx_count(u) > 0) {
                     u->regs[a] = u->rx_buf[u->rx_head];
                     u->rx_head = (u->rx_head + 1) % (int)sizeof(u->rx_buf);
+                    if (u->frii) {
+                        /* §24.14.2：8 时钟计数期间读 RDR → 计数清 0 重计。 */
+                        uint8_t fcr1 = u->regs[0x0e];
+                        int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+                        uint64_t bps = d300_a_uart_bps(u);
+                        int64_t bit_ns = (bps > 0) ? (1000000000LL / (int64_t)bps) : 10000LL;
+                        int64_t dt = now - u->frii_last_ns;
+                        int idle = (dt > 0 && bit_ns > 0) ? (int)(dt / bit_ns) : 0;
+                        if (idle > 255) {
+                            idle = 255;
+                        }
+                        if (d300_uart_frii_cnt_on_rdr(fcr1, idle) == 0) {
+                            u->frii_last_ns = now;
+                        }
+                    }
                     if (u->reg_size < 16) {
                         u->rx_pending_irq = 0;
                         if (u->ssr_ore) {
@@ -1602,8 +1662,27 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
             if (a == 0x0c || (u->fifo_fbyte && a == 0x0d)) {
                 u->tx_since_fcr = 0;
             }
+            if (u->frii && a == 0x0f && u->reg_size >= 16) {
+                /* §24.14.2：接收 FIFO 禁能 → 空闲计数器清 0。 */
+                uint8_t fcr1 = u->regs[0x0e];
+                int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+                uint64_t bps = d300_a_uart_bps(u);
+                int64_t bit_ns = (bps > 0) ? (1000000000LL / (int64_t)bps) : 10000LL;
+                int64_t dt = now - u->frii_last_ns;
+                int idle = (dt > 0 && bit_ns > 0) ? (int)(dt / bit_ns) : 0;
+                if (idle > 255) {
+                    idle = 255;
+                }
+                if (d300_uart_frii_cnt_on_disable(b, fcr1, idle) == 0) {
+                    u->frii_last_ns = now;
+                }
+            }
             if (u->fifo_fbyte && a >= 0x0c && a <= 0x0f) {
                 d300_a_uart_fbyte_diag(u, "wr");
+            }
+            if (u->frii && u->reg_size >= 16 && a >= 0x0c && a <= 0x0f
+                && d300_env_on("D300_A_UART_FRIIE_LOG")) {
+                d300_a_uart_frii_diag(u, "wr");
             }
             if (a == u->dr_off) {
                 qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: tx 0x%02x (pc=0x%08x)\n",
@@ -1774,6 +1853,9 @@ static D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
     u->fcr_ctrl = d300_env_on("D300_A_UART_FCR_CTRL");
     /* Round 81：FR80 SMR 工作模式/时钟/位序解码，默认关 D300_A_UART_SMR_MODE=1。 */
     u->smr_mode = d300_env_on("D300_A_UART_SMR_MODE");
+    /* Round 82：FR80 FRIIE 8 时钟接收空闲检测，默认关 D300_A_UART_FRIIE=1。 */
+    u->frii = d300_env_on("D300_A_UART_FRIIE");
+    u->frii_last_ns = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
     if (sp && sp[0]) {
         int fd = socket(AF_UNIX, SOCK_STREAM, 0);
         if (fd >= 0) {
@@ -2095,6 +2177,12 @@ static void d300_a_init(MachineState *machine)
     if (d300_env_on("D300_A_UART_SMR_MODE")
         && d300_env_on("D300_A_UART_SMR_MODE_SELFTEST")) {
         d300_uart_smr_selftest();
+    }
+    /* Round 82：设备级一次性自检（D300_A_UART_FRIIE_SELFTEST=1），
+     * 经真实纯函数重放 29 条 FR80 §24.14.2 / Table 24-47 样例。 */
+    if (d300_env_on("D300_A_UART_FRIIE")
+        && d300_env_on("D300_A_UART_FRIIE_SELFTEST")) {
+        d300_uart_frii_selftest();
     }
     if (d300_env_on("D300_A_AF")) {
         D300AAf *a = g_new0(D300AAf, 1);
