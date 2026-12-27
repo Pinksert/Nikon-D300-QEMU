@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-27） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 231 篇（含本 README；专题报告 230 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 232 篇（含本 README；专题报告 231 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r69_*` 子目录） | 132 个目录 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r70_*` 子目录） | 133 个目录 |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -526,3 +526,4 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r67_callback_g2_chain.md](r67_callback_g2_chain.md) | 39 PASS / 0 FAIL | 闭环 A Task1 G2 上游事件源链：静态 89 条关键指令字核验启动链 `0x081516`→`0x0AD144` 安装 1-based 回调表 `[0x3F15C+4*slot]`、`0x0AD112..0x0AD13E` 分发器以 `[0x41A5E]`×12+`0x0E6908` 项+3 字节取 slot → `call r0`；cmd7→`0x0825DC`、cmd5→`0x0825FC` 按 `borh`/`btsth` 掩码 `(u4<<4)&0xFF` 置 `[0x3F0EA]` bit4/bit5 互测（双边 AND 握手）才 `set_flg(9,0x1000)` 释放 G2（表与分发器及唯一调用者 Task8 `0x0ACC9C` 由 R20-A 建立，本轮新增精确映射/AND 握手与动态闭环）。真实双机 natural 仅分发 cmd1/cmd2（回调 `0x0825DC`/`0x0825FC` 全 0），把 R55 `[0x41A5E]` 卡 2 与 R66 G2 阻塞闭合为同一因果链；反事实 `setflg-on-pc=0x081622 / id=9 / bits=0x1100` 首次经固件自身链打通 G1→G2→G3→门后→`0x09DF96` bit3 置位，早期注入下 Task8/IPC 窗口未建立未发 cmd 0x03 记为边界。未改 C/H、默认路径零改动 |
 | [r68_uart_bgr_timing.md](r68_uart_bgr_timing.md) | 10 PASS / 0 FAIL | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) 第一梯队 Infineon FR60 MB91470/480 硬件手册 `b=Φ/(v+1)` 一手公式，把 A-CPU UART BGR 从「仅记日志」落地为分频时序模型层（默认关 `D300_A_UART_BGR_TIMING=1`，Φ 旋钮 `D300_A_UART_CLK_HZ` 默认 16MHz）：写 BGR 打印 `BGR-TIMING` 并以 10 位异步帧时长驱动 RX/TX 定时器；真实 QEMU 捕获 UART0/1/3 固件 BGR `0x1457`/`0x000f`/`0x0031`，16MHz→3072/1000000/320000 bps、24MHz 旋钮按公式缩放，默认关 0 条 BGR-TIMING 且原日志完好。`-Werror` 编译全绿、237 探针 0 FAIL/75 既有 WARN、device_vars=184；Φ 真机未测定与自主逐位波形仍记为边界 |
 | [r69_third_party_oracle.md](r69_third_party_oracle.md) | 5 PASS / 0 FAIL | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) 第一梯队 `nikon-firmware-tools` 第三方独立 FR 实现（Java，基于富士通官方手册 CM71-00101-5E/CM71-00104-3E，与 CGEN 不同源），把其 58 条 RealOS syscall 表与 44 条自包含单指令语义向量固化为离线交叉校验：本地 58/58 syscall 服务号/服务名/参数签名 0 差异，本地 CGEN 系 `emu/fr_emu.py` 重放 44/44 向量（ADD/SUB/AND/OR/EOR/MUL/LSL/LSR 等核心族，核对 R0..R15/MDH/MDL/CCR）0 失配；闭合「第三方独立实现 ↔ CGEN Oracle ↔ QEMU」共模证据边界，未改 C/H |
+| [r70_bgr_oversample.md](r70_bgr_oversample.md) | 8 PASS / 0 FAIL | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) 第一梯队 Infineon FR60 手册 AN205225 §2.3.6 / MB91460 Ch.32，为 R68 BGR 分频模型补异步过采样下限门控（默认关 `D300_A_UART_BGR_OVERSAMPLE=1`、下限 `D300_A_UART_BGR_MIN_V` 默认 4）：纯函数 `d300_a_uart_bgr_oversample_ok` 判 `v>=min_v`，非法时 bps 回退 0，`BGR-TIMING` 行尾输出 `oversample=ok\|invalid`（对 R68 正则向后兼容）。真实 QEMU 三组：16MHz 开下限固件 BGR 全 ok，反事实 `MIN_V=6000` 令同一 BGR 全 invalid/bps=0 证明非恒真，默认关 0 条日志零回归。`-Werror` 编译全绿、240 探针 0 FAIL/75 既有 WARN、device_vars=186 |

@@ -1,0 +1,244 @@
+{
+  "round": 70,
+  "pass": 8,
+  "fail": 0,
+  "checks": [
+    [
+      "静态:nikon_d300.c FR60 过采样下限 8 处锚点齐全",
+      true,
+      "[]"
+    ],
+    [
+      "静态:device-env-vars.md 记录两旋钮",
+      true,
+      ""
+    ],
+    [
+      "静态:外部汇总文档含 Infineon FR60 手册来源",
+      true,
+      ""
+    ],
+    [
+      "静态:过采样纯函数 8 组边界（含默认关/停计数器）一致",
+      true,
+      "[]"
+    ],
+    [
+      "动态:16MHz 开下限，固件 BGR 全 oversample=ok 且符合 FR60 公式",
+      true,
+      "checked=9 bad=[]"
+    ],
+    [
+      "动态:UART0/1/3 固件 BGR 精确波特率与帧时长全对齐",
+      true,
+      "{'00060': [{'uart': '00060', 'v': 5207, 'clk': 16000000, 'bps': 3072, 'frame_ns': 3255208, 'oversample': 'ok'}], '00080': [{'uart': '00080', 'v': 15, 'clk': 16000000, 'bps': 1000000, 'frame_ns': 10000, 'oversample': 'ok'}], '00090': [{'uart': '00090', 'v': 49, 'clk': 16000000, 'bps': 320000, 'frame_ns': 31250, 'oversample': 'ok'}]}"
+    ],
+    [
+      "动态:反事实 MIN_V=6000 令同一固件 BGR 全 invalid 且回退固定定时器",
+      true,
+      "checked=9 bad=[]"
+    ],
+    [
+      "动态:默认关 0 条 BGR-TIMING 且原 BGR=0x0031 日志完好",
+      true,
+      "timing=0 raw=['FR-A-UART[0x00080]: BGR = 0x000f (15)', 'FR-A-UART[0x00080]: BGR = 0x000f (15)', 'FR-A-UART[0x00080]: BGR = 0x000f (15)']"
+    ]
+  ],
+  "infos": [
+    [
+      "EVIDENCE",
+      "ok/invalid/off 三组真实 QEMU 日志见 artifact"
+    ]
+  ],
+  "static": {
+    "anchors": 8,
+    "missing": [],
+    "boundary_cases": 8
+  },
+  "dynamic": {
+    "ok": {
+      "timing": [
+        {
+          "uart": "00080",
+          "v": 15,
+          "clk": 16000000,
+          "bps": 1000000,
+          "frame_ns": 10000,
+          "oversample": "ok"
+        },
+        {
+          "uart": "00080",
+          "v": 15,
+          "clk": 16000000,
+          "bps": 1000000,
+          "frame_ns": 10000,
+          "oversample": "ok"
+        },
+        {
+          "uart": "00080",
+          "v": 15,
+          "clk": 16000000,
+          "bps": 1000000,
+          "frame_ns": 10000,
+          "oversample": "ok"
+        },
+        {
+          "uart": "00080",
+          "v": 15,
+          "clk": 16000000,
+          "bps": 1000000,
+          "frame_ns": 10000,
+          "oversample": "ok"
+        },
+        {
+          "uart": "00080",
+          "v": 15,
+          "clk": 16000000,
+          "bps": 1000000,
+          "frame_ns": 10000,
+          "oversample": "ok"
+        },
+        {
+          "uart": "00080",
+          "v": 15,
+          "clk": 16000000,
+          "bps": 1000000,
+          "frame_ns": 10000,
+          "oversample": "ok"
+        },
+        {
+          "uart": "00080",
+          "v": 15,
+          "clk": 16000000,
+          "bps": 1000000,
+          "frame_ns": 10000,
+          "oversample": "ok"
+        },
+        {
+          "uart": "00090",
+          "v": 49,
+          "clk": 16000000,
+          "bps": 320000,
+          "frame_ns": 31250,
+          "oversample": "ok"
+        },
+        {
+          "uart": "00060",
+          "v": 5207,
+          "clk": 16000000,
+          "bps": 3072,
+          "frame_ns": 3255208,
+          "oversample": "ok"
+        }
+      ],
+      "bgr_raw": [
+        "FR-A-UART[0x00080]: BGR = 0x000f (15)",
+        "FR-A-UART[0x00080]: BGR = 0x000f (15)",
+        "FR-A-UART[0x00080]: BGR = 0x000f (15)",
+        "FR-A-UART[0x00080]: BGR = 0x000f (15)",
+        "FR-A-UART[0x00080]: BGR = 0x000f (15)",
+        "FR-A-UART[0x00080]: BGR = 0x000f (15)",
+        "FR-A-UART[0x00080]: BGR = 0x000f (15)",
+        "FR-A-UART[0x00090]: BGR = 0x0031 (49)",
+        "FR-A-UART[0x00060]: BGR = 0x1457 (5207)"
+      ]
+    },
+    "invalid": {
+      "timing": [
+        {
+          "uart": "00090",
+          "v": 49,
+          "clk": 16000000,
+          "bps": 0,
+          "frame_ns": 0,
+          "oversample": "invalid"
+        },
+        {
+          "uart": "00060",
+          "v": 5207,
+          "clk": 16000000,
+          "bps": 0,
+          "frame_ns": 0,
+          "oversample": "invalid"
+        },
+        {
+          "uart": "00080",
+          "v": 15,
+          "clk": 16000000,
+          "bps": 0,
+          "frame_ns": 0,
+          "oversample": "invalid"
+        },
+        {
+          "uart": "00080",
+          "v": 15,
+          "clk": 16000000,
+          "bps": 0,
+          "frame_ns": 0,
+          "oversample": "invalid"
+        },
+        {
+          "uart": "00080",
+          "v": 15,
+          "clk": 16000000,
+          "bps": 0,
+          "frame_ns": 0,
+          "oversample": "invalid"
+        },
+        {
+          "uart": "00080",
+          "v": 15,
+          "clk": 16000000,
+          "bps": 0,
+          "frame_ns": 0,
+          "oversample": "invalid"
+        },
+        {
+          "uart": "00080",
+          "v": 15,
+          "clk": 16000000,
+          "bps": 0,
+          "frame_ns": 0,
+          "oversample": "invalid"
+        },
+        {
+          "uart": "00080",
+          "v": 15,
+          "clk": 16000000,
+          "bps": 0,
+          "frame_ns": 0,
+          "oversample": "invalid"
+        },
+        {
+          "uart": "00080",
+          "v": 15,
+          "clk": 16000000,
+          "bps": 0,
+          "frame_ns": 0,
+          "oversample": "invalid"
+        }
+      ],
+      "bgr_raw": [
+        "FR-A-UART[0x00090]: BGR = 0x0031 (49)",
+        "FR-A-UART[0x00060]: BGR = 0x1457 (5207)",
+        "FR-A-UART[0x00080]: BGR = 0x000f (15)",
+        "FR-A-UART[0x00080]: BGR = 0x000f (15)",
+        "FR-A-UART[0x00080]: BGR = 0x000f (15)",
+        "FR-A-UART[0x00080]: BGR = 0x000f (15)",
+        "FR-A-UART[0x00080]: BGR = 0x000f (15)",
+        "FR-A-UART[0x00080]: BGR = 0x000f (15)",
+        "FR-A-UART[0x00080]: BGR = 0x000f (15)"
+      ]
+    },
+    "off": {
+      "timing": [],
+      "bgr_raw": [
+        "FR-A-UART[0x00080]: BGR = 0x000f (15)",
+        "FR-A-UART[0x00080]: BGR = 0x000f (15)",
+        "FR-A-UART[0x00080]: BGR = 0x000f (15)",
+        "FR-A-UART[0x00090]: BGR = 0x0031 (49)",
+        "FR-A-UART[0x00060]: BGR = 0x1457 (5207)"
+      ]
+    }
+  }
+}

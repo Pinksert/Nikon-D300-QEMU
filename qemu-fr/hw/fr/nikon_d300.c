@@ -1111,6 +1111,14 @@ typedef struct D300AUart {
     int bgr_timing;
     uint64_t clk_hz;
     uint16_t bgr;
+    /* Round 70: FR60 手册 AN205225 §2.3.6 / MB91460 Ch.32 异步过采样下限。
+     * 异步模式因内部 5 倍过采样，BGR 重载值 v 不得过小（AN205225 最小分频
+     * 比 5 → v>=4；MB91460 建议分频比 4 → v>=3）；v=0 停重载计数器。
+     * 默认关（bgr_oversample=0）：不改变 R68 分频行为，逐字节零改动。
+     * 仅当 bgr_timing=1 且 bgr_oversample=1 时，v!=0 且 v<bgr_min_v 判为
+     * 异步过采样非法，d300_a_uart_bps 返回 0（回退固定定时器时长）。 */
+    int bgr_oversample;
+    uint32_t bgr_min_v;
 } D300AUart;
 
 /* 零延迟单字节映射，结果写 out[0]，恒返回 1。
@@ -1155,13 +1163,27 @@ static int d300_a_uart_ipc_remap(D300AUart *u, uint8_t rx, uint8_t out[1])
     return 1;
 }
 
+/* FR60 手册 AN205225 §2.3.6：异步模式 5 倍过采样要求 BGR 重载值 v >= 4
+ * （等价最小分频比 5）；v=0 停重载计数器。返回 1 表示可作为异步分频使用。
+ * 默认关（bgr_oversample==0）恒视为合法，不改变 R68 行为。 */
+static bool d300_a_uart_bgr_oversample_ok(D300AUart *u, uint32_t v)
+{
+    if (!u->bgr_oversample || v == 0) {
+        return true;
+    }
+    return v >= u->bgr_min_v;
+}
+
 /* FR60 手册：精确波特率 b = Φ / (v + 1)，v=BGR 重载值、Φ=外设机器时钟。
  * v=0 时重载计数器停止；默认关（bgr_timing==0）或未配置时钟返回 0，
- * 表示沿用原固定定时器时长（默认路径逐字节零改动）。 */
+ * 表示沿用原固定定时器时长（默认路径逐字节零改动）。
+ * Round 70：启用 bgr_oversample 且 v < bgr_min_v 时判异步过采样非法，
+ * 同样返回 0 回退固定时长（不等同于 v=0 停计数器）。 */
 static uint64_t d300_a_uart_bps(D300AUart *u)
 {
     uint32_t v = u->bgr;
-    if (!u->bgr_timing || v == 0 || u->clk_hz == 0) {
+    if (!u->bgr_timing || v == 0 || u->clk_hz == 0
+        || !d300_a_uart_bgr_oversample_ok(u, v)) {
         return 0;
     }
     return u->clk_hz / (uint64_t)(v + 1);
@@ -1373,11 +1395,12 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
         if (u->bgr_timing) {
             qemu_log_mask(LOG_UNIMP,
                           "FR-A-UART[0x%05llx]: BGR-TIMING v=%u clk=%llu "
-                          "bps=%llu frame_ns=%lld (FR60 b=Phi/(v+1))\n",
+                          "bps=%llu frame_ns=%lld (FR60 b=Phi/(v+1)) oversample=%s\n",
                           (unsigned long long)u->base, (unsigned)bgr,
                           (unsigned long long)u->clk_hz,
                           (unsigned long long)d300_a_uart_bps(u),
-                          (long long)d300_a_uart_frame_ns(u));
+                          (long long)d300_a_uart_frame_ns(u),
+                          d300_a_uart_bgr_oversample_ok(u, bgr) ? "ok" : "invalid");
         }
     }
 }
@@ -1442,6 +1465,13 @@ static D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
         const char *cs = getenv("D300_A_UART_CLK_HZ");
         unsigned long long hz = (cs && cs[0]) ? strtoull(cs, NULL, 0) : 16000000ULL;
         u->clk_hz = hz ? hz : 16000000ULL;
+    }
+    /* Round 70：FR60 异步过采样下限门控，默认关；v>=4（AN205225 §2.3.6）。 */
+    u->bgr_oversample = d300_env_on("D300_A_UART_BGR_OVERSAMPLE");
+    {
+        const char *ms = getenv("D300_A_UART_BGR_MIN_V");
+        unsigned long mv = (ms && ms[0]) ? strtoul(ms, NULL, 0) : 4UL;
+        u->bgr_min_v = (mv >= 1 && mv <= 65535) ? (uint32_t)mv : 4U;
     }
     if (sp && sp[0]) {
         int fd = socket(AF_UNIX, SOCK_STREAM, 0);
