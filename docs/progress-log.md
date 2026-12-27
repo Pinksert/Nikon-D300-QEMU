@@ -640,3 +640,9 @@
   - 真实双机 natural：回调表自然安装（`0x081516`/`0x0AD144` 各 1），`0x0AD12A` 2 次仅 cmd1(`0xE6914`)/cmd2(`0xE6920`)，`0x0AD13E call r0` 1 次且 `r0=0x082572`/`r4=0xE6914`/`r13=4`，`0x082572`=1、`0x0825DC`/`0x0825FC` 全 0，G1/G2/bit3 入口全 0；natural `[0x41A5E]` 卡 2 使 cmd5/cmd7 永不分发，把 R55「`[0x41A5E]` 卡 2」与 R66「G2 上游无自然写者」闭合为同一因果链。
   - 反事实 `setflg-on-pc=0x081622 / setflg-id=9 / setflg-bits=0x1100`（真实 `sys_set_flg`、不覆写 SDRAM）首次经固件自身链打通 `0x081624`/`0x081656`/`0x081682`/`0x081684`/`0x081692`/`0x08169E`/`0x0816A4`/`0x0816E2`/`0x09DC94`/`0x09DF96` 各 1 命中（`0x09DF96` r0=`0x3F8C6`/r12=`0x3F916`/r4=1 置起 bit3）。边界如实记录：早期注入下 `0x0ACE44` r0=0、`0x0AD658` r13=0、`b_count=8`、`cmd02_windows=[]`、`spi_xfers=0`（Task8/IPC 窗口未建立，未发 cmd 0x03）。
 - 未改 C/H、默认路径零改动；快速验证全绿（`py_compile` OK、`audit_assertions.py` 236 探针 0 FAIL / 75 既有 WARN、`audit_boundaries.py` device_vars=182/undocumented_device=31、`--spi-selftest` 20/20、`--spi-duplex` 默认 PASS、链接 0 broken）；按用户约定未跑全量 `gate_all.sh`。
+
+## Ghidra 环境整合进工作区（2026-12-27）
+
+- 将仓库外 `D:/Documents/Workbuddy/gh/`（1.8 GB，Ghidra 11.3.2 + JDK 21 + `in/` + `out/` + `proj/` 11 个持久项目）整体移动至 `D:/Documents/Workbuddy/D300模拟器/gh/`，与 `D300-emulator-analysis` 并列为兄弟目录；同盘目录重命名瞬时完成，无 java 进程占用。
+- 同步更新路径引用：`docs/ghidra-reconstruction.md`、`README.md`、`README.en.md` 中的绝对路径改为 `D:/Documents/Workbuddy/D300模拟器/gh/`；`gh/out/DisasM16.java` 默认输出路径同步。progress-log 历史行按 append-only 保留原貌。
+- 实测移动后 Ghidra 项目可正常打开：无头 `-process A3000111.bin -postScript DumpFuncs.java` RC=0、导出 1652 函数（项目库当前分析状态；历史 `d300a_funcs.txt` 799 为早期快照，差异非目录移动所致）。链接检查 none broken，未改 C/H、未跑 gate。
