@@ -15,12 +15,12 @@
 | 上传规范 | 两条硬性规定（2026-12-27 起强制）：① 每次上传必须同步更新 `README.md` 当前状态段；② 全仓禁止本地主机路径（客户机 `A:\` 与 `$HOME/d300work` 可移植变量豁免）。统一由 `check_upload_rules.py` 校验 | [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md) |
 | 机器模型 | `d300-a`（A-CPU，512KB+2）与 `d300-b`（B-CPU，7MB 固件；`D300_FLASH=1` 为整颗 8MB flash 模型） | `qemu-fr/hw/fr/` |
 | 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维全绿：71 通过、0 SKIP、0 失败、0 `KNOWN-FLAKY`**（`GATE_TIERS: SPEC=37 PARITY=8 BASELINE=5 STUB=21`；Round 55/56 复跑 `gate_r55.log`/`gate_r56.log` 均 71/71，Round 62 全量 71/71；Round 64 全量 70/71 + D442 并发冲突单独复跑 28/28 → 合并 71/71） | `gate_all.sh`、[`README.md`](README.md) |
-| 断言审计 | `audit_assertions.py qemu-fr/tools` **PASS：251 个探针 0 FAIL / 75 条既有 WARN**；恒真/伪证据由 AST 扫描拦截，观测记录列为 INFO | `qemu-fr/tools/audit_assertions.py`、`test_tautology_audit.md` |
+| 断言审计 | `audit_assertions.py qemu-fr/tools` **PASS：252 个探针 0 FAIL / 75 条既有 WARN**；恒真/伪证据由 AST 扫描拦截，观测记录列为 INFO | `qemu-fr/tools/audit_assertions.py`、`test_tautology_audit.md` |
 | 指令语义 | 168/168 编码覆盖；A/B 黄金快照 35/35 逐位一致；检查点 13/13（共模契约边界见 README） | [`README.md`](README.md)「证据边界」 |
 | 自然启动 | `d300-b` 推荐组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；其余任务 dormant/等外部事件 | [`README.md`](README.md)、[`qemu-fr/docs/code-review-handover.md`](qemu-fr/docs/code-review-handover.md) |
 | 屏幕/UI | 180 个真实固件上下文 640×480 8bpp 屏幕、Web 控制台 + live-cmd（71 状态 / 768 绑定） | [`results/analysis/README.md`](results/analysis/README.md)、[`ui_gallery.html`](results/analysis/ui_gallery.html) |
-| 专题报告 | **241 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r80_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
-| 最近提交 | Round 80（依据 [`d300-open-source-references.md`](docs/d300-open-source-references.md) §1 第一梯队 Cypress/Infineon MB91610 FR80 Hardware Manual Ch.24 §24.4.7 FCR1 / §24.4.8 FCR0 / §24.5 Table 24-12，以 6 纯函数落地默认关 A-CPU UART1 FCR0/FCR1 FIFO 清零与使能控制 `D300_A_UART_FCR_CTRL=1`：FCR1:FSEL 选当前 RX FIFO（0→FIFO2/FE2/FCL2，1→FIFO1/FE1/FCL1），仅选中 FIFO 的 FEx=0 禁能并清挂起中断、FCLx=1 清 RX 缓冲（另一 FIFO 的 FCLx 不清当前 RX），闭环 Round 71 §5 边界；默认 `fcr_ctrl==0` 逐字节零改动；20 条手册/固件样例与真实 QEMU 全部 `FCR-CTRL` 行按纯函数重放 0 失配，客户机自然 `+0x0008f=0x0c/0x0d/0x0f` 解码 fe/en 非恒真且恒带 FCL 清零，`probe_r80_uart_fcr_ctrl.py` **21 PASS / 0 FAIL**）；`audit_boundaries.py` `device_vars=213`/`undocumented_device=35`（本轮新 3 旋钮全部已文档化） | `git log` |
+| 专题报告 | **242 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r81_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
+| 最近提交 | Round 81（依据 [`d300-open-source-references.md`](docs/d300-open-source-references.md) §1 第一梯队 Cypress/Infineon MB91610 FR80 Hardware Manual Ch.24 §24.4.2 Table 24-6，以 6 纯函数落地默认关 A-CPU UART1 SMR 工作模式/时钟/位序解码 `D300_A_UART_SMR_MODE=1`：MD2MD1MD0 解码 mode 0/1/2/4（3/5/6/7 禁止）、同步类 mode 2/4、BDS 仅 mode 2 时钟同步下 1=MSB first（异步固定 LSB first）、SCKE 仅 mode 2 主控输出时钟、SOE 独立于模式，闭环 Round 79 §4 边界；默认 `smr_mode==0` 逐字节零改动；30 条手册样例与真实 QEMU 全部 `SMR-MODE` 行按纯函数重放 0 失配，客户机自然 `SMR=0x4F` 解码 `mode=2/valid=1/sync=1/msb=1/clk=1/oe=1`，`probe_r81_uart_smr_mode.py` **19 PASS / 0 FAIL**）；`audit_boundaries.py` `device_vars=216`/`undocumented_device=35`（本轮新 3 旋钮全部已文档化） | `git log` |
 
 > 历史结论中“QEMU 跑不了”“frbox 没有 gdbstub”“像素输出未接上”“覆盖率 0.144%”等只描述
 > 早期阶段，不再代表当前树；逐条校准与原文见归档。
@@ -229,6 +229,8 @@
   **仍开放**：双 FIFO 独立物理缓冲未建（仍单一 `rx_buf`），
   `FSET`/`FLD`/`FLST` 重传与 `FCR1:FRIIE` 8 时钟接收空闲中断、
   `FTIE`/`FDRQ`/`FLSTE` 未建模；字节视图映射依固件推定、未做真机硅级测定。
+- **A-CPU UART SMR 工作模式/时钟/位序解码**：Round 81 依据 FR80 MB91610 Hardware Manual Ch.24 §24.4.2 Table 24-6，在 `d300_uart_smr.c/.h` 以 6 纯函数落地默认关一手规格（`D300_A_UART_SMR_MODE=1`：MD2MD1MD0 解码 mode 0/1/2/4，3/5/6/7 禁止；同步类 mode 2/4；BDS 仅 mode 2 时钟同步下 1=MSB first，异步 mode 0/1 固定 LSB first；SCKE 仅 mode 2 输出时钟；SOE 独立于模式），闭环 Round 79 §4 模式/位序解码边界；`nikon_d300.c` 仅 UART1 SMR 写路径输出 `SMR-MODE` 诊断，默认逐字节零改动。30 条手册样例与真实 `d300-a` QEMU 全部 `SMR-MODE` 行按纯函数重放 0 失配，客户机自然 `SMR=0x4F` 解码 `mode=2/valid=1/sync=1/msb=1/clk=1/oe=1`，`probe_r81_uart_smr_mode.py` **19 PASS / 0 FAIL**（见 [`r81_uart_smr_mode.md`](results/analysis/r81_uart_smr_mode.md)）。
+  **仍开放**：BDS/SCKE 未落到逐位波形引擎；mode 2 主从切换、mode 4 I²C 总线仲裁与真机硅级测定未做。
 - 详见 [`ser50_baud_timing.md`](results/analysis/ser50_baud_timing.md)。
 
 ### 5. `[OPEN]` Flash/升级链路剩余的验证边界（P2）

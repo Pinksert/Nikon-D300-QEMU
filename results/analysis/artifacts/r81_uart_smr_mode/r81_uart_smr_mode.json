@@ -1,0 +1,532 @@
+{
+  "round": 81,
+  "topic": "FR80 MB91610 UART SMR operating mode / clock / bit order decoder",
+  "spec": "MB91610 FR80 Hardware Manual Ch.24 §24.4.2 Table 24-6",
+  "pass": 19,
+  "fail": 0,
+  "static": {
+    "manual_vectors": 30
+  },
+  "dynamic": {
+    "selftest": {
+      "test_count": 30,
+      "tests": [
+        {
+          "tag": "mode0_async_normal",
+          "smr": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "mode1_multiproc",
+          "smr": 32,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "mode2_sync",
+          "smr": 79,
+          "got": 2,
+          "expect": 2,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "mode3_prohibited",
+          "smr": 96,
+          "got": 3,
+          "expect": 3,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "mode4_i2c",
+          "smr": 128,
+          "got": 4,
+          "expect": 4,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "mode5_prohibited",
+          "smr": 160,
+          "got": 5,
+          "expect": 5,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "mode6_prohibited",
+          "smr": 192,
+          "got": 6,
+          "expect": 6,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "mode7_prohibited",
+          "smr": 224,
+          "got": 7,
+          "expect": 7,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "valid_mode0",
+          "smr": 0,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "valid_mode1",
+          "smr": 32,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "valid_mode2",
+          "smr": 79,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "valid_mode4",
+          "smr": 128,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "invalid_mode3",
+          "smr": 96,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "invalid_mode5",
+          "smr": 160,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "invalid_mode6",
+          "smr": 192,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "invalid_mode7",
+          "smr": 224,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "sync_mode2",
+          "smr": 79,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "sync_mode4",
+          "smr": 128,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "sync_mode0_no",
+          "smr": 0,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "sync_mode1_no",
+          "smr": 32,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "msb_mode2_bds1",
+          "smr": 79,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "lsb_mode2_bds0",
+          "smr": 75,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "lsb_mode0_bds1_no",
+          "smr": 15,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "lsb_mode1_bds1_no",
+          "smr": 47,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "msb_mode4_bds1_no",
+          "smr": 143,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "clk_mode2_scke1",
+          "smr": 79,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "clk_mode2_scke0",
+          "smr": 77,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "clk_mode0_scke1_no",
+          "smr": 15,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "oe_1",
+          "smr": 79,
+          "got": 1,
+          "expect": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "oe_0",
+          "smr": 78,
+          "got": 0,
+          "expect": 0,
+          "verdict": "PASS"
+        }
+      ]
+    },
+    "on": {
+      "mode_count": 44,
+      "samples": [
+        {
+          "base": "00080",
+          "smr": 79,
+          "mode": 2,
+          "valid": 1,
+          "sync": 1,
+          "msb": 1,
+          "clk": 1,
+          "oe": 1
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "mode": 2,
+          "valid": 1,
+          "sync": 1,
+          "msb": 1,
+          "clk": 1,
+          "oe": 1
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "mode": 2,
+          "valid": 1,
+          "sync": 1,
+          "msb": 1,
+          "clk": 1,
+          "oe": 1
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "mode": 2,
+          "valid": 1,
+          "sync": 1,
+          "msb": 1,
+          "clk": 1,
+          "oe": 1
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "mode": 2,
+          "valid": 1,
+          "sync": 1,
+          "msb": 1,
+          "clk": 1,
+          "oe": 1
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "mode": 2,
+          "valid": 1,
+          "sync": 1,
+          "msb": 1,
+          "clk": 1,
+          "oe": 1
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "mode": 2,
+          "valid": 1,
+          "sync": 1,
+          "msb": 1,
+          "clk": 1,
+          "oe": 1
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "mode": 2,
+          "valid": 1,
+          "sync": 1,
+          "msb": 1,
+          "clk": 1,
+          "oe": 1
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "mode": 2,
+          "valid": 1,
+          "sync": 1,
+          "msb": 1,
+          "clk": 1,
+          "oe": 1
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "mode": 2,
+          "valid": 1,
+          "sync": 1,
+          "msb": 1,
+          "clk": 1,
+          "oe": 1
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "mode": 2,
+          "valid": 1,
+          "sync": 1,
+          "msb": 1,
+          "clk": 1,
+          "oe": 1
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "mode": 2,
+          "valid": 1,
+          "sync": 1,
+          "msb": 1,
+          "clk": 1,
+          "oe": 1
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "mode": 2,
+          "valid": 1,
+          "sync": 1,
+          "msb": 1,
+          "clk": 1,
+          "oe": 1
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "mode": 2,
+          "valid": 1,
+          "sync": 1,
+          "msb": 1,
+          "clk": 1,
+          "oe": 1
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "mode": 2,
+          "valid": 1,
+          "sync": 1,
+          "msb": 1,
+          "clk": 1,
+          "oe": 1
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "mode": 2,
+          "valid": 1,
+          "sync": 1,
+          "msb": 1,
+          "clk": 1,
+          "oe": 1
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "mode": 2,
+          "valid": 1,
+          "sync": 1,
+          "msb": 1,
+          "clk": 1,
+          "oe": 1
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "mode": 2,
+          "valid": 1,
+          "sync": 1,
+          "msb": 1,
+          "clk": 1,
+          "oe": 1
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "mode": 2,
+          "valid": 1,
+          "sync": 1,
+          "msb": 1,
+          "clk": 1,
+          "oe": 1
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "mode": 2,
+          "valid": 1,
+          "sync": 1,
+          "msb": 1,
+          "clk": 1,
+          "oe": 1
+        }
+      ]
+    },
+    "off": {
+      "smr_mode_lines": []
+    }
+  },
+  "checks": [
+    {
+      "name": "静态:d300_uart_smr.h SMR 位定义齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_uart_smr.c 一手 Table 24-6 锚点与 6 纯函数齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_uart_smr.h 函数声明齐全",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:nikon_d300.c A-CPU UART 默认关 SMR 解码接线齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:hw/fr/meson.build 已纳入 d300_uart_smr.c",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_SMR_MODE",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_SMR_MODE_LOG",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_SMR_MODE_SELFTEST",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:纯函数重放 30 条 FR80 手册样例 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:模式 0/1/2/4 合法、3/5/6/7 禁止（非恒真）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:BDS 仅 mode 2 生效，异步模式固定 LSB first（反事实）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:SCKE 仅 mode 2 输出时钟、SOE 独立于模式（反事实）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:开 D300_A_UART_SMR_MODE 自检重放全部 30 条手册样例",
+      "ok": true,
+      "detail": "got=30 expect=30"
+    },
+    {
+      "name": "动态:30 条 FR-UART-SMR-TEST 经真实纯函数 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:每条 tag/smr/expect 与手册样例表一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:客户机自然写 SMR(+0x03) 触发 SMR-MODE 行",
+      "ok": true,
+      "detail": "mode_count=44"
+    },
+    {
+      "name": "动态:全部 SMR-MODE 行按 FR80 纯函数重放 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:客户机真实 SMR=0x4F 解码为 mode2/同步/MSB first/SCKE/SOE 置位",
+      "ok": true,
+      "detail": "[('00080', '4f', '2', '1', '1', '1', '1', '1'), ('00080', '4f', '2', '1', '1', '1', '1', '1')]"
+    },
+    {
+      "name": "动态:默认关组 0 条 SMR-MODE（默认 SMR 写路径逐字节零改动）",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

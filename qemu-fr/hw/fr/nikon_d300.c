@@ -42,6 +42,7 @@
 #include "d300_uart_tx.h"
 #include "d300_uart_fmt.h"
 #include "d300_uart_fcr.h"
+#include "d300_uart_smr.h"
 #include "d300_dim.h"
 #include "d300_done.h"
 #include "d300_expeed.h"
@@ -1162,6 +1163,10 @@ typedef struct D300AUart {
      * FCR0=+0x0f) 按 FSEL 选 FE2/FE1 门控与 FCL2/FCL1 清零；
      * 默认 fcr_ctrl=0 逐字节沿用原 FCR0 写路径、零改动。 */
     int fcr_ctrl;
+    /* Round 81: FR80 SMR 工作模式/时钟/位序解码（默认关
+     * D300_A_UART_SMR_MODE=1）。仅 UART1(SMR=+3) 诊断输出；
+     * 默认 smr_mode=0 逐字节零改动。 */
+    int smr_mode;
 } D300AUart;
 
 /* 零延迟单字节映射，结果写 out[0]，恒返回 1。
@@ -1656,6 +1661,20 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
                               : "off",
                           d300_uart_fmt_frame_bits(smr, escr));
         }
+        if (u->smr_mode && u->reg_size >= 16 && a == 3
+            && d300_env_on("D300_A_UART_SMR_MODE_LOG")) {
+            uint8_t smr = u->regs[3];
+            int mode = d300_uart_smr_mode(smr);
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-A-UART[0x%05llx]: SMR-MODE smr=0x%02x "
+                          "mode=%d valid=%d sync=%d msb=%d clk=%d oe=%d\n",
+                          (unsigned long long)u->base, smr, mode,
+                          d300_uart_smr_mode_valid(mode) ? 1 : 0,
+                          d300_uart_smr_sync(mode) ? 1 : 0,
+                          d300_uart_smr_msb_first(smr) ? 1 : 0,
+                          d300_uart_smr_clk_out(smr) ? 1 : 0,
+                          d300_uart_smr_out_en(smr) ? 1 : 0);
+        }
     }
     if (off <= 5 && (off + size) >= 6) {
         uint16_t bgr = (uint16_t)(((uint16_t)u->regs[4] << 8) | u->regs[5]);
@@ -1753,6 +1772,8 @@ static D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
     u->ssr_fmt = d300_env_on("D300_A_UART_FRAME_FMT");
     /* Round 80：FR80 FCR0/FCR1 FIFO 清零与使能控制，默认关 D300_A_UART_FCR_CTRL=1。 */
     u->fcr_ctrl = d300_env_on("D300_A_UART_FCR_CTRL");
+    /* Round 81：FR80 SMR 工作模式/时钟/位序解码，默认关 D300_A_UART_SMR_MODE=1。 */
+    u->smr_mode = d300_env_on("D300_A_UART_SMR_MODE");
     if (sp && sp[0]) {
         int fd = socket(AF_UNIX, SOCK_STREAM, 0);
         if (fd >= 0) {
@@ -2068,6 +2089,12 @@ static void d300_a_init(MachineState *machine)
     if (d300_env_on("D300_A_UART_FCR_CTRL")
         && d300_env_on("D300_A_UART_FCR_CTRL_SELFTEST")) {
         d300_uart_fcr_selftest();
+    }
+    /* Round 81：设备级一次性自检（D300_A_UART_SMR_MODE_SELFTEST=1），
+     * 经真实纯函数重放 30 条 FR80 Table 24-6 样例。 */
+    if (d300_env_on("D300_A_UART_SMR_MODE")
+        && d300_env_on("D300_A_UART_SMR_MODE_SELFTEST")) {
+        d300_uart_smr_selftest();
     }
     if (d300_env_on("D300_A_AF")) {
         D300AAf *a = g_new0(D300AAf, 1);
