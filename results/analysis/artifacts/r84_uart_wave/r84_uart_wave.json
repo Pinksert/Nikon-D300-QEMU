@@ -1,0 +1,475 @@
+{
+  "round": 84,
+  "topic": "FR80 MB91610 UART bit-by-bit TX NRZ waveform / stop-bits / INV / BDS",
+  "spec": "MB91610 FR80 Hardware Manual Ch.24 §24.5.3 Fig.24-16/17 / §24.4.2 Table 24-6 / §24.4.4 Table 24-8 / §24.6 Fig.24-21",
+  "pass": 21,
+  "fail": 0,
+  "static": {
+    "manual_vectors": 8
+  },
+  "dynamic": {
+    "selftest": {
+      "test_count": 8,
+      "tests": [
+        {
+          "tag": "8n1_0x55",
+          "smr": 0,
+          "escr": 0,
+          "data": 85,
+          "len": 10,
+          "bits": "0 1 0 1 0 1 0 1 0 1",
+          "expect": "0 1 0 1 0 1 0 1 0 1",
+          "verdict": "PASS"
+        },
+        {
+          "tag": "8n1_0x55_inv",
+          "smr": 0,
+          "escr": 32,
+          "data": 85,
+          "len": 10,
+          "bits": "1 0 1 0 1 0 1 0 1 0",
+          "expect": "1 0 1 0 1 0 1 0 1 0",
+          "verdict": "PASS"
+        },
+        {
+          "tag": "8e2_0xff",
+          "smr": 16,
+          "escr": 16,
+          "data": 255,
+          "len": 12,
+          "bits": "0 1 1 1 1 1 1 1 1 0 1 1",
+          "expect": "0 1 1 1 1 1 1 1 1 0 1 1",
+          "verdict": "PASS"
+        },
+        {
+          "tag": "7o1_0x55",
+          "smr": 0,
+          "escr": 27,
+          "data": 85,
+          "len": 10,
+          "bits": "0 1 0 1 0 1 0 1 1 1",
+          "expect": "0 1 0 1 0 1 0 1 1 1",
+          "verdict": "PASS"
+        },
+        {
+          "tag": "m2_9bit_msb_2stop",
+          "smr": 84,
+          "escr": 4,
+          "data": 511,
+          "len": 12,
+          "bits": "0 1 1 1 1 1 1 1 1 1 1 1",
+          "expect": "0 1 1 1 1 1 1 1 1 1 1 1",
+          "verdict": "PASS"
+        },
+        {
+          "tag": "5n1_0x1a",
+          "smr": 0,
+          "escr": 1,
+          "data": 26,
+          "len": 7,
+          "bits": "0 0 1 0 1 1 1",
+          "expect": "0 0 1 0 1 1 1",
+          "verdict": "PASS"
+        },
+        {
+          "tag": "9n4_0x155",
+          "smr": 16,
+          "escr": 68,
+          "data": 341,
+          "len": 14,
+          "bits": "0 1 0 1 0 1 0 1 0 1 1 1 1 1",
+          "expect": "0 1 0 1 0 1 0 1 0 1 1 1 1 1",
+          "verdict": "PASS"
+        },
+        {
+          "tag": "8o1_0x00_inv",
+          "smr": 0,
+          "escr": 56,
+          "data": 0,
+          "len": 11,
+          "bits": "1 1 1 1 1 1 1 1 1 0 0",
+          "expect": "1 1 1 1 1 1 1 1 1 0 0",
+          "verdict": "PASS"
+        }
+      ]
+    },
+    "on": {
+      "state_count": 50,
+      "samples": [
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 5,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 1 0 1 1"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 0,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 0 0 0 1"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 5,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 1 0 1 1"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 0,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 0 0 0 1"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 3,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 0 1 1 1"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 0,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 0 0 0 1"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 0,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 0 0 0 1"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 0,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 0 0 0 1"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 0,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 0 0 0 1"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 0,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 0 0 0 1"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 0,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 0 0 0 1"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 0,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 0 0 0 1"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 0,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 0 0 0 1"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 0,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 0 0 0 1"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 0,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 0 0 0 1"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 0,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 0 0 0 1"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 0,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 0 0 0 1"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 0,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 0 0 0 1"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 5,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 1 0 1 1"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 0,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 0 0 0 1"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 5,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 1 0 1 1"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 0,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 0 0 0 1"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 5,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 1 0 1 1"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 0,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 0 0 0 1"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 5,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 1 0 1 1"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 0,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 0 0 0 1"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 5,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 1 0 1 1"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 0,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 0 0 0 1"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 5,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 1 0 1 1"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 0,
+          "len": 10,
+          "bits": "0 0 0 0 0 0 0 0 0 1"
+        }
+      ],
+      "smr_dist": [
+        79
+      ],
+      "escr_dist": [
+        0
+      ],
+      "data_dist": [
+        0,
+        3,
+        5
+      ],
+      "len_dist": [
+        10
+      ],
+      "bits_dist_count": 3,
+      "natural_inv_msb": {
+        "inv_values": [
+          0
+        ],
+        "msb_values": [
+          1
+        ]
+      }
+    },
+    "off": {
+      "wave_state_lines": []
+    }
+  },
+  "checks": [
+    {
+      "name": "静态:d300_uart_wave.h 逐位波形纯函数声明齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_uart_wave.c 一手 Fig.24-16/17/21 锚点与 9 纯函数齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:nikon_d300.c A-CPU UART 默认关 WAVE 接线齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:hw/fr/meson.build 已纳入 d300_uart_wave.c",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_WAVE",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_WAVE_LOG",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_WAVE_SELFTEST",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:独立 Python 规格重放 8 条 FR80 波形样例 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:ESCR:INV 极性翻转空闲/起始/数据与校验（非恒真）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:异步固定 LSB first，仅 mode2+BDS 为 MSB first（反事实）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:偶/奇校验位随数据 1 个数与 P 变化（非恒真）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:停止位数 1+SBL+2*ESBL 覆盖 1..4、帧长 7..15（反事实）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:数据位宽 8/5/6/7/9 与 101/110/111 禁用（非恒真）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:开 D300_A_UART_WAVE 自检重放全部 8 条手册波形样例",
+      "ok": true,
+      "detail": "got=8 expect=8"
+    },
+    {
+      "name": "动态:8 条 FR-UART-WAVE-TEST 经真实纯函数 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:每条 tag/smr/escr/data/len/expect 与手册样例表一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:客户机自然写 UART1 TDR 触发 WAVE-STATE 行",
+      "ok": true,
+      "detail": "state_count=50"
+    },
+    {
+      "name": "动态:全部 WAVE-STATE 行按 FR80 逐位波形纯函数重放 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:客户机自然 TDR 数据多值非恒真",
+      "ok": true,
+      "detail": "data_dist=[0, 3, 5]"
+    },
+    {
+      "name": "动态:客户机自然帧波形串多值非恒真",
+      "ok": true,
+      "detail": "bits_dist_count=3"
+    },
+    {
+      "name": "动态:默认关组 0 条 WAVE-STATE（默认 TDR 写路径逐字节零改动）",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

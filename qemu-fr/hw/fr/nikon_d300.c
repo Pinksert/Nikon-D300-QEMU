@@ -45,6 +45,7 @@
 #include "d300_uart_smr.h"
 #include "d300_uart_frii.h"
 #include "d300_uart_rtx.h"
+#include "d300_uart_wave.h"
 #include "d300_dim.h"
 #include "d300_done.h"
 #include "d300_expeed.h"
@@ -1186,6 +1187,10 @@ typedef struct D300AUart {
     int rtx_saved_rp;
     int rtx_saved_valid;
     bool rtx_flst;
+    /* Round 84: FR80 逐位 TX NRZ 波形引擎（默认关 D300_A_UART_WAVE=1）。
+     * 仅 UART1(reg_size>=16) 在 TDR 写路径按 SMR/ESCR/data 输出 WAVE-STATE
+     * 诊断；默认 wave==0 逐字节零改动、无新定时器/IRQ。 */
+    int wave;
 } D300AUart;
 
 /* 零延迟单字节映射，结果写 out[0]，恒返回 1。
@@ -1393,6 +1398,29 @@ static void d300_a_uart_rtx_diag(D300AUart *u, const char *event)
                   d300_uart_rtx_flst_clr_on_fcl(fcr0, fcr1,
                                                 u->rtx_flst) ? 1 : 0,
                   u->rtx_flst ? 1 : 0, u->rtx_rp);
+}
+
+/* Round 84：FR80 MB91610 §24.5.3 Fig.24-16/17 / §24.4.2 Table 24-6 /
+ * §24.4.4 Table 24-8 / §24.6 Fig.24-21 逐位 TX NRZ 波形诊断行。
+ * 仅在启用新模型（u->wave）且 UART1 TDR 写路径调用，输出纯函数全部输入与
+ * 逐位波形，供探针逐行确定性重放；默认关路径不调用。 */
+static void d300_a_uart_wave_diag(D300AUart *u, uint8_t data)
+{
+    uint8_t smr = u->regs[3];
+    uint8_t escr = u->regs[1];
+    char bits[96];
+
+    d300_uart_wave_render(smr, escr, data, bits, sizeof(bits));
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-A-UART[0x%05llx]: WAVE-STATE smr=0x%02x escr=0x%02x "
+                  "data=0x%02x len=%d idle=%d start=%d stop=%d inv=%d msb=%d "
+                  "bits=[%s]\n",
+                  (unsigned long long)u->base, smr, escr, data,
+                  d300_uart_wave_len(smr, escr),
+                  d300_uart_wave_idle(escr), d300_uart_wave_start(escr),
+                  d300_uart_wave_stop(escr),
+                  d300_uart_wave_inv(escr) ? 1 : 0,
+                  d300_uart_wave_msb_first(smr) ? 1 : 0, bits);
 }
 
 /* Round 83：按当前 FCR0/FCR1 与指针快照推进 RTX 状态（仅 FCR0 写路径调用）。
@@ -1775,6 +1803,10 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
                         d300_a_uart_rtx_diag(u, "tdr");
                     }
                 }
+                if (u->wave && u->reg_size >= 16
+                    && d300_env_on("D300_A_UART_WAVE_LOG")) {
+                    d300_a_uart_wave_diag(u, b);
+                }
                 if (u->ssr_tx) {
                     /* Table 24-7 / §24.5.3：写 TDR 清 TDRE/TBI、清发送中断请求。 */
                     uint8_t tx_prev = u->regs[0];
@@ -1946,6 +1978,8 @@ static D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
     u->frii_last_ns = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
     /* Round 83：FR80 FSET/FLD/FLST 发送 FIFO 重传控制，默认关 D300_A_UART_RTX=1。 */
     u->rtx = d300_env_on("D300_A_UART_RTX");
+    /* Round 84：FR80 逐位 TX NRZ 波形引擎，默认关 D300_A_UART_WAVE=1。 */
+    u->wave = d300_env_on("D300_A_UART_WAVE");
     if (sp && sp[0]) {
         int fd = socket(AF_UNIX, SOCK_STREAM, 0);
         if (fd >= 0) {
@@ -2279,6 +2313,12 @@ static void d300_a_init(MachineState *machine)
     if (d300_env_on("D300_A_UART_RTX")
         && d300_env_on("D300_A_UART_RTX_SELFTEST")) {
         d300_uart_rtx_selftest();
+    }
+    /* Round 84：设备级一次性自检（D300_A_UART_WAVE_SELFTEST=1），
+     * 经真实纯函数重放 8 条 FR80 Fig.24-16/17/20/21 逐位波形样例。 */
+    if (d300_env_on("D300_A_UART_WAVE")
+        && d300_env_on("D300_A_UART_WAVE_SELFTEST")) {
+        d300_uart_wave_selftest();
     }
     if (d300_env_on("D300_A_AF")) {
         D300AAf *a = g_new0(D300AAf, 1);

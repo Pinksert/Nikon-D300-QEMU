@@ -15,12 +15,12 @@
 | 上传规范 | 两条硬性规定（2026-12-27 起强制）：① 每次上传必须同步更新 `README.md` 当前状态段；② 全仓禁止本地主机路径（客户机 `A:\` 与 `$HOME/d300work` 可移植变量豁免）。统一由 `check_upload_rules.py` 校验 | [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md) |
 | 机器模型 | `d300-a`（A-CPU，512KB+2）与 `d300-b`（B-CPU，7MB 固件；`D300_FLASH=1` 为整颗 8MB flash 模型） | `qemu-fr/hw/fr/` |
 | 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维全绿：71 通过、0 SKIP、0 失败、0 `KNOWN-FLAKY`**（`GATE_TIERS: SPEC=37 PARITY=8 BASELINE=5 STUB=21`；Round 55/56 复跑 `gate_r55.log`/`gate_r56.log` 均 71/71，Round 62 全量 71/71；Round 64 全量 70/71 + D442 并发冲突单独复跑 28/28 → 合并 71/71） | `gate_all.sh`、[`README.md`](README.md) |
-| 断言审计 | `audit_assertions.py qemu-fr/tools` **PASS：254 个探针 0 FAIL / 75 条既有 WARN**；恒真/伪证据由 AST 扫描拦截，观测记录列为 INFO | `qemu-fr/tools/audit_assertions.py`、`test_tautology_audit.md` |
+| 断言审计 | `audit_assertions.py qemu-fr/tools` **PASS：255 个探针 0 FAIL / 75 条既有 WARN**；恒真/伪证据由 AST 扫描拦截，观测记录列为 INFO | `qemu-fr/tools/audit_assertions.py`、`test_tautology_audit.md` |
 | 指令语义 | 168/168 编码覆盖；A/B 黄金快照 35/35 逐位一致；检查点 13/13（共模契约边界见 README） | [`README.md`](README.md)「证据边界」 |
 | 自然启动 | `d300-b` 推荐组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；其余任务 dormant/等外部事件 | [`README.md`](README.md)、[`qemu-fr/docs/code-review-handover.md`](qemu-fr/docs/code-review-handover.md) |
 | 屏幕/UI | 180 个真实固件上下文 640×480 8bpp 屏幕、Web 控制台 + live-cmd（71 状态 / 768 绑定） | [`results/analysis/README.md`](results/analysis/README.md)、[`ui_gallery.html`](results/analysis/ui_gallery.html) |
-| 专题报告 | **244 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r83_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
-| 最近提交 | Round 83（依据 [`d300-open-source-references.md`](docs/d300-open-source-references.md) §1 第一梯队 Cypress/Infineon MB91610 FR80 Hardware Manual Ch.24 §24.4.7 Table 24-9 / §24.4.8 Table 24-23 / §24.21.10 Table 24-46，以 11 纯函数落地默认关 A-CPU UART1 FCR0:FSET/FLD/FLST 与 FCR1:FLSTE/FDRQ/FTIE/FSEL 发送 FIFO 指针保存/重载/重传丢失模型 `D300_A_UART_RTX=1`：`FSEL=0→TX=FIFO1/1→FIFO2` 与 RX 相反、FSET 保存读指针、`FLSTE=1 && wp==saved_rp` 写 FIFO 置 `FLST=1`、FLD 在 `!FLST` 且 TX FIFO 禁能时重载读指针、`FLST` 由写 1 FLST 或对应 `FCLx` 清 0、发送中断 `FTIE && FDRQ`，闭环 Round 80/82 §4 的 FSET/FLD/FLST 重传边界；默认 `rtx==0` 逐字节零改动；38 条手册样例与真实 QEMU 全部 160 条 `RTX-STATE` 行按纯函数+状态机重放 0 失配，`probe_r83_uart_rtx.py` **23 PASS / 0 FAIL**）；`audit_boundaries.py` `device_vars=222`/`undocumented_device=35`（本轮新 3 旋钮全部已文档化） | `git log` |
+| 专题报告 | **245 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r84_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
+| 最近提交 | Round 84（依据 [`d300-open-source-references.md`](docs/d300-open-source-references.md) §1 第一梯队 Cypress/Infineon MB91610 FR80 Hardware Manual Ch.24 §24.5.3 Fig.24-16/24-17（逐位发送时序）/ §24.4.2 Table 24-6（SMR:MD/BDS 位序）/ §24.4.4 Table 24-8（ESCR:INV/L/PEN/P/ESBL）/ §24.6 Fig.24-21（NRZ / inverted NRZ），以 9 纯函数落地默认关 A-CPU UART1 逐位发送 NRZ 波形引擎 `D300_A_UART_WAVE=1`：空闲/停止 mark=1、起始 space=0、INV=1 整体反相；数据位宽 8/5/6/7/9、异步固定 LSB first、仅同步 mode 2 且 BDS=1 为 MSB first；偶/奇校验、停止位 1..4、帧长 7..15，闭环 Round 78/79/81 §4「自主逐位 TX 波形引擎与停止位级时序 / INV 与 BDS 落波形」边界；默认 `wave==0` 逐字节零改动；8 条手册波形样例与真实 QEMU 全部 50 条 `WAVE-STATE` 行按独立逐位波形纯函数重放 0 失配，`probe_r84_uart_wave.py` **21 PASS / 0 FAIL**）；`audit_boundaries.py` `device_vars=225`/`undocumented_device=35`（本轮新 3 旋钮全部已文档化） | `git log` |
 
 > 历史结论中“QEMU 跑不了”“frbox 没有 gdbstub”“像素输出未接上”“覆盖率 0.144%”等只描述
 > 早期阶段，不再代表当前树；逐条校准与原文见归档。
@@ -235,6 +235,8 @@
   **仍开放**：客户机自然启动 `FCR1=0x04`（FRIIE=0）无自然空闲触发事件源，仍为纯函数/诊断层验证；空闲时钟由虚拟时钟与 `d300_a_uart_bps()` 推导、非硅级波特率时钟计数；SCR:RIE 位偏移沿用固件实测、未做真机硅级测定。
 - **A-CPU UART FCR0:FSET/FLD/FLST 与 FCR1:FLSTE/FDRQ/FTIE/FSEL 发送 FIFO 重传控制**：Round 83 依据 FR80 MB91610 Hardware Manual Ch.24 §24.4.7 Table 24-9 / §24.4.8 Table 24-23 / §24.21.10 Table 24-46，在 `d300_uart_rtx.c/.h` 以 11 纯函数落地默认关一手规格（`D300_A_UART_RTX=1`：`FSEL=0→TX=FIFO1/1→FIFO2` 与 RX 编号相反；`FSET(bit4)=1` 保存发送 FIFO 读指针、写 0 无效果；`FLSTE=1` 且写指针命中 FSET 保存点时写 FIFO 置 `FLST(bit6)=1`〔重传数据丢失，覆盖保存点〕；`FLD(bit5)=1` 且 `FLST=0`、TX FIFO 禁能时重载读指针以重发；`FLST` 由写 1 到 `FCR0:FLST` 或按 `FSEL` 复位对应 TX FIFO 的 `FCLx` 清 0；发送 FIFO 中断 `FTIE && FDRQ`），闭环 Round 80/82 §4/§5 的 FSET/FLD/FLST 重传语义边界；`nikon_d300.c` 仅 UART1（`reg_size>=16`）在 FCR/TDR 写与发送移位启动路径推进 6 位环形指针快照、`_LOG=1` 输出 `RTX-STATE`、`_SELFTEST=1` 重放 38 条手册样例，默认 `rtx==0` 逐字节零改动、无新定时器/伪造 IRQ。38 条手册样例与真实 `d300-a` QEMU 全部 160 条 `RTX-STATE` 行（`fcr`/`fcr0`/`tdr`）按纯函数+状态机重放 0 失配，`fcr0` 多值、`fe_on` 非恒真，`probe_r83_uart_rtx.py` **23 PASS / 0 FAIL**（见 [`r83_uart_rtx.md`](results/analysis/r83_uart_rtx.md)）。
   **仍开放**：客户机自然启动 `FCR0:FSET/FLD/FLST` 与 `FCR1:FTIE/FLSTE` 写位恒 0，重传丢失/指针重载无自然事件源，仍为纯函数/诊断层验证；FCR1/FCR0 双 FIFO 独立物理缓冲未建（仍单一 `rx_buf`），指针为 6 位环形诊断快照而非硅级 FIFO 深度；字节视图映射依固件推定、未做真机硅级测定。
+- **A-CPU UART 逐位 TX NRZ 波形引擎（起始/停止/反相/位序）**：Round 84 依据 FR80 MB91610 Hardware Manual Ch.24 §24.5.3 Fig.24-16/24-17（逐位发送时序）、§24.4.2 Table 24-6（SMR:MD/BDS 位序）、§24.4.4 Table 24-8（ESCR:INV/L/PEN/P/ESBL）、§24.6 Fig.24-21（NRZ / inverted NRZ），在 `d300_uart_wave.c/.h` 以 9 纯函数落地默认关一手规格（`D300_A_UART_WAVE=1`：空闲/停止位 mark=1、起始位 space=0、`ESCR:INV=1` 整体反相；数据位宽 8/5/6/7/9，异步固定 LSB first、仅同步 mode 2 且 `BDS=1` 为 MSB first；`PEN` 偶/奇校验、停止位数 `1+SBL+2*ESBL` 1..4、帧长 7..15），闭环 Round 78/79/81 §4 的「自主逐位 TX 波形引擎与停止位级时序 / INV 与 BDS 落波形」边界；`nikon_d300.c` 仅 UART1（`reg_size>=16`）TDR 写路径输出 `WAVE-STATE` 诊断行，`_SELFTEST=1` 重放 8 条手册波形样例，默认 `wave==0` 逐字节零改动、无新定时器/伪造 IRQ。8 条手册样例与真实 `d300-a` QEMU 全部 50 条 `WAVE-STATE` 行（`smr=0x4F`/`escr=0x00`、`len=10`、`data=[0x00,0x03,0x05]`、波形串 3 种非恒真）按独立 Python 逐位波形纯函数重放 0 失配，`probe_r84_uart_wave.py` **21 PASS / 0 FAIL**（见 [`r84_uart_wave.md`](results/analysis/r84_uart_wave.md)）。
+  **仍开放**：客户机自然启动 `ESCR:INV=0`、`PEN=0`、`SMR=0x4F`（mode 2 同步、`BDS=1`）固定，反相 NRZ、异步 mode 0/1、奇偶校验、5/6/7/9 位数据与 2/3/4 停止位无自然事件源，仍为纯函数/诊断层验证；本引擎输出逐位 0/1 逻辑电平序列而非硅级电压/边沿定时波形，Φ 真机未测定、未做硅级测定。
 - 详见 [`ser50_baud_timing.md`](results/analysis/ser50_baud_timing.md)。
 
 ### 5. `[OPEN]` Flash/升级链路剩余的验证边界（P2）
@@ -297,7 +299,7 @@
   [`boundary_audit_round2.md`](results/analysis/boundary_audit_round2.md)；未文档化项以
   `tools/audit_boundaries.py` 为准（Round 18 实测 `device_vars=121`、`undocumented_device=1`，
   为既有探针 `D300_R5_EXTRA_SCEN`）。这些夹具在结论中仍一律带条件限定，不计入独立规格证据。
-  当前 `audit_assertions.py` 覆盖 **236 个探针**（0 FAIL / 75 条既有 WARN）；`audit_boundaries.py` 实测 `device_vars=182`/`undocumented_device=31`；逐轮审计计数枚举（R23–R40）见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md) §D。
+  当前 `audit_assertions.py` 覆盖 **255 个探针**（0 FAIL / 75 条既有 WARN）；`audit_boundaries.py` 实测 `device_vars=225`/`undocumented_device=35`；逐轮审计计数枚举（R23–R40）见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md) §D。
 - **观测替代 PASS**：`probe_aux_dma_semantics.py` 的 10 条 reglog 统计是 INFO；恒真断言
   `check(..., True)`/`or True`/`assert True`/自比较/`assertTrue(True)` 已由
   `audit_assertions.py` 拦截（当前 `qemu-fr/tools` **234 个 `.py` 探针 PASS，75 条既有 WARN**
@@ -341,7 +343,7 @@
 | 串口位时序 | SER50 默认关的模型级位时序层（边沿/计数/虚拟时间戳/停滞锁存），8/8 PASS；非自主逐位波形（见 §1.4） | `ser50_baud_timing.md` |
 | Flash 失败/长忙 | 失败路径无记录落盘/无回拷 6/6、长忙虚拟时钟 13/13、CIS22 边界复核（见 §1.5） | `flash_upgrade_round2.md` |
 | 29 任务状态 | 11 个 dormant 任务逐项溯源（8/12/13/14/15/18/19/22/23/24/25），flag6/显示队列两条模型缺口 | `natural_boot_tasks_round2.md` |
-| 断言审计 | 恒真断言检测增强（自比较/assertTrue(True)/宽捕获 WARN）+ 负对照自测 13 坏/7 好 + 边界清点工具；当前 **236 探针 0 FAIL / 75 既有 WARN**，`device_vars=182`/`undocumented_device=31` | `test_tautology_audit.md`、`boundary_audit_round2.md` |
+| 断言审计 | 恒真断言检测增强（自比较/assertTrue(True)/宽捕获 WARN）+ 负对照自测 13 坏/7 好 + 边界清点工具；当前 **255 探针 0 FAIL / 75 既有 WARN**，`device_vars=225`/`undocumented_device=35` | `test_tautology_audit.md`、`boundary_audit_round2.md` |
 | A↔B 全双工 SPI / IPC 应答链 | R50 确认 1B 全双工 SPI 移位寄存器与 `0x01+0xFE=0xFF`；R55/R59 闭环 A 命令调度链与 `[0x41A5E]` 装载优先级；R56 定案 `[0x41848]` 扩展长度门失配为桥接模型问题；R57 用 `call:d` 延迟槽闭环 `cmd 0x07` 的 `r4=7` 来源；R58 统一两桥 `11B X 00×9 Y / X+Y==0xFF` 契约；R62/R64 C 侧默认关帧重映射 `D300_A_IPC_RESP_FIRST`/`_LOG`；R61–R65 闭环 bit3→MOSI `cmd 0x03` 静态全链并定位 Task1 首阻塞点 `0x081622 wai_flg(4,0x2000)`（A flag4 外设事件源缺口） | `r50_spi_duplex.md`、`r58_checksum_unify.md`、`r61_tx_rearm.md`、`r65_task1_flag4_bit3.md` |
 | frbox 历史 | V1–V104（KI#1–#422）任务/flag/工具链结论保留在归档；当前实现以 QEMU 口径为准 | `docs/archive/known-issues-history.md` |
 
