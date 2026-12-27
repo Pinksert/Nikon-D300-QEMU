@@ -1,0 +1,663 @@
+{
+  "source": "simeonpilgrim/nikon-firmware-tools Java/Emulator/src/test/com/nikonhacker/emu/FrEmulatorTest.java",
+  "spec": "Fujitsu CM71-00101-5E / CM71-00104-3E",
+  "count": 44,
+  "vectors": [
+    {
+      "name": "testADD_A6",
+      "word": 42531,
+      "init_r": {
+        "2": 305419896,
+        "3": 2271560481
+      },
+      "init_special": {},
+      "init_ccr": 0,
+      "expect_r": {
+        "2": 305419896,
+        "3": 2576980377
+      },
+      "expect_special": {},
+      "expect_ccr": 8
+    },
+    {
+      "name": "testADD_A4",
+      "word": 42019,
+      "init_r": {
+        "3": 2576980375
+      },
+      "init_special": {},
+      "init_ccr": 0,
+      "expect_r": {
+        "3": 2576980377
+      },
+      "expect_special": {},
+      "expect_ccr": 8
+    },
+    {
+      "name": "testADD2",
+      "word": 42467,
+      "init_r": {
+        "3": 2576980377
+      },
+      "init_special": {},
+      "init_ccr": 0,
+      "expect_r": {
+        "3": 2576980375
+      },
+      "expect_special": {},
+      "expect_ccr": 9
+    },
+    {
+      "name": "testADDC",
+      "word": 42787,
+      "init_r": {
+        "2": 305419896,
+        "3": 2271560480
+      },
+      "init_special": {},
+      "init_ccr": 1,
+      "expect_r": {
+        "2": 305419896,
+        "3": 2576980377
+      },
+      "expect_special": {},
+      "expect_ccr": 8
+    },
+    {
+      "name": "testADDN_A2",
+      "word": 41507,
+      "init_r": {
+        "2": 305419896,
+        "3": 2271560481
+      },
+      "init_special": {},
+      "init_ccr": 0,
+      "expect_r": {
+        "2": 305419896,
+        "3": 2576980377
+      },
+      "expect_special": {},
+      "expect_ccr": 0
+    },
+    {
+      "name": "testADDN_A1",
+      "word": 40995,
+      "init_r": {
+        "3": 2576980375
+      },
+      "init_special": {},
+      "init_ccr": 0,
+      "expect_r": {
+        "3": 2576980377
+      },
+      "expect_special": {},
+      "expect_ccr": 0
+    },
+    {
+      "name": "testADDN2",
+      "word": 41443,
+      "init_r": {
+        "3": 2576980377
+      },
+      "init_special": {},
+      "init_ccr": 0,
+      "expect_r": {
+        "3": 2576980375
+      },
+      "expect_special": {},
+      "expect_ccr": 0
+    },
+    {
+      "name": "testSUB",
+      "word": 44067,
+      "init_r": {
+        "2": 305419896,
+        "3": 2576980377
+      },
+      "init_special": {},
+      "init_ccr": 0,
+      "expect_r": {
+        "2": 305419896,
+        "3": 2271560481
+      },
+      "expect_special": {},
+      "expect_ccr": 8
+    },
+    {
+      "name": "testSUBC",
+      "word": 44323,
+      "init_r": {
+        "2": 305419896,
+        "3": 2576980377
+      },
+      "init_special": {},
+      "init_ccr": 1,
+      "expect_r": {
+        "2": 305419896,
+        "3": 2271560480
+      },
+      "expect_special": {},
+      "expect_ccr": 8
+    },
+    {
+      "name": "testSUBN",
+      "word": 44579,
+      "init_r": {
+        "2": 305419896,
+        "3": 2576980377
+      },
+      "init_special": {},
+      "init_ccr": 0,
+      "expect_r": {
+        "2": 305419896,
+        "3": 2271560481
+      },
+      "expect_special": {},
+      "expect_ccr": 0
+    },
+    {
+      "name": "testCMP_AA",
+      "word": 43555,
+      "init_r": {
+        "2": 305419896,
+        "3": 305419896
+      },
+      "init_special": {},
+      "init_ccr": 0,
+      "expect_r": {
+        "2": 305419896,
+        "3": 305419896
+      },
+      "expect_special": {},
+      "expect_ccr": 4
+    },
+    {
+      "name": "testCMP_AAbis",
+      "word": 43555,
+      "init_r": {
+        "2": 2184468089,
+        "3": 2184468088
+      },
+      "init_special": {},
+      "init_ccr": 0,
+      "expect_r": {},
+      "expect_special": {},
+      "expect_ccr": 9
+    },
+    {
+      "name": "testCMP_A8",
+      "word": 43059,
+      "init_r": {
+        "3": 3
+      },
+      "init_special": {},
+      "init_ccr": 0,
+      "expect_r": {
+        "3": 3
+      },
+      "expect_special": {},
+      "expect_ccr": 4
+    },
+    {
+      "name": "testCMP2",
+      "word": 43475,
+      "init_r": {
+        "3": 4294967293
+      },
+      "init_special": {},
+      "init_ccr": 0,
+      "expect_r": {
+        "3": 4294967293
+      },
+      "expect_special": {},
+      "expect_ccr": 4
+    },
+    {
+      "name": "testAND_82",
+      "word": 33315,
+      "init_r": {
+        "2": 286326784,
+        "3": 269488144
+      },
+      "init_special": {},
+      "init_ccr": 0,
+      "expect_r": {
+        "2": 286326784,
+        "3": 269484032
+      },
+      "expect_special": {},
+      "expect_ccr": 0
+    },
+    {
+      "name": "testOR_92",
+      "word": 37411,
+      "init_r": {
+        "2": 286326784,
+        "3": 269488144
+      },
+      "init_special": {},
+      "init_ccr": 0,
+      "expect_r": {
+        "2": 286326784,
+        "3": 286330896
+      },
+      "expect_special": {},
+      "expect_ccr": 0
+    },
+    {
+      "name": "testEOR_9A",
+      "word": 39459,
+      "init_r": {
+        "2": 286326784,
+        "3": 269488144
+      },
+      "init_special": {},
+      "init_ccr": 0,
+      "expect_r": {
+        "2": 286326784,
+        "3": 16846864
+      },
+      "expect_special": {},
+      "expect_ccr": 0
+    },
+    {
+      "name": "testMUL",
+      "word": 44835,
+      "init_r": {
+        "2": 2,
+        "3": 2147483649
+      },
+      "init_special": {},
+      "init_ccr": 0,
+      "expect_r": {
+        "2": 2,
+        "3": 2147483649
+      },
+      "expect_special": {
+        "mdh": 4294967295,
+        "mdl": 2
+      },
+      "expect_ccr": 2
+    },
+    {
+      "name": "testMULU",
+      "word": 43811,
+      "init_r": {
+        "2": 2,
+        "3": 2147483649
+      },
+      "init_special": {},
+      "init_ccr": 0,
+      "expect_r": {
+        "2": 2,
+        "3": 2147483649
+      },
+      "expect_special": {
+        "mdh": 1,
+        "mdl": 2
+      },
+      "expect_ccr": 2
+    },
+    {
+      "name": "testMULH",
+      "word": 48931,
+      "init_r": {
+        "2": 4292655768,
+        "3": 19088743
+      },
+      "init_special": {},
+      "init_ccr": 0,
+      "expect_r": {
+        "2": 4292655768,
+        "3": 19088743
+      },
+      "expect_special": {
+        "mdl": 3979283240
+      },
+      "expect_ccr": 8
+    },
+    {
+      "name": "testMULUH",
+      "word": 47907,
+      "init_r": {
+        "2": 4292655768,
+        "3": 19088743
+      },
+      "init_special": {},
+      "init_ccr": 0,
+      "expect_r": {
+        "2": 4292655768,
+        "3": 19088743
+      },
+      "expect_special": {
+        "mdl": 848694056
+      },
+      "expect_ccr": 0
+    },
+    {
+      "name": "testLSL_B6",
+      "word": 46627,
+      "init_r": {
+        "2": 8,
+        "3": 4294967295
+      },
+      "init_special": {},
+      "init_ccr": 0,
+      "expect_r": {
+        "2": 8,
+        "3": 4294967040
+      },
+      "expect_special": {},
+      "expect_ccr": 9
+    },
+    {
+      "name": "testLSL_B4",
+      "word": 46211,
+      "init_r": {
+        "3": 4294967295
+      },
+      "init_special": {},
+      "init_ccr": 0,
+      "expect_r": {
+        "3": 4294967040
+      },
+      "expect_special": {},
+      "expect_ccr": 9
+    },
+    {
+      "name": "testLSL2",
+      "word": 46467,
+      "init_r": {
+        "3": 4294967295
+      },
+      "init_special": {},
+      "init_ccr": 0,
+      "expect_r": {
+        "3": 4278190080
+      },
+      "expect_special": {},
+      "expect_ccr": 9
+    },
+    {
+      "name": "testLSR_B2",
+      "word": 45603,
+      "init_r": {
+        "2": 8,
+        "3": 4294967295
+      },
+      "init_special": {},
+      "init_ccr": 0,
+      "expect_r": {
+        "2": 8,
+        "3": 16777215
+      },
+      "expect_special": {},
+      "expect_ccr": 1
+    },
+    {
+      "name": "testLSR_B0",
+      "word": 45187,
+      "init_r": {
+        "3": 4294967295
+      },
+      "init_special": {},
+      "init_ccr": 0,
+      "expect_r": {
+        "3": 16777215
+      },
+      "expect_special": {},
+      "expect_ccr": 1
+    },
+    {
+      "name": "testLSR2",
+      "word": 45443,
+      "init_r": {
+        "3": 4294967295
+      },
+      "init_special": {},
+      "init_ccr": 0,
+      "expect_r": {
+        "3": 255
+      },
+      "expect_special": {},
+      "expect_ccr": 1
+    },
+    {
+      "name": "testASR_BA",
+      "word": 47651,
+      "init_r": {
+        "2": 8,
+        "3": 4279238655
+      },
+      "init_special": {},
+      "init_ccr": 0,
+      "expect_r": {
+        "2": 8,
+        "3": 4294905855
+      },
+      "expect_special": {},
+      "expect_ccr": 9
+    },
+    {
+      "name": "testASR_B8",
+      "word": 47235,
+      "init_r": {
+        "3": 4279238655
+      },
+      "init_special": {},
+      "init_ccr": 0,
+      "expect_r": {
+        "3": 4294905855
+      },
+      "expect_special": {},
+      "expect_ccr": 9
+    },
+    {
+      "name": "testASR2",
+      "word": 47491,
+      "init_r": {
+        "3": 4043309055
+      },
+      "init_special": {},
+      "init_ccr": 0,
+      "expect_r": {
+        "3": 4294967280
+      },
+      "expect_special": {},
+      "expect_ccr": 9
+    },
+    {
+      "name": "testLDI8",
+      "word": 49683,
+      "init_r": {
+        "3": 0
+      },
+      "init_special": {},
+      "init_ccr": null,
+      "expect_r": {
+        "3": 33
+      },
+      "expect_special": {},
+      "expect_ccr": null
+    },
+    {
+      "name": "testMOV_8B",
+      "word": 35619,
+      "init_r": {
+        "2": 2271560481
+      },
+      "init_special": {},
+      "init_ccr": null,
+      "expect_r": {
+        "2": 2271560481,
+        "3": 2271560481
+      },
+      "expect_special": {},
+      "expect_ccr": null
+    },
+    {
+      "name": "testMOV_B7",
+      "word": 46931,
+      "init_r": {},
+      "init_special": {
+        "mdl": 2271560481
+      },
+      "init_ccr": null,
+      "expect_r": {
+        "3": 2271560481
+      },
+      "expect_special": {
+        "mdl": 2271560481
+      },
+      "expect_ccr": null
+    },
+    {
+      "name": "testMOV_B3",
+      "word": 45907,
+      "init_r": {
+        "3": 2271560481
+      },
+      "init_special": {},
+      "init_ccr": null,
+      "expect_r": {
+        "3": 2271560481
+      },
+      "expect_special": {
+        "mdl": 2271560481
+      },
+      "expect_ccr": null
+    },
+    {
+      "name": "testANDCCR",
+      "word": 33790,
+      "init_r": {},
+      "init_special": {},
+      "init_ccr": 21,
+      "expect_r": {},
+      "expect_special": {},
+      "expect_ccr": 20
+    },
+    {
+      "name": "testORCCR",
+      "word": 37648,
+      "init_r": {},
+      "init_special": {},
+      "init_ccr": 5,
+      "expect_r": {},
+      "expect_special": {},
+      "expect_ccr": 21
+    },
+    {
+      "name": "testADDSP",
+      "word": 41983,
+      "init_r": {
+        "15": 2147483648
+      },
+      "init_special": {},
+      "init_ccr": null,
+      "expect_r": {
+        "15": 2147483644
+      },
+      "expect_special": {},
+      "expect_ccr": null
+    },
+    {
+      "name": "testEXTSB",
+      "word": 38785,
+      "init_r": {
+        "1": 171
+      },
+      "init_special": {},
+      "init_ccr": null,
+      "expect_r": {
+        "1": 4294967211
+      },
+      "expect_special": {},
+      "expect_ccr": null
+    },
+    {
+      "name": "testEXTUB",
+      "word": 38801,
+      "init_r": {
+        "1": 4294967295
+      },
+      "init_special": {},
+      "init_ccr": null,
+      "expect_r": {
+        "1": 255
+      },
+      "expect_special": {},
+      "expect_ccr": null
+    },
+    {
+      "name": "testEXTSH",
+      "word": 38817,
+      "init_r": {
+        "1": 43981
+      },
+      "init_special": {},
+      "init_ccr": null,
+      "expect_r": {
+        "1": 4294945741
+      },
+      "expect_special": {},
+      "expect_ccr": null
+    },
+    {
+      "name": "testEXTUH",
+      "word": 38833,
+      "init_r": {
+        "1": 4294967295
+      },
+      "init_special": {},
+      "init_ccr": null,
+      "expect_r": {
+        "1": 65535
+      },
+      "expect_special": {},
+      "expect_ccr": null
+    },
+    {
+      "name": "testSRCH0",
+      "word": 38850,
+      "init_r": {
+        "2": 4231288440
+      },
+      "init_special": {},
+      "init_ccr": null,
+      "expect_r": {
+        "2": 6
+      },
+      "expect_special": {},
+      "expect_ccr": null
+    },
+    {
+      "name": "testSRCH1",
+      "word": 38866,
+      "init_r": {
+        "2": 3430008
+      },
+      "init_special": {},
+      "init_ccr": null,
+      "expect_r": {
+        "2": 10
+      },
+      "expect_special": {},
+      "expect_ccr": null
+    },
+    {
+      "name": "testSRCHC",
+      "word": 38882,
+      "init_r": {
+        "2": 4281620088
+      },
+      "init_special": {},
+      "init_ccr": null,
+      "expect_r": {
+        "2": 8
+      },
+      "expect_special": {},
+      "expect_ccr": null
+    }
+  ]
+}

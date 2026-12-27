@@ -1,0 +1,84 @@
+{
+  "round": 69,
+  "pass": 5,
+  "fail": 0,
+  "checks": [
+    [
+      "静态:58 条 RealOS syscall 服务号集合与第三方独立表一致",
+      true,
+      "local=58 ext=58 only_l=[] only_e=[]"
+    ],
+    [
+      "静态:58 条 syscall 服务名与参数签名逐条一致",
+      true,
+      "diffs=[]"
+    ],
+    [
+      "静态:事件标志与任务调度关键服务号对齐",
+      true,
+      "{'0xffffffd0': '?', '0xffffffd2': '?', '0xffffffe9': '?', '0xffffffd9': '?'}"
+    ],
+    [
+      "动态:44 条富士通官方手册独立向量在本地 CGEN 系引擎 100% 一致",
+      true,
+      "count=44 bad=[]"
+    ],
+    [
+      "动态:向量覆盖 ADD/SUB/AND/OR/EOR/MUL/LSL/LSR 等核心算术逻辑族",
+      true,
+      "['add', 'add2', 'addc', 'addn', 'addn2', 'addsp', 'and', 'andccr', 'asr', 'asr2', 'cmp', 'cmp2', 'eor', 'extsb', 'extsh', 'extub', 'extuh', 'ldi:8', 'lsl', 'lsl2', 'lsr', 'lsr2', 'mov', 'mul', 'mulh', 'mulu', 'muluh', 'or', 'orccr', 'srch0', 'srch1', 'srchc', 'sub', 'subc', 'subn']"
+    ]
+  ],
+  "infos": [
+    [
+      "SOURCE",
+      "第三方来源与富士通手册号见 vectors.json / syscalls.json"
+    ]
+  ],
+  "static": {
+    "local_syscalls": 58,
+    "ext_syscalls": 58,
+    "signature_diffs": 0
+  },
+  "dynamic": {
+    "vectors": 44,
+    "mnemonics": [
+      "add",
+      "add2",
+      "addc",
+      "addn",
+      "addn2",
+      "addsp",
+      "and",
+      "andccr",
+      "asr",
+      "asr2",
+      "cmp",
+      "cmp2",
+      "eor",
+      "extsb",
+      "extsh",
+      "extub",
+      "extuh",
+      "ldi:8",
+      "lsl",
+      "lsl2",
+      "lsr",
+      "lsr2",
+      "mov",
+      "mul",
+      "mulh",
+      "mulu",
+      "muluh",
+      "or",
+      "orccr",
+      "srch0",
+      "srch1",
+      "srchc",
+      "sub",
+      "subc",
+      "subn"
+    ],
+    "failed": []
+  }
+}

@@ -665,3 +665,11 @@
 - **清理**：全部替换为仓库相对路径、可移植环境变量或通用占位符（`<REPO>` / `<WORKSPACE>` / `<WORK>` / `<QEMU_BUILD>` / `<HOME>` / `<TEMP>` / `<FONTS>` / `<DOWNLOAD>`）；客户机固件内 `A:\B3000*.BIN` 路径、`$HOME/d300work` 可移植变量与代码转义/正则片段按豁免保留。复扫 0 处本地主机路径。
 - **强制规定**：新增 [`NO_LOCAL_PATHS.md`](NO_LOCAL_PATHS.md) 与确定性闸门 `qemu-fr/tools/check_local_paths.py`（正反对照均 PASS：全仓 0 处；负对照注入 `/mnt/<盘符>/...` 正确拦截 rc=1），给出可选 pre-commit 安装命令；README(.en) 文档索引与 KNOWN_ISSUES 基线同步引用。以后上传/提交文件须先跑该脚本至 PASS。
 - **验证**：`py_compile` 382 个 .py 0 语法错误、`bash -n` 129 个 .sh 0 语法错误、文档相对链接 808 条仅 1 处既有历史断链（`03-frbox.md`→`02-findings.md`）、`check_local_paths.py` PASS（1540 文件 0 处）；`gate_all.sh` 末尾 QEMU 候选路径由硬编码家目录改为 `$HOME/qemu/build-fr/qemu-system-fr`（可移植）。
+
+## Round 69（2026-12-27，第三方独立 FR 实现交叉校验，加固 Oracle↔QEMU 共模边界）
+- **依据**：按 [`docs/d300-open-source-references.md`](d300-open-source-references.md) §1 第一梯队「`nikon-firmware-tools` ① 第三方独立指令语义参照」与 §5「指令语义 / syscall 号核对」速查，引入 NikonHacker 的 Java 独立 FR 实现（基于富士通官方规格手册 `CM71-00101-5E`/`CM71-00104-3E`，与 GNU CGEN 不同源）；其 `FrSysCallEnvironment.java` 亦确认遵循 µITRON 3.0 语义。
+- **固化数据与结果**（`probe_r69_third_party_oracle.py` **5 PASS / 0 FAIL**，报告 [`r69_third_party_oracle.md`](../results/analysis/r69_third_party_oracle.md)，artifact `r69_third_party_oracle/{vectors.json,syscalls.json,r69_third_party_oracle.json}`）：
+  - 58/58 条 RealOS syscall 逐条一致：本地 `data/realos-systemcalls.properties` 与第三方 `realos-systemcalls.properties` 服务号集合、服务名、参数签名 0 差异。
+  - 44/44 条富士通官方手册自包含单指令向量在本地 CGEN 系 `emu/fr_emu.py` 100% 一致：从 `FrEmulatorTest.java` 提取，覆盖 ADD/ADDC/ADDN/SUB/SUBC/CMP/AND/OR/EOR/MUL/MULU/MULH/MULUH/LSL/LSR，核对 R0..R15、MDH/MDL 与 CCR 低 6 位，0 失配。解析踩坑：第三方测试混用十进制与十六进制字面量，正则须同时覆盖两类；`FrCPUState.MDL`/`MDH` 映射到 `cpu.mdl`/`cpu.mdh`。
+- **验证**：`py_compile` OK、`audit_assertions.py` 239 探针 0 FAIL / 75 既有 WARN（新探针无新增 WARN）、`check_local_paths.py` PASS（0 处本地路径）、`--spi-selftest` 20/20、`--spi-duplex` 默认 PASS、`probe_acpu_uarts.py` 7/7、`probe_r68_uart_bgr_timing.py` 10/10、文档链接 0 broken（除既有历史 1 处）。未改 C/H、默认路径零改动，按约定未跑全量 `gate_all.sh`。
+- **仍开放**：P1 自然事件源缺口（flag4/flag9 外设写者）与 A Task8/B tid8 自然外设事件源；本轮第三方 µITRON 3.0 语义参照可供后续判断等待队列/清除模式是否为模型偏差。

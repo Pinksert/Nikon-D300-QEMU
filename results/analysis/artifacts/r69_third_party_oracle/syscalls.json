@@ -1,0 +1,238 @@
+{
+  "source": "simeonpilgrim/nikon-firmware-tools Java/Emulator/src/main/com/nikonhacker/disassembly/fr/realos-systemcalls.properties",
+  "count": 58,
+  "syscalls": {
+    "ffffff54": {
+      "name": "sys_trcv_msg",
+      "signature": "R5 [IN mailbox_id], R6 [IN timeout], R12 [OUT err_code], R13 [OUT ptr_to_pk_msg]"
+    },
+    "ffffff55": {
+      "name": "sys_twai_sem",
+      "signature": "R4 [IN sem_id], R5 [IN timeout], R12 [OUT err_code]"
+    },
+    "ffffff56": {
+      "name": "sys_twai_flg",
+      "signature": "R5 [IN flag_id], R6 [IN wai_pattern], R7 [IN wait_flag_mode], R12 [OUT err_code], R13 [IN timeout; OUT flag_pattern]"
+    },
+    "ffffff59": {
+      "name": "sys_tget_blf",
+      "signature": "R5 [IN mempool_f_id], R6 [IN timeout], R12 [OUT err_code], R13 [OUT blk_f_start]"
+    },
+    "ffffff71": {
+      "name": "sys_rel_blk",
+      "signature": "R4 [IN mempool_id], R5 [OUT blk_start], R12 [OUT err_code]"
+    },
+    "ffffff73": {
+      "name": "sys_get_blk",
+      "signature": "R5 [IN mempool_id], R6 [IN blk_size], R12 [OUT err_code], R13 [OUT blk_start]"
+    },
+    "ffffff74": {
+      "name": "sys_ref_mpl",
+      "signature": "R4 [IN ptr_to_pk_rmempool], R5 [IN mempool_id], R12 [OUT err_code]"
+    },
+    "ffffff94": {
+      "name": "sys_prcv_msg",
+      "signature": "R5 [IN mailbox_id], R12 [OUT err_code], R13 [OUT ptr_to_pk_msg]"
+    },
+    "ffffff95": {
+      "name": "sys_preq_sem",
+      "signature": "R4 [IN sem_id], R12 [OUT err_code]"
+    },
+    "ffffff96": {
+      "name": "sys_pol_flg",
+      "signature": "R5 [IN flag_id], R6 [IN wai_pattern], R7 [IN wait_flag_mode], R12 [OUT err_code], R13 [OUT flag_pattern]"
+    },
+    "ffffff98": {
+      "name": "sys_pget_blk",
+      "signature": "R5 [IN mempool_id], R6 [IN blk_size], R12 [OUT err_code], R13 [OUT blk_start]"
+    },
+    "ffffff99": {
+      "name": "sys_pget_blf",
+      "signature": "R5 [IN mempool_f_id], R12 [OUT err_code], R13 [OUT blk_f_start]"
+    },
+    "ffffffa2": {
+      "name": "sys_act_cyc",
+      "signature": "R4 [IN cycno], R5 [IN cycact], R12 [OUT err_code]"
+    },
+    "ffffffa3": {
+      "name": "sys_ret_tmr",
+      "signature": ""
+    },
+    "ffffffa4": {
+      "name": "sys_ref_cyc",
+      "signature": "R4 [IN ptr_to_pk_rcyc], R5 [IN cycno], R12 [OUT err_code]"
+    },
+    "ffffffa5": {
+      "name": "sys_ref_alm",
+      "signature": "R4 [IN ptr_to_pk_ralm], R5 [IN almno], R12 [OUT err_code]"
+    },
+    "ffffffa6": {
+      "name": "sys_def_cyc",
+      "signature": "R4 [IN cycno], R5 [IN ptr_to_pk_dcyc], R12 [OUT err_code]"
+    },
+    "ffffffa7": {
+      "name": "sys_def_alm",
+      "signature": "R4 [IN almno], R5 [IN ptr_to_pk_dalm], R12 [OUT err_code]"
+    },
+    "ffffffab": {
+      "name": "sys_dly_tsk",
+      "signature": "R4 [IN dly_tim], R12 [OUT err_code]"
+    },
+    "ffffffac": {
+      "name": "sys_get_tim",
+      "signature": "R4 [IN ptr_to_pk_tim], R12 [OUT err_code]"
+    },
+    "ffffffad": {
+      "name": "sys_set_tim",
+      "signature": "R4 [IN ptr_to_pk_tim], R12 [OUT err_code]"
+    },
+    "ffffffb1": {
+      "name": "sys_rel_blf",
+      "signature": "R4 [IN mempool_f_id], R5 [OUT blk_f_start], R12 [OUT err_code]"
+    },
+    "ffffffb3": {
+      "name": "sys_get_blf",
+      "signature": "R5 [IN mempool_f_id], R12 [OUT err_code], R13 [OUT blk_f_start]"
+    },
+    "ffffffb4": {
+      "name": "sys_ref_mpf",
+      "signature": "R4 [IN ptr_to_pk_rmempool_f], R5 [IN mempool_f_id], R12 [OUT err_code]"
+    },
+    "ffffffbb": {
+      "name": "sys_ret_int",
+      "signature": ""
+    },
+    "ffffffbc": {
+      "name": "sys_ref_ilm",
+      "signature": "R12 [OUT err_code], R13 [OUT ilmask]"
+    },
+    "ffffffbd": {
+      "name": "sys_chg_ilm",
+      "signature": "R4 [IN ilmask], R12 [OUT err_code]"
+    },
+    "ffffffc1": {
+      "name": "sys_snd_msg",
+      "signature": "R4 [IN mailbox_id], R5 [IN ptr_to_pk_msg], R12 [OUT err_code]"
+    },
+    "ffffffc3": {
+      "name": "sys_rcv_msg",
+      "signature": "R5 [IN mailbox_id], R12 [OUT err_code], R13 [OUT ptr_to_pk_msg]"
+    },
+    "ffffffc4": {
+      "name": "sys_ref_mbx",
+      "signature": "R4 [IN ptr_to_pk_rmbx], R5 [IN mailbox_id], R12 [OUT err_code]"
+    },
+    "ffffffc9": {
+      "name": "sys_sig_sem",
+      "signature": "R4 [IN sem_id], R12 [OUT err_code]"
+    },
+    "ffffffcb": {
+      "name": "sys_wai_sem",
+      "signature": "R4 [IN sem_id], R12 [OUT err_code]"
+    },
+    "ffffffcc": {
+      "name": "sys_ref_sem",
+      "signature": "R4 [IN ptr_to_pk_rsem], R5 [IN sem_id], R12 [OUT err_code]"
+    },
+    "ffffffd0": {
+      "name": "sys_set_flg",
+      "signature": "R4 [IN flag_id], R5 [IN set_pattern], R12 [OUT err_code]"
+    },
+    "ffffffd1": {
+      "name": "sys_clr_flg",
+      "signature": "R4 [IN flag_id], R5 [IN clr_pattern], R12 [OUT err_code]"
+    },
+    "ffffffd2": {
+      "name": "sys_wai_flg",
+      "signature": "R5 [IN flag_id], R6 [IN wai_pattern], R7 [IN wait_flag_mode], R12 [OUT err_code], R13 [OUT flag_pattern]"
+    },
+    "ffffffd4": {
+      "name": "sys_ref_flg",
+      "signature": "R4 [IN ptr_to_pk_rflg], R5 [IN flag_id], R12 [OUT err_code]"
+    },
+    "ffffffd8": {
+      "name": "sys_can_wup",
+      "signature": "R4 [IN tsk_id], R12 [OUT err_code], R13 [OUT wakeup_count]"
+    },
+    "ffffffd9": {
+      "name": "sys_wup_tsk",
+      "signature": "R4 [IN tsk_id], R12 [OUT err_code]"
+    },
+    "ffffffda": {
+      "name": "sys_slp_tsk",
+      "signature": "R12 [OUT err_code]"
+    },
+    "ffffffdb": {
+      "name": "sys_tslp_tsk",
+      "signature": "R4 [IN timeout], R12 [OUT err_code]"
+    },
+    "ffffffdc": {
+      "name": "sys_frsm_tsk",
+      "signature": "R4 [IN tsk_id], R12 [OUT err_code]"
+    },
+    "ffffffdd": {
+      "name": "sys_rsm_tsk",
+      "signature": "R4 [IN tsk_id], R12 [OUT err_code]"
+    },
+    "ffffffdf": {
+      "name": "sys_sus_tsk",
+      "signature": "R4 [IN tsk_id], R12 [OUT err_code]"
+    },
+    "ffffffe1": {
+      "name": "sys_rel_wai",
+      "signature": "R4 [IN tsk_id], R12 [OUT err_code]"
+    },
+    "ffffffe2": {
+      "name": "sys_dis_dsp",
+      "signature": "R12 [OUT err_code]"
+    },
+    "ffffffe3": {
+      "name": "sys_ena_dsp",
+      "signature": "R12 [OUT err_code]"
+    },
+    "ffffffe4": {
+      "name": "sys_rot_rdq",
+      "signature": "R4 [IN tsk_prio], R12 [OUT err_code]"
+    },
+    "ffffffe5": {
+      "name": "sys_chg_pri",
+      "signature": "R4 [IN tsk_id], R5 [IN tsk_prio], R12 [OUT err_code]"
+    },
+    "ffffffe7": {
+      "name": "sys_ter_tsk",
+      "signature": "R4 [IN tsk_id], R12 [OUT err_code]"
+    },
+    "ffffffe8": {
+      "name": "sys_get_tid",
+      "signature": "R12 [OUT err_code], R13 [OUT tsk_id]"
+    },
+    "ffffffe9": {
+      "name": "sys_sta_tsk",
+      "signature": "R4 [IN tsk_id], R5 [IN tsk_param], R12 [OUT err_code]"
+    },
+    "ffffffeb": {
+      "name": "sys_ext_tsk",
+      "signature": "R12 [OUT err_code]"
+    },
+    "ffffffec": {
+      "name": "sys_ref_tsk",
+      "signature": "R4 [IN ptr_to_pk_rtsk], R5 [IN tsk_id], R12 [OUT err_code]"
+    },
+    "fffffff0": {
+      "name": "sys_get_ver",
+      "signature": "R4 [IN ptr_to_pk_ver], R12 [OUT err_code]"
+    },
+    "fffffff4": {
+      "name": "sys_ref_sys",
+      "signature": "R4 [IN ptr_to_pk_rsys], R12 [OUT err_code]"
+    },
+    "fffffff8": {
+      "name": "sys_loc_cpu",
+      "signature": "R12 [OUT err_code]"
+    },
+    "fffffff9": {
+      "name": "sys_unl_cpu",
+      "signature": "R12 [OUT err_code]"
+    }
+  }
+}

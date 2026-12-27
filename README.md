@@ -47,9 +47,9 @@
 
 ## 当前状态
 
-**最新提交**：Round 68（2026-12-27）——依据 [`docs/d300-open-source-references.md`](docs/d300-open-source-references.md) 第一梯队 Infineon FR60 MB91470/480 硬件手册 `b=Φ/(v+1)` 一手公式，把 A-CPU UART BGR 从「仅记日志」落地为默认关的分频时序模型（`D300_A_UART_BGR_TIMING=1` / `D300_A_UART_CLK_HZ` 默认 16MHz，10 位异步帧时长驱动 RX/TX 定时器）；真实 QEMU 捕获 UART0/1/3 固件 BGR `0x1457`/`0x000f`/`0x0031` 并按公式缩放，`probe_r68_uart_bgr_timing.py` **10 PASS / 0 FAIL**，`-Werror` 编译全绿、默认路径零改动。当前主线：A↔B 已确认为 1 字节全双工 SPI 移位寄存器，`cmd 0x02` 双固件自然通过；`cmd 0x03+` 推进收敛到 `[0x41A5E]` 自然推进到 cmd5/cmd7、Task8 自然激活与 A Task8 / B tid8 外设事件源缺口；P2 外设时序按外部一手规格逐项加固（Φ 真机未测定、自主逐位波形仍开放）。
+**最新提交**：Round 69（2026-12-27）——依据 [`docs/d300-open-source-references.md`](docs/d300-open-source-references.md) 第一梯队 `nikon-firmware-tools` 第三方独立 FR 实现（Java，基于富士通官方手册，与 CGEN 不同源），把 58 条 RealOS syscall 表与 44 条官方手册单指令语义向量固化为离线交叉校验：本地 syscall 58/58 逐条一致、CGEN 系 Oracle 重放 44/44 向量 0 失配，闭合「第三方独立实现 ↔ CGEN Oracle ↔ QEMU」共模证据边界（`probe_r69_third_party_oracle.py` **5 PASS / 0 FAIL**，未改 C/H）。当前主线：A↔B 已确认为 1 字节全双工 SPI 移位寄存器，`cmd 0x02` 双固件自然通过；`cmd 0x03+` 推进收敛到 `[0x41A5E]` 自然推进到 cmd5/cmd7、Task8 自然激活与 A Task8 / B tid8 外设事件源缺口；P2 外设时序已按 FR60 手册落地 BGR 分频模型（Φ 真机未测定、自主逐位波形仍开放）。**上传硬性规定**：全仓禁止本地路径，提交前跑 `check_local_paths.py` 至 PASS（见 [`NO_LOCAL_PATHS.md`](docs/NO_LOCAL_PATHS.md)）。
 
-**文档分工（README 不随轮次膨胀）**：本文件只维护当前状态与入口，不逐轮追加长段落；活跃问题与验证边界见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，Round 2–68 逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)，逐轮取证明细见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md)。
+**文档分工（README 不随轮次膨胀）**：本文件只维护当前状态与入口，不逐轮追加长段落；活跃问题与验证边界见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，Round 2–69 逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)，逐轮取证明细见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md)。
 
 ## 快速开始
 
@@ -190,7 +190,7 @@ qemu-system-fr -M d300-b -bios data/B3000111.bin \
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | 工程交接与逆向专题（含 [环境变量全表](qemu-fr/docs/device-env-vars.md)、[工具清单](qemu-fr/docs/tools-inventory.md)、显示控制器、设备验收、RealOS 调度长文） | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 逐轮交接 · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
 | [`docs/`](docs/README.md) | 阶段文档、升级链归档与 [`progress-log.md`](docs/progress-log.md)（Round 2–50 完整进展日志） | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) · [`ghidra-reconstruction.md`](docs/ghidra-reconstruction.md)（仓库外 `<WORKSPACE>/gh\` 的 Ghidra 11.3.2 重建映射：FR 基址 `0x80000`/`0x40000`、11 个持久项目、函数表与模拟器锚点对照） · [`d300-open-source-references.md`](docs/d300-open-source-references.md)（可完善本模拟器的外部开源项目汇总：三梯队分级、按本地开放缺口速查、已集成/明确排除项） · [`NO_LOCAL_PATHS.md`](docs/NO_LOCAL_PATHS.md)（**强制规定**：上传/提交文件禁止涉及本地路径，提交前跑 `check_local_paths.py` 校验） |
-| [`results/analysis/`](results/analysis/README.md) | **229 篇专题报告** + [屏幕画廊](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
+| [`results/analysis/`](results/analysis/README.md) | **230 篇专题报告** + [屏幕画廊](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
 | [`results/`](results/README.md) | 真机 PTP 探测、RealOS 活跃统计、历史 `frbox/` 存档 | [`results/README.md`](results/README.md) |
 | 根目录 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 已知问题 · [`BUILD.md`](BUILD.md) 构建入口与历史 · [`data/README.md`](data/README.md) 固件说明 · [`emu/NOTICE.md`](emu/NOTICE.md) 许可证 | — |
 
