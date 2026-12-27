@@ -7,13 +7,13 @@
 
 > **The only runtime is QEMU 8.2+ `fr-softmmu` (`qemu-system-fr`)**, supporting both Nikon D300 A/B big-endian firmware sections (`-M d300-a` / `-M d300-b`). The early pure-Python implementation `emu/frbox` is kept only as a **read-only Oracle** for generating golden snapshots and verification baselines.
 
-| Area | Status (2026-12-27, Round 66) |
+| Area | Status (2026-12-27, Round 67) |
 | --- | --- |
 | Instructions & semantics | 168/168 encodings covered; A/B golden snapshots **35/35 bit-exact**; checkpoints **13/13**; zero difference in per-instruction PC sequences |
 | Firmware upgrade chain | Full chain runs without ROM substitutes (`0x17AC50` → record area written → main upgrade → image rewritten); fault/power-off/negative-path/timing profiles all covered by regression |
 | Display & operation | 180 real firmware contexts rendered as 640×480 8bpp screens; Web console + live-cmd menu mapping (71 states / 768 bindings); [screen gallery](results/analysis/ui_gallery.html) |
 | Dual-CPU IPC & protocol | A↔B confirmed as a **1-byte full-duplex SPI shift register**; `cmd 0x02` passes naturally on both firmwares (zero synthetic bytes, `D300_A_UART3_TX_ANY_RX=1`); integrated into `d300_ab_bridge.py` as `--spi-duplex` with continuous clocking, B-side TX poll/response and A-side length/check gates dynamically closed |
-| Full acceptance | `qemu-fr/tools/gate_all.sh` **71/71 dimensions pass, 0 SKIP, 0 FAIL** (`SPEC=37 PARITY=8 BASELINE=5 STUB=21`); `audit_assertions.py` audits **235 probes: 0 FAIL / 75 existing WARN** |
+| Full acceptance | `qemu-fr/tools/gate_all.sh` **71/71 dimensions pass, 0 SKIP, 0 FAIL** (`SPEC=37 PARITY=8 BASELINE=5 STUB=21`); `audit_assertions.py` audits **236 probes: 0 FAIL / 75 existing WARN** |
 
 ## Contents
 
@@ -47,9 +47,9 @@ Three hard rules (effective since 2026-12-06):
 
 ## Current status
 
-**Latest commit**: Round 66 (2026-12-27) — closed A Task1's remaining startup gate sequence `G1 0x081622 wai_flg(4,0x2000)` → `G2 0x081654 wai_flg(9,0x1000)` → `G3 0x081680 wai_flg(9,0x100)` and post-gate branches; live dual-CPU staged diagnosis pinned the exact reason R65's single-event injection fell short to the second gate G2, whose upstream `set_flg(9,0x1000)` (`0x0825F8`/`0x082618`) has 0 natural hits; `probe_r66_task1_flag9_gates.py` **21 PASS / 0 FAIL**, no C/H change, default path untouched. Main line: A↔B is confirmed to be a 1-byte full-duplex SPI shift register with `cmd 0x02` passing naturally on both firmwares; `cmd 0x03+` advance converges onto natural modeling of A's flag4/flag9 peripheral event sources and the external-event-source gap in A Task8 / B tid8.
+**Latest commit**: Round 67 (2026-12-27) — closed A Task1's G2 upstream event-source chain: boot chain `0x081516`→`0x0AD144` installs a 1-based callback table `[0x3F15C+4*slot]`; dispatcher `0x0AD112` indexes `[0x41A5E]`×12 + `0x0E6908` for the command entry and its byte+3 for the slot → `call r0`; cmd7→`0x0825DC` and cmd5→`0x0825FC` form a two-party AND handshake on `[0x3F0EA]` bits 4/5 before `set_flg(9,0x1000)` releases G2, while natural `[0x41A5E]` stuck at 2 leaves both callbacks at 0 hits; a live dual-CPU counterfactual injecting `set_flg(9,0x1100)` once drove the firmware's own chain G1→G2→G3→post-gate→`0x09DF96` bit3 set for the first time (no cmd 0x03 emitted, recorded as boundary); `probe_r67_callback_g2_chain.py` **39 PASS / 0 FAIL**, no C/H change, default path untouched. Main line: A↔B is confirmed to be a 1-byte full-duplex SPI shift register with `cmd 0x02` passing naturally on both firmwares; `cmd 0x03+` advance converges onto natural `[0x41A5E]` progression to cmd5/cmd7, Task8 activation, and the external-event-source gap in A Task8 / B tid8.
 
-**Documentation split (README must not bloat per round)**: this file keeps only the current status and entry points, with no per-round long paragraphs; active issues and verification boundaries are in [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md), the Round 2–66 per-round log is in [`docs/progress-log.md`](docs/progress-log.md), and per-round forensic details are in [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md).
+**Documentation split (README must not bloat per round)**: this file keeps only the current status and entry points, with no per-round long paragraphs; active issues and verification boundaries are in [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md), the Round 2–67 per-round log is in [`docs/progress-log.md`](docs/progress-log.md), and per-round forensic details are in [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md).
 
 ## Quick start
 

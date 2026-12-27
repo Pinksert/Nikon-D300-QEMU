@@ -632,3 +632,11 @@
 - **基线同步**：`wsl_build.sh` 默认 `QEMU_VER=v8.2.9`、`wsl_probe.sh` 探测 tag、`BUILD.md`、`README.md(.en.md)`、`qemu-fr/README.md` 的克隆说明同步为 v8.2.9（历史实测记录中的 8.2.0 保留不动）。
 - **全量 gate 验收（8.2.9 底座）**：首跑 71 维中 3 维失败（`VNC 真实画面`/`实时操作事件`/`可操作界面`，均 QEMU 提前退出 rc=1）——根因是从 `qemu829` 重命名为 `qemu` 后 `build-fr/qemu-bundle` 下 114 条软链仍指向旧绝对路径，VNC keymap `en-us` 断链致 `-vnc` 失败；修复全部软链目标后单独复跑 3 维全 PASS，合并 **71/71 全绿**，非 8.2.9 代码回归。
 - **GitHub release 维护**：① 用 8.2.9 重编并 strip 的二进制（含 R62/R64 最新 C 开关）重打包更新 `v7df5ff6`（资产 2429920 B，中文页面说明与中文 `README_RELEASE.md`，SHA256SUMS 两项 OK）；② 删除旧 release `v3cd3871`（HTTP 204），远端现仅剩 `v7df5ff6`。
+
+## Round 67（2026-12-27）
+
+- **闭环 G2 上游事件源链 `[0x41A5E]` → 命令回调表 → `[0x3F0EA]` 双边 AND 握手，真实双机首次经固件自身链置起 bit3**（`probe_r67_callback_g2_chain.py` **39 PASS / 0 FAIL**；静态 26、动态 13，报告 [`r67_callback_g2_chain.md`](../results/analysis/r67_callback_g2_chain.md)）：
+  - 静态 89 条关键指令字逐条核验：启动链 `0x081516`→`0x0AD144` 安装 1-based 回调表 `[0x3F15C+4*slot]`（slot0=0，slot1..8=`0x082572`/`0x0825DC`/`0x0825FC`/`0x08261C`/`0x082632`/`0x082650`/`0x0880AC`/`0x09EBE0`）；分发器 `0x0AD112..0x0AD13E`（表与分发器及唯一调用者 Task8 `0x0ACC9C` 由 R20-A 建立）以 `[0x41A5E]`×12 + `0x0E6908` 取命令项、项+3 字节取 slot → `call r0`；cmd7(`0x0E695C+3=2`)→`0x0825DC`、cmd5(`0x0E6944+3=3`)→`0x0825FC`。两回调按 `borh`/`btsth` 掩码 `(u4<<4)&0xFF` 置 `[0x3F0EA]` bit4/bit5 后互测对方位（AND 握手）才 `set_flg(9,0x1000)`（仅 `0x0825F8`/`0x082618` 两处）释放 Task1 G2 `0x081654`。
+  - 真实双机 natural：回调表自然安装（`0x081516`/`0x0AD144` 各 1），`0x0AD12A` 2 次仅 cmd1(`0xE6914`)/cmd2(`0xE6920`)，`0x0AD13E call r0` 1 次且 `r0=0x082572`/`r4=0xE6914`/`r13=4`，`0x082572`=1、`0x0825DC`/`0x0825FC` 全 0，G1/G2/bit3 入口全 0；natural `[0x41A5E]` 卡 2 使 cmd5/cmd7 永不分发，把 R55「`[0x41A5E]` 卡 2」与 R66「G2 上游无自然写者」闭合为同一因果链。
+  - 反事实 `setflg-on-pc=0x081622 / setflg-id=9 / setflg-bits=0x1100`（真实 `sys_set_flg`、不覆写 SDRAM）首次经固件自身链打通 `0x081624`/`0x081656`/`0x081682`/`0x081684`/`0x081692`/`0x08169E`/`0x0816A4`/`0x0816E2`/`0x09DC94`/`0x09DF96` 各 1 命中（`0x09DF96` r0=`0x3F8C6`/r12=`0x3F916`/r4=1 置起 bit3）。边界如实记录：早期注入下 `0x0ACE44` r0=0、`0x0AD658` r13=0、`b_count=8`、`cmd02_windows=[]`、`spi_xfers=0`（Task8/IPC 窗口未建立，未发 cmd 0x03）。
+- 未改 C/H、默认路径零改动；快速验证全绿（`py_compile` OK、`audit_assertions.py` 236 探针 0 FAIL / 75 既有 WARN、`audit_boundaries.py` device_vars=182/undocumented_device=31、`--spi-selftest` 20/20、`--spi-duplex` 默认 PASS、链接 0 broken）；按用户约定未跑全量 `gate_all.sh`。

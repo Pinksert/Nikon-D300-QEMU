@@ -7,13 +7,13 @@
 
 > **唯一运行时为 QEMU 8.2+ `fr-softmmu`（`qemu-system-fr`）**，支持 Nikon D300 A/B 两段大端序固件（`-M d300-a` / `-M d300-b`）。早期纯 Python 实现 `emu/frbox` 仅保留为**只读 Oracle**，用于生成黄金快照与校验基准。
 
-| 维度 | 现状（2026-12-27，Round 66） |
+| 维度 | 现状（2026-12-27，Round 67） |
 | --- | --- |
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
 | 双机 IPC 与协议 | A↔B 确认为 **1 字节全双工 SPI 移位寄存器**；`cmd 0x02` 双固件自然通过（零合成字节，`D300_A_UART3_TX_ANY_RX=1`）；已作为 `--spi-duplex` 合入 `d300_ab_bridge.py` 并持续供时钟，B 侧 TX poll/响应与 A 侧长度门/校验门均动态闭环 |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **235 个探针 0 FAIL / 75 条既有 WARN** |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **236 个探针 0 FAIL / 75 条既有 WARN** |
 
 ## 目录
 
@@ -47,9 +47,9 @@
 
 ## 当前状态
 
-**最新提交**：Round 66（2026-12-27）——闭环 A Task1 启动链剩余门控序列 `G1 0x081622 wai_flg(4,0x2000)` → `G2 0x081654 wai_flg(9,0x1000)` → `G3 0x081680 wai_flg(9,0x100)` 及门后分支，真实双机分级诊断坐实 R65「单一事件不足」的确切原因是第二道门 G2，且 G2 上游 `set_flg(9,0x1000)`（`0x0825F8`/`0x082618`）natural 0 命中；`probe_r66_task1_flag9_gates.py` **21 PASS / 0 FAIL**，未改 C/H、默认路径零改动。当前主线：A↔B 已确认为 1 字节全双工 SPI 移位寄存器，`cmd 0x02` 双固件自然通过；`cmd 0x03+` 推进收敛到 A 侧 flag4/flag9 外设事件源自然建模，以及 A Task8 / B tid8 自然外设事件源缺口。
+**最新提交**：Round 67（2026-12-27）——闭环 A Task1 G2 上游事件源链：启动链 `0x081516`→`0x0AD144` 安装 1-based 回调表 `[0x3F15C+4*slot]`，`0x0AD112` 分发器以 `[0x41A5E]`×12+`0x0E6908` 取命令项、项+3 字节取 slot → `call r0`；cmd7→`0x0825DC`、cmd5→`0x0825FC` 双边 AND 握手置齐 `[0x3F0EA]` bit4/bit5 才 `set_flg(9,0x1000)` 释放 G2，natural `[0x41A5E]` 卡 2 致两回调 0 命中；真实双机反事实一次性投 `set_flg(9,0x1100)` 首次经固件自身链打通 G1→G2→G3→门后→`0x09DF96` bit3 置位（未发 cmd 0x03，记为边界）；`probe_r67_callback_g2_chain.py` **39 PASS / 0 FAIL**，未改 C/H、默认路径零改动。当前主线：A↔B 已确认为 1 字节全双工 SPI 移位寄存器，`cmd 0x02` 双固件自然通过；`cmd 0x03+` 推进收敛到 `[0x41A5E]` 自然推进到 cmd5/cmd7、Task8 自然激活与 A Task8 / B tid8 外设事件源缺口。
 
-**文档分工（README 不随轮次膨胀）**：本文件只维护当前状态与入口，不逐轮追加长段落；活跃问题与验证边界见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，Round 2–66 逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)，逐轮取证明细见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md)。
+**文档分工（README 不随轮次膨胀）**：本文件只维护当前状态与入口，不逐轮追加长段落；活跃问题与验证边界见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，Round 2–67 逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)，逐轮取证明细见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md)。
 
 ## 快速开始
 

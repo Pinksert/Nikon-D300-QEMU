@@ -518,3 +518,9 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | 报告 | 计数 | 结论摘要 |
 |---|---|---|
 | [r66_task1_flag9_gates.md](r66_task1_flag9_gates.md) | 21 PASS / 0 FAIL | 闭环 A Task1 启动链剩余门控序列并坐实 R65「单一事件不足」的确切原因：静态 90 条关键指令字核验三道 `wai_flg(mode=2)` 门 G1 `0x081622(4,0x2000)`→`0x081624`、G2 `0x081654(9,0x1000)`→`0x081656`、G3 `0x081680(9,0x100)`→`0x081682` 及门后 `clr_flg(9,~0x100)`/`set_flg(1,0x200)`/`0x08169E call 0x82E2A`/两道 `r8` 跳过条件→`0x0816E2` bit3 入口；G2 上游 `set_flg(9,0x1000)` 全镜像恰 2 处 `0x0825F8`/`0x082618`（`[0x3F0EA]` bit5/bit4 门控），G3 上游 `set_flg(9,0x100)` 10 处。真实双机 natural G2/G3/上游全 0；分级诊断仅投 `setflg-on-pc=0x081622 / id=4 / bits=0x2000` 精确解除 G1 后停在 G2——`0x081654` 命中 1 次且 `r5=9,r6=0x1000,r7=2,r12=0xFFFFFFD2`、`0x081656`=0、A 未发 Clock 0；`evtat-on-pc=0x080588` 在 ISR 上下文嵌套破坏派发如实记为边界。未改 C/H、默认路径零改动 |
+
+## Round 67 新增（2026-12-27）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r67_callback_g2_chain.md](r67_callback_g2_chain.md) | 39 PASS / 0 FAIL | 闭环 A Task1 G2 上游事件源链：静态 89 条关键指令字核验启动链 `0x081516`→`0x0AD144` 安装 1-based 回调表 `[0x3F15C+4*slot]`、`0x0AD112..0x0AD13E` 分发器以 `[0x41A5E]`×12+`0x0E6908` 项+3 字节取 slot → `call r0`；cmd7→`0x0825DC`、cmd5→`0x0825FC` 按 `borh`/`btsth` 掩码 `(u4<<4)&0xFF` 置 `[0x3F0EA]` bit4/bit5 互测（双边 AND 握手）才 `set_flg(9,0x1000)` 释放 G2（表与分发器及唯一调用者 Task8 `0x0ACC9C` 由 R20-A 建立，本轮新增精确映射/AND 握手与动态闭环）。真实双机 natural 仅分发 cmd1/cmd2（回调 `0x0825DC`/`0x0825FC` 全 0），把 R55 `[0x41A5E]` 卡 2 与 R66 G2 阻塞闭合为同一因果链；反事实 `setflg-on-pc=0x081622 / id=9 / bits=0x1100` 首次经固件自身链打通 G1→G2→G3→门后→`0x09DF96` bit3 置位，早期注入下 Task8/IPC 窗口未建立未发 cmd 0x03 记为边界。未改 C/H、默认路径零改动 |
