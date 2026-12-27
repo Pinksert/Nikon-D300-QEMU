@@ -1,5 +1,6 @@
 # 上传文件禁止本地路径（强制规定）
 
+> 本规定是 [`UPLOAD_RULES.md`](UPLOAD_RULES.md) 两条上传硬性规定中的「规定 2」；「规定 1」要求每次上传必须同步更新 `README.md`。两条统一由 `qemu-fr/tools/check_upload_rules.py` 校验。
 > 生效日期：2026-12-27
 > 适用范围：本仓库所有已上传 / 已提交 / 待提交文件（代码、脚本、文档、报告、日志、JSON 工件、模板等）
 > 强制校验：`python3 qemu-fr/tools/check_local_paths.py`（退出码 0 才允许上传/提交）

@@ -681,3 +681,10 @@
 - **验证**：`ninja -C "$QEMU_SRC/build-fr" qemu-system-fr`（`-Werror`）全绿；`--spi-selftest` 20/20、`--spi-duplex` 默认 PASS、`probe_acpu_uarts.py` 7/7、`probe_r68_uart_bgr_timing.py` 10/10、`check_local_paths.py` PASS（0 处本地路径）、`audit_assertions.py` 240 探针 0 FAIL / 75 既有 WARN、`audit_boundaries.py` device_vars=186（+2 旋钮已入文档）/ undocumented_device=31、文档链接 0 broken（除既有历史 1 处）。按约定未跑全量 `gate_all.sh`。
 - **踩坑**：`bgr_min_v` 初版上限 15/1024 会把反事实值 16/6000 回退为默认 4，放宽至 65535；`BGR-TIMING` 新增字段须置于行尾以保持 R68 正则兼容；反事实下限须高于固件全部 BGR（最大 5207）。
 - **仍开放**：v>=3/v>=4 口径差异未做 D300 真机硅级测定；FR60 FCR/FSR 的 RXL 触发级编码与 D300 A 侧 UART 私有布局（`+0x0c` 直接字节阈值）不同，未照搬。
+
+## 上传硬性规定增补：每次上传必须同步更新 README（2026-12-27）
+- 用户要求「每次更新上传到 GitHub 都是更新 README，写死在规定里面」，与既有「禁止本地路径」并列为两条上传硬性规定，统一固化于 [`UPLOAD_RULES.md`](UPLOAD_RULES.md)。
+- **规定 1**：每次提交/推送必须同步更新 `README.md`（及 `README.en.md`）「当前状态」段与文档计数，遵循「README 不随轮次膨胀」。
+- **规定 2**：任何上传文件不得涉及本地主机路径（见 [`NO_LOCAL_PATHS.md`](NO_LOCAL_PATHS.md) 口径与豁免）。
+- **确定性闸门** `qemu-fr/tools/check_upload_rules.py`：提交前检查待提交集合是否含 `README.md` + 变更文件 0 处本地路径；`--mode head` 复核最近提交。正反对照通过（仅加脚本未改 README 时 `FAIL [规定1]` rc=1；补齐 README 后两条 PASS）。
+- 同步 README(.en) 当前状态段与文档索引、KNOWN_ISSUES 基线、项目 MEMORY.md、云记忆与每小时定时任务 prompt。
