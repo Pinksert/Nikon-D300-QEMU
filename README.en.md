@@ -7,13 +7,13 @@
 
 > **The only runtime is QEMU 8.2+ `fr-softmmu` (`qemu-system-fr`)**, supporting both Nikon D300 A/B big-endian firmware sections (`-M d300-a` / `-M d300-b`). The early pure-Python implementation `emu/frbox` is kept only as a **read-only Oracle** for generating golden snapshots and verification baselines.
 
-| Area | Status (2026-12-27, Round 55) |
+| Area | Status (2026-12-27, Round 56) |
 | --- | --- |
 | Instructions & semantics | 168/168 encodings covered; A/B golden snapshots **35/35 bit-exact**; checkpoints **13/13**; zero difference in per-instruction PC sequences |
 | Firmware upgrade chain | Full chain runs without ROM substitutes (`0x17AC50` → record area written → main upgrade → image rewritten); fault/power-off/negative-path/timing profiles all covered by regression |
 | Display & operation | 180 real firmware contexts rendered as 640×480 8bpp screens; Web console + live-cmd menu mapping (71 states / 768 bindings); [screen gallery](results/analysis/ui_gallery.html) |
 | Dual-CPU IPC & protocol | A↔B confirmed as a **1-byte full-duplex SPI shift register**; `cmd 0x02` passes naturally on both firmwares (zero synthetic bytes, `D300_A_UART3_TX_ANY_RX=1`); integrated into `d300_ab_bridge.py` as `--spi-duplex` with continuous clocking, B-side TX poll/response and A-side length/check gates dynamically closed |
-| Full acceptance | `qemu-fr/tools/gate_all.sh` **71/71 dimensions pass, 0 SKIP, 0 FAIL** (`SPEC=37 PARITY=8 BASELINE=5 STUB=21`); `audit_assertions.py` audits **224 tools/probes: 0 FAIL / 75 existing WARN** |
+| Full acceptance | `qemu-fr/tools/gate_all.sh` **71/71 dimensions pass, 0 SKIP, 0 FAIL** (`SPEC=37 PARITY=8 BASELINE=5 STUB=21`); `audit_assertions.py` audits **225 tools/probes: 0 FAIL / 75 existing WARN** |
 
 ## Contents
 
@@ -55,7 +55,9 @@ Three hard rules (effective since 2026-12-06):
 
 **Round 55 (2026-12-27)**: statically closed A's command-number state machine (`0x41A5C` bitmap-selected command / `0x41A5D` RX first byte / `0x41A5E` current TX command / command table `0x0E6908` / TX DMA `0x0AD658`), and switched to QEMU's built-in `reglog-on-pc=0x0ACF0C` **non-intrusive register sampling** (replacing R54's timing-breaking `D300_WATCH`) to observe the command number at frame-build time on real dual-CPU QEMU. After active clocking breaks A's stall, `[0x41A5E]` stays pinned at 2 (matching MOSI constantly `0x02` with no `0x03`), tying together R49's length-gate/check-gate retry causality and closing R54's first leftover — `cmd 0x02` resends are the deterministic result of "response not accepted by the length gate → RLT50 retry", not a clock-supply shortage. New `probe_r55_a_cmd_schedule.py` (**28 PASS / 0 FAIL**), report [`r55_a_cmd_schedule.md`](results/analysis/r55_a_cmd_schedule.md). No C/H change; `gate_all.sh` 71/71 all-green.
 
-Open issues and next-round candidates follow [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) (including the Round 55 addendum); the main line has advanced from "locating the dual-CPU IPC break" to "live QEMU review of firmware behavior after protocol closure" (root cause of `[0x41848]` last-byte accumulation breaking the length gate, A `0xFF`/B `0xFE` checksum convention, `cmd 0x07`'s `r4=7` source, natural trigger chains for A-side Task8 / B-side tid8). **The complete Round 2–55 log is in [`docs/progress-log.md`](docs/progress-log.md)**.
+**Round 56 (2026-12-27)**: statically closed A's `[0x41848]` extension-length chain (26 key instruction words verified one by one: init 2, `count==len` accumulates the current byte, length gate `len+[0x41848]-1`, check gate `0x0AD316`), formalized three frame formats' gate targets, and settled the R49 open question with non-intrusive `reglog-on-pc` forensics on real dual-CPU QEMU — the length-gate mismatch stems from the serial CTR bridge's byte stream having one fewer byte than the full-duplex SPI bridge (missing the Clock 0 collision byte), causing the trailing `FE` to land in the extension-length field (`[0x41848]`→`0x0100`, gate 264 vs actual 10), a bridge-model alignment issue rather than a firmware defect. After the bridge supplies an equivalent 11-byte `00×10 FF` frame, the check gate hits `r0=0xFF`, A's frame-build `[0x41A5E]` moves from `[1,2,2,2,2]` (pinned at 2) to `[1,2,2,0,0]` and stops resending `0x02` — the first time `cmd 0x02` response acceptance and command advance are achieved on the serial bridge. New `probe_r56_len_gate_extension.py` (**23 PASS / 0 FAIL**), report [`r56_len_gate_extension.md`](results/analysis/r56_len_gate_extension.md). No C/H change; `gate_all.sh` 71/71 all-green.
+
+Open issues and next-round candidates follow [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) (including the Round 56 addendum); the main line has advanced from "locating the dual-CPU IPC break" to "live QEMU review of firmware behavior after protocol closure" (unifying the `0xFF`/`0xFE` checksum convention between the serial CTR bridge and full-duplex SPI bridge, `cmd 0x07`'s `r4=7` source, natural trigger chains for A-side Task8 / B-side tid8). **The complete Round 2–56 log is in [`docs/progress-log.md`](docs/progress-log.md)**.
 
 ## Quick start
 
