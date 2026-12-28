@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-28） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 257 篇（含本 README；专题报告 256 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 259 篇（含本 README；专题报告 258 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r99_*` 子目录） | 156 个目录 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r101_*` 子目录） | 158 个目录 |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -613,3 +613,4 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r98_ipc_msgcat.md](r98_ipc_msgcat.md) | 11 PASS / 0 FAIL | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) §2 第二梯队 `magiclantern_70D`/`qemu-eos`「MPU 消息组分类 + 0 unknown 验收」方法论，落地 A↔B IPC 结构化消息组目录 `ipc_msgcat.json` + `probe_r98_ipc_msgcat.py`：A 表 80/B 表 70 一手解析、B→A 24/A→B 41/EMPTY·SPECIAL 5、MATCH 59/DIFF·SPEC 11、真实双机 0 unknown IPC messages，排除未知命令致停拍假设；默认路径零改动 |
 | [r99_ipc_timing.md](r99_ipc_timing.md) | 13 PASS / 0 FAIL | 按 KNOWN_ISSUES.md §1 P1 首次实证时序分离为 cmd 0x03+ 推进必要条件：早期注入 `0x081622` 置 bit3 却令 IPC 停摆（0 命令帧），锚 cmd02 校验点 `0x0AD316` 待握手后投 `set_flg(4,0x2000)` → G1 解除、MOSI 首破恒 0x02 发出 `0x04`/`0x18`/`0x2c`（R98 目录 known）、b 63→115、cmd02 保真；G2 与精确 cmd 0x03 仍开放，默认路径零改动 |
 | [r100_rlt_uf.md](r100_rlt_uf.md) | 26 PASS / 0 FAIL | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) §1 第一梯队 Cypress/Infineon MB91610 FR80 手册 Ch.20 §20.1/§20.4.1/§20.6，承接 Round 88/92 遗留边界，把 TMCSR 位解码/CSL 分频诊断接到 A 侧 RLT50 真实到期路径（`d300_rlt_uf.c/.h` 5 纯函数 + `D300_A_RLT_UF=1` 默认关）：下溢置 UF(W0C)、one-shot 清 CNTE / reload 重装、中断=`INTE && UF`、CSL 分频到期周期；18 条手册样例 + 真实 QEMU 经真实写/到期回调全部 `RLT-UF` 行独立 Python 状态机重放 0 失配，Φ 16M/24M/8M 下 arm_ns 精确缩放非恒定，默认关 0 行；`-Werror` 编译全绿、265 探针 0 FAIL/75 既有 WARN、`device_vars=245`/`undocumented_device=35` 不增；默认逐字节零改动、不伪造客户机 CPU IRQ，Φ 真机未测定仍开放 |
+| [r101_cmd03_fullchain.md](r101_cmd03_fullchain.md) | 16 PASS / 0 FAIL | 按 KNOWN_ISSUES.md §1 P1 承接 R99 时序分离，用有序事件源 `evtat-on-pc=0x0AD316` 投 `set_flg(4,0x2000)`+`set_flg(9,0x1000)` 首次经固件自身代码打通 Task1 G1→G2→G3→bit3→精确 `cmd 0x03` 全链，实证 **G2 flag9 `0x1000` 为咽喉**（仅 G1 反事实无 `0x03`；G3 自然通过）；`0x09DF96` bit3 置位、`0x0ACE44` 装载 `0x3`、MOSI 首现 0x03、cmd02 窗口保真；诊断反事实非自然外设源，默认路径零改动 |

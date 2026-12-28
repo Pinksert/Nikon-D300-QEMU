@@ -1,0 +1,96 @@
+{
+  "round": 101,
+  "source": "KNOWN_ISSUES.md §1 P1 + real dual QEMU ordered-evtat fullchain",
+  "passed": 16,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态:G1 门 wai_flg(4,0x2000) 指令字（ldi:8 #4 / ldi:20 #0x2000 / int #0x40）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:G2 门 wai_flg(9,0x1000) 指令字（ldi:8 #9 / ldi:20 #0x1000 / int #0x40）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:G3 门 wai_flg(9,0x100) 指令字（ldi:8 #9 / ldi:20 #0x100 / int #0x40）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:bit3 置位链 0x0816E2→0x09DF96→0x0ACE44 指令字",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:G2 上游 set_flg(9,0x1000) 仅两处（0x0825F8/0x082618）+ 握手位图 0x3F0EA",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:精确 cmd 0x03 在 R98 消息组目录内（A2B / MATCH / b_len=20）",
+      "pass": true,
+      "detail": "[{'cmd': 3, 'a_w0': '0x1400', 'a_w1': '0x1e00', 'a_hi_len': 20, 'a_lo_len': 0, 'cb_idx': 0, 'a_p1': '0x03f904', 'a_p2': '0x041a70', 'b_buf': '0x9f58d078', 'b_len': 20, 'b_dir': 0, 'b_fn': '0x0012e754', 'in_b_table': True, 'group': 'A2B', 'status': 'MATCH'}]"
+    },
+    {
+      "name": "SPEC",
+      "info": "有序事件源 evtat-on-pc=0x0AD316；G1=4:0x2000, G2=9:0x1000, G3=9:0x100"
+    },
+    {
+      "name": "动态:natural 基线 G1 阻塞 0x081624=0、无注入、MOSI 无精确 0x03",
+      "pass": true,
+      "detail": "{'n': 0, 'evt': 0, 'b': 65, 'xfers': 27, 'wins': [0, 12]}"
+    },
+    {
+      "name": "动态:仅 G1（Round 99 口径）投 1 事件、0x0ACE44 无 0x3、MOSI 无 0x03",
+      "pass": true,
+      "detail": "{'evt': [('4', '00002000')], 'ace44': ['0x0', '0x2', '0x2', '0x4', '0x18', '0x2c', '0x0', '0x0'], 'b': 117, 'xfers': 76}"
+    },
+    {
+      "name": "动态:G1+G2 投 2 有序事件且 G2 返回点 0x081656=1（G2 解除）",
+      "pass": true,
+      "detail": "{'evt': [('4', '00002000'), ('9', '00001000')], 'n': 1, 'r0s': ['0x3f253']}"
+    },
+    {
+      "name": "动态:G3 返回点 0x081682=1（G2 到位后 G3 自然通过，无需单投 9:0x100）",
+      "pass": true,
+      "detail": "{'n': 1, 'r0s': ['0x1']}"
+    },
+    {
+      "name": "动态:bit3 置位调用边 0x0816E2=1 且 0x09DF96=1（r0=0x3F8C6）",
+      "pass": true,
+      "detail": "{'0x0816E2': ['0x45571'], '0x09DF96': ['0x3f8c6']}"
+    },
+    {
+      "name": "动态:0x0ACE44([0x4184E]) 首次装载精确 cmd 0x03",
+      "pass": true,
+      "detail": "['0x0', '0x2', '0x2', '0x4', '0x18', '0x3', '0x11', '0x15', '0x2c', '0x0', '0x0']"
+    },
+    {
+      "name": "动态:A 侧 MOSI 首字节集合首次出现精确 cmd 0x03（固件自身链）",
+      "pass": true,
+      "detail": "['0x0', '0x1', '0x2', '0x3', '0x4', '0x6', '0x9', '0xb', '0x11', '0x14', '0x15', '0x16', '0x18', '0x1a', '0x2c', '0x47', '0x58', '0xa0', '0xb2', '0xc8', '0xce', '0xe0', '0xe5', '0xe6', '0xfc', '0xff']"
+    },
+    {
+      "name": "动态:G1+G2 保真 cmd02 窗口且 b_count/xfers 显著高于 natural 与仅 G1",
+      "pass": true,
+      "detail": "{'nat': (65, 27), 'g1': (117, 76), 'g1g2': (181, 144), 'wins': [0, 12]}"
+    },
+    {
+      "name": "动态:反事实对照——仅 G1 无 0x03 vs G1+G2 有 0x03（G2 为咽喉）",
+      "pass": true,
+      "detail": "{'g1_evt': 1, 'g1g2_evt': 2}"
+    },
+    {
+      "name": "动态:有序三事件（G1+G2+G3）同样打通至精确 cmd 0x03",
+      "pass": true,
+      "detail": "{'evt': [('4', '00002000'), ('9', '00001000'), ('9', '00000100')], 'b': 181, 'xfers': 144, 'cmd03': True}"
+    },
+    {
+      "name": "DYNAMIC",
+      "info": "G1+G2 全链 MOSI=['0x0', '0x1', '0x2', '0x3', '0x4', '0x6', '0x9', '0xb', '0x11', '0x14', '0x15', '0x16', '0x18', '0x1a', '0x2c', '0x47', '0x58', '0xa0', '0xb2', '0xc8', '0xce', '0xe0', '0xe5', '0xe6', '0xfc', '0xff']，b=181 xfers=144"
+    }
+  ]
+}

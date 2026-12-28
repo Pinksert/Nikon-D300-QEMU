@@ -1,9 +1,9 @@
 # Nikon D300 QEMU 模拟器 — 可完善项目的完整汇总
 
 > **更新日期**：2026-12-28
-> **对应基线**：`Pinksert/Nikon-D300-QEMU` @ Round 99（时序分离实证：MOSI 首次突破恒 cmd 0x02）
+> **对应基线**：`Pinksert/Nikon-D300-QEMU` @ Round 101（Task1 三道门→bit3→精确 cmd 0x03 全链 + G2 咽喉实证）
 > **来源**：整合用户清单 `<DOWNLOAD>/d300_open_source_references.md` 与多轮联网检索增量，去重、分级并对齐本地开放缺口。
-> **已借鉴标注**：凡已在本仓库落地的外部项目/手册，均在表中以 `✅ 已借鉴：Round NN` 标明，并在 [§4.5 已借鉴并落地清单](#45-已借鉴并落地清单截至-round-100) 汇总对应开关、探针与报告，避免后续轮次重复引入；未标者仍为待选。
+> **已借鉴标注**：凡已在本仓库落地的外部项目/手册，均在表中以 `✅ 已借鉴：Round NN` 标明，并在 [§4.5 已借鉴并落地清单](#45-已借鉴并落地清单截至-round-101) 汇总对应开关、探针与报告，避免后续轮次重复引入；未标者仍为待选。
 
 ## 0. 架构前提与已集成底座（必读，避免误判 / 重复引入）
 
@@ -57,7 +57,7 @@
 - **Unicorn Engine**：支持 ARM/MIPS/RISC-V 等，**不支持 Fujitsu FR**，无法替代本地 QEMU FR 目标。
 - **`FrSysCallEnvironment`**：已核实存在于 `nikon-firmware-tools` 的 `Java/Emulator/src/main/com/nikonhacker/itron/fr/FrSysCallEnvironment.java`（原清单 §4 标「未命中」，本轮经 DeepWiki 源码索引核实）。
 
-### 4.5 已借鉴并落地清单（截至 Round 100）
+### 4.5 已借鉴并落地清单（截至 Round 101）
 
 下表逐条列出已从本汇总文档（及同 CPU 家族一手手册）借鉴并真正落到模拟器代码/探针的外部来源；未列者均为「待选」，尚未落地。
 
