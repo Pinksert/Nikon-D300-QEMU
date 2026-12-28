@@ -1,0 +1,81 @@
+{
+  "round": 99,
+  "source": "KNOWN_ISSUES.md §1 P1 + real dual QEMU timing-separation counterfactual",
+  "passed": 13,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态:cmd02 校验锚点 0x0AD316 指令字（ldub/#0xFF/cmp）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:G1 门 0x081622 与 G2 门 0x081654 均为 int #0x40",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:MOSI 首字节源 0x0ACE44 与帧元数据 0x0ACF0C 指令字",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:R99 观测到的命令帧 0x04/0x18/0x2c 均在 R98 目录内 known",
+      "pass": true,
+      "detail": "['0x4', '0x18', '0x2c']"
+    },
+    {
+      "name": "SPEC",
+      "info": "时序分离：0x0AD316(cmd02 校验后) vs 0x081622(G1 早期)"
+    },
+    {
+      "name": "动态:natural cmd02 ≥2 窗且 MOSI 无 0x04/0x18/0x2c 命令帧（恒 0x02 系）",
+      "pass": true,
+      "detail": "{'wins': [0, 12], 'b': 63, 'xfers': 26, 'heads': ['0x0', '0x1', '0x11', '0x2', '0x6', '0xe5']}"
+    },
+    {
+      "name": "动态:natural G1 阻塞 0x081624=0、无注入",
+      "pass": true,
+      "detail": "{'n': 0, 'inj': 0}"
+    },
+    {
+      "name": "动态:早期注入 0x081622 置 bit3（0x09DF96=1）但 IPC 未建立",
+      "pass": true,
+      "detail": "{'n': 1, 'b': 8, 'wins': [], 'xfers': 0}"
+    },
+    {
+      "name": "动态:时序分离注入保真 cmd02 窗口且 b_count/xfers 显著高于 natural",
+      "pass": true,
+      "detail": "{'nat': (63, 26), 'timing': (115, 75), 'wins': [0, 12]}"
+    },
+    {
+      "name": "动态:G1 解除 0x081624=1 且 Task1 到达 G2 门 0x081654=1",
+      "pass": true,
+      "detail": "{'0x081624': 1, '0x081654': 1}"
+    },
+    {
+      "name": "动态:G2 返回点 0x081656=0（cmd5/cmd7 双边握手仍缺，诚实边界）",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "name": "动态:A 侧 MOSI 首次发出 >0x03 真实命令帧（0x04/0x18/0x2c）",
+      "pass": true,
+      "detail": "['0x4', '0x6', '0xb', '0x11', '0x16', '0x18', '0x2c', '0xc8']"
+    },
+    {
+      "name": "动态:0x0ACE44([0x4184E]) 装载值与 MOSI 新命令帧一致",
+      "pass": true,
+      "detail": "['0x4', '0x18', '0x2c']"
+    },
+    {
+      "name": "动态:反事实对照——早期注入 0 命令帧 vs 时序分离 ≥2 新命令帧",
+      "pass": true,
+      "detail": "{'early_xfers': 0, 'timing_new_cmds': ['0x4', '0x6', '0xb', '0x11', '0x16', '0x18', '0x2c', '0xc8']}"
+    },
+    {
+      "name": "DYNAMIC",
+      "info": "时序分离注入下 MOSI 命令帧=['0x0', '0x1', '0x2', '0x4', '0x6', '0xb', '0x11', '0x16', '0x18', '0x2c', '0xc8', '0xe5', '0xe6']，b=115 xfers=75"
+    }
+  ]
+}

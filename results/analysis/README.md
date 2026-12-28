@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-28） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 256 篇（含本 README；专题报告 255 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 257 篇（含本 README；专题报告 256 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r98_*` 子目录） | 155 个目录 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r99_*` 子目录） | 156 个目录 |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -611,3 +611,4 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r96_itron_abi.md](r96_itron_abi.md) | 15 PASS / 0 FAIL | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) §1 第一梯队其他开源项目 `simeonpilgrim/nikon-firmware-tools`（`FrSysCallEnvironment.java` / `ITron3.java` / `ErrorCode.java` / `realos-systemcalls.properties`），落地 `target/fr/d300_itron_abi.c/.h` µITRON 3.0 / RealOS syscall ABI 与 ErrorCode 核对层（`D300_ITRON_ABI=1`，58 服务号表 + 23 错误码 + R12 服务号/错误码数值重叠实证 + `fr_eit_ex` `vec 0x40` 只读诊断，默认路径零改动）；`probe_r96_itron_abi.py` 真实 `d300-b` 自然启动 411 条 `FR-ITRON-ABI` 行独立重放 0 失配、覆盖 14 种服务名与 `overlap=1` 实证；`-Werror` 编译全绿、`device_vars=243`/`undocumented_device=35` |
 | [r97_ab_link_state.md](r97_ab_link_state.md) | 20 PASS / 0 FAIL | 按 KNOWN_ISSUES.md §1 P1 主线落地 A↔B 双固件链接状态机验收探针 `probe_r97_ab_link_state.py`：确认 C01 协商 + 1B 全双工 SPI + cmd 0x02 已打通；首次把 bit3 上游根因钉死到 A 侧 RAM 变量级（`[0x41A82]` 唯一只读无写者、`[0x3F916]` 两处 `sth` 写者源 `0x4006E`、三地址均 RAM 非 MMIO、`0x09DF6C` 自然 poke 0 触发）；实证帧元数据链与 MOSI 命令链两链去耦合（X'=0x05 装载 5 但分发器仍仅 slot1）；默认路径零改动、不伪造上游事件 |
 | [r98_ipc_msgcat.md](r98_ipc_msgcat.md) | 11 PASS / 0 FAIL | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) §2 第二梯队 `magiclantern_70D`/`qemu-eos`「MPU 消息组分类 + 0 unknown 验收」方法论，落地 A↔B IPC 结构化消息组目录 `ipc_msgcat.json` + `probe_r98_ipc_msgcat.py`：A 表 80/B 表 70 一手解析、B→A 24/A→B 41/EMPTY·SPECIAL 5、MATCH 59/DIFF·SPEC 11、真实双机 0 unknown IPC messages，排除未知命令致停拍假设；默认路径零改动 |
+| [r99_ipc_timing.md](r99_ipc_timing.md) | 13 PASS / 0 FAIL | 按 KNOWN_ISSUES.md §1 P1 首次实证时序分离为 cmd 0x03+ 推进必要条件：早期注入 `0x081622` 置 bit3 却令 IPC 停摆（0 命令帧），锚 cmd02 校验点 `0x0AD316` 待握手后投 `set_flg(4,0x2000)` → G1 解除、MOSI 首破恒 0x02 发出 `0x04`/`0x18`/`0x2c`（R98 目录 known）、b 63→115、cmd02 保真；G2 与精确 cmd 0x03 仍开放，默认路径零改动 |
