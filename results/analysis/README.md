@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-28） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 253 篇（含本 README；专题报告 252 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 254 篇（含本 README；专题报告 253 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r95_*` 子目录） | 152 个目录 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r96_*` 子目录） | 153 个目录 |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -608,3 +608,4 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r89_audit_fixes.md](r89_audit_fixes.md) | 全绿（审计修复） | 落地 7 文件代码审计修复补丁（默认路径逐字节零改动、不引入新旋钮）：`emu/frbox/monitor.py` 去嵌套 f-string 兼容 Python 3.9/3.10；`d300_dim.c` 经 `d300_icr_sync_reg` 同步 ICR23/ICR47 到 ICR 模型并修正 IOS 日志地址；`d300_icr.c/.h` 新增 `d300_icr_set_cpu`/`d300_icr_is_active`/`d300_icr_sync_reg` 与 `icu_levels_on` 联动，A/B 侧绑定 CPU；`d300_tbr.c` 缓存日志开关并检查 `MemTxResult`；`target/fr/helper.c` 缓存热路径 `getenv`；BSM/DISPATCH 解耦并同步 `probe_r72_bsm.py` 静态断言（16/16）。`-Werror` 编译全绿、404 .py/130 .sh 语法 0 错误、259 探针 0 FAIL/75 既有 WARN；默认路径零改动，BSM 与 DISPATCH 重叠区需二选一启用 |
 | [r92_uart_dualfifo.md](r92_uart_dualfifo.md) | 三处自检全 PASS | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) 第一梯队 Cypress/Infineon MB91610 FR80 手册 Ch.24，落地三项默认关改进：① 新增 `d300_uart_dualfifo.c/.h` UART 双 FIFO 独立物理缓冲 （`D300_A_UART_DUALFIFO=1`，FSEL 选 TX/RX FIFO、FCR0 FE/FCL 独立使能清除，`FR-UART-DUALFIFO-TEST PASS`）；② `d300_rlt_csr.c/.h` 补 `OUTL`/`GATE`/`TMO` 输出电平与门控纯函数及 13 条自检断言；③ `d300_ab_bridge.py` 新增只读 `decode_c01_payload` 与 `--spi-trace-c01`，`--spi-selftest` 24/24（含 4 条 C01 解码断言）。`-Werror` 编译全绿、3 旋钮已入 env 文档、`device_vars=240`/`undocumented_device=35` 不增；默认路径零改动 |
 | [r95_uart_tx_sched.md](r95_uart_tx_sched.md) | 17 PASS / 0 FAIL | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) 第一梯队 Cypress/Infineon MB91610 FR80 手册 Ch.24 §24.4.7/§24.4.8/§24.5 Table 24-12/§24.21.10 Table 24-46，补全 `d300_uart_dualfifo.c/.h` UART 双 FIFO 的 TX 侧独立发送调度（6 纯函数 + `D300UartDfTxPolicy`、TDR/移位/FCR0 三处接线、自检 9→16 组、不引入新旋钮、默认路径零改动）；真实 `d300-a` UART1 EEPROM 自然 `05 00` 流量下全部 `DUALFIFO-STATE` 行（109–191 条，含 `cnt1/cnt2` 演化）经独立 Python 状态机逐行重放 0 失配，默认关 0 行反事实；`-Werror` 编译全绿、`device_vars=240`/`undocumented_device=35` 不增 |
+| [r96_itron_abi.md](r96_itron_abi.md) | 15 PASS / 0 FAIL | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) §1 第一梯队其他开源项目 `simeonpilgrim/nikon-firmware-tools`（`FrSysCallEnvironment.java` / `ITron3.java` / `ErrorCode.java` / `realos-systemcalls.properties`），落地 `target/fr/d300_itron_abi.c/.h` µITRON 3.0 / RealOS syscall ABI 与 ErrorCode 核对层（`D300_ITRON_ABI=1`，58 服务号表 + 23 错误码 + R12 服务号/错误码数值重叠实证 + `fr_eit_ex` `vec 0x40` 只读诊断，默认路径零改动）；`probe_r96_itron_abi.py` 真实 `d300-b` 自然启动 411 条 `FR-ITRON-ABI` 行独立重放 0 失配、覆盖 14 种服务名与 `overlap=1` 实证；`-Werror` 编译全绿、`device_vars=243`/`undocumented_device=35` |

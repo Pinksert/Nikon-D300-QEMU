@@ -29,6 +29,7 @@ fr_ss = ss.source_set()
 fr_ss.add(gen)
 fr_ss.add(files(
   'cpu.c',
+  'd300_itron_abi.c',
   'd300_itron_flg.c',
   'helper.c',
   'translate.c',

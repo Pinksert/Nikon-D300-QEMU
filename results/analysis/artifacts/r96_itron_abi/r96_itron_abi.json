@@ -1,0 +1,91 @@
+{
+  "round": 96,
+  "source": "simeonpilgrim/nikon-firmware-tools Java/Emulator FrSysCallEnvironment.java / ITron3.java / ErrorCode.java / realos-systemcalls.properties",
+  "passed": 15,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态:d300_itron_abi.c 9 处锚点齐全",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_itron_abi.h 常量/原型齐全",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:fr_eit_ex 接线 + meson + nikon_d300 自检",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:中英 env 文档同步 Round 96",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:58 条服务号表与 nikon-firmware-tools properties 逐条一致",
+      "pass": true,
+      "detail": "{'c': 58, 'oracle': 58, 'only_c': [], 'only_o': []}"
+    },
+    {
+      "name": "静态:ITron3.java 6 服务号 ∈ 58 条表",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:signExtend(8,n) 与 ErrorCode 23 条独立重放",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:R12 服务号/错误码数值重叠反事实（非恒真）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "SPEC",
+      "info": "FrSysCallEnvironment / ITron3 / ErrorCode / 58 syscalls"
+    },
+    {
+      "name": "动态:自检 FR-ITRON-ABI-TEST PASS fails=0",
+      "pass": true,
+      "detail": "[('PASS', '0')]"
+    },
+    {
+      "name": "动态:d300-b 亦触发 FR-ITRON-ABI-TEST PASS",
+      "pass": true,
+      "detail": "[('PASS', '0')]"
+    },
+    {
+      "name": "动态:d300-b 自然启动产生 >=100 条 FR-ITRON-ABI 行",
+      "pass": true,
+      "detail": "411"
+    },
+    {
+      "name": "动态:全部 FR-ITRON-ABI 行按独立 Python 表重放 0 失配",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:覆盖 >=5 种已命名 RealOS syscall 服务",
+      "pass": true,
+      "detail": "['sys_chg_pri', 'sys_clr_flg', 'sys_dly_tsk', 'sys_get_tid', 'sys_pol_flg', 'sys_ref_tsk', 'sys_set_flg', 'sys_set_tim', 'sys_sig_sem', 'sys_sta_tsk', 'sys_tslp_tsk', 'sys_twai_flg', 'sys_wai_flg', 'sys_wai_sem']"
+    },
+    {
+      "name": "动态:存在 R12 服务号/错误码重叠实证（overlap=1，非恒真）",
+      "pass": true,
+      "detail": "{'count': 13, 'sample': {'pc': '0013852a', 'r12': '0xffffffec', 'vec': '40', 'svc': 'sys_ref_tsk', 'svc8': 'ec', 'err_as_fr': '-10', 'overlap': '1'}}"
+    },
+    {
+      "name": "DYNAMIC",
+      "info": "lines=411 names=['sys_chg_pri', 'sys_clr_flg', 'sys_dly_tsk', 'sys_get_tid', 'sys_pol_flg', 'sys_ref_tsk', 'sys_set_flg', 'sys_set_tim', 'sys_sig_sem', 'sys_sta_tsk', 'sys_tslp_tsk', 'sys_twai_flg', 'sys_wai_flg', 'sys_wai_sem'] overlap=13"
+    },
+    {
+      "name": "动态:默认关 0 条 FR-ITRON-ABI / 0 自检（零改动反事实）",
+      "pass": true,
+      "detail": "{'lines': 0, 'tests': []}"
+    }
+  ]
+}

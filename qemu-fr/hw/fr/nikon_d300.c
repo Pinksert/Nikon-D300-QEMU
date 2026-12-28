@@ -51,6 +51,7 @@
 #include "d300_uart_scr.h"
 #include "d300_rlt_csr.h"
 #include "d300_itron_flg.h"
+#include "d300_itron_abi.h"
 #include "d300_dim.h"
 #include "d300_done.h"
 #include "d300_expeed.h"
@@ -2561,6 +2562,12 @@ static void d300_a_init(MachineState *machine)
         && d300_env_on("D300_ITRON_FLG_SELFTEST")) {
         d300_itron_flg_selftest();
     }
+    /* Round 96：默认关 µITRON 3.0 syscall ABI / ErrorCode 核对（target/fr），
+     * 经真实纯函数重放 nikon-firmware-tools 一手常量与 23 条错误码往返。 */
+    if (d300_env_on("D300_ITRON_ABI")
+        && d300_env_on("D300_ITRON_ABI_SELFTEST")) {
+        d300_itron_abi_selftest();
+    }
     if (d300_env_on("D300_A_AF")) {
         D300AAf *a = g_new0(D300AAf, 1);
         memory_region_init_io(&a->iomem, NULL, &d300_a_af_ops, a,
@@ -2757,6 +2764,11 @@ static void d300_b_init(MachineState *machine)
 
     d300_map_ram(machine, "d300-b.mmio", FR_MMIO_BASE, FR_MMIO_SIZE);
     d300_map_ram(machine, "d300-b.ram", FR_RAM_BASE, D300B_RAM_SIZE);
+    /* Round 96：默认关 µITRON 3.0 ABI 自检（B 侧同样可重放一手常量）。 */
+    if (d300_env_on("D300_ITRON_ABI")
+        && d300_env_on("D300_ITRON_ABI_SELFTEST")) {
+        d300_itron_abi_selftest();
+    }
     if (d300_env_on("D300_FLASH")) {
         flash = d300_flash_create(machine, D300B_ROM_BASE,
                                   D300B_FLASH_FULL_SIZE);

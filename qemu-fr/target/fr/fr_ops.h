@@ -24,6 +24,7 @@
 #include "exec/cpu_ldst.h"
 #include "exec/address-spaces.h"
 #include "exec/memory.h"
+#include "d300_itron_abi.h"
 
 #define FR_M32 0xFFFFFFFFu
 
@@ -158,6 +159,9 @@ static inline void fr_set_dr(CPUArchState *env, unsigned i, uint32_t v)
 static inline uint32_t fr_eit_ex(CPUArchState *env, unsigned vec, int level,
                                  uint32_t ret_pc, bool clear_i)
 {
+    /* Round 96：默认关 µITRON 3.0 syscall ABI 诊断（仅 vec==0x40 读寄存器） */
+    d300_itron_abi_on_eit(env, vec);
+
     uint32_t old_ps = fr_get_ps(env);
     uint32_t sp = fr_get_sp(env, 0);
 

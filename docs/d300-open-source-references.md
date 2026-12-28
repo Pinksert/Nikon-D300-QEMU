@@ -1,9 +1,9 @@
 # Nikon D300 QEMU 模拟器 — 可完善项目的完整汇总
 
 > **更新日期**：2026-12-28
-> **对应基线**：`Pinksert/Nikon-D300-QEMU` @ Round 95（FR80 UART 双 FIFO TX 侧独立发送调度与 FDRQ/FTIE 策略门控模型）
+> **对应基线**：`Pinksert/Nikon-D300-QEMU` @ Round 96（µITRON 3.0 / RealOS syscall ABI 与 ErrorCode 语义核对模型）
 > **来源**：整合用户清单 `<DOWNLOAD>/d300_open_source_references.md` 与多轮联网检索增量，去重、分级并对齐本地开放缺口。
-> **已借鉴标注**：凡已在本仓库落地的外部项目/手册，均在表中以 `✅ 已借鉴：Round NN` 标明，并在 [§4.5 已借鉴并落地清单](#45-已借鉴并落地清单截至-round-95) 汇总对应开关、探针与报告，避免后续轮次重复引入；未标者仍为待选。
+> **已借鉴标注**：凡已在本仓库落地的外部项目/手册，均在表中以 `✅ 已借鉴：Round NN` 标明，并在 [§4.5 已借鉴并落地清单](#45-已借鉴并落地清单截至-round-96) 汇总对应开关、探针与报告，避免后续轮次重复引入；未标者仍为待选。
 
 ## 0. 架构前提与已集成底座（必读，避免误判 / 重复引入）
 
@@ -19,7 +19,7 @@
 | 项目 | 地址 | 关联与对应本地缺口 | 推荐用法 |
 |---|---|---|---|
 | `OpenEXPEED-Nikon-D90-Firmware-Research` | https://github.com/AleLosco/OpenEXPEED-Nikon-D90-Firmware-Research | 同代际 **EXPEED 1**（D90）；NKLD 解析、Ghidra OS/任务实验、`tools/analyze.py` 导出 JSON 与 `reports/reference.json` diff | 对照 EXPEED 1 固件打包格式与任务表共性 |
-| `nikon-firmware-tools` | https://github.com/simeonpilgrim/nikon-firmware-tools | `FR IDA Plugin`（FR65/FR80）、`Java/Emulator`（`FrEmulator` 基于富士通 FR/FR80 官方手册，独立 `FrInstructionSet` + `FrEmulatorTest`）、`FrSysCallEnvironment`、`firmware decode`、`PTP Tools`、`USB/wireshark/release`、`FirmwareNotes`、`GNU Patches`（FR80 GCC 3.4.5/binutils）、`softune` | ① 第三方独立指令语义参照（加固 Oracle↔QEMU 共模证据边界）；② uITRON/Softune 调度与 syscall 语义；③ USB/PTP 抓包解析、固件校验。**✅ 已借鉴：Round 69**（`FrEmulatorTest.java` 44 条富士通手册单指令向量 + `realos-systemcalls.properties` 58 条 syscall 固化离线交叉校验，`probe_r69_third_party_oracle.py`；另核实 `FrSysCallEnvironment` 的 µITRON 3.0 语义）；②③ 尚未落地 |
+| `nikon-firmware-tools` | https://github.com/simeonpilgrim/nikon-firmware-tools | `FR IDA Plugin`（FR65/FR80）、`Java/Emulator`（`FrEmulator` 基于富士通 FR/FR80 官方手册，独立 `FrInstructionSet` + `FrEmulatorTest`）、`FrSysCallEnvironment`、`firmware decode`、`PTP Tools`、`USB/wireshark/release`、`FirmwareNotes`、`GNU Patches`（FR80 GCC 3.4.5/binutils）、`softune` | ① 第三方独立指令语义参照（加固 Oracle↔QEMU 共模证据边界）；② uITRON/Softune 调度与 syscall 语义；③ USB/PTP 抓包解析、固件校验。**✅ 已借鉴：Round 69**（`FrEmulatorTest.java` 44 条富士通手册单指令向量 + `realos-systemcalls.properties` 58 条 syscall 固化离线交叉校验，`probe_r69_third_party_oracle.py`；另核实 `FrSysCallEnvironment` 的 µITRON 3.0 语义）；**✅ 已借鉴：Round 96**（`FrSysCallEnvironment.java`/`ITron3.java`/`ErrorCode.java` 58 服务号 + 23 错误码 ABI 核对，R12 服务号/错误码数值重叠实证）；③ 尚未落地 |
 | `ghidra-fr60` | https://github.com/desrdev/ghidra-fr60 | 面向 Fujitsu FR60（Sony PSX MB91302A）的 Ghidra 插件（45★）；含 `ResolveUTronSyscalls`、富士通 `cspec`、`LoadInternalMaskRomScript`、`os/` 目录 | 交叉核对 `data/realos-systemcalls.properties` 与富士通 C/C++ 调用约定/函数签名 |
 | `ghidra_fujitsu_fr` | https://github.com/simeonpilgrim/ghidra_fujitsu_fr | NikonHacker 作者专为老款尼康 DSLR Fujitsu FR 写的 Ghidra 处理器模块（Apache-2.0） | 怀疑 Ghidra 11.3.2 自带 `FujitsuFR` 对个别指令解码有误时做 diff |
 | **Infineon FR60 MB91470/480 硬件手册**（公开 PDF） | https://www.infineon.com/dgdl/Infineon-FR60_MB91470_480_Series_HARDWARE_MANUAL-AdditionalTechnicalInformation-v08_00-EN.pdf?fileId=8ac78c8c7d0d8da4017d0f933f71007e | **Ch.8「REALOS-RELATED HARDWARE」**（Delayed Interrupt Module + Bit Search Module）、Ch.6 中断控制器 ICR、Ch.15 UART `BGR`/`FCR`/`FBYTE` 与接收中断时序、中断向量表；同类 [MB91460 FR60 User Manual](https://www.manualsdir.com/manuals/104085/fujitsu-mb91460-series-fr60.html?page=333)（TBR+3FC−4×vec 公式） | 直接补 P2「外设时序近似 / UART BGR 仅记日志 / 中断向量」的一手寄存器级依据。⚠ FR60 与 D300 的 FR80 同指令族但片内外设地址需逐一核对，勿照搬偏移。**✅ 已借鉴：Round 68**（USART 章 `b=Φ/(v+1)` BGR 分频时序）、**Round 70**（AN205225 §2.3.6 / MB91460 Ch.32 异步过采样下限 v≥4）、**Round 72**（Ch.8/Ch.28 Bit Search Module 四寄存器 BSD0/BSD1/BSDC/BSRR）、**Round 73**（Ch.6/Ch.24 ICR00–ICR63 中断控制寄存器与 AN205263 Table 7 写入钳位）、**Round 74**（Ch.8/Ch.11 Delayed Interrupt Module DICR/DLYI、IOS[0] 级别源与 AN205265 §2.2–2.3）、**Round 75**（AN205263 §2.1.1.1 / §2.3 Table 1 外设中断级别由 ICRxx 决定 → ICR↔`fr_request_irq` 动态联动）、**Round 76**（MB91460 FR60 User Manual Ch.6 §6 / Ch.24 §4.2 TBR+3FC−4×vec EIT 向量表取址公式、低 2 位清 00 与 TBR 改写后 vec #0/#1 固定地址）；TOPPERS/ASP µITRON 事件标志语义核对已由 Round 87 落地 |
@@ -57,7 +57,7 @@
 - **Unicorn Engine**：支持 ARM/MIPS/RISC-V 等，**不支持 Fujitsu FR**，无法替代本地 QEMU FR 目标。
 - **`FrSysCallEnvironment`**：已核实存在于 `nikon-firmware-tools` 的 `Java/Emulator/src/main/com/nikonhacker/itron/fr/FrSysCallEnvironment.java`（原清单 §4 标「未命中」，本轮经 DeepWiki 源码索引核实）。
 
-### 4.5 已借鉴并落地清单（截至 Round 95）
+### 4.5 已借鉴并落地清单（截至 Round 96）
 
 下表逐条列出已从本汇总文档（及同 CPU 家族一手手册）借鉴并真正落到模拟器代码/探针的外部来源；未列者均为「待选」，尚未落地。
 
@@ -85,14 +85,15 @@
 | Round 87 | TOPPERS/ASP（µITRON 4.0）`asp/extension/dcre/kernel/eventflag.c` + `include/kernel.h`（`TWF_ORW=0x01`/`TWF_ANDW=0x02`/`TA_CLR=0x04`）与 D300 RealOS `emu/frbox/itron.py`（`TWF_ANDW=0x00`/`TWF_ORW=0x02`/`TWF_CLR=0x01`）事件标志语义 | `D300_ITRON_FLG` / `D300_ITRON_FLG_LOG` / `D300_ITRON_FLG_SELFTEST`（target/fr 9 纯函数，服务 P1 §1 Task1 三道 `wai_flg(...,mode=2)` 门；实证两内核对 `wfmode=2` 解释相反） | `probe_r87_itron_flg.py`（16 PASS）、[`r87_itron_flg.md`](../results/analysis/r87_itron_flg.md) | 是 |
 | Round 92–94 | Cypress/Infineon **FR80 MB91610** Series Hardware Manual（002-04478 Rev.*A）Ch.24 §24.4.7 FCR1:FSEL / §24.4.8 FCR0:FE/FCL / §24.21.10 Table 24-46（双 FIFO 物理缓冲、RLT50 OUTL/GATE/TMO 与 C01 载荷解码） | `D300_A_UART_DUALFIFO` / `_LOG` / `_SELFTEST`（`d300_uart_dualfifo.c/.h`，FIFO1/FIFO2 各 64B 独立环形缓冲，9 纯函数 + 自检 9 组）；`d300_rlt_csr.c/.h` 补 OUTL/GATE/TMO；`d300_ab_bridge.py` 只读 `decode_c01_payload` | `--spi-selftest` 24/24、`FR-UART-DUALFIFO-TEST PASS`、`FR-RLT-CSR-TEST PASS`、[`r92_uart_dualfifo.md`](../results/analysis/r92_uart_dualfifo.md) | 是 |
 | Round 95 | Cypress/Infineon **FR80 MB91610** Series Hardware Manual（002-04478 Rev.*A）Ch.24 §24.4.7 FCR1:FSEL/FDRQ/FTIE / §24.4.8 FCR0:FE1/FE2/FCL1/FCL2 / §24.5 Table 24-12 / §24.21.10 Table 24-46（TX 侧双 FIFO 独立发送调度） | 扩展 `D300_A_UART_DUALFIFO` 模型（`d300_uart_dualfifo.c/.h` 新增 6 纯函数 + `D300UartDfTxPolicy`；`nikon_d300.c` TDR/移位/FCR0 三处接线；自检 9→16 组；不引入新旋钮） | `probe_r95_uart_tx_sched.py`（17 PASS，真实 UART1 自然 `05 00` 流量下全部 `DUALFIFO-STATE` 行独立状态机重放 0 失配）、[`r95_uart_tx_sched.md`](../results/analysis/r95_uart_tx_sched.md) | 是 |
+| Round 96 | `simeonpilgrim/nikon-firmware-tools` `Java/Emulator`：`FrSysCallEnvironment.java` / `ITron3.java` / `ErrorCode.java` / `realos-systemcalls.properties`（µITRON 3.0 / RealOS syscall ABI） | `D300_ITRON_ABI` / `_LOG` / `_SELFTEST`（`target/fr/d300_itron_abi.c/.h`，58 服务号表 + 23 FR 错误码 + `signExtend(8,n)` + R12 服务号/错误码数值重叠判定；`fr_eit_ex` `vec==0x40` 只读诊断；8 组自检） | `probe_r96_itron_abi.py`（15 PASS，真实 `d300-b` 自然启动全部 `FR-ITRON-ABI` 行独立重放 0 失配、14 种服务名、`overlap=1` 实证）、[`r96_itron_abi.md`](../results/analysis/r96_itron_abi.md) | 是 |
 
-> **统一口径**：以上均为「默认关、零回归」的一手规格参照模型层；FR60/FR80 与 D300 的 FR80 同指令族但片内外设地址需逐一核对，所有寄存器布局沿用固件实测，未照搬手册偏移；Φ 等真机参数未测定，仍为显式模型旋钮。TOPPERS/ASP µITRON 事件标志语义核对已由 Round 87 落地、FR80 UART 双 FIFO 物理缓冲与 TX 侧独立发送调度分别由 Round 92–94 / Round 95 落地；其余一手条目（真机硅级测定、自主逐位波形定时引擎等）仍开放。
+> **统一口径**：以上均为「默认关、零回归」的一手规格参照模型层；FR60/FR80 与 D300 的 FR80 同指令族但片内外设地址需逐一核对，所有寄存器布局沿用固件实测，未照搬手册偏移；Φ 等真机参数未测定，仍为显式模型旋钮。TOPPERS/ASP µITRON 事件标志语义核对已由 Round 87 落地、FR80 UART 双 FIFO 物理缓冲与 TX 侧独立发送调度分别由 Round 92–94 / Round 95 落地、`nikon-firmware-tools` µITRON 3.0 syscall ABI / ErrorCode 核对已由 Round 96 落地；其余一手条目（真机硅级测定、自主逐位波形定时引擎等）仍开放。
 
 ## 5. 按本地开放缺口选项目的速查
 
 | 本地缺口（见 [`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md)） | 优先查 |
 |---|---|
-| P1 A↔B IPC / Task1 启动链 `wai_flg(9,0x1000)` / flag4·flag9 自然事件源 | `TOPPERS/ASP`（✅ 事件标志语义口径核对 Round 87 已落地）、`nikon-firmware-tools` 的 `FrSysCallEnvironment`、`EPM2Mod`、`qemu-eos`/`magiclantern_70D` |
+| P1 A↔B IPC / Task1 启动链 `wai_flg(9,0x1000)` / flag4·flag9 自然事件源 | `TOPPERS/ASP`（✅ 事件标志语义口径核对 Round 87 已落地）、`nikon-firmware-tools` 的 `FrSysCallEnvironment`（✅ syscall ABI/ErrorCode 核对 Round 96 已落地）、`EPM2Mod`、`qemu-eos`/`magiclantern_70D` |
 | P1 物理按键到菜单导航阻塞 | `WonderLantern` 按键/UI Harness、`qemu-eos`、`nikon-firmware-tools` 的 `Java/Emulator` |
 | P1 辅助 DMA 运行期未自然驱动 | `DICE`、`Avatar2`、`nikon-firmware-tools` 的 `dmaController`、`qemu-expeed` |
 | P2 外设时序近似 / UART BGR 仅记日志 | **Infineon FR60 MB91470/480 硬件手册 Ch.8/15、AN205263**、`ghidra-fr60`（✅ BGR 分频 R68 / 过采样下限 R70 / BSM R72 / FR80 FIFO R71 / ICR R73 / Delayed Interrupt Module R74 / ICR↔中断仲裁联动 R75 / TBR+3FC−4×vec EIT 向量表取址 R76 / FR80 UART SSR ORE·REC 误码清除 R77 / FR80 UART SSR 发送侧 TDRE·TBI R78 / FR80 ESCR·SMR 帧格式 R79 / FR80 FCR0·FCR1 FIFO 清零与使能 R80 / FR80 SMR 工作模式·时钟·位序 R81 / FR80 FRIIE 8 时钟接收空闲检测 R82 / FR80 FSET·FLD·FLST 发送 FIFO 重传 R83 / FR80 逐位 TX NRZ 波形引擎 R84 / FR80 逐位 RX NRZ 采样与 PE·FRE 误码检测 R85 / FR80 SCR 控制位解码与中断使能聚合 R86 / FR80 双 FIFO 物理缓冲 R92–94 / FR80 双 FIFO TX 侧独立发送调度与 FDRQ·FTIE 策略门控 R95 已落地） |
