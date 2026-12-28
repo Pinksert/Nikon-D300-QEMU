@@ -1,0 +1,121 @@
+{
+  "round": 116,
+  "source": "KNOWN_ISSUES.md §1 P1 — G1 flag4 0x2000 upstream gate localization",
+  "passed": 9,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态:7 处 set_flg(4,0x2000) 站点指令字与 int #0x40 触发 PC 一致",
+      "pass": true,
+      "detail": "[{'ldi': '0x0A6AF2', 'int': '0x0A6AFC', 'ok': True}, {'ldi': '0x0A6BB4', 'int': '0x0A6BBE', 'ok': True}, {'ldi': '0x0A6CA0', 'int': '0x0A6CAA', 'ok': True}, {'ldi': '0x0A6CD2', 'int': '0x0A6CDC', 'ok': True}, {'ldi': '0x0A73F6', 'int': '0x0A7400', 'ok': True}, {'ldi': '0x0A8EAE', 'int': '0x0A8EB8', 'ok': True}, {'ldi': '0x0A9166', 'int': '0x0A9170', 'ok': True}]"
+    },
+    {
+      "name": "STATIC_SITES",
+      "info": "[{\"ldi\": \"0x0A6AF2\", \"int\": \"0x0A6AFC\", \"ok\": true}, {\"ldi\": \"0x0A6BB4\", \"int\": \"0x0A6BBE\", \"ok\": true}, {\"ldi\": \"0x0A6CA0\", \"int\": \"0x0A6CAA\", \"ok\": true}, {\"ldi\": \"0x0A6CD2\", \"int\": \"0x0A6CDC\", \"ok\": true}, {\"ldi\": \"0x0A73F6\", \"int\": \"0x0A7400\", \"ok\": true}, {\"ldi\": \"0x0A8EAE\", \"int\": \"0x0A8EB8\", \"ok\": true}, {\"ldi\": \"0x0A9166\", \"int\": \"0x0A9170\", \"ok\": true}]"
+    },
+    {
+      "name": "静态:Task6/Task7 模块三入口 0xA6088/0xA61F8/0xA62D8 均有镜像内 ldi:20 引用",
+      "pass": true,
+      "detail": "{'0xA6088': ['0008C92C', '00099A62'], '0xA61F8': ['0008C6E4'], '0xA62D8': ['00098936']}"
+    },
+    {
+      "name": "STATIC_ENTRY_REFS",
+      "info": "{\"0xA6088\": [\"0008C92C\", \"00099A62\"], \"0xA61F8\": [\"0008C6E4\"], \"0xA62D8\": [\"00098936\"]}"
+    },
+    {
+      "name": "静态:上游 RAM 状态门 [0x3F943]>>6==3 / [0x3F92F].bit1 / [0x41A9B].bit1",
+      "pass": true,
+      "detail": "{'0xA61F8': '0x9b3cf943', '0xA6202': '0xb060', '0xA6204': '0xa830', '0xA62DC': '0x9b30f92f', '0xA62E0': '0x8910', '0xA62E4': '0x9b401a9b', '0xA62E8': '0x8910'}"
+    },
+    {
+      "name": "静态:G1 门 0x081622 为 wai_flg(4,0x2000)、G2 上游 0x082618 为 set_flg(9,0x1000)",
+      "pass": true,
+      "detail": "{'g1': '0x9b062000', 'g2up': '0x1f40'}"
+    },
+    {
+      "name": "DYNAMIC_0x0A6AFC",
+      "info": "{\"reg_pc\": \"0x0A6AFC\", \"hits\": 0, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"miso05\": true, \"miso07\": true, \"g1_after\": 0, \"g2up\": 0, \"ad316\": 0}"
+    },
+    {
+      "name": "DYNAMIC_0x0A6BBE",
+      "info": "{\"reg_pc\": \"0x0A6BBE\", \"hits\": 0, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"miso05\": true, \"miso07\": true, \"g1_after\": 0, \"g2up\": 0, \"ad316\": 0}"
+    },
+    {
+      "name": "DYNAMIC_0x0A6CAA",
+      "info": "{\"reg_pc\": \"0x0A6CAA\", \"hits\": 0, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"miso05\": true, \"miso07\": true, \"g1_after\": 0, \"g2up\": 0, \"ad316\": 0}"
+    },
+    {
+      "name": "DYNAMIC_0x0A6CDC",
+      "info": "{\"reg_pc\": \"0x0A6CDC\", \"hits\": 0, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"miso05\": true, \"miso07\": true, \"g1_after\": 0, \"g2up\": 0, \"ad316\": 0}"
+    },
+    {
+      "name": "DYNAMIC_0x0A7400",
+      "info": "{\"reg_pc\": \"0x0A7400\", \"hits\": 0, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"miso05\": true, \"miso07\": true, \"g1_after\": 0, \"g2up\": 0, \"ad316\": 0}"
+    },
+    {
+      "name": "DYNAMIC_0x0A8EB8",
+      "info": "{\"reg_pc\": \"0x0A8EB8\", \"hits\": 0, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"miso05\": true, \"miso07\": true, \"g1_after\": 0, \"g2up\": 0, \"ad316\": 0}"
+    },
+    {
+      "name": "DYNAMIC_0x0A9170",
+      "info": "{\"reg_pc\": \"0x0A9170\", \"hits\": 0, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"miso05\": true, \"miso07\": true, \"g1_after\": 0, \"g2up\": 0, \"ad316\": 0}"
+    },
+    {
+      "name": "DYNAMIC_0x0A6088",
+      "info": "{\"reg_pc\": \"0x0A6088\", \"hits\": 1, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"miso05\": true, \"miso07\": true, \"g1_after\": 0, \"g2up\": 0, \"ad316\": 0}"
+    },
+    {
+      "name": "DYNAMIC_0x0A61F8",
+      "info": "{\"reg_pc\": \"0x0A61F8\", \"hits\": 0, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"miso05\": true, \"miso07\": true, \"g1_after\": 0, \"g2up\": 0, \"ad316\": 0}"
+    },
+    {
+      "name": "DYNAMIC_0x0A6204",
+      "info": "{\"reg_pc\": \"0x0A6204\", \"hits\": 0, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"miso05\": true, \"miso07\": true, \"g1_after\": 0, \"g2up\": 0, \"ad316\": 0}"
+    },
+    {
+      "name": "DYNAMIC_0x0A62D8",
+      "info": "{\"reg_pc\": \"0x0A62D8\", \"hits\": 1, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"miso05\": true, \"miso07\": true, \"g1_after\": 0, \"g2up\": 0, \"ad316\": 0}"
+    },
+    {
+      "name": "DYNAMIC_0x081624",
+      "info": "{\"reg_pc\": \"0x081624\", \"hits\": 0, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"miso05\": true, \"miso07\": true, \"g1_after\": 0, \"g2up\": 0, \"ad316\": 0}"
+    },
+    {
+      "name": "DYNAMIC_0x082618",
+      "info": "{\"reg_pc\": \"0x082618\", \"hits\": 1, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"miso05\": true, \"miso07\": true, \"g1_after\": 0, \"g2up\": 1, \"ad316\": 0}"
+    },
+    {
+      "name": "DYNAMIC_INJ_0x081624",
+      "info": "{\"reg_pc\": \"0x081624\", \"hits\": 1, \"b_count\": 375, \"xfers\": 355, \"unlink\": 6, \"cmd03\": true, \"cmd2C\": true, \"miso05\": true, \"miso07\": true, \"g1_after\": 1, \"g2up\": 0, \"ad316\": 0}"
+    },
+    {
+      "name": "动态:纯自然方案 B 下 7 处 set_flg(4,0x2000) int 触发点全 0 命中",
+      "pass": true,
+      "detail": "{'0x0A6AFC': 0, '0x0A6BBE': 0, '0x0A6CAA': 0, '0x0A6CDC': 0, '0x0A7400': 0, '0x0A8EB8': 0, '0x0A9170': 0}"
+    },
+    {
+      "name": "DYNAMIC_UPSTREAM_HITS",
+      "info": "{\"0x0A6088\": 1, \"0x0A61F8\": 0, \"0x0A6204\": 0, \"0x0A62D8\": 1}"
+    },
+    {
+      "name": "动态:Task6/Task7 模块入口 0x0A6088/0x0A62D8 各自然命中 1 次，但 [0x3F943]>>6==3 门 0x0A61F8/0x0A6204 全 0（缺口细化）",
+      "pass": true,
+      "detail": "{'0x0A6088': 1, '0x0A61F8': 0, '0x0A6204': 0, '0x0A62D8': 1}"
+    },
+    {
+      "name": "动态:基线正向对照——纯自然方案 B 下 G2 上游 0x082618 仍自然命中且 B→A 出队 6",
+      "pass": true,
+      "detail": "{'g2up': 1, 'unlink': 6}"
+    },
+    {
+      "name": "动态:纯自然下 G1 门后 0x081624 仍 0 命中、MOSI 无 cmd 0x03/0x2C",
+      "pass": true,
+      "detail": "{'g1': 0, 'cmd03': False, 'cmd2C': False}"
+    },
+    {
+      "name": "动态:注入对照——evtat 4:0x2000+9:0x1000 后 G1 门解除且 cmd 0x03/0x2C 出现",
+      "pass": true,
+      "detail": "{'g1': 1, 'cmd03': True, 'cmd2C': True}"
+    }
+  ]
+}
