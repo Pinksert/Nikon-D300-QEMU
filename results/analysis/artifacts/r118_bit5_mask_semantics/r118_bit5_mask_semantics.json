@@ -1,0 +1,90 @@
+{
+  "round": 118,
+  "source": "KNOWN_ISSUES.md §1 P1 — FR80 bit-mask semantics correction & 0x3F8D0 writer census",
+  "passed": 10,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态:FR80 位掩码规则自检——btsth #0x2→0x20(bit5)、btstl #0x2→0x02(bit1)、bandl #0xD→0xFD、bandh #0xD→0xDF、bandh #0x7→0x7F",
+      "pass": true,
+      "detail": "{('btsth', 2): '0x20', ('btstl', 2): '0x2', ('bandl', 13): '0xfd', ('bandh', 13): '0xdf', ('bandh', 7): '0x7f'}"
+    },
+    {
+      "name": "静态:[0x3F8D0] 7 处引用、0 处置位写者，仅 3 处清零 0xFD/0xDF/0x7F 与 3 处测位",
+      "pass": true,
+      "detail": "{'refs': 7, 'set': [], 'clr_masks': {'000A1794': '0xfd', '000A1946': '0xdf', '000A1B22': '0x7f', '000A175C': '0x2', '000A179E': '0x20', '000A1A36': '0x80'}}"
+    },
+    {
+      "name": "STATIC_8D0_MASKS",
+      "info": "{\"clr\": [[\"000A1790\", \"000A1794\", \"bandl\", \"#0xD\"], [\"000A1942\", \"000A1946\", \"bandh\", \"#0xD\"], [\"000A1B1E\", \"000A1B22\", \"bandh\", \"#0x7\"]], \"tst\": [[\"000A1758\", \"000A175C\", \"btstl\", \"#0x2\"], [\"000A179A\", \"000A179E\", \"btsth\", \"#0x2\"], [\"000A1A32\", \"000A1A36\", \"btsth\", \"#0x8\"]], \"masks\": {\"000A1794\": \"0xfd\", \"000A1946\": \"0xdf\", \"000A1B22\": \"0x7f\", \"000A175C\": \"0x2\", \"000A179E\": \"0x20\", \"000A1A36\": \"0x80\"}}"
+    },
+    {
+      "name": "静态:0x3F8D0..0x3F8FF 的 20 处 st* 写者不含 [0x3F8D0..0x3F8D3]",
+      "pass": true,
+      "detail": "{'st_targets_min': '0x3f8e5', 'n': 17}"
+    },
+    {
+      "name": "静态:0x09898C→0x0A156C→0x0A1758/0x0A1798 调用链与 bne→0x0A17A8 拷贝链门",
+      "pass": true,
+      "detail": "{'beq_175e': '0xa1796', 'bne_17a0': '0xa17a8'}"
+    },
+    {
+      "name": "静态:G1 门 0x081622 与 G2 上游 0x082618 指令字不变",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "DYNAMIC_init",
+      "info": "{\"reg_pc\": \"0x09898C\", \"hits\": 1, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"g1_after\": 0, \"g2up\": 0, \"logw\": [\"FR: 观察 0x0003f8d0 = 0x02000000（pc=0x000ad316 steps=3133405833）\"]}"
+    },
+    {
+      "name": "DYNAMIC_gate1",
+      "info": "{\"reg_pc\": \"0x0A1758\", \"hits\": 1, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"g1_after\": 0, \"g2up\": 0, \"logw\": [\"FR: 观察 0x0003f8d0 = 0x02000000（pc=0x000ad316 steps=3098287267）\"]}"
+    },
+    {
+      "name": "DYNAMIC_clr1",
+      "info": "{\"reg_pc\": \"0x0A1794\", \"hits\": 0, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"g1_after\": 0, \"g2up\": 0, \"ram_3f8d0\": 2, \"ram_3f943\": 0, \"bit5_mask20\": 0, \"bit1_mask02\": 2}"
+    },
+    {
+      "name": "DYNAMIC_gate5",
+      "info": "{\"reg_pc\": \"0x0A1798\", \"hits\": 1, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"g1_after\": 0, \"g2up\": 0, \"ram_3f8d0\": 2, \"ram_3f943\": 0, \"bit5_mask20\": 0, \"bit1_mask02\": 2}"
+    },
+    {
+      "name": "DYNAMIC_base",
+      "info": "{\"reg_pc\": \"0x082618\", \"hits\": 1, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"g1_after\": 0, \"g2up\": 1}"
+    },
+    {
+      "name": "DYNAMIC_g1",
+      "info": "{\"reg_pc\": \"0x081624\", \"hits\": 0, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"g1_after\": 0, \"g2up\": 0}"
+    },
+    {
+      "name": "DYNAMIC_inj",
+      "info": "{\"reg_pc\": \"0x081624\", \"hits\": 1, \"b_count\": 375, \"xfers\": 355, \"unlink\": 6, \"cmd03\": true, \"cmd2C\": true, \"g1_after\": 1, \"g2up\": 0}"
+    },
+    {
+      "name": "动态:初始化链 0x09898C 与 bit1 门 0x0A1758 各命中 1 次，logw 观察 [0x3F8D0]=0x02000000（字节 0x02）",
+      "pass": true,
+      "detail": "{'init': 1, 'gate1': 1, 'logw': ['FR: 观察 0x0003f8d0 = 0x02000000（pc=0x000ad316 steps=3098287267）']}"
+    },
+    {
+      "name": "动态:bit5 门 0x0A1798 命中 1 次且转储 [0x3F8D0]=0x02（&0x20=0，bit5 未置）、[0x3F943]=0x00（>>6=0）",
+      "pass": true,
+      "detail": "{'hits': 1, '8d0': 2, 'bit5': 0, '3943': 0}"
+    },
+    {
+      "name": "动态:0x0A1794 清 bit1 路径 0 命中，证实 bit1 门在 [0x3F8D0]=0x02 时旁路",
+      "pass": true,
+      "detail": "{'clr1': 0}"
+    },
+    {
+      "name": "动态:纯自然下 G1 门后 0x081624 仍 0、MOSI 无 cmd 0x03/0x2C，G2 上游 0x082618 基线命中 1、B→A 出队 6",
+      "pass": true,
+      "detail": "{'g1': 0, 'cmd03': False, 'g2up': 1, 'unlink': 6}"
+    },
+    {
+      "name": "动态:注入对照——evtat 4:0x2000+9:0x1000 后 G1 门解除且 cmd 0x03/0x2C 出现",
+      "pass": true,
+      "detail": "{'g1': 1, 'cmd03': True, 'cmd2C': True}"
+    }
+  ]
+}

@@ -995,3 +995,11 @@
 - **关键实证**：纯自然方案 B 下用既有只读 `dumpmem-on-pc=0x0AD316` 转储 `[0x3F8C8..0x3F94F]`（steps≈31 亿），得 `[0x3F8D0]=0x02`(bit2=0)、`[0x3F943]=0x00`(`>>6=0`)；`0x0A1798`/`0x0A179E` 各命中 1 次（`r0=0x0003f8d0`、`r12=0x000a156c`），链入口 `0x0A17A8`/写者 `0x0A18AE`/门 `0x0A6204` 全 0；G1 门后 `0x081624` 0、MOSI 无 cmd 0x03/0x2C；G2 上游 `0x082618` 1、B→A 出队 6、MISO `0x05`/`0x07`；`evtat` 注入对照 G1 解除且 cmd 0x03/0x2C 出现。因果链闭环：`[0x3F8D0].bit2=0` → 旁路 29B 拷贝链 → `[0x3F943]=0x00` → 22 门不满足 → 7 处 `set_flg(4,0x2000)` 全 0 → G1 阻塞。
 - **验证（`probe_r117_mode_gate_bit2.py` 10 PASS / 0 FAIL，报告 [`r117_mode_gate_bit2.md`](../results/analysis/r117_mode_gate_bit2.md)，artifact `results/analysis/artifacts/r117_mode_gate_bit2/r117_mode_gate_bit2.json`）**：静态 5 + 动态 5。按约定普通轮次不跑全量 `gate_all.sh`（117 < 123）。
 - **仍开放**：定位自然置起 `[0x3F8D0].bit2` 的外设/协议链（`[0x3F8D0]` 7 处引用无 `borl #0x4` 置位站点，仅 3 处清位操作）及 RAM 源块 `[0x41AAF]` 填充链；B→A cmd 0x05/0x07 逐帧语义对齐。
+
+## Round 118（2026-12-28）：FR80 位掩码口径纠正与 `[0x3F8D0]` 写者普查（P1 §1）
+- **选点依据**：KNOWN_ISSUES.md §1 P1 主线，承接 Round 117 位号口径核对；未改 C/H、不引入旋钮、默认路径零改动、不伪造上游事件。
+- **口径纠正**：核对 `emu/fr_emu.py:556-578`，FR80 `btstl/btsth/borl/borh/bandl/bandh` 立即数是 4 位**掩码**（`h` 结尾左移 4 位、`bandl` 补 `0xF0`、`bandh` 补 `0x0F`）——`0x0A179E btsth #0x2,[0x3F8D0]` 测 `0x20`（**bit5，非 Round 117 所记 bit2**），`0x0A175C btstl #0x2` 测 `0x02`(bit1)、`0x0A1794 bandl #0xD` 为 `&=0xFD`、`0x0A1946 bandh #0xD` 为 `&=0xDF`、`0x0A1B22 bandh #0x7` 为 `&=0x7F`。Round 117 因果链结论不变，仅位号更正为 bit5。
+- **写者普查**：`[0x3F8D0]` 全镜像 7 处引用中 **0 处置位写者**（无 `borl/borh`、无 `st*` 写 `[0x3F8D0..0x3F8D3]`，`0x3F8D0..0x3F8FF` 20 处 `st*` 最小目标 `0x3F8E5`），仅 3 处清零与 3 处测位；bit5 运行期无置位路径，只能由启动期 RAM 初始化/DMA 提供。调用链 `0x09898C→0x0A156C→0x0A1758`/`0x0A1798`。
+- **动态**：纯自然方案 B 下 `0x09898C`/`0x0A1758`/`0x0A1798` 各命中 1 次、`logw` 观察 `[0x3F8D0]=0x02000000`（byte `0x02`，bit1=1/bit5=0）、`0x0A1794` 清 bit1 路径 0、`dumpmem [0x3F943]=0x00`；G1 门后 `0x081624` 0、MOSI 无 cmd 0x03/0x2C；G2 上游 `0x082618` 1、出队 6；`evtat` 注入对照 G1 解除且 cmd 0x03/0x2C 出现。
+- **验证（`probe_r118_bit5_mask_semantics.py` 10 PASS / 0 FAIL，报告 [`r118_bit5_mask_semantics.md`](../results/analysis/r118_bit5_mask_semantics.md)，artifact `results/analysis/artifacts/r118_bit5_mask_semantics/r118_bit5_mask_semantics.json`）**：静态 5 + 动态 5。按约定普通轮次不跑全量 `gate_all.sh`（118 < 123）。
+- **仍开放**：定位启动期 RAM 初始化/DMA 中可置 `[0x3F8D0].bit5(0x20)` 的外设/协议源；B→A cmd 0x05/0x07 逐帧语义对齐。
