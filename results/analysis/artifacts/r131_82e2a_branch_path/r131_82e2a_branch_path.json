@@ -1,0 +1,433 @@
+{
+  "round": 131,
+  "source": "KNOWN_ISSUES.md §1 P1 — 0x82E2A conditional-branch static structure and runtime path after the G3 gate: unique call site 0x8169E/0x816A2; 110-insn void-ish callee; caller chain 0x816A4..0x816E2 reads [0x3F0EB]&0x04 -> 0x816BC error branch and [0x3F0EA]&0x02/0x08 -> 0x9DC94 bit3 setter; plan B (G1+G2 only) already satisfies 0x81680 wai_flg(9,0x100) and runs the whole chain once (0x82E2A -> 0x82F14 exit, dump [00,68], 0x816BC, 0x816E2); adding a third evtat set_flg(9,0x100) yields identical outcomes (not a required gate)",
+  "passed": 22,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态 S0：A 镜像线性解码 233072 条",
+      "pass": true,
+      "detail": "{\"n\": 233072}"
+    },
+    {
+      "name": "静态 S1：全镜像 ldi:20 #0x82E2A 恰 1 处 0x8169E（紧接 0x816A2 call r12）；rel12 call 目标为 0x82E2A 的站点 0 处 → 唯一静态调用点",
+      "pass": true,
+      "detail": "{\"ldi\": [\"0x8169e\"], \"rel12\": []}"
+    },
+    {
+      "name": "静态 S2：0x82E2A 函数体 [0x82E2A,0x82F2C] 110 条、唯一 ret 0x82F2C、下一函数 0x82F2E；首 0x82E2A stm1(reglist 0xF0) / 尾前 0x82F2A ldm1(reglist 0x0F) 保存恢复 r8..r11 → 0x816A4 的 r8 仍是调用者保存的指针（不是函数返回值）",
+      "pass": true,
+      "detail": "{\"len\": 110, \"last\": \"0x82f2c\", \"first\": \"stm1\", \"ldm\": \"ldm1\"}"
+    },
+    {
+      "name": "静态 S3：0x82E2A 体内 6 个 call 目标 == 登记表（rel12 4 处 →0x82F2E/0x831F8/0x83522/0x82B98；ldi:20 3 处 →0x8467E/0x83800/0x85324）；3 处 int #0x40 全为 sys_set_flg(9,0x100)（svc -48，r4=9,r5=0x100,r12=0xD0）",
+      "pass": true,
+      "detail": "{\"rel\": {\"0x82e5a\": \"0x82f2e\", \"0x82e84\": \"0x831f8\", \"0x82e86\": \"0x83522\", \"0x82efc\": \"0x82b98\"}, \"ldi\": {\"0x82e7e\": \"0x8467e\", \"0x82edc\": \"0x83800\", \"0x82efe\": \"0x85324\"}, \"svc\": [[\"0x82e50\", -48, 9, \"0x100\", \"0xd0\"], [\"0x82f12\", -48, 9, \"0x100\", \"0xd0\"], [\"0x82f26\", -48, 9, \"0x100\", \"0xd0\"]]}"
+    },
+    {
+      "name": "静态 S4：0x82E2A 体内 RAM 常量/指针集恰为 [0x3F411,0x3F412,0x3F413,0x3F7B5,0x40008,0x40042,0x45575,0x4557F,0x455EE]（9 个，与调用者测试的 0x3F411/0x3F0EA 相邻族一致）",
+      "pass": true,
+      "detail": "{\"rams\": [\"0x3f411\", \"0x3f412\", \"0x3f413\", \"0x3f7b5\", \"0x40008\", \"0x40042\", \"0x45575\", \"0x4557f\", \"0x455ee\"]}"
+    },
+    {
+      "name": "静态 S5：调用者分支链 —— 0x816A4 mov r0<-r8；0x816A6 add #1,r0；0x816A8 btstl #4,[r0]->0x816BC；0x816B0 btsth #1,[0x3F411]->0x816BC；0x816B8 bandh #7,[0x45571]->0x816DA；0x816BC clr_flg(4,~0x800)+sta_tsk(6,2)+0x816D8 borh #8,[0x45571]；0x816DA/0x816DE btstl #2/#8,[r8]->0x81704 跳过；否则 0x816E2 call 0x9DC94",
+      "pass": true,
+      "detail": "{\"a4\": [\"mov\", 8, 0], \"aa\": \"0x816bc\", \"b2\": \"0x816bc\", \"ba\": \"0x816da\", \"dc\": \"0x81704\", \"e0\": \"0x81704\"}"
+    },
+    {
+      "name": "静态 S6：纯函数 caller_route(ea,eb,b411)=(pre_path,call_bit3) 7 组真值一致（含真机 [00,68,00]→(\"err\",True)；反例 eb=0x04/b411=0→\"ok\"、ea=0x02/0x08→call_bit3=False、eb=0x00→\"err\"）",
+      "pass": true,
+      "detail": "{\"tt\": [[[\"0x0\", \"0x68\", \"0x0\"], [\"err\", true]], [[\"0x0\", \"0x4\", \"0x0\"], [\"ok\", true]], [[\"0x0\", \"0x4\", \"0x10\"], [\"err\", true]], [[\"0x2\", \"0x4\", \"0x0\"], [\"ok\", false]], [[\"0x8\", \"0x4\", \"0x0\"], [\"ok\", false]], [[\"0xa\", \"0x4\", \"0x0\"], [\"ok\", false]], [[\"0xff\", \"0x0\", \"0x10\"], [\"err\", false]]]}"
+    },
+    {
+      "name": "动态对照 C1（plan B G1+G2 无 G3，46 s）：reglog 0x081680 恰 1 次且 r5=9,r6=0x100,r7=2,r12=0xFFFFFFD2（sys_wai_flg 阻塞点）",
+      "pass": true,
+      "detail": "{\"n\": 1, \"regs\": {\"0\": \"0x1\", \"1\": \"0x3\", \"2\": \"0x3\", \"3\": \"0x3f755\", \"4\": \"0x4630c\", \"5\": \"0x9\", \"6\": \"0x100\", \"7\": \"0x2\", \"8\": \"0x3f0ea\", \"9\": \"0x4630c\", \"10\": \"0x3f5d2\", \"11\": \"0x400bf\", \"12\": \"0xffffffd2\", \"13\": \"0xb\", \"14\": \"0x46310\", \"15\": \"0x46164\"}, \"phase\": \"spi\", \"b_count\": 375}"
+    },
+    {
+      "name": "动态对照 C2（plan B G1+G2 无 G3，46 s）：reglog 0x082E2A 恰 1 次且入口 r12=0x82E2A、r8=0x3F0EA → plan B 下 G3 已被满足（追加 G3 注入非必要条件）",
+      "pass": true,
+      "detail": "{\"n\": 1, \"r12\": [536106], \"r8\": [258282], \"phase\": \"spi\", \"b_count\": 375}"
+    },
+    {
+      "name": "动态对照 C3（plan B）：reglog 0x0816A4 恰 1 次且 r8=0x3F0EA；dumpmem 0x3F0EA×4 == [00 68 00 00]",
+      "pass": true,
+      "detail": "{\"n\": 1, \"r8\": [258282], \"dump\": [\"0x0\", \"0x68\", \"0x0\", \"0x0\"], \"phase\": \"spi\", \"b_count\": 375}"
+    },
+    {
+      "name": "动态对照 C4（plan B）：reglog 0x082F14 恰 1 次（0x455EE 出口）；体内 r8..r11=0x40042/0x3F411/0x3F413/0x3F7B5",
+      "pass": true,
+      "detail": "{\"n\": 1, \"r8\": [262210], \"phase\": \"spi\", \"b_count\": 375}"
+    },
+    {
+      "name": "动态对照 C5（plan B）：reglog 0x0816BC 恰 1 次（错误分支）",
+      "pass": true,
+      "detail": "{\"n\": 1, \"phase\": \"spi\", \"b_count\": 375}"
+    },
+    {
+      "name": "动态对照 C6（plan B）：reglog 0x0816E2 恰 1 次且 r12=0x9DC94（仍进入 bit3 置位调用）",
+      "pass": true,
+      "detail": "{\"n\": 1, \"r12\": [646292], \"phase\": \"spi\", \"b_count\": 375}"
+    },
+    {
+      "name": "动态方案 B+G3 D1：reglog 0x08169E（唯一调用点）恰 1 次",
+      "pass": true,
+      "detail": "{\"n\": 1, \"phase\": \"spi\", \"b_count\": 375}"
+    },
+    {
+      "name": "动态方案 B+G3 D2：reglog 0x082E2A 恰 1 次（入口 r12=0x82E2A、r8=调用者保存指针 0x3F0EA）",
+      "pass": true,
+      "detail": "{\"n\": 1, \"r12\": [536106], \"r8\": [258282], \"phase\": \"spi\", \"b_count\": 375}"
+    },
+    {
+      "name": "动态方案 B+G3 D3：reglog 0x0816A4 恰 1 次且 r8=0x3F0EA；dumpmem 0x3F0EA×4 == [00 68 00 00] → [0x3F0EA]=0x00、[0x3F0EB]=0x68（&0x04=0）",
+      "pass": true,
+      "detail": "{\"n\": 1, \"r8\": [258282], \"dump\": [\"0x0\", \"0x68\", \"0x0\", \"0x0\"], \"phase\": \"spi\", \"b_count\": 375}"
+    },
+    {
+      "name": "动态方案 B+G3 D4：reglog 0x082F14 恰 1 次（0x455EE 出口，已过 0x82F12 sys_set_flg(9,0x100)）；体内 r8..r11=0x40042/0x3F411/0x3F413/0x3F7B5",
+      "pass": true,
+      "detail": "{\"n\": 1, \"regs\": {\"0\": \"0x455ee\", \"1\": \"0x1c\", \"2\": \"0x3\", \"3\": \"0x3f755\", \"4\": \"0x9\", \"5\": \"0x100\", \"6\": \"0x3f7b6\", \"7\": \"0x45582\", \"8\": \"0x40042\", \"9\": \"0x3f411\", \"10\": \"0x3f413\", \"11\": \"0x3f7b5\", \"12\": \"0x0\", \"13\": \"0x45704\", \"14\": \"0x46310\", \"15\": \"0x462f4\"}, \"phase\": \"spi\", \"b_count\": 375}"
+    },
+    {
+      "name": "动态方案 B+G3 D5：reglog 0x082F04 0 次（未走 0x82B98/0x85324 出口，即 [0x40042] bit1=0 且 [0x3F413]=0）",
+      "pass": true,
+      "detail": "{\"n\": 0, \"phase\": \"spi\", \"b_count\": 375}"
+    },
+    {
+      "name": "动态方案 B+G3 D6：reglog 0x082F1C 0 次（未走 [0x3F413]!=0 出口）",
+      "pass": true,
+      "detail": "{\"n\": 0, \"phase\": \"spi\", \"b_count\": 375}"
+    },
+    {
+      "name": "动态方案 B+G3 D7：reglog 0x0816BC 恰 1 次 → [0x3F0EB]&0x04=0 使 0x816AA beq 走错误分支（clr_flg(4,~0x800)+sta_tsk(6,2)+[0x45571]|=0x80）",
+      "pass": true,
+      "detail": "{\"n\": 1, \"phase\": \"spi\", \"b_count\": 375}"
+    },
+    {
+      "name": "动态方案 B+G3 D8：reglog 0x0816E2 恰 1 次且 r12=0x9DC94 → [0x3F0EA]&0x02/&0x08=0，仍进入 bit3 置位调用 0x9DC94",
+      "pass": true,
+      "detail": "{\"n\": 1, \"r12\": [646292], \"phase\": \"spi\", \"b_count\": 375}"
+    },
+    {
+      "name": "纯函数 D：实测 (ea,eb)=(0x00,0x68) 经 caller_route(·,·,0x00) 预测 (\"err\",True) == 动态 D7=1/D8=1；D4=1 且 D5/D6=0（唯一 0x82F14 出口）；plan B 对照 C1..C6 全 1 且 dump [00,68,00,00]（G3 已被满足）",
+      "pass": true,
+      "detail": "{\"ea\": 0, \"eb\": 104, \"pred\": [\"err\", true], \"c1\": 1, \"c2\": 1, \"c3\": 1, \"c4\": 1, \"c5\": 1, \"c6\": 1, \"d4\": 1, \"d5\": 0, \"d6\": 0, \"d7\": 1, \"d8\": 1}"
+    }
+  ],
+  "static": {
+    "callsite": {
+      "ldi": [
+        "0x8169e"
+      ],
+      "rel12_callers": 0
+    },
+    "func": {
+      "start": "0x82e2a",
+      "end": "0x82f2c",
+      "n": 110,
+      "next": "0x82f2e"
+    },
+    "rel_calls": {
+      "0x82e5a": "0x82f2e",
+      "0x82e84": "0x831f8",
+      "0x82e86": "0x83522",
+      "0x82efc": "0x82b98"
+    },
+    "ldi_code": {
+      "0x82e7e": "0x8467e",
+      "0x82edc": "0x83800",
+      "0x82efe": "0x85324"
+    },
+    "svc_ops": [
+      [
+        "0x82e50",
+        -48,
+        9,
+        "0x100",
+        "0xd0"
+      ],
+      [
+        "0x82f12",
+        -48,
+        9,
+        "0x100",
+        "0xd0"
+      ],
+      [
+        "0x82f26",
+        -48,
+        9,
+        "0x100",
+        "0xd0"
+      ]
+    ],
+    "rams": [
+      "0x3f411",
+      "0x3f412",
+      "0x3f413",
+      "0x3f7b5",
+      "0x40008",
+      "0x40042",
+      "0x45575",
+      "0x4557f",
+      "0x455ee"
+    ],
+    "caller": {
+      "beq": 530108,
+      "bne411": 530108,
+      "bra": 530138,
+      "skip": 530180,
+      "setter": 646292
+    },
+    "route_tt": [
+      [
+        [
+          "0x0",
+          "0x68",
+          "0x0"
+        ],
+        [
+          "err",
+          true
+        ]
+      ],
+      [
+        [
+          "0x0",
+          "0x4",
+          "0x0"
+        ],
+        [
+          "ok",
+          true
+        ]
+      ],
+      [
+        [
+          "0x0",
+          "0x4",
+          "0x10"
+        ],
+        [
+          "err",
+          true
+        ]
+      ],
+      [
+        [
+          "0x2",
+          "0x4",
+          "0x0"
+        ],
+        [
+          "ok",
+          false
+        ]
+      ],
+      [
+        [
+          "0x8",
+          "0x4",
+          "0x0"
+        ],
+        [
+          "ok",
+          false
+        ]
+      ],
+      [
+        [
+          "0xa",
+          "0x4",
+          "0x0"
+        ],
+        [
+          "ok",
+          false
+        ]
+      ],
+      [
+        [
+          "0xff",
+          "0x0",
+          "0x10"
+        ],
+        [
+          "err",
+          false
+        ]
+      ]
+    ]
+  },
+  "dynamic": {
+    "ctl_C1": {
+      "pc": 530048,
+      "n": 1,
+      "phase": "spi",
+      "b_count": 375,
+      "r5": [
+        9
+      ],
+      "r6": [
+        256
+      ],
+      "r7": [
+        2
+      ],
+      "r12": [
+        4294967250
+      ]
+    },
+    "ctl_C2": {
+      "pc": 536106,
+      "n": 1,
+      "phase": "spi",
+      "b_count": 375,
+      "r12": [
+        536106
+      ],
+      "r8": [
+        258282
+      ]
+    },
+    "ctl_C3": {
+      "pc": 530084,
+      "n": 1,
+      "phase": "spi",
+      "b_count": 375,
+      "r8": [
+        258282
+      ],
+      "dump": [
+        0,
+        104,
+        0,
+        0
+      ]
+    },
+    "ctl_C4": {
+      "pc": 536340,
+      "n": 1,
+      "phase": "spi",
+      "b_count": 375,
+      "r8": [
+        262210
+      ],
+      "r9": [
+        259089
+      ],
+      "r10": [
+        259091
+      ],
+      "r11": [
+        260021
+      ]
+    },
+    "ctl_C5": {
+      "pc": 530108,
+      "n": 1,
+      "phase": "spi",
+      "b_count": 375
+    },
+    "ctl_C6": {
+      "pc": 530146,
+      "n": 1,
+      "phase": "spi",
+      "b_count": 375,
+      "r12": [
+        646292
+      ]
+    },
+    "gate_D1": {
+      "pc": 530078,
+      "n": 1,
+      "phase": "spi",
+      "b_count": 375,
+      "steps": [
+        4685965903
+      ]
+    },
+    "gate_D2": {
+      "pc": 536106,
+      "n": 1,
+      "phase": "spi",
+      "b_count": 375,
+      "r12": [
+        536106
+      ],
+      "r8": [
+        258282
+      ]
+    },
+    "gate_D3": {
+      "pc": 530084,
+      "n": 1,
+      "phase": "spi",
+      "b_count": 375,
+      "r8": [
+        258282
+      ],
+      "dump": [
+        0,
+        104,
+        0,
+        0
+      ]
+    },
+    "gate_D4": {
+      "pc": 536340,
+      "n": 1,
+      "phase": "spi",
+      "b_count": 375,
+      "r8": [
+        262210
+      ],
+      "r9": [
+        259089
+      ],
+      "r10": [
+        259091
+      ],
+      "r11": [
+        260021
+      ],
+      "r12": [
+        0
+      ]
+    },
+    "gate_D5": {
+      "pc": 536324,
+      "n": 0,
+      "phase": "spi",
+      "b_count": 375
+    },
+    "gate_D6": {
+      "pc": 536348,
+      "n": 0,
+      "phase": "spi",
+      "b_count": 375
+    },
+    "gate_D7": {
+      "pc": 530108,
+      "n": 1,
+      "phase": "spi",
+      "b_count": 375
+    },
+    "gate_D8": {
+      "pc": 530146,
+      "n": 1,
+      "phase": "spi",
+      "b_count": 375,
+      "r12": [
+        646292
+      ],
+      "r4": [
+        6
+      ],
+      "r5": [
+        2
+      ]
+    }
+  }
+}
