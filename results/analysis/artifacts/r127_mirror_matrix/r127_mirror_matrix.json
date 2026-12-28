@@ -1,0 +1,1233 @@
+{
+  "round": 127,
+  "source": "KNOWN_ISSUES.md §1 P1 — dispatcher 0x0A156C 17-block staged mirror matrix (0x3F8D0.. event bitmap gates, 0x41Axx/0x41Bxx.. -> 0x3F9xx.., 104 bytes), unique static writer of [0x3F99B] = callee5 0x0A1BD2 (gate idx 11 = [0x3F8D1].bit3, stb at 0x0A1C06), set_flag helper 0x0AD0B0, natural idx-11 set by 0x0AD0CA after the last dispatcher visit",
+  "passed": 14,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态 S1：调度器 0x0A156C 头部无条件派发 9 个调用（首块 0x0A157C call:d → 0x0A1758，随后 8 个 call rel12 == CALLEES[1:]）+ 8 个 ldi #imm,r12; call r12（== DIRECTS，imm 与顺序逐一相符）；尾段 0x0A15C0.. 以 [0x3F0EA] bit1（btstl #2，掩码 0x02）为门、命中才 call 0x0A15CE",
+      "pass": true,
+      "detail": "{\"rel_calls\": [\"0xa1798\", \"0xa1a32\", \"0xa1b26\", \"0xa1bd2\", \"0xa1c40\", \"0xa1c68\", \"0xa1c90\", \"0xa1d0c\"], \"reg_calls\": [\"0xa1db4\", \"0xa1ddc\", \"0xa1e0a\", \"0xa1e82\", \"0xa1ec2\", \"0xa1f68\", \"0xa1f90\", \"0xa20b8\"], \"cd\": [[660860, 237]], \"tail\": [\"0xa15c0\", \"0xa15c4\", \"0xa15c6\", \"0xa15c8\", \"0xa15ca\", \"0xa15cc\"]}"
+    },
+    {
+      "name": "静态 S2：17 块（9 callee + 8 direct）逐个解析 == EXPECTED 表（门字节+掩码、拷贝对数 n、源/目的基址与逐对偏移——16 块连续、callee9 选择性偏移 [0,1,3,6,7,8,9] 跳过 0x41B26/0x41B28/0x41B29；aux 门：callee5=[0x3F99C&4,0x41B08&4]、direct7 含 0x3F8EA&1；末条 ret）：合计 104 字节；每块尾部都有「band(己门字节, ~门掩码) 清己门」+「bor 进 [0x3F24D..F] 之一」+「bor 进 [0x3F8EA..ED] 之一」三类位操作",
+      "pass": true,
+      "detail": "{\"rows\": [[\"callee1\", true, 3, true], [\"callee2\", true, 33, true], [\"callee3\", true, 18, true], [\"callee4\", true, 6, true], [\"callee5\", true, 5, true], [\"callee6\", true, 1, true], [\"callee7\", true, 1, true], [\"callee8\", true, 8, true], [\"callee9\", true, 7, true], [\"direct1\", true, 1, true], [\"direct2\", true, 1, true], [\"direct3\", true, 1, true], [\"direct4\", true, 3, true], [\"direct5\", true, 11, true], [\"direct6\", true, 1, true], [\"direct7\", true, 1, true], [\"direct8\", true, 3, true]]}"
+    },
+    {
+      "name": "静态 S3：门位索引 idx=(byte-0x3F8D0)*8+bitpos(mask) 依次为 [1,5,7,9,11,13,16,18,19,23,30,33,41,43,49,51,65]，17 个互不相同；0x0AD0B0 语义 idx→(字节,掩码) 对 idx=11 得 (0x3F8D1,0x08)，与 callee5 门一致；idx=1/7/41/65 分别落在 callee1/callee3/direct4/direct8 的门上",
+      "pass": true,
+      "detail": "{\"idxs\": [1, 5, 7, 9, 11, 13, 16, 18, 19, 23, 30, 33, 41, 43, 49, 51, 65], \"idx11\": [\"0x3f8d1\", \"0x8\"]}"
+    },
+    {
+      "name": "静态 S4：callee5 0x0A1BD2..0x0A1C3E（38 条）门 [0x3F8D1].bit3；5 对 0x41B06..0x41B0A→0x3F99A..0x3F99E，[0x3F99B]←[0x41B07] 的 ldub 在 0x0A1C00 / stb 在 0x0A1C06（ldi 0x0A1BFC）；前置分支 ([0x3F99C]&4)==0 且 ([0x41B08]&4)!=0 → [0x3F8E9]|=0x40；尾段 [0x3F24F]|=0x10(0x0A1C30)、[0x3F8ED]|=0x10(0x0A1C36)、[0x3F8D1]&=0xF7(0x0A1C3C)",
+      "pass": true,
+      "detail": "{\"n_ins\": 38, \"pairs\": [{\"src\": 269062, \"dst\": 260506, \"ldi\": 662512, \"stb\": 662522}, {\"src\": 269063, \"dst\": 260507, \"ldi\": 662524, \"stb\": 662534}, {\"src\": 269064, \"dst\": 260508, \"ldi\": 662536, \"stb\": 662546}, {\"src\": 269065, \"dst\": 260509, \"ldi\": 662548, \"stb\": 662558}, {\"src\": 269066, \"dst\": 260510, \"ldi\": 662560, \"stb\": 662570}], \"tails\": [{\"mnem\": \"borh\", \"byte\": 260329, \"mask\": 64, \"addr\": 662510}, {\"mnem\": \"borh\", \"byte\": 258639, \"mask\": 16, \"addr\": 662576}, {\"mnem\": \"borh\", \"byte\": 260333, \"mask\": 16, \"addr\": 662582}, {\"mnem\": \"bandl\", \"byte\": 260305, \"mask\": 247, \"addr\": 662588}]}"
+    },
+    {
+      "name": "静态 S5：全镜像线性扫描 ldi:20 — #0x3F99B 共 33 站，下一条为 stb(同寄存器) 的只有 0x0A1C02（写点 0x0A1C06）；#0x41B07 仅 1 站且下一条 ldub → 无直接写点；对照 #0x3F99A 命中 0x0A1BF6（写点 0x0A1BFA）证明扫描器非空转",
+      "pass": true,
+      "detail": "{\"n_a\": 33, \"next_a\": {\"btsth\": 24, \"ldub\": 5, \"st\": 1, \"btstl\": 1, \"stb\": 1, \"bandh\": 1}, \"stores_a\": [\"0xa1c02\"], \"n_b\": 1, \"stores_ctl\": [\"0xa1bf6\"]}"
+    },
+    {
+      "name": "静态 S6：置位辅助 0x0AD0B0..0x0AD0CC 共 14 条：ldi #0x3F8D0,r5; 字节=基址+(idx>>3)（asr #3 + add r5,r0）；掩码=1<<(idx&7)（and #7,r4; ldi #1,r5; lsl r4,r5）；0x0AD0CA orb r5,r0 → 模型 set_flag(idx)=(0x3F8D0+(idx>>3), 1<<(idx&7))，idx=11 → (0x3F8D1, 0x08)",
+      "pass": true,
+      "detail": "{\"seq\": [[\"0xad0b0\", \"ldi:20\"], [\"0xad0b4\", \"cmp\"], [\"0xad0b6\", \"beq\"], [\"0xad0b8\", \"mov\"], [\"0xad0ba\", \"asr\"], [\"0xad0bc\", \"add\"], [\"0xad0be\", \"ldi:8\"], [\"0xad0c0\", \"and\"], [\"0xad0c2\", \"extub\"], [\"0xad0c4\", \"ldi:8\"], [\"0xad0c6\", \"lsl\"], [\"0xad0c8\", \"extub\"], [\"0xad0ca\", \"orb\"], [\"0xad0cc\", \"ret\"]]}"
+    },
+    {
+      "name": "静态 S7：Round 126 列出的 0x099410 其余条件字节中，[0x3F99A]/[0x3F99B]/[0x3F99C]/[0x3F9B0]/[0x3F9A6]/[0x3F9A2] 恰好全部落在镜像矩阵目的区（分别是 callee5/5/5/callee8/callee7/callee6 的目的字节），[0x3F8EA] 是 direct7 的辅助门字节",
+      "pass": true,
+      "detail": "{\"cond\": [\"0x3f99a\", \"0x3f99b\", \"0x3f99c\", \"0x3f9b0\", \"0x3f9a6\", \"0x3f9a2\", \"0x3f8ea\"], \"in_dst\": [\"0x3f99a\", \"0x3f99b\", \"0x3f99c\", \"0x3f9b0\", \"0x3f9a6\", \"0x3f9a2\"], \"dstall_n\": 104}"
+    },
+    {
+      "name": "纯函数 S8：按表重放镜像矩阵——门全 0 → 0 拷贝；只置 [0x3F8D1].bit3 → 恰 5 拷贝（0x41B06..0x41B0A→0x3F99A..0x3F99E，写后门位自清）；源 [0x41B07]=0x60/0xE0 → 目的 [0x3F99B] 为 0x60/0xE0 且 mode2 真，0x20/0xC0 → 假；门字节 (0xA6,0x0A,0x8C) → 8 块命中合计 81 字节（0xA6 的 bit2=0x04 在矩阵中无对应块，重放后保留）",
+      "pass": true,
+      "detail": "{\"r1\": 5, \"r6\": 81}"
+    },
+    {
+      "name": "D1",
+      "info": "{\"phase\": \"spi\", \"b_count\": 375, \"n\": 2, \"steps\": [2993960018, 3195724102], \"ps\": [\"0x1f0035\", \"0x1f0035\"], \"dump\": [\"0x0\", \"0x0\", \"0x0\", \"0x0\", \"0x0\", \"0x0\", \"0x0\", \"0x0\", \"0x0\", \"0x0\", \"0x0\", \"0x0\", \"0x0\", \"0x0\", \"0x0\", \"0x0\"]}"
+    },
+    {
+      "name": "动态 D1（方案 B + reglog 0x0A1BD6 + dumpmem 0x3F8D0 len16@0x098990）：callee5 的 btstl #8 站点恰 2 次，每次 r0=0x3F8D1 且 ps.Z=1（bit3=0 → 门关：5 对拷贝不执行）；首次 0x098990 时 16 个门字节 0x3F8D0..DF 全 0 → 调度器首次进入时 17 块的门全关",
+      "pass": true,
+      "detail": "{\"n\": 2, \"dump\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}"
+    },
+    {
+      "name": "动态 D2（方案 B + reglog 0x0A1C02）：0x0A1C02（写 [0x3F99B] 前的 ldi）0 次命中 → callee5 的拷贝块与 0x0A1C06 写点全窗口从未执行",
+      "pass": true,
+      "detail": "{\"phase\": \"spi\", \"b_count\": 375, \"n\": 0}"
+    },
+    {
+      "name": "D3",
+      "info": "{\"phase\": \"spi\", \"b_count\": 375, \"hit_steps\": [4419795315, 4621408313], \"stw\": [[\"0x80518\", \"0x3f8d0\", 0, 0, 12542], [\"0xad0ca\", \"0x3f8d1\", 0, 8, 5515810166]]}"
+    },
+    {
+      "name": "动态 D3（方案 B + reglog 0x0A1BD6 + stw 0x3F8D1 len1 max64）：[0x3F8D1] 的写只有 BSS（0x080518 4B 归零）与 0x0AD0CA 一条 0x00→0x08；该写步号严格晚于两次 0x0A1BD6 命中（两次访问时 bit3=0）→ 门位 idx 11 在调度器最后一次自然访问之后才被置起",
+      "pass": true,
+      "detail": "{\"n_hits\": 2, \"stw\": [[\"0x80518\", \"0x3f8d0\", 0, 0, 12542], [\"0xad0ca\", \"0x3f8d1\", 0, 8, 5515810166]]}"
+    },
+    {
+      "name": "D4",
+      "info": "{\"phase\": \"spi\", \"b_count\": 375, \"n\": 14, \"idx_seq\": [1, 2, 4, 24, 3, 17, 21, 44, 1, 7, 41, 5, 69, 11], \"bad\": []}"
+    },
+    {
+      "name": "动态 D4（方案 B + reglog 0x0AD0CA max64）：每次 r5 均为 2 的幂且 r4==log2(r5)、r0=0x3F8D0+(idx>>3)；存在 r0=0x3F8D1、r4=3、r5=0x08 的命中（位图 idx 11 = callee5 门）；观测索引序列含 {1,3,5,7,11,41}，其中 11/41 分别对应 callee5/direct4 的门位 → 门位自然置起链存在",
+      "pass": true,
+      "detail": "{\"n\": 14, \"seq\": [1, 2, 4, 24, 3, 17, 21, 44, 1, 7, 41, 5, 69, 11], \"bad\": []}"
+    },
+    {
+      "name": "D5",
+      "info": "{\"phase\": \"spi\", \"b_count\": 375, \"hit_steps\": [4382547095, 4578585567], \"hit_ps\": [\"0x1f0035\", \"0x1f0035\"], \"stw\": [[\"0x80518\", \"0x41b04\", 0, 0, 23487], [\"0x80518\", \"0x41b08\", 0, 0, 23492], [\"0xad716\", \"0x41b06\", 0, 0, 5452243582], [\"0xad716\", \"0x41b07\", 0, 0, 5452243593], [\"0xad716\", \"0x41b08\", 0, 0, 5452243604], [\"0xad716\", \"0x41b09\", 0, 0, 5452243615]]}"
+    },
+    {
+      "name": "动态 D5（方案 B + reglog 0x0A1BD6 + stw 0x41B06 len4 max32）：0x0A1BD6 2 次（bit3=0）；[0x41B06..09] 的写只有 BSS 归零与 0x0AD716 memcpy 4 条 0→0，全部落在两次命中之后（含 [0x41B07]）→ 镜像源字节晚于调度器最后一次访问才到达且为 0",
+      "pass": true,
+      "detail": "{\"n_hits\": 2, \"stw\": [[\"0x80518\", \"0x41b04\", 23487], [\"0x80518\", \"0x41b08\", 23492], [\"0xad716\", \"0x41b06\", 5452243582], [\"0xad716\", \"0x41b07\", 5452243593], [\"0xad716\", \"0x41b08\", 5452243604], [\"0xad716\", \"0x41b09\", 5452243615]]}"
+    },
+    {
+      "name": "动态 D6（base 无 SPI_GATE + reglog 0x0A1BD6）：不扰动（phase=spi、0<b_count<350，与方案 B 375 可区分），仍 2 次命中、r0=0x3F8D1、ps.Z=1 → 调度器无条件派发 callee5 且门关闭与 SPI_GATE 诊断旋钮无关",
+      "pass": true,
+      "detail": "{\"phase\": \"spi\", \"b_count\": 206, \"n\": 2, \"ps\": [\"0x1f0035\", \"0x1f0035\"]}"
+    }
+  ],
+  "static": {
+    "dispatch": {
+      "callees": [
+        "0xa1798",
+        "0xa1a32",
+        "0xa1b26",
+        "0xa1bd2",
+        "0xa1c40",
+        "0xa1c68",
+        "0xa1c90",
+        "0xa1d0c"
+      ],
+      "directs": [
+        "0xa1db4",
+        "0xa1ddc",
+        "0xa1e0a",
+        "0xa1e82",
+        "0xa1ec2",
+        "0xa1f68",
+        "0xa1f90",
+        "0xa20b8"
+      ],
+      "tail_gate": "0x3F0EA.bit1",
+      "prologue_clear_stb": [
+        [
+          "0xa1574",
+          {
+            "op1": "0x1",
+            "op2": "0x6",
+            "rj": "0x0",
+            "ri": "0x1"
+          }
+        ],
+        [
+          "0xa1578",
+          {
+            "op1": "0x1",
+            "op2": "0x2",
+            "rj": "0x0",
+            "ri": "0x1"
+          }
+        ]
+      ],
+      "head_first6": [
+        [
+          "0xa156c",
+          {
+            "op1": 1,
+            "op2": 7,
+            "op3": 8,
+            "rs2": 1
+          }
+        ],
+        [
+          "0xa156e",
+          {
+            "op1": 9,
+            "i20": 260331,
+            "op2": 11,
+            "ri": 0
+          }
+        ],
+        [
+          "0xa1572",
+          {
+            "op1": 12,
+            "i8": 0,
+            "ri": 1
+          }
+        ],
+        [
+          "0xa1574",
+          {
+            "op1": 1,
+            "op2": 6,
+            "rj": 0,
+            "ri": 1
+          }
+        ],
+        [
+          "0xa1576",
+          {
+            "op1": 12,
+            "i8": 1,
+            "ri": 13
+          }
+        ],
+        [
+          "0xa1578",
+          {
+            "op1": 1,
+            "op2": 2,
+            "rj": 0,
+            "ri": 1
+          }
+        ]
+      ]
+    },
+    "blocks": [
+      {
+        "name": "callee1",
+        "entry": "0xa1758",
+        "n_ins": 22,
+        "gate": {
+          "byte": 260304,
+          "mnem": "btstl",
+          "u4": 2,
+          "mask": 2,
+          "br": "beq",
+          "br_target": 661398,
+          "ldi_addr": 661336
+        },
+        "n_pairs": 3,
+        "aux": [],
+        "tails": [
+          [
+            "borl",
+            "0x3f24f",
+            "0x1",
+            "0xa1788"
+          ],
+          [
+            "borl",
+            "0x3f8ed",
+            "0x1",
+            "0xa178e"
+          ],
+          [
+            "bandl",
+            "0x3f8d0",
+            "0xfd",
+            "0xa1794"
+          ]
+        ]
+      },
+      {
+        "name": "callee2",
+        "entry": "0xa1798",
+        "n_ins": 172,
+        "gate": {
+          "byte": 260304,
+          "mnem": "btsth",
+          "u4": 2,
+          "mask": 32,
+          "br": "bne",
+          "br_target": 661416,
+          "ldi_addr": 661402
+        },
+        "n_pairs": 33,
+        "aux": [
+          {
+            "byte": 268890,
+            "mnem": "btsth",
+            "mask": 192,
+            "addr": 661832
+          }
+        ],
+        "tails": [
+          [
+            "borl",
+            "0x3f24f",
+            "0x2",
+            "0xa193a"
+          ],
+          [
+            "borl",
+            "0x3f8ed",
+            "0x2",
+            "0xa1940"
+          ],
+          [
+            "bandh",
+            "0x3f8d0",
+            "0xdf",
+            "0xa1946"
+          ]
+        ]
+      },
+      {
+        "name": "callee3",
+        "entry": "0xa1a32",
+        "n_ins": 82,
+        "gate": {
+          "byte": 260304,
+          "mnem": "btsth",
+          "u4": 8,
+          "mask": 128,
+          "br": "beq",
+          "br_target": 662308,
+          "ldi_addr": 662066
+        },
+        "n_pairs": 18,
+        "aux": [],
+        "tails": [
+          [
+            "borl",
+            "0x3f24f",
+            "0x4",
+            "0xa1b16"
+          ],
+          [
+            "borl",
+            "0x3f8ed",
+            "0x4",
+            "0xa1b1c"
+          ],
+          [
+            "bandh",
+            "0x3f8d0",
+            "0x7f",
+            "0xa1b22"
+          ]
+        ]
+      },
+      {
+        "name": "callee4",
+        "entry": "0xa1b26",
+        "n_ins": 60,
+        "gate": {
+          "byte": 260305,
+          "mnem": "btstl",
+          "u4": 2,
+          "mask": 2,
+          "br": "beq",
+          "br_target": 662476,
+          "ldi_addr": 662314
+        },
+        "n_pairs": 6,
+        "aux": [],
+        "tails": [
+          [
+            "borl",
+            "0x3f24f",
+            "0x8",
+            "0xa1bbe"
+          ],
+          [
+            "borl",
+            "0x3f8ed",
+            "0x8",
+            "0xa1bc4"
+          ],
+          [
+            "bandl",
+            "0x3f8d1",
+            "0xfd",
+            "0xa1bca"
+          ]
+        ]
+      },
+      {
+        "name": "callee5",
+        "entry": "0xa1bd2",
+        "n_ins": 38,
+        "gate": {
+          "byte": 260305,
+          "mnem": "btstl",
+          "u4": 8,
+          "mask": 8,
+          "br": "beq",
+          "br_target": 662590,
+          "ldi_addr": 662482
+        },
+        "n_pairs": 5,
+        "aux": [
+          {
+            "byte": 260508,
+            "mnem": "btstl",
+            "mask": 4,
+            "addr": 662490
+          },
+          {
+            "byte": 269064,
+            "mnem": "btstl",
+            "mask": 4,
+            "addr": 662498
+          }
+        ],
+        "tails": [
+          [
+            "borh",
+            "0x3f8e9",
+            "0x40",
+            "0xa1bee"
+          ],
+          [
+            "borh",
+            "0x3f24f",
+            "0x10",
+            "0xa1c30"
+          ],
+          [
+            "borh",
+            "0x3f8ed",
+            "0x10",
+            "0xa1c36"
+          ],
+          [
+            "bandl",
+            "0x3f8d1",
+            "0xf7",
+            "0xa1c3c"
+          ]
+        ]
+      },
+      {
+        "name": "callee6",
+        "entry": "0xa1c40",
+        "n_ins": 14,
+        "gate": {
+          "byte": 260305,
+          "mnem": "btsth",
+          "u4": 2,
+          "mask": 32,
+          "br": "beq",
+          "br_target": 662630,
+          "ldi_addr": 662592
+        },
+        "n_pairs": 1,
+        "aux": [],
+        "tails": [
+          [
+            "borh",
+            "0x3f24f",
+            "0x20",
+            "0xa1c58"
+          ],
+          [
+            "borh",
+            "0x3f8ed",
+            "0x20",
+            "0xa1c5e"
+          ],
+          [
+            "bandh",
+            "0x3f8d1",
+            "0xdf",
+            "0xa1c64"
+          ]
+        ]
+      },
+      {
+        "name": "callee7",
+        "entry": "0xa1c68",
+        "n_ins": 14,
+        "gate": {
+          "byte": 260306,
+          "mnem": "btstl",
+          "u4": 1,
+          "mask": 1,
+          "br": "beq",
+          "br_target": 662670,
+          "ldi_addr": 662632
+        },
+        "n_pairs": 1,
+        "aux": [],
+        "tails": [
+          [
+            "borh",
+            "0x3f24f",
+            "0x40",
+            "0xa1c80"
+          ],
+          [
+            "borh",
+            "0x3f8ed",
+            "0x40",
+            "0xa1c86"
+          ],
+          [
+            "bandl",
+            "0x3f8d2",
+            "0xfe",
+            "0xa1c8c"
+          ]
+        ]
+      },
+      {
+        "name": "callee8",
+        "entry": "0xa1c90",
+        "n_ins": 42,
+        "gate": {
+          "byte": 260306,
+          "mnem": "btstl",
+          "u4": 4,
+          "mask": 4,
+          "br": "beq",
+          "br_target": 662794,
+          "ldi_addr": 662672
+        },
+        "n_pairs": 8,
+        "aux": [],
+        "tails": [
+          [
+            "borh",
+            "0x3f24f",
+            "0x80",
+            "0xa1cfc"
+          ],
+          [
+            "borh",
+            "0x3f8ed",
+            "0x80",
+            "0xa1d02"
+          ],
+          [
+            "bandl",
+            "0x3f8d2",
+            "0xfb",
+            "0xa1d08"
+          ]
+        ]
+      },
+      {
+        "name": "callee9",
+        "entry": "0xa1d0c",
+        "n_ins": 58,
+        "gate": {
+          "byte": 260306,
+          "mnem": "btstl",
+          "u4": 8,
+          "mask": 8,
+          "br": "beq",
+          "br_target": 662962,
+          "ldi_addr": 662796
+        },
+        "n_pairs": 7,
+        "aux": [],
+        "tails": [
+          [
+            "borl",
+            "0x3f24e",
+            "0x1",
+            "0xa1da4"
+          ],
+          [
+            "borl",
+            "0x3f8ec",
+            "0x1",
+            "0xa1daa"
+          ],
+          [
+            "bandl",
+            "0x3f8d2",
+            "0xf7",
+            "0xa1db0"
+          ]
+        ]
+      },
+      {
+        "name": "direct1",
+        "entry": "0xa1db4",
+        "n_ins": 14,
+        "gate": {
+          "byte": 260306,
+          "mnem": "btsth",
+          "u4": 8,
+          "mask": 128,
+          "br": "beq",
+          "br_target": 663002,
+          "ldi_addr": 662964
+        },
+        "n_pairs": 1,
+        "aux": [],
+        "tails": [
+          [
+            "borl",
+            "0x3f24e",
+            "0x2",
+            "0xa1dcc"
+          ],
+          [
+            "borl",
+            "0x3f8ec",
+            "0x2",
+            "0xa1dd2"
+          ],
+          [
+            "bandh",
+            "0x3f8d2",
+            "0x7f",
+            "0xa1dd8"
+          ]
+        ]
+      },
+      {
+        "name": "direct2",
+        "entry": "0xa1ddc",
+        "n_ins": 16,
+        "gate": {
+          "byte": 260307,
+          "mnem": "btsth",
+          "u4": 4,
+          "mask": 64,
+          "br": "beq",
+          "br_target": 663048,
+          "ldi_addr": 663004
+        },
+        "n_pairs": 1,
+        "aux": [],
+        "tails": [
+          [
+            "borh",
+            "0x41a58",
+            "0x20",
+            "0xa1df4"
+          ],
+          [
+            "borl",
+            "0x3f24e",
+            "0x4",
+            "0xa1dfa"
+          ],
+          [
+            "borl",
+            "0x3f8ec",
+            "0x4",
+            "0xa1e00"
+          ],
+          [
+            "bandh",
+            "0x3f8d3",
+            "0xbf",
+            "0xa1e06"
+          ]
+        ]
+      },
+      {
+        "name": "direct3",
+        "entry": "0xa1e0a",
+        "n_ins": 46,
+        "gate": {
+          "byte": 260308,
+          "mnem": "btstl",
+          "u4": 2,
+          "mask": 2,
+          "br": "beq",
+          "br_target": 663166,
+          "ldi_addr": 663056
+        },
+        "n_pairs": 1,
+        "aux": [
+          {
+            "byte": 260592,
+            "mnem": "btsth",
+            "mask": 64,
+            "addr": 663076
+          },
+          {
+            "byte": 260592,
+            "mnem": "btsth",
+            "mask": 16,
+            "addr": 663094
+          }
+        ],
+        "tails": [
+          [
+            "borl",
+            "0x3faf4",
+            "0x8",
+            "0xa1e4a"
+          ],
+          [
+            "borh",
+            "0x3f24e",
+            "0x10",
+            "0xa1e70"
+          ],
+          [
+            "borl",
+            "0x3f8ec",
+            "0x8",
+            "0xa1e76"
+          ],
+          [
+            "bandl",
+            "0x3f8d4",
+            "0xfd",
+            "0xa1e7c"
+          ]
+        ]
+      },
+      {
+        "name": "direct4",
+        "entry": "0xa1e82",
+        "n_ins": 22,
+        "gate": {
+          "byte": 260309,
+          "mnem": "btstl",
+          "u4": 2,
+          "mask": 2,
+          "br": "beq",
+          "br_target": 663232,
+          "ldi_addr": 663170
+        },
+        "n_pairs": 3,
+        "aux": [],
+        "tails": [
+          [
+            "borh",
+            "0x3f24e",
+            "0x40",
+            "0xa1eb2"
+          ],
+          [
+            "borh",
+            "0x3f8ec",
+            "0x20",
+            "0xa1eb8"
+          ],
+          [
+            "bandl",
+            "0x3f8d5",
+            "0xfd",
+            "0xa1ebe"
+          ]
+        ]
+      },
+      {
+        "name": "direct5",
+        "entry": "0xa1ec2",
+        "n_ins": 56,
+        "gate": {
+          "byte": 260309,
+          "mnem": "btstl",
+          "u4": 8,
+          "mask": 8,
+          "br": "beq",
+          "br_target": 663398,
+          "ldi_addr": 663234
+        },
+        "n_pairs": 11,
+        "aux": [],
+        "tails": [
+          [
+            "borl",
+            "0x41a58",
+            "0x1",
+            "0xa1f52"
+          ],
+          [
+            "borh",
+            "0x3f24e",
+            "0x80",
+            "0xa1f58"
+          ],
+          [
+            "borh",
+            "0x3f8ec",
+            "0x40",
+            "0xa1f5e"
+          ],
+          [
+            "bandl",
+            "0x3f8d5",
+            "0xf7",
+            "0xa1f64"
+          ]
+        ]
+      },
+      {
+        "name": "direct6",
+        "entry": "0xa1f68",
+        "n_ins": 14,
+        "gate": {
+          "byte": 260310,
+          "mnem": "btstl",
+          "u4": 2,
+          "mask": 2,
+          "br": "beq",
+          "br_target": 663438,
+          "ldi_addr": 663400
+        },
+        "n_pairs": 1,
+        "aux": [],
+        "tails": [
+          [
+            "borl",
+            "0x3f24d",
+            "0x1",
+            "0xa1f80"
+          ],
+          [
+            "borh",
+            "0x3f8ec",
+            "0x80",
+            "0xa1f86"
+          ],
+          [
+            "bandl",
+            "0x3f8d6",
+            "0xfd",
+            "0xa1f8c"
+          ]
+        ]
+      },
+      {
+        "name": "direct7",
+        "entry": "0xa1f90",
+        "n_ins": 37,
+        "gate": {
+          "byte": 260310,
+          "mnem": "btstl",
+          "u4": 8,
+          "mask": 8,
+          "br": "beq",
+          "br_target": 663534,
+          "ldi_addr": 663480
+        },
+        "n_pairs": 1,
+        "aux": [
+          {
+            "byte": 260330,
+            "mnem": "btstl",
+            "mask": 1,
+            "addr": 663440
+          }
+        ],
+        "tails": [
+          [
+            "borl",
+            "0x3f8d6",
+            "0x8",
+            "0xa1f9c"
+          ],
+          [
+            "bandl",
+            "0x3f8ea",
+            "0xfe",
+            "0xa1fb4"
+          ],
+          [
+            "borl",
+            "0x3f8ea",
+            "0x2",
+            "0xa1fda"
+          ],
+          [
+            "borl",
+            "0x3f24d",
+            "0x2",
+            "0xa1fe0"
+          ],
+          [
+            "borl",
+            "0x3f8eb",
+            "0x1",
+            "0xa1fe6"
+          ],
+          [
+            "bandl",
+            "0x3f8d6",
+            "0xf7",
+            "0xa1fec"
+          ]
+        ]
+      },
+      {
+        "name": "direct8",
+        "entry": "0xa20b8",
+        "n_ins": 30,
+        "gate": {
+          "byte": 260312,
+          "mnem": "btstl",
+          "u4": 2,
+          "mask": 2,
+          "br": "beq",
+          "br_target": 663820,
+          "ldi_addr": 663736
+        },
+        "n_pairs": 3,
+        "aux": [],
+        "tails": [
+          [
+            "borh",
+            "0x3f24d",
+            "0x40",
+            "0xa20fe"
+          ],
+          [
+            "borl",
+            "0x3f8eb",
+            "0x8",
+            "0xa2104"
+          ],
+          [
+            "bandl",
+            "0x3f8d8",
+            "0xfd",
+            "0xa210a"
+          ]
+        ]
+      }
+    ],
+    "total_pairs": 104,
+    "gate_idx": {
+      "callee1": 1,
+      "callee2": 5,
+      "callee3": 7,
+      "callee4": 9,
+      "callee5": 11,
+      "callee6": 13,
+      "callee7": 16,
+      "callee8": 18,
+      "callee9": 19,
+      "direct1": 23,
+      "direct2": 30,
+      "direct3": 33,
+      "direct4": 41,
+      "direct5": 43,
+      "direct6": 49,
+      "direct7": 51,
+      "direct8": 65
+    },
+    "callee5": {
+      "n_ins": 38,
+      "pairs": [
+        {
+          "src": 269062,
+          "dst": 260506,
+          "ldi": 662512,
+          "stb": 662522
+        },
+        {
+          "src": 269063,
+          "dst": 260507,
+          "ldi": 662524,
+          "stb": 662534
+        },
+        {
+          "src": 269064,
+          "dst": 260508,
+          "ldi": 662536,
+          "stb": 662546
+        },
+        {
+          "src": 269065,
+          "dst": 260509,
+          "ldi": 662548,
+          "stb": 662558
+        },
+        {
+          "src": 269066,
+          "dst": 260510,
+          "ldi": 662560,
+          "stb": 662570
+        }
+      ],
+      "tails": [
+        [
+          "borh",
+          "0x3f8e9",
+          "0x40",
+          "0xa1bee"
+        ],
+        [
+          "borh",
+          "0x3f24f",
+          "0x10",
+          "0xa1c30"
+        ],
+        [
+          "borh",
+          "0x3f8ed",
+          "0x10",
+          "0xa1c36"
+        ],
+        [
+          "bandl",
+          "0x3f8d1",
+          "0xf7",
+          "0xa1c3c"
+        ]
+      ],
+      "gate": {
+        "byte": 260305,
+        "mnem": "btstl",
+        "u4": 8,
+        "mask": 8,
+        "br": "beq",
+        "br_target": 662590,
+        "ldi_addr": 662482
+      }
+    },
+    "scan": {
+      "n_3f99b": 33,
+      "next_3f99b": {
+        "btsth": 24,
+        "ldub": 5,
+        "st": 1,
+        "btstl": 1,
+        "stb": 1,
+        "bandh": 1
+      },
+      "store_3f99b": [
+        "0xa1c02"
+      ],
+      "n_41b07": 1,
+      "store_41b07": [],
+      "store_3f99a_ctl": [
+        "0xa1bf6"
+      ]
+    },
+    "set_helper": {
+      "seq": [
+        [
+          "0xad0b0",
+          "ldi:20"
+        ],
+        [
+          "0xad0b4",
+          "cmp"
+        ],
+        [
+          "0xad0b6",
+          "beq"
+        ],
+        [
+          "0xad0b8",
+          "mov"
+        ],
+        [
+          "0xad0ba",
+          "asr"
+        ],
+        [
+          "0xad0bc",
+          "add"
+        ],
+        [
+          "0xad0be",
+          "ldi:8"
+        ],
+        [
+          "0xad0c0",
+          "and"
+        ],
+        [
+          "0xad0c2",
+          "extub"
+        ],
+        [
+          "0xad0c4",
+          "ldi:8"
+        ],
+        [
+          "0xad0c6",
+          "lsl"
+        ],
+        [
+          "0xad0c8",
+          "extub"
+        ],
+        [
+          "0xad0ca",
+          "orb"
+        ],
+        [
+          "0xad0cc",
+          "ret"
+        ]
+      ]
+    },
+    "cond_cross": {
+      "in_dst": [
+        "0x3f99a",
+        "0x3f99b",
+        "0x3f99c",
+        "0x3f9b0",
+        "0x3f9a6",
+        "0x3f9a2"
+      ],
+      "aux": [
+        "0x3F8EA"
+      ]
+    },
+    "simulate": {
+      "all_zero": 0,
+      "bit11_only": 5,
+      "gates_A6_0A_8C": 81,
+      "dst_for_60": "0x60",
+      "dst_for_c0": "0xc0"
+    }
+  },
+  "dynamic": {
+    "d1": {
+      "phase": "spi",
+      "b_count": 375,
+      "steps": [
+        2993960018,
+        3195724102
+      ],
+      "ps": [
+        "0x1f0035",
+        "0x1f0035"
+      ],
+      "dump": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "d2": {
+      "phase": "spi",
+      "b_count": 375,
+      "n": 0
+    },
+    "d3": {
+      "phase": "spi",
+      "b_count": 375,
+      "hit_steps": [
+        4419795315,
+        4621408313
+      ],
+      "stw": [
+        [
+          "0x80518",
+          "0x3f8d0",
+          0,
+          0,
+          12542
+        ],
+        [
+          "0xad0ca",
+          "0x3f8d1",
+          0,
+          8,
+          5515810166
+        ]
+      ]
+    },
+    "d4": {
+      "phase": "spi",
+      "b_count": 375,
+      "n": 14,
+      "idx_seq": [
+        1,
+        2,
+        4,
+        24,
+        3,
+        17,
+        21,
+        44,
+        1,
+        7,
+        41,
+        5,
+        69,
+        11
+      ],
+      "bad": [],
+      "hit11_steps": [
+        4106034146
+      ]
+    },
+    "d5": {
+      "phase": "spi",
+      "b_count": 375,
+      "hit_steps": [
+        4382547095,
+        4578585567
+      ],
+      "hit_ps": [
+        "0x1f0035",
+        "0x1f0035"
+      ],
+      "stw": [
+        [
+          "0x80518",
+          "0x41b04",
+          0,
+          0,
+          23487
+        ],
+        [
+          "0x80518",
+          "0x41b08",
+          0,
+          0,
+          23492
+        ],
+        [
+          "0xad716",
+          "0x41b06",
+          0,
+          0,
+          5452243582
+        ],
+        [
+          "0xad716",
+          "0x41b07",
+          0,
+          0,
+          5452243593
+        ],
+        [
+          "0xad716",
+          "0x41b08",
+          0,
+          0,
+          5452243604
+        ],
+        [
+          "0xad716",
+          "0x41b09",
+          0,
+          0,
+          5452243615
+        ]
+      ]
+    },
+    "d6": {
+      "phase": "spi",
+      "b_count": 206,
+      "n": 2,
+      "ps": [
+        "0x1f0035",
+        "0x1f0035"
+      ],
+      "steps": [
+        2984817113,
+        3189659194
+      ]
+    }
+  }
+}
