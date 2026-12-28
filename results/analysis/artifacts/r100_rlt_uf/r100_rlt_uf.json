@@ -1,0 +1,146 @@
+{
+  "round": 100,
+  "source": "Cypress/Infineon MB91610 FR80 Hardware Manual Ch.20 (002-04478 Rev.*A)",
+  "passed": 26,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态:d300_rlt_uf.c 8 处锚点齐全",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_rlt_uf.h 5 纯函数声明齐全",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:nikon_d300.c 接线齐全",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:meson.build 已加入 d300_rlt_uf.c",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:中英 env 文档同步",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:FR80 Ch.20 规格 18 条样例重放 0 失配",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:非恒真反事实（one-shot 清 CNTE vs reload 保持、CSL 32 倍）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "SPEC",
+      "info": "FR80 Ch.20 下溢 UF/W0C/RELD/CSL 18 样例 + 非恒真反事实"
+    },
+    {
+      "name": "动态:FR-RLT-UF-TEST PASS fails=0",
+      "pass": true,
+      "detail": "[('PASS', '0')]"
+    },
+    {
+      "name": "动态:设备级自检重放起止标记齐全",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:自检产生 5 条 RLT-UF wr 行（4 自检 + 1 自然启动）",
+      "pass": true,
+      "detail": "5"
+    },
+    {
+      "name": "动态:自检产生 2 条 RLT-UF UNDERFLOW 行",
+      "pass": true,
+      "detail": "2"
+    },
+    {
+      "name": "动态:自检全部 wr 行按独立纯函数重放 0 失配",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:自检全部 UNDERFLOW 行按独立纯函数重放 0 失配",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:one-shot 下溢 0x0A→0x0C UF=1/CNTE=0/irq=1",
+      "pass": true,
+      "detail": "{'cs': 10, 'ncs': 12, 'uf': 1, 'cn': 0, 'reld': 0, 'csl': 0, 'irq': 1, 'fires': 1, 'vec': 25}"
+    },
+    {
+      "name": "动态:reload 下溢 0x1A→0x1E UF=1/CNTE=1 重装继续",
+      "pass": true,
+      "detail": "{'cs': 26, 'ncs': 30, 'uf': 1, 'cn': 1, 'reld': 1, 'csl': 0, 'irq': 1, 'fires': 2, 'vec': 25}"
+    },
+    {
+      "name": "动态:W0C 写 0 清 UF（0x0008 行 uf=0/irq=0）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:非恒真（uf 合并双值 / cn·reld·arm_ns 多值）",
+      "pass": true,
+      "detail": "{'uf_all': [0, 1], 'cn': [0, 1], 'reld': [0, 1], 'arm_ns': [125, 781250, 6250000]}"
+    },
+    {
+      "name": "动态:CLK_HZ=16000000 全部 wr 行重放 0 失配",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:CLK_HZ=24000000 全部 wr 行重放 0 失配",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:CLK_HZ=8000000 全部 wr 行重放 0 失配",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:Φ 三组首条 cs=0x000B 均存在",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:arm_ns 随 Φ 按 16M/Φ 精确缩放（非恒定）",
+      "pass": true,
+      "detail": "{'16M': 781250, '24M': 520833, '8M': 1562500, 'expect': [781250, 520833, 1562500]}"
+    },
+    {
+      "name": "动态:自然启动至少 1 条 RLT-UF wr 行",
+      "pass": true,
+      "detail": "1"
+    },
+    {
+      "name": "动态:自然启动全部 wr 行按独立纯函数重放 0 失配",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:自然启动无伪造 UNDERFLOW 行（仅自检模式下产生）",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "name": "动态:默认关 0 条 RLT-UF 行（零改动反事实）",
+      "pass": true,
+      "detail": "(0, 0)"
+    },
+    {
+      "name": "DYNAMIC",
+      "info": "自检 PASS + 8 行状态机重放 + 3 组 Φ 缩放 + 自然启动 + 默认关 0 行；{\"st_wr\": {\"cs\": 11, \"uf\": 0, \"reld\": 0, \"cn\": 1, \"inte\": 1, \"csl\": 0, \"div\": 2, \"tmrlr\": 6249, \"arm_ns\": 781250, \"irq\": 0}, \"st_uf\": [{\"cs\": 10, \"ncs\": 12, \"uf\": 1, \"cn\": 0, \"reld\": 0, \"csl\": 0, \"irq\": 1, \"fires\": 1, \"vec\": 25}, {\"cs\": 26, \"ncs\": 30, \"uf\": 1, \"cn\": 1, \"reld\": 1, \"csl\": 0, \"irq\": 1, \"fires\": 2, \"vec\": 25}], \"phi\": {\"16M\": 781250, \"24M\": 520833, \"8M\": 1562500}, \"natural\": [{\"cs\": 0, \"uf\": 0, \"reld\": 0, \"cn\": 0, \"i"
+    }
+  ]
+}

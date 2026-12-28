@@ -50,6 +50,7 @@
 #include "d300_uart_rxwave.h"
 #include "d300_uart_scr.h"
 #include "d300_rlt_csr.h"
+#include "d300_rlt_uf.h"
 #include "d300_itron_flg.h"
 #include "d300_itron_abi.h"
 #include "d300_dim.h"
@@ -422,6 +423,7 @@ typedef struct D300ARlt50 {
     bool log_all;
     bool csr_decode;      /* Round 88：TMCSR 位定义/CSL 分频诊断（默认关） */
     uint64_t pclk_hz;     /* Round 88：外设时钟 Φ 显式旋钮（默认 16MHz） */
+    bool uf_model;        /* Round 100：下溢 UF/RELD/CSL 联动状态机（默认关） */
     uint32_t reads;
     uint32_t writes;
     uint32_t arms;
@@ -455,6 +457,31 @@ static void d300_a_rlt50_timer_cb(void *opaque)
         return;
     }
     s->fires++;
+    if (s->uf_model) {
+        /* Round 100：FR80 Ch.20 下溢置 UF、one-shot 清 CNTE / reload 重装、中断 = INTE&&UF */
+        uint16_t ncs = d300_rlt_uf_on_underflow(cs);
+        bool irq = d300_rlt_uf_irq_pending(ncs);
+
+        d300_a_rlt50_set_tmcsr(s, ncs);
+        if (irq && s->env) {
+            fr_request_irq(s->env, s->vec, s->level);
+        }
+        if (d300_rlt_uf_reload_continue(ncs)) {
+            int64_t ns = d300_rlt_uf_arm_ns(s->pclk_hz, ncs,
+                                            d300_a_rlt50_tmrlr(s), s->forced_ns);
+            if (ns > 0) {
+                timer_mod(s->timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + ns);
+                s->pending = true;
+            }
+        }
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-A-RLT50: RLT-UF UNDERFLOW cs=0x%04x->0x%04x "
+                      "uf=%d cn=%d reld=%d csl=%d irq=%d fires=%u vec=0x%02x\n",
+                      cs, ncs, (int)d300_rlt_uf(ncs), (int)d300_rlt_cnte(ncs),
+                      (int)d300_rlt_reld(ncs), d300_rlt_csl_mode(ncs),
+                      (int)irq, s->fires, s->vec);
+        return;
+    }
     if (cs & 0x0008u) {
         if (s->env) {
             fr_request_irq(s->env, s->vec, s->level);
@@ -499,6 +526,7 @@ static void d300_a_rlt50_write(void *opaque, hwaddr off, uint64_t val,
 {
     D300ARlt50 *s = opaque;
     unsigned i;
+    uint16_t old_cs = d300_a_rlt50_tmcsr(s);
     bool touched_tmrlr = false;
     bool touched_tmcsr = false;
 
@@ -517,6 +545,11 @@ static void d300_a_rlt50_write(void *opaque, hwaddr off, uint64_t val,
         if (off + i >= 6) {
             touched_tmcsr = true;
         }
+    }
+    /* Round 100：FR80 Ch.20 UF 为 W0C——写 0 清、写 1 保持，软件写 1 不能置下溢标志 */
+    if (s->uf_model && touched_tmcsr) {
+        d300_a_rlt50_set_tmcsr(
+            s, d300_rlt_uf_write_tmcsr(old_cs, d300_a_rlt50_tmcsr(s)));
     }
     s->writes++;
     if (s->log_all) {
@@ -553,14 +586,35 @@ static void d300_a_rlt50_write(void *opaque, hwaddr off, uint64_t val,
                           d300_rlt_tmo_level(cs, d300_rlt_cnte(cs), false));
         }
 
+        /* Round 100：下溢 UF/RELD/CSL 联动写路径诊断与中断撤销（默认关零改动） */
+        if (s->uf_model) {
+            int64_t arm_ns = d300_rlt_uf_arm_ns(
+                s->pclk_hz, cs, d300_a_rlt50_tmrlr(s), s->forced_ns);
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-A-RLT50: RLT-UF wr cs=0x%04x uf=%d reld=%d "
+                          "cn=%d inte=%d csl=%d div=%u tmrlr=0x%04x "
+                          "arm_ns=%lld irq=%d\n",
+                          cs, (int)d300_rlt_uf(cs), (int)d300_rlt_reld(cs),
+                          (int)d300_rlt_cnte(cs), (int)d300_rlt_inte(cs),
+                          d300_rlt_csl_mode(cs), d300_rlt_csl_div(cs),
+                          d300_a_rlt50_tmrlr(s), (long long)arm_ns,
+                          (int)d300_rlt_uf_irq_pending(cs));
+            if (!d300_rlt_uf_irq_pending(cs) && s->env) {
+                fr_cancel_irq(s->env, s->vec);
+            }
+        }
+
         if (cs & 0x0001u) {
             /* TRG 写 1 自清：保证每次重装都能重新武装 */
             cs &= (uint16_t)~0x0001u;
             d300_a_rlt50_set_tmcsr(s, cs);
             if (cs & 0x0002u) {
-                int64_t ns = s->forced_ns > 0
-                    ? s->forced_ns
-                    : ((int64_t)d300_a_rlt50_tmrlr(s) + 1) * 1000LL;
+                int64_t ns = s->uf_model
+                    ? d300_rlt_uf_arm_ns(s->pclk_hz, cs,
+                                         d300_a_rlt50_tmrlr(s), s->forced_ns)
+                    : (s->forced_ns > 0
+                       ? s->forced_ns
+                       : ((int64_t)d300_a_rlt50_tmrlr(s) + 1) * 1000LL);
                 timer_mod(s->timer,
                           qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + ns);
                 s->pending = true;
@@ -610,6 +664,34 @@ static void d300_a_rlt50_reset(void *opaque)
                   s->vec, s->level);
 }
 
+/* Round 100：经真实 RLT50 写/到期回调重放 FR80 Ch.20 状态机样例。
+ * 使用独立 QEMUTimer 与 env=NULL 的局部影子，绝不污染客户机 CPU 或生产定时器。 */
+static void d300_a_rlt50_uf_dev_selfcheck(const D300ARlt50 *proto)
+{
+    D300ARlt50 t = *proto;
+    QEMUTimer *own = timer_new_ns(QEMU_CLOCK_VIRTUAL, d300_a_rlt50_timer_cb, &t);
+
+    t.env = NULL;
+    t.timer = own;
+    t.uf_model = true;
+    memset(t.regs, 0, sizeof(t.regs));
+    t.pending = false;
+    qemu_log_mask(LOG_UNIMP, "FR-A-RLT50: RLT-UF SELFCHECK-START\n");
+    /* one-shot：TMRLR=0x1869，TMCSR=0x0B（INTE|CNTE|TRG）→ 自清 0x0A、arm 781250ns */
+    d300_a_rlt50_write(&t, 0, 0x1869, 2);
+    d300_a_rlt50_write(&t, 6, 0x000B, 2);
+    d300_a_rlt50_timer_cb(&t);               /* 下溢 0x0A→0x0C，UF=1、CNTE=0、irq=1 */
+    d300_a_rlt50_write(&t, 6, 0x0008, 2);    /* W0C 写 0 清 UF → 0x08、irq=0 */
+    /* reload：TMCSR=0x1B（RELD|INTE|CNTE|TRG）→ 自清 0x1A，下溢 0x1A→0x1E 重装 */
+    d300_a_rlt50_write(&t, 6, 0x001B, 2);
+    d300_a_rlt50_timer_cb(&t);
+    /* CSL=5（PCLK/64）：TMCSR=0x0C00|0x0A，arm 25000000ns（CSL=0 的 32 倍） */
+    d300_a_rlt50_write(&t, 6, 0x0C0A, 2);
+    qemu_log_mask(LOG_UNIMP, "FR-A-RLT50: RLT-UF SELFCHECK-END\n");
+    timer_del(own);
+    timer_free(own);
+}
+
 static void d300_add_a_rlt50(MachineState *machine, CPUArchState *env)
 {
     D300ARlt50 *s = g_new0(D300ARlt50, 1);
@@ -635,6 +717,12 @@ static void d300_add_a_rlt50(MachineState *machine, CPUArchState *env)
     }
     if (d300_env_on("D300_A_RLT_CSR_SELFTEST")) {
         d300_rlt_csr_selfcheck();
+    }
+    /* Round 100：FR80 Ch.20 下溢 UF/RELD/CSL 联动状态机（默认关） */
+    s->uf_model = d300_env_on("D300_A_RLT_UF");
+    if (s->uf_model && d300_env_on("D300_A_RLT_UF_SELFTEST")) {
+        d300_rlt_uf_selfcheck();
+        d300_a_rlt50_uf_dev_selfcheck(s);
     }
     s->timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, d300_a_rlt50_timer_cb, s);
     memory_region_init_io(&s->iomem, NULL, &d300_a_rlt50_ops, s,

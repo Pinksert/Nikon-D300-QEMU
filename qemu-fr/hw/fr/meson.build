@@ -21,6 +21,7 @@ fr_ss.add(when: 'CONFIG_FR_D300', if_true: files(
     'd300_uart_scr.c',
     'd300_uart_dualfifo.c',
     'd300_rlt_csr.c',
+    'd300_rlt_uf.c',
     'd300_dim.c',
     'd300_done.c',
     'd300_dual60.c',
