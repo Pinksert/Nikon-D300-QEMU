@@ -1,0 +1,90 @@
+{
+  "round": 112,
+  "source": "KNOWN_ISSUES.md §1 P1 — A reset & B dequeue natural conditions",
+  "passed": 14,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态:A vec=0x24 RX ISR 0x00080DB2 为 stm0 保存现场",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:A SCR/SMR 复位写站点 0x0AD5F8/0x0AD606/0x0AD620/0x0AD642",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:A 对称副本 0x0F3172/0x0FB172 同含 #0x92 写站点",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:A 复位返回点 0x000CA904 位于 idle 循环比较链",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:B 出队消费者 0x12E674 入口 stm1{r13,r14,r15} + 仲裁 0x12E1EC stm1{r12,r13,r14}",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:B 出队门 0x12E69A btsth #0x8,[r8+9] + 0x12E69C beq 跳过出队",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:B 0x12E6A2 ldi:32 #0x124F7A(list_unlink) + 0x12E6A8 call:d r12",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:B 入队门 0x12E718 btsth #0x8 + 0x12E72E borh #0x8 置位 bit8",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:B 仲裁 0x12E240 读 [r9] 分支 + syscall 0xCB=wai_sem / 0xC9=sig_sem",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "SPEC",
+      "info": "出队槽 r8=0x9F58D508+[0x9F58DA82]*12；门测 [r8+9].bit8；bit8 仅由入队 0x12E72E 置位"
+    },
+    {
+      "name": "DYNAMIC_main",
+      "info": "b=375 a_reset_lines=54 a_clusters=18 arm_vec19=393 rx_irq_vec24=363 vec3f=199 near_3f=18 near_cnt5=1 b_gate_hits=13 b_unlink=0 enq_12E6F8=0"
+    },
+    {
+      "name": "动态:A 复位簇由固件自身 vec=0x3F 调度触发（非外部注入）",
+      "pass": true,
+      "detail": "{'a_clusters': 18, 'a_reset_lines': 54, 'near_3f': 18}"
+    },
+    {
+      "name": "动态:A 复位前存在 vec=0x24 RX 中断 cnt=5 链与 RLT50 500ms 超时臂",
+      "pass": true,
+      "detail": "{'rx_irq': 363, 'arm19': 393, 'near_cnt5': 1}"
+    },
+    {
+      "name": "动态:B 出队门 0x12E69A 自然命中，但 0x12E6A2 出队 0（bit8 门未开）",
+      "pass": true,
+      "detail": "{'gate_hits': 13, 'unlink': 0}"
+    },
+    {
+      "name": "DYNAMIC_idx",
+      "info": "hits=13 req_cmds=['0x2', '0x4', '0x18', '0x3', '0x11', '0x15', '0x2c', '0x1', '0x7', '0x29', '0x5', '0x45', '0xb'] enq_cmds=['0x1', '0x5', '0x7', '0xb', '0x29', '0x45']"
+    },
+    {
+      "name": "动态:B 出队请求含多个从未入队的 cmd（出队门 bit8 恒 0 的根因）",
+      "pass": true,
+      "detail": "{'req': ['0x2', '0x4', '0x18', '0x3', '0x11', '0x15', '0x2c', '0x1', '0x7', '0x29', '0x5', '0x45', '0xb'], 'outside': ['0x2', '0x3', '0x4', '0x11', '0x15', '0x18', '0x2c'], 'overlap': ['0x1', '0x7', '0x29', '0x5', '0x45', '0xb']}"
+    },
+    {
+      "name": "动态:诚实边界——B→A 0x12E6A2 出队仍 0（未宣称自然打通）",
+      "pass": true,
+      "detail": "{'idx_unlink': 0, 'main_unlink': 0}"
+    }
+  ]
+}
