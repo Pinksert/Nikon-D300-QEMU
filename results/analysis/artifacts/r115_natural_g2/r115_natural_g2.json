@@ -1,0 +1,82 @@
+{
+  "round": 115,
+  "source": "KNOWN_ISSUES.md §1 P1 — pure-natural scheme B G2 upstream trigger",
+  "passed": 10,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态:G1 门 0x081616/0x081618/0x081622 为 wai_flg(4,0x2000)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:G2 上游 0x0825F0/0x082618 为两条 set_flg(9,0x1000) 路径",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:G2 门 0x081648 与 bit3 0x09DF96 指令字",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:校验点 0x0AD316 ldub r10,r0 + 0x0AD318 ldi:8 #0xFF",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "DYNAMIC_nat_g2up",
+      "info": "{\"reg_pc\": \"0x082618\", \"hits\": 1, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"miso05\": true, \"miso07\": true, \"ad316\": 0}"
+    },
+    {
+      "name": "DYNAMIC_nat_g1",
+      "info": "{\"reg_pc\": \"0x081624\", \"hits\": 0, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"miso05\": true, \"miso07\": true, \"ad316\": 0}"
+    },
+    {
+      "name": "DYNAMIC_nat_g2gate",
+      "info": "{\"reg_pc\": \"0x081656\", \"hits\": 0, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"miso05\": true, \"miso07\": true, \"ad316\": 0}"
+    },
+    {
+      "name": "DYNAMIC_nat_bit3",
+      "info": "{\"reg_pc\": \"0x09DF96\", \"hits\": 0, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"miso05\": true, \"miso07\": true, \"ad316\": 0}"
+    },
+    {
+      "name": "DYNAMIC_nat_ad316",
+      "info": "{\"reg_pc\": \"0x0AD316\", \"hits\": 4, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"miso05\": true, \"miso07\": true, \"ad316\": 4}"
+    },
+    {
+      "name": "DYNAMIC_inj_g1",
+      "info": "{\"reg_pc\": \"0x081624\", \"hits\": 1, \"b_count\": 375, \"xfers\": 355, \"unlink\": 6, \"cmd03\": true, \"cmd2C\": true, \"miso05\": true, \"miso07\": true, \"ad316\": 0}"
+    },
+    {
+      "name": "动态:纯自然方案 B 下 B→A 出队 6 次、MISO 出现 cmd 0x05/0x07",
+      "pass": true,
+      "detail": "{'unlink': 6, 'miso05': True, 'miso07': True}"
+    },
+    {
+      "name": "动态:G2 上游 0x082618 (set_flg(9,0x1000)) 自然命中 >=1 且 r4=9/r5=0x1000",
+      "pass": true,
+      "detail": "{'hits': 1, 'sample': ['FR: REG pc=0x00082618 ps=0x001f0000 r0=0x00000000 r1=0x0000000c r2=0x00041a5c r3=0x00041a5c r4=0x00000009 r5=0x00001000 r6=0x000000ff r7=0x00041a62 r8=0x00041a56 r9=0x0003f5d4 r10=0x00041a5e r11=0x00041a60 r12=0xffffffd0 r13=0x0000000c r14=0x00001869 r15=0x00046164（第 1 次 steps=5249509738）']}"
+    },
+    {
+      "name": "动态:纯自然下 G1 门 0x081624 / G2 门 0x081656 / bit3 0x09DF96 均 0",
+      "pass": true,
+      "detail": "{'g1': 0, 'g2': 0, 'bit3': 0}"
+    },
+    {
+      "name": "动态:纯自然下 MOSI 无精确 cmd 0x03/0x2C（诚实边界）",
+      "pass": true,
+      "detail": "{'cmd03': False, 'cmd2C': False}"
+    },
+    {
+      "name": "动态:对照——加 evtat 4:0x2000+9:0x1000 后 G1 门解除且 cmd 0x03/0x2C 出现",
+      "pass": true,
+      "detail": "{'g1': 1, 'cmd03': True, 'cmd2C': True}"
+    },
+    {
+      "name": "动态:纯自然下校验点 0x0AD316 仍自然命中（应答已被 A 消费）",
+      "pass": true,
+      "detail": "{'ad316': 4, 'unlink': 6}"
+    }
+  ]
+}

@@ -6,7 +6,7 @@
 
 | 路径 | 内容 | 当前数量（2026-12-28） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 269 篇（含本 README；专题报告 268 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 270 篇（含本 README；专题报告 269 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
 | `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r111_*` 子目录） | 163 个目录 |
@@ -624,3 +624,4 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r112_reset_and_dequeue.md](r112_reset_and_dequeue.md) | 14 PASS / 0 FAIL | P1 §1 定位 A-CPU 主动复位 UART3 与 B 侧 `0x12E6A2` 自然出队两条条件：A 侧 18 复位簇均由固件 `vec=0x3F` 调度触发、前置 `vec=0x24` RX cnt=5 链与 RLT50 500ms 超时臂（写站点 `0x0AD5F8..0x0AD660`）；B 侧 `0x12E674` 自然调用 13 次、`0x12E69A btsth #0x8,[r8+9]` 13 次全 0 跳过 `0x12E6A2`，根因为出队请求 7 个 cmd 从未入队、bit8 仅由 `0x12E72E` 对 6 个 B 自生成 cmd 置位；未改 C/H、默认路径零改动、276 探针 0 FAIL |
 | [r113_exact_unlink.md](r113_exact_unlink.md) | 11 PASS / 0 FAIL | P1 §1 精确 PC 观测纠正持续多轮的 B→A 出队假阴性：普通 `-d unimp` 日志不含指令地址故字符串搜 `0x12E6A2` 恒 0；`fr-cpu.reglog-on-pc=0x12E6A2` 下方案 B 的 `0x12E6A2` 与 `0x124F7A`(list_unlink) 均自然命中 6 次（与入队 6 次一致，base/方案A 为 0），B CTR5C 发 `0x0B`/`0x05`+互补校验 `0xEF`，MISO 出现应答帧与 C01 载荷，A `vec=0x24` RX 363 次；修正 Round 112 时序结论；未改 C/H、默认路径零改动、277 探针 0 FAIL |
 | [r114_response_consumption.md](r114_response_consumption.md) | 8 PASS / 0 FAIL | P1 §1 验证 A 侧自然消费 B→A 应答闭环：叠加 A 侧默认关 `D300_A_UART3_FRAME`+`D300_A_UART3_RXGATE` 三组对照，方案 B 唯一同时具备 B→A 出队 6 次与 A 侧最高 `len_pass=16`/`0x0AD316`=12，自然出现通过契约帧 `01 00×9 FE`；诚实边界 `gate=1` 在 base 亦现 1 次、A 18 复位簇仍由 RLT50 超时臂触发；未改 C/H、默认路径零改动、278 探针 0 FAIL |
+| [r115_natural_g2.md](r115_natural_g2.md) | 10 PASS / 0 FAIL | P1 §1 去掉 `evtat` 注入做纯自然方案 B 检验：G2 上游 `0x082618`(`set_flg(9,0x1000)`) 由固件自身自然命中 1 次（`r4=9`/`r5=0x1000`），B→A 出队 6、MISO cmd 0x05/0x07、`0x0AD316` 命中 4；但 G1 门 `0x081624`/G2 门 `0x081656`/bit3 `0x09DF96` 均 0、MOSI 无 cmd 0x03/0x2C，对照加回 `evtat 4:0x2000+9:0x1000` 后 G1 解除，证明唯一自然缺口为 G1 flag4 `0x2000` 事件源；未改 C/H、默认路径零改动、279 探针 0 FAIL |

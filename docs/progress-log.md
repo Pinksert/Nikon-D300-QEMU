@@ -974,3 +974,10 @@
 - **结果**：方案 B 是唯一同时具备 B→A 出队 6 次与 A 侧最高 `len_pass=16`、`0x0AD316` 校验点命中 12 次的场景（base 206/149 出队 0 `cksum_pass=0`；方案 A 375/179 出队 0 `cksum_pass=27`）；方案 B `IPC3-RXGATE` 363 行 / `IPC3-FRAME` 353 行，自然出现通过契约帧 `01 00×9 FE`（`01+FE=0xFF`），`0x0AD316` 命中时 `r0=1`/`r1=0xA`/`r8=0x4184a`/`r9=0x4184c` 与 Round 105 RAM 状态机锚点一致。
 - **验证（`probe_r114_response_consumption.py` 8 PASS / 0 FAIL，报告 [`r114_response_consumption.md`](../results/analysis/r114_response_consumption.md)，artifact `results/analysis/artifacts/r114_response_consumption/r114_response_consumption.json`）**：静态 2 + 动态 6（出队对照、A 侧消费、通过契约帧、长度/校验门与 0x0AD316、独有组合、诚实边界）。按约定普通轮次不跑全量 `gate_all.sh`（114 < 123）。
 - **仍开放（诚实边界）**：`gate=1` 在 base 亦现 1 次非方案 B 独有；A 侧 18 复位簇仍由 RLT50 500ms 超时臂触发；`SPI_GATE`/`TX_ZERO_ACK` 为默认关诊断旋钮；Task1/Task6 全链自然收敛与 B→A cmd 0x05/0x07 逐帧语义对齐待验证。
+
+## Round 115（2026-12-28）：纯自然方案 B 下 G2 上游 set_flg(9,0x1000) 自然触发，G1 门成唯一剩余缺口（P1 §1）
+- **选点依据**：KNOWN_ISSUES.md §1 P1 主线，承接 Round 114 应答闭环消费，去掉 `evtat` 注入做纯自然方案 B 检验；未改 C/H、不引入旋钮、默认路径零改动、不伪造上游事件。
+- **关键进展**：纯自然方案 B（仅 `D300_A_UART3_TX_ZERO_ACK=1` + `SPI_GATE=1`）下，G2 上游 `0x082618`（`set_flg(9,0x1000)` 路径 2）由固件自身代码自然命中 1 次（`r4=9`/`r5=0x1000`，Task8 分发器 `ret=0x000acc9c`、`r2=r3=0x41A5C`、`r6=0xFF`），此前需 `evtat` 注入才出现；B→A 出队 6 次、MISO 出现 cmd 0x05/0x07、`0x0AD316` 校验点自然命中 4 次。
+- **剩余缺口**：G1 门 `0x081624`（`wai_flg(4,0x2000)`）、G2 门 `0x081656`、bit3 `0x09DF96` 均 0、MOSI 无精确 cmd 0x03/0x2C；对照加回 `evtat-on-pc=0x0AD316` 投 `4:0x2000`+`9:0x1000`（Round 101 全链）后 G1 解除且 cmd 0x03/0x2C 出现，证明纯自然下唯一实质缺口是 G1 的 flag4 `0x2000` 自然事件源（Task1 停在 G1，即便 G2 事件已自然置起也走不到 G2/bit3）。
+- **验证（`probe_r115_natural_g2.py` 10 PASS / 0 FAIL，报告 [`r115_natural_g2.md`](../results/analysis/r115_natural_g2.md)，artifact `results/analysis/artifacts/r115_natural_g2/r115_natural_g2.json`）**：静态 4（G1/G2 门、G2 上游两路径、bit3、校验点指令字）+ 动态 6（出队/MISO、G2 上游自然命中与寄存器、三道门反事实 0、cmd 0x03 诚实边界、evtat 对照、0x0AD316 自然命中）。按约定普通轮次不跑全量 `gate_all.sh`（115 < 123）。
+- **仍开放（P1 §1 唯一后续方向）**：自然激活 flag4 `0x2000` 令 G1 解除，Task1 经已自然置起的 G2 事件→bit3 链收敛到精确 cmd 0x03+；B→A cmd 0x05/0x07 逐帧语义对齐；`SPI_GATE`/`TX_ZERO_ACK` 仍为默认关诊断旋钮。
