@@ -1,0 +1,327 @@
+{
+  "round": 87,
+  "pass": 16,
+  "fail": 0,
+  "static": {
+    "spec_vectors": 18
+  },
+  "dynamic": {
+    "selftest": {
+      "test_count": 18,
+      "tests": [
+        {
+          "tag": "reset_zero",
+          "s": 0,
+          "c": 0,
+          "rc": 0,
+          "tc": 0,
+          "rt": 0,
+          "rr": 0,
+          "d": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "set_only_bits",
+          "s": 240,
+          "c": 0,
+          "rc": 1,
+          "tc": 1,
+          "rt": 240,
+          "rr": 240,
+          "d": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "clr_keeps_100",
+          "s": 65535,
+          "c": 256,
+          "rc": 1,
+          "tc": 1,
+          "rt": 65535,
+          "rr": 65535,
+          "d": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "g1_orw_mode2_hit",
+          "s": 8192,
+          "c": 8192,
+          "rc": 1,
+          "tc": 1,
+          "rt": 8192,
+          "rr": 8192,
+          "d": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "g1_orw_mode2_miss",
+          "s": 4096,
+          "c": 4096,
+          "rc": 0,
+          "tc": 0,
+          "rt": 4096,
+          "rr": 4096,
+          "d": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "g2_orw_mode2_hit",
+          "s": 4096,
+          "c": 4096,
+          "rc": 1,
+          "tc": 1,
+          "rt": 4096,
+          "rr": 4096,
+          "d": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "g3_orw_mode2_hit",
+          "s": 256,
+          "c": 256,
+          "rc": 1,
+          "tc": 1,
+          "rt": 256,
+          "rr": 256,
+          "d": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "div_multi_mode2",
+          "s": 4096,
+          "c": 4096,
+          "rc": 1,
+          "tc": 0,
+          "rt": 4096,
+          "rr": 4096,
+          "d": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "andw_mode0_both",
+          "s": 4352,
+          "c": 4352,
+          "rc": 1,
+          "tc": 1,
+          "rt": 0,
+          "rr": 4352,
+          "d": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "div_multi_mode1",
+          "s": 4096,
+          "c": 4096,
+          "rc": 0,
+          "tc": 1,
+          "rt": 4096,
+          "rr": 4096,
+          "d": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "realos_clr_mode3",
+          "s": 4864,
+          "c": 4864,
+          "rc": 1,
+          "tc": 1,
+          "rt": 4864,
+          "rr": 768,
+          "d": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "toppers_ta_clr_full",
+          "s": 4864,
+          "c": 4864,
+          "rc": 1,
+          "tc": 1,
+          "rt": 0,
+          "rr": 4864,
+          "d": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "toppers_no_clr_keeps",
+          "s": 6144,
+          "c": 6144,
+          "rc": 1,
+          "tc": 1,
+          "rt": 6144,
+          "rr": 6144,
+          "d": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "gate9_both_bits",
+          "s": 4352,
+          "c": 4352,
+          "rc": 1,
+          "tc": 1,
+          "rt": 4352,
+          "rr": 4352,
+          "d": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "waiptn_zero_guard",
+          "s": 4294967295,
+          "c": 4294967295,
+          "rc": 0,
+          "tc": 0,
+          "rt": 4294967295,
+          "rr": 4294967295,
+          "d": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "all_bits_mode0",
+          "s": 4294967295,
+          "c": 65535,
+          "rc": 1,
+          "tc": 1,
+          "rt": 4294967295,
+          "rr": 4294967295,
+          "d": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "realos_clr_andw_m1",
+          "s": 4352,
+          "c": 4352,
+          "rc": 1,
+          "tc": 1,
+          "rt": 4352,
+          "rr": 0,
+          "d": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "div_multi_mode3",
+          "s": 4096,
+          "c": 4096,
+          "rc": 1,
+          "tc": 1,
+          "rt": 0,
+          "rr": 0,
+          "d": 0,
+          "verdict": "PASS"
+        }
+      ]
+    },
+    "diag": {
+      "count": 3,
+      "states": [
+        {
+          "gate": 1,
+          "id": 4,
+          "bits": 8192,
+          "waiptn": 8192,
+          "realos": 1,
+          "toppers": 1,
+          "div": 0
+        },
+        {
+          "gate": 2,
+          "id": 9,
+          "bits": 4096,
+          "waiptn": 4096,
+          "realos": 1,
+          "toppers": 1,
+          "div": 0
+        },
+        {
+          "gate": 3,
+          "id": 9,
+          "bits": 4096,
+          "waiptn": 256,
+          "realos": 0,
+          "toppers": 0,
+          "div": 0
+        }
+      ]
+    }
+  },
+  "checks": [
+    {
+      "name": "静态:d300_itron_flg.h 9 纯函数声明齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_itron_flg.c 一手 TOPPERS/ASP + RealOS 锚点齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:target/fr/helper.c 默认关诊断接线齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:hw/fr/nikon_d300.c 默认关一次性自检接线齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:target/fr/meson.build 已纳入 d300_itron_flg.c",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_ITRON_FLG",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_ITRON_FLG_LOG",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_ITRON_FLG_SELFTEST",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:独立 Python 规格重放 18 条 µITRON 语义样例 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:wfmode=2 语义分歧反事实（单比特门一致 / 多比特 waiptn 分歧）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:G1/G2/G3 门控 flgid/waiptn 映射符合固件实测",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:开 D300_ITRON_FLG 自检重放全部 18 条一手规格样例",
+      "ok": true,
+      "detail": "got=18 expect=18"
+    },
+    {
+      "name": "动态:18 条 FR-ITRON-FLG-TEST 顺序/字段/期望 0 失配且全 PASS",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:全部 FR-ITRON-FLG 诊断行按独立纯函数重放 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:双机诊断注入产生 G1/G2/G3 门控行且 realos/toppers 非恒真",
+      "ok": true,
+      "detail": "[{'gate': 1, 'id': 4, 'bits': 8192, 'waiptn': 8192, 'realos': 1, 'toppers': 1, 'div': 0}, {'gate': 2, 'id': 9, 'bits': 4096, 'waiptn': 4096, 'realos': 1, 'toppers': 1, 'div': 0}, {'gate': 3, 'id': 9, 'bits': 4096, 'waiptn': 256, 'realos': 0, 'toppers': 0, 'div': 0}]"
+    },
+    {
+      "name": "动态:默认关 + _LOG=1 + _SELFTEST=1 同刺激 0 测试行/0 诊断行（反事实）",
+      "ok": true,
+      "detail": "tests=0 states=0"
+    }
+  ]
+}

@@ -48,6 +48,7 @@
 #include "d300_uart_wave.h"
 #include "d300_uart_rxwave.h"
 #include "d300_uart_scr.h"
+#include "d300_itron_flg.h"
 #include "d300_dim.h"
 #include "d300_done.h"
 #include "d300_expeed.h"
@@ -2408,6 +2409,12 @@ static void d300_a_init(MachineState *machine)
     if (d300_env_on("D300_A_UART_SCR")
         && d300_env_on("D300_A_UART_SCR_SELFTEST")) {
         d300_uart_scr_selftest();
+    }
+    /* Round 87：默认关 µITRON 事件标志语义核对（target/fr 纯函数），
+     * 经真实纯函数重放 18 条 TOPPERS/ASP + RealOS 一手规格/反事实样例。 */
+    if (d300_env_on("D300_ITRON_FLG")
+        && d300_env_on("D300_ITRON_FLG_SELFTEST")) {
+        d300_itron_flg_selftest();
     }
     if (d300_env_on("D300_A_AF")) {
         D300AAf *a = g_new0(D300AAf, 1);

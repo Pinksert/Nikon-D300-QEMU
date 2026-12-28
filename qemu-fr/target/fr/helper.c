@@ -18,6 +18,7 @@
 #include "exec/address-spaces.h"
 #include "exec/memory.h"
 #include "exec/helper-proto.h"
+#include "d300_itron_flg.h"
 
 static bool fr_env_on(const char *name)
 {
@@ -835,6 +836,27 @@ uint32_t HELPER(fr_set_flg)(CPUArchState *env, uint32_t ret_pc)
         return 0;
     }
     env->setflg_fired = 1;
+
+    /* Round 87：默认关 µITRON 事件标志语义核对（TOPPERS/ASP vs RealOS，
+     * 服务 P1 §1 Task1 启动链三道 wai_flg mode=2 门）。仅纯函数自检与诊断
+     * 输出，不修改客户机内存、不接管内核等待队列、不伪造上游事件。 */
+    if (fr_env_on("D300_ITRON_FLG")) {
+        if (fr_env_on("D300_ITRON_FLG_LOG")) {
+            for (int g = 1; g <= 3; ++g) {
+                if (d300_itron_flg_gate_flgid(g) == id) {
+                    uint32_t w = d300_itron_flg_gate_waiptn(g);
+                    bool rc = d300_itron_flg_cond_realos(bits, w, 2);
+                    bool tc = d300_itron_flg_cond_toppers(bits, w, 2);
+                    qemu_log_mask(LOG_UNIMP,
+                                  "FR-ITRON-FLG: gate=%d id=%u bits=0x%08x "
+                                  "waiptn=0x%08x mode=0x02 realos=%d "
+                                  "toppers=%d div=%d\n",
+                                  g, id, bits, w, rc ? 1 : 0, tc ? 1 : 0,
+                                  (rc != tc) ? 1 : 0);
+                }
+            }
+        }
+    }
 
     env->r[4] = id;
     env->r[5] = bits;
