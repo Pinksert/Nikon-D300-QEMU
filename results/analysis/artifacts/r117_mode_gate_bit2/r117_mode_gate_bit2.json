@@ -1,0 +1,94 @@
+{
+  "round": 117,
+  "source": "KNOWN_ISSUES.md §1 P1 — G1 upstream RAM mode gate bit-level closure",
+  "passed": 10,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态:[0x3F943] 45 处引用，位写者仅 0x0A46DA/0x0A46DC 清零（不能置 >>6=3）",
+      "pass": true,
+      "detail": "{'refs': 45, 'bit_clr': ['000A46DA #0x6', '000A46DC #0x0']}"
+    },
+    {
+      "name": "静态:33 处 ldub 读点、22 处 >>6 门比较值分布 {3:17, 2:4, 1:1}，无 ==0 放行",
+      "pass": true,
+      "detail": "{'ldub': 33, 'gates': 22, 'cmp': {3: 17, 2: 4, 1: 1}}"
+    },
+    {
+      "name": "静态:[0x3F943] 唯一可置高 2 位的逐字节写者 0x0A18AE 属 29B 拷贝链 [0x41A9A+i]→[0x3F92E+i]（i=21 写 [0x3F943]）",
+      "pass": true,
+      "detail": "{'pairs': 29, 'i21': (268975, 260419), 'stb': '0x16c0'}"
+    },
+    {
+      "name": "静态:0x0A1798 内 btsth #0x2,[0x3F8D0] 门控拷贝链，bit2=0 旁路 0x0A198A",
+      "pass": true,
+      "detail": "{'btsth': '0x8920', 'bne': '0xe303', 'bypass': '0x9bac198a'}"
+    },
+    {
+      "name": "STATIC_8D0_REFS",
+      "info": "{\"refs\": 7, \"writes\": [[\"000A1790\", \"000A1794\", \"bandl\", \"#0xD\", \"000A1794  80d0           bandl    #0xD, r0\"], [\"000A1942\", \"000A1946\", \"bandh\", \"#0xD\", \"000A1946  81d0           bandh    #0xD, r0\"], [\"000A1B1E\", \"000A1B22\", \"bandh\", \"#0x7\", \"000A1B22  8170           bandh    #0x7, r0\"]]}"
+    },
+    {
+      "name": "静态:G1 门 0x081622 为 wai_flg(4,0x2000)、G2 上游 0x082618 为 set_flg(9,0x1000)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "DYNAMIC_gate",
+      "info": "{\"reg_pc\": \"0x0A1798\", \"hits\": 1, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"miso05\": true, \"miso07\": true, \"g1_after\": 0, \"g2up\": 0, \"dump_bytes\": 136, \"ram_3f8d0\": 2, \"ram_3f943\": 0, \"ram_3f943_sr6\": 0, \"r0_is_3f8d0\": true}"
+    },
+    {
+      "name": "DYNAMIC_btst",
+      "info": "{\"reg_pc\": \"0x0A179E\", \"hits\": 1, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"miso05\": true, \"miso07\": true, \"g1_after\": 0, \"g2up\": 0, \"dump_bytes\": 136, \"ram_3f8d0\": 2, \"ram_3f943\": 0, \"ram_3f943_sr6\": 0, \"r0_is_3f8d0\": true}"
+    },
+    {
+      "name": "DYNAMIC_chain",
+      "info": "{\"reg_pc\": \"0x0A17A8\", \"hits\": 0, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"miso05\": true, \"miso07\": true, \"g1_after\": 0, \"g2up\": 0}"
+    },
+    {
+      "name": "DYNAMIC_writer",
+      "info": "{\"reg_pc\": \"0x0A18AE\", \"hits\": 0, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"miso05\": true, \"miso07\": true, \"g1_after\": 0, \"g2up\": 0}"
+    },
+    {
+      "name": "DYNAMIC_mode",
+      "info": "{\"reg_pc\": \"0x0A6204\", \"hits\": 0, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"miso05\": true, \"miso07\": true, \"g1_after\": 0, \"g2up\": 0}"
+    },
+    {
+      "name": "DYNAMIC_g1",
+      "info": "{\"reg_pc\": \"0x081624\", \"hits\": 0, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"miso05\": true, \"miso07\": true, \"g1_after\": 0, \"g2up\": 0}"
+    },
+    {
+      "name": "DYNAMIC_base",
+      "info": "{\"reg_pc\": \"0x082618\", \"hits\": 1, \"b_count\": 250, \"xfers\": 236, \"unlink\": 6, \"cmd03\": false, \"cmd2C\": false, \"miso05\": true, \"miso07\": true, \"g1_after\": 0, \"g2up\": 1}"
+    },
+    {
+      "name": "DYNAMIC_inj",
+      "info": "{\"reg_pc\": \"0x081624\", \"hits\": 1, \"b_count\": 375, \"xfers\": 355, \"unlink\": 6, \"cmd03\": true, \"cmd2C\": true, \"miso05\": true, \"miso07\": true, \"g1_after\": 1, \"g2up\": 0}"
+    },
+    {
+      "name": "动态:纯自然下 0x0A1798/0x0A179E 各命中 1 次且 r0=[0x3F8D0]，转储 [0x3F8D0]=0x02(bit2=0)、[0x3F943]=0x00(>>6=0)",
+      "pass": true,
+      "detail": "{'gate': 1, 'btst': 1, '8d0': '0x2', '3943': '0x0', 'dump_bytes': 136}"
+    },
+    {
+      "name": "动态:bit2=0 旁路生效——链入口 0x0A17A8、逐字节写者 0x0A18AE、>>6 门 0x0A6204 全 0",
+      "pass": true,
+      "detail": "{'chain': 0, 'writer': 0, 'mode': 0}"
+    },
+    {
+      "name": "动态:纯自然下 G1 门后 0x081624 仍 0、MOSI 无 cmd 0x03/0x2C",
+      "pass": true,
+      "detail": "{'g1': 0, 'cmd03': False, 'cmd2C': False}"
+    },
+    {
+      "name": "动态:基线正向对照——G2 上游 0x082618 自然命中 1、B→A 出队 6、MISO 0x05/0x07",
+      "pass": true,
+      "detail": "{'g2up': 1, 'unlink': 6, 'miso05': True, 'miso07': True}"
+    },
+    {
+      "name": "动态:注入对照——evtat 4:0x2000+9:0x1000 后 G1 门解除且 cmd 0x03/0x2C 出现",
+      "pass": true,
+      "detail": "{'g1': 1, 'cmd03': True, 'cmd2C': True}"
+    }
+  ]
+}
