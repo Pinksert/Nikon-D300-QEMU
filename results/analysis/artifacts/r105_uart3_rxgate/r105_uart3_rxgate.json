@@ -1,0 +1,103 @@
+{
+  "round": 105,
+  "probe": "probe_r105_uart3_rxgate.py",
+  "passed": 19,
+  "total": 19,
+  "checks": [
+    {
+      "name": "静态:d300_uart3_rxgate.h 7 项声明齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_uart3_rxgate.c 一手 Table 24-6/Fig.24-13/Table 24-12 与纯函数齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:nikon_d300.c 默认关 IPC3-RXGATE 接线与只读 RAM 观测齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:hw/fr/meson.build 已纳入 d300_uart3_rxgate.c",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md 同步 D300_A_UART3_RXGATE=1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.en.md 同步 D300_A_UART3_RXGATE=1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:独立 Python 规格重放 10 条长度门/校验门样例 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:独立 Python 规格重放 7 条末字节累加/失败位置位样例 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:eval 0/1/2 三态与 fail_bits 非恒真",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:FR-UART3-RXGATE-TEST 10 条 eval 样例逐条 PASS",
+      "ok": true,
+      "detail": "rows=10"
+    },
+    {
+      "name": "动态:10 条 C eval 自检样例与独立 Python 规格 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:FR-UART3-RXGATE-TEST 7 条 aux 样例逐条 PASS",
+      "ok": true,
+      "detail": "rows=7"
+    },
+    {
+      "name": "动态:7 条 C aux 自检样例与独立 Python 规格 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:真实双机自然 RX 字节流产生 IPC3-RXGATE 行",
+      "ok": true,
+      "detail": "rows=33 cmd02_windows=2"
+    },
+    {
+      "name": "动态:IPC3-RXGATE 逐行独立纯函数重放 0 失配",
+      "ok": true,
+      "detail": "rows=33"
+    },
+    {
+      "name": "动态:自然流 w41848 非恒真（含固件初值 0x0002；末字节累加到 0x0100/0x0101 由纯函数样例覆盖）",
+      "ok": true,
+      "detail": "['0000', '0002', '0003', '0005']"
+    },
+    {
+      "name": "动态:自然流 count/accum/eval 非恒真",
+      "ok": true,
+      "detail": "{'count': [0, 1, 2, 3, 4, 5, 6, 7], 'accum': [0, 1, 2, 3, 4, 5], 'eval': [0, 1]}"
+    },
+    {
+      "name": "动态:自然流读到固件 len 与 flags RAM 状态",
+      "ok": true,
+      "detail": "{'len': [0, 3, 9]}"
+    },
+    {
+      "name": "动态:默认关 + _RXGATE_LOG=1 同刺激 0 条 IPC3-RXGATE",
+      "ok": true,
+      "detail": "rows=0"
+    }
+  ]
+}

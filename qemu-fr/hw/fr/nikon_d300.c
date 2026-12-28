@@ -52,6 +52,7 @@
 #include "d300_uart_sync.h"
 #include "d300_uart3_ipc.h"
 #include "d300_uart3_frame.h"
+#include "d300_uart3_rxgate.h"
 #include "d300_rlt_csr.h"
 #include "d300_rlt_uf.h"
 #include "d300_itron_flg.h"
@@ -1341,6 +1342,10 @@ typedef struct D300AUart {
      * 路径聚合、满 11 字节输出 IPC3-FRAME 诊断；默认 uart3_frame==0 零改动。 */
     int uart3_frame;
     D300Uart3Frame uart3_frame_st;
+    /* Round 105: UART3 固件 0x0AD304..0x0AD322 长度门/校验门 RAM 状态机
+     * （默认关 D300_A_UART3_RXGATE=1）。仅 UART3(base==0x90) 在 RX 逐字节
+     * 路径只读客户机 RAM 输出 IPC3-RXGATE 诊断；默认 uart3_rxgate==0 零改动。 */
+    int uart3_rxgate;
     /* Round 92: FR80 UART 双 FIFO 独立物理缓冲 (FIFO1/FIFO2)，默认关
      * D300_A_UART_DUALFIFO=1；仅 UART1(reg_size>=16) 启用时生效。 */
     int dualfifo;
@@ -1657,6 +1662,55 @@ static void d300_a_uart_rtx_on_fcr0(D300AUart *u, uint8_t fcr0)
         u->rtx_saved_valid != 0, u->rtx_saved_rp, u->rtx_rp);
 }
 
+/* Round 105：只读客户机 A 侧 RAM 的大端 16 位变量（不改写、不伪造）。 */
+static bool d300_uart3_rxgate_read16(uint32_t addr, uint16_t *out)
+{
+    uint8_t buf[2];
+
+    if (address_space_read(&address_space_memory, addr,
+                           MEMTXATTRS_UNSPECIFIED, buf, 2) != MEMTX_OK) {
+        return false;
+    }
+    *out = (uint16_t)(((uint16_t)buf[0] << 8) | (uint16_t)buf[1]);
+    return true;
+}
+
+/* Round 105：UART3 逐字节 RX 路径只读观测固件长度门/校验门 RAM 状态。
+ * 仅诊断输出，不改客户机 RAM/UART3 寄存器/定时器/IRQ、不伪造上游事件。 */
+static void d300_a_uart3_rxgate_diag(D300AUart *u, uint8_t b)
+{
+    uint16_t len = 0, w41848 = 0, count = 0, flags = 0, target;
+    uint8_t abuf[1];
+    uint8_t accum;
+    bool last_add = false;
+    int eval;
+
+    if (!d300_uart3_rxgate_read16(D300_UART3_RXGATE_LEN_ADDR, &len)
+        || !d300_uart3_rxgate_read16(D300_UART3_RXGATE_W41848_ADDR, &w41848)
+        || !d300_uart3_rxgate_read16(D300_UART3_RXGATE_COUNT_ADDR, &count)
+        || !d300_uart3_rxgate_read16(D300_UART3_RXGATE_FLAGS_ADDR, &flags)) {
+        return;
+    }
+    if (address_space_read(&address_space_memory,
+                           D300_UART3_RXGATE_ACCUM_ADDR,
+                           MEMTXATTRS_UNSPECIFIED, abuf, 1) != MEMTX_OK) {
+        return;
+    }
+    accum = abuf[0];
+    target = d300_uart3_rxgate_len_target(len, w41848);
+    eval = d300_uart3_rxgate_eval(len, w41848, count, accum, &last_add);
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-A-UART[0x%05llx]: IPC3-RXGATE rx=0x%02x len=%u "
+                  "w41848=0x%04x count=%u accum=0x%02x flags=0x%04x "
+                  "target=%u len_pass=%d cksum_pass=%d eval=%d last_add=%d\n",
+                  (unsigned long long)u->base, (unsigned)b,
+                  (unsigned)len, (unsigned)w41848, (unsigned)count,
+                  (unsigned)accum, (unsigned)flags, (unsigned)target,
+                  d300_uart3_rxgate_len_pass(count, target) ? 1 : 0,
+                  d300_uart3_rxgate_cksum_pass(accum) ? 1 : 0,
+                  eval, last_add ? 1 : 0);
+}
+
 static void d300_a_uart_rx_poll(D300AUart *u)
 {
     uint8_t rx;
@@ -1685,6 +1739,11 @@ static void d300_a_uart_rx_poll(D300AUart *u)
                               (unsigned long long)fs->pass,
                               (unsigned long long)fs->fail);
             }
+        }
+        if (u->uart3_rxgate && d300_env_on("D300_A_UART3_RXGATE_LOG")) {
+            /* Round 105：只读观测固件 [0x41848]/[0x41A56] 等 RAM 状态，
+             * 用纯函数重放 0x0AD304..0x0AD322 长度门/校验门。 */
+            d300_a_uart3_rxgate_diag(u, b);
         }
         if (u->rxwave && u->reg_size >= 16
             && d300_env_on("D300_A_UART_RXWAVE_LOG")) {
@@ -2370,6 +2429,9 @@ static D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
     if (u->uart3_frame) {
         d300_uart3_frame_reset(&u->uart3_frame_st);
     }
+    /* Round 105：UART3 长度门/校验门 RAM 状态机，默认关 D300_A_UART3_RXGATE=1。 */
+    u->uart3_rxgate = (base == 0x00090u)
+        && d300_env_on("D300_A_UART3_RXGATE");
     /* Round 92：FR80 双 FIFO 独立物理缓冲，默认关 D300_A_UART_DUALFIFO=1。 */
     u->dualfifo = d300_env_on("D300_A_UART_DUALFIFO");
     d300_uart_df_reset_all(&u->df);
@@ -2748,6 +2810,12 @@ static void d300_a_init(MachineState *machine)
     if (d300_env_on("D300_A_UART3_FRAME")
         && d300_env_on("D300_A_UART3_FRAME_SELFTEST")) {
         d300_uart3_frame_selftest();
+    }
+    /* Round 105：设备级一次性自检（D300_A_UART3_RXGATE_SELFTEST=1），
+     * 经真实纯函数重放 10 条长度门/校验门样例 + 7 条末字节累加/失败位置位样例。 */
+    if (d300_env_on("D300_A_UART3_RXGATE")
+        && d300_env_on("D300_A_UART3_RXGATE_SELFTEST")) {
+        d300_uart3_rxgate_selftest();
     }
     /* Round 87：默认关 µITRON 事件标志语义核对（target/fr 纯函数），
      * 经真实纯函数重放 18 条 TOPPERS/ASP + RealOS 一手规格/反事实样例。 */
