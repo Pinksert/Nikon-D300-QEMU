@@ -1,0 +1,1058 @@
+{
+  "round": 129,
+  "source": "KNOWN_ISSUES.md §1 P1 — step state machine [0x3FF5F]: 22 handler functions in [0x08C712,0x08D06C), 21 step-writing handlers with 21 distinct step values and 24 sta_tsk(4,param) sites, 39 ldi:20 call sites in 8 zones, 11 call:d delay-slot (0,1) call pairs, zero-ref handlers 0x08C8A0/0x08CEA0/0x08D050; dynamic only step-3 (0x08C7BE) naturally called in pure default (r4 [0,1]) and step-9 (0x08C818) added under plan B; other 20 handlers 0 hits",
+  "passed": 18,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态 S0：A 镜像线性解码 233072 条",
+      "pass": true,
+      "detail": "{\"n\": 233072}"
+    },
+    {
+      "name": "静态 S1：区域 [0x08C712,0x08D06C) 由 22 个独立 handler 函数组成（首 0x08C712、末 0x08D050，每个以 ret/ret:d 结束）；0x08D06C 起为另一 364 条函数（无步骤写字）为边界",
+      "pass": true,
+      "detail": "{\"n\": 22, \"first\": \"0x8c712\", \"last\": \"0x8d050\"}"
+    },
+    {
+      "name": "静态 S2：22 个函数逐一核验 (步骤写点pc,步骤值) / (sta_tsk站点,param) / wai_flg 数 / 调用点数 == 登记表：21 个函数写步（21 个互异步值），0x08C872 为不写步 helper；24 个 sta_tsk(4,param) 站点",
+      "pass": true,
+      "detail": "{\"diff\": {}}"
+    },
+    {
+      "name": "静态 S3：21 个写步函数对应 21 个互异步值（0x01,0x02,0x03,0x05,0x07,0x08,0x09,0x0A,0x0C,0x0D,0x0E,0x32,0x33,0x34,0x35,0x64,0x96,0x97,0x98,0x99,0x9A）；24 个 sta_tsk(4,param) 站点集合与全镜像 sys_sta_tsk(R4=4) 集合逐点相等；含条件双参 0x08C8A0(0xBF01/0xBB01) 与三参 0x08CA54",
+      "pass": true,
+      "detail": "{\"n_steps\": 21, \"n_sta\": 24, \"eq_all\": true}"
+    },
+    {
+      "name": "静态 S4：22 函数共 39 个 `ldi:20 #func,r12` 调用点（全部下一条为 call/call:d r12），8 个区段计数 == {0x081xxx:14, 0x082xxx:6, 0x08Axxx:9, 0x08Bxxx:1, 0x0DBxxx:2, 0x0DCxxx:3, 0x0DDxxx:1, 0x0E3xxx:3}；镜像 0 处 32 位函数指针字；唯一 rel12 直接调用 0x08C828→0x08C872（0x08C818 的 r4==0 分支内）；无任何静态调用点的函数恰为 0x08C8A0/0x08CEA0/0x08D050",
+      "pass": true,
+      "detail": "{\"refs\": 39, \"zones\": {\"0x81000000\": 14, \"0x82000000\": 6, \"0x8a000000\": 9, \"0x8b000000\": 1, \"0xdb000000\": 2, \"0xdc000000\": 3, \"0xdd000000\": 1, \"0xe3000000\": 3}, \"direct\": {\"0x8c872\": [575528]}, \"zero\": [\"0x8c8a0\", \"0x8cea0\", \"0x8d050\"]}"
+    },
+    {
+      "name": "静态 S5：39 个调用点中 24 个（12 对）为 `call:d` 延迟槽 `ldi:8 #0,#1,r4` 的「handler(0) 写步 + handler(1) wai_flg」双调用形态；12 对全部为同一 handler 的相邻两个调用点（含 0x0E30BA/0x0E315C→0x08CD8A 长跨距一对）、延迟槽立即数严格 0→1",
+      "pass": true,
+      "detail": "{\"pair_refs\": 24, \"pairs\": 12}"
+    },
+    {
+      "name": "纯函数 S6：step→(func,param) 查表（由静态登记表派生）——步 3→(0x08C7BE,0x8082)、步 9→(0x08C818,0x8085)、步 0x35→(0x08CAC2,0x0801)、步 0x99→(0x08CF5A,0x0031)、步 0x32→(0x08C998,0xA000)、步 0x0E→(0x08D050,0x0801)；步 5 双参、步 0x34 三参；不存在的步值（0x00/0x04/0x06/0x0B/0x36/0xFF）→ None",
+      "pass": true,
+      "detail": "{\"n_keys\": 21}"
+    },
+    {
+      "name": "动态纯默认 P1：reglog 0x08C7BE — 步 3 handler 恰 2 次、r4=[0,1]（激活 1 次 = 写步调用 + 等待调用成对）",
+      "pass": true,
+      "detail": "{\"n\": 2, \"hits\": [{\"r4\": 0, \"steps\": 2915093792}, {\"r4\": 1, \"steps\": 2915094095}], \"phase\": \"spi\", \"b_count\": 65}"
+    },
+    {
+      "name": "动态纯默认 P2：reglog 0x08C818 — 步 9 handler 0 次（纯默认步 9 未写，与 Round 128 D6 一致）",
+      "pass": true,
+      "detail": "{\"n\": 0, \"hits\": [], \"phase\": \"spi\", \"b_count\": 65}"
+    },
+    {
+      "name": "动态纯默认 P3：reglog 0x08C712 — 步 2 handler 0 次",
+      "pass": true,
+      "detail": "{\"n\": 0, \"hits\": [], \"phase\": \"spi\", \"b_count\": 65}"
+    },
+    {
+      "name": "动态纯默认 P4：reglog 0x08C8F4 — 步 7 handler 0 次",
+      "pass": true,
+      "detail": "{\"n\": 0, \"hits\": [], \"phase\": \"spi\", \"b_count\": 65}"
+    },
+    {
+      "name": "动态纯默认 P5：reglog 0x08C982 — 步 0xA handler 0 次",
+      "pass": true,
+      "detail": "{\"n\": 0, \"hits\": [], \"phase\": \"spi\", \"b_count\": 65}"
+    },
+    {
+      "name": "动态纯默认 P6：reglog 0x08CAC2 — 步 0x35 handler（该组最长 311 条）0 次",
+      "pass": true,
+      "detail": "{\"n\": 0, \"hits\": [], \"phase\": \"spi\", \"b_count\": 65}"
+    },
+    {
+      "name": "动态方案 B G1：reglog 0x08C7BE — 步 3 handler 恰 2 次、r4=[0,1]",
+      "pass": true,
+      "detail": "{\"n\": 2, \"r4\": [0, 1], \"phase\": \"spi\", \"b_count\": 375}"
+    },
+    {
+      "name": "动态方案 B G2：reglog 0x08C818 — 步 9 handler 恰 2 次、r4=[0,1]（方案 B 第二次激活的步骤）",
+      "pass": true,
+      "detail": "{\"n\": 2, \"r4\": [0, 1], \"phase\": \"spi\", \"b_count\": 375}"
+    },
+    {
+      "name": "动态方案 B G3：reglog 0x08C712 — 步 2 handler 0 次",
+      "pass": true,
+      "detail": "{\"n\": 0, \"r4\": [], \"phase\": \"spi\", \"b_count\": 375}"
+    },
+    {
+      "name": "动态方案 B G4：reglog 0x08C8F4 — 步 7 handler 0 次",
+      "pass": true,
+      "detail": "{\"n\": 0, \"r4\": [], \"phase\": \"spi\", \"b_count\": 375}"
+    },
+    {
+      "name": "纯函数 D：10 个动态用例中恰 3 个非零（pure_P1 / gate_G1 / gate_G2），且所有非零命中均为恰 2 次、r4 序列 [0,1]（handler 以 (0)→写步/sta_tsk、(1)→wai_flg 成对被调用；无单次/乱序命中）",
+      "pass": true,
+      "detail": "{\"nonzero\": [\"pure_P1\", \"gate_G1\", \"gate_G2\"]}"
+    }
+  ],
+  "static": {
+    "handlers": {
+      "0x8c712": {
+        "end": "0x8c7a6",
+        "n": 61,
+        "steps": [
+          [
+            "0x8c72c",
+            2
+          ]
+        ],
+        "sta": [
+          [
+            "0x8c788",
+            "0xfe01"
+          ]
+        ],
+        "wai": [
+          "0x8c79c"
+        ],
+        "refs": [
+          "0x81962",
+          "0x8196a",
+          "0x820c8",
+          "0x820d0"
+        ],
+        "direct": []
+      },
+      "0x8c7a8": {
+        "end": "0x8c7bc",
+        "n": 9,
+        "steps": [
+          [
+            "0x8c7ae",
+            1
+          ]
+        ],
+        "sta": [
+          [
+            "0x8c7ba",
+            "0xff01"
+          ]
+        ],
+        "wai": [],
+        "refs": [
+          "0x819ba",
+          "0xdca9a",
+          "0xdcbfe",
+          "0xe316c"
+        ],
+        "direct": []
+      },
+      "0x8c7be": {
+        "end": "0x8c816",
+        "n": 37,
+        "steps": [
+          [
+            "0x8c7cc",
+            3
+          ]
+        ],
+        "sta": [
+          [
+            "0x8c7f4",
+            "0x8082"
+          ]
+        ],
+        "wai": [
+          "0x8c808"
+        ],
+        "refs": [
+          "0x81544",
+          "0x8154c"
+        ],
+        "direct": []
+      },
+      "0x8c818": {
+        "end": "0x8c870",
+        "n": 37,
+        "steps": [
+          [
+            "0x8c826",
+            9
+          ]
+        ],
+        "sta": [
+          [
+            "0x8c842",
+            "0x8085"
+          ]
+        ],
+        "wai": [
+          "0x8c856"
+        ],
+        "refs": [
+          "0x815f2",
+          "0x815fa",
+          "0x81662",
+          "0x8166a",
+          "0x81f52",
+          "0x81f5a",
+          "0x82002",
+          "0x8200a"
+        ],
+        "direct": []
+      },
+      "0x8c872": {
+        "end": "0x8c89e",
+        "n": 19,
+        "steps": [],
+        "sta": [],
+        "wai": [],
+        "refs": [],
+        "direct": [
+          "0x8c828"
+        ]
+      },
+      "0x8c8a0": {
+        "end": "0x8c8f2",
+        "n": 34,
+        "steps": [
+          [
+            "0x8c8b8",
+            5
+          ]
+        ],
+        "sta": [
+          [
+            "0x8c8d6",
+            "0xbf01"
+          ],
+          [
+            "0x8c8ee",
+            "0xbb01"
+          ]
+        ],
+        "wai": [],
+        "refs": [],
+        "direct": []
+      },
+      "0x8c8f4": {
+        "end": "0x8c93e",
+        "n": 31,
+        "steps": [
+          [
+            "0x8c8fe",
+            7
+          ]
+        ],
+        "sta": [
+          [
+            "0x8c918",
+            "0x8800"
+          ]
+        ],
+        "wai": [
+          "0x8c92a"
+        ],
+        "refs": [
+          "0x81bb2",
+          "0x81cb2"
+        ],
+        "direct": []
+      },
+      "0x8c940": {
+        "end": "0x8c980",
+        "n": 28,
+        "steps": [
+          [
+            "0x8c94c",
+            8
+          ]
+        ],
+        "sta": [
+          [
+            "0x8c966",
+            "0x8803"
+          ]
+        ],
+        "wai": [
+          "0x8c97a"
+        ],
+        "refs": [
+          "0x821c2",
+          "0x821ca"
+        ],
+        "direct": []
+      },
+      "0x8c982": {
+        "end": "0x8c996",
+        "n": 9,
+        "steps": [
+          [
+            "0x8c988",
+            10
+          ]
+        ],
+        "sta": [
+          [
+            "0x8c994",
+            "0x8901"
+          ]
+        ],
+        "wai": [],
+        "refs": [
+          "0x81a6c"
+        ],
+        "direct": []
+      },
+      "0x8c998": {
+        "end": "0x8ca0c",
+        "n": 48,
+        "steps": [
+          [
+            "0x8c9a6",
+            50
+          ]
+        ],
+        "sta": [
+          [
+            "0x8c9ec",
+            "0xa000"
+          ]
+        ],
+        "wai": [
+          "0x8c9fe"
+        ],
+        "refs": [
+          "0xdb70c"
+        ],
+        "direct": []
+      },
+      "0x8ca0e": {
+        "end": "0x8ca52",
+        "n": 29,
+        "steps": [
+          [
+            "0x8ca18",
+            51
+          ]
+        ],
+        "sta": [
+          [
+            "0x8ca50",
+            "0xa01"
+          ]
+        ],
+        "wai": [],
+        "refs": [
+          "0xdb9e0"
+        ],
+        "direct": []
+      },
+      "0x8ca54": {
+        "end": "0x8cac0",
+        "n": 46,
+        "steps": [
+          [
+            "0x8ca6a",
+            52
+          ]
+        ],
+        "sta": [
+          [
+            "0x8ca7c",
+            "0x8881"
+          ],
+          [
+            "0x8ca88",
+            "0x8c81"
+          ],
+          [
+            "0x8cabe",
+            "0xfe01"
+          ]
+        ],
+        "wai": [],
+        "refs": [
+          "0xdd2d6"
+        ],
+        "direct": []
+      },
+      "0x8cac2": {
+        "end": "0x8cd88",
+        "n": 311,
+        "steps": [
+          [
+            "0x8cade",
+            53
+          ]
+        ],
+        "sta": [
+          [
+            "0x8cd80",
+            "0x801"
+          ]
+        ],
+        "wai": [],
+        "refs": [
+          "0xdc46e"
+        ],
+        "direct": []
+      },
+      "0x8cd8a": {
+        "end": "0x8ce9e",
+        "n": 125,
+        "steps": [
+          [
+            "0x8cdaa",
+            100
+          ]
+        ],
+        "sta": [
+          [
+            "0x8ce1a",
+            "0xe201"
+          ]
+        ],
+        "wai": [
+          "0x8ce8c"
+        ],
+        "refs": [
+          "0xe30ba",
+          "0xe315c"
+        ],
+        "direct": []
+      },
+      "0x8cea0": {
+        "end": "0x8cedc",
+        "n": 26,
+        "steps": [
+          [
+            "0x8ceaa",
+            150
+          ]
+        ],
+        "sta": [
+          [
+            "0x8cec4",
+            "0x801"
+          ]
+        ],
+        "wai": [
+          "0x8ced6"
+        ],
+        "refs": [],
+        "direct": []
+      },
+      "0x8cede": {
+        "end": "0x8cf18",
+        "n": 25,
+        "steps": [
+          [
+            "0x8cee6",
+            151
+          ]
+        ],
+        "sta": [
+          [
+            "0x8cf00",
+            "0x8081"
+          ]
+        ],
+        "wai": [
+          "0x8cf12"
+        ],
+        "refs": [
+          "0x8ae8c"
+        ],
+        "direct": []
+      },
+      "0x8cf1a": {
+        "end": "0x8cf58",
+        "n": 28,
+        "steps": [
+          [
+            "0x8cf26",
+            152
+          ]
+        ],
+        "sta": [
+          [
+            "0x8cf3e",
+            "0x30"
+          ]
+        ],
+        "wai": [
+          "0x8cf52"
+        ],
+        "refs": [
+          "0x8aef2",
+          "0x8aefa"
+        ],
+        "direct": []
+      },
+      "0x8cf5a": {
+        "end": "0x8cf98",
+        "n": 28,
+        "steps": [
+          [
+            "0x8cf66",
+            153
+          ]
+        ],
+        "sta": [
+          [
+            "0x8cf7e",
+            "0x31"
+          ]
+        ],
+        "wai": [
+          "0x8cf92"
+        ],
+        "refs": [
+          "0x8af90",
+          "0x8af98"
+        ],
+        "direct": []
+      },
+      "0x8cf9a": {
+        "end": "0x8cfda",
+        "n": 28,
+        "steps": [
+          [
+            "0x8cfa6",
+            154
+          ]
+        ],
+        "sta": [
+          [
+            "0x8cfc0",
+            "0x832"
+          ]
+        ],
+        "wai": [
+          "0x8cfd4"
+        ],
+        "refs": [
+          "0x8ae94",
+          "0x8ae9c"
+        ],
+        "direct": []
+      },
+      "0x8cfdc": {
+        "end": "0x8d014",
+        "n": 25,
+        "steps": [
+          [
+            "0x8cfe4",
+            12
+          ]
+        ],
+        "sta": [
+          [
+            "0x8cffc",
+            "0x6"
+          ]
+        ],
+        "wai": [
+          "0x8d00e"
+        ],
+        "refs": [
+          "0x8affa"
+        ],
+        "direct": []
+      },
+      "0x8d016": {
+        "end": "0x8d04e",
+        "n": 25,
+        "steps": [
+          [
+            "0x8d01e",
+            13
+          ]
+        ],
+        "sta": [
+          [
+            "0x8d036",
+            "0x1"
+          ]
+        ],
+        "wai": [
+          "0x8d048"
+        ],
+        "refs": [
+          "0x8afdc",
+          "0x8b010"
+        ],
+        "direct": []
+      },
+      "0x8d050": {
+        "end": "0x8d06a",
+        "n": 11,
+        "steps": [
+          [
+            "0x8d056",
+            14
+          ]
+        ],
+        "sta": [
+          [
+            "0x8d068",
+            "0x801"
+          ]
+        ],
+        "wai": [],
+        "refs": [],
+        "direct": []
+      }
+    },
+    "step_values": [
+      1,
+      2,
+      3,
+      5,
+      7,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      50,
+      51,
+      52,
+      53,
+      100,
+      150,
+      151,
+      152,
+      153,
+      154
+    ],
+    "params_hex": [
+      "0xfe01",
+      "0xff01",
+      "0x8082",
+      "0x8085",
+      "0xbf01",
+      "0xbb01",
+      "0x8800",
+      "0x8803",
+      "0x8901",
+      "0xa000",
+      "0xa01",
+      "0x8881",
+      "0x8c81",
+      "0xfe01",
+      "0x801",
+      "0xe201",
+      "0x801",
+      "0x8081",
+      "0x30",
+      "0x31",
+      "0x832",
+      "0x6",
+      "0x1",
+      "0x801"
+    ],
+    "zones": {
+      "0x81000000": 14,
+      "0x82000000": 6,
+      "0x8a000000": 9,
+      "0x8b000000": 1,
+      "0xdb000000": 2,
+      "0xdc000000": 3,
+      "0xdd000000": 1,
+      "0xe3000000": 3
+    },
+    "pairs": [
+      {
+        "func": "0x8c7be",
+        "imm": [
+          0,
+          1
+        ],
+        "pcs": [
+          "0x81544",
+          "0x8154c"
+        ]
+      },
+      {
+        "func": "0x8c818",
+        "imm": [
+          0,
+          1
+        ],
+        "pcs": [
+          "0x815f2",
+          "0x815fa"
+        ]
+      },
+      {
+        "func": "0x8c818",
+        "imm": [
+          0,
+          1
+        ],
+        "pcs": [
+          "0x81662",
+          "0x8166a"
+        ]
+      },
+      {
+        "func": "0x8c712",
+        "imm": [
+          0,
+          1
+        ],
+        "pcs": [
+          "0x81962",
+          "0x8196a"
+        ]
+      },
+      {
+        "func": "0x8c818",
+        "imm": [
+          0,
+          1
+        ],
+        "pcs": [
+          "0x81f52",
+          "0x81f5a"
+        ]
+      },
+      {
+        "func": "0x8c818",
+        "imm": [
+          0,
+          1
+        ],
+        "pcs": [
+          "0x82002",
+          "0x8200a"
+        ]
+      },
+      {
+        "func": "0x8c712",
+        "imm": [
+          0,
+          1
+        ],
+        "pcs": [
+          "0x820c8",
+          "0x820d0"
+        ]
+      },
+      {
+        "func": "0x8c940",
+        "imm": [
+          0,
+          1
+        ],
+        "pcs": [
+          "0x821c2",
+          "0x821ca"
+        ]
+      },
+      {
+        "func": "0x8cf9a",
+        "imm": [
+          0,
+          1
+        ],
+        "pcs": [
+          "0x8ae94",
+          "0x8ae9c"
+        ]
+      },
+      {
+        "func": "0x8cf1a",
+        "imm": [
+          0,
+          1
+        ],
+        "pcs": [
+          "0x8aef2",
+          "0x8aefa"
+        ]
+      },
+      {
+        "func": "0x8cf5a",
+        "imm": [
+          0,
+          1
+        ],
+        "pcs": [
+          "0x8af90",
+          "0x8af98"
+        ]
+      },
+      {
+        "func": "0x8cd8a",
+        "imm": [
+          0,
+          1
+        ],
+        "pcs": [
+          "0xe30ba",
+          "0xe315c"
+        ]
+      }
+    ],
+    "step_table": {
+      "0x2": [
+        [
+          "0x8c712",
+          "0xfe01"
+        ]
+      ],
+      "0x1": [
+        [
+          "0x8c7a8",
+          "0xff01"
+        ]
+      ],
+      "0x3": [
+        [
+          "0x8c7be",
+          "0x8082"
+        ]
+      ],
+      "0x9": [
+        [
+          "0x8c818",
+          "0x8085"
+        ]
+      ],
+      "0x5": [
+        [
+          "0x8c8a0",
+          "0xbb01"
+        ],
+        [
+          "0x8c8a0",
+          "0xbf01"
+        ]
+      ],
+      "0x7": [
+        [
+          "0x8c8f4",
+          "0x8800"
+        ]
+      ],
+      "0x8": [
+        [
+          "0x8c940",
+          "0x8803"
+        ]
+      ],
+      "0xa": [
+        [
+          "0x8c982",
+          "0x8901"
+        ]
+      ],
+      "0x32": [
+        [
+          "0x8c998",
+          "0xa000"
+        ]
+      ],
+      "0x33": [
+        [
+          "0x8ca0e",
+          "0xa01"
+        ]
+      ],
+      "0x34": [
+        [
+          "0x8ca54",
+          "0x8881"
+        ],
+        [
+          "0x8ca54",
+          "0x8c81"
+        ],
+        [
+          "0x8ca54",
+          "0xfe01"
+        ]
+      ],
+      "0x35": [
+        [
+          "0x8cac2",
+          "0x801"
+        ]
+      ],
+      "0x64": [
+        [
+          "0x8cd8a",
+          "0xe201"
+        ]
+      ],
+      "0x96": [
+        [
+          "0x8cea0",
+          "0x801"
+        ]
+      ],
+      "0x97": [
+        [
+          "0x8cede",
+          "0x8081"
+        ]
+      ],
+      "0x98": [
+        [
+          "0x8cf1a",
+          "0x30"
+        ]
+      ],
+      "0x99": [
+        [
+          "0x8cf5a",
+          "0x31"
+        ]
+      ],
+      "0x9a": [
+        [
+          "0x8cf9a",
+          "0x832"
+        ]
+      ],
+      "0xc": [
+        [
+          "0x8cfdc",
+          "0x6"
+        ]
+      ],
+      "0xd": [
+        [
+          "0x8d016",
+          "0x1"
+        ]
+      ],
+      "0xe": [
+        [
+          "0x8d050",
+          "0x801"
+        ]
+      ]
+    }
+  },
+  "dynamic": {
+    "pure_P1": {
+      "pc": 575422,
+      "n": 2,
+      "hits": [
+        {
+          "r4": 0,
+          "steps": 2915093792
+        },
+        {
+          "r4": 1,
+          "steps": 2915094095
+        }
+      ],
+      "r14": [
+        287504,
+        287504
+      ],
+      "phase": "spi",
+      "b_count": 65
+    },
+    "pure_P2": {
+      "pc": 575512,
+      "n": 0,
+      "hits": [],
+      "r14": [],
+      "phase": "spi",
+      "b_count": 65
+    },
+    "pure_P3": {
+      "pc": 575250,
+      "n": 0,
+      "hits": [],
+      "r14": [],
+      "phase": "spi",
+      "b_count": 65
+    },
+    "pure_P4": {
+      "pc": 575732,
+      "n": 0,
+      "hits": [],
+      "r14": [],
+      "phase": "spi",
+      "b_count": 65
+    },
+    "pure_P5": {
+      "pc": 575874,
+      "n": 0,
+      "hits": [],
+      "r14": [],
+      "phase": "spi",
+      "b_count": 65
+    },
+    "pure_P6": {
+      "pc": 576194,
+      "n": 0,
+      "hits": [],
+      "r14": [],
+      "phase": "spi",
+      "b_count": 65
+    },
+    "gate_G1": {
+      "pc": 575422,
+      "n": 2,
+      "r4": [
+        0,
+        1
+      ],
+      "r14": [
+        287504,
+        287504
+      ],
+      "steps": [
+        2995557287,
+        2995557590
+      ],
+      "phase": "spi",
+      "b_count": 375
+    },
+    "gate_G2": {
+      "pc": 575512,
+      "n": 2,
+      "r4": [
+        0,
+        1
+      ],
+      "r14": [
+        287504,
+        287504
+      ],
+      "steps": [
+        3193629892,
+        3193630154
+      ],
+      "phase": "spi",
+      "b_count": 375
+    },
+    "gate_G3": {
+      "pc": 575250,
+      "n": 0,
+      "r4": [],
+      "r14": [],
+      "steps": [],
+      "phase": "spi",
+      "b_count": 375
+    },
+    "gate_G4": {
+      "pc": 575732,
+      "n": 0,
+      "r4": [],
+      "r14": [],
+      "steps": [],
+      "phase": "spi",
+      "b_count": 375
+    }
+  }
+}
