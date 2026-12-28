@@ -1,0 +1,80 @@
+{
+  "round": 110,
+  "source": "KNOWN_ISSUES.md §1 P1 + r117_zack1_trace root cause + scheme A FIFO",
+  "passed": 12,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态:桥接器含 miso_fifo 开关 / deque 队列 / pop_miso 消费",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:serve_ctr 入队与 serve_u3 消费均已接线",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:根因锚点 d300_ctr5c.c 自时钟 st>=8 && st!=0x14 + 200000ns",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:--spi-selftest 纯逻辑自检全绿（含 7 突发字节 FIFO 反事实）",
+      "pass": true,
+      "detail": "passed=30/30"
+    },
+    {
+      "name": "静态:单字节 latch 被末字节 0x00 覆盖（丢 6 字节）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:FIFO 保留全部 7 突发字节且按序交付",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "SPEC",
+      "info": "方案 A 默认关 miso_fifo=False 零改动；True 时 spi 阶段 B 突发字节入队"
+    },
+    {
+      "name": "DYNAMIC_OFF",
+      "info": "b=206 xfers=149 a_reset=36 b_unlink=0 tail_miso=['0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0xfe', '0x1', '0x0', '0x1', '0x0', '0x1', '0x0', '0x1']"
+    },
+    {
+      "name": "DYNAMIC_ON",
+      "info": "b=375 xfers=179 a_reset=21 b_unlink=0 tail_miso=['0x3', '0x31', '0x31', '0x31', '0x68', '0x0', '0x0', '0x0', '0x1', '0x3', '0x31', '0x31', '0x31', '0x68', '0x0', '0x0']"
+    },
+    {
+      "name": "动态:FIFO=False 复现 00/01 交替覆盖且 A-CPU 主动复位",
+      "pass": true,
+      "detail": "{'tail': ['0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0xfe', '0x1', '0x0', '0x1', '0x0', '0x1', '0x0', '0x1'], 'a_reset': 36}"
+    },
+    {
+      "name": "动态:FIFO=True 消除 00/01 交替、MISO 出现完整 B→A cmd 0x01 载荷",
+      "pass": true,
+      "detail": "{'tail': ['0x3', '0x31', '0x31', '0x31', '0x68', '0x0', '0x0', '0x0', '0x1', '0x3', '0x31', '0x31', '0x31', '0x68', '0x0', '0x0'], 'c01_in_miso': True}"
+    },
+    {
+      "name": "动态:FIFO=True 显著提升转发量（b_count / xfers）",
+      "pass": true,
+      "detail": "{'off': (206, 149), 'on': (375, 179)}"
+    },
+    {
+      "name": "动态:FIFO=True 减少 A-CPU 主动复位 UART3 次数",
+      "pass": true,
+      "detail": "{'off': 36, 'on': 21}"
+    },
+    {
+      "name": "动态:诚实边界——B→A 0x12E6A2 出队仍 0（未宣称自然打通）",
+      "pass": true,
+      "detail": "{'off': 0, 'on': 0}"
+    },
+    {
+      "name": "动态:反事实对照——FIFO 开/关 MISO 序列不同且仅开启含完整 cmd 0x01",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

@@ -29,6 +29,7 @@ import sys
 import tempfile
 import threading
 import time
+from collections import deque
 from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -356,12 +357,19 @@ class SpiDuplexShiftRegister:
     CMD02_MISO_EXPECT = build_ipc_response_frame(0x01)
     COLLISION_BYTE = 0x01
 
-    def __init__(self, cmd_b=0x01):
+    def __init__(self, cmd_b=0x01, miso_fifo=False):
         self.cmd_b = cmd_b & 0xFF
         self.miso_latch = 0x00     # B 预装的下一时钟 MISO 字节
         self.phase = "c01"         # "c01" 初始协商 -> "spi" 全双工移位
         self.b_count = 0
         self.xfers = []            # 每次时钟 {"mosi", "miso", "next"}
+        # Round 110 方案 A（默认关）：B-CPU CTR5C 自时钟 tx_timer 在 st>=8 && st!=0x14
+        # 时会连发多字节（如 B→A cmd 0x01 的 01 03 31 31 31 68 00 00），而单字节
+        # miso_latch 会把突发字节相互覆盖，最后只剩 0x00，导致 A 读到 00/01 交替后
+        # 主动复位 UART3。开启 miso_fifo 后 spi 阶段 B 字节入队，A 每时钟消费一字节；
+        # 默认 False 保持原单字节覆盖语义、逐字节零改动。
+        self.miso_fifo = miso_fifo
+        self.miso_q = deque()
 
     @staticmethod
     def checksum_identity(cmd_b):
@@ -384,9 +392,21 @@ class SpiDuplexShiftRegister:
                 self.phase = "spi"
                 return True
             return False
-        # spi 阶段：B 每发一个字节即锁存为下一时钟的 MISO
-        self.miso_latch = b
+        # spi 阶段：默认单字节覆盖；miso_fifo=1 时入队，A 每时钟消费一字节
+        if self.miso_fifo:
+            self.miso_q.append(b)
+            self.miso_latch = self.miso_q[0]
+        else:
+            self.miso_latch = b
         return False
+
+    def pop_miso(self):
+        """A 一个 SPI 时钟取一字节 MISO；FIFO 模式按先入先出，否则读单字节 latch。"""
+        if self.miso_fifo and self.miso_q:
+            v = self.miso_q.popleft()
+            self.miso_latch = self.miso_q[0] if self.miso_q else 0x00
+            return v
+        return self.miso_latch
 
     def clock(self, mosi, b_reply=None):
         """A 发出一个 MOSI 时钟字节，返回 (miso, next_latch)。
@@ -396,11 +416,12 @@ class SpiDuplexShiftRegister:
         即下一时钟将移出的字节。
         """
         m = mosi & 0xFF
-        miso = self.miso_latch
+        miso = self.pop_miso() if self.miso_fifo else self.miso_latch
         if b_reply is not None:
             self.on_b_byte(b_reply)
-        self.xfers.append({"mosi": m, "miso": miso, "next": self.miso_latch})
-        return miso, self.miso_latch
+        nxt = (self.miso_q[0] if self.miso_q else self.miso_latch) if self.miso_fifo else self.miso_latch
+        self.xfers.append({"mosi": m, "miso": miso, "next": nxt})
+        return miso, nxt
 
     def find_cmd02_windows(self):
         """在已记录的 spi_xfers 中找出所有完整 11 时钟 cmd02 窗口的起始下标。"""
@@ -498,6 +519,31 @@ def spi_duplex_selftest():
           ((0x03 + b_complement(0x03)) & 0xFF) == 0xFF and
           ((0xFF + b_complement(0xFF)) & 0xFF) == 0xFF)
 
+    # Round 110 方案 A：spi 阶段 B 突发 7 字节（B→A cmd 0x01 载荷 03 31 31 31 68 00 00）
+    # 在单字节 latch 下全被末字节 0x00 覆盖；miso_fifo=1 时按先入先出逐时钟交付。
+    burst = [0x03, 0x31, 0x31, 0x31, 0x68, 0x00, 0x00]
+    sr_latch = SpiDuplexShiftRegister(cmd_b=0x01, miso_fifo=False)
+    sr_fifo = SpiDuplexShiftRegister(cmd_b=0x01, miso_fifo=True)
+    for s in (sr_latch, sr_fifo):
+        for _ in range(8):
+            s.on_b_byte(0x00)
+    check("FIFO 反事实:两模式均切入 spi", sr_latch.phase == "spi" and sr_fifo.phase == "spi")
+    for b in burst:
+        sr_latch.on_b_byte(b)
+        sr_fifo.on_b_byte(b)
+    check("FIFO 反事实:单字节 latch 被末字节 0x00 覆盖",
+          sr_latch.miso_latch == 0x00 and len(sr_latch.miso_q) == 0)
+    check("FIFO 模式:7 突发字节全部入队未丢包",
+          list(sr_fifo.miso_q) == burst and sr_fifo.miso_latch == burst[0],
+          str(list(sr_fifo.miso_q)))
+    fifo_miso = [sr_fifo.clock(0x00)[0] for _ in range(len(burst))]
+    check("FIFO 模式:A 逐时钟消费 03 31 31 31 68 00 00（与突发序一致）",
+          fifo_miso == burst, bytes(fifo_miso).hex())
+    check("FIFO 模式:消费完后队列空、latch 保持末字节",
+          len(sr_fifo.miso_q) == 0 and sr_fifo.miso_latch == 0x00)
+    check("FIFO 默认关:sr_latch 仍为单字节覆盖语义",
+          sr_latch.miso_latch == 0x00 and sr_latch.miso_fifo is False)
+
     passed = all(ok for _, ok, _ in checks)
     return passed, checks
 
@@ -546,7 +592,7 @@ class SpiDuplexBridge:
     def __init__(self, qemu, fwa, fwb, runtime_a=2.45, runtime_b=9.5, reg_pc="0x0AD316",
                  watch_a=None, watch_b=None, spi_clock_ms=None,
                  a_rx_first_override=None, a_rx_response_first_override=None,
-                 a_globals=None, b_globals=None):
+                 a_globals=None, b_globals=None, miso_fifo=False):
         self.qemu = qemu
         self.fwa = fwa
         self.fwb = fwb
@@ -575,6 +621,8 @@ class SpiDuplexBridge:
         # 用于把上游触发/帧重映射落实到 C 设备模型后做真实双机反事实验证。
         self.a_globals = list(a_globals) if a_globals else []
         self.b_globals = list(b_globals) if b_globals else []
+        # Round 110 方案 A：spi 阶段 B 突发字节 FIFO 缓冲开关（默认 False 零改动）
+        self.miso_fifo = bool(miso_fifo)
 
     def run(self, label="spi_duplex"):
         td = tempfile.mkdtemp(prefix=f"d300_ab_spi_{label}_")
@@ -588,7 +636,7 @@ class SpiDuplexBridge:
         b_tx_ev = threading.Event()
         lock = threading.Lock()
         conn_a, conn_b = [None], [None]
-        sr = SpiDuplexShiftRegister(cmd_b=0x01)
+        sr = SpiDuplexShiftRegister(cmd_b=0x01, miso_fifo=self.miso_fifo)
         auto_clocks = [0]  # 主动时钟模式下桥接主动送 MISO 的次数
         # 只读观测：桥接实际发给 A 的字节流（c01 协商 / spi 应答），
         # 用于对拍 A 侧 RX 缓冲首字节 [0x41952] -> [0x41A5D] 的来源；零行为改动。
@@ -637,7 +685,7 @@ class SpiDuplexBridge:
                                 a_sent_00.set()
                             with lock:
                                 phase = sr.phase
-                                miso = sr.miso_latch
+                                miso = sr.pop_miso() if sr.miso_fifo else sr.miso_latch
                             b_tx_ev.clear()
                             if conn_b[0]:
                                 try:
@@ -647,7 +695,8 @@ class SpiDuplexBridge:
                             if phase == "spi":
                                 b_tx_ev.wait(timeout=0.05)
                                 with lock:
-                                    next_miso = sr.miso_latch
+                                    next_miso = ((sr.miso_q[0] if sr.miso_q else sr.miso_latch)
+                                                 if sr.miso_fifo else sr.miso_latch)
                                     sr.xfers.append({
                                         "mosi": byte, "miso": miso, "next": next_miso,
                                     })
@@ -672,7 +721,7 @@ class SpiDuplexBridge:
                         if self.spi_clock_ms:
                             with lock:
                                 phase = sr.phase
-                                miso = sr.miso_latch
+                                miso = sr.pop_miso() if sr.miso_fifo else sr.miso_latch
                                 xfer_n = len(sr.xfers)
                             # 只在首个 11 时钟 cmd 0x02 窗口完成后才补拍，
                             # 避免打乱已验证的 c01->spi 与 cmd 0x02 精确时序。
@@ -743,7 +792,11 @@ class SpiDuplexBridge:
                                         sr.phase = "spi"
                             else:
                                 with lock:
-                                    sr.miso_latch = byte & 0xFF
+                                    if sr.miso_fifo:
+                                        sr.miso_q.append(byte & 0xFF)
+                                        sr.miso_latch = sr.miso_q[0]
+                                    else:
+                                        sr.miso_latch = byte & 0xFF
                                 b_tx_ev.set()
                     except socket.timeout:
                         continue
