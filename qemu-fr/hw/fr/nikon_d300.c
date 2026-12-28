@@ -2256,8 +2256,17 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
                     u->rx_pending_irq = 0;
                     timer_mod(u->rx_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + rx_delay);
                 }
-                if (u->tx_timer && u->tx_irq_en && b != 0x00u) {
-                    u->tx_ack_pending = 1;
+                if (u->tx_timer && u->tx_irq_en) {
+                    static int c01_zero_skipped;
+                    if (b != 0x00u) {
+                        u->tx_ack_pending = 1;
+                    } else if (d300_env_on("D300_A_UART3_TX_ZERO_ACK")) {
+                        if (c01_zero_skipped) {
+                            u->tx_ack_pending = 1;
+                        } else {
+                            c01_zero_skipped = 1;
+                        }
+                    }
                 }
             }
         }

@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-28） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 263 篇（含本 README；专题报告 262 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 264 篇（含本 README；专题报告 263 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r105_*` 子目录） | 160 个目录 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r109_*` 子目录） | 161 个目录 |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -618,3 +618,4 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r103_uart3_ipc.md](r103_uart3_ipc.md) | 19 PASS / 0 FAIL | 按 KNOWN_ISSUES.md §1 P1「A↔B 真实 IPC」主线、依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) §1 第一梯队 FR80 MB91610 Ch.24 §24.4.2 Table 24-6 / §24.4.4 Table 24-8 / §24.4.1·§24.13.1 Table 24-18 / §24.4.8 BGR，首次把 A↔B IPC 真实物理端口 UART3（`0x90..0x97`/vec `0x24`）寄存器配置锚定到同家族一手规格并对照 Round 50/58 统一 11 字节帧契约，落地 `d300_uart3_ipc.c/.h` 6 纯函数默认关模型（`D300_A_UART3_IPC=1`）：role/ESCR:L2L1L0 帧位数/BGR `b=Φ/(v+1)`/SCR 紧凑编码/11 字节 `X 00×9 Y` 核验；客户机自然 `SMR=0x43`/`ESCR=0x80`/`SCR=0x83`/`BGR=0x0031` 解码 role=1/bits=8/bps=320000/flags=0x07，闭环 R102 遗留「UART3 SMR 字节视图沿用固件实测」；20 条手册/固件/反事实样例 + 客户机自然 16 条 `IPC3-CFG` 按独立纯函数重放 0 失配，默认关 0 行，`-Werror` 全绿、268 探针 0 FAIL/75 既有 WARN、`device_vars=251`/`undocumented_device=35` 不增；仅诊断不接管 UART3 中断/定时器、不伪造上游事件 |
 | [r104_uart3_frame.md](r104_uart3_frame.md) | 18 PASS / 0 FAIL | 按 KNOWN_ISSUES.md §1 P1「A↔B 真实 IPC」主线、依据 FR80 MB91610 Ch.24 §24.4.2 Table 24-6 / §24.5.1 Fig.24-13 / §24.5 Table 24-12，闭环 R103 遗留「UART3 字节级 IPC 帧接收与 `0x0AD316` 校验门运行期自然联动」，在 UART3 逐字节 RX 路径落地 11 字节滑动窗口与校验门 4 纯函数默认关诊断模型（`d300_uart3_frame.c/.h`，`D300_A_UART3_FRAME=1`）；真实双机自然 RX 字节流 23 条 `IPC3-FRAME` 独立滑窗+校验门重放 0 失配、`gate∈{0,1}`、首字节 6 值非恒真、窗口 21 `01 00×9 FE` 通过 `0x0AD316` 契约帧，默认关 0 行，`-Werror` 全绿、269 探针 0 FAIL/75 既有 WARN、`device_vars=254`/`undocumented_device=35` 不增；仅诊断不接管 UART3 中断/定时器、不改客户机内存、不伪造上游事件 |
 | [r105_uart3_rxgate.md](r105_uart3_rxgate.md) | 19 PASS / 0 FAIL | 按 KNOWN_ISSUES.md §1 P1「A↔B 真实 IPC」主线、依据 FR80 MB91610 Ch.24 §24.4.2 Table 24-6 / §24.5.1 Fig.24-13 / §24.5 Table 24-12 与 R49 静态反汇编 `0x0ACFEE..0x0AD442`，闭环 R104 遗留「滑窗未与固件 `[0x41848]` 长度计数 / `[0x41A56]` 累加器 RAM 状态绑定」，在 UART3 逐字节 RX 路径落地只读客户机 RAM 的长度门 `0x0AD304..0x0AD314` 与校验门 `0x0AD316..0x0AD322` 7 纯函数默认关诊断模型（`d300_uart3_rxgate.c/.h`，`D300_A_UART3_RXGATE=1`）；真实双机自然 RX 33 条 `IPC3-RXGATE` 独立纯函数逐行重放 0 失配、`w41848∈{0000,0002,0003,0005}`/count/accum/eval/len 非恒真、末字节累加 `0x0002+FE=0x0100`/`+FF=0x0101` 与失败位 `|=0x09`/`|=0x0C` 由 17 条纯函数样例确定性覆盖，默认关 0 行，`-Werror` 全绿、270 探针 0 FAIL/75 既有 WARN、`device_vars=257`/`undocumented_device=35` 不增；仅只读诊断不改客户机内存、不伪造上游事件 |
+| [r106_r109_b_ipc_probe.md](r106_r109_b_ipc_probe.md) | 10+18+6 PASS / 0 FAIL | 落地外部补丁包 3 个 B-CPU 取证探针 + 默认关 `D300_A_UART3_TX_ZERO_ACK` 实验旋钮：G1+G2 双机下 A→B 四 handler 各命中 1 次、B→A 入队 `0x12E6F8`×6 与 `set_flg(3,0x08)`×6 但出队 `0x12E6A2` 仍 0，A/B 对照 b 181→206/xfers 144→149、`cmd 0x03`/`0x2C` 保真；`-Werror` 编译全绿、273 探针 0 FAIL/75 既有 WARN、`device_vars=258`/`undocumented_device=35`，默认路径零改动、不伪造上游事件 |
