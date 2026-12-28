@@ -28,6 +28,12 @@
  *   D300_WATCH_READ=1            连读也记（默认只记写）
  *
  * 每条 W/R 记录附带步数与 env->pc（TB 起点，非写指令本身）。
+ *
+ * Round 121 读穿透：监视窗是盖在 RAM 上的 MMIO 子区域，若 read 只返回自己的
+ * shadow（初值 0），凡固件会读的被监视字节都会被改成 0 —— 装窗即改变客户机
+ * 行为（实测 d300-a 盯 0x46634/0x3F8D0 卡在 c01、35 s 0 写假阴性）。现在
+ * add_watch 时会用 memory_region_find 取底层 RAM 的宿主指针：reset 时把真值
+ * 拷进 shadow，写回调同步写回底层 RAM，读与未装窗等价；底层非 RAM 时退回旧行为。
  */
 #ifndef HW_FR_D300_WATCH_H
 #define HW_FR_D300_WATCH_H

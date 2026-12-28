@@ -15,7 +15,18 @@
 
 typedef struct D300WatchState {
     MemoryRegion iomem;
-    uint8_t *shadow;          /* 这 len 个字节的真值就存在这里 */
+    uint8_t *shadow;          /* 这 len 个字节的真值（读返回它；写同步回 backing） */
+    /*
+     * Round 121：读穿透底座（底层 RAM 块内对应位置的宿主指针，找不到为 NULL）。
+     *
+     * 监视窗是盖在 RAM 之上的 MMIO 子区域，QEMU 不会把未命中的访问转发给
+     * 底层区域——原实现 read 只返回 shadow（初值 0），于是被监视字节读出来
+     * 恒为 0：只要固件会读该字节，装窗本身就把客户机行为改掉了（实测在
+     * d300-a 上盯 0x46634 / 0x3F8D0 时 A 侧卡在 c01 阶段、35 s 只看到 0 写，
+     * 这就是假阴性）。这里在加窗前用 memory_region_find 拿到底层 RAM 区域，
+     * reset 时把真值拷进 shadow、写时同步写回 backing，读才与未装窗等价。
+     */
+    uint8_t *backing;
     hwaddr base;
     hwaddr len;
     FILE *fp;
@@ -77,6 +88,7 @@ static uint64_t d300_watch_read(void *opaque, hwaddr offset, unsigned size)
                 " size=%u val=0x%0*" PRIx64 " pc=0x%08X\n",
                 d300_watch_step(), s->base + offset, size, size * 2, v,
                 d300_watch_pc());
+        fflush(s->fp);
     }
     return v;
 }
@@ -123,6 +135,11 @@ static void d300_watch_write(void *opaque, hwaddr offset, uint64_t value,
     }
     for (i = 0; i < size; i++) {
         s->shadow[offset + i] = (uint8_t)(value >> (8 * (size - 1 - i)));
+        if (s->backing != NULL) {
+            /* 同步回底层 RAM：host 侧直接读/写该 RAM 指针的代码（dumpmem、
+             * logw、COLD_RESET 等）与读回调看到的才是同一份字节 */
+            s->backing[offset + i] = s->shadow[offset + i];
+        }
     }
 }
 
@@ -161,7 +178,12 @@ static void d300_watch_reset(void *opaque)
 {
     D300WatchState *s = opaque;
 
-    memset(s->shadow, 0, s->len);
+    if (s->backing != NULL) {
+        /* 读穿透：复位后 shadow 以底层 RAM 真值为准（否则被监视字节读出 0） */
+        memcpy(s->shadow, s->backing, s->len);
+    } else {
+        memset(s->shadow, 0, s->len);
+    }
     s->n_write = 0;
     s->n_read = 0;
     s->n_write_same = 0;
@@ -184,6 +206,22 @@ bool d300_add_watch(hwaddr base, hwaddr len,
     s->shadow = g_new0(uint8_t, len);
     s->log_reads = log_reads;
     qemu_register_reset(d300_watch_reset, s);
+
+    /*
+     * Round 121 读穿透：趁监视窗还没盖上去，先问地址空间这个范围现在归谁，
+     * 是 RAM 就记下它的宿主指针（+ 区间内偏移），供 reset 取初值 / 写同步。
+     * 底层不是 RAM（例如监视 MMIO 寄存器）时 backing 保持 NULL，退回旧行为。
+     */
+    {
+        MemoryRegionSection sec = memory_region_find(get_system_memory(), base, len);
+        if (sec.mr != NULL) {
+            if (memory_region_is_ram(sec.mr) && sec.size >= len) {
+                s->backing = (uint8_t *)memory_region_get_ram_ptr(sec.mr)
+                             + sec.offset_within_region;
+            }
+            memory_region_unref(sec.mr);
+        }
+    }
 
     if (log_path && *log_path) {
         if (g_watch_fp == NULL) {
