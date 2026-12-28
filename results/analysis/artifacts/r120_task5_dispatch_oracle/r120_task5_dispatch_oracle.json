@@ -1,0 +1,93 @@
+{
+  "round": 120,
+  "source": "KNOWN_ISSUES.md §1 P1 — Task5 0x08C486 dispatch chain memory-byte gate + nikon-firmware-tools FrInstructionSet third-party bit-op oracle",
+  "oracle": {
+    "project": "simeonpilgrim/nikon-firmware-tools",
+    "path": "Java/Emulator/src/main/com/nikonhacker/disassembly/fr/FrInstructionSet.java",
+    "url": "https://raw.githubusercontent.com/simeonpilgrim/nikon-firmware-tools/main/Java/Emulator/src/main/com/nikonhacker/disassembly/fr/FrInstructionSet.java",
+    "file_commit_sha": "d15a4430769c7c5736d8a55faca51584c78d36c8",
+    "file_commit_date": "2020-10-24",
+    "file_bytes": 154871,
+    "note": "Java 侧为独立实现（不共享本仓库 fr_emu.py / QEMU insns-impl.c 代码）：每条指令的立即数 u4 为 4 位掩码，操作对象是 @Ri 指向的 1 字节内存（loadUnsigned8(reg[ri]) / store8(reg[ri], ...)）。"
+  },
+  "passed": 12,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "纯函数/外部oracle:8 条位操作 × 16 个 u4 = 128 组掩码——Java FrInstructionSet == fr_emu.py == QEMU insns-impl.c",
+      "pass": true,
+      "detail": "{'bad': []}"
+    },
+    {
+      "name": "纯函数/外部oracle:btstl/btsth 的 N/Z（8192 组）与 Java 一致；反事实 btsth#0x2/0x20→Z=0、btsth#0x8/0x80→N=1",
+      "pass": true,
+      "detail": "{'bad': []}"
+    },
+    {
+      "name": "纯函数/外部oracle:band/bor/beor 6 条 × 16 × 256 = 24576 组写回值与 Java 一致；反事实 bandl#0xD on 0xFF=0xFD、bandh#0xD on 0xFF=0xDF",
+      "pass": true,
+      "detail": "{'bad': []}"
+    },
+    {
+      "name": "静态:fr_emu.py 的 bandh/bandl 特判行、QEMU insns-impl.c 的 8 个 trans_* 与 fr_do_ld_to 字节读、oracle JSON 的 8 个 opcode 元数据齐备",
+      "pass": true,
+      "detail": "{'emu': True, 'meta': True}"
+    },
+    {
+      "name": "静态:Task5 入口 0x08C486 前缀 = stm1 / st dr1 / enter #12 / mov r4,r8 / ldi #0x3FF5F,r10 / sth #-6,r8 / ldi #0x3F,r0 / and r0,r8 / mov r14,r0 / add2 #-5,r0 / btsth #0x8,r0 / bne:d",
+      "pass": true,
+      "detail": "{'pro': '8fe017810f038b489b3aff5f5fd8c3f082088be0a5b08980f36f'}"
+    },
+    {
+      "name": "静态:Task5 派发链 8 个门位（mov r14,r0 + add2 #-6,r0 后 btst*）与其 ldi r12 目标逐条对上：bit7→0x0988E0、bit6→0x0A4848、bit5→0x091576、bit4→0x08ED70、bit3→0x091F32、bit2→0x0AC930、bit1→0x09DAAA",
+      "pass": true,
+      "detail": "{'got': [('0x8c4a6', 'btstl', 1, 'rel'), ('0x8c4b0', 'btsth', 8, '0x988e0'), ('0x8c4be', 'btsth', 4, '0xa4848'), ('0x8c4cc', 'btsth', 2, '0x91576'), ('0x8c4e0', 'btsth', 1, '0x8ed70'), ('0x8c4ee', 'btstl', 8, '0x91f32'), ('0x8c4fc', 'btstl', 4, '0xac930'), ('0x8c53e', 'btstl', 2, '0x9daaa')]}"
+    },
+    {
+      "name": "静态:0x08C5C2..0x08C5CE = mov r14,r0 / add2 #-6,r0 / btsth #0x8,r0 / beq / ldi #0x988E0,r12 / call r12（掩码 0x80，门真即落入 0x0988E0）",
+      "pass": true,
+      "detail": "{'hex': '8be0a5a08980e2039b9c88e0971c'}"
+    },
+    {
+      "name": "纯函数:口径反事实——观测样本 r0=0x46636、[0x46636]=0x80 时，值口径(r0&0x80)=False 而内存口径([r0]&0x80)=True，两者可判别",
+      "pass": true,
+      "detail": "{'value_mode': False, 'mem_mode': True}"
+    },
+    {
+      "name": "D1_08C486",
+      "info": "{\"hits\": 1, \"regs\": [{\"r0\": 0, \"r1\": 0, \"r2\": 0, \"r3\": 0, \"r4\": 32898, \"r5\": 0, \"r6\": 0, \"r7\": 0, \"r8\": 0, \"r9\": 0, \"r10\": 0, \"r11\": 0, \"r12\": 0, \"r13\": 0, \"r14\": 0, \"r15\": 288324, \"ps\": 2031664, \"steps\": 4364816239}]}"
+    },
+    {
+      "name": "动态(纯默认35s):Task5 入口 0x08C486 命中 1 次，入口寄存器 r4=0x00008082、r14=0x00000000",
+      "pass": true,
+      "detail": "{'hits': 1, 'r4': '0x8082', 'r14': '0x0'}"
+    },
+    {
+      "name": "D2_0988E0",
+      "info": "{\"hits\": 1, \"regs\": [{\"r0\": 288310, \"r1\": 260041, \"r2\": 0, \"r3\": 0, \"r4\": 2, \"r5\": 49152, \"r6\": 16384, \"r7\": 3, \"r8\": 2, \"r9\": 0, \"r10\": 261983, \"r11\": 0, \"r12\": 624864, \"r13\": 16384, \"r14\": 288316, \"r15\": 288304, \"ps\": 2031673, \"steps\": 4376787088}]}"
+    },
+    {
+      "name": "动态(纯默认35s):0x0988E0 自然命中≥1，r12=0x000988E0（唯一 ldi 来源）、r14=0x0004663C、r0=r14-6=0x00046636",
+      "pass": true,
+      "detail": "{'hits': 1, 'first': {'r0': 288310, 'r1': 260041, 'r2': 0, 'r3': 0, 'r4': 2, 'r5': 49152, 'r6': 16384, 'r7': 3, 'r8': 2, 'r9': 0, 'r10': 261983, 'r11': 0, 'r12': 624864, 'r13': 16384, 'r14': 288316, 'r15': 288304, 'ps': 2031673, 'steps': 4376787088}}"
+    },
+    {
+      "name": "D3_GATE_DUMP",
+      "info": "{\"n_dump\": 16, \"46636\": 128, \"row\": [0, 0, 0, 2, 0, 0, 128, 130, 0, 0, 0, 0, 0, 0, 0, 0]}"
+    },
+    {
+      "name": "动态(纯默认35s):门 0x08C5C6 时刻 [0x46636]=0x80（bit7=1）→ 内存口径门真（beq 不跳，落入 0x08C5CA 调 0x0988E0）；值口径 0x46636&0x80==0 会误判门假",
+      "pass": true,
+      "detail": "{'dump': {'0x46630': '0x0', '0x46631': '0x0', '0x46632': '0x0', '0x46633': '0x2', '0x46634': '0x0', '0x46635': '0x0', '0x46636': '0x80', '0x46637': '0x82', '0x46638': '0x0', '0x46639': '0x0', '0x4663a': '0x0', '0x4663b': '0x0', '0x4663c': '0x0', '0x4663d': '0x0', '0x4663e': '0x0', '0x4663f': '0x0'}}"
+    },
+    {
+      "name": "D4_0A156C",
+      "info": "{\"hits\": 1, \"regs\": [{\"r0\": 0, \"r1\": 260041, \"r2\": 0, \"r3\": 0, \"r4\": 262256, \"r5\": 49152, \"r6\": 16384, \"r7\": 3, \"r8\": 261818, \"r9\": 260506, \"r10\": 269062, \"r11\": 0, \"r12\": 660844, \"r13\": 1, \"r14\": 288284, \"r15\": 288276, \"ps\": 2031673, \"steps\": 4453443851}]}"
+    },
+    {
+      "name": "动态(纯默认35s):0x0A156C 自然命中≥1（r12=0x000A156C）——0x0988E0→0x098924→0x0A156C 刷新链在纯默认下进入",
+      "pass": true,
+      "detail": "{'hits': 1, 'first': {'r0': 0, 'r1': 260041, 'r2': 0, 'r3': 0, 'r4': 262256, 'r5': 49152, 'r6': 16384, 'r7': 3, 'r8': 261818, 'r9': 260506, 'r10': 269062, 'r11': 0, 'r12': 660844, 'r13': 1, 'r14': 288284, 'r15': 288276, 'ps': 2031673, 'steps': 4453443851}}"
+    }
+  ]
+}

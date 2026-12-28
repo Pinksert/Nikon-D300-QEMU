@@ -1,0 +1,69 @@
+{
+  "provenance": {
+    "project": "simeonpilgrim/nikon-firmware-tools",
+    "path": "Java/Emulator/src/main/com/nikonhacker/disassembly/fr/FrInstructionSet.java",
+    "url": "https://raw.githubusercontent.com/simeonpilgrim/nikon-firmware-tools/main/Java/Emulator/src/main/com/nikonhacker/disassembly/fr/FrInstructionSet.java",
+    "file_commit_sha": "d15a4430769c7c5736d8a55faca51584c78d36c8",
+    "file_commit_date": "2020-10-24",
+    "file_bytes": 154871,
+    "note": "Java 侧为独立实现（不共享本仓库 fr_emu.py / QEMU insns-impl.c 代码）：每条指令的立即数 u4 为 4 位掩码，操作对象是 @Ri 指向的 1 字节内存（loadUnsigned8(reg[ri]) / store8(reg[ri], ...)）。"
+  },
+  "ops": {
+    "bandl": {
+      "opcode": "0x8000", "mask_hi": "0xFF00", "java_lines": "778-788",
+      "mask": "u4 | 0xF0",
+      "result": "byte & (0xF0 + u4)",
+      "flags": "none",
+      "java_quote": "store8(reg[ri], loadUnsigned8(reg[ri]) & (0xF0 + imm))"
+    },
+    "bandh": {
+      "opcode": "0x8100", "mask_hi": "0xFF00", "java_lines": "789-799",
+      "mask": "(u4 << 4) | 0x0F",
+      "result": "byte & ((u4 << 4) + 0x0F)",
+      "flags": "none",
+      "java_quote": "store8(reg[ri], loadUnsigned8(reg[ri]) & ((imm << 4) + 0x0F))"
+    },
+    "btstl": {
+      "opcode": "0x8800", "mask_hi": "0xFF00", "java_lines": "852-862",
+      "mask": "u4",
+      "result": "byte & u4",
+      "flags": "N=0; Z=(result==0)",
+      "java_quote": "result32 = loadUnsigned8(reg[ri]) & imm; N = 0; Z = (result32 == 0)"
+    },
+    "btsth": {
+      "opcode": "0x8900", "mask_hi": "0xFF00", "java_lines": "864-874",
+      "mask": "u4 << 4",
+      "result": "byte & (u4 << 4)",
+      "flags": "N=(result>>7)&1; Z=(result==0)",
+      "java_quote": "result32 = loadUnsigned8(reg[ri]) & (imm << 4); N = (result32 & 0x80) >>> 7; Z = (result32 == 0)"
+    },
+    "borl": {
+      "opcode": "0x9000", "mask_hi": "0xFF00", "java_lines": "906-916",
+      "mask": "u4",
+      "result": "byte | u4",
+      "flags": "none",
+      "java_quote": "store8(reg[ri], loadUnsigned8(reg[ri]) | imm)"
+    },
+    "borh": {
+      "opcode": "0x9100", "mask_hi": "0xFF00", "java_lines": "917-927",
+      "mask": "u4 << 4",
+      "result": "byte | (u4 << 4)",
+      "flags": "none",
+      "java_quote": "store8(reg[ri], loadUnsigned8(reg[ri]) | (imm << 4))"
+    },
+    "beorl": {
+      "opcode": "0x9800", "mask_hi": "0xFF00", "java_lines": "1177-1187",
+      "mask": "u4",
+      "result": "byte ^ u4",
+      "flags": "none",
+      "java_quote": "store8(reg[ri], loadUnsigned8(reg[ri]) ^ imm)"
+    },
+    "beorh": {
+      "opcode": "0x9900", "mask_hi": "0xFF00", "java_lines": "1188-1198",
+      "mask": "u4 << 4",
+      "result": "byte ^ (u4 << 4)",
+      "flags": "none",
+      "java_quote": "store8(reg[ri], loadUnsigned8(reg[ri]) ^ (imm << 4))"
+    }
+  }
+}
