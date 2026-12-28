@@ -47,6 +47,7 @@
 #include "d300_uart_rtx.h"
 #include "d300_uart_wave.h"
 #include "d300_uart_rxwave.h"
+#include "d300_uart_scr.h"
 #include "d300_dim.h"
 #include "d300_done.h"
 #include "d300_expeed.h"
@@ -1196,6 +1197,10 @@ typedef struct D300AUart {
      * D300_A_UART_RXWAVE=1）。仅 UART1(reg_size>=16) 在 RX 字节路径输出
      * RXWAVE-STATE 诊断；默认 rxwave==0 逐字节零改动、无新定时器/IRQ。 */
     int rxwave;
+    /* Round 86: FR80 SCR 控制位解码与中断使能聚合（默认关
+     * D300_A_UART_SCR=1）。仅 UART1(reg_size>=16) 在 SCR(+2) 写路径输出
+     * SCR-STATE 诊断；不接管既有中断仲裁；默认 scr==0 逐字节零改动。 */
+    int scr;
 } D300AUart;
 
 /* 零延迟单字节映射，结果写 out[0]，恒返回 1。
@@ -1764,6 +1769,27 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
                 u->tx_ack_pending = 0;
                 timer_del(u->tx_timer);
             }
+            if (a == 0x02 && u->scr && u->reg_size >= 16
+                && d300_env_on("D300_A_UART_SCR_LOG")) {
+                /* Round 86：FR80 MB91610 SCR 控制位解码诊断（默认关）。
+                 * 仅记录手册口径的纯函数解码与中断使能聚合，不改动既有
+                 * tx_irq_en/u->regs[2] 路径，逐字节零回归。 */
+                uint8_t ssr_now = u->regs[0];
+                uint8_t flags = (uint8_t)((d300_uart_scr_upcl(b) ? 0x01u : 0)
+                    | (d300_uart_scr_rxe(b) ? 0x02u : 0)
+                    | (d300_uart_scr_txe(b) ? 0x04u : 0)
+                    | (d300_uart_scr_rie(b) ? 0x08u : 0)
+                    | (d300_uart_scr_tie(b) ? 0x10u : 0)
+                    | (d300_uart_scr_tbie(b) ? 0x20u : 0));
+                uint8_t irq = (uint8_t)((d300_uart_scr_rx_irq(b, ssr_now) ? 0x01u : 0)
+                    | (d300_uart_scr_tx_irq(b, ssr_now) ? 0x02u : 0)
+                    | (d300_uart_scr_idle_irq(b, ssr_now) ? 0x04u : 0));
+                qemu_log_mask(LOG_UNIMP,
+                              "FR-A-UART[0x%05llx]: SCR-STATE scr=0x%02x "
+                              "ssr=0x%02x flags=0x%02x irq=0x%02x\n",
+                              (unsigned long long)u->base, b, ssr_now,
+                              flags, irq);
+            }
             if (a == 0x0f && u->fcr_ctrl && u->reg_size >= 16) {
                 /* Round 80：FR80 FCR1:FSEL 选当前 RX FIFO 对应的 FE/FCL 位。
                  * 仅选中 FIFO 的 FEx=0 或 FCLx=1 复位单 rx_buf 与挂起中断；
@@ -2029,6 +2055,8 @@ static D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
     u->wave = d300_env_on("D300_A_UART_WAVE");
     /* Round 85：FR80 逐位 RX NRZ 采样与 PE/FRE 误码检测，默认关 D300_A_UART_RXWAVE=1。 */
     u->rxwave = d300_env_on("D300_A_UART_RXWAVE");
+    /* Round 86：FR80 SCR 控制位解码与中断使能聚合，默认关 D300_A_UART_SCR=1。 */
+    u->scr = d300_env_on("D300_A_UART_SCR");
     if (sp && sp[0]) {
         int fd = socket(AF_UNIX, SOCK_STREAM, 0);
         if (fd >= 0) {
@@ -2374,6 +2402,12 @@ static void d300_a_init(MachineState *machine)
     if (d300_env_on("D300_A_UART_RXWAVE")
         && d300_env_on("D300_A_UART_RXWAVE_SELFTEST")) {
         d300_uart_rxwave_selftest();
+    }
+    /* Round 86：设备级一次性自检（D300_A_UART_SCR_SELFTEST=1），
+     * 经真实纯函数重放 16 条 FR80 Table 24-3/24-18/24-7 控制位样例。 */
+    if (d300_env_on("D300_A_UART_SCR")
+        && d300_env_on("D300_A_UART_SCR_SELFTEST")) {
+        d300_uart_scr_selftest();
     }
     if (d300_env_on("D300_A_AF")) {
         D300AAf *a = g_new0(D300AAf, 1);

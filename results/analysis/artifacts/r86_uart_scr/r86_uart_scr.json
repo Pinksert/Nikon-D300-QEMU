@@ -1,0 +1,329 @@
+{
+  "round": 86,
+  "pass": 18,
+  "fail": 0,
+  "static": {
+    "manual_vectors": 16
+  },
+  "dynamic": {
+    "selftest": {
+      "test_count": 16,
+      "tests": [
+        {
+          "tag": "reset_zero",
+          "scr": 0,
+          "ssr": 0,
+          "flags": 0,
+          "expect_flags": 0,
+          "irq": 0,
+          "expect_irq": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "all_en_idle_ssr",
+          "scr": 31,
+          "ssr": 0,
+          "flags": 62,
+          "expect_flags": 62,
+          "irq": 0,
+          "expect_irq": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "upcl_only",
+          "scr": 128,
+          "ssr": 0,
+          "flags": 1,
+          "expect_flags": 1,
+          "irq": 0,
+          "expect_irq": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "upcl_en_all",
+          "scr": 159,
+          "ssr": 7,
+          "flags": 63,
+          "expect_flags": 63,
+          "irq": 7,
+          "expect_irq": 7,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "rx_rdrf_rie",
+          "scr": 18,
+          "ssr": 4,
+          "flags": 10,
+          "expect_flags": 10,
+          "irq": 1,
+          "expect_irq": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "rx_rdrf_no_rie",
+          "scr": 2,
+          "ssr": 4,
+          "flags": 2,
+          "expect_flags": 2,
+          "irq": 0,
+          "expect_irq": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "rx_pe_rie",
+          "scr": 18,
+          "ssr": 32,
+          "flags": 10,
+          "expect_flags": 10,
+          "irq": 1,
+          "expect_irq": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "rx_fre_rie",
+          "scr": 18,
+          "ssr": 16,
+          "flags": 10,
+          "expect_flags": 10,
+          "irq": 1,
+          "expect_irq": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "rx_ore_rie",
+          "scr": 18,
+          "ssr": 8,
+          "flags": 10,
+          "expect_flags": 10,
+          "irq": 1,
+          "expect_irq": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "rx_rec_read0",
+          "scr": 18,
+          "ssr": 128,
+          "flags": 10,
+          "expect_flags": 10,
+          "irq": 0,
+          "expect_irq": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "tx_tdre_tie",
+          "scr": 9,
+          "ssr": 2,
+          "flags": 20,
+          "expect_flags": 20,
+          "irq": 2,
+          "expect_irq": 2,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "tx_tdre_no_tie",
+          "scr": 1,
+          "ssr": 2,
+          "flags": 4,
+          "expect_flags": 4,
+          "irq": 0,
+          "expect_irq": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "tx_tbi_tbie",
+          "scr": 5,
+          "ssr": 1,
+          "flags": 36,
+          "expect_flags": 36,
+          "irq": 4,
+          "expect_irq": 4,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "tx_tbi_no_tbie",
+          "scr": 1,
+          "ssr": 1,
+          "flags": 4,
+          "expect_flags": 4,
+          "irq": 0,
+          "expect_irq": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "tx_rdrf_no_tx_irq",
+          "scr": 9,
+          "ssr": 4,
+          "flags": 20,
+          "expect_flags": 20,
+          "irq": 0,
+          "expect_irq": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "reserved_bits",
+          "scr": 96,
+          "ssr": 0,
+          "flags": 0,
+          "expect_flags": 0,
+          "irq": 0,
+          "expect_irq": 0,
+          "verdict": "PASS"
+        }
+      ]
+    },
+    "on": {
+      "state_count": 7,
+      "scr_values": [
+        32,
+        128,
+        160,
+        176,
+        178,
+        179
+      ],
+      "states": [
+        {
+          "base": "00080",
+          "scr": 128,
+          "ssr": 0,
+          "flags": 1,
+          "irq": 0
+        },
+        {
+          "base": "00080",
+          "scr": 32,
+          "ssr": 0,
+          "flags": 0,
+          "irq": 0
+        },
+        {
+          "base": "00080",
+          "scr": 160,
+          "ssr": 128,
+          "flags": 1,
+          "irq": 0
+        },
+        {
+          "base": "00080",
+          "scr": 160,
+          "ssr": 128,
+          "flags": 1,
+          "irq": 0
+        },
+        {
+          "base": "00080",
+          "scr": 176,
+          "ssr": 128,
+          "flags": 9,
+          "irq": 0
+        },
+        {
+          "base": "00080",
+          "scr": 178,
+          "ssr": 128,
+          "flags": 11,
+          "irq": 0
+        },
+        {
+          "base": "00080",
+          "scr": 179,
+          "ssr": 128,
+          "flags": 15,
+          "irq": 0
+        }
+      ]
+    }
+  },
+  "checks": [
+    {
+      "name": "静态:d300_uart_scr.h 9 纯函数声明齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_uart_scr.c 一手 Table 24-3/24-18/24-12 锚点与纯函数齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:nikon_d300.c A-CPU UART 默认关 SCR 接线齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:hw/fr/meson.build 已纳入 d300_uart_scr.c",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_SCR",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_SCR_LOG",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_SCR_SELFTEST",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:独立 Python 规格重放 16 条 FR80 SCR 控制位样例 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:UPCL/RXE/TXE/RIE/TIE/TBIE 各位独立非恒真（反事实）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:三类中断与 RIE/TIE/TBIE 及 SSR 正交（非恒真）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:接收中断四标志 PE/FRE/ORE/RDRF 均非恒真",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:开 D300_A_UART_SCR 自检重放全部 16 条手册样例",
+      "ok": true,
+      "detail": "got=16 expect=16"
+    },
+    {
+      "name": "动态:16 条 FR-UART-SCR-TEST 顺序/字段/期望 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:自检 16/16 PASS 无 FAIL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:客户机自然 SCR 写产生 SCR-STATE 行",
+      "ok": true,
+      "detail": "got=7"
+    },
+    {
+      "name": "动态:全部 SCR-STATE 行按独立纯函数重放 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:客户机自然 SCR 值多值非恒真（非射箭画靶）",
+      "ok": true,
+      "detail": "[32, 128, 160, 176, 178, 179]"
+    },
+    {
+      "name": "动态:默认关 + _LOG=1 同刺激 0 条 SCR-STATE（反事实）",
+      "ok": true,
+      "detail": "got=0"
+    }
+  ]
+}

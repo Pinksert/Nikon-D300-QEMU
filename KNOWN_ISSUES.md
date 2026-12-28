@@ -15,12 +15,12 @@
 | 上传规范 | 两条硬性规定（2026-12-27 起强制）：① 每次上传必须同步更新 `README.md` 当前状态段；② 全仓禁止本地主机路径（客户机 `A:\` 与 `$HOME/d300work` 可移植变量豁免）。统一由 `check_upload_rules.py` 校验 | [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md) |
 | 机器模型 | `d300-a`（A-CPU，512KB+2）与 `d300-b`（B-CPU，7MB 固件；`D300_FLASH=1` 为整颗 8MB flash 模型） | `qemu-fr/hw/fr/` |
 | 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维全绿：71 通过、0 SKIP、0 失败、0 `KNOWN-FLAKY`**（`GATE_TIERS: SPEC=37 PARITY=8 BASELINE=5 STUB=21`；Round 55/56 复跑 `gate_r55.log`/`gate_r56.log` 均 71/71，Round 62 全量 71/71；Round 64 全量 70/71 + D442 并发冲突单独复跑 28/28 → 合并 71/71） | `gate_all.sh`、[`README.md`](README.md) |
-| 断言审计 | `audit_assertions.py qemu-fr/tools` **PASS：256 个探针 0 FAIL / 75 条既有 WARN**；恒真/伪证据由 AST 扫描拦截，观测记录列为 INFO | `qemu-fr/tools/audit_assertions.py`、`test_tautology_audit.md` |
+| 断言审计 | `audit_assertions.py qemu-fr/tools` **PASS：257 个探针 0 FAIL / 75 条既有 WARN**；恒真/伪证据由 AST 扫描拦截，观测记录列为 INFO | `qemu-fr/tools/audit_assertions.py`、`test_tautology_audit.md` |
 | 指令语义 | 168/168 编码覆盖；A/B 黄金快照 35/35 逐位一致；检查点 13/13（共模契约边界见 README） | [`README.md`](README.md)「证据边界」 |
 | 自然启动 | `d300-b` 推荐组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；其余任务 dormant/等外部事件 | [`README.md`](README.md)、[`qemu-fr/docs/code-review-handover.md`](qemu-fr/docs/code-review-handover.md) |
 | 屏幕/UI | 180 个真实固件上下文 640×480 8bpp 屏幕、Web 控制台 + live-cmd（71 状态 / 768 绑定） | [`results/analysis/README.md`](results/analysis/README.md)、[`ui_gallery.html`](results/analysis/ui_gallery.html) |
-| 专题报告 | **246 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r85_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
-| 最近提交 | Round 85（依据 [`d300-open-source-references.md`](docs/d300-open-source-references.md) §1 第一梯队 Cypress/Infineon MB91610 FR80 Hardware Manual Ch.24 §24.5.1 Fig.24-13（串行接收时序与误码时 RDR 无效）/ §24.4.3 Table 24-7（SSR: PE/FRE/ORE/RDRF/REC）/ §24.4.2 Table 24-6（SMR:MD/BDS 位序）/ §24.4.4 Table 24-8（ESCR:INV/L/PEN/P/ESBL）/ §24.6 Fig.24-21（NRZ/inverted NRZ）/ §24.5 Table 24-12（接收中断条件），以 7 纯函数落地默认关 A-CPU UART1 逐位接收 NRZ 波形采样与 PE/FRE 误码检测引擎 `D300_A_UART_RXWAVE=1`：按 `ESCR:INV` 去反相、起始位非 space 或任一停止位非 mark 置 `FRE(0x10)`、仅 mode 0 且 `PEN=1` 时按数据位重算偶/奇校验不符置 `PE(0x20)`、SSR 更新组合 Round 77 ORE/RDRF/REC 语义，闭环 Round 77 §4「PE/FRE 逐位波形级误码注入」边界并与 Round 84 逐位 TX 引擎构成收发两端逐位规格；默认 `rxwave==0` 逐字节零改动；14 条手册样例与真实 QEMU 全部 9 条 `RXWAVE-STATE` 行按独立逐位采样纯函数重放 0 失配，`probe_r85_uart_rxwave.py` **20 PASS / 0 FAIL**）；`audit_boundaries.py` `device_vars=228`/`undocumented_device=35`（本轮新 3 旋钮全部已文档化） | `git log` |
+| 专题报告 | **247 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r86_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
+| 最近提交 | Round 86（依据 [`d300-open-source-references.md`](docs/d300-open-source-references.md) §1 第一梯队 Cypress/Infineon MB91610 FR80 Hardware Manual Ch.24 §24.4 Table 24-3（UART 位分配，SCR 占高字节 bit15..8）/ §24.4.1·§24.13.1 Table 24-18（UPCL/RIE/TIE/TBIE/RXE/TXE 位名与读写语义）/ §24.4.3 Table 24-7·§24.5 Table 24-12（中断条件），以 9 纯函数落地默认关 A-CPU UART1 `SCR(+2)` 控制位解码与中断使能聚合模型 `D300_A_UART_SCR=1`：高字节视图 `UPCL(bit7)`/`RIE(bit4)`/`TIE(bit3)`/`TBIE(bit2)`/`RXE(bit1)`/`TXE(bit0)`，接收中断 `RIE && (RDRF\|PE\|FRE\|ORE)`、发送中断 `TIE && TDRE`、总线空闲中断 `TBIE && TBI`，闭环 Round 77/78/82/83 反复遗留的「SCR 位偏移沿用固件实测、未照搬手册强行接管」边界；仅诊断输出、不接管既有中断仲裁，默认 `scr==0` 逐字节零改动；16 条手册样例与真实 QEMU 全部 7 条 `SCR-STATE` 行（scr 6 值 `[0x20,0x80,0xA0,0xB0,0xB2,0xB3]` 非恒真）按独立纯函数重放 0 失配，`probe_r86_uart_scr.py` **18 PASS / 0 FAIL**）；`audit_boundaries.py` `device_vars=231`/`undocumented_device=35`（本轮新 3 旋钮全部已文档化） | `git log` |
 
 > 历史结论中“QEMU 跑不了”“frbox 没有 gdbstub”“像素输出未接上”“覆盖率 0.144%”等只描述
 > 早期阶段，不再代表当前树；逐条校准与原文见归档。
@@ -240,6 +240,8 @@
   **仍开放**：客户机自然启动 `ESCR:INV=0`、`PEN=0`、`SMR=0x4F`（mode 2 同步、`BDS=1`）固定，反相 NRZ、异步 mode 0/1、奇偶校验、5/6/7/9 位数据与 2/3/4 停止位无自然事件源，仍为纯函数/诊断层验证；本引擎输出逐位 0/1 逻辑电平序列而非硅级电压/边沿定时波形，Φ 真机未测定、未做硅级测定。
 - **A-CPU UART 逐位 RX NRZ 波形采样与 PE/FRE 误码检测引擎**：Round 85 依据 FR80 MB91610 Hardware Manual Ch.24 §24.5.1 Fig.24-13 / §24.4.3 Table 24-7 / §24.4.2 Table 24-6 / §24.4.4 Table 24-8 / §24.6 Fig.24-21 / §24.5 Table 24-12，在 `d300_uart_rxwave.c/.h` 以 7 纯函数落地默认关一手规格（`D300_A_UART_RXWAVE=1`：按 `ESCR:INV` 去反相，起始位非 space 或任一停止位非 mark 置 `FRE(0x10)`，仅 mode 0 且 `PEN=1` 时按数据位重算偶/奇校验不符置 `PE(0x20)`，按 SMR 位序重组数据位，SSR 更新组合 Round 77 `d300_uart_ore_on_rx()` 的 ORE/RDRF/REC 语义），闭环 Round 77 §4「PE/FRE 逐位波形级误码注入」边界并与 Round 84 逐位 TX 引擎构成收发两端逐位逻辑电平规格；`nikon_d300.c` 仅 UART1（`reg_size>=16`）在 RX 字节路径按当前 `SMR`/`ESCR`/接收字节经 Round 84 `d300_uart_wave_bit()` 生成自洽 NRZ 位序列并输出 `RXWAVE-STATE` 诊断，`_SELFTEST=1` 重放 14 条手册样例，默认 `rxwave==0` 逐字节零改动、无新定时器/伪造 IRQ。14 条手册样例与真实 `d300-a` QEMU 经 UART1 AF_UNIX 注入的全部 9 条 `RXWAVE-STATE` 行按独立逐位采样纯函数重放 0 失配，`data_dist=[0,1,3,5,85,126,129,170,255]`、`ssr_in=0x80`（REC 读恒 0）非恒真，`probe_r85_uart_rxwave.py` **20 PASS / 0 FAIL**（见 [`r85_uart_rxwave.md`](results/analysis/r85_uart_rxwave.md)）。
   **仍开放**：诊断位序列由当前 `SMR`/`ESCR` 与接收字节自洽生成，真实线上 PE/FRE 误码注入需外部逐位电压/线级故障激励，仍为纯函数/诊断层验证；输出逐位 0/1 逻辑电平而非硅级电压/边沿定时波形，Φ 真机未测定、未做硅级测定。
+- **A-CPU UART SCR 控制位解码与中断使能聚合**：Round 86 依据 FR80 MB91610 Hardware Manual Ch.24 §24.4 Table 24-3（UART 位分配，SCR 占高字节 bit15..8）/ §24.4.1·§24.13.1 Table 24-18（UPCL/RIE/TIE/TBIE/RXE/TXE 位名与读写语义）/ §24.4.3 Table 24-7·§24.5 Table 24-12，在 `d300_uart_scr.c/.h` 以 9 纯函数落地默认关一手规格（`D300_A_UART_SCR=1`：高字节视图 `UPCL(bit7)`/`RIE(bit4)`/`TIE(bit3)`/`TBIE(bit2)`/`RXE(bit1)`/`TXE(bit0)`；接收中断 `RIE && (RDRF|PE|FRE|ORE)`、发送中断 `TIE && TDRE`、总线空闲中断 `TBIE && TBI`），闭环 Round 77/78/82/83 反复遗留的「SCR:RIE/TIE/TBIE/UPCL 字节视图位偏移沿用固件实测、未照搬手册强行接管」边界；`nikon_d300.c` 仅 UART1（`reg_size>=16`）在 `SCR(+2)` 写路径 `_LOG=1` 输出 `SCR-STATE` 诊断，`_SELFTEST=1` 重放 16 条手册样例，仅诊断输出、不接管既有中断仲裁/定时器/IRQ，默认 `scr==0` 逐字节零改动。16 条手册样例与真实 `d300-a` QEMU 自然 UART1 `SCR(+2)` 写产生的全部 7 条 `SCR-STATE` 行（scr 6 值 `[0x20,0x80,0xA0,0xB0,0xB2,0xB3]`、ssr `0x00/0x80`、flags `0x00/0x01/0x09/0x0B/0x0F` 非恒真）按独立纯函数重放 0 失配，`probe_r86_uart_scr.py` **18 PASS / 0 FAIL**（见 [`r86_uart_scr.md`](results/analysis/r86_uart_scr.md)）。
+  **仍开放**：本模型为手册口径的纯函数解码与中断使能聚合诊断层，不接管现有中断仲裁；客户机自然 `SCR` 含 `UPCL=1` 与 `RIE/TIE/TBIE` 组合，字节视图位偏移仍沿用固件实测、未做真机硅级测定。
 - 详见 [`ser50_baud_timing.md`](results/analysis/ser50_baud_timing.md)。
 
 ### 5. `[OPEN]` Flash/升级链路剩余的验证边界（P2）
@@ -302,7 +304,7 @@
   [`boundary_audit_round2.md`](results/analysis/boundary_audit_round2.md)；未文档化项以
   `tools/audit_boundaries.py` 为准（Round 18 实测 `device_vars=121`、`undocumented_device=1`，
   为既有探针 `D300_R5_EXTRA_SCEN`）。这些夹具在结论中仍一律带条件限定，不计入独立规格证据。
-  当前 `audit_assertions.py` 覆盖 **255 个探针**（0 FAIL / 75 条既有 WARN）；`audit_boundaries.py` 实测 `device_vars=225`/`undocumented_device=35`；逐轮审计计数枚举（R23–R40）见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md) §D。
+  当前 `audit_assertions.py` 覆盖 **257 个探针**（0 FAIL / 75 条既有 WARN）；`audit_boundaries.py` 实测 `device_vars=231`/`undocumented_device=35`；逐轮审计计数枚举（R23–R40）见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md) §D。
 - **观测替代 PASS**：`probe_aux_dma_semantics.py` 的 10 条 reglog 统计是 INFO；恒真断言
   `check(..., True)`/`or True`/`assert True`/自比较/`assertTrue(True)` 已由
   `audit_assertions.py` 拦截（当前 `qemu-fr/tools` **234 个 `.py` 探针 PASS，75 条既有 WARN**
@@ -346,7 +348,7 @@
 | 串口位时序 | SER50 默认关的模型级位时序层（边沿/计数/虚拟时间戳/停滞锁存），8/8 PASS；非自主逐位波形（见 §1.4） | `ser50_baud_timing.md` |
 | Flash 失败/长忙 | 失败路径无记录落盘/无回拷 6/6、长忙虚拟时钟 13/13、CIS22 边界复核（见 §1.5） | `flash_upgrade_round2.md` |
 | 29 任务状态 | 11 个 dormant 任务逐项溯源（8/12/13/14/15/18/19/22/23/24/25），flag6/显示队列两条模型缺口 | `natural_boot_tasks_round2.md` |
-| 断言审计 | 恒真断言检测增强（自比较/assertTrue(True)/宽捕获 WARN）+ 负对照自测 13 坏/7 好 + 边界清点工具；当前 **255 探针 0 FAIL / 75 既有 WARN**，`device_vars=225`/`undocumented_device=35` | `test_tautology_audit.md`、`boundary_audit_round2.md` |
+| 断言审计 | 恒真断言检测增强（自比较/assertTrue(True)/宽捕获 WARN）+ 负对照自测 13 坏/7 好 + 边界清点工具；当前 **257 探针 0 FAIL / 75 既有 WARN**，`device_vars=231`/`undocumented_device=35` | `test_tautology_audit.md`、`boundary_audit_round2.md` |
 | A↔B 全双工 SPI / IPC 应答链 | R50 确认 1B 全双工 SPI 移位寄存器与 `0x01+0xFE=0xFF`；R55/R59 闭环 A 命令调度链与 `[0x41A5E]` 装载优先级；R56 定案 `[0x41848]` 扩展长度门失配为桥接模型问题；R57 用 `call:d` 延迟槽闭环 `cmd 0x07` 的 `r4=7` 来源；R58 统一两桥 `11B X 00×9 Y / X+Y==0xFF` 契约；R62/R64 C 侧默认关帧重映射 `D300_A_IPC_RESP_FIRST`/`_LOG`；R61–R65 闭环 bit3→MOSI `cmd 0x03` 静态全链并定位 Task1 首阻塞点 `0x081622 wai_flg(4,0x2000)`（A flag4 外设事件源缺口） | `r50_spi_duplex.md`、`r58_checksum_unify.md`、`r61_tx_rearm.md`、`r65_task1_flag4_bit3.md` |
 | frbox 历史 | V1–V104（KI#1–#422）任务/flag/工具链结论保留在归档；当前实现以 QEMU 口径为准 | `docs/archive/known-issues-history.md` |
 

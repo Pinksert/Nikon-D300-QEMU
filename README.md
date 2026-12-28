@@ -7,13 +7,13 @@
 
 > **唯一运行时为 QEMU 8.2+ `fr-softmmu`（`qemu-system-fr`）**，支持 Nikon D300 A/B 两段大端序固件（`-M d300-a` / `-M d300-b`）。早期纯 Python 实现 `emu/frbox` 仅保留为**只读 Oracle**，用于生成黄金快照与校验基准。
 
-| 维度 | 现状（2026-12-28，Round 85） |
+| 维度 | 现状（2026-12-28，Round 86） |
 | --- | --- |
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
 | 双机 IPC 与协议 | A↔B 确认为 **1 字节全双工 SPI 移位寄存器**；`cmd 0x02` 双固件自然通过（零合成字节，`D300_A_UART3_TX_ANY_RX=1`）；已作为 `--spi-duplex` 合入 `d300_ab_bridge.py` 并持续供时钟，B 侧 TX poll/响应与 A 侧长度门/校验门均动态闭环 |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **256 个探针 0 FAIL / 75 条既有 WARN** |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **257 个探针 0 FAIL / 75 条既有 WARN** |
 
 ## 目录
 
@@ -47,9 +47,9 @@
 
 ## 当前状态
 
-**最新提交**：Round 85（2026-12-28）——依据 [`docs/d300-open-source-references.md`](docs/d300-open-source-references.md) §1 第一梯队 Cypress/Infineon MB91610 FR80 Hardware Manual Ch.24 §24.5.1 Fig.24-13（串行接收时序与误码时 RDR 无效）/ §24.4.3 Table 24-7（SSR: PE/FRE/ORE/RDRF/REC）/ §24.4.2 Table 24-6（SMR:MD/BDS 位序）/ §24.4.4 Table 24-8（ESCR:INV/L/PEN/P/ESBL）/ §24.6 Fig.24-21（NRZ/inverted NRZ）/ §24.5 Table 24-12（接收中断条件），以 7 纯函数落地默认关 A-CPU UART1 逐位接收 NRZ 波形采样与 PE/FRE 误码检测引擎（`D300_A_UART_RXWAVE=1`：按 `ESCR:INV` 去反相，起始位非 space 或任一停止位非 mark 置 `FRE(0x10)`，仅 mode 0 且 `PEN=1` 时按数据位重算偶/奇校验不符置 `PE(0x20)`，SSR 更新组合 Round 77 ORE/RDRF/REC 语义），闭环 Round 77 §4「PE/FRE 逐位波形级误码注入」边界并与 Round 84 逐位 TX 引擎构成收发两端逐位规格；默认 `rxwave==0` 沿用原路径逐字节零改动；14 条手册样例与真实 `d300-a` QEMU 全部 9 条 `RXWAVE-STATE` 行按独立逐位采样纯函数重放 0 失配（`probe_r85_uart_rxwave.py` **20 PASS / 0 FAIL**，`-Werror` 编译全绿）。前几轮：Round 84 逐位 TX NRZ 波形引擎（21 PASS）、Round 83 FSET/FLD/FLST 发送 FIFO 重传控制（23 PASS）、Round 82 FRIIE 8 时钟接收空闲检测（21 PASS）、Round 81 SMR 模式/时钟/位序解码（19 PASS）。当前主线：A↔B 已确认为 1 字节全双工 SPI 移位寄存器，`cmd 0x02` 双固件自然通过；`cmd 0x03+` 推进收敛到 `[0x41A5E]` 自然推进到 cmd5/cmd7、Task8 自然激活与 A Task8 / B tid8 外设事件源缺口；P2 外设时序按 FR60/FR80 手册持续加固（Φ 真机未测定、自主逐位波形定时引擎与硅级电压/边沿测定仍开放）。**上传硬性规定（写死）**：① 每次上传必须同步更新本 README「当前状态」段；② 全仓禁止本地路径。提交前跑 `check_upload_rules.py` 至 PASS（见 [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md)）。全量 gate 仍为 71 维全绿，快速验证（`--spi-selftest` 20/20、`--spi-duplex` 默认 PASS、`probe_acpu_uarts.py` 7/7、256 探针 0 FAIL/75 既有 WARN）全绿；按约定普通轮次不跑全量 `gate_all.sh`。[`qemu-fr/tools/clean_gate_cache.sh`](qemu-fr/tools/clean_gate_cache.sh) 用于全量 gate 后清理运行期缓存；每小时定时任务已接入「每 50 轮全量 gate（Round 123/173/…）→ gate 后清缓存 → 继续」节奏。
+**最新提交**：Round 86（2026-12-28）——依据 [`docs/d300-open-source-references.md`](docs/d300-open-source-references.md) §1 第一梯队 Cypress/Infineon MB91610 FR80 Hardware Manual Ch.24 §24.4 Table 24-3（UART 位分配，SCR 占高字节 bit15..8）/ §24.4.1·§24.13.1 Table 24-18（UPCL/RIE/TIE/TBIE/RXE/TXE 位名与语义）/ §24.4.3 Table 24-7·§24.5 Table 24-12（中断条件），以 9 纯函数落地默认关 A-CPU UART1 `SCR(+2)` 控制位解码与中断使能聚合模型（`D300_A_UART_SCR=1`：高字节视图 `UPCL(bit7)`/`RIE(bit4)`/`TIE(bit3)`/`TBIE(bit2)`/`RXE(bit1)`/`TXE(bit0)`，接收中断 `RIE && (RDRF|PE|FRE|ORE)`、发送中断 `TIE && TDRE`、总线空闲中断 `TBIE && TBI`），闭环 Round 77/78/82/83 反复遗留的「SCR 位偏移沿用固件实测、未照搬手册强行接管」边界；仅诊断输出、不接管既有中断仲裁，默认 `scr==0` 逐字节零改动；16 条手册样例与真实 `d300-a` QEMU 全部 7 条 `SCR-STATE` 行（scr 6 值非恒真）按独立纯函数重放 0 失配（`probe_r86_uart_scr.py` **18 PASS / 0 FAIL**，`-Werror` 编译全绿）。前几轮：Round 85 逐位 RX NRZ 波形采样与 PE/FRE 误码检测（20 PASS）、Round 84 逐位 TX NRZ 波形引擎（21 PASS）、Round 83 FSET/FLD/FLST 发送 FIFO 重传控制（23 PASS）、Round 82 FRIIE 8 时钟接收空闲检测（21 PASS）。当前主线：A↔B 已确认为 1 字节全双工 SPI 移位寄存器，`cmd 0x02` 双固件自然通过；`cmd 0x03+` 推进收敛到 `[0x41A5E]` 自然推进到 cmd5/cmd7、Task8 自然激活与 A Task8 / B tid8 外设事件源缺口；P2 外设时序按 FR60/FR80 手册持续加固（Φ 真机未测定、自主逐位波形定时引擎与硅级电压/边沿测定仍开放）。**上传硬性规定（写死）**：① 每次上传必须同步更新本 README「当前状态」段；② 全仓禁止本地路径。提交前跑 `check_upload_rules.py` 至 PASS（见 [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md)）。全量 gate 仍为 71 维全绿，快速验证（`--spi-selftest` 20/20、`--spi-duplex` 默认 PASS、`probe_acpu_uarts.py` 7/7、257 探针 0 FAIL/75 既有 WARN）全绿；按约定普通轮次不跑全量 `gate_all.sh`。[`qemu-fr/tools/clean_gate_cache.sh`](qemu-fr/tools/clean_gate_cache.sh) 用于全量 gate 后清理运行期缓存；每小时定时任务已接入「每 50 轮全量 gate（Round 123/173/…）→ gate 后清缓存 → 继续」节奏。
 
-**文档分工（README 不随轮次膨胀）**：本文件只维护当前状态与入口，不逐轮追加长段落；活跃问题与验证边界见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，Round 2–84 逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)，逐轮取证明细见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md)。
+**文档分工（README 不随轮次膨胀）**：本文件只维护当前状态与入口，不逐轮追加长段落；活跃问题与验证边界见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，Round 2–85 逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)，逐轮取证明细见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md)。
 
 ## 快速开始
 

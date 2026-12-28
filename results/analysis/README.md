@@ -592,3 +592,9 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | 报告 | 计数 | 结论摘要 |
 |---|---|---|
 | [r85_uart_rxwave.md](r85_uart_rxwave.md) | 20 PASS / 0 FAIL | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) §1 第一梯队 Cypress/Infineon MB91610 FR80 Hardware Manual Ch.24 §24.5.1 Fig.24-13 / §24.4.3 Table 24-7 / §24.4.2 Table 24-6 / §24.4.4 Table 24-8 / §24.6 Fig.24-21 / §24.5 Table 24-12，闭环 Round 77 §4「PE/FRE 逐位波形级误码注入」边界，落地 A-CPU UART1 逐位接收 NRZ 波形采样与 PE/FRE 误码检测 7 纯函数默认关模型（`D300_A_UART_RXWAVE=1`，`_LOG=1` 输出 `RXWAVE-STATE`，`_SELFTEST=1` 重放 14 条手册样例）：按 `ESCR:INV` 去反相，起始位非 space 或任一停止位非 mark 置 `FRE(0x10)`，仅 mode 0 且 `PEN=1` 时按数据位重算偶/奇校验不符置 `PE(0x20)`，按 SMR 位序重组数据位，SSR 更新组合 Round 77 ORE/RDRF/REC 语义，与 Round 84 逐位 TX 引擎构成收发两端逐位规格。14 条手册样例与真实 QEMU 经 UART1 AF_UNIX 注入的全部 9 条 `RXWAVE-STATE` 行按独立逐位采样纯函数重放 0 失配、`data_dist` 9 值与 `ssr_in=0x80`（REC 读恒 0）非恒真，默认关 0 条零回归。`-Werror` 编译全绿、256 探针 0 FAIL/75 既有 WARN、新 3 旋钮全部已文档化；线上真实电压/边沿级 PE/FRE 激励与硅级测定仍开放 |
+
+## Round 86 新增（2026-12-28）
+
+| 报告 | 计数 | 结论摘要 |
+|---|---|---|
+| [r86_uart_scr.md](r86_uart_scr.md) | 18 PASS / 0 FAIL | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) §1 第一梯队 Cypress/Infineon MB91610 FR80 Hardware Manual Ch.24 §24.4 Table 24-3 / §24.4.1·§24.13.1 Table 24-18 / §24.4.3 Table 24-7·§24.5 Table 24-12，闭环 Round 77/78/82/83 反复遗留的「SCR 位偏移沿用固件实测、未照搬手册强行接管」边界，落地 A-CPU UART1 `SCR(+2)` 控制位解码与中断使能聚合 9 纯函数默认关模型（`D300_A_UART_SCR=1`，`_LOG=1` 输出 `SCR-STATE`，`_SELFTEST=1` 重放 16 条手册样例）：高字节视图 `UPCL(bit7)`/`RIE(bit4)`/`TIE(bit3)`/`TBIE(bit2)`/`RXE(bit1)`/`TXE(bit0)`，接收中断 `RIE && (RDRF\|PE\|FRE\|ORE)`、发送中断 `TIE && TDRE`、空闲中断 `TBIE && TBI`。仅诊断输出、不接管既有中断仲裁；16 条手册样例与真实 QEMU 全部 7 条 `SCR-STATE` 行（scr 6 值 `[0x20,0x80,0xA0,0xB0,0xB2,0xB3]` 非恒真）按独立纯函数重放 0 失配，默认关 0 条零回归。`-Werror` 编译全绿、257 探针 0 FAIL/75 既有 WARN、新 3 旋钮全部已文档化；真机硅级测定与中断仲裁接管仍开放 |
