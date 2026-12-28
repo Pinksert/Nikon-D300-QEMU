@@ -481,8 +481,54 @@ def spi_duplex_selftest():
           verify_ipc_response_frame(bytes(miso_seq))["sum_first_last"] ==
           verify_ipc_response_frame(build_ipc_response_frame(0x00))["sum_first_last"] == 0xFF)
 
+    # Round 94: B-CPU real C01 reply decode + A-CPU slot1 0xAA check
+    c01_real = decode_c01_payload(bytes([0x01, 0x03, 0x31, 0x31, 0x31, 0x68, 0x00, 0x00]))
+    check("C01 解码:B 真实固件版本 01 03 31 31 31 -> '111' 且 != 0xAA",
+          c01_real["valid"] and c01_real["ascii_ver"] == "111" and not c01_real["slot1_expect_aa"],
+          str(c01_real))
+    c01_aa = decode_c01_payload(bytes([0x01, 0x03, 0xAA, 0xAA, 0xAA, 0x00, 0x00]))
+    check("C01 解码:正对照 AA AA AA -> slot1_expect_aa=True",
+          c01_aa["valid"] and c01_aa["slot1_expect_aa"],
+          str(c01_aa))
+    c01_short = decode_c01_payload(b"\x01\x03")
+    check("C01 解码:截短帧负对照 valid=False",
+          not c01_short["valid"] and c01_short["reason"] == "too_short",
+          str(c01_short))
+    check("重映射互补校验:0x03->0xFC 与 0xFF->0x00 之和恒为 0xFF",
+          ((0x03 + b_complement(0x03)) & 0xFF) == 0xFF and
+          ((0xFF + b_complement(0xFF)) & 0xFF) == 0xFF)
+
     passed = all(ok for _, ok, _ in checks)
     return passed, checks
+
+
+def decode_c01_payload(raw):
+    """Round 94: Decode B-CPU C01 reply bytes (e.g. 01 03 31 31 31 68 00 00).
+
+    Detects the 0x01 0x03 header and extracts the 3-byte version/status field
+    compared by A-CPU slot1 handler 0x082572 against [0xAA, 0xAA, 0xAA].
+    Pure read-only helper; never mutates bridge traffic.
+    """
+    data = bytes(raw)
+    if len(data) < 5:
+        return {"valid": False, "raw": data.hex(" "), "reason": "too_short"}
+    idx = -1
+    for i in range(len(data) - 4):
+        if data[i] == 0x01 and data[i + 1] == 0x03:
+            idx = i
+            break
+    if idx < 0:
+        return {"valid": False, "raw": data.hex(" "), "reason": "no_0103_hdr"}
+    ver = data[idx + 2:idx + 5]
+    ascii_ver = "".join(chr(b) if 0x20 <= b <= 0x7E else "." for b in ver)
+    return {
+        "valid": True,
+        "offset": idx,
+        "ver_bytes": [int(b) for b in ver],
+        "ascii_ver": ascii_ver,
+        "slot1_expect_aa": (ver == b"\xAA\xAA\xAA"),
+        "raw": data[idx:].hex(" "),
+    }
 
 
 class SpiDuplexBridge:
@@ -780,6 +826,7 @@ class SpiDuplexBridge:
             "phase": sr.phase, "b_count": sr.b_count,
             "cmd02_windows": wins,
             "checksum_frames": chk_frames,
+            "c01_decode": decode_c01_payload(bytes(b for ph, b in a_rx_stream if ph == "c01")),
             "spi_xfers": sr.xfers, "auto_clocks": auto_clocks[0],
             "a_rx_stream": a_rx_stream,
             "a_log": la, "b_log": lb,
@@ -804,6 +851,8 @@ def main():
     ap.add_argument("--spi-response-log", action="store_true",
                     help="Round 64：配合 --spi-response-first 打开 D300_A_IPC_RESP_LOG=1，"
                          "在 A 日志打印 IPC-REMAP frame#N 映射帧计数")
+    ap.add_argument("--spi-trace-c01", action="store_true",
+                    help="Round 94：配合 --spi-duplex 打印解码后的 B 侧 C01 载荷与 A slot1 0xAA 比对摘要")
     args = ap.parse_args()
 
     if args.spi_selftest:
@@ -842,6 +891,8 @@ def main():
         wins = res["cmd02_windows"]
         xfers = res["spi_xfers"]
         miso = [x["miso"] for x in xfers[wins[-1]:wins[-1] + len(SpiDuplexShiftRegister.CMD02_MOSI)]] if wins else []
+        if args.spi_trace_c01:
+            print(f"[C01-TRACE] {res.get('c01_decode')}")
         print(f"A/B SPI-DUPLEX: alive={res['error'] is None} phase={res['phase']} "
               f"b_count={res['b_count']} xfers={len(xfers)} cmd02_windows={len(wins)} "
               f"last_cmd02_miso={[hex(v) for v in miso]}")

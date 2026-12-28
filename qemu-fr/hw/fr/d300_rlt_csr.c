@@ -64,6 +64,28 @@ bool d300_rlt_cnte(uint16_t cs) { return (cs & D300_RLT_CSR_CNTE) != 0; }
 bool d300_rlt_uf(uint16_t cs)   { return (cs & D300_RLT_CSR_UF) != 0; }
 bool d300_rlt_inte(uint16_t cs) { return (cs & D300_RLT_CSR_INTE) != 0; }
 bool d300_rlt_reld(uint16_t cs) { return (cs & D300_RLT_CSR_RELD) != 0; }
+bool d300_rlt_outl(uint16_t cs) { return (cs & D300_RLT_CSR_OUTL) != 0; }
+bool d300_rlt_gate(uint16_t cs) { return (cs & D300_RLT_CSR_GATE) != 0; }
+
+int d300_rlt_tmo_level(uint16_t cs, bool counting, bool toggled)
+{
+    bool base = d300_rlt_outl(cs);
+    if (d300_rlt_reld(cs)) {
+        return (base != toggled) ? 1 : 0;
+    }
+    return (base != counting) ? 1 : 0;
+}
+
+bool d300_rlt_count_allowed(uint16_t cs, bool gate_pin_high)
+{
+    if (!d300_rlt_cnte(cs)) {
+        return false;
+    }
+    if (!d300_rlt_gate(cs)) {
+        return true;
+    }
+    return gate_pin_high;
+}
 
 uint16_t d300_rlt_uf_write(uint16_t old_cs, uint16_t wr_cs)
 {
@@ -127,6 +149,22 @@ int d300_rlt_csr_selfcheck(void)
             qemu_log_mask(LOG_UNIMP, "FR-RLT-CSR-TEST tick_ns ratio FAIL (%llu/%llu)\n",
                         (unsigned long long)n2, (unsigned long long)n64);
         }
+    }
+    /* Round 94：OUTL(bit5)/GATE(bit8)/TMO 输出电平与门控语义自检 */
+    if (d300_rlt_outl(0x0000) || !d300_rlt_outl(0x0020) ||
+        d300_rlt_gate(0x0000) || !d300_rlt_gate(0x0100) ||
+        d300_rlt_tmo_level(0x0000, false, false) != 0 ||
+        d300_rlt_tmo_level(0x0000, true, false) != 1 ||
+        d300_rlt_tmo_level(0x0020, false, false) != 1 ||
+        d300_rlt_tmo_level(0x0020, true, false) != 0 ||
+        d300_rlt_tmo_level(0x0010, false, true) != 1 ||
+        d300_rlt_tmo_level(0x0030, false, true) != 0 ||
+        d300_rlt_count_allowed(0x0000, true) ||
+        !d300_rlt_count_allowed(0x0002, false) ||
+        d300_rlt_count_allowed(0x0102, false) ||
+        !d300_rlt_count_allowed(0x0102, true)) {
+        fails++;
+        qemu_log_mask(LOG_UNIMP, "FR-RLT-CSR-TEST OUTL/GATE FAIL\n");
     }
     qemu_log_mask(LOG_UNIMP, "FR-RLT-CSR-TEST %s (fails=%d)\n",
                 fails == 0 ? "PASS" : "FAIL", fails);

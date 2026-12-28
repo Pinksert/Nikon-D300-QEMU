@@ -47,9 +47,9 @@
 
 ## 当前状态
 
-**最新提交**：Round 91（2026-12-28）——落地一轮代码审计修复补丁（2 文件，默认路径逐字节零改动、不引入新旋钮）：`d300_cf.c` 把 tick/写/复位热路径上的 `d300_env_on`/`getenv`（`D300_TEST_PWR`、`D300_TEST_IPC50`、`D300_CF_CD_IRQ`、`D300_CF_CD_DELAY_MS`）缓存到 `D300CFState` 字段 `test_pwr`/`test_ipc50_at`/`cd_irq_en`/`cd_delay_ms_raw`，在 `d300_cf_one` 初始化一次，与 R89/R90 热路径优化一致、行为等价；`probe_a3_branch.py` 的 `--qemu` 默认值改为优先读 `QEMU` 环境变量、再 `shutil.which("qemu-system-fr")`，兼容 PATH 与 gate 可移植调用。`-Werror` 编译全绿，受影响维度实测全绿（probe_cf 52 项、probe_natural_fat32 64 项、probe_fw_update_full 12 项、probe_reset_devices 26 项、probe_a3_branch A3 生效、spi-selftest 20/20、spi-duplex PASS），259 探针 0 FAIL/75 既有 WARN，上传闸门规定1+规定2 PASS（0 处本地路径）。前几轮：Round 90 修复脱敏字面量 `<WORK>` 导致的 gate 路径根因并链接 [d300-112b-v3](https://github.com/Pinksert/D300-64GB-FAT32-analysis/releases/tag/d300-112b-v3) release、Round 89 代码审计修复（7 文件）、Round 88 RLT50 TMCSR 位定义与 CSL2..0 分频（20 PASS）、Round 87 µITRON 事件标志语义核对（16 PASS）。当前主线：A↔B 已确认为 1 字节全双工 SPI 移位寄存器，`cmd 0x02` 双固件自然通过；`cmd 0x03+` 推进收敛到 `[0x41A5E]` 自然推进到 cmd5/cmd7、Task8 自然激活与 A Task8 / B tid8 外设事件源缺口；P2 外设时序按 FR60/FR80 手册持续加固（Φ 真机未测定、自主逐位波形定时引擎与硅级电压/边沿测定仍开放）。**上传硬性规定（写死）**：① 每次上传必须同步更新本 README「当前状态」段；② 全仓禁止本地路径。提交前跑 `check_upload_rules.py` 至 PASS（见 [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md)）。全量 gate 仍为 71 维全绿；按约定普通轮次不跑全量 `gate_all.sh`。[`qemu-fr/tools/clean_gate_cache.sh`](qemu-fr/tools/clean_gate_cache.sh) 用于全量 gate 后清理运行期缓存；每小时定时任务已接入「每 50 轮全量 gate（Round 123/173/…）→ gate 后清缓存 → 继续」节奏。
+**最新提交**：Round 92–94（2026-12-28）——依据 [`docs/d300-open-source-references.md`](docs/d300-open-source-references.md) 第一梯队 Cypress/Infineon MB91610 FR80 手册 Ch.24，落地三项默认关改进（默认路径逐字节零改动）：① 新增 `d300_uart_dualfifo.c/.h` 实现 UART 双 FIFO 独立物理缓冲（`D300_A_UART_DUALFIFO=1`，FSEL 选 TX/RX FIFO、FCR0 FE/FCL 独立使能清除，仅 UART1 `reg_size>=16` 走新缓冲，`FR-UART-DUALFIFO-TEST PASS`）；② `d300_rlt_csr.c/.h` 补 `OUTL`/`GATE`/`TMO` 输出电平与门控纯函数及 13 条自检断言，`RLT-CSR` 行尾追加 `outl/gate/tmo`；③ `d300_ab_bridge.py` 新增只读 `decode_c01_payload` 与 `--spi-trace-c01`，`--spi-selftest` 24/24（含 B 真实版本 `01 03 31 31 31`→`'111'`≠`0xAA` 等 4 条 C01 断言）。`-Werror` 编译全绿，快速验证全绿（probe_r88 20/20、acpu_uarts 7/7、probe_r71 13/13、probe_natural_fat32 64 项、probe_cf 52 项、259 探针 0 FAIL/75 既有 WARN），新增 3 旋钮已入 env 文档、`audit_boundaries.py` `device_vars=240`/`undocumented_device=35` 不增，上传闸门规定1+规定2 PASS（0 处本地路径）。前几轮：Round 91 CF 热路径 getenv 缓存与 A3 探针可移植性修复、Round 90 修复脱敏字面量 `<WORK>` 导致的 gate 路径根因并链接 [d300-112b-v3](https://github.com/Pinksert/D300-64GB-FAT32-analysis/releases/tag/d300-112b-v3) release、Round 89 代码审计修复（7 文件）、Round 88 RLT50 TMCSR 位定义与 CSL2..0 分频（20 PASS）。当前主线：A↔B 已确认为 1 字节全双工 SPI 移位寄存器，`cmd 0x02` 双固件自然通过；`cmd 0x03+` 推进收敛到 `[0x41A5E]` 自然推进到 cmd5/cmd7、Task8 自然激活与 A Task8 / B tid8 外设事件源缺口；P2 外设时序按 FR60/FR80 手册持续加固（Φ 真机未测定、自主逐位波形定时引擎与硅级电压/边沿测定仍开放）。**上传硬性规定（写死）**：① 每次上传必须同步更新本 README「当前状态」段；② 全仓禁止本地路径。提交前跑 `check_upload_rules.py` 至 PASS（见 [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md)）。全量 gate 仍为 71 维全绿；按约定普通轮次不跑全量 `gate_all.sh`。[`qemu-fr/tools/clean_gate_cache.sh`](qemu-fr/tools/clean_gate_cache.sh) 用于全量 gate 后清理运行期缓存；每小时定时任务已接入「每 50 轮全量 gate（Round 123/173/…）→ gate 后清缓存 → 继续」节奏。
 
-**文档分工（README 不随轮次膨胀）**：本文件只维护当前状态与入口，不逐轮追加长段落；活跃问题与验证边界见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，Round 2–91 逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)，逐轮取证明细见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md)。
+**文档分工（README 不随轮次膨胀）**：本文件只维护当前状态与入口，不逐轮追加长段落；活跃问题与验证边界见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，Round 2–94 逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)，逐轮取证明细见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md)。
 
 ## 快速开始
 
@@ -122,7 +122,7 @@ D300-emulator-analysis/
 ├── emu/                     # 历史原型 / 只读 Oracle（fr30.cpu, fr_emu.py, frbox/）
 ├── data/                    # 固件镜像与资料（firmware-archive/ 收藏 D300 v1.02–v1.11 全版本固件）
 ├── docs/                    # 阶段文档、升级链归档与 Round 2–50 进展日志（progress-log.md）
-├── results/                 # 250 篇专题报告、屏幕画廊与探测产物（analysis/、ptp/、realos/ 等）
+├── results/                 # 251 篇专题报告、屏幕画廊与探测产物（analysis/、ptp/、realos/ 等）
 ├── start-d300.bat           # Windows 一键启动脚本
 ├── KNOWN_ISSUES.md          # 已知问题清单
 └── BUILD.md                 # 当前构建入口 + 早期 Python 线历史说明
@@ -190,7 +190,7 @@ qemu-system-fr -M d300-b -bios data/B3000111.bin \
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | 工程交接与逆向专题（含 [环境变量全表](qemu-fr/docs/device-env-vars.md)、[工具清单](qemu-fr/docs/tools-inventory.md)、显示控制器、设备验收、RealOS 调度长文） | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 逐轮交接 · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
 | [`docs/`](docs/README.md) | 阶段文档、升级链归档与 [`progress-log.md`](docs/progress-log.md)（Round 2–88 逐轮进展日志） | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) · [`ghidra-reconstruction.md`](docs/ghidra-reconstruction.md)（仓库外 `<WORKSPACE>/gh\` 的 Ghidra 11.3.2 重建映射：FR 基址 `0x80000`/`0x40000`、11 个持久项目、函数表与模拟器锚点对照） · [`d300-open-source-references.md`](docs/d300-open-source-references.md)（可完善本模拟器的外部开源项目汇总：三梯队分级、按本地开放缺口速查、已集成/明确排除项） · [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md)（**强制规定**：每次上传必须同步更新 README + 全仓禁止本地路径，提交前跑 `check_upload_rules.py` 校验） · [`NO_LOCAL_PATHS.md`](docs/NO_LOCAL_PATHS.md)（禁本地路径细则） |
-| [`results/analysis/`](results/analysis/README.md) | **250 篇专题报告** + [屏幕画廊](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
+| [`results/analysis/`](results/analysis/README.md) | **251 篇专题报告** + [屏幕画廊](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
 | [`results/`](results/README.md) | 真机 PTP 探测、RealOS 活跃统计、历史 `frbox/` 存档 | [`results/README.md`](results/README.md) |
 | 根目录 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 已知问题 · [`BUILD.md`](BUILD.md) 构建入口与历史 · [`data/README.md`](data/README.md) 固件说明 · [`emu/NOTICE.md`](emu/NOTICE.md) 许可证 | — |
 

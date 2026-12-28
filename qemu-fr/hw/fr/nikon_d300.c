@@ -42,6 +42,7 @@
 #include "d300_uart_tx.h"
 #include "d300_uart_fmt.h"
 #include "d300_uart_fcr.h"
+#include "d300_uart_dualfifo.h"
 #include "d300_uart_smr.h"
 #include "d300_uart_frii.h"
 #include "d300_uart_rtx.h"
@@ -539,13 +540,16 @@ static void d300_a_rlt50_write(void *opaque, hwaddr off, uint64_t val,
             qemu_log_mask(LOG_UNIMP,
                           "FR-A-RLT50: RLT-CSR cs=0x%04x csl=%d div=%u "
                           "reld=%d trg=%d cn=%d inte=%d uf=%d "
-                          "clk=%llu tick_ns=%llu\n",
+                          "clk=%llu tick_ns=%llu "
+                          "outl=%d gate=%d tmo=%d\n",
                           cs, d300_rlt_csl_mode(cs), div,
                           (int)d300_rlt_reld(cs), (int)d300_rlt_trg(cs),
                           (int)d300_rlt_cnte(cs), (int)d300_rlt_inte(cs),
                           (int)d300_rlt_uf(cs),
                           (unsigned long long)s->pclk_hz,
-                          (unsigned long long)tick);
+                          (unsigned long long)tick,
+                          (int)d300_rlt_outl(cs), (int)d300_rlt_gate(cs),
+                          d300_rlt_tmo_level(cs, d300_rlt_cnte(cs), false));
         }
 
         if (cs & 0x0001u) {
@@ -1232,6 +1236,10 @@ typedef struct D300AUart {
      * D300_A_UART_SCR=1）。仅 UART1(reg_size>=16) 在 SCR(+2) 写路径输出
      * SCR-STATE 诊断；不接管既有中断仲裁；默认 scr==0 逐字节零改动。 */
     int scr;
+    /* Round 92: FR80 UART 双 FIFO 独立物理缓冲 (FIFO1/FIFO2)，默认关
+     * D300_A_UART_DUALFIFO=1；仅 UART1(reg_size>=16) 启用时生效。 */
+    int dualfifo;
+    D300UartDualFifo df;
 } D300AUart;
 
 /* 零延迟单字节映射，结果写 out[0]，恒返回 1。
@@ -1325,6 +1333,9 @@ static int64_t d300_a_uart_frame_ns(D300AUart *u)
 
 static int d300_a_uart_rx_count(D300AUart *u)
 {
+    if (u->dualfifo && u->reg_size >= 16) {
+        return d300_uart_df_count(&u->df, d300_uart_df_rx_id(u->regs[0x0e]));
+    }
     return (u->rx_tail - u->rx_head + (int)sizeof(u->rx_buf)) % (int)sizeof(u->rx_buf);
 }
 
@@ -1548,8 +1559,21 @@ static void d300_a_uart_rx_poll(D300AUart *u)
                               (unsigned)((u->regs[0] & D300_UART_SSR_ORE) != 0));
             }
         }
-        u->rx_buf[u->rx_tail] = b;
-        u->rx_tail = (u->rx_tail + 1) % (int)sizeof(u->rx_buf);
+        if (u->dualfifo && u->reg_size >= 16) {
+            int rx_id = d300_uart_df_rx_id(u->regs[0x0e]);
+            (void)d300_uart_df_push(&u->df, rx_id, b);
+            if (d300_env_on("D300_A_UART_DUALFIFO_LOG")) {
+                qemu_log_mask(LOG_UNIMP,
+                              "FR-A-UART[0x%05llx]: DUALFIFO-STATE op=rx "
+                              "fcr1=0x%02x rx_fifo=%d byte=0x%02x cnt1=%d cnt2=%d\n",
+                              (unsigned long long)u->base, u->regs[0x0e], rx_id, b,
+                              d300_uart_df_count(&u->df, 1),
+                              d300_uart_df_count(&u->df, 2));
+            }
+        } else {
+            u->rx_buf[u->rx_tail] = b;
+            u->rx_tail = (u->rx_tail + 1) % (int)sizeof(u->rx_buf);
+        }
         if (u->frii) {
             u->frii_last_ns = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
         }
@@ -1697,8 +1721,25 @@ static uint64_t d300_a_uart_read(void *opaque, hwaddr off, unsigned size)
             if (u->rx_timer) {
                 d300_a_uart_rx_poll(u);
                 if (d300_a_uart_rx_count(u) > 0) {
-                    u->regs[a] = u->rx_buf[u->rx_head];
-                    u->rx_head = (u->rx_head + 1) % (int)sizeof(u->rx_buf);
+                    if (u->dualfifo && u->reg_size >= 16) {
+                        uint8_t popb = 0;
+                        int rx_id = d300_uart_df_rx_id(u->regs[0x0e]);
+                        if (d300_uart_df_pop(&u->df, rx_id, &popb)) {
+                            u->regs[a] = popb;
+                        }
+                        if (d300_env_on("D300_A_UART_DUALFIFO_LOG")) {
+                            qemu_log_mask(LOG_UNIMP,
+                                          "FR-A-UART[0x%05llx]: DUALFIFO-STATE op=pop "
+                                          "fcr1=0x%02x rx_fifo=%d byte=0x%02x cnt1=%d cnt2=%d\n",
+                                          (unsigned long long)u->base, u->regs[0x0e], rx_id,
+                                          u->regs[a],
+                                          d300_uart_df_count(&u->df, 1),
+                                          d300_uart_df_count(&u->df, 2));
+                        }
+                    } else {
+                        u->regs[a] = u->rx_buf[u->rx_head];
+                        u->rx_head = (u->rx_head + 1) % (int)sizeof(u->rx_buf);
+                    }
                     if (u->frii) {
                         /* §24.14.2：8 时钟计数期间读 RDR → 计数清 0 重计。 */
                         uint8_t fcr1 = u->regs[0x0e];
@@ -1820,6 +1861,24 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
                               "ssr=0x%02x flags=0x%02x irq=0x%02x\n",
                               (unsigned long long)u->base, b, ssr_now,
                               flags, irq);
+            }
+            if (a == 0x0f && u->dualfifo && u->reg_size >= 16) {
+                uint8_t fcr1 = u->regs[0x0e];
+                uint8_t clr_mask = d300_uart_df_apply_fcr0(&u->df, b, fcr1);
+                int rx_id = d300_uart_df_rx_id(fcr1);
+                if ((rx_id == 1 && (clr_mask & 0x01u)) ||
+                    (rx_id == 2 && (clr_mask & 0x02u))) {
+                    u->rx_pending_irq = 0;
+                    u->tx_since_fcr = 0;
+                }
+                if (d300_env_on("D300_A_UART_DUALFIFO_LOG")) {
+                    qemu_log_mask(LOG_UNIMP,
+                                  "FR-A-UART[0x%05llx]: DUALFIFO-STATE op=fcr0 "
+                                  "fcr0=0x%02x fcr1=0x%02x clr_mask=0x%02x cnt1=%d cnt2=%d\n",
+                                  (unsigned long long)u->base, b, fcr1, clr_mask,
+                                  d300_uart_df_count(&u->df, 1),
+                                  d300_uart_df_count(&u->df, 2));
+                }
             }
             if (a == 0x0f && u->fcr_ctrl && u->reg_size >= 16) {
                 /* Round 80：FR80 FCR1:FSEL 选当前 RX FIFO 对应的 FE/FCL 位。
@@ -2088,6 +2147,9 @@ static D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
     u->rxwave = d300_env_on("D300_A_UART_RXWAVE");
     /* Round 86：FR80 SCR 控制位解码与中断使能聚合，默认关 D300_A_UART_SCR=1。 */
     u->scr = d300_env_on("D300_A_UART_SCR");
+    /* Round 92：FR80 双 FIFO 独立物理缓冲，默认关 D300_A_UART_DUALFIFO=1。 */
+    u->dualfifo = d300_env_on("D300_A_UART_DUALFIFO");
+    d300_uart_df_reset_all(&u->df);
     if (sp && sp[0]) {
         int fd = socket(AF_UNIX, SOCK_STREAM, 0);
         if (fd >= 0) {
@@ -2150,6 +2212,7 @@ static void d300_a_uart_reset(D300AUart *u)
     }
     memset(u->regs, 0, sizeof(u->regs));
     memset(u->rx_buf, 0, sizeof(u->rx_buf));
+    d300_uart_df_reset_all(&u->df);
     u->rx_head = 0;
     u->rx_tail = 0;
     u->rx_pending_irq = 0;
@@ -2439,6 +2502,11 @@ static void d300_a_init(MachineState *machine)
     if (d300_env_on("D300_A_UART_SCR")
         && d300_env_on("D300_A_UART_SCR_SELFTEST")) {
         d300_uart_scr_selftest();
+    }
+    /* Round 92：双 FIFO 独立物理缓冲一次性自检。 */
+    if (d300_env_on("D300_A_UART_DUALFIFO")
+        && d300_env_on("D300_A_UART_DUALFIFO_SELFTEST")) {
+        d300_uart_df_selftest();
     }
     /* Round 87：默认关 µITRON 事件标志语义核对（target/fr 纯函数），
      * 经真实纯函数重放 18 条 TOPPERS/ASP + RealOS 一手规格/反事实样例。 */

@@ -42,6 +42,15 @@ bool d300_rlt_cnte(uint16_t cs);
 bool d300_rlt_uf(uint16_t cs);
 bool d300_rlt_inte(uint16_t cs);
 bool d300_rlt_reld(uint16_t cs);
+bool d300_rlt_outl(uint16_t cs);
+bool d300_rlt_gate(uint16_t cs);
+
+/* 纯函数：TMO 输出电平推导（OUTL=bit5；one-shot RELD=0 计数中反相，
+ * reload RELD=1 随 toggled 翻转）。 */
+int d300_rlt_tmo_level(uint16_t cs, bool counting, bool toggled);
+
+/* 纯函数：门控计数允许判断（GATE=bit8；仅在 CNTE=1 且 !GATE 或 gate_pin_high 时计数）。 */
+bool d300_rlt_count_allowed(uint16_t cs, bool gate_pin_high);
 
 /* 纯函数：UF(bit2) 写 0 清标志、写 1 保持（W0C，与固件 RMW 清 bit2 一致）。 */
 uint16_t d300_rlt_uf_write(uint16_t old_cs, uint16_t wr_cs);
