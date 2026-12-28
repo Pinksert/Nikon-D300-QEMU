@@ -51,6 +51,7 @@
 #include "d300_uart_scr.h"
 #include "d300_uart_sync.h"
 #include "d300_uart3_ipc.h"
+#include "d300_uart3_frame.h"
 #include "d300_rlt_csr.h"
 #include "d300_rlt_uf.h"
 #include "d300_itron_flg.h"
@@ -1335,6 +1336,11 @@ typedef struct D300AUart {
      * 契约解码（默认关 D300_A_UART3_IPC=1）。仅 UART3(base==0x90) 在
      * SMR/ESCR/SCR/BGR 写路径输出 IPC3-CFG 诊断；默认 uart3_ipc==0 零改动。 */
     int uart3_ipc;
+    /* Round 104: UART3 字节级 11 字节帧滑动窗口与 0x0AD316 校验门诊断
+     * （默认关 D300_A_UART3_FRAME=1）。仅 UART3(base==0x90) 在 RX 逐字节
+     * 路径聚合、满 11 字节输出 IPC3-FRAME 诊断；默认 uart3_frame==0 零改动。 */
+    int uart3_frame;
+    D300Uart3Frame uart3_frame_st;
     /* Round 92: FR80 UART 双 FIFO 独立物理缓冲 (FIFO1/FIFO2)，默认关
      * D300_A_UART_DUALFIFO=1；仅 UART1(reg_size>=16) 启用时生效。 */
     int dualfifo;
@@ -1661,6 +1667,25 @@ static void d300_a_uart_rx_poll(D300AUart *u)
         }
         uint8_t b;
         d300_a_uart_ipc_remap(u, rx, &b);
+        if (u->uart3_frame) {
+            /* Round 104：逐字节滑窗聚合 11 字节帧并核验 0x0AD316 校验门。
+             * 仅诊断输出，不改 rx_buf/寄存器/IRQ、不伪造上游事件。 */
+            bool full = d300_uart3_frame_push(&u->uart3_frame_st, b);
+            if (full && d300_env_on("D300_A_UART3_FRAME_LOG")) {
+                const D300Uart3Frame *fs = &u->uart3_frame_st;
+                int gate = d300_uart3_frame_gate(fs->win);
+                qemu_log_mask(LOG_UNIMP,
+                              "FR-A-UART[0x%05llx]: IPC3-FRAME frame=%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x "
+                              "gate=%d frames=%llu pass=%llu fail=%llu\n",
+                              (unsigned long long)u->base,
+                              fs->win[0], fs->win[1], fs->win[2], fs->win[3],
+                              fs->win[4], fs->win[5], fs->win[6], fs->win[7],
+                              fs->win[8], fs->win[9], fs->win[10],
+                              gate, (unsigned long long)fs->frames,
+                              (unsigned long long)fs->pass,
+                              (unsigned long long)fs->fail);
+            }
+        }
         if (u->rxwave && u->reg_size >= 16
             && d300_env_on("D300_A_UART_RXWAVE_LOG")) {
             d300_a_uart_rxwave_diag(u, b);
@@ -2341,6 +2366,10 @@ static D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
     /* Round 103：FR80 UART3（A↔B IPC 链路）寄存器配置与帧契约解码，
      * 默认关 D300_A_UART3_IPC=1；仅 UART3（base==0x90）且 env 打开时诊断。 */
     u->uart3_ipc = (base == 0x00090u) && d300_env_on("D300_A_UART3_IPC");
+    u->uart3_frame = (base == 0x00090u) && d300_env_on("D300_A_UART3_FRAME");
+    if (u->uart3_frame) {
+        d300_uart3_frame_reset(&u->uart3_frame_st);
+    }
     /* Round 92：FR80 双 FIFO 独立物理缓冲，默认关 D300_A_UART_DUALFIFO=1。 */
     u->dualfifo = d300_env_on("D300_A_UART_DUALFIFO");
     d300_uart_df_reset_all(&u->df);
@@ -2713,6 +2742,12 @@ static void d300_a_init(MachineState *machine)
     if (d300_env_on("D300_A_UART3_IPC")
         && d300_env_on("D300_A_UART3_IPC_SELFTEST")) {
         d300_uart3_ipc_selftest();
+    }
+    /* Round 104：设备级一次性自检（D300_A_UART3_FRAME_SELFTEST=1），
+     * 经真实纯函数重放 10 条帧契约样例 + 1 组连续滑窗样例。 */
+    if (d300_env_on("D300_A_UART3_FRAME")
+        && d300_env_on("D300_A_UART3_FRAME_SELFTEST")) {
+        d300_uart3_frame_selftest();
     }
     /* Round 87：默认关 µITRON 事件标志语义核对（target/fr 纯函数），
      * 经真实纯函数重放 18 条 TOPPERS/ASP + RealOS 一手规格/反事实样例。 */

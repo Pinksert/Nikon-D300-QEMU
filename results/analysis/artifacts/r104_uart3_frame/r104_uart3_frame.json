@@ -1,0 +1,98 @@
+{
+  "round": 104,
+  "probe": "probe_r104_uart3_frame.py",
+  "passed": 18,
+  "total": 18,
+  "checks": [
+    {
+      "name": "静态:d300_uart3_frame.h 4 项声明齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_uart3_frame.c 一手 Table 24-6/Fig.24-13/Table 24-12 与纯函数齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:nikon_d300.c 默认关 IPC3-FRAME 接线与自检齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:hw/fr/meson.build 已纳入 d300_uart3_frame.c",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md 同步 D300_A_UART3_FRAME=1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.en.md 同步 D300_A_UART3_FRAME=1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:独立 Python 规格重放 10 条帧契约样例 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:gate 1/0/-1 三态非恒真",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:连续两帧滑窗 12 窗口 pass/fail 双态非恒真",
+      "ok": true,
+      "detail": "{'win': [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 252], 'frames': 12, 'pass': 2, 'fail': 10}"
+    },
+    {
+      "name": "动态:FR-UART3-FRAME-TEST 10 条样例逐条 PASS",
+      "ok": true,
+      "detail": "rows=10"
+    },
+    {
+      "name": "动态:10 条 C 自检样例与独立 Python 规格 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:连续滑窗样例 PASS 且 pass/fail 双态",
+      "ok": true,
+      "detail": "[('12', '2', '10', 'PASS')]"
+    },
+    {
+      "name": "动态:真实双机自然 RX 字节流产生 IPC3-FRAME 行",
+      "ok": true,
+      "detail": "frames=23 cmd02_windows=2"
+    },
+    {
+      "name": "动态:IPC3-FRAME 逐行独立滑窗+校验门重放 0 失配",
+      "ok": true,
+      "detail": "rows=23"
+    },
+    {
+      "name": "动态:自然流 gate 非恒真（通过 1 / 中间非零 0 双态）",
+      "ok": true,
+      "detail": "[0, 1]"
+    },
+    {
+      "name": "动态:自然流首字节非恒真",
+      "ok": true,
+      "detail": "['00', '01', '03', '31', '32', '67']"
+    },
+    {
+      "name": "动态:自然流存在 gate=1 且 01 00×9 FE 通过 0x0AD316 契约帧",
+      "ok": true,
+      "detail": "pass=1"
+    },
+    {
+      "name": "动态:默认关 + _FRAME_LOG=1 同刺激 0 条 IPC3-FRAME",
+      "ok": true,
+      "detail": "frames=0"
+    }
+  ]
+}
