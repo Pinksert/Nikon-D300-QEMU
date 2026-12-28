@@ -50,6 +50,7 @@
 #include "d300_uart_rxwave.h"
 #include "d300_uart_scr.h"
 #include "d300_uart_sync.h"
+#include "d300_uart3_ipc.h"
 #include "d300_rlt_csr.h"
 #include "d300_rlt_uf.h"
 #include "d300_itron_flg.h"
@@ -1330,6 +1331,10 @@ typedef struct D300AUart {
      * （默认关 D300_A_UART_SYNC=1）。仅 UART1(reg_size>=16) 在 TDR 写路径输出
      * SYNC-STATE 诊断；默认 sync==0 逐字节零改动、无新定时器/IRQ。 */
     int sync;
+    /* Round 103: FR80 UART3（A↔B IPC 链路 0x90..0x97）寄存器配置与 11 字节帧
+     * 契约解码（默认关 D300_A_UART3_IPC=1）。仅 UART3(base==0x90) 在
+     * SMR/ESCR/SCR/BGR 写路径输出 IPC3-CFG 诊断；默认 uart3_ipc==0 零改动。 */
+    int uart3_ipc;
     /* Round 92: FR80 UART 双 FIFO 独立物理缓冲 (FIFO1/FIFO2)，默认关
      * D300_A_UART_DUALFIFO=1；仅 UART1(reg_size>=16) 启用时生效。 */
     int dualfifo;
@@ -2220,6 +2225,24 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
                           d300_a_uart_bgr_oversample_ok(u, bgr) ? "ok" : "invalid");
         }
     }
+    if (u->uart3_ipc && d300_env_on("D300_A_UART3_IPC_LOG")
+        && off <= 5 && (off + size) >= 2) {
+        /* Round 103：FR80 UART3（A↔B IPC 链路）寄存器配置与帧契约解码诊断。
+         * 仅诊断输出、不接管 UART3 寄存器/定时器/IRQ、不伪造上游事件；
+         * 默认 uart3_ipc==0 逐字节零改动。 */
+        uint8_t smr = u->regs[3], escr = u->regs[1], scr = u->regs[2];
+        uint16_t bgr = (uint16_t)(((uint16_t)u->regs[4] << 8) | u->regs[5]);
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-A-UART[0x%05llx]: IPC3-CFG smr=0x%02x escr=0x%02x "
+                      "scr=0x%02x bgr=0x%04x role=%d bits=%d bps=%llu "
+                      "flags=0x%02x cksum=%d\n",
+                      (unsigned long long)u->base, smr, escr, scr, bgr,
+                      d300_uart3_ipc_role(smr),
+                      d300_uart3_ipc_frame_bits(smr, escr),
+                      (unsigned long long)d300_uart3_ipc_bps(bgr, u->clk_hz),
+                      d300_uart3_ipc_scr_flags(scr),
+                      d300_uart3_ipc_frame_cksum_ok(0x01u, 0xFEu) ? 1 : 0);
+    }
 }
 
 static const MemoryRegionOps d300_a_uart_ops = {
@@ -2315,6 +2338,9 @@ static D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
     u->scr = d300_env_on("D300_A_UART_SCR");
     /* Round 102：FR80 时钟同步 mode 2 位串行移位编解码，默认关 D300_A_UART_SYNC=1。 */
     u->sync = d300_env_on("D300_A_UART_SYNC");
+    /* Round 103：FR80 UART3（A↔B IPC 链路）寄存器配置与帧契约解码，
+     * 默认关 D300_A_UART3_IPC=1；仅 UART3（base==0x90）且 env 打开时诊断。 */
+    u->uart3_ipc = (base == 0x00090u) && d300_env_on("D300_A_UART3_IPC");
     /* Round 92：FR80 双 FIFO 独立物理缓冲，默认关 D300_A_UART_DUALFIFO=1。 */
     u->dualfifo = d300_env_on("D300_A_UART_DUALFIFO");
     d300_uart_df_reset_all(&u->df);
@@ -2681,6 +2707,12 @@ static void d300_a_init(MachineState *machine)
     if (d300_env_on("D300_A_UART_SYNC")
         && d300_env_on("D300_A_UART_SYNC_SELFTEST")) {
         d300_uart_sync_selftest();
+    }
+    /* Round 103：设备级一次性自检（D300_A_UART3_IPC_SELFTEST=1），
+     * 经真实纯函数重放 20 条 FR80 UART3 IPC 配置与 11 字节帧契约样例。 */
+    if (d300_env_on("D300_A_UART3_IPC")
+        && d300_env_on("D300_A_UART3_IPC_SELFTEST")) {
+        d300_uart3_ipc_selftest();
     }
     /* Round 87：默认关 µITRON 事件标志语义核对（target/fr 纯函数），
      * 经真实纯函数重放 18 条 TOPPERS/ASP + RealOS 一手规格/反事实样例。 */

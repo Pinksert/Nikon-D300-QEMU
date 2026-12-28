@@ -1,0 +1,103 @@
+{
+  "round": 103,
+  "probe": "probe_r103_uart3_ipc.py",
+  "passed": 19,
+  "total": 19,
+  "checks": [
+    {
+      "name": "静态:d300_uart3_ipc.h 7 项声明齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_uart3_ipc.c 一手 Table 24-6/24-8/Table 24-18/§24.4.8 与 6 纯函数+自检齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:nikon_d300.c 默认关 IPC3-CFG 接线与自检齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:hw/fr/meson.build 已纳入 d300_uart3_ipc.c",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md 同步 D300_A_UART3_IPC=1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.en.md 同步 D300_A_UART3_IPC=1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:独立 Python 规格重放 20 条 FR80 UART3 IPC 样例 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:role 主控/从属/非 mode2 三值非恒真",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:ESCR:L2L1L0 5/6/7/8/9 位宽与非法码非恒真",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:BGR b=Φ/(v+1) 与 v=0 停计数非恒真",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:SCR 控制位紧凑编码 0x83=0x07 / 0x9F=0x3F 非恒真",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:11 字节帧契约正反事实（正常/坏校验/中间非零/短帧）非恒真",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:开 D300_A_UART3_IPC_SELFTEST 自检 20 条全部存在",
+      "ok": true,
+      "detail": "got=20"
+    },
+    {
+      "name": "动态:20 条 FR-UART3-IPC-TEST 经真实纯函数 0 失配且全 PASS",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:客户机自然写 UART3 配置寄存器触发 IPC3-CFG 行",
+      "ok": true,
+      "detail": "lines=16"
+    },
+    {
+      "name": "动态:全部 IPC3-CFG 行按 FR80 纯函数重放 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:客户机自然 UART3 SMR/BGR 多值非恒真",
+      "ok": true,
+      "detail": "smrs=['00', '40', '42', '43'] bgrs=['0000', '0031'] bps=['0', '320000']"
+    },
+    {
+      "name": "动态:客户机自然 SMR=0x43 解码 mode2 主控 role=1 bits=8 bps=320000 flags=0x07",
+      "ok": true,
+      "detail": "sample=[('00090', '00', '00', '00', '0000', '-1', '0', '0', '00', '1'), ('00090', '00', '00', '00', '0000', '-1', '0', '0', '00', '1')]"
+    },
+    {
+      "name": "动态:默认关组 0 条 IPC3-CFG（默认 UART3 配置写路径逐字节零改动）",
+      "ok": true,
+      "detail": "got=0"
+    }
+  ]
+}
