@@ -49,6 +49,7 @@
 #include "d300_uart_wave.h"
 #include "d300_uart_rxwave.h"
 #include "d300_uart_scr.h"
+#include "d300_uart_sync.h"
 #include "d300_rlt_csr.h"
 #include "d300_rlt_uf.h"
 #include "d300_itron_flg.h"
@@ -1325,6 +1326,10 @@ typedef struct D300AUart {
      * D300_A_UART_SCR=1）。仅 UART1(reg_size>=16) 在 SCR(+2) 写路径输出
      * SCR-STATE 诊断；不接管既有中断仲裁；默认 scr==0 逐字节零改动。 */
     int scr;
+    /* Round 102: FR80 时钟同步 mode 2 位串行移位编解码与 SCKE/SOE/BDS 门控
+     * （默认关 D300_A_UART_SYNC=1）。仅 UART1(reg_size>=16) 在 TDR 写路径输出
+     * SYNC-STATE 诊断；默认 sync==0 逐字节零改动、无新定时器/IRQ。 */
+    int sync;
     /* Round 92: FR80 UART 双 FIFO 独立物理缓冲 (FIFO1/FIFO2)，默认关
      * D300_A_UART_DUALFIFO=1；仅 UART1(reg_size>=16) 启用时生效。 */
     int dualfifo;
@@ -1562,6 +1567,27 @@ static void d300_a_uart_wave_diag(D300AUart *u, uint8_t data)
                   d300_uart_wave_stop(escr),
                   d300_uart_wave_inv(escr) ? 1 : 0,
                   d300_uart_wave_msb_first(smr) ? 1 : 0, bits);
+}
+
+/* Round 102：FR80 MB91610 §24.4.2 Table 24-6 / §24.4.4 Table 24-8 /
+ * §24.5.2 时钟同步 mode 2 位串行移位诊断行。仅在启用新模型（u->sync）且
+ * UART1 TDR 写路径调用，输出纯函数全部输入与逐位移出位串/SCK 脉冲数供探针
+ * 确定性重放；默认关路径不调用。 */
+static void d300_a_uart_sync_diag(D300AUart *u, uint8_t data)
+{
+    uint8_t smr = u->regs[3];
+    uint8_t escr = u->regs[1];
+    char seq[16];
+    int n = d300_uart_sync_shift(smr, escr, data, seq, sizeof(seq));
+
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-A-UART[0x%05llx]: SYNC-STATE smr=0x%02x escr=0x%02x "
+                  "data=0x%02x role=%d active=%d bits=%d sck=%d seq=[%s]\n",
+                  (unsigned long long)u->base, smr, escr, data,
+                  d300_uart_sync_role(smr),
+                  d300_uart_sync_tx_active(smr) ? 1 : 0,
+                  d300_uart_sync_frame_bits(smr, escr),
+                  d300_uart_sync_sck_pulses(smr, escr), n > 0 ? seq : "-");
 }
 
 /* Round 85：FR80 MB91610 §24.5.1 Fig.24-13 / §24.4.3 Table 24-7 /
@@ -2106,6 +2132,10 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
                     && d300_env_on("D300_A_UART_WAVE_LOG")) {
                     d300_a_uart_wave_diag(u, b);
                 }
+                if (u->sync && u->reg_size >= 16
+                    && d300_env_on("D300_A_UART_SYNC_LOG")) {
+                    d300_a_uart_sync_diag(u, b);
+                }
                 if (u->ssr_tx) {
                     /* Table 24-7 / §24.5.3：写 TDR 清 TDRE/TBI、清发送中断请求。 */
                     uint8_t tx_prev = u->regs[0];
@@ -2283,6 +2313,8 @@ static D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
     u->rxwave = d300_env_on("D300_A_UART_RXWAVE");
     /* Round 86：FR80 SCR 控制位解码与中断使能聚合，默认关 D300_A_UART_SCR=1。 */
     u->scr = d300_env_on("D300_A_UART_SCR");
+    /* Round 102：FR80 时钟同步 mode 2 位串行移位编解码，默认关 D300_A_UART_SYNC=1。 */
+    u->sync = d300_env_on("D300_A_UART_SYNC");
     /* Round 92：FR80 双 FIFO 独立物理缓冲，默认关 D300_A_UART_DUALFIFO=1。 */
     u->dualfifo = d300_env_on("D300_A_UART_DUALFIFO");
     d300_uart_df_reset_all(&u->df);
@@ -2643,6 +2675,12 @@ static void d300_a_init(MachineState *machine)
     if (d300_env_on("D300_A_UART_DUALFIFO")
         && d300_env_on("D300_A_UART_DUALFIFO_SELFTEST")) {
         d300_uart_df_selftest();
+    }
+    /* Round 102：设备级一次性自检（D300_A_UART_SYNC_SELFTEST=1），
+     * 经真实纯函数重放 18 条 FR80 Table 24-6/24-8 时钟同步样例。 */
+    if (d300_env_on("D300_A_UART_SYNC")
+        && d300_env_on("D300_A_UART_SYNC_SELFTEST")) {
+        d300_uart_sync_selftest();
     }
     /* Round 87：默认关 µITRON 事件标志语义核对（target/fr 纯函数），
      * 经真实纯函数重放 18 条 TOPPERS/ASP + RealOS 一手规格/反事实样例。 */

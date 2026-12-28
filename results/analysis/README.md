@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-28） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 259 篇（含本 README；专题报告 258 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 260 篇（含本 README；专题报告 259 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r101_*` 子目录） | 158 个目录 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r102_*` 子目录） | 159 个目录 |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -614,3 +614,4 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r99_ipc_timing.md](r99_ipc_timing.md) | 13 PASS / 0 FAIL | 按 KNOWN_ISSUES.md §1 P1 首次实证时序分离为 cmd 0x03+ 推进必要条件：早期注入 `0x081622` 置 bit3 却令 IPC 停摆（0 命令帧），锚 cmd02 校验点 `0x0AD316` 待握手后投 `set_flg(4,0x2000)` → G1 解除、MOSI 首破恒 0x02 发出 `0x04`/`0x18`/`0x2c`（R98 目录 known）、b 63→115、cmd02 保真；G2 与精确 cmd 0x03 仍开放，默认路径零改动 |
 | [r100_rlt_uf.md](r100_rlt_uf.md) | 26 PASS / 0 FAIL | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) §1 第一梯队 Cypress/Infineon MB91610 FR80 手册 Ch.20 §20.1/§20.4.1/§20.6，承接 Round 88/92 遗留边界，把 TMCSR 位解码/CSL 分频诊断接到 A 侧 RLT50 真实到期路径（`d300_rlt_uf.c/.h` 5 纯函数 + `D300_A_RLT_UF=1` 默认关）：下溢置 UF(W0C)、one-shot 清 CNTE / reload 重装、中断=`INTE && UF`、CSL 分频到期周期；18 条手册样例 + 真实 QEMU 经真实写/到期回调全部 `RLT-UF` 行独立 Python 状态机重放 0 失配，Φ 16M/24M/8M 下 arm_ns 精确缩放非恒定，默认关 0 行；`-Werror` 编译全绿、265 探针 0 FAIL/75 既有 WARN、`device_vars=245`/`undocumented_device=35` 不增；默认逐字节零改动、不伪造客户机 CPU IRQ，Φ 真机未测定仍开放 |
 | [r101_cmd03_fullchain.md](r101_cmd03_fullchain.md) | 16 PASS / 0 FAIL | 按 KNOWN_ISSUES.md §1 P1 承接 R99 时序分离，用有序事件源 `evtat-on-pc=0x0AD316` 投 `set_flg(4,0x2000)`+`set_flg(9,0x1000)` 首次经固件自身代码打通 Task1 G1→G2→G3→bit3→精确 `cmd 0x03` 全链，实证 **G2 flag9 `0x1000` 为咽喉**（仅 G1 反事实无 `0x03`；G3 自然通过）；`0x09DF96` bit3 置位、`0x0ACE44` 装载 `0x3`、MOSI 首现 0x03、cmd02 窗口保真；诊断反事实非自然外设源，默认路径零改动 |
+| [r102_uart_sync_mode2.md](r102_uart_sync_mode2.md) | 20 PASS / 0 FAIL | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) §1 第一梯队 Cypress/Infineon MB91610 FR80 手册 Ch.24 §24.4.2 Table 24-6 / §24.4.4 Table 24-8 / §24.5.2，闭环 R81/R84「BDS/SCKE 未落到逐位波形引擎、mode 2 主从切换未建模」边界并服务 P1 §1 A↔B IPC 链路语义，落地 A-CPU UART1 时钟同步 mode 2 位串行移位编解码与 SCKE/SOE/BDS 门控 7 纯函数默认关模型（`d300_uart_sync.c/.h`，`D300_A_UART_SYNC=1`）：mode 2 帧仅含 5..9 位数据、BDS 定位序、INV 定极性、SCKE 主控输出帧位数个 SCK、SOE 仅门控 TX 引脚；19 条手册/固件样例 + 客户机自然 2 条 `SYNC-STATE`（`smr=0x4F`/`escr=0x00`/`role=1`/`bits=8`/`sck=8`/`data=[0x00,0x05]`）按独立纯函数重放 0 失配，默认关 0 行。`-Werror` 编译全绿、267 探针 0 FAIL/75 既有 WARN、`device_vars=248`/`undocumented_device=35` 不增；同轮闭环修复 R89 遗留 R76 探针正则 `tx=%d` 回归 |

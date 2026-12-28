@@ -62,7 +62,8 @@ TEST_RE = re.compile(
 )
 FETCH_RE = re.compile(
     r"FR-TBR: vec=0x([0-9a-fA-F]{2}) tbr=0x([0-9a-fA-F]{8}) "
-    r"slot=0x([0-9a-fA-F]{8}) isr=0x([0-9a-fA-F]{8}) fixed=([01])"
+    r"slot=0x([0-9a-fA-F]{8}) isr=0x([0-9a-fA-F]{8}) "
+    r"tx=(\d+) fixed=([01])"
 )
 
 TBR_A = 0x000FFC00
@@ -305,24 +306,24 @@ def dynamic_checks():
         "fetch_count": len(fetches),
         "fetches": [{"vec": int(v, 16), "tbr": int(tb, 16),
                      "slot": int(sl, 16), "isr": int(isr, 16),
-                     "fixed": int(fx)}
-                    for v, tb, sl, isr, fx in fetches[:40]],
+                     "tx": int(tx), "fixed": int(fx)}
+                    for v, tb, sl, isr, tx, fx in fetches[:40]],
     }
     rep.check("动态:d300-a 客户机自然 EIT 触发 FR-TBR 取址",
               len(fetches) >= 1, f"fetch_count={len(fetches)}")
     bad_fetch = []
-    for v, tb, sl, isr, fx in fetches:
+    for v, tb, sl, isr, tx, fx in fetches:
         vec, tbr, slot = int(v, 16), int(tb, 16), int(sl, 16)
         want_isr = fw_word(FW_A, BASE_A, slot)
-        if slot != vct_addr(tbr, vec, 0) or fx != "0" \
+        if slot != vct_addr(tbr, vec, 0) or fx != "0" or int(tx) != 0 \
                 or (want_isr is not None and int(isr, 16) != want_isr):
-            bad_fetch.append((v, tb, sl, isr, fx, want_isr))
-    rep.check("动态:自然 FR-TBR 每行 slot/isr/fixed 与 A 固件向量表 0 失配",
+            bad_fetch.append((v, tb, sl, isr, tx, fx, want_isr))
+    rep.check("动态:自然 FR-TBR 每行 slot/isr/tx/fixed 与 A 固件向量表 0 失配",
               not bad_fetch, bad_fetch[:5])
-    vecs = {int(v, 16) for v, tb, sl, isr, fx in fetches}
+    vecs = {int(v, 16) for v, tb, sl, isr, tx, fx in fetches}
     rep.check("动态:自然取址覆盖 vec 0x18 与 0x3F 且非恒真（不同槽地址）",
               {0x18, 0x3F}.issubset(vecs)
-              and len({int(sl, 16) for v, tb, sl, isr, fx in fetches}) >= 2,
+              and len({int(sl, 16) for v, tb, sl, isr, tx, fx in fetches}) >= 2,
               sorted(hex(v) for v in vecs))
 
     # 4) 默认关零回归

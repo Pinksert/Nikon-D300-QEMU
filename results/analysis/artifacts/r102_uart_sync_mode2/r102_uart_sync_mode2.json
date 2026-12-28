@@ -1,0 +1,397 @@
+{
+  "round": 102,
+  "topic": "FR80 MB91610 UART clock-synchronous mode 2 bit-serial shift codec / SCKE/SOE/BDS",
+  "spec": "MB91610 FR80 Hardware Manual Ch.24 §24.4.2 Table 24-6 / §24.4.4 Table 24-8 / §24.5.2",
+  "pass": 20,
+  "fail": 0,
+  "static": {
+    "manual_vectors": 19
+  },
+  "dynamic": {
+    "selftest": {
+      "test_count": 19,
+      "tests": [
+        {
+          "tag": "fw_smr4f_data00",
+          "smr": 79,
+          "escr": 0,
+          "data": 0,
+          "role": 1,
+          "bits": 8,
+          "sck": 8,
+          "seq": "00000000",
+          "dec": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fw_smr4f_data03",
+          "smr": 79,
+          "escr": 0,
+          "data": 3,
+          "role": 1,
+          "bits": 8,
+          "sck": 8,
+          "seq": "00000011",
+          "dec": 3,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fw_smr4f_data05",
+          "smr": 79,
+          "escr": 0,
+          "data": 5,
+          "role": 1,
+          "bits": 8,
+          "sck": 8,
+          "seq": "00000101",
+          "dec": 5,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fw_smr4f_dataa5",
+          "smr": 79,
+          "escr": 0,
+          "data": 165,
+          "role": 1,
+          "bits": 8,
+          "sck": 8,
+          "seq": "10100101",
+          "dec": 165,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "fw_smr4f_datab4",
+          "smr": 79,
+          "escr": 0,
+          "data": 180,
+          "role": 1,
+          "bits": 8,
+          "sck": 8,
+          "seq": "10110100",
+          "dec": 180,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "bds0_lsb_datab4",
+          "smr": 75,
+          "escr": 0,
+          "data": 180,
+          "role": 1,
+          "bits": 8,
+          "sck": 8,
+          "seq": "00101101",
+          "dec": 180,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "bds0_lsb_data03",
+          "smr": 75,
+          "escr": 0,
+          "data": 3,
+          "role": 1,
+          "bits": 8,
+          "sck": 8,
+          "seq": "11000000",
+          "dec": 3,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "slave_scke0_dataa5",
+          "smr": 77,
+          "escr": 0,
+          "data": 165,
+          "role": 0,
+          "bits": 8,
+          "sck": 0,
+          "seq": "10100101",
+          "dec": 165,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "soe0_data05",
+          "smr": 78,
+          "escr": 0,
+          "data": 5,
+          "role": 1,
+          "bits": 8,
+          "sck": 8,
+          "seq": "00000101",
+          "dec": 5,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "inv1_dataa5",
+          "smr": 79,
+          "escr": 32,
+          "data": 165,
+          "role": 1,
+          "bits": 8,
+          "sck": 8,
+          "seq": "01011010",
+          "dec": 165,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "inv1_bds0_data03",
+          "smr": 75,
+          "escr": 32,
+          "data": 3,
+          "role": 1,
+          "bits": 8,
+          "sck": 8,
+          "seq": "00111111",
+          "dec": 3,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "len5_data1f",
+          "smr": 79,
+          "escr": 1,
+          "data": 31,
+          "role": 1,
+          "bits": 5,
+          "sck": 5,
+          "seq": "11111",
+          "dec": 31,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "len6_data2a",
+          "smr": 79,
+          "escr": 2,
+          "data": 42,
+          "role": 1,
+          "bits": 6,
+          "sck": 6,
+          "seq": "101010",
+          "dec": 42,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "len7_data55",
+          "smr": 79,
+          "escr": 3,
+          "data": 85,
+          "role": 1,
+          "bits": 7,
+          "sck": 7,
+          "seq": "1010101",
+          "dec": 85,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "len9_data1ff",
+          "smr": 79,
+          "escr": 4,
+          "data": 255,
+          "role": 1,
+          "bits": 9,
+          "sck": 9,
+          "seq": "011111111",
+          "dec": 255,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "len_bad_101",
+          "smr": 79,
+          "escr": 5,
+          "data": 255,
+          "role": 1,
+          "bits": 0,
+          "sck": 0,
+          "seq": "-",
+          "dec": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "mode0_async_no",
+          "smr": 15,
+          "escr": 0,
+          "data": 165,
+          "role": -1,
+          "bits": 0,
+          "sck": 0,
+          "seq": "-",
+          "dec": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "mode1_async_no",
+          "smr": 47,
+          "escr": 0,
+          "data": 165,
+          "role": -1,
+          "bits": 0,
+          "sck": 0,
+          "seq": "-",
+          "dec": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "mode4_i2c_no",
+          "smr": 143,
+          "escr": 0,
+          "data": 165,
+          "role": -1,
+          "bits": 0,
+          "sck": 0,
+          "seq": "-",
+          "dec": 0,
+          "verdict": "PASS"
+        }
+      ]
+    },
+    "on": {
+      "state_count": 2,
+      "samples": [
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 5,
+          "role": 1,
+          "active": 1,
+          "bits": 8,
+          "sck": 8,
+          "seq": "00000101"
+        },
+        {
+          "base": "00080",
+          "smr": 79,
+          "escr": 0,
+          "data": 0,
+          "role": 1,
+          "active": 1,
+          "bits": 8,
+          "sck": 8,
+          "seq": "00000000"
+        }
+      ],
+      "smr_dist": [
+        79
+      ],
+      "escr_dist": [
+        0
+      ],
+      "data_dist": [
+        0,
+        5
+      ],
+      "seq_dist_count": 2,
+      "role_values": [
+        1
+      ],
+      "bits_values": [
+        8
+      ],
+      "sck_values": [
+        8
+      ]
+    },
+    "off": {
+      "sync_state_lines": []
+    }
+  },
+  "checks": [
+    {
+      "name": "静态:d300_uart_sync.h 时钟同步纯函数声明齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_uart_sync.c 一手 Table 24-6/24-8/§24.5.2 锚点与 7 纯函数齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:nikon_d300.c A-CPU UART 默认关 SYNC 接线齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:hw/fr/meson.build 已纳入 d300_uart_sync.c",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_SYNC",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_SYNC_LOG",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_SYNC_SELFTEST",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:独立 Python 规格重放 19 条 FR80 时钟同步样例 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:BDS 位序在 0xB4 非回文数据上产生不同移出串（反事实非恒真）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:ESCR:INV 逐位反相且采样正确去极性（非恒真）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:SCKE 主控输出帧位数个 SCK 脉冲、从属为 0（非恒真）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:SOE 仅门控 TX 引脚、不门控接收移位采样（非恒真）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:仅 mode2 构成时钟同步帧，异步/I2C/非法宽度/长度不符返回 0（反事实）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:开 D300_A_UART_SYNC 自检重放全部 19 条手册/固件样例",
+      "ok": true,
+      "detail": "got=19 expect=19"
+    },
+    {
+      "name": "动态:19 条 FR-UART-SYNC-TEST 经真实纯函数 0 失配且往返解码一致",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:客户机自然写 UART1 TDR 触发 SYNC-STATE 行",
+      "ok": true,
+      "detail": "state_count=2"
+    },
+    {
+      "name": "动态:全部 SYNC-STATE 行按 FR80 时钟同步纯函数重放 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:客户机自然 TDR 数据多值非恒真",
+      "ok": true,
+      "detail": "data_dist=[0, 5]"
+    },
+    {
+      "name": "动态:客户机自然移出位串多值非恒真",
+      "ok": true,
+      "detail": "seq_dist_count=2"
+    },
+    {
+      "name": "动态:默认关组 0 条 SYNC-STATE（默认 TDR 写路径逐字节零改动）",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}
