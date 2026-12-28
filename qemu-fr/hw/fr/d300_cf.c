@@ -124,6 +124,10 @@ typedef struct D300CFState {
     int tick_kick;
     unsigned tick_inject_vec;
     int tick_inject_at;
+    bool test_pwr;
+    int test_ipc50_at;
+    bool cd_irq_en;
+    int64_t cd_delay_ms_raw;
     QEMUTimer *dma_irq_timer;
     uint32_t err_on_write;
     uint32_t write_cmd_count;
@@ -191,32 +195,23 @@ static void cf_tick_cb(void *opaque)
         qemu_log_mask(LOG_UNIMP,
                       "FR-TICK: vec=0x%02X lvl=%u (#%d)\n",
                       vec, s->tick_lvl, s->tick_count);
-        if (s->tick_count == 10 && d300_env_on("D300_TEST_PWR")) {
+        if (s->tick_count == 10 && s->test_pwr) {
             uint8_t pwr = 0x80;
             cpu_physical_memory_write(0x9F58D09Bu, &pwr, 1);
             qemu_log_mask(LOG_UNIMP, "FR-TEST-PWR: set 0x9F58D09B = 0x80 at tick #10\n");
         }
-        {
-            const char *ipc50_s = getenv("D300_TEST_IPC50");
-            if (ipc50_s && ipc50_s[0] && strcmp(ipc50_s, "0") != 0) {
-                int at = (int)strtol(ipc50_s, NULL, 0);
-                if (at <= 0) {
-                    at = 1;
-                }
-                if (s->tick_count == at) {
-                    uint8_t b98 = 0x80;
-                    uint8_t b8f = 0x01;
-                    uint8_t b73 = 0x00;
-                    cpu_physical_memory_write(0x9F58D098u, &b98, 1);
-                    cpu_physical_memory_write(0x9F58D08Fu, &b8f, 1);
-                    cpu_physical_memory_read(0x9F58D873u, &b73, 1);
-                    b73 |= 0x10u;
-                    cpu_physical_memory_write(0x9F58D873u, &b73, 1);
-                    qemu_log_mask(LOG_UNIMP,
-                                  "FR-TEST-IPC50: set 0x9F58D098=0x80 0x9F58D08F=0x01 0x9F58D873=0x%02x at tick #%d\n",
-                                  b73, s->tick_count);
-                }
-            }
+        if (s->test_ipc50_at > 0 && s->tick_count == s->test_ipc50_at) {
+            uint8_t b98 = 0x80;
+            uint8_t b8f = 0x01;
+            uint8_t b73 = 0x00;
+            cpu_physical_memory_write(0x9F58D098u, &b98, 1);
+            cpu_physical_memory_write(0x9F58D08Fu, &b8f, 1);
+            cpu_physical_memory_read(0x9F58D873u, &b73, 1);
+            b73 |= 0x10u;
+            cpu_physical_memory_write(0x9F58D873u, &b73, 1);
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-TEST-IPC50: set 0x9F58D098=0x80 0x9F58D08F=0x01 0x9F58D873=0x%02x at tick #%d\n",
+                          b73, s->tick_count);
         }
         fr_request_irq(g_cf_ser50->env, vec, s->tick_lvl);
     }
@@ -782,14 +777,10 @@ static void d300_cf_write(void *opaque, hwaddr off, uint64_t val,
             s->regs[a] = b;
             /* Card-detect IRQ enable (0x40) with card present: delay CD IRQ via D300_CF_CD_DELAY_MS */
             if ((b & 0x40) && !(prev & 0x40) &&
-                s->present && d300_env_on("D300_CF_CD_IRQ") && g_cf_ser50) {
+                s->present && s->cd_irq_en && g_cf_ser50) {
                 s->regs[CF_R_IRQ_CLR] |= 0x08;
                 if (s->cmd_irq_timer) {
-                    const char *cd_ms = getenv("D300_CF_CD_DELAY_MS");
-                    int64_t ms = (cd_ms && cd_ms[0]) ? strtoll(cd_ms, NULL, 0) : 15;
-                    if (ms < 1) {
-                        ms = 1;
-                    }
+                    int64_t ms = (s->cd_delay_ms_raw > 0) ? s->cd_delay_ms_raw : 15;
                     int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
                     timer_mod(s->cmd_irq_timer, now + ms * 1000000LL);
                 } else {
@@ -984,15 +975,11 @@ static void d300_cf_reset(void *opaque)
     }
     if (s->present) {
         cf_build_cis(s);
-        if (d300_env_on("D300_CF_CD_IRQ")) {
+        if (s->cd_irq_en) {
             /* +0x103 bit3 (0x08): CF card-detect IRQ checked by 0x001A4902 */
             s->regs[CF_R_IRQ_CLR] |= 0x08;
             if (s->cmd_irq_timer) {
-                const char *cd_ms = getenv("D300_CF_CD_DELAY_MS");
-                int64_t ms = (cd_ms && cd_ms[0]) ? strtoll(cd_ms, NULL, 0) : 2;
-                if (ms < 1) {
-                    ms = 1;
-                }
+                int64_t ms = (s->cd_delay_ms_raw > 0) ? s->cd_delay_ms_raw : 2;
                 int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
                 timer_mod(s->cmd_irq_timer, now + ms * 1000000LL);
             }
@@ -1028,6 +1015,14 @@ static void d300_cf_one(MachineState *machine, hwaddr base, int ch,
     s->rw = rw;
     s->verbose = d300_env_on("D300_CF_LOG");
     s->async_irq = d300_env_on("D300_CF_ASYNC");
+    s->cd_irq_en = d300_env_on("D300_CF_CD_IRQ");
+    {
+        const char *cd_ms = getenv("D300_CF_CD_DELAY_MS");
+        if (cd_ms && cd_ms[0]) {
+            int64_t ms = strtoll(cd_ms, NULL, 0);
+            s->cd_delay_ms_raw = (ms < 1) ? 1 : ms;
+        }
+    }
     {
         const char *d = getenv("D300_CF_DELAY_US");
         int64_t us = (d && d[0]) ? strtoll(d, NULL, 0) : 50;
@@ -1058,6 +1053,14 @@ static void d300_cf_one(MachineState *machine, hwaddr base, int ch,
         {
             const char *kick_s = getenv("D300_TIMER_KICK");
             const char *inj_s = getenv("D300_TICK_INJECT");
+            s->test_pwr = d300_env_on("D300_TEST_PWR");
+            {
+                const char *ipc50_s = getenv("D300_TEST_IPC50");
+                if (ipc50_s && ipc50_s[0] && strcmp(ipc50_s, "0") != 0) {
+                    int at = (int)strtol(ipc50_s, NULL, 0);
+                    s->test_ipc50_at = (at <= 0) ? 1 : at;
+                }
+            }
             s->tick_kick = (kick_s && kick_s[0]) ? (int)strtol(kick_s, NULL, 0) : 0;
             s->tick_inject_vec = 0;
             s->tick_inject_at = 0;

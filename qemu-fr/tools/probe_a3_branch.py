@@ -29,6 +29,7 @@
 """
 import argparse
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -92,8 +93,8 @@ def mnem(pc, fw):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--qemu", default=os.path.expanduser(
-        "qemu-system-fr"))
+    ap.add_argument("--qemu", default=os.environ.get(
+        "QEMU", shutil.which("qemu-system-fr") or "qemu-system-fr"))
     ap.add_argument("--steps", type=int, default=205000)
     args = ap.parse_args()
 
