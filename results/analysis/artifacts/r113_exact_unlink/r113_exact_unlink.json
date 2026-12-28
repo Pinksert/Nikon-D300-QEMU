@@ -1,0 +1,87 @@
+{
+  "round": 113,
+  "source": "KNOWN_ISSUES.md §1 P1 — exact PC observation corrects false-negative dequeue count",
+  "passed": 11,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态:B 0x12E6A2 = ldi:32 #0x124F7A(list_unlink) + 0x12E6A8 call:d r12",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:B 0x124F7A 是 list_unlink 入口（ldi:8 #0x4, r13; ld r4,r0）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:B 出队门 0x12E69A btsth #0x8 + 0x12E69C beq 跳过出队",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:B 入队 0x12E6F8 入口 + 0x12E72E borh #0x8 置位",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "SPEC",
+      "info": "精确 PC 观测 fr-cpu.reglog-on-pc=0x12E6A2 才反映真实执行；普通 b.log 不含指令地址"
+    },
+    {
+      "name": "DYNAMIC_sb_unlink",
+      "info": "b=375 xfers=355 exact_pc=6 str_0x12E6A2=0"
+    },
+    {
+      "name": "DYNAMIC_sb_fn",
+      "info": "b=375 xfers=355 exact_pc=6 str_0x12E6A2=0"
+    },
+    {
+      "name": "DYNAMIC_sb_gate",
+      "info": "b=375 xfers=355 exact_pc=13 str_0x12E6A2=0"
+    },
+    {
+      "name": "DYNAMIC_base_unlink",
+      "info": "b=206 xfers=149 exact_pc=0 str_0x12E6A2=0"
+    },
+    {
+      "name": "动态:方案 B 精确 PC 观测 0x12E6A2 自然命中 6 次（与入队 6 次一致）",
+      "pass": true,
+      "detail": "{'exact_pc': 6}"
+    },
+    {
+      "name": "动态:方案 B list_unlink 函数入口 0x124F7A 同样命中 6 次（交叉确认）",
+      "pass": true,
+      "detail": "{'fn': 6, 'call': 6}"
+    },
+    {
+      "name": "动态:假阴性对照——普通 b.log 字符串搜 0x12E6A2 为 0，而精确 PC 为 6",
+      "pass": true,
+      "detail": "{'str': 0, 'exact': 6}"
+    },
+    {
+      "name": "动态:反事实——base 无 SPI_GATE 时 0x12E6A2 精确 PC 为 0",
+      "pass": true,
+      "detail": "{'base': 0, 'schemeB': 6}"
+    },
+    {
+      "name": "动态:MISO 出现 B→A cmd 0x0B 与互补校验 0xEF",
+      "pass": true,
+      "detail": "{'0x0B': 1, '0xEF': 1}"
+    },
+    {
+      "name": "动态:A 侧 UART3 vec=0x24 RX 中断自然触发（应答已被 A 接收）",
+      "pass": true,
+      "detail": "{'rx_irq': 363}"
+    },
+    {
+      "name": "DYNAMIC_timing",
+      "info": "gate_steps=[12998659361, 13765311441, 14451080816] ... count=13"
+    },
+    {
+      "name": "动态:出队门 0x12E69A 命中 13 次且远晚于早期入队（steps>1e9）",
+      "pass": true,
+      "detail": "{'gate_hits': 13, 'first_steps': [12998659361, 13765311441]}"
+    }
+  ]
+}

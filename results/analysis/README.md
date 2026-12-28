@@ -6,7 +6,7 @@
 
 | 路径 | 内容 | 当前数量（2026-12-28） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 267 篇（含本 README；专题报告 266 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 268 篇（含本 README；专题报告 267 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
 | `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r111_*` 子目录） | 163 个目录 |
@@ -622,3 +622,4 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r110_miso_fifo.md](r110_miso_fifo.md) | 12 PASS / 0 FAIL | 承接 r117_zack1_trace 定位 `d300_ctr5c.c` 自时钟连发 7 字节覆盖桥接器单字节 `miso_latch` 根因，落地方案 A 默认关 `d300_ab_bridge.py` `miso_fifo` 轻量 FIFO（`--spi-selftest` 24→30、默认 False 零改动）；真实双机对照 FIFO=True 消除 `00/01` 交替、MISO 完整送达 `01 03 31 31 31 68 00 00`、b 206→375/A 复位 36→21，但 `0x12E6A2` 出队仍 0、MOSI `cmd 0x03`/`0x2C` 消失，方案 B 待评估；274 探针 0 FAIL/75 既有 WARN |
 | [r111_tx_irq_spi_gate.md](r111_tx_irq_spi_gate.md) | 11 PASS / 0 FAIL | 方案 B 默认关 `D300_CTR5C_TX_IRQ_SPI_GATE=1` + `tx_bytes_sent`（c01 前 8 字节自时钟、`>=8` 后停自时钟改由 A SPI RX 字节逐拍驱动 B vec 0x1B），真实双机四组对照：同时保住 MOSI `cmd 0x03`/`0x2C` 与 MISO 完整 `01 03 31 31 31 68 00 00`、xfers 149→355，但 A-CPU 复位 54、`0x12E6A2` 出队四组均 0；`-Werror` 全绿、275 探针 0 FAIL/75 既有 WARN、`device_vars=259`/`undocumented_device=35`，默认路径零改动 |
 | [r112_reset_and_dequeue.md](r112_reset_and_dequeue.md) | 14 PASS / 0 FAIL | P1 §1 定位 A-CPU 主动复位 UART3 与 B 侧 `0x12E6A2` 自然出队两条条件：A 侧 18 复位簇均由固件 `vec=0x3F` 调度触发、前置 `vec=0x24` RX cnt=5 链与 RLT50 500ms 超时臂（写站点 `0x0AD5F8..0x0AD660`）；B 侧 `0x12E674` 自然调用 13 次、`0x12E69A btsth #0x8,[r8+9]` 13 次全 0 跳过 `0x12E6A2`，根因为出队请求 7 个 cmd 从未入队、bit8 仅由 `0x12E72E` 对 6 个 B 自生成 cmd 置位；未改 C/H、默认路径零改动、276 探针 0 FAIL |
+| [r113_exact_unlink.md](r113_exact_unlink.md) | 11 PASS / 0 FAIL | P1 §1 精确 PC 观测纠正持续多轮的 B→A 出队假阴性：普通 `-d unimp` 日志不含指令地址故字符串搜 `0x12E6A2` 恒 0；`fr-cpu.reglog-on-pc=0x12E6A2` 下方案 B 的 `0x12E6A2` 与 `0x124F7A`(list_unlink) 均自然命中 6 次（与入队 6 次一致，base/方案A 为 0），B CTR5C 发 `0x0B`/`0x05`+互补校验 `0xEF`，MISO 出现应答帧与 C01 载荷，A `vec=0x24` RX 363 次；修正 Round 112 时序结论；未改 C/H、默认路径零改动、277 探针 0 FAIL |
