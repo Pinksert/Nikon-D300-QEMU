@@ -19,8 +19,8 @@
 | 指令语义 | 168/168 编码覆盖；A/B 黄金快照 35/35 逐位一致；检查点 13/13（共模契约边界见 README） | [`README.md`](README.md)「证据边界」 |
 | 自然启动 | `d300-b` 推荐组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；其余任务 dormant/等外部事件 | [`README.md`](README.md)、[`qemu-fr/docs/code-review-handover.md`](qemu-fr/docs/code-review-handover.md) |
 | 屏幕/UI | 180 个真实固件上下文 640×480 8bpp 屏幕、Web 控制台 + live-cmd（71 状态 / 768 绑定） | [`results/analysis/README.md`](results/analysis/README.md)、[`ui_gallery.html`](results/analysis/ui_gallery.html) |
-| 专题报告 | **250 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r89_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
-| 最近提交 | Round 92–94（依据 [`d300-open-source-references.md`](docs/d300-open-source-references.md) 第一梯队 Cypress/Infineon MB91610 FR80 手册 Ch.24，新增 `d300_uart_dualfifo.c/.h` UART 双 FIFO 独立物理缓冲 `D300_A_UART_DUALFIFO`；`d300_rlt_csr.c/.h` 补 OUTL/GATE/TMO 语义；`d300_ab_bridge.py` 新增只读 `decode_c01_payload` 与 `--spi-trace-c01`，`--spi-selftest` 24/24，三处自检全 PASS，默认路径零改动，见 [`r92_uart_dualfifo.md`](results/analysis/r92_uart_dualfifo.md)）；`audit_boundaries.py` `device_vars=240`/`undocumented_device=35` | `git log` |
+| 专题报告 | **252 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r95_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
+| 最近提交 | Round 95（依据 [`d300-open-source-references.md`](docs/d300-open-source-references.md) 第一梯队 Cypress/Infineon MB91610 FR80 手册 Ch.24 §24.4.7/§24.4.8/§24.5 Table 24-12/§24.21.10 Table 24-46，补全 `d300_uart_dualfifo.c/.h` UART 双 FIFO 的 TX 侧独立发送调度：6 纯函数 + `D300UartDfTxPolicy`、TDR/移位/FCR0 三处接线、自检 9→16 组；`probe_r95_uart_tx_sched.py` 17 PASS，真实 UART1 自然 `05 00` 流量下全部 `DUALFIFO-STATE` 行独立状态机重放 0 失配，默认路径零改动，见 [`r95_uart_tx_sched.md`](results/analysis/r95_uart_tx_sched.md)）；前次 Round 92–94（UART 双 FIFO 物理缓冲、RLT50 OUTL/GATE/TMO、C01 载荷解码）；`audit_boundaries.py` `device_vars=240`/`undocumented_device=35` 不增 | `git log` |
 
 > 历史结论中“QEMU 跑不了”“frbox 没有 gdbstub”“像素输出未接上”“覆盖率 0.144%”等只描述
 > 早期阶段，不再代表当前树；逐条校准与原文见归档。
@@ -115,7 +115,8 @@
   （`D300_A_UART_BGR_TIMING=1`/`D300_A_UART_CLK_HZ`，实测 UART0/1/3 BGR
   `0x1457`/`0x000f`/`0x0031` 纳入 10 位帧时长驱动 RX/TX 定时器，`probe_r68_uart_bgr_timing.py`
   **10 PASS / 0 FAIL**，见 [`r68_uart_bgr_timing.md`](results/analysis/r68_uart_bgr_timing.md)）。Round 70 补异步过采样下限门控（`D300_A_UART_BGR_OVERSAMPLE`/`D300_A_UART_BGR_MIN_V`，`probe_r70_bgr_oversample.py` **8 PASS / 0 FAIL**）。Round 71 依据同 CPU 家族 FR80 MB91610 Series Hardware Manual（CM71-10148 / 002-04478 Rev.*A）Ch.24 §24.4.7–24.4.9 / §24.5 Table 24-12，为 A-CPU UART1（`0x00080..0x0008F`）接收 FIFO 触发级补默认关相等匹配模型（`D300_A_UART_FIFO_FBYTE=1`，FCR1(+0x0e) FSEL 选 FIFO/FBYTE、FCR0(+0x0f) FE 门控，判 `cnt==target` 而非 `>=`；固件 `0x0008e=0x04`/`0x0008c=0x02`/`0x0008f=0x0f` 与 `thresh=2` 对齐；`probe_r71_uart_fbyte_trig.py` **13 PASS / 0 FAIL**，含 5 字节突发 `match=ne` 不触发 IRQ 的反事实，见 [`r71_uart_fbyte_trig.md`](results/analysis/r71_uart_fbyte_trig.md)）。
-  **仍开放**：Round 84/85 已以逐位逻辑电平引擎覆盖 TX/RX 起始/停止/校验/反相/位序与 PE/FRE 误码检测，但脱离虚拟时钟的自主逐位电压/边沿定时引擎与真机停止位级时序仍未建模；位周期与 Φ 是模型旋钮，
+  Round 92–94 依据同手册 Ch.24 §24.4.7 FCR1:FSEL / §24.4.8 FCR0:FE/FCL / Table 24-9 落地 UART 双 FIFO 独立物理缓冲（`d300_uart_dualfifo.c/.h`，`D300_A_UART_DUALFIFO=1`，FIFO1/FIFO2 各 64 字节环形缓冲，自检 9 组，见 [`r92_uart_dualfifo.md`](results/analysis/r92_uart_dualfifo.md)）；Round 95 补全 TX 侧独立发送调度（Ch.24 §24.4.7 FCR1:FDRQ/FTIE、§24.5 Table 24-12、§24.21.10 Table 24-46，新增 6 纯函数 + `D300UartDfTxPolicy`，TDR 写按选中 TX FIFO 的 FEx 门控入队、移位启动出队、FDRQ=选中 TX FIFO 使能且非空、发送中断=FTIE&&FDRQ、`d300_uart_df_tx_cleared_on_fcr0` 联合 fcr0+fcr1 门控，自检 9→16 组；`probe_r95_uart_tx_sched.py` **17 PASS / 0 FAIL**，真实 `d300-a` UART1 EEPROM 自然 `05 00` 流量下全部 `DUALFIFO-STATE` 行经独立 Python 状态机逐行重放 0 失配、默认关 0 行，见 [`r95_uart_tx_sched.md`](results/analysis/r95_uart_tx_sched.md)）。
+  **仍开放**：Round 84/85 已以逐位逻辑电平引擎覆盖 TX/RX 起始/停止/校验/反相/位序与 PE/FRE 误码检测，Round 95 已补全 TX 侧双 FIFO 调度与 FDRQ/FTIE 策略推导，但脱离虚拟时钟的自主逐位电压/边沿定时引擎与真机停止位级时序仍未建模、TX FIFO 未与真实移位寄存器电压/边沿绑定；位周期与 Φ 是模型旋钮，
   D300 真机 Φ 未测定、分频公式未做硅级验证；稀疏边沿下看门狗可误报。
 - **SER50 固件引用核对**：`B3000111.bin` 共 93 处 `ldi:32` 引用 `0x50000000..0x50000020` /
   `0x50000100..0x50000110`，无标准异步 UART 波特率分频寄存器证据，维持 `D300_SER50_BAUD_HZ`

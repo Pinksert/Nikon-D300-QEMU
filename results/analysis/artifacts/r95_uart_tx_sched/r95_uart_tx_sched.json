@@ -1,0 +1,101 @@
+{
+  "round": 95,
+  "source": "Cypress/Infineon MB91610 FR80 Hardware Manual Ch.24 (002-04478 Rev.*A)",
+  "passed": 17,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态:d300_uart_dualfifo.c 9 处 TX 调度锚点齐全",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_uart_dualfifo.h 宏/策略结构齐全",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:nikon_d300.c 三处 TX 接线",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:meson.build 已含 d300_uart_dualfifo.c",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:中英 env 文档同步 Round 95",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:自检 16 组（10..16 为 TX 调度）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:FR80 FSEL 路由 TX/RX 编号相反",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:FSEL=0 + FE1=1 FDRQ=1、FTIE=0 无中断、FTIE=1 有中断",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:FSEL=1 + FE2=1 路由到 FIFO2 且 FDRQ/中断成立",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:FSEL 切换反事实（FIFO1 空 → 切 FSEL=0 后 FDRQ=0）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:FEx=0 门控反事实（FE1=0 + FSEL=0 → FDRQ=0；FE2=1 + FSEL=1 → FDRQ=1）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:FCL 仅清选中 TX FIFO 的 FCR0 策略（10 例真值表）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "SPEC",
+      "info": "FR80 Table 24-9/24-12/24-46 TX 侧独立调度与 FCR0/FCR1 联合策略"
+    },
+    {
+      "name": "动态:自检 FR-UART-DUALFIFO-TEST PASS fails=0",
+      "pass": true,
+      "detail": "[('PASS', '0')]"
+    },
+    {
+      "name": "动态:UART1 自然流量产生 05 00 EEPROM 命令（非 0）",
+      "pass": true,
+      "detail": "05000500030000000000000000000000"
+    },
+    {
+      "name": "动态:DUALFIFO-STATE 行覆盖 op=tx/tx-shift/fcr0/rx/pop 五类",
+      "pass": true,
+      "detail": "{'fcr0': 98, 'tx': 60, 'rx': 4, 'tx-shift': 24, 'pop': 2}"
+    },
+    {
+      "name": "动态:188 条 DUALFIFO-STATE 行按独立状态机重放 0 失配",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "DYNAMIC",
+      "info": "ops={\"fcr0\": 98, \"tx\": 60, \"rx\": 4, \"tx-shift\": 24, \"pop\": 2} tx_bytes=050005000300000000000000000000000000050005000500"
+    },
+    {
+      "name": "动态:默认关 0 条 DUALFIFO-STATE / 0 自检（零改动反事实）",
+      "pass": true,
+      "detail": "{'df_lines': 0, 'tests': []}"
+    }
+  ]
+}

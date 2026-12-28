@@ -1672,6 +1672,22 @@ static void d300_a_uart_tx_advance(D300AUart *u)
                 d300_a_uart_rtx_diag(u, "shift");
             }
         }
+        if (u->dualfifo && u->reg_size >= 16) {
+            /* Round 95：移位启动从 FSEL 选中的 TX FIFO 弹一字节。 */
+            uint8_t fcr1 = u->regs[0x0e];
+            uint8_t txb = 0;
+            bool popped = d300_uart_df_tx_pop(&u->df, fcr1, &txb);
+            if (d300_env_on("D300_A_UART_DUALFIFO_LOG")) {
+                qemu_log_mask(LOG_UNIMP,
+                              "FR-A-UART[0x%05llx]: DUALFIFO-STATE op=tx-shift "
+                              "fcr1=0x%02x tx_fifo=%d popped=%d byte=0x%02x "
+                              "cnt1=%d cnt2=%d\n",
+                              (unsigned long long)u->base, fcr1,
+                              d300_uart_df_tx_id(fcr1), popped ? 1 : 0, txb,
+                              d300_uart_df_count(&u->df, 1),
+                              d300_uart_df_count(&u->df, 2));
+            }
+        }
         d300_a_uart_tx_log(u, "shift", prev);
     }
     if (!u->tx_shift_pending) {
@@ -1866,16 +1882,27 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
                 uint8_t fcr1 = u->regs[0x0e];
                 uint8_t clr_mask = d300_uart_df_apply_fcr0(&u->df, b, fcr1);
                 int rx_id = d300_uart_df_rx_id(fcr1);
+                int tx_id = d300_uart_df_tx_id(fcr1);
+                bool tx_clr = d300_uart_df_tx_cleared_on_fcr0(b, fcr1);
+                D300UartDfTxPolicy pol;
                 if ((rx_id == 1 && (clr_mask & 0x01u)) ||
                     (rx_id == 2 && (clr_mask & 0x02u))) {
                     u->rx_pending_irq = 0;
                     u->tx_since_fcr = 0;
                 }
+                if (tx_clr) {
+                    u->tx_since_fcr = 0;
+                }
+                d300_uart_df_tx_policy(&u->df, b, fcr1, &pol);
                 if (d300_env_on("D300_A_UART_DUALFIFO_LOG")) {
                     qemu_log_mask(LOG_UNIMP,
                                   "FR-A-UART[0x%05llx]: DUALFIFO-STATE op=fcr0 "
-                                  "fcr0=0x%02x fcr1=0x%02x clr_mask=0x%02x cnt1=%d cnt2=%d\n",
+                                  "fcr0=0x%02x fcr1=0x%02x clr_mask=0x%02x "
+                                  "tx_fifo=%d tx_clr=%d fdrq=%d irq=%d "
+                                  "cnt1=%d cnt2=%d\n",
                                   (unsigned long long)u->base, b, fcr1, clr_mask,
+                                  tx_id, tx_clr ? 1 : 0, pol.tx_fdrq ? 1 : 0,
+                                  pol.tx_irq ? 1 : 0,
                                   d300_uart_df_count(&u->df, 1),
                                   d300_uart_df_count(&u->df, 2));
                 }
@@ -1953,6 +1980,26 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
             if (a == u->dr_off) {
                 qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: tx 0x%02x (pc=0x%08x)\n",
                               (unsigned long long)u->base, b, u->env ? u->env->pc : 0);
+                if (u->dualfifo && u->reg_size >= 16) {
+                    /* Round 95：TDR 写按 FCR1:FSEL 入队选中 TX FIFO，
+                     * FCR0:FEx=1 才允许入队；FDRQ/发送中断按 Table 24-12 推导。 */
+                    uint8_t fcr0 = u->regs[0x0f];
+                    uint8_t fcr1 = u->regs[0x0e];
+                    bool pushed = d300_uart_df_tx_push(&u->df, fcr0, fcr1, b);
+                    D300UartDfTxPolicy pol;
+                    d300_uart_df_tx_policy(&u->df, fcr0, fcr1, &pol);
+                    if (d300_env_on("D300_A_UART_DUALFIFO_LOG")) {
+                        qemu_log_mask(LOG_UNIMP,
+                                      "FR-A-UART[0x%05llx]: DUALFIFO-STATE op=tx "
+                                      "fcr0=0x%02x fcr1=0x%02x tx_fifo=%d pushed=%d "
+                                      "byte=0x%02x fdrq=%d irq=%d cnt1=%d cnt2=%d\n",
+                                      (unsigned long long)u->base, fcr0, fcr1,
+                                      pol.tx_id, pushed ? 1 : 0, b,
+                                      pol.tx_fdrq ? 1 : 0, pol.tx_irq ? 1 : 0,
+                                      d300_uart_df_count(&u->df, 1),
+                                      d300_uart_df_count(&u->df, 2));
+                    }
+                }
                 if (u->rtx && u->reg_size >= 16) {
                     /* Table 24-46：FLSTE=1 且写指针命中 FSET 保存点时写 FIFO
                      * → FLST=1（重传数据丢失）；写指针环形前进。 */
