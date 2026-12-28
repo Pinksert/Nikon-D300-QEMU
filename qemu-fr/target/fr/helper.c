@@ -840,8 +840,13 @@ uint32_t HELPER(fr_set_flg)(CPUArchState *env, uint32_t ret_pc)
     /* Round 87：默认关 µITRON 事件标志语义核对（TOPPERS/ASP vs RealOS，
      * 服务 P1 §1 Task1 启动链三道 wai_flg mode=2 门）。仅纯函数自检与诊断
      * 输出，不修改客户机内存、不接管内核等待队列、不伪造上游事件。 */
-    if (fr_env_on("D300_ITRON_FLG")) {
-        if (fr_env_on("D300_ITRON_FLG_LOG")) {
+    static int itron_flg_on = -1, itron_flg_log = -1;
+    if (itron_flg_on < 0) {
+        itron_flg_on = fr_env_on("D300_ITRON_FLG");
+        itron_flg_log = fr_env_on("D300_ITRON_FLG_LOG");
+    }
+    if (itron_flg_on) {
+        if (itron_flg_log) {
             for (int g = 1; g <= 3; ++g) {
                 if (d300_itron_flg_gate_flgid(g) == id) {
                     uint32_t w = d300_itron_flg_gate_waiptn(g);
@@ -2087,11 +2092,13 @@ void fr_irq_recheck(CPUArchState *env)
  * 注册方（d300_icr.c）仅在 D300_ICR=1 且 D300_ICU_ICR_LEVELS=1 时设置。 */
 static fr_icr_level_fn fr_icr_level_cb;
 static void *fr_icr_level_opaque;
+static bool fr_icu_log_enabled;
 
 void fr_set_icr_level_hook(fr_icr_level_fn fn, void *opaque)
 {
     fr_icr_level_cb = fn;
     fr_icr_level_opaque = opaque;
+    fr_icu_log_enabled = fn != NULL && fr_env_on("D300_ICU_LOG");
 }
 
 /* Round 76：默认关的 FR60 EIT 向量表取址钩子（NULL=逐字节零改动）。
@@ -2120,7 +2127,7 @@ void fr_request_irq(CPUArchState *env, unsigned vec, unsigned level)
     if (fr_icr_level_cb != NULL) {
         unsigned icr_level = fr_icr_level_cb(v, hw_level, fr_icr_level_opaque);
 
-        if (fr_env_on("D300_ICU_LOG")) {
+        if (fr_icu_log_enabled) {
             qemu_log_mask(LOG_UNIMP,
                           "FR-ICU: vec=0x%02x sw=%u icr=%u %s\n",
                           v, hw_level, icr_level,

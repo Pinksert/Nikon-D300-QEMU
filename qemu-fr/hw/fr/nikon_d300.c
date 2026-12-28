@@ -2521,6 +2521,9 @@ static void d300_a_init(MachineState *machine)
      */
     if (d300_env_on("D300_ICR")) {
         d300_add_icr(machine);
+        if (cpu != NULL) {
+            d300_icr_set_cpu(&cpu->env);
+        }
     }
     /*
      * Round 76：FR60 EIT 向量表取址（TBR + 3FC_H - 4*vec，默认关
@@ -2543,8 +2546,9 @@ static void d300_a_init(MachineState *machine)
     }
     if (d300_env_on("D300_A_BSM") && cpu != NULL) {
         d300_add_bsm(machine);
-    } else if (d300_env_on("D300_A_DISPATCH") && cpu != NULL
-               && !d300_env_on("D300_A_DIM")) {
+    }
+    if (d300_env_on("D300_A_DISPATCH") && cpu != NULL
+        && !d300_env_on("D300_A_DIM")) {
         d300_add_disp(machine, &cpu->env);
     }
     if (uart1 && d300_env_on("D300_A_UART1_IRQ")) {
@@ -2836,6 +2840,9 @@ static void d300_b_init(MachineState *machine)
          */
         if (d300_env_on("D300_ICR")) {
             d300_add_icr(machine);
+            if (cpu != NULL) {
+                d300_icr_set_cpu(&cpu->env);
+            }
         }
         /*
          * Round 76：FR60 EIT 向量表取址钩子（默认关 D300_TBR_VEC=1），

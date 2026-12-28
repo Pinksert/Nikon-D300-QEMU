@@ -147,9 +147,10 @@ def static_checks():
     rep.static["anchors_checked"] = len(anchors)
 
     n = open(NIKONC, encoding="utf-8").read()
-    rep.check("静态:nikon_d300.c 默认关 D300_A_BSM 接线且与 DISPATCH 互斥",
+    rep.check("静态:nikon_d300.c 默认关 D300_A_BSM 接线且 DISPATCH 独立门控",
               'd300_env_on("D300_A_BSM")' in n
-              and '} else if (d300_env_on("D300_A_DISPATCH")' in n)
+              and 'd300_add_bsm(machine);' in n
+              and 'd300_env_on("D300_A_DISPATCH")' in n)
     rep.check("静态:device-env-vars.md(.en) 记录两旋钮",
               "D300_A_BSM=1" in open(DEVENV, encoding="utf-8").read()
               and "D300_A_BSM_SELFTEST=1" in open(DEVENV, encoding="utf-8").read()

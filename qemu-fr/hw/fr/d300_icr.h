@@ -15,5 +15,8 @@
 #define D300_ICR_SIZE 0x40
 
 void d300_add_icr(MachineState *machine);
+void d300_icr_set_cpu(CPUArchState *env);
+bool d300_icr_is_active(void);
+void d300_icr_sync_reg(unsigned idx, uint8_t raw);
 
 #endif

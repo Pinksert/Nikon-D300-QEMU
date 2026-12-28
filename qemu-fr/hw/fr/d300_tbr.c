@@ -53,6 +53,7 @@ typedef struct D300Tbr {
     uint32_t fixed_hits;
     uint32_t align_hits;
     bool fixed_mode;
+    bool log_enabled;
 } D300Tbr;
 
 static D300Tbr d300_tbr_state;
@@ -87,13 +88,15 @@ static uint32_t d300_tbr_vec_cb(uint32_t tbr, unsigned vec, void *opaque)
     if ((tbr + (VCT_OFS_MAX - VCT_ENTRY_SIZE * (vec & 0xFFu))) != slot) {
         s->align_hits++;
     }
-    if (d300_env_on("D300_TBR_VEC_LOG")) {
+    if (s->log_enabled) {
+        MemTxResult tx = MEMTX_OK;
         uint32_t isr = address_space_ldl_be(&address_space_memory, slot,
-                                            MEMTXATTRS_UNSPECIFIED, NULL);
+                                            MEMTXATTRS_UNSPECIFIED, &tx);
         qemu_log_mask(LOG_UNIMP,
                       "FR-TBR: vec=0x%02x tbr=0x%08x slot=0x%08x "
-                      "isr=0x%08x fixed=%u\n",
-                      vec & 0xFFu, tbr, slot, isr,
+                      "isr=0x%08x tx=%d fixed=%u\n",
+                      vec & 0xFFu, tbr, slot, tx == MEMTX_OK ? isr : 0u,
+                      (int)tx,
                       (unsigned)(s->fixed_mode && (vec & 0xFFu) <= 1u));
     }
     return slot;
@@ -162,6 +165,7 @@ void d300_add_tbr(MachineState *machine)
 {
     memset(&d300_tbr_state, 0, sizeof(d300_tbr_state));
     d300_tbr_state.fixed_mode = d300_env_on("D300_TBR_VEC_FIXED");
+    d300_tbr_state.log_enabled = d300_env_on("D300_TBR_VEC_LOG");
 
     fr_set_vec_addr_hook(d300_tbr_vec_cb, &d300_tbr_state);
     qemu_log_mask(LOG_UNIMP,

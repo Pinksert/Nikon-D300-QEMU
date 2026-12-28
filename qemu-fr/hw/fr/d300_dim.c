@@ -45,6 +45,7 @@
 #include "cpu.h"
 
 #include "d300_dim.h"
+#include "d300_icr.h"
 
 #define DIM_LEVEL_MIN     16U   /* 软件可编程最低级别号（最高优先级） */
 #define DIM_LEVEL_DISABLE 31U   /* 禁用中断（ICR 复位值 0x1F） */
@@ -102,6 +103,8 @@ static uint8_t d300_dim_cur_level(D300Dim *s)
 static void d300_dim_sync_irq(D300Dim *s, const char *why, unsigned raw)
 {
     uint8_t level = d300_dim_cur_level(s);
+    hwaddr log_addr = (strcmp(why, "IOS") == 0) ? D300_DIM_IOS
+        : (s->ios0 ? D300_DIM_ICR47 : D300_DIM_ICR23);
 
     if (s->dlyi && d300_dim_enabled(level)) {
         if (s->env) {
@@ -111,7 +114,7 @@ static void d300_dim_sync_irq(D300Dim *s, const char *why, unsigned raw)
         qemu_log_mask(LOG_UNIMP,
                       "FR-DIM: %s(0x%03x) <- 0x%02x dlyi=%u level=%u "
                       "icr=%u(0x%03x)=0x%02x ios0=%u raise\n",
-                      why, s->ios0 ? D300_DIM_ICR47 : D300_DIM_ICR23, raw,
+                      why, (unsigned)log_addr, raw,
                       (unsigned)s->dlyi, (unsigned)level,
                       s->ios0 ? 47U : 23U,
                       s->ios0 ? D300_DIM_ICR47 : D300_DIM_ICR23,
@@ -124,7 +127,7 @@ static void d300_dim_sync_irq(D300Dim *s, const char *why, unsigned raw)
         qemu_log_mask(LOG_UNIMP,
                       "FR-DIM: %s(0x%03x) <- 0x%02x dlyi=%u level=%u "
                       "icr=%u disabled\n",
-                      why, s->ios0 ? D300_DIM_ICR47 : D300_DIM_ICR23, raw,
+                      why, (unsigned)log_addr, raw,
                       (unsigned)s->dlyi, (unsigned)level,
                       s->ios0 ? 47U : 23U);
     } else {
@@ -134,7 +137,7 @@ static void d300_dim_sync_irq(D300Dim *s, const char *why, unsigned raw)
         s->clears++;
         qemu_log_mask(LOG_UNIMP,
                       "FR-DIM: %s(0x%03x) <- 0x%02x dlyi=0 clear\n",
-                      why, s->ios0 ? D300_DIM_ICR47 : D300_DIM_ICR23, raw);
+                      why, (unsigned)log_addr, raw);
     }
 }
 
@@ -222,6 +225,7 @@ static void d300_dim_icr23_write(void *opaque, hwaddr off, uint64_t val,
     uint8_t raw = (uint8_t)(val & 0xFFu);
 
     s->icr23 = d300_dim_icr_store(raw);
+    d300_icr_sync_reg(0x17u, raw);
     qemu_log_mask(LOG_UNIMP,
                   "FR-DIM: ICR23(0x%03x) <- 0x%02x => 0x%02x ios0=%u "
                   "level=%u\n",
@@ -246,6 +250,7 @@ static void d300_dim_icr47_write(void *opaque, hwaddr off, uint64_t val,
     uint8_t raw = (uint8_t)(val & 0xFFu);
 
     s->icr47 = d300_dim_icr_store(raw);
+    d300_icr_sync_reg(0x2Fu, raw);
     qemu_log_mask(LOG_UNIMP,
                   "FR-DIM: ICR47(0x%03x) <- 0x%02x => 0x%02x ios0=%u "
                   "level=%u\n",

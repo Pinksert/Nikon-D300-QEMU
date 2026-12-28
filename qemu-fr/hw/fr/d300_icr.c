@@ -58,11 +58,15 @@
 
 typedef struct D300Icr {
     MemoryRegion iomem;
+    CPUArchState *env;
+    bool icu_levels_on;
     uint8_t regs[D300_ICR_SIZE];   /* ICR00..ICR63 */
     uint32_t writes;
     uint32_t reads;
     uint32_t clamps;               /* 写入 <16 被钳到 16 的次数 */
 } D300Icr;
+
+static D300Icr *d300_icr_active;
 
 /* 纯函数：FR60 ICR 写入钳位 level = max(raw & 0x1F, 16)。
  * AN205263 Table 7：写 0x0F → 0x10；软件不可设 <16（系统保留 / NMI）。 */
@@ -120,6 +124,15 @@ static void d300_icr_write(void *opaque, hwaddr off, uint64_t val, unsigned size
         }
         s->regs[idx] = stored;
         s->writes++;
+        if (s->icu_levels_on && s->env != NULL) {
+            uint8_t lvl = d300_icr_level(stored);
+            if (lvl == ICR_LEVEL_DISABLE) {
+                fr_cancel_irq(s->env, vec);
+            } else if (s->env->irq_pend[vec & 0xFFu]) {
+                s->env->irq_lvl[vec & 0xFFu] = lvl;
+                fr_irq_recheck(s->env);
+            }
+        }
         qemu_log_mask(LOG_UNIMP,
                       "FR-ICR: ICR%02u(0x%03x) vec=0x%02x <- 0x%02x => 0x%02x "
                       "level=%u %s\n",
@@ -272,7 +285,9 @@ void d300_add_icr(MachineState *machine)
                   "FR-ICR: 0x%03x..0x%03x（ICR00..ICR63，FR60 Interrupt "
                   "Control Register，默认关）已建模\n",
                   D300_ICR_BASE, D300_ICR_BASE + D300_ICR_SIZE - 1);
+    d300_icr_active = s;
     if (d300_env_on("D300_ICU_ICR_LEVELS")) {
+        s->icu_levels_on = true;
         fr_set_icr_level_hook(d300_icr_level_cb, s);
         qemu_log_mask(LOG_UNIMP,
                       "FR-ICU: ICR 动态级别联动已启用（vec 16..79，"
@@ -283,5 +298,24 @@ void d300_add_icr(MachineState *machine)
     }
     if (icu_st && icu_st[0] == '1') {
         d300_icr_icu_selftest(s);
+    }
+}
+
+void d300_icr_set_cpu(CPUArchState *env)
+{
+    if (d300_icr_active != NULL) {
+        d300_icr_active->env = env;
+    }
+}
+
+bool d300_icr_is_active(void)
+{
+    return d300_icr_active != NULL;
+}
+
+void d300_icr_sync_reg(unsigned idx, uint8_t raw)
+{
+    if (d300_icr_active != NULL && idx < D300_ICR_SIZE) {
+        d300_icr_write(d300_icr_active, idx, raw, 1);
     }
 }

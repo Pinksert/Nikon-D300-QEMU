@@ -259,7 +259,7 @@ class Monitor:
                 slot = ",".join(f"{s:05X}" for s in r["slots"]) or "-"
                 mark = {"unused": " 未用", "special": " 特殊"}.get(r["kind"], "")
                 self.out(f"  0x{r['vec']:02X}  {r['icr']:02X} {r['level']:02X}  "
-                          f"{f"0x{r['isr']:08X}"}  {slot:<9} {cb}{mark}")
+                          f"0x{r['isr']:08X}  {slot:<9} {cb}{mark}")
             return True
         if parts[0] == "fire" and len(parts) >= 2:
             vec = self._num(parts[1])
