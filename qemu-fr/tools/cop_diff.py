@@ -70,6 +70,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, "emu"))
 
 import insn_diff as base                          # noqa: E402
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 QEMU = base.QEMU
 BASE = base.BASE
@@ -106,7 +107,7 @@ FIELD_POOL = [
 ]
 
 WORK = os.environ.get("COP_DIFF_WORK",
-                      os.path.expanduser("<WORK>/cop_diff"))
+                      os.path.join(_D300_WORK, "cop_diff"))
 QEMU_LOCK = os.environ.get("QEMU_LOCK", os.path.join(tempfile.gettempdir(), "qemu-fr.lock"))
 DEFAULT_TIMEOUT = 30.0
 

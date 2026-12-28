@@ -11,6 +11,7 @@
 # ⚠️ evtat-set 里的 **step 是十六进制**（110000 = 1,114,112）。
 # ⚠️ 火焰点必须用 0x407DC（空闲自旋）。用 0x4068A 会把固件打重启（见 unlock_idle.md）。
 set -u
+D300_WORK="${D300_WORK:-$HOME/d300work}"
 cd "$HOME/d300work" || exit 2
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 QEMU="$HOME/qemu/build-fr/qemu-system-fr"
@@ -54,7 +55,7 @@ WANT = {0x15C8DC: "循环头", 0x15CFEC: "wai_flg(7)", 0x15CFF0: "唤醒后",
 
 
 def load(tag):
-    p = os.path.expanduser("<WORK>/ulr_%s.tr" % tag)
+    p = os.path.join(os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work")), "ulr_%s.tr" % tag)
     pcs = []
     if os.path.exists(p):
         for line in open(p, errors="ignore"):

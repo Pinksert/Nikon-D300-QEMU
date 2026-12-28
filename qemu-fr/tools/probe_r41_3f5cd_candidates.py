@@ -29,6 +29,7 @@ if os.path.join(REPO, "emu") not in sys.path:
     sys.path.insert(0, os.path.join(REPO, "emu"))
 
 from fr_emu import InsnTable
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 FWA = os.path.join(REPO, "data", "A3000111.bin")
 FWB = os.path.join(REPO, "data", "B3000112.bin")
@@ -36,7 +37,7 @@ R37_JSON = os.path.join(REPO, "results", "analysis", "artifacts",
                         "r37_proto_window_fullwatch",
                         "r37_proto_window_fullwatch.json")
 ART_ROOT = os.path.join(REPO, "results", "analysis", "artifacts")
-WORK = "<WORK>"
+WORK = _D300_WORK
 ART = os.path.join(REPO, "results", "analysis", "artifacts",
                     "r41_3f5cd_candidates")
 

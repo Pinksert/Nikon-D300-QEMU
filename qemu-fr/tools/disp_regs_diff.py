@@ -51,6 +51,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, "emu"))
 
 import insn_diff as base                          # noqa: E402
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 QEMU = base.QEMU
 BASE = base.BASE
@@ -59,7 +60,7 @@ MACHINE = base.MACHINE
 TBR = base.TBR
 M32 = base.M32
 WORK = os.environ.get("DISP_DIFF_WORK",
-                      os.path.expanduser("<WORK>/disp_regs_diff"))
+                      os.path.join(_D300_WORK, "disp_regs_diff"))
 QEMU_LOCK = os.environ.get("QEMU_LOCK", os.path.join(tempfile.gettempdir(), "qemu-fr.lock"))
 
 

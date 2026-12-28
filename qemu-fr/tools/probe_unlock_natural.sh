@@ -13,6 +13,7 @@
 #
 # 对照：不开 D300_SER50_IRQ 时，vec 0x2C 不请求 ⇒ ISR 不跑 ⇒ 0x1A49EA 应为 0。
 set -u
+D300_WORK="${D300_WORK:-$HOME/d300work}"
 cd "$HOME/d300work" || exit 2
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 QEMU="$HOME/qemu/build-fr/qemu-system-fr"
@@ -53,7 +54,7 @@ WANT = {0x42E72: "vec0x2C入口", 0x1A4902: "SER事件处理", 0x1A49EA: "set_fl
 
 
 def load(tag):
-    p = os.path.expanduser("<WORK>/uln_%s.tr" % tag)
+    p = os.path.join(os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work")), "uln_%s.tr" % tag)
     pcs = []
     if os.path.exists(p):
         for line in open(p, errors="ignore"):

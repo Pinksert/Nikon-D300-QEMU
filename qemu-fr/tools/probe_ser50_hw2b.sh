@@ -16,6 +16,7 @@
 #   两者不同 = 固件**真的读到了**器件摆上来的 bit1 = hw2（保留 DATA_IN）生效。
 #   两者相同 = 要么 hw2 没生效，要么这条链没跑到（配 0x1254DE 计数一起看）。
 set -u
+D300_WORK="${D300_WORK:-$HOME/d300work}"
 cd "$HOME/d300work" || exit 2
 STEPS="${1:-3000000}"
 FW="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/data/B3000111.bin"
@@ -42,11 +43,11 @@ done
 python3 - <<'EOF'
 import json, os, re, glob
 for tag in ("FFFF", "0000"):
-    log = os.path.expanduser("<WORK>/hw2b_%s.log" % tag)
+    log = os.path.join(os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work")), "hw2b_%s.log" % tag)
     t = open(log, errors="ignore").read() if os.path.exists(log) else ""
     regs = re.findall(r"REG pc=0x001254ee.*?r5=0x([0-9a-f]{8})", t)
     steps = "-"
-    j = os.path.expanduser("<WORK>/hw2b_%s.json" % tag)
+    j = os.path.join(os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work")), "hw2b_%s.json" % tag)
     if os.path.exists(j):
         steps = json.load(open(j))["steps"]
     print("REPLY=%s  ret:d@0x1254EE 命中 %d 次  r5=%s  steps=%s"

@@ -13,6 +13,7 @@
 # 本轮测：开 SER50_IRQ=1 的前提下，把 u8[0x60000100] 摆成几种值（0C/8C/不摆），
 # 看 gate1 会不会被打开、0x1A49EA 会不会响、任务 21 循环头是否到 2。
 set -u
+D300_WORK="${D300_WORK:-$HOME/d300work}"
 cd "$HOME/d300work" || exit 2
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 QEMU="$HOME/qemu/build-fr/qemu-system-fr"
@@ -59,7 +60,7 @@ WANT = {0x1A4924: "gate1判(beq)", 0x1A4928: "gate1通过", 0x1A49EA: "set_flg(7
 
 
 def load(tag):
-    p = os.path.expanduser("<WORK>/ulg_%s.tr" % tag)
+    p = os.path.join(os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work")), "ulg_%s.tr" % tag)
     pcs = []
     if os.path.exists(p):
         for line in open(p, errors="ignore"):

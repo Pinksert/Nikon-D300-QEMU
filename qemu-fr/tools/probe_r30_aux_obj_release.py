@@ -32,6 +32,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -682,7 +683,7 @@ def main():
 
     # ---- 动态场景 ----
     workdir = Path(os.environ.get("D300_WORK",
-                                   "<WORK>/r30_aux_obj_release"))
+                                   os.path.join(_D300_WORK, "r30_aux_obj_release")))
     workdir.mkdir(parents=True, exist_ok=True)
     for stale in workdir.iterdir():
         try:

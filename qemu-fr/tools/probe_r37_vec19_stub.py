@@ -48,6 +48,7 @@ if os.path.join(REPO, "emu") not in sys.path:
 
 import probe_natural_fat32 as pnf   # Gdb / base_env / free_port 复用
 import probe_fw_update_full as pf   # Hmp 复用
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 os.environ.setdefault("PYTHONDONTWRITEBYTECODE", "1")
 
@@ -55,7 +56,7 @@ QEMU = os.environ.get("QEMU") or "<QEMU_BUILD>/qemu-system-fr"
 FWA = os.path.join(REPO, "data", "A3000111.bin")
 FWB = os.path.join(REPO, "data", "B3000112.bin")
 ART = os.path.join(REPO, "results", "analysis", "artifacts", "r37_vec19_stub")
-WORK = os.environ.get("D300_R37_WORK", "<WORK>/r37_vec19_stub")
+WORK = os.environ.get("D300_R37_WORK", os.path.join(_D300_WORK, "r37_vec19_stub"))
 
 BASE_A = 0x80000
 BASE_B = 0x40000

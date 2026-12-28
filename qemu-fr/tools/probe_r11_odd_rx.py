@@ -3,6 +3,7 @@
 """probe_r11_odd_rx.py — R11：向 UART1 注入连续奇数奇偶字节（0x55），检验 0x3FF98 bit0 连续为 1 能否打通 set_flg(3)。"""
 import json, os, sys, time, subprocess, shutil, socket, threading, struct
 from pathlib import Path
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 REPO = os.path.dirname(os.path.dirname(HERE))
 QEMU = os.environ.get("QEMU") or "<QEMU_BUILD>/qemu-system-fr"
@@ -14,7 +15,7 @@ def main():
     if not (os.path.isfile(QEMU) and os.access(QEMU, os.X_OK)):
         print("SKIP QEMU"); return 2
     import probe_natural_fat32 as pnf
-    tmp = "<WORK>/r11odd"; shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
+    tmp = os.path.join(_D300_WORK, "r11odd"); shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
     sock = os.path.join(tmp, "u1.sock"); log = os.path.join(tmp, "qemu.log")
     srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM); srv.bind(sock); srv.listen(1); srv.settimeout(10)
     data = bytes([0x55] * 24)

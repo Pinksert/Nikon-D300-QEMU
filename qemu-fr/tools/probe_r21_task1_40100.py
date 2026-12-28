@@ -38,6 +38,7 @@ import tempfile
 import threading
 import time
 from pathlib import Path
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -284,7 +285,7 @@ def run_case(tag, xfer524, xfer534, census):
            "-serial", "none", "-D", log, "-d", "unimp",
            "-global", "fr-cpu.trace-insn=%d" % TRACE_LIMIT,
            "-global", "fr-cpu.trace-file=%s" % trace]
-    err_path = os.path.join(os.environ.get("D300_R21_ERR", "<WORK>/r21_a"),
+    err_path = os.path.join(os.environ.get("D300_R21_ERR", os.path.join(_D300_WORK, "r21_a")),
                             "q_%s.err" % tag)
     ef = open(err_path, "w")
     p = subprocess.Popen(cmd, env=env, stdin=subprocess.DEVNULL,

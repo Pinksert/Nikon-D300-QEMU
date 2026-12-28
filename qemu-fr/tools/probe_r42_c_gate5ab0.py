@@ -25,6 +25,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "emu"))
 
 from fr_emu import TABLE, sx  # noqa: E402
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 FW_PATH = ROOT / "data" / "B3000112.bin"
 ART_DIR = ROOT / "results" / "analysis" / "artifacts" / "r42_c_gate5ab0"
@@ -603,9 +604,9 @@ def main():
         hit = [n for n in needle if n in txt]
         if hit:
             replay["json"].append({"file": str(Path(p).relative_to(ROOT)), "hit": hit})
-    for p in glob.glob(os.path.expanduser("<WORK>/ctx_*.json")) + \
-            glob.glob(os.path.expanduser("<WORK>/gate_*.log")) + \
-            glob.glob(os.path.expanduser("<WORK>/ctx_*.log")):
+    for p in glob.glob(os.path.join(_D300_WORK, "ctx_*.json")) + \
+            glob.glob(os.path.join(_D300_WORK, "gate_*.log")) + \
+            glob.glob(os.path.join(_D300_WORK, "ctx_*.log")):
         try:
             txt = Path(p).read_text(encoding="utf-8", errors="replace")
         except OSError:

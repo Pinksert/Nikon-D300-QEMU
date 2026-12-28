@@ -51,9 +51,10 @@ if os.path.join(REPO, "emu") not in sys.path:
     sys.path.insert(0, os.path.join(REPO, "emu"))
 
 from fr_emu import InsnTable  # noqa: E402
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 ART = Path(REPO) / "results" / "analysis" / "artifacts" / "r26_aux_cross"
-WORK = os.environ.get("D300_R26_WORK", "<WORK>/r26_aux_cross")
+WORK = os.environ.get("D300_R26_WORK", os.path.join(_D300_WORK, "r26_aux_cross"))
 FW_DIR = os.environ.get(
     "D300_R26_FW_DIR",
     "<WORKSPACE> firmware/D300-64GB-FAT32-analysis/firmware")

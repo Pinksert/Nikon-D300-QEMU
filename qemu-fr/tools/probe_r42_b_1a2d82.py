@@ -34,11 +34,12 @@ if str(HERE) not in sys.path:
 sys.path.insert(0, str(REPO / "emu"))
 
 from fr_emu import TABLE, sx  # noqa: E402
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 FW_B = REPO / "data" / "B3000112.bin"
 FW_A = REPO / "data" / "A3000111.bin"
 ART = REPO / "results" / "analysis" / "artifacts" / "r42_b_1a2d82"
-WORK = Path(os.environ.get("D300_WORK", os.path.expanduser("<WORK>")))
+WORK = Path(os.environ.get("D300_WORK", _D300_WORK))
 
 BASE_B = 0x40000
 BASE_A = 0x80000

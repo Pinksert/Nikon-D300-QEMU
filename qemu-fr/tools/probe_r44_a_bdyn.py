@@ -30,6 +30,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
@@ -277,7 +278,7 @@ def main():
 
     # ---------------- 动态：1 例自然启动 ----------------
     workdir = Path(os.environ.get('D300_WORK',
-                                  '<WORK>/r44_a_bdyn'))
+                                  os.path.join(_D300_WORK, 'r44_a_bdyn')))
     if workdir.exists():
         shutil.rmtree(workdir, ignore_errors=True)
     workdir.mkdir(parents=True, exist_ok=True)

@@ -424,12 +424,13 @@ def run_c(fw):
 
 
 def pick_fw():
+    # B3000112.bin 权威来源：https://github.com/Pinksert/D300-64GB-FAT32-analysis/releases/tag/d300-112b-v3
     cands = [
         pnf.FW,
         os.path.join(pnf.REPO, "qemu-fr", "data", "B3000111.bin"),
         os.path.join(pnf.REPO, "data", "B3000112.bin"),
         os.path.join(pnf.REPO, "data", "B3000111.bin"),
-        os.path.expanduser("<WORK>/B3000112.bin"),
+        os.path.join(os.environ.get('D300_WORK', os.path.join(os.path.expanduser('~'), 'd300work')), 'B3000112.bin'),
     ]
     for c in cands:
         if c and os.path.exists(c):

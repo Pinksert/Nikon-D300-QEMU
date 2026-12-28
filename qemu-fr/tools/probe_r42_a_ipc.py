@@ -22,6 +22,7 @@ import os
 import struct
 import sys
 from pathlib import Path
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -412,7 +413,7 @@ def main():
     replay = {"scanned_files": 0, "hits": [], "files": [],
               "note": "按十六进制边界匹配；排除本探针自身产物。"}
     own_name = "r42_a_ipc.json"
-    search_roots = [ART_DIR.parent.parent, os.path.expanduser("<WORK>")]
+    search_roots = [ART_DIR.parent.parent, _D300_WORK]
     for root in search_roots:
         if not os.path.isdir(root):
             continue

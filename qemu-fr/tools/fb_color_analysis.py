@@ -18,6 +18,7 @@ import glob
 import os
 import re
 import sys
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 FB0_OFF, FB0_LEN = 0, 0x4B000
 FB1_OFF, FB1_LEN = 0x4B000, 0x12C00
@@ -74,9 +75,9 @@ def default_paths():
             names = [it.split(":")[0] for it in m.group(1).split()]
     except OSError:
         pass
-    paths = [os.path.expanduser("<WORK>/ctx_%s.raw" % n) for n in names]
+    paths = [os.path.join(_D300_WORK, "ctx_%s.raw" % n) for n in names]
     return [p for p in paths if os.path.exists(p)] or sorted(
-        glob.glob(os.path.expanduser("<WORK>/ctx_*.raw")))
+        glob.glob(os.path.join(_D300_WORK, "ctx_*.raw")))
 
 
 def main(argv):

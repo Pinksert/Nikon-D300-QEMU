@@ -53,6 +53,7 @@ if os.path.join(REPO, "emu") not in sys.path:
     sys.path.insert(0, os.path.join(REPO, "emu"))
 
 import probe_natural_fat32 as pnf          # Gdb / base_env / free_port 复用
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 FWA = os.path.join(REPO, "data", "A3000111.bin")
 FWB = os.path.join(REPO, "data", "B3000112.bin")
@@ -62,7 +63,7 @@ R31_JSON = os.path.join(
 ART = os.path.join(REPO, "results", "analysis", "artifacts",
                    "r37_proto_window_fullwatch")
 WORK = os.environ.get("D300_R37_WORK",
-                      "<WORK>/r37_proto_window_fullwatch")
+                      os.path.join(_D300_WORK, "r37_proto_window_fullwatch"))
 QEMU = os.environ.get("QEMU") or "<QEMU_BUILD>/qemu-system-fr"
 
 BASE_A = 0x80000

@@ -20,6 +20,7 @@
 #    做 QEMU vs Oracle 微差分（字写/逐字节/中途读/空洞越界/复位值/锁存）；固件路径
 #    的查询计数仍打印出来，不隐藏。
 set -u
+D300_WORK="${D300_WORK:-$HOME/d300work}"
 mkdir -p "$HOME/d300work"
 cd "$HOME/d300work" || exit 2
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
@@ -55,9 +56,9 @@ STEPS = int(sys.argv[1])
 
 
 def info(tag):
-    log = os.path.expanduser("<WORK>/disp_%s.log" % tag)
+    log = os.path.join(os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work")), "disp_%s.log" % tag)
     t = open(log, errors="ignore").read() if os.path.exists(log) else ""
-    j = os.path.expanduser("<WORK>/disp_%s.json" % tag)
+    j = os.path.join(os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work")), "disp_%s.json" % tag)
     steps = json.load(open(j))["steps"] if os.path.exists(j) else 0
     return (t.count("FR-DISP: 请求调度"), t.count("FR-DISP: 撤销调度请求"),
             t.count("FR-DISP: 优先级查询"), steps, t.count("FR-DISP"))

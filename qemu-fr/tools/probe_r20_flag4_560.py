@@ -38,6 +38,7 @@ import subprocess
 import sys
 import threading
 import time
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -85,7 +86,7 @@ def info(name, detail):
 # ---------------------------------------------------------------------------
 
 def load_ins():
-    pkl = os.environ.get("INS_A_PKL") or "<WORK>/ins_A.pkl"
+    pkl = os.environ.get("INS_A_PKL") or os.path.join(_D300_WORK, "ins_A.pkl")
     if not os.path.isfile(pkl):
         info("ins_pkl", "未找到 %s（静态反汇编降级为 INFO）" % pkl)
         return None
@@ -625,7 +626,7 @@ def main():
 
     cases = []
     if os.path.isfile(QEMU):
-        workdir = "<WORK>/r20_c"
+        workdir = os.path.join(_D300_WORK, "r20_c")
         shutil.rmtree(workdir, ignore_errors=True)
         os.makedirs(workdir, exist_ok=True)
         cases.append(run_case("base", args.extra_secs, {}, False, workdir))

@@ -36,6 +36,7 @@ import subprocess
 import sys
 import threading
 import time
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -48,7 +49,7 @@ FWB = os.path.join(REPO, "data", "B3000112.bin")
 ORACLE_DIR = os.path.join(REPO, "emu", "frbox")
 MODEL_DIR = os.path.join(REPO, "qemu-fr", "hw", "fr")
 ART = os.path.join(REPO, "results", "analysis", "artifacts", "r22_flag4_560")
-WORKDIR = "<WORK>/r22_c"
+WORKDIR = os.path.join(_D300_WORK, "r22_c")
 
 BASE_A = 0x80000
 TBR_A = 0xFFC00
@@ -120,7 +121,7 @@ def mem_role(v):
 
 
 def load_a_ins():
-    pkl = os.environ.get("INS_A_PKL") or "<WORK>/ins_A.pkl"
+    pkl = os.environ.get("INS_A_PKL") or os.path.join(_D300_WORK, "ins_A.pkl")
     return load_pkl(pkl)
 
 

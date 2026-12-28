@@ -31,6 +31,7 @@ import shutil
 import struct
 import sys
 from pathlib import Path
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -43,7 +44,7 @@ if os.path.join(REPO, 'emu') not in sys.path:
 BASE = 0x80000
 FWA = os.environ.get('FWA', os.path.join(REPO, 'data', 'A3000111.bin'))
 ART = Path(REPO) / 'results' / 'analysis' / 'artifacts' / 'r32_flag9_eventmap'
-WORK = os.environ.get('D300_R32_WORK', '<WORK>/r32_flag9_eventmap')
+WORK = os.environ.get('D300_R32_WORK', os.path.join(_D300_WORK, 'r32_flag9_eventmap'))
 TABLE = 0x0E6CC8
 
 HANDLERS = [

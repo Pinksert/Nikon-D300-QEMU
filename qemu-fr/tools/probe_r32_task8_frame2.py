@@ -28,6 +28,7 @@ import os
 import shutil
 import sys
 import tempfile
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -45,7 +46,7 @@ R31_JSON = os.path.join(
 ART = os.path.join(REPO, "results", "analysis", "artifacts",
                    "r32_task8_frame2")
 WORK = os.environ.get("D300_R32_WORK",
-                      "<WORK>/r32_task8_frame2")
+                      os.path.join(_D300_WORK, "r32_task8_frame2"))
 
 BASE = 0x80000
 TBR = 0xFFC00

@@ -17,6 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "emu"))
 from fr_emu import TABLE
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 DATA = open(os.path.join(REPO, "data", "A3000111.bin"), "rb").read()
 BASE = 0x80000
@@ -44,7 +45,7 @@ def u32(addr):
 def main():
     # 载入全 A 段反汇编缓存（与 q.py 同源）用于全镜像扫描
     import pickle
-    ins = pickle.load(open("<WORK>/ins_A.pkl", "rb"))
+    ins = pickle.load(open(os.path.join(_D300_WORK, "ins_A.pkl"), "rb"))
 
     # S1 向量表：vec 0x25 -> 0x080DDA
     ent = u32(0xFFC00 + (255 - 0x25) * 4)

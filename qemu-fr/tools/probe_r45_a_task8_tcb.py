@@ -41,6 +41,7 @@ import tempfile
 import threading
 import time
 from pathlib import Path
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
@@ -638,7 +639,7 @@ def run_case():
 
 
 ART = str(REPO / 'results' / 'analysis' / 'artifacts' / 'r45_a_task8_tcb')
-WORK = os.environ.get('D300_R45_WORK', '<WORK>/r45_a_task8_tcb')
+WORK = os.environ.get('D300_R45_WORK', os.path.join(_D300_WORK, 'r45_a_task8_tcb'))
 
 
 def main():

@@ -14,11 +14,12 @@ import re
 import struct
 import sys
 import zlib
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))  # D300-emulator-analysis/
 ITEMS_FILE = os.path.join(HERE, "probe_ui_ctx.sh")
-WSK = os.path.expanduser("<WORK>")
+WSK = _D300_WORK
 
 FB_W, FB_H = 640, 480
 TILE_W, TILE_H = FB_W // 2, FB_H // 2

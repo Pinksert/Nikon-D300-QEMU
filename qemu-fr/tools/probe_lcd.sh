@@ -14,6 +14,7 @@
 #   C. **反向对照**：不开 D300_LCD 时，同一日志**不得**出现该行（设备不在，写落进未映射）。
 #      C 不成立就说明这个断言可能只是"日志里有句话"，不依赖模型。
 set -u
+D300_WORK="${D300_WORK:-$HOME/d300work}"
 mkdir -p "$HOME/d300work"
 cd "$HOME/d300work" || exit 2
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
@@ -51,10 +52,10 @@ python3 - <<'EOF'
 import json, os, re
 
 def info(tag):
-    log = os.path.expanduser("<WORK>/lcd_%s.log" % tag)
+    log = os.path.join(os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work")), "lcd_%s.log" % tag)
     t = open(log, errors="ignore").read() if os.path.exists(log) else ""
     m = re.search(r"FR-LCD: 固件编程几何\s+(\d+)x(\d+)", t)
-    j = os.path.expanduser("<WORK>/lcd_%s.json" % tag)
+    j = os.path.join(os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work")), "lcd_%s.json" % tag)
     steps = json.load(open(j))["steps"] if os.path.exists(j) else 0
     return (("%sx%s" % m.groups()) if m else None), steps, t.count("FR-LCD"), len(t)
 

@@ -22,6 +22,7 @@
 #
 # C 里" A 仍成立"是关键：它排除"没跑到"这种假阴性（本仓库踩过三次）。
 set -u
+D300_WORK="${D300_WORK:-$HOME/d300work}"
 mkdir -p "$HOME/d300work"
 cd "$HOME/d300work" || exit 2
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
@@ -65,7 +66,7 @@ WANT = {0x1A5432: "ISR入口", 0x1A544A: "bit15 支", 0x1A5458: "无事件返回
 
 
 def counts(tag):
-    p = os.path.expanduser("<WORK>/done_%s.tr" % tag)
+    p = os.path.join(os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work")), "done_%s.tr" % tag)
     c = {k: 0 for k in WANT}
     n = 0
     if os.path.exists(p):
@@ -80,7 +81,7 @@ def counts(tag):
             n += 1
             if pc in c:
                 c[pc] += 1
-    j = os.path.expanduser("<WORK>/done_%s.json" % tag)
+    j = os.path.join(os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work")), "done_%s.json" % tag)
     steps = json.load(open(j))["steps"] if os.path.exists(j) else 0
     return c, n, steps
 

@@ -38,10 +38,11 @@ sys.path.insert(0, str(REPO / "emu"))
 from fr_emu import TABLE  # noqa: E402
 
 import probe_natural_fat32 as pnf  # noqa: E402
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 FW = REPO / "data" / "B3000112.bin"
 ART = REPO / "results" / "analysis" / "artifacts" / "r23_dev700"
-WORK = Path(os.environ.get("D300_WORK", "<WORK>/r23_b"))
+WORK = Path(os.environ.get("D300_WORK", os.path.join(_D300_WORK, "r23_b")))
 BASE = 0x40000
 TRACE_LIMIT = 15_000_000
 

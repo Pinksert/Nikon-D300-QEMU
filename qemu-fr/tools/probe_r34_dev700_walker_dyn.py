@@ -45,10 +45,11 @@ if str(HERE) not in sys.path:
 sys.path.insert(0, str(REPO / "emu"))
 
 import probe_natural_fat32 as pnf  # noqa: E402
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 FW_B = REPO / "data" / "B3000112.bin"
 ART = REPO / "results" / "analysis" / "artifacts" / "r34_dev700_walker_dyn"
-WORK = Path(os.environ.get("D300_WORK", "<WORK>/r34_dev700_walker_dyn"))
+WORK = Path(os.environ.get("D300_WORK", os.path.join(_D300_WORK, "r34_dev700_walker_dyn")))
 BASE_B = 0x40000
 TRACE_LIMIT = 15_000_000
 

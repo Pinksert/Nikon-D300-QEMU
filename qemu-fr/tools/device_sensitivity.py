@@ -42,13 +42,14 @@ import collections
 import os
 import subprocess
 import sys
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.dirname(HERE)
 ROOT = os.path.dirname(SRC)
 sys.path.insert(0, os.path.join(ROOT, "emu"))
 sys.path.insert(0, HERE)
-WORK = os.path.expanduser("<WORK>/mnem")
+WORK = os.path.join(_D300_WORK, "mnem")
 
 try:
     from fr_emu import TABLE

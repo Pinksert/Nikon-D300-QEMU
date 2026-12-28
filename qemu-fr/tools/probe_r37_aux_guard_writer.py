@@ -40,6 +40,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
@@ -518,7 +519,7 @@ def main():
             len(cen_a['near_base']), len(cen_b['near_base'])))
 
     workdir = Path(os.environ.get('D300_WORK',
-                                  '<WORK>/r37_aux_guard_writer'))
+                                  os.path.join(_D300_WORK, 'r37_aux_guard_writer')))
     workdir.mkdir(parents=True, exist_ok=True)
     for stale in workdir.iterdir():
         try:

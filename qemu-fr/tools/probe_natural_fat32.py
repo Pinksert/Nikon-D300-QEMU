@@ -46,7 +46,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 QEMU_FR = os.path.dirname(HERE)
 REPO = os.path.dirname(QEMU_FR)
 QEMU = os.environ.get("QEMU", os.path.expanduser("qemu-system-fr"))
-FW = os.environ.get("BIOS", os.path.expanduser("<WORK>/B3000112.bin"))
+# B3000112.bin 权威来源：D300 1.12b 64GB FAT32 patch v3
+# https://github.com/Pinksert/D300-64GB-FAT32-analysis/releases/tag/d300-112b-v3
+# （仓库内 data/B3000112.bin 与该 release SHA-256 一致，可用 BIOS=... 覆盖）
+B3000112_RELEASE = "https://github.com/Pinksert/D300-64GB-FAT32-analysis/releases/tag/d300-112b-v3"
+FW = os.environ.get("BIOS", os.path.join(REPO, "data", "B3000112.bin"))
 STOCK_FW = os.environ.get("BIOS111", os.path.join(REPO, "data", "B3000111.bin"))
 WORK = os.path.join(os.path.expanduser("~"), "d300work", "natfat32")
 
@@ -433,7 +437,8 @@ def main():
         print("找不到 QEMU: %s" % QEMU)
         return 2
     if not os.path.isfile(FW):
-        print("找不到固件: %s（可用 BIOS=... 指定 B3000112.bin）" % FW)
+        print("找不到固件: %s（可用 BIOS=... 指定 B3000112.bin；"
+              "权威下载：%s）" % (FW, B3000112_RELEASE))
         return 2
     if not os.path.isfile(STOCK_FW):
         print("找不到原版对照固件: %s（可用 BIOS111=... 指定 B3000111.bin）" % STOCK_FW)

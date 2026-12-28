@@ -53,8 +53,8 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 import probe_natural_fat32 as pnf  # noqa: E402
 
-QEMU_SRC = os.environ.get("QEMU", "<WORK>/r18_key/qemu-system-fr.natural")
-WORK_ROOT = Path(os.environ.get("R18_WORK", "<WORK>/r18_key"))
+QEMU_SRC = os.environ.get("QEMU", os.path.join(_D300_WORK, "r18_key/qemu-system-fr.natural"))
+WORK_ROOT = Path(os.environ.get("R18_WORK", os.path.join(_D300_WORK, "r18_key")))
 ART = REPO / "results" / "analysis" / "artifacts" / "r18_key_flag12"
 
 TRACE_LIMIT = 40_000_000
@@ -149,6 +149,7 @@ def static_info(name, detail=""):
 # ================= ROM 静态解码 =================
 sys.path.insert(0, str(REPO / "emu"))
 from fr_emu import TABLE  # noqa: E402
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 BASE = 0x40000
 SVC_NAME = {0xD0: "set_flg", 0xD1: "clr_flg", 0xD2: "wai_flg",

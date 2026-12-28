@@ -16,6 +16,7 @@
 # 说明：第二道门之后要 `poke 9F5A1068:8000` 才通（§85.5 / §89.3）；本脚本只测
 # 器件模型能自然打开的那一道门（STS107 bit3），不 poke。
 set -u
+D300_WORK="${D300_WORK:-$HOME/d300work}"
 cd "$HOME/d300work" || exit 2
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 QEMU="$HOME/qemu/build-fr/qemu-system-fr"
@@ -67,7 +68,7 @@ WANT = {
 
 
 def counts(tag):
-    p = os.path.expanduser("<WORK>/rec_%s.tr" % tag)
+    p = os.path.join(os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work")), "rec_%s.tr" % tag)
     c = {k: 0 for k in WANT}
     n = 0
     if os.path.exists(p):
@@ -82,7 +83,7 @@ def counts(tag):
             n += 1
             if pc in c:
                 c[pc] += 1
-    j = os.path.expanduser("<WORK>/rec_%s.json" % tag)
+    j = os.path.join(os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work")), "rec_%s.json" % tag)
     steps = json.load(open(j))["steps"] if os.path.exists(j) else 0
     return c, n, steps
 

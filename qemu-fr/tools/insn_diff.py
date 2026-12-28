@@ -71,6 +71,7 @@ ROOT = os.path.dirname(SRC)                       # D300-emulator-analysis/
 sys.path.insert(0, os.path.join(ROOT, "emu"))
 
 import fr_emu                                       # noqa: E402
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 TABLE = fr_emu.TABLE
 
@@ -90,7 +91,7 @@ M32 = 0xFFFFFFFF
 PS_MASK = 0x001F073F     # 与 target/fr/cpu.h 的 FR_PS_MASK 一致
 
 QEMU = os.environ.get("QEMU", os.path.expanduser("qemu-system-fr"))
-WORK = os.environ.get("INSN_DIFF_WORK", os.path.expanduser("<WORK>/insn_diff"))
+WORK = os.environ.get("INSN_DIFF_WORK", os.path.join(_D300_WORK, "insn_diff"))
 
 # 控制流 / 陷阱：单指令机制测不了（它们改 PC，"执行完"没有唯一含义）
 CONTROL_NAMES = {

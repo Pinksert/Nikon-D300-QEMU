@@ -24,6 +24,7 @@ import re
 import shutil
 import struct
 import sys
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 QEMU_FR = os.path.dirname(HERE)
@@ -33,7 +34,7 @@ QEMU_SRC = os.environ.get("QEMU_SRC", "<QEMU_SRC>")
 FWA = os.path.join(REPO, "data", "A3000111.bin")
 FWB = os.path.join(REPO, "data", "B3000112.bin")
 ART = os.path.join(REPO, "results", "analysis", "artifacts", "r39_vec19_source")
-WORK = os.environ.get("D300_R39_WORK", "<WORK>/r39_vec19_source")
+WORK = os.environ.get("D300_R39_WORK", os.path.join(_D300_WORK, "r39_vec19_source"))
 
 PASS = 0
 FAIL = 0

@@ -15,6 +15,7 @@
 #       事件字节用 `poke-on-pc=0x407DC`（空闲自旋，1,027,718 之后反复命中）写 1。
 # 对照：只注入不 poke 事件字节 → ISR 读到 0 → 不应调用 0x1A4902。
 set -u
+D300_WORK="${D300_WORK:-$HOME/d300work}"
 cd "$HOME/d300work" || exit 2
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 QEMU="$HOME/qemu/build-fr/qemu-system-fr"
@@ -60,7 +61,7 @@ WANT = {0x42E72: "vec0x2C入口", 0x1A4924: "gate1判", 0x1A4928: "gate1通过",
 
 
 def load(tag):
-    p = os.path.expanduser("<WORK>/ul2_%s.tr" % tag)
+    p = os.path.join(os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work")), "ul2_%s.tr" % tag)
     pcs = []
     if os.path.exists(p):
         for line in open(p, errors="ignore"):

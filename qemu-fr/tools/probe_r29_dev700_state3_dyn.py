@@ -50,6 +50,7 @@ sys.path.insert(0, str(REPO / "emu"))
 from fr_emu import TABLE, sx  # noqa: E402
 
 import probe_natural_fat32 as pnf  # noqa: E402
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 
 class Gdb(pnf.Gdb):
@@ -63,7 +64,7 @@ class Gdb(pnf.Gdb):
 FW_B = REPO / "data" / "B3000112.bin"
 FW_A = REPO / "data" / "A3000111.bin"
 ART = REPO / "results" / "analysis" / "artifacts" / "r29_dev700_state3_dyn"
-WORK = Path(os.environ.get("D300_WORK", "<WORK>/r29_dev700_state3_dyn"))
+WORK = Path(os.environ.get("D300_WORK", os.path.join(_D300_WORK, "r29_dev700_state3_dyn")))
 BASE_B = 0x40000
 BASE_A = 0x80000
 TRACE_LIMIT = 15_000_000

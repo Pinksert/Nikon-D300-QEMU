@@ -48,10 +48,11 @@ if HERE not in sys.path:
 
 import probe_natural_fat32 as pnf   # noqa: E402
 import probe_fw_update_full as pf   # noqa: E402
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 REPO = os.path.dirname(os.path.dirname(HERE))
 QEMU = os.environ.get("QEMU",
-                       "<WORK>/qemu-system-fr-r3")
+                       os.path.join(_D300_WORK, "qemu-system-fr-r3"))
 FWA = os.environ.get("FWA", os.path.join(REPO, "data", "A3000111.bin"))
 
 TRACE_LIMIT = 2_000_000

@@ -26,6 +26,7 @@
 #   C: 无事件=1 有事件=0   D: 有事件=1 无事件=0
 #   四次 ISR 入口都=1、轨迹条数都=229999（防"没跑到"）
 set -u
+D300_WORK="${D300_WORK:-$HOME/d300work}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export SRC="$(cd "$HERE/../.." && pwd)"
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
@@ -76,7 +77,7 @@ else:
     m.raise_irq(0x1B)
 m.run(max_steps=steps - cpu.steps, stop_pcs=[], spin_guard=False)
 pcs = [t[0] for t in cpu.trace]
-open(os.path.expanduser("<WORK>/v1b_%s.tr" % tag), "w").write(
+open(os.path.join(os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work")), "v1b_%s.tr" % tag), "w").write(
     "".join("%d %08x 0 0\n" % (i + 1, pc) for i, pc in enumerate(pcs)))
 print("  [oracle %s] steps=%d 轨迹行=%d" % (tag, cpu.steps, len(pcs)))
 EOF
@@ -89,7 +90,7 @@ WANT = {0x12FDD0: "读0x60", 0x12FDDA: "有事件支", 0x12FDEE: "无事件支",
 counts = {}
 for tag, who in (("A", "QEMU 无EVT"), ("B", "QEMU EVT=1"),
                  ("C", "Oracle 空闲"), ("D", "Oracle 有数据")):
-    p = os.path.expanduser("<WORK>/v1b_%s.tr" % tag)
+    p = os.path.join(os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work")), "v1b_%s.tr" % tag)
     c = collections.Counter()
     n = 0
     if os.path.exists(p):

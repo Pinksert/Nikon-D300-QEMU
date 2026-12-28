@@ -54,7 +54,8 @@ CHECKS = []
 # ---- 静态反汇编载入 ----
 DATA = open(FWA, "rb").read()
 import pickle
-INS = pickle.load(open("<WORK>/ins_A.pkl", "rb"))
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
+INS = pickle.load(open(os.path.join(_D300_WORK, "ins_A.pkl"), "rb"))
 ORDER = [pc for pc, *_ in INS]
 IDX = {pc: i for i, pc in enumerate(ORDER)}
 

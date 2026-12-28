@@ -3,6 +3,7 @@
 """probe_r10_watch_src.py — R10：watch 0x86 直接页状态字与 0x3FF98/0x3FF99，追 0x3FF98=0xAA 来源。"""
 import json, os, sys, time, subprocess, shutil, socket, threading
 from pathlib import Path
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 REPO = os.path.dirname(os.path.dirname(HERE))
 QEMU = os.environ.get("QEMU") or "<QEMU_BUILD>/qemu-system-fr"
@@ -14,7 +15,7 @@ def main():
     if not (os.path.isfile(QEMU) and os.access(QEMU, os.X_OK)):
         print("SKIP QEMU"); return 2
     import probe_natural_fat32 as pnf
-    tmp = "<WORK>/r10watch"
+    tmp = os.path.join(_D300_WORK, "r10watch")
     shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
     sock = os.path.join(tmp, "uart1.sock"); watch = os.path.join(tmp, "watch.log")
     srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM); srv.bind(sock); srv.listen(1); srv.settimeout(10)

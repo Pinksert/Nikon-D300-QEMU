@@ -42,7 +42,7 @@ QEMU_CANDIDATES = [
     os.environ.get("D300_QEMU"),
     os.environ.get("QEMU"),
     "<QEMU_BUILD>/qemu-system-fr",
-    "<WORK>/qemu-system-fr-r4",
+    os.path.join(_D300_WORK, "qemu-system-fr-r4"),
 ]
 
 # ---- 地址（R3/R4 实测口径） ----
@@ -109,6 +109,7 @@ def static_info(name, detail=""):
 # ---- ROM 静态解码 ----
 sys.path.insert(0, str(REPO / "emu"))
 from fr_emu import TABLE  # noqa: E402
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 BASE = 0x40000
 SVC_NAME = {0xD0: "set_flg", 0xD1: "clr_flg", 0xD2: "wai_flg",

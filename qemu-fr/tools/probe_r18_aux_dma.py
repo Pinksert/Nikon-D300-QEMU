@@ -48,13 +48,14 @@ import tempfile
 import threading
 import time
 from pathlib import Path
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 HERE = Path(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, str(HERE))
 REPO = HERE.parents[1]
 
 QEMU = os.environ.get("QEMU") or os.environ.get("D300_QEMU") or \
-    "<WORK>/r18_aux/qemu-system-fr"
+    os.path.join(_D300_WORK, "r18_aux/qemu-system-fr")
 
 FW_B = REPO / "data" / "B3000112.bin"
 FW_A = REPO / "data" / "A3000111.bin"
@@ -637,7 +638,7 @@ def main():
         info("env", "固件缺失，动态跳过")
         ART["cases"].append({"case": "ENV", "status": "SKIPPED_NO_FW"})
     else:
-        base_tmp = Path(os.path.expanduser("<WORK>"))
+        base_tmp = Path(_D300_WORK)
         if not base_tmp.exists():
             base_tmp = Path(tempfile.gettempdir())
         workdir = Path(tempfile.mkdtemp(prefix="r18_aux_", dir=str(base_tmp)))

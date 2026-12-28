@@ -33,6 +33,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -602,7 +603,7 @@ def main():
         info("静态可达 0x%X" % pc, "ok=%s entry=%s hops=%d" % (ok, entry, hops))
     REPORT["static"]["reach"] = reach
 
-    workdir = Path("<WORK>/r29_aux_gate")
+    workdir = Path(os.path.join(_D300_WORK, "r29_aux_gate"))
     workdir.mkdir(parents=True, exist_ok=True)
     # 清掉上一轮残留镜像/日志/trace，避免混入本轮样本
     for stale in workdir.iterdir():

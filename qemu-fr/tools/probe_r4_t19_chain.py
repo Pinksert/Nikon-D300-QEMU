@@ -47,11 +47,12 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 FW = REPO / "data" / "B3000112.bin"
 QEMU = Path(os.environ.get("QEMU",
-                           "<WORK>/qemu-system-fr-r3"))
+                           os.path.join(_D300_WORK, "qemu-system-fr-r3")))
 
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 import probe_natural_fat32 as pnf  # noqa: E402
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 # ---- 地址 ----
 CTL = 0x70000020

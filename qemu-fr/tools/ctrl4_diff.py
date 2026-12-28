@@ -84,6 +84,7 @@ sys.path.insert(0, os.path.join(ROOT, "emu"))
 
 import insn_diff as base                               # noqa: E402
 import branch_diff as br                               # noqa: E402
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 META = base.META
 FW_PATH = base.FW_PATH
@@ -92,7 +93,7 @@ BASE = base.BASE
 TBR = base.TBR
 SSP_INIT = 0x0003F000                  # d300-b 复位 SSP（frbox D300B.ssp / boards）
 WORK = os.environ.get("CTRL4_DIFF_WORK",
-                      os.path.expanduser("<WORK>/ctrl4_diff"))
+                      os.path.join(_D300_WORK, "ctrl4_diff"))
 
 DEFAULT_NAMES = ["jmpd", "callr", "callrd", "inte"]
 RUN_NAMES = ["jmpd", "callr", "callrd", "inte"]

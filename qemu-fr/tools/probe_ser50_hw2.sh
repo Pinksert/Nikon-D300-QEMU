@@ -11,6 +11,7 @@
 #   * `FR-SER50-B ... data=1` —— 时钟沿上数据线确实是 1（器件摆上去了）
 #   * `读 0x105 -> 0x..`      —— 固件**读回**来的字节（bit1 有没有被保留）
 set -u
+D300_WORK="${D300_WORK:-$HOME/d300work}"
 cd "$HOME/d300work" || exit 2
 STEPS="${1:-3000000}"
 FW="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/data/B3000111.bin"
@@ -38,14 +39,14 @@ done
 python3 - <<'EOF'
 import json, re, os
 for tag in ("FFFF", "0000"):
-    log = os.path.expanduser("<WORK>/hw2_%s.log" % tag)
+    log = os.path.join(os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work")), "hw2_%s.log" % tag)
     t = open(log, errors="ignore").read() if os.path.exists(log) else ""
     clocks = len(re.findall(r"FR-SER50-B ", t))
     data1 = len(re.findall(r"FR-SER50-B .*data=1", t))
     done = t.count("应答完一轮")
     reads = [ln for ln in t.splitlines() if "读 0x105" in ln or "读0x105" in ln]
     rd1 = sum(1 for ln in reads if re.search(r"-> 0x[0-9a-fA-F]*[2367abefABEF]$", ln))
-    j = os.path.expanduser("<WORK>/hw2_%s.json" % tag)
+    j = os.path.join(os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work")), "hw2_%s.json" % tag)
     steps = pc = "-"
     if os.path.exists(j):
         d = json.load(open(j))

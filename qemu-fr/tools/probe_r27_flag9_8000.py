@@ -60,12 +60,13 @@ if os.path.join(REPO, "emu") not in sys.path:
 
 import probe_natural_fat32 as pnf          # Gdb / base_env / free_port 复用
 import probe_fw_update_full as pf          # Hmp / write_mem 复用
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 QEMU = os.environ.get("QEMU") or "<QEMU_BUILD>/qemu-system-fr"
 FWA = os.path.join(REPO, "data", "A3000111.bin")
 PROPS = os.path.join(REPO, "data", "realos-systemcalls.properties")
 ART = Path(REPO) / "results" / "analysis" / "artifacts" / "r27_flag9_8000"
-WORK = os.environ.get("D300_R27_WORK", "<WORK>/r27_flag9_8000")
+WORK = os.environ.get("D300_R27_WORK", os.path.join(_D300_WORK, "r27_flag9_8000"))
 
 BASE = 0x80000
 TBR = 0xFFC00

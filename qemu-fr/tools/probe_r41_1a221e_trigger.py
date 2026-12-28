@@ -35,6 +35,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
@@ -482,7 +483,7 @@ def main():
 
     # ---- optional dynamic natural case -------------------------------------
     workdir = Path(os.environ.get('D300_WORK',
-                                  '<WORK>/r41_1a221e_trigger'))
+                                  os.path.join(_D300_WORK, 'r41_1a221e_trigger')))
     qemu_runs = 0
     if not args.no_qemu:
         workdir.mkdir(parents=True, exist_ok=True)

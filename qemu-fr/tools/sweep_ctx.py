@@ -25,13 +25,14 @@ import struct
 import subprocess
 import sys
 import time
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.dirname(HERE)
 ROOT = os.path.dirname(SRC)
 FW = os.path.join(ROOT, "data", "B3000111.bin")
 PROBE = os.path.join(HERE, "probe_call_ui_fb.sh")
-WSK = os.path.expanduser("<WORK>")
+WSK = _D300_WORK
 
 
 def cand_from_rom(lo, hi):

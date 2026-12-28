@@ -21,6 +21,7 @@
 #       + 低字节 `0x01`（1069=1）。**不能**写奇地址 `9F5A1069:0001`——那会置 106A=1，
 #       而 106A=1 会让运行不在 dump-at-step 停机（见报告 §六.2）。
 set -u
+D300_WORK="${D300_WORK:-$HOME/d300work}"
 cd "$HOME/d300work" || exit 2
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 QEMU="$HOME/qemu/build-fr/qemu-system-fr"
@@ -75,7 +76,7 @@ WANT = {
 
 
 def counts(tag):
-    p = os.path.expanduser("<WORK>/rw_%s.tr" % tag)
+    p = os.path.join(os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work")), "rw_%s.tr" % tag)
     c = {k: 0 for k in WANT}
     n = 0
     if os.path.exists(p):
@@ -90,7 +91,7 @@ def counts(tag):
             n += 1
             if pc in c:
                 c[pc] += 1
-    j = os.path.expanduser("<WORK>/rw_%s.json" % tag)
+    j = os.path.join(os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work")), "rw_%s.json" % tag)
     steps = json.load(open(j))["steps"] if os.path.exists(j) else 0
     return c, n, steps
 

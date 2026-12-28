@@ -1,10 +1,12 @@
 #!/bin/bash
 # P5 round-2 baseline reproduction (internal, not a gate).
 set -u
+D300_WORK="${D300_WORK:-$HOME/d300work}"
 cd "<WORKSPACE>/wt-p5"
 export QEMU=<QEMU_SRC>-w5/build-fr/qemu-system-fr
 export D300_QEMU=$QEMU
-export BIOS=<WORK>/B3000112.bin
+# B3000112.bin 权威来源：https://github.com/Pinksert/D300-64GB-FAT32-analysis/releases/tag/d300-112b-v3
+export BIOS="$D300_WORK/B3000112.bin"
 LOG=results/round2_logs
 mkdir -p "$LOG"
 

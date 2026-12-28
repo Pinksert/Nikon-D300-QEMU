@@ -23,6 +23,7 @@
 #      —— 证明 B 的命中依赖状态字节，不是"注入本身就走到那"；
 #   D. `FR-DUAL60` 日志中 `+0x100` 的读回值必须等于所设 STATUS（8C 全读 8C / 00 全读 00）。
 set -u
+D300_WORK="${D300_WORK:-$HOME/d300work}"
 mkdir -p "$HOME/d300work"
 cd "$HOME/d300work" || exit 2
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
@@ -74,7 +75,7 @@ WANT = {
 
 
 def counts(tag):
-    p = os.path.expanduser("<WORK>/d60_%s.tr" % tag)
+    p = os.path.join(os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work")), "d60_%s.tr" % tag)
     c = {k: 0 for k in WANT}
     n = 0
     if os.path.exists(p):
@@ -89,9 +90,9 @@ def counts(tag):
             n += 1
             if pc in c:
                 c[pc] += 1
-    j = os.path.expanduser("<WORK>/d60_%s.json" % tag)
+    j = os.path.join(os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work")), "d60_%s.json" % tag)
     steps = json.load(open(j))["steps"] if os.path.exists(j) else 0
-    log = os.path.expanduser("<WORK>/d60_%s.log" % tag)
+    log = os.path.join(os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work")), "d60_%s.log" % tag)
     t = open(log, errors="ignore").read() if os.path.exists(log) else ""
     reads = t.count("读状态 +0x100 -> ")
     rd8c = t.count("读状态 +0x100 -> 0x8C")

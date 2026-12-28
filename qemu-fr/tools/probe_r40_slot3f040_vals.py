@@ -36,6 +36,7 @@ import os
 import shutil
 import struct
 import sys
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -56,7 +57,7 @@ R39_JSON = os.path.join(REPO, "results", "analysis", "artifacts",
 ART = os.path.join(REPO, "results", "analysis", "artifacts",
                    "r40_slot3f040_vals")
 WORK = os.environ.get("D300_R40_WORK",
-                      "<WORK>/r40_slot3f040_vals")
+                      os.path.join(_D300_WORK, "r40_slot3f040_vals"))
 
 BASE = 0x80000
 BBASE = 0x40000

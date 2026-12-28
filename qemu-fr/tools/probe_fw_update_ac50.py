@@ -61,6 +61,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -76,7 +77,7 @@ except Exception as exc:                    # pragma: no cover
 
 FW_PATH = Path(pnf.FW)
 QEMU_PATH = Path(pnf.QEMU)
-WORK_ROOT = Path(os.path.expanduser("<WORK>"))
+WORK_ROOT = Path(_D300_WORK)
 VER_ADDR = pff.VER_ADDR
 VER_FILE_OFF = pff.VER_FILE_OFF
 CRC_OFF = pff.CRC_OFF

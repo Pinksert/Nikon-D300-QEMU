@@ -18,6 +18,7 @@
 #      `0x1A4B88`（任务 17 的等待点）两边都 >= 1（**防"没跑到"**：两边都确实走到了等待），
 #      而 `0x1A4C3E == 0` 且 `0x1A4CAC == 0` —— 命中依赖器件存在。
 set -u
+D300_WORK="${D300_WORK:-$HOME/d300work}"
 mkdir -p "$HOME/d300work"
 cd "$HOME/d300work" || exit 2
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
@@ -64,7 +65,7 @@ WANT = {
 
 
 def counts(tag):
-    p = os.path.expanduser("<WORK>/d5c_%s.tr" % tag)
+    p = os.path.join(os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work")), "d5c_%s.tr" % tag)
     c = {k: 0 for k in WANT}
     n = 0
     if os.path.exists(p):
@@ -79,9 +80,9 @@ def counts(tag):
             n += 1
             if pc in c:
                 c[pc] += 1
-    j = os.path.expanduser("<WORK>/d5c_%s.json" % tag)
+    j = os.path.join(os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work")), "d5c_%s.json" % tag)
     steps = json.load(open(j))["steps"] if os.path.exists(j) else 0
-    log = os.path.expanduser("<WORK>/d5c_%s.log" % tag)
+    log = os.path.join(os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work")), "d5c_%s.log" % tag)
     t = open(log, errors="ignore").read() if os.path.exists(log) else ""
     return c, n, steps, t.count("FR-DEV5C")
 

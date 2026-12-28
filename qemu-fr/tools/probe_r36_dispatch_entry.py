@@ -32,6 +32,7 @@ import os
 import shutil
 import struct
 import sys
+_D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -46,7 +47,7 @@ FWB = os.path.join(REPO, "data", "B3000112.bin")
 ART = os.path.join(REPO, "results", "analysis", "artifacts",
                    "r36_dispatch_entry")
 WORK = os.environ.get("D300_R36_WORK",
-                      "<WORK>/r36_dispatch_entry")
+                      os.path.join(_D300_WORK, "r36_dispatch_entry"))
 
 BASE_A = 0x80000
 BASE_B = 0x40000
