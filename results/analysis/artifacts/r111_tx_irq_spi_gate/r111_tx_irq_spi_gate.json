@@ -1,0 +1,83 @@
+{
+  "round": 111,
+  "source": "KNOWN_ISSUES.md §1 P1 + scheme B SPI_GATE four-way A/B",
+  "passed": 11,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态:ctr5c 含 tx_irq_spi_gate 字段 / tx_bytes_sent 计数 / env 解析",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:回调与 TX 写路径均按 tx_bytes_sent>=8 门控自时钟",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:桥接器 b_tx_irq_spi_gate 传参并设 env_b",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:env 文档已记录 D300_CTR5C_TX_IRQ_SPI_GATE",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "SPEC",
+      "info": "默认关 SPI_GATE=0 逐字节零改动；=1 时 c01 前 8 字节自时钟、其后由 A RX 字节驱动"
+    },
+    {
+      "name": "DYNAMIC_base",
+      "info": "b=206 xfers=149 cmd03=True cmd2C=True c01_miso=False a_reset=36 b_unlink=0"
+    },
+    {
+      "name": "DYNAMIC_schedA",
+      "info": "b=375 xfers=179 cmd03=False cmd2C=False c01_miso=True a_reset=21 b_unlink=0"
+    },
+    {
+      "name": "DYNAMIC_schedB",
+      "info": "b=375 xfers=355 cmd03=True cmd2C=True c01_miso=True a_reset=54 b_unlink=0"
+    },
+    {
+      "name": "DYNAMIC_AB",
+      "info": "b=114 xfers=104 cmd03=False cmd2C=False c01_miso=True a_reset=18 b_unlink=0"
+    },
+    {
+      "name": "动态:base 复现 00/01 覆盖基线（无完整 c01 MISO、A 复位>0）",
+      "pass": true,
+      "detail": "{'c01_miso': False, 'a_reset': 36}"
+    },
+    {
+      "name": "动态:方案 A(FIFO) 保 c01 MISO 但 MOSI 失去 cmd 0x03/0x2C",
+      "pass": true,
+      "detail": "{'c01_miso': True, 'cmd03': False, 'cmd2C': False}"
+    },
+    {
+      "name": "动态:方案 B(SPI_GATE) 同时保住 cmd 0x03/0x2C 与完整 c01 MISO",
+      "pass": true,
+      "detail": "{'cmd03': True, 'cmd2C': True, 'c01_miso': True}"
+    },
+    {
+      "name": "动态:方案 B 转发量显著高于 base（xfers +100 以上）",
+      "pass": true,
+      "detail": "{'base': 149, 'schedB': 355}"
+    },
+    {
+      "name": "动态:方案 B 与方案 A 互补反事实（B 保 cmd03、A 丢 cmd03）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:诚实边界——四组 B→A 0x12E6A2 出队均 0（未宣称自然打通）",
+      "pass": true,
+      "detail": "[0, 0, 0, 0]"
+    },
+    {
+      "name": "动态:方案 B c01 握手保真（b_count>=200 且 A 仍存活）",
+      "pass": true,
+      "detail": "{'b_count': 375, 'a_reset': 54}"
+    }
+  ]
+}

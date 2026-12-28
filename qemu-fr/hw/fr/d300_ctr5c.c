@@ -63,10 +63,12 @@ typedef struct Ctr5cSock {
     bool rx_in_flight;
     bool vec20_on;
     bool tx_irq_on;
+    bool tx_irq_spi_gate;   /* Round 111 方案 B：spi 阶段停自时钟，改由 A RX 字节驱动 */
     uint8_t irq_vec;
     uint8_t irq_lvl;
     uint8_t vec20_lvl;
     uint32_t tx_kicks;
+    uint32_t tx_bytes_sent; /* byte_mode 下实际 send() 成功的字节数，用于 c01(8B)/spi 分界 */
     uint32_t rx_bytes;
     uint8_t rx_fifo[IPC_RX_FIFO_SZ];
     unsigned rx_head;
@@ -176,6 +178,11 @@ static void ctr5c_tx_done_cb(void *opaque)
     (void)opaque;
     cpu_physical_memory_read(0x9F58DA86u, &st, 1);
     if (st >= 8 && st != 0x14) {
+        /* 方案 B：spi 阶段（已收到 A 的 SPI 时钟字节）不再自抬 vec 0x1B，
+         * 由 ctr5c_feed_next_byte 随 A 的 RX 字节逐拍驱动；c01 阶段仍靠自时钟发完握手。 */
+        if (ctr5c_sock.tx_irq_spi_gate && ctr5c_sock.tx_bytes_sent >= 8) {
+            return;
+        }
         ctr5c_raise_irq();
     }
 }
@@ -224,6 +231,7 @@ static void ctr5c_reset(void *opaque)
 {
     (void)opaque;
     ctr5c_sock.tx_kicks = 0;
+    ctr5c_sock.tx_bytes_sent = 0;
     ctr5c_sock.rx_bytes = 0;
     ctr5c_sock.rx_head = 0;
     ctr5c_sock.rx_tail = 0;
@@ -284,6 +292,9 @@ static void d300_ctr5c_write(void *opaque, hwaddr off, uint64_t val,
                 /* 真机逐字节 TX (0x12E1AA / 0x12F7C6): 读取 dmovb #97 (0x61) 发送 1 字节 */
                 uint8_t txb = d300_evt_get_tx_byte();
                 ssize_t sent = send(ctr5c_sock.fd, &txb, 1, MSG_DONTWAIT);
+                if (sent == 1) {
+                    ctr5c_sock.tx_bytes_sent++;
+                }
                 {
                     uint8_t st = 0, sub = 0, idx = 0, cmdb = 0, c7c = 0;
                     cpu_physical_memory_read(0x9F58DA86u, &st, 1);
@@ -298,7 +309,8 @@ static void d300_ctr5c_write(void *opaque, hwaddr off, uint64_t val,
                 if (ctr5c_sock.tx_irq_on && ctr5c_sock.tx_timer != NULL) {
                     uint8_t st = 0;
                     cpu_physical_memory_read(0x9F58DA86u, &st, 1);
-                    if (st >= 8 && st != 0x14) {
+                    if (st >= 8 && st != 0x14
+                        && !(ctr5c_sock.tx_irq_spi_gate && ctr5c_sock.tx_bytes_sent >= 8)) {
                         timer_mod(ctr5c_sock.tx_timer,
                                   qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 200000LL);
                     }
@@ -377,6 +389,7 @@ void d300_add_ctr5c(MachineState *machine, hwaddr base)
         ctr5c_sock.irq_lvl = lvl_env ? (uint8_t)strtoul(lvl_env, NULL, 0) : 1;
         ctr5c_sock.vec20_on = d300_env_on("D300_CTR5C_VEC20");
         ctr5c_sock.tx_irq_on = d300_env_on("D300_CTR5C_TX_IRQ");
+        ctr5c_sock.tx_irq_spi_gate = d300_env_on("D300_CTR5C_TX_IRQ_SPI_GATE");
         if (ctr5c_sock.tx_irq_on && ctr5c_sock.tx_timer == NULL) {
             ctr5c_sock.tx_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL,
                                                ctr5c_tx_done_cb, NULL);

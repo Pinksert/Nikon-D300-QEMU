@@ -592,7 +592,8 @@ class SpiDuplexBridge:
     def __init__(self, qemu, fwa, fwb, runtime_a=2.45, runtime_b=9.5, reg_pc="0x0AD316",
                  watch_a=None, watch_b=None, spi_clock_ms=None,
                  a_rx_first_override=None, a_rx_response_first_override=None,
-                 a_globals=None, b_globals=None, miso_fifo=False):
+                 a_globals=None, b_globals=None, miso_fifo=False,
+                 b_tx_irq_spi_gate=False):
         self.qemu = qemu
         self.fwa = fwa
         self.fwb = fwb
@@ -623,6 +624,9 @@ class SpiDuplexBridge:
         self.b_globals = list(b_globals) if b_globals else []
         # Round 110 方案 A：spi 阶段 B 突发字节 FIFO 缓冲开关（默认 False 零改动）
         self.miso_fifo = bool(miso_fifo)
+        # Round 111 方案 B：B-CPU spi 阶段停自时钟 tx_timer、改由 A 的 SPI RX 字节
+        # 逐拍驱动 vec=0x1B 移位（默认 False 零改动，需已重编带 SPI_GATE 旋钮的 QEMU）
+        self.b_tx_irq_spi_gate = bool(b_tx_irq_spi_gate)
 
     def run(self, label="spi_duplex"):
         td = tempfile.mkdtemp(prefix=f"d300_ab_spi_{label}_")
@@ -834,6 +838,8 @@ class SpiDuplexBridge:
             D300_CTR5C_IRQ_VEC="0x1b", D300_CTR5C_VEC20="1",
             D300_CTR5C_VEC20_LVL="0x08", D300_CTR5C_TX_IRQ="1", D300_FW_DEV="1",
         ))
+        if self.b_tx_irq_spi_gate:
+            env_b["D300_CTR5C_TX_IRQ_SPI_GATE"] = "1"
         if self.watch_b:
             env_b.update(self.watch_b)
 

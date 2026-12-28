@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-28） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 265 篇（含本 README；专题报告 264 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 266 篇（含本 README；专题报告 265 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r110_*` 子目录） | 162 个目录 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r111_*` 子目录） | 163 个目录 |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -620,3 +620,4 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r105_uart3_rxgate.md](r105_uart3_rxgate.md) | 19 PASS / 0 FAIL | 按 KNOWN_ISSUES.md §1 P1「A↔B 真实 IPC」主线、依据 FR80 MB91610 Ch.24 §24.4.2 Table 24-6 / §24.5.1 Fig.24-13 / §24.5 Table 24-12 与 R49 静态反汇编 `0x0ACFEE..0x0AD442`，闭环 R104 遗留「滑窗未与固件 `[0x41848]` 长度计数 / `[0x41A56]` 累加器 RAM 状态绑定」，在 UART3 逐字节 RX 路径落地只读客户机 RAM 的长度门 `0x0AD304..0x0AD314` 与校验门 `0x0AD316..0x0AD322` 7 纯函数默认关诊断模型（`d300_uart3_rxgate.c/.h`，`D300_A_UART3_RXGATE=1`）；真实双机自然 RX 33 条 `IPC3-RXGATE` 独立纯函数逐行重放 0 失配、`w41848∈{0000,0002,0003,0005}`/count/accum/eval/len 非恒真、末字节累加 `0x0002+FE=0x0100`/`+FF=0x0101` 与失败位 `|=0x09`/`|=0x0C` 由 17 条纯函数样例确定性覆盖，默认关 0 行，`-Werror` 全绿、270 探针 0 FAIL/75 既有 WARN、`device_vars=257`/`undocumented_device=35` 不增；仅只读诊断不改客户机内存、不伪造上游事件 |
 | [r106_r109_b_ipc_probe.md](r106_r109_b_ipc_probe.md) | 10+18+6 PASS / 0 FAIL | 落地外部补丁包 3 个 B-CPU 取证探针 + 默认关 `D300_A_UART3_TX_ZERO_ACK` 实验旋钮：G1+G2 双机下 A→B 四 handler 各命中 1 次、B→A 入队 `0x12E6F8`×6 与 `set_flg(3,0x08)`×6 但出队 `0x12E6A2` 仍 0，A/B 对照 b 181→206/xfers 144→149、`cmd 0x03`/`0x2C` 保真；`-Werror` 编译全绿、273 探针 0 FAIL/75 既有 WARN、`device_vars=258`/`undocumented_device=35`，默认路径零改动、不伪造上游事件 |
 | [r110_miso_fifo.md](r110_miso_fifo.md) | 12 PASS / 0 FAIL | 承接 r117_zack1_trace 定位 `d300_ctr5c.c` 自时钟连发 7 字节覆盖桥接器单字节 `miso_latch` 根因，落地方案 A 默认关 `d300_ab_bridge.py` `miso_fifo` 轻量 FIFO（`--spi-selftest` 24→30、默认 False 零改动）；真实双机对照 FIFO=True 消除 `00/01` 交替、MISO 完整送达 `01 03 31 31 31 68 00 00`、b 206→375/A 复位 36→21，但 `0x12E6A2` 出队仍 0、MOSI `cmd 0x03`/`0x2C` 消失，方案 B 待评估；274 探针 0 FAIL/75 既有 WARN |
+| [r111_tx_irq_spi_gate.md](r111_tx_irq_spi_gate.md) | 11 PASS / 0 FAIL | 方案 B 默认关 `D300_CTR5C_TX_IRQ_SPI_GATE=1` + `tx_bytes_sent`（c01 前 8 字节自时钟、`>=8` 后停自时钟改由 A SPI RX 字节逐拍驱动 B vec 0x1B），真实双机四组对照：同时保住 MOSI `cmd 0x03`/`0x2C` 与 MISO 完整 `01 03 31 31 31 68 00 00`、xfers 149→355，但 A-CPU 复位 54、`0x12E6A2` 出队四组均 0；`-Werror` 全绿、275 探针 0 FAIL/75 既有 WARN、`device_vars=259`/`undocumented_device=35`，默认路径零改动 |
