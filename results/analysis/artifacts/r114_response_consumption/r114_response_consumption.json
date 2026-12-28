@@ -1,0 +1,60 @@
+{
+  "round": 114,
+  "source": "KNOWN_ISSUES.md §1 P1 — A-side natural consumption of B->A response loop",
+  "passed": 8,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态:env 文档已记录 FRAME/RXGATE/TX_ZERO_ACK 诊断旋钮",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:桥接器支持 miso_fifo 与 b_tx_irq_spi_gate 两方案开关",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "DYNAMIC_base",
+      "info": "{\"b_count\": 206, \"xfers\": 149, \"unlink\": 0, \"frames\": 147, \"gate1\": 1, \"cksum_pass1\": 0, \"len_pass1\": 8, \"ad316\": 10, \"rxgate\": 157, \"contract_frame\": true, \"a_reset\": 12}"
+    },
+    {
+      "name": "DYNAMIC_schedA",
+      "info": "{\"b_count\": 375, \"xfers\": 179, \"unlink\": 0, \"frames\": 177, \"gate1\": 0, \"cksum_pass1\": 27, \"len_pass1\": 6, \"ad316\": 8, \"rxgate\": 187, \"contract_frame\": false, \"a_reset\": 7}"
+    },
+    {
+      "name": "DYNAMIC_schedB",
+      "info": "{\"b_count\": 375, \"xfers\": 355, \"unlink\": 6, \"frames\": 353, \"gate1\": 1, \"cksum_pass1\": 17, \"len_pass1\": 16, \"ad316\": 12, \"rxgate\": 363, \"contract_frame\": true, \"a_reset\": 18}"
+    },
+    {
+      "name": "动态:方案 B B→A 出队 6 次，base/方案 A 为 0（Round 113 复现）",
+      "pass": true,
+      "detail": "{'base': 0, 'schedA': 0, 'schedB': 6}"
+    },
+    {
+      "name": "动态:方案 B A 侧自然消费应答流（IPC3-RXGATE/IPC3-FRAME 均 >300 行）",
+      "pass": true,
+      "detail": "{'rxgate': 363, 'frames': 353}"
+    },
+    {
+      "name": "动态:方案 B 出现通过契约帧 01 00×9 FE（01+FE=0xFF）",
+      "pass": true,
+      "detail": "{'contract_frame': True, 'gate1': 1}"
+    },
+    {
+      "name": "动态:方案 B 长度门/校验门与 0x0AD316 校验点均自然命中",
+      "pass": true,
+      "detail": "{'len_pass1': 16, 'cksum_pass1': 17, 'ad316': 12}"
+    },
+    {
+      "name": "动态:方案 B 同时具备出队与最高长度门通过（独有组合）",
+      "pass": true,
+      "detail": "{'sb_unlink': 6, 'len_pass': [8, 6, 16]}"
+    },
+    {
+      "name": "动态:诚实边界——gate=1 在 base 亦出现，非方案 B 独有；A 复位簇仍由超时臂触发",
+      "pass": true,
+      "detail": "{'base_gate1': 1, 'sb_a_reset': 18}"
+    }
+  ]
+}

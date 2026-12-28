@@ -967,3 +967,10 @@
 - **时序修正**：入队置位 `0x12E72E`（`borh #0x8`，掩码 `(8<<4)&0xFF=0x80` 字节 bit7）全在 steps≈19万，出队门 `0x12E69A` 13 次全在 steps≈130亿+；后 6 次门测槽地址 `0x9F58D51D/565/6FD/54D/84D/595` 与入队 6 槽逐一一致，修正 Round 112「cmd 不交」的简化结论。方案 B 的逐拍 SPI 时钟令 B `vec=0x1B` 与 A RX 节拍对齐，从而自然出队。
 - **验证（`probe_r113_exact_unlink.py` 11 PASS / 0 FAIL，报告 [`r113_exact_unlink.md`](../results/analysis/r113_exact_unlink.md)，artifact `results/analysis/artifacts/r113_exact_unlink/r113_exact_unlink.json`）**：静态 4（0x12E6A2/0x124F7A/0x12E69A/0x12E72E 指令字）+ 动态 7（方案 B 精确 PC 6 次、list_unlink 交叉 6 次、假阴性对照、base 反事实 0、MISO 0x0B/0xEF、A vec=0x24=363、出队门 13 次 steps>1e9）。按约定普通轮次不跑全量 `gate_all.sh`（113 < 123）。
 - **仍开放（诚实边界）**：`SPI_GATE`/`TX_ZERO_ACK` 仍为默认关诊断旋钮（非自然外设源）；A 侧 18 复位簇仍由 RLT50 超时臂触发，应答是否令 A `0x0AD316` 校验门与 Task1/Task6 全链自然收敛、精确 cmd 0x03+ 与 B→A cmd 0x05/0x07 逐帧语义对齐待验证。
+
+## Round 114（2026-12-28）：A 侧自然消费 B→A 应答闭环——方案 B 独特同时具备出队与校验门命中（P1 §1）
+- **选点依据**：KNOWN_ISSUES.md §1 P1 主线，承接 Round 113 方案 B 出队打通，验证 A 侧是否真正消费应答帧；未改 C/H、不引入旋钮、默认路径零改动、不伪造上游事件。
+- **方法**：叠加 A 侧默认关 `D300_A_UART3_FRAME=1`（11 字节滑窗契约帧）+ `D300_A_UART3_RXGATE=1`（固件 `[0x41848]` 长度门 + `[0x41A63]` 校验门 RAM 状态机），做 base / 方案 A(FIFO) / 方案 B(SPI_GATE) 三组真实双机对照，B 侧 `reglog-on-pc=0x12E6A2` 精确 PC 计数。
+- **结果**：方案 B 是唯一同时具备 B→A 出队 6 次与 A 侧最高 `len_pass=16`、`0x0AD316` 校验点命中 12 次的场景（base 206/149 出队 0 `cksum_pass=0`；方案 A 375/179 出队 0 `cksum_pass=27`）；方案 B `IPC3-RXGATE` 363 行 / `IPC3-FRAME` 353 行，自然出现通过契约帧 `01 00×9 FE`（`01+FE=0xFF`），`0x0AD316` 命中时 `r0=1`/`r1=0xA`/`r8=0x4184a`/`r9=0x4184c` 与 Round 105 RAM 状态机锚点一致。
+- **验证（`probe_r114_response_consumption.py` 8 PASS / 0 FAIL，报告 [`r114_response_consumption.md`](../results/analysis/r114_response_consumption.md)，artifact `results/analysis/artifacts/r114_response_consumption/r114_response_consumption.json`）**：静态 2 + 动态 6（出队对照、A 侧消费、通过契约帧、长度/校验门与 0x0AD316、独有组合、诚实边界）。按约定普通轮次不跑全量 `gate_all.sh`（114 < 123）。
+- **仍开放（诚实边界）**：`gate=1` 在 base 亦现 1 次非方案 B 独有；A 侧 18 复位簇仍由 RLT50 500ms 超时臂触发；`SPI_GATE`/`TX_ZERO_ACK` 为默认关诊断旋钮；Task1/Task6 全链自然收敛与 B→A cmd 0x05/0x07 逐帧语义对齐待验证。
