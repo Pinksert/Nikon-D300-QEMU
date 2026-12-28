@@ -1,0 +1,161 @@
+{
+  "round": 132,
+  "source": "KNOWN_ISSUES.md §1 P1 — [0x45571] bit7 state byte: full immediate references (4 ldi:20 sites 0x816B4/0x816D4/0x8170A/0x81A36), writer masks (0x816B8 bandh #7 clear -> 0x7F; 0x816D8 borh #8 set -> 0x80; 0x81AC6 borh #8 via r10), consumer A 0x8170A btsth #8 -> wai_flg(4,0x800,2) gate, consumer B 0x81A98 btsth #8 -> clr_flg/sta_tsk(6,2)/wai_flg(4,0x800,2) recovery then self-set; runtime plan B 85 s stw 0x45571 = BSS 0x080518 + 0x0816D8 0x00->0x80 only, pure default only BSS; consumers A/B 0 hits (0x9DC94 not returned within 85 s; Task1 state 1 host 0x81AE2 inactive)",
+  "passed": 13,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态 S0：A 镜像线性解码 233072 条",
+      "pass": true,
+      "detail": "{\"n\": 233072}"
+    },
+    {
+      "name": "静态 S1：全镜像立即数（i20/i32/i8）等于 0x45571 的站点恰 4 处且全为 ldi:20，地址 = [0x816B4, 0x816D4, 0x8170A, 0x81A36]",
+      "pass": true,
+      "detail": "{\"hits\": [[\"0x816b4\", \"ldi:20\", \"i20\"], [\"0x816d4\", \"ldi:20\", \"i20\"], [\"0x8170a\", \"ldi:20\", \"i20\"], [\"0x81a36\", \"ldi:20\", \"i20\"]]}"
+    },
+    {
+      "name": "静态 S2：0x816B4 ldi #0x45571,r0 + 0x816B8 bandh #7（掩码 0x7F，清 bit7 保低 7 位） + 0x816BA bra -> 0x816DA",
+      "pass": true,
+      "detail": "{\"mask\": \"0x7f\"}"
+    },
+    {
+      "name": "静态 S3：0x816D4 ldi #0x45571,r0 + 0x816D8 borh #8（掩码 0x80，置 bit7） 后汇合 0x816DA btstl #2,[r8=0x3F0EA]",
+      "pass": true,
+      "detail": "{\"mask\": \"0x80\"}"
+    },
+    {
+      "name": "静态 S4：消费者 A 0x8170A ldi #0x45571,r0 + 0x8170E btsth #8（掩码 0x80）+ 0x81710 beq -> 0x81724；bit7=1 路径的 0x81720 = wai_flg(4,0x800,2)（svc -46），汇合后 0x81732 = wai_flg(9,0x200,2）",
+      "pass": true,
+      "detail": "{\"beq_target\": \"0x81724\", \"svc_w4\": -46, \"r5/r6/r7_w4\": [4, 2048, 2], \"svc_u9\": -46, \"r5/r6/r7_u9\": [9, 512, 2]}"
+    },
+    {
+      "name": "静态 S5：0x81A32 r9=0x3F0EA / 0x81A36 r10=0x45571 / 0x81A3E call 0xAF2A2（体 45 条、写 r9/r10 0 处）；0x81A98 btsth #8,r10（掩码 0x80）+ bne -> 0x81AC8；清除分支 = clr_flg(4,~0x800) + sta_tsk(6,2) + wai_flg(4,0x800,2) + 0x81AC6 borh #8,r10，汇合 0x81AC8 call 0x8C658",
+      "pass": true,
+      "detail": "{\"af_body\": 45, \"af_touched\": [], \"bne_target\": \"0x81ac8\", \"svc\": [-47, -23, -46], \"r4/r5_clr\": [4, \"0xfffff7ff\"]}"
+    },
+    {
+      "name": "纯函数 S6：op_mask(bandh#7)=0x7F / op_mask(borh#8)=0x80 / op_mask(btsth#8)=0x80；256 值真值 clear=v&0x7F（128 值改变）、set=v|0x80（128 值改变）、set(clear(v))=v|0x80、clear(set(v))=v&0x7F 全一致 → 非恒真",
+      "pass": true,
+      "detail": "{\"clr_changed\": 128, \"set_changed\": 128}"
+    },
+    {
+      "name": "纯函数 S7：消费者 A take_wait4(bit7) 与消费者 B take_err(!bit7) 对 256 值互补（各 128/256）；初值 0x00 -> A 跳过 wait4、B 进恢复分支（随后自置 0x80）；写后 0x80 -> A 进 wait4、B 跳过恢复分支",
+      "pass": true,
+      "detail": "{\"a_true\": 128, \"b_true\": 128}"
+    },
+    {
+      "name": "动态 D1（方案 B G1+G2，85 s，b_count>=60）：stw 0x45571 len1 恰 2 条—0x080518 BSS 4B@0x45570 0->0 + 0x0816D8 1B@0x45571 old=0x00 new=0x80（bit7 置起）；无 0x816B8/0x81AC6 写；reglog 0x8170A 0 次（消费者 A 在 85 s 内未到达）",
+      "pass": true,
+      "detail": "{\"phase\": \"spi\", \"b_count\": 375, \"stw\": [[\"0x80518\", \"0x45570\", 4, 0, 0, 42182], [\"0x816d8\", \"0x45571\", 1, 0, 128, 3133163918]], \"n_reg\": 0, \"n_dump\": 0}"
+    },
+    {
+      "name": "动态 D2（纯默认 35 s，b_count>=60）：stw 0x45571 仅 0x080518 BSS 4B 0->0，无 0x0816D8 → 置 bit7 写者是方案 B 下才出现的非恒真事件；reglog 0x8170A 0 次",
+      "pass": true,
+      "detail": "{\"phase\": \"spi\", \"b_count\": 83, \"stw\": [[\"0x80518\", \"0x45570\", 4, 0, 0]], \"n_reg\": 0}"
+    },
+    {
+      "name": "动态 D3（方案 B 46 s）：reglog 0x0816D8 恰 1 次且 r0=0x45571；dumpmem [0x45571] == 0x80 （写后值）与 D1 stw old=0x00/new=0x80 互证",
+      "pass": true,
+      "detail": "{\"phase\": \"spi\", \"b_count\": 375, \"n\": 1, \"r0\": [\"0x45571\"], \"dump\": [\"0x80\"]}"
+    },
+    {
+      "name": "动态 D4（方案 B 46 s）：reglog 0x081A98 0 次 —— 消费者 B 所在 Task1 状态 1 宿主 0x81AE2 未激活，自然运行期未到达",
+      "pass": true,
+      "detail": "{\"phase\": \"spi\", \"b_count\": 375, \"n\": 0}"
+    },
+    {
+      "name": "纯函数汇总：D1/D2 的 stw 写序（方案 B 2 条含 0x0816D8 0x00->0x80；纯默认仅 BSS 1 条）与 D3 dump=0x80、D1/D2/D4 消费者 0 命中共同满足静态模型（写者=0x816D8，消费者 A/B 运行期未达）",
+      "pass": true,
+      "detail": "{\"d1_stw\": 2, \"d2_stw\": 1, \"d3_n\": 1, \"d4_n\": 0}"
+    }
+  ],
+  "static": {
+    "refs": [
+      [
+        "0x816b4",
+        "ldi:20",
+        "i20"
+      ],
+      [
+        "0x816d4",
+        "ldi:20",
+        "i20"
+      ],
+      [
+        "0x8170a",
+        "ldi:20",
+        "i20"
+      ],
+      [
+        "0x81a36",
+        "ldi:20",
+        "i20"
+      ]
+    ],
+    "af_body_len": 45,
+    "af_touched_r9r10": 0,
+    "truth": {
+      "clr_changed": 128,
+      "set_changed": 128,
+      "a_true": 128,
+      "b_true": 128
+    }
+  },
+  "dynamic": {
+    "d1": {
+      "phase": "spi",
+      "b_count": 375,
+      "stw": [
+        [
+          "0x80518",
+          "0x45570",
+          4,
+          0,
+          0,
+          42182
+        ],
+        [
+          "0x816d8",
+          "0x45571",
+          1,
+          0,
+          128,
+          3133163918
+        ]
+      ],
+      "n_8170a": 0,
+      "n_dump": 0
+    },
+    "d2": {
+      "phase": "spi",
+      "b_count": 83,
+      "stw": [
+        [
+          "0x80518",
+          "0x45570",
+          4,
+          0,
+          0
+        ]
+      ],
+      "n_8170a": 0
+    },
+    "d3": {
+      "phase": "spi",
+      "b_count": 375,
+      "n": 1,
+      "r0": [
+        284017
+      ],
+      "dump": [
+        128
+      ]
+    },
+    "d4": {
+      "phase": "spi",
+      "b_count": 375,
+      "n_81a98": 0
+    }
+  }
+}
