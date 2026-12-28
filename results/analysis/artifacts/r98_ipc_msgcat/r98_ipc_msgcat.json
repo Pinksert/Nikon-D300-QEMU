@@ -1,0 +1,72 @@
+{
+  "round": 98,
+  "source": "peva3/magiclantern_70D + reticulatedpines/qemu-eos (§2 second tier)",
+  "passed": 11,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态:A 表 80 项 / B 表 70 项一手解析",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:消息组方向分类 B→A 24 / A→B 41 / EMPTY·SPECIAL 5",
+      "pass": true,
+      "detail": "{'EMPTY': 3, 'B2A': 24, 'A2B': 41, 'SPECIAL': 2}"
+    },
+    {
+      "name": "静态:MATCH 59 / DIFF·SPEC 11（84.3% 对齐历史审计）",
+      "pass": true,
+      "detail": "{'EMPTY_MATCH': 2, 'MATCH': 57, 'DIFF_SPEC': 11}"
+    },
+    {
+      "name": "静态:11 差异/特殊项集合与历史台账一致",
+      "pass": true,
+      "detail": "{'got': ['0x11', '0x1f', '0x20', '0x22', '0x23', '0x28', '0x3a', '0x41', '0x42', '0x44', '0xa'], 'expect': ['0x11', '0x1f', '0x20', '0x22', '0x23', '0x28', '0x3a', '0x41', '0x42', '0x44', '0xa']}"
+    },
+    {
+      "name": "静态:callback idx 与 R67 分发器一致（cmd1=1/cmd5=3/cmd7=2/cmd9=4）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:B.handler 在 B 代码区、B.buf 在 B RAM(0x9F..)、A.p* 在 A 空间(0x3F000..0x46000)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "SPEC",
+      "info": "magiclantern_70D/qemu-eos MPU 消息组方法论 -> D300 A↔B 结构化消息组目录"
+    },
+    {
+      "name": "动态:natural 双机 cmd02 窗口 ≥2 且 0xFF 稳态校验和",
+      "pass": true,
+      "detail": "{'wins': [0, 12]}"
+    },
+    {
+      "name": "动态:观测 cmd 集合均落消息组目录（0 unknown IPC messages）",
+      "pass": true,
+      "detail": "[0, 1, 2]"
+    },
+    {
+      "name": "动态:cmd 0x01 归 B2A、cmd 0x02 归 A2B（方向分类正确）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:cmd 0x02 映射 callback idx=0（分发器仅 slot1 与 R97 一致）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:X'=0x05 帧元数据装载 5 且 cmd 0x05 归目录 B2A（known）",
+      "pass": true,
+      "detail": "[1, 2, 2, 5]"
+    },
+    {
+      "name": "DYNAMIC",
+      "info": "observed=[0, 1, 2] unknown=0（对比 magiclantern_70D 0 unknown MPU messages 验收口径）"
+    }
+  ],
+  "catalog": "results/analysis/artifacts/r98_ipc_msgcat/ipc_msgcat.json"
+}

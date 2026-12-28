@@ -19,8 +19,8 @@
 | 指令语义 | 168/168 编码覆盖；A/B 黄金快照 35/35 逐位一致；检查点 13/13（共模契约边界见 README） | [`README.md`](README.md)「证据边界」 |
 | 自然启动 | `d300-b` 推荐组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；其余任务 dormant/等外部事件 | [`README.md`](README.md)、[`qemu-fr/docs/code-review-handover.md`](qemu-fr/docs/code-review-handover.md) |
 | 屏幕/UI | 180 个真实固件上下文 640×480 8bpp 屏幕、Web 控制台 + live-cmd（71 状态 / 768 绑定） | [`results/analysis/README.md`](results/analysis/README.md)、[`ui_gallery.html`](results/analysis/ui_gallery.html) |
-| 专题报告 | **255 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r97_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
-| 最近提交 | Round 97（按 §1 P1 主线落地「A↔B 双固件链接状态机」确定性验收探针 `probe_r97_ab_link_state.py` 20 PASS/0 FAIL，确认 C01 协商 + 1B 全双工 SPI + cmd 0x02 已打通，首次把 bit3 上游根因钉死到 A 侧 RAM 变量级 `[0x41A82]`/`[0x3F916]`/`[0x4006E]`，实证帧元数据链与 MOSI 命令链两链去耦合，默认路径零改动，见 [`r97_ab_link_state.md`](results/analysis/r97_ab_link_state.md)）；前次 Round 96（`nikon-firmware-tools` µITRON 3.0 syscall ABI / ErrorCode 核对）、Round 95（UART 双 FIFO TX 侧独立发送调度）、Round 92–94；`audit_boundaries.py` `device_vars=243`/`undocumented_device=35` 不增 | `git log` |
+| 专题报告 | **256 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r98_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
+| 最近提交 | Round 98（依据 [`d300-open-source-references.md`](docs/d300-open-source-references.md) §2 第二梯队 `magiclantern_70D`/`qemu-eos`「MPU 消息组分类 + 0 unknown 验收」方法论，落地 A↔B IPC 结构化消息组目录 `ipc_msgcat.json` + `probe_r98_ipc_msgcat.py` 11 PASS：A 表 80/B 表 70 一手解析、MATCH 59/DIFF·SPEC 11、真实双机 0 unknown IPC messages，排除未知命令致停拍假设，见 [`r98_ipc_msgcat.md`](results/analysis/r98_ipc_msgcat.md)）；前次 Round 97（按 §1 P1 主线落地「A↔B 双固件链接状态机」确定性验收探针 `probe_r97_ab_link_state.py` 20 PASS/0 FAIL，确认 C01 协商 + 1B 全双工 SPI + cmd 0x02 已打通，首次把 bit3 上游根因钉死到 A 侧 RAM 变量级 `[0x41A82]`/`[0x3F916]`/`[0x4006E]`，实证帧元数据链与 MOSI 命令链两链去耦合，默认路径零改动，见 [`r97_ab_link_state.md`](results/analysis/r97_ab_link_state.md)）；前次 Round 96（`nikon-firmware-tools` µITRON 3.0 syscall ABI / ErrorCode 核对）、Round 95（UART 双 FIFO TX 侧独立发送调度）、Round 92–94；`audit_boundaries.py` `device_vars=243`/`undocumented_device=35` 不增 | `git log` |
 
 > 历史结论中“QEMU 跑不了”“frbox 没有 gdbstub”“像素输出未接上”“覆盖率 0.144%”等只描述
 > 早期阶段，不再代表当前树；逐条校准与原文见归档。
@@ -53,7 +53,8 @@
 - **Round 48 B 侧 IPC 补充**：主循环 `0x12DFBE call:d 0x12E162` 是 TX #24 `0x01` 的唯一直接 caller；本巡检以 `FF → 00 01 → cmd02` 两例 `d300-b` 动态确认 `c7c=0x01` 来自 `[DA84]=0x01`、响应 `0xFE=~0x01`（详见文末 Round 48 补充记录）；A 侧接受逻辑与真实双机互操作仍未闭环。
 - **Round 49 A 侧 IPC 补充**：自然双机 B 回 `00×9 FE` 时 A 侧 `[0x41848]` 由 2 被末字节累加为 `0x0100`，长度门 `0x0AD304..0x0AD314` 目标 264 vs 实际计数 10，直接跳过 `0x0AD316/0x0AD322`，2.5s 重试由 RLT50 `0x0AD442` 置 `0x41A56|=0x0C`；11 字节合成帧（FE→00+FE/FF）实测校验门语义 `==0xFF` 通过/否则 `|=0x09`；补字节反事实受 RX 缓冲越界（`0x41952+count` 写 `0x41A56`/`0x41A5B`）污染已废弃（`r49_a_ipc_ack_gate.md`）。
 - **Round 50 全双工 SPI 闭环**：确认 A↔B 实为 **1 字节全双工 SPI 移位寄存器**（Clock 0 `A->02 / B->01` 碰撞字节进 A `[0x41A63]` 与 B `c7c=[DA84]`，Clock 9 `A->00 / B->[DA81]=00` 保持 `[0x41848]=2`，Clock 10 `A->00 / B->~01=FE` → `0x01+0xFE=0xFF`）；`nikon_d300.c` 新增默认关 `D300_A_UART3_TX_ANY_RX=1` 后，零合成字节 `spi_duplex_pure` 与 `spi_duplex_ff` 均自然通过 `0x0AD316` 且零重试（`r50_spi_duplex.md`）。
-- 详见 [`d300_ab_ipc_static_audit.md`](results/analysis/d300_ab_ipc_static_audit.md)、
+- - **Round 98 A↔B IPC 结构化消息组目录与「0 unknown」验收（借鉴 §2 第二梯队方法论）**：迁移 `magiclantern_70D`/`qemu-eos` 的「MPU 消息组分类 + 0 unknown MPU messages」验收方法论到 D300 一手固件，新增 `probe_r98_ipc_msgcat.py` **11 PASS / 0 FAIL** 与结构化目录 `results/analysis/artifacts/r98_ipc_msgcat/ipc_msgcat.json`，一手解析 A 表 `0x0E6908`(80×12B) + B 表 `0x1BC020`(70×16B)：方向分类 B→A 24 / A→B 41 / EMPTY·SPECIAL 5、MATCH 59 / DIFF·SPEC 11（84.3%，11 差异项集合与历史台账一致）、callback idx 与 R67 分发器一致（cmd1=1/cmd5=3/cmd7=2/cmd9=4）；真实双机自然流通 cmd 全部落目录内 known 项（**0 unknown IPC messages**），排除「未知命令导致链接停拍」假设，把停拍原因进一步收敛到 Round 97 两环（Task8 自然激活 / bit3 RAM 条件）。见 [`r98_ipc_msgcat.md`](results/analysis/r98_ipc_msgcat.md)。
+详见 [`d300_ab_ipc_static_audit.md`](results/analysis/d300_ab_ipc_static_audit.md)、
   [`ctr5c_ipc_byte_mode.md`](results/analysis/ctr5c_ipc_byte_mode.md)、
   [`d300_ab_ipc_round2.md`](results/analysis/d300_ab_ipc_round2.md)。
 

@@ -1,9 +1,9 @@
 # Nikon D300 QEMU 模拟器 — 可完善项目的完整汇总
 
 > **更新日期**：2026-12-28
-> **对应基线**：`Pinksert/Nikon-D300-QEMU` @ Round 96（µITRON 3.0 / RealOS syscall ABI 与 ErrorCode 语义核对模型）
+> **对应基线**：`Pinksert/Nikon-D300-QEMU` @ Round 98（A↔B IPC 结构化消息组目录与 0 unknown 验收）
 > **来源**：整合用户清单 `<DOWNLOAD>/d300_open_source_references.md` 与多轮联网检索增量，去重、分级并对齐本地开放缺口。
-> **已借鉴标注**：凡已在本仓库落地的外部项目/手册，均在表中以 `✅ 已借鉴：Round NN` 标明，并在 [§4.5 已借鉴并落地清单](#45-已借鉴并落地清单截至-round-96) 汇总对应开关、探针与报告，避免后续轮次重复引入；未标者仍为待选。
+> **已借鉴标注**：凡已在本仓库落地的外部项目/手册，均在表中以 `✅ 已借鉴：Round NN` 标明，并在 [§4.5 已借鉴并落地清单](#45-已借鉴并落地清单截至-round-98) 汇总对应开关、探针与报告，避免后续轮次重复引入；未标者仍为待选。
 
 ## 0. 架构前提与已集成底座（必读，避免误判 / 重复引入）
 
@@ -34,7 +34,7 @@
 | 项目 | 地址 | 关联与对应本地缺口 | 推荐用法 |
 |---|---|---|---|
 | `qemu-expeed` | https://github.com/abaeyens/qemu-expeed | Nikon Z 6II 双 EXPEED 6 SoC 完整 QEMU 模拟器（GPL-2.0），含第二颗处理链路、Docker、`apply_and_build.sh` | 参照双 SoC 协同与 QEMU 补丁构建组织（CPU 架构不同，勿照搬指令层） |
-| `qemu-eos` / `magiclantern_70D` | https://github.com/reticulatedpines/qemu-eos · https://github.com/peva3/magiclantern_70D | 成熟相机 QEMU 补丁分支（`qemu-eos-v4.2.1`）；70D 把副核/属性通信抽象为 MPU 消息组并验收至「0 unknown MPU messages」 | 参照 A↔B IPC 消息分类验收与自动化回归思路 |
+| `qemu-eos` / `magiclantern_70D` | https://github.com/reticulatedpines/qemu-eos · https://github.com/peva3/magiclantern_70D | 成熟相机 QEMU 补丁分支（`qemu-eos-v4.2.1`）；70D 把副核/属性通信抽象为 MPU 消息组并验收至「0 unknown MPU messages」 | 参照 A↔B IPC 消息分类验收与自动化回归思路。**✅ 已借鉴：Round 98**（迁移「消息组分类 + 0 unknown 验收」方法论，落地 D300 A↔B IPC 结构化消息组目录 `ipc_msgcat.json` 与 `probe_r98_ipc_msgcat.py` 11 PASS，不照搬 Canon ARM 代码） |
 | `WonderLantern` 组织 | https://github.com/WonderLantern | `z7-qemu`、`z8-qemu`、`z9-qemu`、`z30-qemu`、`z63-qemu`、`zr-qemu`、`zf-qemu`、`wonder-lantern-z7`、`nikon-fw-key-tool`、`Fenestra`；Z 系列 AArch64 QEMU 整机模拟、RAW→ISP→LCD 管线、按键/UI 测试 Harness、浏览器控制、旧式 XOR 密钥 | 仅借鉴 UI/按键/浏览器控制与测试 Harness（AArch64 与 D300 FR 底层不同） |
 | `fdkevin0/nikon-firmware-tools` | https://github.com/fdkevin0/nikon-firmware-tools | 社区主仓扩展分支，含 `firmware decode/z-series/qemu/z8/`（Z8 AArch64 QEMU 10.2.4 板级模拟）、FR/TX19 IDA 插件 | QEMU 板级模拟组织参考（原清单 §4 标「未核实」，本轮已核实存在） |
 | `EPM2Mod`（`emulator/`） | https://github.com/cfu288/EPM2Mod/blob/main/emulator/README.md | Olympus E-PM2 的 Python uITRON 模型（事件标志、队列、信号量、休眠、定时器） | 跨品牌轻量 RTOS 状态机建模参考（外设地址不可复用） |
@@ -87,7 +87,8 @@
 | Round 95 | Cypress/Infineon **FR80 MB91610** Series Hardware Manual（002-04478 Rev.*A）Ch.24 §24.4.7 FCR1:FSEL/FDRQ/FTIE / §24.4.8 FCR0:FE1/FE2/FCL1/FCL2 / §24.5 Table 24-12 / §24.21.10 Table 24-46（TX 侧双 FIFO 独立发送调度） | 扩展 `D300_A_UART_DUALFIFO` 模型（`d300_uart_dualfifo.c/.h` 新增 6 纯函数 + `D300UartDfTxPolicy`；`nikon_d300.c` TDR/移位/FCR0 三处接线；自检 9→16 组；不引入新旋钮） | `probe_r95_uart_tx_sched.py`（17 PASS，真实 UART1 自然 `05 00` 流量下全部 `DUALFIFO-STATE` 行独立状态机重放 0 失配）、[`r95_uart_tx_sched.md`](../results/analysis/r95_uart_tx_sched.md) | 是 |
 | Round 96 | `simeonpilgrim/nikon-firmware-tools` `Java/Emulator`：`FrSysCallEnvironment.java` / `ITron3.java` / `ErrorCode.java` / `realos-systemcalls.properties`（µITRON 3.0 / RealOS syscall ABI） | `D300_ITRON_ABI` / `_LOG` / `_SELFTEST`（`target/fr/d300_itron_abi.c/.h`，58 服务号表 + 23 FR 错误码 + `signExtend(8,n)` + R12 服务号/错误码数值重叠判定；`fr_eit_ex` `vec==0x40` 只读诊断；8 组自检） | `probe_r96_itron_abi.py`（15 PASS，真实 `d300-b` 自然启动全部 `FR-ITRON-ABI` 行独立重放 0 失配、14 种服务名、`overlap=1` 实证）、[`r96_itron_abi.md`](../results/analysis/r96_itron_abi.md) | 是 |
 
-> **统一口径**：以上均为「默认关、零回归」的一手规格参照模型层；FR60/FR80 与 D300 的 FR80 同指令族但片内外设地址需逐一核对，所有寄存器布局沿用固件实测，未照搬手册偏移；Φ 等真机参数未测定，仍为显式模型旋钮。TOPPERS/ASP µITRON 事件标志语义核对已由 Round 87 落地、FR80 UART 双 FIFO 物理缓冲与 TX 侧独立发送调度分别由 Round 92–94 / Round 95 落地、`nikon-firmware-tools` µITRON 3.0 syscall ABI / ErrorCode 核对已由 Round 96 落地；其余一手条目（真机硅级测定、自主逐位波形定时引擎等）仍开放。
+| Round 98 | `peva3/magiclantern_70D` / `reticulatedpines/qemu-eos`（§2 第二梯队 MPU 消息组分类 + 0 unknown MPU messages 验收方法论） | `probe_r98_ipc_msgcat.py` + 结构化消息组目录 `ipc_msgcat.json`（A 表 80 项 + B 表 70 项一手解析，B→A 24/A→B 41/EMPTY·SPECIAL 5，MATCH 59/DIFF·SPEC 11，方向/长度/callback idx 映射；默认路径零改动） | `probe_r98_ipc_msgcat.py`（11 PASS，真实双机 0 unknown IPC messages）、[`r98_ipc_msgcat.md`](../results/analysis/r98_ipc_msgcat.md) | 是 |
+> **统一口径**：以上均为「默认关、零回归」的一手规格参照模型层；FR60/FR80 与 D300 的 FR80 同指令族但片内外设地址需逐一核对，所有寄存器布局沿用固件实测，未照搬手册偏移；Φ 等真机参数未测定，仍为显式模型旋钮。TOPPERS/ASP µITRON 事件标志语义核对已由 Round 87 落地、FR80 UART 双 FIFO 物理缓冲与 TX 侧独立发送调度分别由 Round 92–94 / Round 95 落地、`nikon-firmware-tools` µITRON 3.0 syscall ABI / ErrorCode 核对已由 Round 96 落地、`magiclantern_70D`/`qemu-eos` MPU 消息组分类 + 0 unknown 验收已由 Round 98 落地；其余一手条目（真机硅级测定、自主逐位波形定时引擎等）仍开放。
 
 ## 5. 按本地开放缺口选项目的速查
 
