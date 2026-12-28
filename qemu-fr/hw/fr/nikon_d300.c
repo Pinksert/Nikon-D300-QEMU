@@ -48,6 +48,7 @@
 #include "d300_uart_wave.h"
 #include "d300_uart_rxwave.h"
 #include "d300_uart_scr.h"
+#include "d300_rlt_csr.h"
 #include "d300_itron_flg.h"
 #include "d300_dim.h"
 #include "d300_done.h"
@@ -417,6 +418,8 @@ typedef struct D300ARlt50 {
     QEMUTimer *timer;
     bool pending;
     bool log_all;
+    bool csr_decode;      /* Round 88：TMCSR 位定义/CSL 分频诊断（默认关） */
+    uint64_t pclk_hz;     /* Round 88：外设时钟 Φ 显式旋钮（默认 16MHz） */
     uint32_t reads;
     uint32_t writes;
     uint32_t arms;
@@ -528,6 +531,23 @@ static void d300_a_rlt50_write(void *opaque, hwaddr off, uint64_t val,
     if (touched_tmcsr) {
         uint16_t cs = d300_a_rlt50_tmcsr(s);
 
+        /* Round 88：FR80 MB91610 Ch.20 TMCSR 位定义/CSL 分频诊断（默认关零改动） */
+        if (s->csr_decode) {
+            uint32_t div = d300_rlt_csl_div(cs);
+            uint64_t tick = d300_rlt_tick_ns(s->pclk_hz, cs,
+                                             d300_a_rlt50_tmrlr(s));
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-A-RLT50: RLT-CSR cs=0x%04x csl=%d div=%u "
+                          "reld=%d trg=%d cn=%d inte=%d uf=%d "
+                          "clk=%llu tick_ns=%llu\n",
+                          cs, d300_rlt_csl_mode(cs), div,
+                          (int)d300_rlt_reld(cs), (int)d300_rlt_trg(cs),
+                          (int)d300_rlt_cnte(cs), (int)d300_rlt_inte(cs),
+                          (int)d300_rlt_uf(cs),
+                          (unsigned long long)s->pclk_hz,
+                          (unsigned long long)tick);
+        }
+
         if (cs & 0x0001u) {
             /* TRG 写 1 自清：保证每次重装都能重新武装 */
             cs &= (uint16_t)~0x0001u;
@@ -591,6 +611,7 @@ static void d300_add_a_rlt50(MachineState *machine, CPUArchState *env)
     const char *vs = getenv("D300_A_RLT50_VEC");
     const char *ls = getenv("D300_A_RLT50_LVL");
     const char *ds = getenv("D300_A_RLT50_DELAY_US");
+    const char *cs = getenv("D300_A_RLT_CLK_HZ");
 
     (void)machine;
     s->env = env;
@@ -601,6 +622,15 @@ static void d300_add_a_rlt50(MachineState *machine, CPUArchState *env)
         s->forced_ns = 0;
     }
     s->log_all = d300_env_on("D300_A_RLT50_LOG");
+    /* Round 88：TMCSR 位定义/CSL 分频诊断（默认关）+ Φ 旋钮（默认 16MHz） */
+    s->csr_decode = d300_env_on("D300_A_RLT_CSR");
+    {
+        unsigned long long hz = (cs && cs[0]) ? strtoull(cs, NULL, 0) : 16000000ULL;
+        s->pclk_hz = hz ? hz : 16000000ULL;
+    }
+    if (d300_env_on("D300_A_RLT_CSR_SELFTEST")) {
+        d300_rlt_csr_selfcheck();
+    }
     s->timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, d300_a_rlt50_timer_cb, s);
     memory_region_init_io(&s->iomem, NULL, &d300_a_rlt50_ops, s,
                           "d300-a.rlt50", D300_A_RLT50_SIZE);

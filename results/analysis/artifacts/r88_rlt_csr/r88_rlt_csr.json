@@ -1,0 +1,116 @@
+{
+  "round": 88,
+  "source": "Cypress/Infineon MB91610 FR80 Hardware Manual Ch.20 (002-04478 Rev.*A)",
+  "passed": 20,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态:d300_rlt_csr.c 8 处锚点齐全",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_rlt_csr.h 位掩码齐全",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:nikon_d300.c 接线",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:meson.build 已加入 d300_rlt_csr.c",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:中英 env 文档同步",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:FR80 Ch.20 CSL 分频表 8/8 匹配",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:固件 TMCSR=0x0B 解码为 INTE|CNTE|TRG,CSL=0,RELD=0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:TRG 自清后 0x0A → trg=0/cn=1/inte=1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:CSL=0 与 CSL=5 周期相差 32 倍（非恒真）",
+      "pass": true,
+      "detail": "(781250, 25000000)"
+    },
+    {
+      "name": "静态:外部/级联模式 CSL=6/7 与 clk_hz=0 返回 0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "SPEC",
+      "info": "Ch.20 TMCSR 位定义 + CSL 分频表 + 固件 0x0B + 周期反事实"
+    },
+    {
+      "name": "动态:自检 FR-RLT-CSR-TEST PASS fails=0",
+      "pass": true,
+      "detail": "[('PASS', '0')]"
+    },
+    {
+      "name": "动态:CLK_HZ=16000000 至少 1 条 RLT-CSR 诊断行",
+      "pass": true,
+      "detail": "1"
+    },
+    {
+      "name": "动态:CLK_HZ=16000000 全部诊断行按独立纯函数重放 0 失配",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:CLK_HZ=24000000 至少 1 条 RLT-CSR 诊断行",
+      "pass": true,
+      "detail": "1"
+    },
+    {
+      "name": "动态:CLK_HZ=24000000 全部诊断行按独立纯函数重放 0 失配",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:CLK_HZ=8000000 至少 1 条 RLT-CSR 诊断行",
+      "pass": true,
+      "detail": "1"
+    },
+    {
+      "name": "动态:CLK_HZ=8000000 全部诊断行按独立纯函数重放 0 失配",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:三组首条 cs 相同（cs=0x0000）",
+      "pass": true,
+      "detail": "{16000000: '0x0', 24000000: '0x0', 8000000: '0x0'}"
+    },
+    {
+      "name": "动态:tick_ns 随 Φ 按 2e9/Φ 精确缩放（含取整，非恒定）",
+      "pass": true,
+      "detail": "{'16M': 125, '24M': 83, '8M': 250, 'expect': [125, 83, 250]}"
+    },
+    {
+      "name": "动态:默认关 0 条 RLT-CSR 诊断行（零改动反事实）",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "name": "DYNAMIC",
+      "info": "自检 PASS + 三组 Φ 反事实 + 默认关 0 行；样本={\"16000000\": {\"cs\": 0, \"csl\": 0, \"div\": 2, \"reld\": 0, \"trg\": 0, \"cn\": 0, \"inte\": 0, \"uf\": 0, \"clk\": 16000000, \"tick_ns\": 125}, \"24000000\": {\"cs\": 0, \"csl\": 0, \"div\": 2, \"reld\": 0, \"trg\": 0, \"cn\": 0, \"inte\": 0, \"uf\": 0, \"clk\": 24000000, \"tick_ns\": 83}, \"8000000\": {\"cs\": 0, \"csl\": 0, \"div\": 2, \"reld\": 0, \"trg\": 0, \"cn\": 0, \"inte\": 0, \"uf\": 0, \"clk\": 8000000, \"tick_ns\""
+    }
+  ]
+}
