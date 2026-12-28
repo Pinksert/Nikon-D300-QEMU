@@ -1,0 +1,262 @@
+{
+  "round": 125,
+  "source": "KNOWN_ISSUES.md §1 P1 — unique caller of the G1-upstream state copy chain 0x0A1798: dispatcher 0x0A156C <- call @r12 at 0x098990 (ldi #0x0A156C at 0x09898C, RP=0x098992) inside 0x098924 <- 0x0988E0 <- Task5 dispatch gates 0x08C4B0/0x08C5C6 ([0x46636].bit7)",
+  "passed": 15,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态 S1：全镜像 ldi:20 扫描——调度器 0x0A156C 恰 1 处直接引用 0x09898C；拷贝链函数 0x0A1798 直接引用 0 处（只能经调度器内部 call 到达）",
+      "pass": true,
+      "detail": "{\"refs_0A156C\": [\"0x9898c\"], \"refs_0A1798\": []}"
+    },
+    {
+      "name": "静态 S2：调用点字形——0x09898C ldi:20 #0x0A156C,r12（4B）+ 0x098990 call @r12（2B）→ RP=0x098990+2=0x098992；返回后 0x098992 为下一条 call rel12",
+      "pass": true,
+      "detail": "{\"a\": {\"addr\": 625036, \"mnem\": \"ldi:20\", \"vals\": {\"op1\": 9, \"i20\": 660844, \"op2\": 11, \"ri\": 12}, \"size\": 4, \"word\": 2611746156}, \"b\": {\"addr\": 625040, \"mnem\": \"call\", \"vals\": {\"op1\": 9, \"op2\": 7, \"op3\": 1, \"ri\": 12}, \"size\": 2, \"word\": 38684}}"
+    },
+    {
+      "name": "静态 S3：调用者函数 0x098924 首三条为 prologue（stm1; st rp,@-r15; enter）；0x098932 ldi #0x3F99A,r9 后 0x098936 ldi #0x0A62D8,r12 + 0x09893A call @r12（每次进入先调 G1 flag4 模块入口）",
+      "pass": true,
+      "detail": "{\"prologue\": [\"stm1\", \"st\", \"enter\"]}"
+    },
+    {
+      "name": "静态 S4：0x0988E0（st rp 序言）在 0x0988E2 call rel12=0x20 → 0x0988E2+2+0x20*2=0x098924，且 0x098924 的唯一 call rel12 调用者就是 0x0988E2；0x0988E0 全镜像恰 2 处 ldi 引用 0x08C4B4 / 0x08C5CA",
+      "pass": true,
+      "detail": "{\"tgt\": \"0x98924\", \"callers\": [\"0x988e2\"], \"ldi_refs\": [\"0x8c4b4\", \"0x8c5ca\"]}"
+    },
+    {
+      "name": "静态 S5：Task5 派发两处门 0x08C4B0 / 0x08C5C6 均为 btsth #8（掩码 0x80=[r14-6].bit7），beq 目标 = call 之后（0x08C4BA / 0x08C5D0）即跳过 ldi #0x0988E0 + call @r12",
+      "pass": true,
+      "detail": "{\"a\": true, \"b\": true, \"tgt_a\": \"0x8c4ba\"}"
+    },
+    {
+      "name": "纯函数 S6：rp 规则 call→pc+2 / call:d→pc+4；反解 resolve_callsite(0x098992) → 0x098990（唯一），resolve_callsite(0x123456)=None，resolve_callsite(pc+4)=None（0x09898E 不是 call）——非恒真",
+      "pass": true,
+      "detail": "{\"rp\": \"0x98992\", \"rp_d\": \"0x98994\"}"
+    },
+    {
+      "name": "静态 S7：调度器 0x0A157C..0x0A158E 的 9 个 call 目标 == [0x0A1758, 0x0A1798(链1 门), 0x0A1A32(链2 门), 0x0A1B26, 0x0A1BD2, 0x0A1C40, 0x0A1C68, 0x0A1C90, 0x0A1D0C]；纯函数计数模型 0→0 / 2→2（非恒真）",
+      "pass": true,
+      "detail": "{\"targets\": [\"0xa1758\", \"0xa1798\", \"0xa1a32\", \"0xa1b26\", \"0xa1bd2\", \"0xa1c40\", \"0xa1c68\", \"0xa1c90\", \"0xa1d0c\"]}"
+    },
+    {
+      "name": "D1",
+      "info": "{\"phase\": \"spi\", \"b_count\": 375, \"n_disp\": 2, \"n_slot\": 16, \"n_push\": 2, \"disp_steps\": [4380778363, 4579539406], \"push_steps\": [4380778362, 4579539405], \"push_new\": [\"0x98992\", \"0x98992\"], \"other_pcs\": [\"0x8e170\", \"0x8e60c\", \"0x989c6\", \"0x99802\", \"0x9a124\", \"0x9a1f4\", \"0x9a2ac\"]}"
+    },
+    {
+      "name": "动态 D1（方案 B + stw 0x46614 len4 + reglog 0x0A156C）：phase=spi、b_count>=350；调度器命中恰 2 次且每次 r12=0x0A156C",
+      "pass": true,
+      "detail": "{\"phase\": \"spi\", \"b_count\": 375, \"n\": 2}"
+    },
+    {
+      "name": "动态 D1：栈顶槽 0x46614 上 pc=0x0A156C 的 st rp 写恰 2 条（== 命中数）、逐条 new=0x098992 → 返回地址 = 调用点 0x098990+2",
+      "pass": true,
+      "detail": "{\"n_push\": 2, \"new\": [\"0x98992\", \"0x98992\"]}"
+    },
+    {
+      "name": "动态 D1：同槽 0x46614 另有 >0 条来自其它 pc 的写（别的函数序言），pc 过滤非空转；调度器压栈步与 reglog 命中步相邻（±2 步内）",
+      "pass": true,
+      "detail": "{\"n_other\": 14, \"other_pcs\": [\"0x8e170\", \"0x8e60c\", \"0x989c6\", \"0x99802\", \"0x9a124\", \"0x9a1f4\", \"0x9a2ac\"]}"
+    },
+    {
+      "name": "D2",
+      "info": "{\"phase\": \"spi\", \"b_count\": 375, \"n\": 2, \"r12\": [\"0xa156c\", \"0xa156c\"], \"steps\": [2987532480, 3189579528]}"
+    },
+    {
+      "name": "动态 D2（方案 B + reglog 0x098990）：调用点恰 2 次、每次 r12=0x0A156C，次数 == D1 调度器命中数",
+      "pass": true,
+      "detail": "{\"n\": 2, \"r12\": [\"0xa156c\", \"0xa156c\"]}"
+    },
+    {
+      "name": "D3",
+      "info": "{\"phase\": \"spi\", \"b_count\": 375, \"n\": 2, \"r12\": [\"0xa62d8\", \"0xa62d8\"], \"steps\": [2972418756, 3174810042]}"
+    },
+    {
+      "name": "动态 D3（方案 B + reglog 0x098936）：同一函数内 0x0A62D8（G1 模块入口）的 call 点恰 2 次、每次 r12=0x0A62D8，次数 == D2 调用点次数",
+      "pass": true,
+      "detail": "{\"n\": 2, \"r12\": [\"0xa62d8\", \"0xa62d8\"]}"
+    },
+    {
+      "name": "D4",
+      "info": "{\"phase\": \"spi\", \"b_count\": 206, \"n_disp\": 2, \"n_push\": 2, \"new\": [\"0x98992\", \"0x98992\"], \"steps\": [4459413985, 4665896731]}"
+    },
+    {
+      "name": "动态 D4（base 无 SPI_GATE + stw 0x46614 + reglog 0x0A156C）：不扰动（phase=spi、b_count<350 与方案 B 375 可区分）；调度器 2 次、压栈 new 同为 0x098992 → 调用点与配置无关",
+      "pass": true,
+      "detail": "{\"phase\": \"spi\", \"b_count\": 206, \"n_disp\": 2}"
+    },
+    {
+      "name": "D5",
+      "info": "{\"phase\": \"spi\", \"b_count\": 375, \"disp_steps\": [4472658658, 4679975966], \"bitmap\": [[525592, \"0x0\", \"0x0\", 12542], [708810, \"0x0\", \"0x2\", 4509115650], [661396, \"0x2\", \"0x0\", 4679975994], [708810, \"0x0\", \"0x4\", 5141075756], [708810, \"0x4\", \"0x14\", 5180112196], [708810, \"0x14\", \"0x1c\", 5251830504], [708810, \"0x1c\", \"0x1e\", 5396019667], [708810, \"0x1e\", \"0x9e\", 5432452188], [708810, \"0x9e\", \"0xbe\", 5507241440]], \"final\": \"0xbe\"}"
+    },
+    {
+      "name": "动态 D5（方案 B + stw 0x3F8D0 len1 + reglog 0x0A156C，同运行）：调度器两次命中（2 次）都早于 [0x3F8D0] 首次带 bit7（0x9E）与首次带 bit5（0xBE）的 0x0AD0CA 写步，运行末位图 0xBE → 位图置起后调度器未被再次调用",
+      "pass": true,
+      "detail": "{\"disp\": [4472658658, 4679975966], \"bit7\": 5432452188, \"bit5\": 5507241440, \"final\": \"0xbe\"}"
+    },
+    {
+      "name": "动态 D5：第二次调度器命中后 200 步内出现 0x0A1794 bandl #0xd（0x02→0x00 清 bit1）——即调度器首个 callee 0x0A1758 的尾段，时序自洽",
+      "pass": true,
+      "detail": "{\"bandl\": [[\"0x2\", \"0x0\", 4679975994]], \"disp_last\": 4679975966}"
+    }
+  ],
+  "static": {
+    "ldi_refs_dispatch": [
+      "0x9898c"
+    ],
+    "callsite_words": {
+      "ldi": "0x9bac156c",
+      "call": "0x971c"
+    },
+    "caller_chain": {
+      "0x098924_called_from": [
+        "0x988e2"
+      ],
+      "0x0988E0_ldi_refs": [
+        "0x8c4b4",
+        "0x8c5ca"
+      ]
+    },
+    "gate_sites": {
+      "0x08C4B0": true,
+      "0x08C5C6": true
+    },
+    "dispatcher_callees": [
+      "0xa1758",
+      "0xa1798",
+      "0xa1a32",
+      "0xa1b26",
+      "0xa1bd2",
+      "0xa1c40",
+      "0xa1c68",
+      "0xa1c90",
+      "0xa1d0c"
+    ]
+  },
+  "dynamic": {
+    "d1": {
+      "phase": "spi",
+      "b_count": 375,
+      "n_disp": 2,
+      "disp_steps": [
+        4380778363,
+        4579539406
+      ],
+      "push_steps": [
+        4380778362,
+        4579539405
+      ],
+      "push_new": [
+        "0x98992",
+        "0x98992"
+      ],
+      "other_pcs": [
+        "0x8e170",
+        "0x8e60c",
+        "0x989c6",
+        "0x99802",
+        "0x9a124",
+        "0x9a1f4",
+        "0x9a2ac"
+      ]
+    },
+    "d2": {
+      "phase": "spi",
+      "b_count": 375,
+      "steps": [
+        2987532480,
+        3189579528
+      ],
+      "r12": [
+        "0xa156c",
+        "0xa156c"
+      ]
+    },
+    "d3": {
+      "phase": "spi",
+      "b_count": 375,
+      "steps": [
+        2972418756,
+        3174810042
+      ],
+      "r12": [
+        "0xa62d8",
+        "0xa62d8"
+      ]
+    },
+    "d4": {
+      "phase": "spi",
+      "b_count": 206,
+      "n_disp": 2,
+      "steps": [
+        4459413985,
+        4665896731
+      ]
+    },
+    "d5": {
+      "phase": "spi",
+      "b_count": 375,
+      "disp_steps": [
+        4472658658,
+        4679975966
+      ],
+      "bitmap": [
+        [
+          525592,
+          "0x0",
+          "0x0",
+          12542
+        ],
+        [
+          708810,
+          "0x0",
+          "0x2",
+          4509115650
+        ],
+        [
+          661396,
+          "0x2",
+          "0x0",
+          4679975994
+        ],
+        [
+          708810,
+          "0x0",
+          "0x4",
+          5141075756
+        ],
+        [
+          708810,
+          "0x4",
+          "0x14",
+          5180112196
+        ],
+        [
+          708810,
+          "0x14",
+          "0x1c",
+          5251830504
+        ],
+        [
+          708810,
+          "0x1c",
+          "0x1e",
+          5396019667
+        ],
+        [
+          708810,
+          "0x1e",
+          "0x9e",
+          5432452188
+        ],
+        [
+          708810,
+          "0x9e",
+          "0xbe",
+          5507241440
+        ]
+      ],
+      "final": "0xbe"
+    }
+  }
+}
