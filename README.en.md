@@ -7,13 +7,13 @@
 
 > **The only runtime is QEMU 8.2+ `fr-softmmu` (`qemu-system-fr`)**, supporting both Nikon D300 A/B big-endian firmware sections (`-M d300-a` / `-M d300-b`). The early pure-Python implementation `emu/frbox` is kept only as a **read-only Oracle** for generating golden snapshots and verification baselines.
 
-| Area | Status (2026-12-29, Round 123) |
+| Area | Status (2026-12-29, Round 124) |
 | --- | --- |
 | Instructions & semantics | 168/168 encodings covered; A/B golden snapshots **35/35 bit-exact**; checkpoints **13/13**; zero difference in per-instruction PC sequences |
 | Firmware upgrade chain | Full chain runs without ROM substitutes (`0x17AC50` → record area written → main upgrade → image rewritten); fault/power-off/negative-path/timing profiles all covered by regression |
 | Display & operation | 180 real firmware contexts rendered as 640×480 8bpp screens; Web console + live-cmd menu mapping (71 states / 768 bindings); [screen gallery](results/analysis/ui_gallery.html) |
 | Dual-CPU IPC & protocol | A↔B confirmed as a **1-byte full-duplex SPI shift register**; `cmd 0x02` passes naturally on both firmwares (zero synthetic bytes, `D300_A_UART3_TX_ANY_RX=1`); integrated into `d300_ab_bridge.py` as `--spi-duplex` with continuous clocking, B-side TX poll/response and A-side length/check gates dynamically closed |
-| Full acceptance | `qemu-fr/tools/gate_all.sh` **71/71 dimensions pass, 0 SKIP, 0 FAIL** (`SPEC=37 PARITY=8 BASELINE=5 STUB=21`); `audit_assertions.py` audits **287 probes: 0 FAIL / 75 existing WARN** |
+| Full acceptance | `qemu-fr/tools/gate_all.sh` **71/71 dimensions pass, 0 SKIP, 0 FAIL** (`SPEC=37 PARITY=8 BASELINE=5 STUB=21`); `audit_assertions.py` audits **288 probes: 0 FAIL / 75 existing WARN** |
 
 ## Contents
 
@@ -47,9 +47,9 @@ Three hard rules (effective since 2026-12-06):
 
 ## Current status
 
-**Latest commit**: Round 123 (2026-12-29) — per KNOWN_ISSUES.md §1 P1, reused Round 122's default-off non-perturbing store watch (`fr-cpu.stw-*`) to close the frame-level semantics of B→A cmd 0x07/0x05: `probe_r123_b2a_frame_align.py` **20 PASS / 0 FAIL** (6 static/pure + 14 dynamic; forensics only, no C/H change). Under scheme B (`SPI_GATE` + `TX_ZERO_ACK` + `FRAME/RXGATE`) A's `[0x41A5E]` naturally loads 01,02×4,04,18,03,11,15,2C,01,**07,29,05,45,0B** (`0x0ACEE6` mirrors `[0x41A5D]`, every write equals the preceding `0x0ACE90` store); `[0x3F0EA]` runs `0x0825E0 borh #1` (cmd7 handler) 0x00→0x10 then `0x082600 borh #2` (cmd5 handler) 0x10→0x30, completing the two-sided AND handshake; with only G1 flag4 0x2000 injected, `0x081656` (post-G2) is hit exactly once (r5=9/r6=0x1000/r7=2/r8=0x3F0EA, 512 steps after the handshake write; a 75 s no-stw control also hits once) while the base negative control hits 0 → Task1's G2 gate is released naturally by the firmware's own cmd7/cmd5 handshake, leaving G1 flag4 0x2000's natural source as the remaining natural gap of P1 §1 Task1.
+**Latest commit**: Round 124 (2026-12-29) — per KNOWN_ISSUES.md §1 P1, following Round 123's frame-level alignment of B→A cmd 0x07/0x05, reused the existing default-off read-only observers (`fr-cpu.stw-*` / `reglog-*` / `dumpmem-*`) to close payload delivery and the downstream state chain: `probe_r124_cmd05_payload_chain.py` **19 PASS / 0 FAIL** (8 static/pure + 11 dynamic; forensics only, no C/H change). Under scheme B + G1+G2, `0x0AD716` (memcpy loop `stb`) copies the RX frame `0x41954` (RX+2) byte-by-byte into the A-table `a_p2` per `a_w0`: cmd 0x05 writes exactly 33 bytes `0x41A9A..0x41ABA` = P5 (`[0x41AAF]=P5[21]=0x00`), cmd 0x07 writes exactly 18 bytes `0x41ADC..0x41AED` = P7 (site `r0=a_p2+i`/`r5=0x41954+i`/`r10=0x41A5E`, 11 steps apart). Static decoding proves `0x0A1798`'s unrolled copy chain 1 (`0x0A17A8`, 33 pairs `[0x41A9A+i]→[0x3F92E+i]`, gate = `[0x3F8D0]` bit5 0x20, with `[0x3F943]` = chain-1 index 21 ← `0x41AAF` = payload5[21]) and chain 2 (`0x0A1A3A`, 18 pairs `[0x41ADC+i]→[0x3F970+i]`, gate = bit7 0x80); the mode gate `>>6==3` reads exactly payload5[21]. Dynamic runs show `[0x3F8D0]` naturally rises to 0xBE (both bit5 and bit7 set) while `0x0A1798` is only called twice (steps ~4.4e9 / ~4.6e9, bitmap then 0x00 / 0x02) and `max(gate steps) <` first payload fill step → the bottleneck is precisely "nobody re-enters `0x0A1798` once the bits are set", and the current P5[21]=0x00 also fails `>>6==3`; the base negative control has 0 writes at `0x0AD716` (payload delivery depends on scheme B).
 
-**Documentation split (README must not bloat per round)**: this file keeps only the current status and entry points, with no per-round long paragraphs; active issues and verification boundaries are in [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md), the Round 2–123 per-round log is in [`docs/progress-log.md`](docs/progress-log.md), and per-round forensic details are in [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md).
+**Documentation split (README must not bloat per round)**: this file keeps only the current status and entry points, with no per-round long paragraphs; active issues and verification boundaries are in [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md), the Round 2–124 per-round log is in [`docs/progress-log.md`](docs/progress-log.md), and per-round forensic details are in [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md).
 
 ## Quick start
 
@@ -122,7 +122,7 @@ D300-emulator-analysis/
 ├── emu/                     # legacy prototype / read-only Oracle (fr30.cpu, fr_emu.py, frbox/)
 ├── data/                    # firmware images and materials (firmware-archive/ holds D300 v1.02–v1.11)
 ├── docs/                    # stage docs, upgrade-chain archive and Round 2–50 progress log (progress-log.md)
-├── results/                 # 274 topic reports, screen gallery and probe artifacts (analysis/, ptp/, realos/, etc.)
+├── results/                 # 275 topic reports, screen gallery and probe artifacts (analysis/, ptp/, realos/, etc.)
 ├── start-d300.bat           # Windows one-click launcher
 ├── KNOWN_ISSUES.md          # known issues
 └── BUILD.md                 # current build entry + early Python-line history
@@ -190,7 +190,7 @@ See [results/ptp/ptp_probe_report.md](results/ptp/ptp_probe_report.md): the devi
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | Engineering handover and reverse-engineering topics (incl. [environment-variable tables](qemu-fr/docs/device-env-vars.en.md), [tool inventory](qemu-fr/docs/tools-inventory.en.md), display controller, device acceptance, RealOS scheduling long-form) | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 per-round handover · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
 | [`docs/`](docs/README.md) | Stage docs, upgrade-chain archive and [`progress-log.md`](docs/progress-log.md) (Round 2–101 per-round log) | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) · [`ghidra-reconstruction.md`](docs/ghidra-reconstruction.md) (Ghidra 11.3.2 reconstruction map in `<WORKSPACE>/gh\` outside the repo: FR base `0x80000`/`0x40000`, 11 persistent projects, function tables vs emulator anchors) · [`d300-open-source-references.md`](docs/d300-open-source-references.md) (curated external open-source projects that could improve this emulator: three tiers, gap-to-project quick lookup, already-integrated/excluded list) · [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md) (**mandatory rules**: every upload must update README + no local host paths anywhere; verify with `check_upload_rules.py` before submitting) · [`NO_LOCAL_PATHS.md`](docs/NO_LOCAL_PATHS.md) (no-local-paths detail) |
-| [`results/analysis/`](results/analysis/README.md) | **274 topic reports** + [screen gallery](results/analysis/ui_gallery.html) (180 real firmware screens, trilingual) + `screens/` (243 PNG) + `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) topic index |
+| [`results/analysis/`](results/analysis/README.md) | **275 topic reports** + [screen gallery](results/analysis/ui_gallery.html) (180 real firmware screens, trilingual) + `screens/` (243 PNG) + `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) topic index |
 | [`results/`](results/README.md) | Real-device PTP probes, RealOS active stats, archived `frbox/` | [`results/README.md`](results/README.md) |
 | Repository root | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) open issues · [`BUILD.md`](BUILD.md) build entry + history · [`data/README.md`](data/README.md) firmware notes · [`emu/NOTICE.md`](emu/NOTICE.md) license | — |
 
