@@ -1,0 +1,247 @@
+{
+  "round": 123,
+  "source": "KNOWN_ISSUES.md §1 P1 — B->A cmd 0x07/0x05 frame-level semantics alignment (A-side [0x41A5D] -> [0x41A5E] -> cmd7/cmd5 handlers -> [0x3F0EA] bit4&bit5 double-sided handshake -> Task1 G2 gate release)",
+  "passed": 20,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态:命令表目录 cmd 0x05/0x07 均为 B2A、b_len=33/18= a_w0(0x21/0x12)、b_fn=0x12E806/0x12E8E2、cb_idx=3/2、a_p2=0x041A9A/0x041ADC、b_buf=0x9F58D4A8/0x9F58D475",
+      "pass": true,
+      "detail": "{\"e5\": {\"cmd\": 5, \"a_w0\": \"0x0021\", \"a_w1\": \"0x1e03\", \"a_hi_len\": 0, \"a_lo_len\": 33, \"cb_idx\": 3, \"a_p1\": \"0x03f92e\", \"a_p2\": \"0x041a9a\", \"b_buf\": \"0x9f58d4a8\", \"b_len\": 33, \"b_dir\": 1, \"b_fn\": \"0x0012e806\", \"in_b_table\": true, \"group\": \"B2A\", \"status\": \"MATCH\"}, \"e7\": {\"cmd\": 7, \"a_w0\": \"0x0012\", \"a_w1\": \"0x1e02\", \"a_hi_len\": 0, \"a_lo_len\": 18, \"cb_idx\": 2, \"a_p1\": \"0x03f970\", \"a_p2\": \"0x041adc\", \"b_buf\": \"0x9f58d475\", \"b_len\": 18, \"b_dir\": 1, \"b_fn\": \"0x0012e8e2\", \"in_b_table\": true, \"group\": \"B2A\", \"status\": \"MATCH\"}}"
+    },
+    {
+      "name": "静态:B cmd0x05 handler 0x12E806 的 ldi:32 含 0x9F58D4BE（= cmd0x05 b_buf 0x9F58D4A8+0x16）与 0x9F58D873；cmd0x07 handler 0x12E8E2 的 ldi:32 含 0x9F58D475（= cmd0x07 b_buf）与 0x9F58D873",
+      "pass": true,
+      "detail": "{\"b5\": [\"0x9f58d4be\", \"0x9f58d873\"], \"b7\": [\"0x9f58d873\", \"0x9f58d475\", \"0x9f58d871\", \"0x9f5af7dc\"]}"
+    },
+    {
+      "name": "静态:A 侧元数据写者原字——0x0ACE86 ldi:20 #0x41952→0x0ACE8A ldub→0x0ACE90 stb([0x41A5D])；helper 0x0ACEAC 取 0x41A5D/0x41A5E/0x41A5C，0x0ACEE6 与 0x0ACEEE 各一条 stb([0x41A5E])；入口 0x0ACC4E stb 清 [0x41A5E]；0x0ACCA4/0x0ACD88 stb 写 [0x41A5F]",
+      "pass": true,
+      "detail": "{\"mn\": [\"ldi:20\", \"ldub\", \"stb\", \"ldi:20\", \"stb\", \"stb\", \"stb\"]}"
+    },
+    {
+      "name": "静态:cmd7 回调 0x0825DC=ldi [0x3F0EA]+0x0825E0 borh #1+0x0825EA btsth #2+0x0825F0 ldi #0x1000+0x0825F8 int;cmd5 回调 0x0825FC=ldi [0x3F0EA]+0x082600 borh #2+0x08260A btsth #1+0x082618 int;Task1 G2 门 0x081654 int（wai_flg）+ 紧随 0x081656 st",
+      "pass": true,
+      "detail": "{\"h7\": \"ldi:20\", \"7e0\": 1, \"7ea\": 2, \"h5\": \"ldi:20\", \"600\": 2, \"60a\": 1, \"g2\": 64, \"g2n\": \"st\"}"
+    },
+    {
+      "name": "纯函数:掩码 (u4<<4)&0xFF（#1→0x10、#2→0x20、#0→0x00）+ 双边 AND 握手模型 4 例全中（两序均 0x30/触发 1 次；单边 0x10 或 0x20/触发 0 次，非恒真）",
+      "pass": true,
+      "detail": "{\"got\": [[48, 1], [48, 1], [16, 0], [32, 0]]}"
+    },
+    {
+      "name": "静态:本轮纯取证未新增环境变量——既有 W_DIAG 三旋钮与 R122 fr-cpu.stw-addr 文档行仍在（C/H 零改动）",
+      "pass": true,
+      "detail": "{}"
+    },
+    {
+      "name": "D1_bridge",
+      "info": "{\"phase\": \"spi\", \"b_count\": 375, \"xfers\": 355, \"n_stw\": 71, \"cap\": 0, \"load_seq\": [\"0x1\", \"0x2\", \"0x2\", \"0x2\", \"0x2\", \"0x4\", \"0x18\", \"0x3\", \"0x11\", \"0x15\", \"0x2c\", \"0x1\", \"0x7\", \"0x29\", \"0x5\", \"0x45\", \"0xb\"]}"
+    },
+    {
+      "name": "动态 D1（方案 B + G1+G2 + stw 0x41A5D len3）：不扰动（phase=spi、b_count>=350、无截断提示），且 [0x41A5E] 被自然装载 >=8 次",
+      "pass": true,
+      "detail": "{\"phase\": \"spi\", \"b_count\": 375, \"cap\": 0, \"n\": 17}"
+    },
+    {
+      "name": "动态 D1：[0x41A5E] 装载序列前缀 01,02,02,02,02 且连续出现 07→29→05（B→A 出队帧 cmd 0x07 / 0x29 / 0x05 自然送达 A 并装载为命令号，对应 B 侧入队序列 01,07,29,05,45,0B）",
+      "pass": true,
+      "detail": "{\"vals\": [\"0x1\", \"0x2\", \"0x2\", \"0x2\", \"0x2\", \"0x4\", \"0x18\", \"0x3\", \"0x11\", \"0x15\", \"0x2c\", \"0x1\", \"0x7\", \"0x29\", \"0x5\", \"0x45\", \"0xb\"], \"idx_block\": 12}"
+    },
+    {
+      "name": "动态 D1：cmd 0x07 / 0x29 / 0x05 三者的 [0x41A5E] 装载 PC 均为 0x0ACEE6（与 cmd 0x01 同一条『镜像 [0x41A5D]』路径）",
+      "pass": true,
+      "detail": "{\"pcs\": [\"0xacee6\", \"0xacee6\", \"0xacee6\"]}"
+    },
+    {
+      "name": "动态 D1：逐写对齐——所有 0x0ACEE6 写入 [0x41A5E] 的值 == 紧前 0x0ACE90 写给 [0x41A5D] 的值（RX 首字节→命令号），全部 0x0ACEEE 写入值 != 紧前 [0x41A5D]（另一路径，来自 [0x41A5C]），非恒真",
+      "pass": true,
+      "detail": "{\"aligns\": [[\"0x1\", \"0x1\"], [\"0x1\", \"0x1\"], [\"0x7\", \"0x7\"], [\"0x29\", \"0x29\"], [\"0x5\", \"0x5\"], [\"0x45\", \"0x45\"], [\"0xb\", \"0xb\"]], \"mism\": [[\"0x0\", \"0x2\"], [\"0x0\", \"0x2\"], [\"0x0\", \"0x2\"], [\"0x1\", \"0x2\"], [\"0x1\", \"0x4\"], [\"0x1\", \"0x18\"], [\"0x1\", \"0x3\"], [\"0x1\", \"0x11\"], [\"0x1\", \"0x15\"], [\"0x1\", \"0x2c\"]]}"
+    },
+    {
+      "name": "动态 D1：写者集合与静态一致——[0x41A5D] 仅 0x0ACE90；[0x41A5E] ⊂ {0x0ACC4E 清零, 0x0ACED8, 0x0ACEE6, 0x0ACEEE} 且含 0x0ACC4E；[0x41A5F] ⊂ {0x0ACCA4, 0x0ACD88} 且含 0x0ACCA4",
+      "pass": true,
+      "detail": "{\"5d\": [\"0xace90\"], \"5e\": [\"0xacc4e\", \"0xacee6\", \"0xaceee\"], \"5f\": [\"0xacca4\", \"0xacd88\"]}"
+    },
+    {
+      "name": "D2_bridge",
+      "info": "{\"phase\": \"spi\", \"b_count\": 375, \"xfers\": 355, \"n_stw\": 5, \"lines\": [[\"0x80518\", \"0x3f0e8\", 4, \"0x0\", \"0x0\", 10012], [\"0x8257e\", \"0x3f0ea\", 1, \"0x0\", \"0x0\", 2969701467], [\"0x825c6\", \"0x3f0ea\", 1, \"0x0\", \"0x0\", 2969701486], [\"0x825e0\", \"0x3f0ea\", 1, \"0x0\", \"0x10\", 3881778891], [\"0x82600\", \"0x3f0ea\", 1, \"0x10\", \"0x30\", 3954696974]]}"
+    },
+    {
+      "name": "动态 D2（方案 B + G1+G2 + stw 0x3F0EA len1）：前 5 条写恰为 0x080518 4B 0→0、0x08257E 0→0、0x0825C6 0→0、0x0825E0 0x00→0x10（cmd7 回调置 bit4）、0x082600 0x10→0x30（cmd5 回调置 bit5，old=0x10 证明 bit4 仍在）→ 双边 AND 握手完成、bit4+bit5 同时为 1",
+      "pass": true,
+      "detail": "{\"first5\": [[\"0x80518\", \"0x3f0e8\", 4, \"0x0\", \"0x0\"], [\"0x8257e\", \"0x3f0ea\", 1, \"0x0\", \"0x0\"], [\"0x825c6\", \"0x3f0ea\", 1, \"0x0\", \"0x0\"], [\"0x825e0\", \"0x3f0ea\", 1, \"0x0\", \"0x10\"], [\"0x82600\", \"0x3f0ea\", 1, \"0x10\", \"0x30\"]], \"phase\": \"spi\", \"b_count\": 375}"
+    },
+    {
+      "name": "动态 D2：本次运行内 [0x3F0EA] 实际值到达 0x30（两 bit 均置起，非仅单边）",
+      "pass": true,
+      "detail": "{\"vals\": [\"0x0\", \"0x0\", \"0x10\", \"0x30\"]}"
+    },
+    {
+      "name": "D3_bridge",
+      "info": "{\"phase\": \"spi\", \"b_count\": 375, \"n_stw\": 5, \"evtat\": [\"FR-EVTAT: 投 set_flg(4, 0x00002000) @pc=0x000ad316（排程步 1342177280，实际 4690228280）\"], \"g2_hits\": [{\"n\": 1, \"steps\": 5396950099, \"r5\": \"0x9\", \"r6\": \"0x1000\", \"r7\": \"0x2\", \"r8\": \"0x3f0ea\"}], \"ad316\": 0}"
+    },
+    {
+      "name": "动态 D3（方案 B + 仅 G1 注入 flag4 0x2000，无 flag9 注入 + stw 0x3F0EA + reglog 0x081656）：FR-EVTAT 只投 set_flg(4,0x2000)、无 set_flg(9,…)",
+      "pass": true,
+      "detail": "{\"evtat\": [\"FR-EVTAT: 投 set_flg(4, 0x00002000) @pc=0x000ad316（排程步 1342177280，实际 4690228280）\"]}"
+    },
+    {
+      "name": "动态 D3：无 flag9 注入下 [0x3F0EA] 仍走到 0x30（cmd7→cmd5 双边握手由固件自身链路完成）",
+      "pass": true,
+      "detail": "{\"hs\": \"0x30\", \"phase\": \"spi\"}"
+    },
+    {
+      "name": "动态 D3：Task1 G2 门后指令 0x081656 命中恰 1 次，且 r5=9 / r6=0x1000 / r7=2 / r8=0x3F0EA（wai_flg(9,0x1000,mode=2) 参数仍在寄存器）→ Task1 由自然握手放行越过 G2",
+      "pass": true,
+      "detail": "{\"hits\": [{\"n\": 1, \"r5\": 9, \"r6\": \"0x1000\", \"r7\": 2, \"r8\": \"0x3f0ea\"}]}"
+    },
+    {
+      "name": "动态 D3：时序——0x081656 的 steps 晚于握手完成写 0x082600（0x10→0x30）的 steps",
+      "pass": true,
+      "detail": "{\"hs_steps\": 5396949587, \"g2_steps\": 5396950099}"
+    },
+    {
+      "name": "动态 D3：probe 的 -global fr-cpu.reglog-on-pc=0x081656 覆盖了桥接默认 0x0AD316（0x0AD316 命中 0）",
+      "pass": true,
+      "detail": "{\"ad316\": 0, \"total_reg_lines\": 1}"
+    },
+    {
+      "name": "D4_bridge",
+      "info": "{\"phase\": \"spi\", \"b_count\": 375, \"xfers\": 355, \"g2_hits\": [{\"n\": 1, \"steps\": 5404605449, \"r5\": \"0x9\", \"r6\": \"0x1000\", \"r8\": \"0x3f0ea\"}]}"
+    },
+    {
+      "name": "动态 D4（方案 B + 仅 G1 + 无 stw 对照 75 s）：0x081656 同样恰命中 1 次且 r5=9/r6=0x1000/r8=0x3F0EA → stw 只是观测，不是使能条件",
+      "pass": true,
+      "detail": "{\"phase\": \"spi\", \"b_count\": 375, \"hits\": 1}"
+    },
+    {
+      "name": "D5_bridge",
+      "info": "{\"phase\": \"spi\", \"b_count\": 133, \"xfers\": 79, \"n_stw\": 33, \"cap\": 0, \"load_seq\": [\"0x1\", \"0x2\", \"0x2\", \"0x4\", \"0x18\", \"0x2c\", \"0x1\", \"0x1\"], \"g2_hits\": 0}"
+    },
+    {
+      "name": "动态 D5（负对照 base 无 SPI_GATE + 仅 G1 + stw 0x41A5D + reglog 0x081656）：[0x41A5E] 装载序列不含 0x07 / 0x29 / 0x05，且 0x081656 命中 0 次（Task1 停在 G2）→ 方案 B 才令 B→A cmd0x07/0x05 送达并解除 G2（非恒真）",
+      "pass": true,
+      "detail": "{\"seq\": [\"0x1\", \"0x2\", \"0x2\", \"0x4\", \"0x18\", \"0x2c\", \"0x1\", \"0x1\"], \"g2_hits\": 0, \"phase\": \"spi\", \"b_count\": 133}"
+    }
+  ],
+  "dynamic": {
+    "d1": {
+      "phase": "spi",
+      "b_count": 375,
+      "n_stw": 71,
+      "load_seq": [
+        1,
+        2,
+        2,
+        2,
+        2,
+        4,
+        24,
+        3,
+        17,
+        21,
+        44,
+        1,
+        7,
+        41,
+        5,
+        69,
+        11
+      ],
+      "pcs": [
+        "0xacee6",
+        "0xaceee",
+        "0xaceee",
+        "0xaceee",
+        "0xaceee",
+        "0xaceee",
+        "0xaceee",
+        "0xaceee",
+        "0xaceee",
+        "0xaceee",
+        "0xaceee",
+        "0xacee6",
+        "0xacee6",
+        "0xacee6",
+        "0xacee6",
+        "0xacee6",
+        "0xacee6"
+      ]
+    },
+    "d2": {
+      "phase": "spi",
+      "b_count": 375,
+      "lines": [
+        [
+          "0x80518",
+          "0x3f0e8",
+          4,
+          "0x0",
+          "0x0"
+        ],
+        [
+          "0x8257e",
+          "0x3f0ea",
+          1,
+          "0x0",
+          "0x0"
+        ],
+        [
+          "0x825c6",
+          "0x3f0ea",
+          1,
+          "0x0",
+          "0x0"
+        ],
+        [
+          "0x825e0",
+          "0x3f0ea",
+          1,
+          "0x0",
+          "0x10"
+        ],
+        [
+          "0x82600",
+          "0x3f0ea",
+          1,
+          "0x10",
+          "0x30"
+        ]
+      ]
+    },
+    "d3": {
+      "phase": "spi",
+      "b_count": 375,
+      "evtat": [
+        "FR-EVTAT: 投 set_flg(4, 0x00002000) @pc=0x000ad316（排程步 1342177280，实际 4690228280）"
+      ],
+      "handshake": true,
+      "hs_steps": 5396949587,
+      "g2_hits": [
+        1
+      ],
+      "g2_steps": 5396950099
+    },
+    "d4": {
+      "phase": "spi",
+      "b_count": 375,
+      "g2_hits": 1
+    },
+    "d5": {
+      "phase": "spi",
+      "b_count": 133,
+      "load_seq": [
+        1,
+        2,
+        2,
+        4,
+        24,
+        44,
+        1,
+        1
+      ],
+      "g2_hits": 0
+    }
+  }
+}
