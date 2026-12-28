@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-28） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 254 篇（含本 README；专题报告 253 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 255 篇（含本 README；专题报告 254 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r96_*` 子目录） | 153 个目录 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r97_*` 子目录） | 154 个目录 |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -609,3 +609,4 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r92_uart_dualfifo.md](r92_uart_dualfifo.md) | 三处自检全 PASS | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) 第一梯队 Cypress/Infineon MB91610 FR80 手册 Ch.24，落地三项默认关改进：① 新增 `d300_uart_dualfifo.c/.h` UART 双 FIFO 独立物理缓冲 （`D300_A_UART_DUALFIFO=1`，FSEL 选 TX/RX FIFO、FCR0 FE/FCL 独立使能清除，`FR-UART-DUALFIFO-TEST PASS`）；② `d300_rlt_csr.c/.h` 补 `OUTL`/`GATE`/`TMO` 输出电平与门控纯函数及 13 条自检断言；③ `d300_ab_bridge.py` 新增只读 `decode_c01_payload` 与 `--spi-trace-c01`，`--spi-selftest` 24/24（含 4 条 C01 解码断言）。`-Werror` 编译全绿、3 旋钮已入 env 文档、`device_vars=240`/`undocumented_device=35` 不增；默认路径零改动 |
 | [r95_uart_tx_sched.md](r95_uart_tx_sched.md) | 17 PASS / 0 FAIL | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) 第一梯队 Cypress/Infineon MB91610 FR80 手册 Ch.24 §24.4.7/§24.4.8/§24.5 Table 24-12/§24.21.10 Table 24-46，补全 `d300_uart_dualfifo.c/.h` UART 双 FIFO 的 TX 侧独立发送调度（6 纯函数 + `D300UartDfTxPolicy`、TDR/移位/FCR0 三处接线、自检 9→16 组、不引入新旋钮、默认路径零改动）；真实 `d300-a` UART1 EEPROM 自然 `05 00` 流量下全部 `DUALFIFO-STATE` 行（109–191 条，含 `cnt1/cnt2` 演化）经独立 Python 状态机逐行重放 0 失配，默认关 0 行反事实；`-Werror` 编译全绿、`device_vars=240`/`undocumented_device=35` 不增 |
 | [r96_itron_abi.md](r96_itron_abi.md) | 15 PASS / 0 FAIL | 依据 [`docs/d300-open-source-references.md`](../../docs/d300-open-source-references.md) §1 第一梯队其他开源项目 `simeonpilgrim/nikon-firmware-tools`（`FrSysCallEnvironment.java` / `ITron3.java` / `ErrorCode.java` / `realos-systemcalls.properties`），落地 `target/fr/d300_itron_abi.c/.h` µITRON 3.0 / RealOS syscall ABI 与 ErrorCode 核对层（`D300_ITRON_ABI=1`，58 服务号表 + 23 错误码 + R12 服务号/错误码数值重叠实证 + `fr_eit_ex` `vec 0x40` 只读诊断，默认路径零改动）；`probe_r96_itron_abi.py` 真实 `d300-b` 自然启动 411 条 `FR-ITRON-ABI` 行独立重放 0 失配、覆盖 14 种服务名与 `overlap=1` 实证；`-Werror` 编译全绿、`device_vars=243`/`undocumented_device=35` |
+| [r97_ab_link_state.md](r97_ab_link_state.md) | 20 PASS / 0 FAIL | 按 KNOWN_ISSUES.md §1 P1 主线落地 A↔B 双固件链接状态机验收探针 `probe_r97_ab_link_state.py`：确认 C01 协商 + 1B 全双工 SPI + cmd 0x02 已打通；首次把 bit3 上游根因钉死到 A 侧 RAM 变量级（`[0x41A82]` 唯一只读无写者、`[0x3F916]` 两处 `sth` 写者源 `0x4006E`、三地址均 RAM 非 MMIO、`0x09DF6C` 自然 poke 0 触发）；实证帧元数据链与 MOSI 命令链两链去耦合（X'=0x05 装载 5 但分发器仍仅 slot1）；默认路径零改动、不伪造上游事件 |

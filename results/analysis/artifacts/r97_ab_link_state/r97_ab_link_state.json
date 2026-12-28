@@ -1,0 +1,120 @@
+{
+  "round": 97,
+  "source": "KNOWN_ISSUES.md §1 + A3000111.bin static + real dual QEMU",
+  "passed": 20,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态:bit3 条件链 0x09DF82..0x09DF96 指令字精确",
+      "pass": true,
+      "detail": "{'0x9df82': '0x9b3c', '0x9df86': '0x5c0', '0x9df88': '0x9b4c', '0x9df8c': '0x5c1', '0x9df8e': '0xaa10', '0x9df90': '0xe206', '0x9df92': '0x9b30', '0x9df96': '0x9080'}"
+    },
+    {
+      "name": "静态:[0x3F916] 恰好 3 处 ldi:20 引用（0x9DE4C/0x9DEA8/0x9DF82）",
+      "pass": true,
+      "detail": "['0x9de4c', '0x9dea8', '0x9df82']"
+    },
+    {
+      "name": "静态:[0x41A82] 全镜像唯一引用 0x9DF88（只读，无写者）",
+      "pass": true,
+      "detail": "['0x9df88']"
+    },
+    {
+      "name": "静态:[0x3F916] 两处 sth 写者 0x9DE50/0x9DEAC 源为 RAM 0x4006E",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:bit3 条件三地址均在 A 侧 RAM 0x1000..0x80000（非 MMIO 外设）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:命令表 0x0E6908 +3 callback idx（cmd1=1/cmd5=3/cmd7=2/cmd9=4）",
+      "pass": true,
+      "detail": "{0: 0, 1: 1, 2: 0, 3: 0, 4: 0, 5: 3, 6: 0, 7: 2, 8: 0, 9: 4}"
+    },
+    {
+      "name": "静态:分发器 0x0AD112 以 [0x41A5E] 为索引 ×12 查 0x0E6908",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:G2 cmd7 回调 0x0825DC 置 bit4 互测 bit5 后 set_flg(9,0x1000)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:G2 cmd5 回调 0x0825FC 置 bit5 互测 bit4 后 set_flg(9,0x1000)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "SPEC",
+      "info": "bit3 条件三地址均在 A RAM：0x41A82 无写者，0x3F916<-0x4006E"
+    },
+    {
+      "name": "动态:natural C01 协商 8 字节与固件一致",
+      "pass": true,
+      "detail": "01 03 31 31 31 68 00 00"
+    },
+    {
+      "name": "动态:natural cmd02 窗口 ≥2 且稳态 0xFF 校验和",
+      "pass": true,
+      "detail": "{'wins': [0, 12], 'steady_sum': 255}"
+    },
+    {
+      "name": "动态:natural bit3 置位 0x09DF96 0 命中（RAM 条件缺口）",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "natural",
+      "info": "b_count=56 xfers=25 wins=[0, 12]"
+    },
+    {
+      "name": "动态:natural 回调分发 0x0AD13E 仅 slot1 0x082572（cmd5/cmd7 未分发）",
+      "pass": true,
+      "detail": "['0x82572']"
+    },
+    {
+      "name": "动态:natural bit2 置位 0x09DB90 命中且 r0=0x3F8C6",
+      "pass": true,
+      "detail": "['0x3f8c6']"
+    },
+    {
+      "name": "动态:natural 重试锁存 0x0ACD88 r0=2（[0x41A5F]←[0x41A5C]=2）",
+      "pass": true,
+      "detail": "[2]"
+    },
+    {
+      "name": "动态:bit3 比较链锚点 0x09DF6C poke 0 触发（比较链自然不可达）",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "name": "动态:帧重映射 X'=0x03 令 [0x41A5E] 装载 3（前 3 样本 [1,2,2]，尾随全为 3）",
+      "pass": true,
+      "detail": "[1, 2, 2, 3]"
+    },
+    {
+      "name": "动态:帧重映射 X'=0x05 令 [0x41A5E] 装载 5（前 3 样本 [1,2,2]，尾随全为 5）",
+      "pass": true,
+      "detail": "[1, 2, 2, 5]"
+    },
+    {
+      "name": "动态:帧重映射 X'=0x07 令 [0x41A5E] 装载 7（前 3 样本 [1,2,2]，尾随全为 7）",
+      "pass": true,
+      "detail": "[1, 2, 2, 7]"
+    },
+    {
+      "name": "动态:X'=0x05 帧元数据已装载 5，但分发器仍仅 slot1（闸门在 Task8 分发）",
+      "pass": true,
+      "detail": "['0x82572']"
+    },
+    {
+      "name": "DYNAMIC",
+      "info": "链接自然停在 cmd 0x02；帧元数据与 MOSI 命令链去耦合，bit3 条件在 A RAM 且比较链自然不可达，cmd5/cmd7 回调需 Task8 分发"
+    }
+  ]
+}
