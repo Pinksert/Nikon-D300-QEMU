@@ -207,12 +207,28 @@ static void fr_do_ld(int size, TCGv_i32 addr, int ri)
     fr_do_ld_to(cpu_r[ri], size, addr);
 }
 
-static void fr_do_st(int size, TCGv_i32 addr, int ri)
+/*
+ * Round 122：非扰动写监视钩子（`fr-cpu.stw-addr`/`stw-len`，默认关）。
+ *
+ * 每条 st 型指令在真正 qemu_st 之前插一次 helper(pc, addr, val, size)；
+ * 翻译期就判 env->stw_len，默认（0）时不生成任何 TCG 指令，与旧输出逐字节一致。
+ * 不装 MMIO 区、不改 TB 切分，所以不像 D300_WATCH 那样扰动 A 侧流程。
+ */
+static void fr_do_store(DisasContext *ctx, TCGv_i32 val, TCGv_i32 addr, int size)
 {
     /* 1 字节不需要端序，8.2 也没有 MO_TEUB，用 MO_UB */
     MemOp mo = size == 4 ? MO_TEUL : (size == 2 ? MO_TEUW : MO_UB);
 
-    tcg_gen_qemu_st_i32(cpu_r[ri], addr, 0, mo);
+    if (unlikely(ctx->env->stw_len != 0)) {
+        gen_helper_fr_storewatch(tcg_env, tcg_constant_i32(ctx->base.pc_next),
+                                 addr, val, tcg_constant_i32(size));
+    }
+    tcg_gen_qemu_st_i32(val, addr, 0, mo);
+}
+
+static void fr_do_st(DisasContext *ctx, int size, TCGv_i32 addr, int ri)
+{
+    fr_do_store(ctx, cpu_r[ri], addr, size);
     if (fr_flash_store_cb != NULL) {
         gen_helper_fr_flash_store(tcg_env, addr, cpu_r[ri],
                                   tcg_constant_i32(size));
@@ -425,7 +441,7 @@ static bool trans_st(DisasContext *ctx, arg_st *a)
     TCGv_i32 addr = tcg_temp_new_i32();
 
     tcg_gen_mov_i32(addr, cpu_r[a->rj]);
-    fr_do_st(4, addr, a->ri);
+    fr_do_st(ctx, 4, addr, a->ri);
     return true;
 }
 
@@ -434,7 +450,7 @@ static bool trans_str13(DisasContext *ctx, arg_str13 *a)
     TCGv_i32 addr = tcg_temp_new_i32();
 
     tcg_gen_add_i32(addr, cpu_r[13], cpu_r[a->rj]);
-    fr_do_st(4, addr, a->ri);
+    fr_do_st(ctx, 4, addr, a->ri);
     return true;
 }
 
@@ -443,7 +459,7 @@ static bool trans_str14(DisasContext *ctx, arg_str14 *a)
     TCGv_i32 addr = tcg_temp_new_i32();
 
     tcg_gen_addi_i32(addr, cpu_r[14], fr_sx(a->disp10, 8) * 4);
-    fr_do_st(4, addr, a->ri);
+    fr_do_st(ctx, 4, addr, a->ri);
     return true;
 }
 
@@ -452,7 +468,7 @@ static bool trans_str15(DisasContext *ctx, arg_str15 *a)
     TCGv_i32 addr = tcg_temp_new_i32();
 
     tcg_gen_addi_i32(addr, cpu_r[15], (int32_t)a->udisp6 * 4);
-    fr_do_st(4, addr, a->ri);
+    fr_do_st(ctx, 4, addr, a->ri);
     return true;
 }
 
@@ -466,7 +482,7 @@ static bool trans_str15gr(DisasContext *ctx, arg_str15gr *a)
     tcg_gen_mov_i32(val, cpu_r[a->ri]);
     tcg_gen_subi_i32(cpu_r[15], cpu_r[15], 4);
     tcg_gen_mov_i32(addr, cpu_r[15]);
-    tcg_gen_qemu_st_i32(val, addr, 0, MO_TEUL);
+    fr_do_store(ctx, val, addr, 4);
     return true;
 }
 
@@ -645,7 +661,7 @@ static bool trans_sth(DisasContext *ctx, arg_sth *a)
     TCGv_i32 addr = tcg_temp_new_i32();
 
     tcg_gen_mov_i32(addr, cpu_r[a->rj]);
-    fr_do_st(2, addr, a->ri);
+    fr_do_st(ctx, 2, addr, a->ri);
     return true;
 }
 
@@ -654,7 +670,7 @@ static bool trans_stb(DisasContext *ctx, arg_stb *a)
     TCGv_i32 addr = tcg_temp_new_i32();
 
     tcg_gen_mov_i32(addr, cpu_r[a->rj]);
-    fr_do_st(1, addr, a->ri);
+    fr_do_st(ctx, 1, addr, a->ri);
     return true;
 }
 
@@ -663,7 +679,7 @@ static bool trans_str13h(DisasContext *ctx, arg_str13h *a)
     TCGv_i32 addr = tcg_temp_new_i32();
 
     tcg_gen_add_i32(addr, cpu_r[13], cpu_r[a->rj]);
-    fr_do_st(2, addr, a->ri);
+    fr_do_st(ctx, 2, addr, a->ri);
     return true;
 }
 
@@ -672,7 +688,7 @@ static bool trans_str13b(DisasContext *ctx, arg_str13b *a)
     TCGv_i32 addr = tcg_temp_new_i32();
 
     tcg_gen_add_i32(addr, cpu_r[13], cpu_r[a->rj]);
-    fr_do_st(1, addr, a->ri);
+    fr_do_st(ctx, 1, addr, a->ri);
     return true;
 }
 
@@ -681,7 +697,7 @@ static bool trans_str14h(DisasContext *ctx, arg_str14h *a)
     TCGv_i32 addr = tcg_temp_new_i32();
 
     tcg_gen_addi_i32(addr, cpu_r[14], fr_sx(a->disp9, 8) * 2);
-    fr_do_st(2, addr, a->ri);
+    fr_do_st(ctx, 2, addr, a->ri);
     return true;
 }
 
@@ -690,7 +706,7 @@ static bool trans_str14b(DisasContext *ctx, arg_str14b *a)
     TCGv_i32 addr = tcg_temp_new_i32();
 
     tcg_gen_addi_i32(addr, cpu_r[14], fr_sx(a->disp8, 8));
-    fr_do_st(1, addr, a->ri);
+    fr_do_st(ctx, 1, addr, a->ri);
     return true;
 }
 
@@ -703,7 +719,7 @@ static bool trans_str15dr(DisasContext *ctx, arg_str15dr *a)
     tcg_gen_subi_i32(cpu_r[15], cpu_r[15], 4);
     tcg_gen_mov_i32(addr, cpu_r[15]);
     gen_helper_fr_get_dr(t, tcg_env, tcg_constant_i32(a->rs2));
-    tcg_gen_qemu_st_i32(t, addr, 0, MO_TEUL);
+    fr_do_store(ctx, t, addr, 4);
     return true;
 }
 
@@ -715,7 +731,7 @@ static bool trans_str15ps(DisasContext *ctx, arg_str15ps *a)
     tcg_gen_subi_i32(cpu_r[15], cpu_r[15], 4);
     tcg_gen_mov_i32(addr, cpu_r[15]);
     gen_helper_fr_get_ps(t, tcg_env);
-    tcg_gen_qemu_st_i32(t, addr, 0, MO_TEUL);
+    fr_do_store(ctx, t, addr, 4);
     return true;
 }
 
@@ -742,7 +758,7 @@ static void fr_bit_rmw(DisasContext *ctx, int ri, uint32_t mask, int op)
     case 1:  tcg_gen_ori_i32(t, t, mask); break;
     default: tcg_gen_xori_i32(t, t, mask); break;
     }
-    tcg_gen_qemu_st_i32(t, addr, 0, MO_UB);
+    fr_do_store(ctx, t, addr, 1);
 }
 
 static void fr_bit_test(DisasContext *ctx, int ri, uint32_t mask)
@@ -816,10 +832,9 @@ static void fr_dmov_ld(TCGv_i32 dst, uint32_t addr, int size)
     fr_do_ld_to(dst, size, tcg_constant_i32(addr));
 }
 
-static void fr_dmov_st(uint32_t addr, TCGv_i32 v, int size)
+static void fr_dmov_st(DisasContext *ctx, uint32_t addr, TCGv_i32 v, int size)
 {
-    tcg_gen_qemu_st_i32(v, tcg_constant_i32(addr), 0,
-                        size == 4 ? MO_TEUL : (size == 2 ? MO_TEUW : MO_UB));
+    fr_do_store(ctx, v, tcg_constant_i32(addr), size);
 }
 
 static bool trans_dmov2r13(DisasContext *ctx, arg_dmov2r13 *a)
@@ -845,7 +860,7 @@ static bool trans_dmov2r13pi(DisasContext *ctx, arg_dmov2r13pi *a)
     TCGv_i32 t = tcg_temp_new_i32();
 
     fr_dmov_ld(t, (uint32_t)a->dir10 * 4, 4);
-    tcg_gen_qemu_st_i32(t, cpu_r[13], 0, MO_TEUL);
+    fr_do_store(ctx, t, cpu_r[13], 4);
     tcg_gen_addi_i32(cpu_r[13], cpu_r[13], 4);
     return true;
 }
@@ -855,7 +870,7 @@ static bool trans_dmov2r13pih(DisasContext *ctx, arg_dmov2r13pih *a)
     TCGv_i32 t = tcg_temp_new_i32();
 
     fr_dmov_ld(t, (uint32_t)a->dir9 * 2, 2);
-    tcg_gen_qemu_st_i32(t, cpu_r[13], 0, MO_TEUW);
+    fr_do_store(ctx, t, cpu_r[13], 2);
     tcg_gen_addi_i32(cpu_r[13], cpu_r[13], 2);
     return true;
 }
@@ -865,7 +880,7 @@ static bool trans_dmov2r13pib(DisasContext *ctx, arg_dmov2r13pib *a)
     TCGv_i32 t = tcg_temp_new_i32();
 
     fr_dmov_ld(t, (uint32_t)a->dir8, 1);
-    tcg_gen_qemu_st_i32(t, cpu_r[13], 0, MO_UB);
+    fr_do_store(ctx, t, cpu_r[13], 1);
     tcg_gen_addi_i32(cpu_r[13], cpu_r[13], 1);
     return true;
 }
@@ -877,25 +892,25 @@ static bool trans_dmov2r15pd(DisasContext *ctx, arg_dmov2r15pd *a)
     /* @dir -> @-R15（先减 4，再按元素宽度写） */
     fr_dmov_ld(t, (uint32_t)a->dir10 * 4, 4);
     tcg_gen_subi_i32(cpu_r[15], cpu_r[15], 4);
-    tcg_gen_qemu_st_i32(t, cpu_r[15], 0, MO_TEUL);
+    fr_do_store(ctx, t, cpu_r[15], 4);
     return true;
 }
 
 static bool trans_dmovr13(DisasContext *ctx, arg_dmovr13 *a)
 {
-    fr_dmov_st((uint32_t)a->dir10 * 4, cpu_r[13], 4);
+    fr_dmov_st(ctx, (uint32_t)a->dir10 * 4, cpu_r[13], 4);
     return true;
 }
 
 static bool trans_dmovr13h(DisasContext *ctx, arg_dmovr13h *a)
 {
-    fr_dmov_st((uint32_t)a->dir9 * 2, cpu_r[13], 2);
+    fr_dmov_st(ctx, (uint32_t)a->dir9 * 2, cpu_r[13], 2);
     return true;
 }
 
 static bool trans_dmovr13b(DisasContext *ctx, arg_dmovr13b *a)
 {
-    fr_dmov_st((uint32_t)a->dir8, cpu_r[13], 1);
+    fr_dmov_st(ctx, (uint32_t)a->dir8, cpu_r[13], 1);
     return true;
 }
 
@@ -904,7 +919,7 @@ static bool trans_dmovr13pi(DisasContext *ctx, arg_dmovr13pi *a)
     TCGv_i32 t = tcg_temp_new_i32();
 
     fr_do_ld_to(t, 4, cpu_r[13]);
-    fr_dmov_st((uint32_t)a->dir10 * 4, t, 4);
+    fr_dmov_st(ctx, (uint32_t)a->dir10 * 4, t, 4);
     tcg_gen_addi_i32(cpu_r[13], cpu_r[13], 4);
     return true;
 }
@@ -914,7 +929,7 @@ static bool trans_dmovr13pih(DisasContext *ctx, arg_dmovr13pih *a)
     TCGv_i32 t = tcg_temp_new_i32();
 
     fr_do_ld_to(t, 2, cpu_r[13]);
-    fr_dmov_st((uint32_t)a->dir9 * 2, t, 2);
+    fr_dmov_st(ctx, (uint32_t)a->dir9 * 2, t, 2);
     tcg_gen_addi_i32(cpu_r[13], cpu_r[13], 2);
     return true;
 }
@@ -924,7 +939,7 @@ static bool trans_dmovr13pib(DisasContext *ctx, arg_dmovr13pib *a)
     TCGv_i32 t = tcg_temp_new_i32();
 
     fr_do_ld_to(t, 1, cpu_r[13]);
-    fr_dmov_st((uint32_t)a->dir8, t, 1);
+    fr_dmov_st(ctx, (uint32_t)a->dir8, t, 1);
     tcg_gen_addi_i32(cpu_r[13], cpu_r[13], 1);
     return true;
 }
@@ -934,7 +949,7 @@ static bool trans_dmovr15pi(DisasContext *ctx, arg_dmovr15pi *a)
     TCGv_i32 t = tcg_temp_new_i32();
 
     fr_do_ld_to(t, 4, cpu_r[15]);
-    fr_dmov_st((uint32_t)a->dir10 * 4, t, 4);
+    fr_dmov_st(ctx, (uint32_t)a->dir10 * 4, t, 4);
     tcg_gen_addi_i32(cpu_r[15], cpu_r[15], 4);
     return true;
 }
@@ -991,7 +1006,7 @@ static bool trans_stm0(DisasContext *ctx, arg_stm0 *a)
         }
         tcg_gen_mov_i32(t, cpu_r[reg]);      /* 先取旧值，再压栈 */
         tcg_gen_subi_i32(cpu_r[15], cpu_r[15], 4);
-        tcg_gen_qemu_st_i32(t, cpu_r[15], 0, MO_TEUL);
+        fr_do_store(ctx, t, cpu_r[15], 4);
     }
     return true;
 }
@@ -1009,7 +1024,7 @@ static bool trans_stm1(DisasContext *ctx, arg_stm1 *a)
         }
         tcg_gen_mov_i32(t, cpu_r[reg]);
         tcg_gen_subi_i32(cpu_r[15], cpu_r[15], 4);
-        tcg_gen_qemu_st_i32(t, cpu_r[15], 0, MO_TEUL);
+        fr_do_store(ctx, t, cpu_r[15], 4);
     }
     return true;
 }
@@ -1129,7 +1144,7 @@ static void fr_logic_mem(DisasContext *ctx, int ri, int rj, int op)
     case 1:  tcg_gen_or_i32(t, t, cpu_r[rj]); break;
     default: tcg_gen_xor_i32(t, t, cpu_r[rj]); break;
     }
-    tcg_gen_qemu_st_i32(t, addr, 0, MO_TEUL);
+    fr_do_store(ctx, t, addr, 4);
     gen_helper_fr_op_zn(t, tcg_env, t);
 }
 
@@ -1196,7 +1211,7 @@ static void fr_logic_rmw(DisasContext *ctx, int ri, int rj, int op, int size)
         }
         tcg_gen_andi_i32(t, t, 0xFF);
     }
-    tcg_gen_qemu_st_i32(t, addr, 0, size == 2 ? MO_TEUW : MO_UB);
+    fr_do_store(ctx, t, addr, size);
     /* fr_set_zn 按 32 位判 N(bit31)/Z(全 0)：把 HI/QI 结果左移到位后复用
      * 同一 helper（h: bit15→bit31，b: bit7→bit31），只动 Z/N、V/C 保留 */
     tcg_gen_shli_i32(f, t, size == 2 ? 16 : 24);
@@ -1251,7 +1266,7 @@ static bool trans_xchb(DisasContext *ctx, arg_xchb *a)
     fr_do_ld_to(old, 1, addr);
     tcg_gen_andi_i32(low, cpu_r[a->ri], 0xFF);
     tcg_gen_mov_i32(cpu_r[a->ri], old);
-    tcg_gen_qemu_st_i32(low, addr, 0, MO_UB);
+    fr_do_store(ctx, low, addr, 1);
     return true;
 }
 
@@ -1468,7 +1483,7 @@ static bool trans_enter(DisasContext *ctx, arg_enter *a)
      * 旧实现多减了 4（先 R15-=4 再减 u10*4）。 */
     tcg_gen_mov_i32(old_sp, cpu_r[15]);
     tcg_gen_subi_i32(r14_slot, old_sp, 4);
-    tcg_gen_qemu_st_i32(cpu_r[14], r14_slot, 0, MO_TEUL);
+    fr_do_store(ctx, cpu_r[14], r14_slot, 4);
     tcg_gen_mov_i32(cpu_r[14], r14_slot);
     tcg_gen_subi_i32(cpu_r[15], old_sp, (int32_t)a->u10 * 4);
     return true;

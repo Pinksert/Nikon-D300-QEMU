@@ -195,6 +195,7 @@ static inline bool fr_needs_exact_insn(const CPUArchState *env)
            env->tick_every != 0 ||
            env->evt_every != 0 ||
            env->evt2_every != 0 ||
+           env->stw_len != 0 ||
            (env->live_cmd_every != 0 && env->live_cmd_file != NULL &&
             *env->live_cmd_file != '\0');
 }

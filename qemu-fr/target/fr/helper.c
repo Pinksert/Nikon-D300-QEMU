@@ -49,6 +49,10 @@ static uint32_t fr_irq_alt_seq;
 static uint32_t fr_logw_last_addr, fr_logw_last_val;
 static int fr_logw_inited;
 
+/* Round 122：非扰动写监视（`fr-cpu.stw-*`）已打印行数与截断标记 */
+static uint32_t fr_stw_count;
+static int fr_stw_over;
+
 static int fr_dumpmem_done;
 
 #define FR_LIVE_CMD_MAX 16384
@@ -75,6 +79,10 @@ void fr_helpers_reset(void)
     fr_logw_last_addr = 0;
     fr_logw_last_val = 0;
     fr_logw_inited = 0;
+
+    /* stw：写监视行计数复位（配置 stw_addr/stw_len/stw_max 保留） */
+    fr_stw_count = 0;
+    fr_stw_over = 0;
 
     /* dumpmem：清一次性转储标记，复位后可再次转储 */
     fr_dumpmem_done = 0;
@@ -993,6 +1001,67 @@ void HELPER(fr_logw)(CPUArchState *env, uint32_t pc)
         fr_logw_last_addr = addr;
         fr_logw_last_val = v;
     }
+}
+
+/*
+ * 非扰动写监视（Round 122，`fr-cpu.stw-addr` / `stw-len` / `stw-max`，默认关）。
+ *
+ * 为什么不用 `D300_WATCH`：那套是把 [addr, addr+len) 盖成 MMIO 子区，读/写都
+ * 走设备回调；A 侧 0x46630..0x4663F 一装窗就走不到原流程（Round 121：双机卡
+ * c01、独立 -d in_asm TB 671→26173），所以「0x46636 35 s 零写」是假阴性。
+ *
+ * 这里改用 CPU 侧钩子：翻译期（见 insns-impl.c 的 fr_do_store）在每条 st 型
+ * 指令的 qemu_st 之前插一次本 helper（仅 stw_len != 0 时生成，默认零开销）。
+ * helper 只看地址是否落在 [stw_addr, stw_addr+stw_len)，命中才用
+ * address_space_ldub 逐字节读旧值并打一行 `FR-STW:`；不碰地址空间映射、不改
+ * TB 切分、不注入任何事件，因此与无监视运行时行为一致。
+ * steps 口径：本条指令执行前已完成的指令数（stw_len != 0 时 en 步精确计数）。
+ * 覆盖边界：只覆盖指令级 qemu_st 路径（st/sth/stb、str13/str14/str15 各寻址族、
+ * pushm/enter/dmov/xchb 以及 orb、borh、and、or、xor 等归约指令），helper 内部直接写内存的
+ * 路径（EIT 压栈等）不经这里。
+ */
+void HELPER(fr_storewatch)(CPUArchState *env, uint32_t pc, uint32_t addr,
+                           uint32_t val, uint32_t size)
+{
+    uint32_t len = env->stw_len;
+    uint32_t base = env->stw_addr;
+    uint32_t max = env->stw_max != 0 ? env->stw_max : 64;
+    uint32_t old = 0;
+    uint32_t i;
+
+    if (size == 0 || size > 4) {
+        return;
+    }
+    /* 无符号避免 addr+size 回绕：addr + size <= base 或 addr >= base + len 都不重叠 */
+    if (addr + size <= base || addr >= base + len) {
+        return;
+    }
+    if (fr_stw_count >= max) {
+        if (!fr_stw_over) {
+            fr_stw_over = 1;
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-STW: 已达上限 %u 条，后续命中不再打印"
+                          "（stw-addr=0x%08x stw-len=%u）\n", max, base, len);
+        }
+        return;
+    }
+    for (i = 0; i < size; i++) {
+        old = (old << 8) |
+            address_space_ldub(&address_space_memory, addr + i,
+                               MEMTXATTRS_UNSPECIFIED, NULL);
+    }
+    if (size < 4) {
+        uint32_t mask = (1u << (size * 8)) - 1u;
+
+        val &= mask;
+        old &= mask;
+    }
+    fr_stw_count++;
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-STW: pc=0x%08x addr=0x%08x size=%u old=0x%0*x new=0x%0*x"
+                  " steps=%" PRIu64 "\n",
+                  pc, addr, size, (int)(size * 2), old, (int)(size * 2), val,
+                  env->insn_count);
 }
 
 /*

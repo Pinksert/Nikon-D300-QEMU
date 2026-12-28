@@ -1,0 +1,187 @@
+{
+  "round": 122,
+  "source": "KNOWN_ISSUES.md §1 P1 — non-perturbing store watch (fr-cpu.stw-*) + pure-default 0x46630..0x4663F writer localisation (corrects R120 bit7-cleared inference)",
+  "passed": 10,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态:stw 属性（cpu.c 默认 stw-len=0 / stw-max=64）、env 字段、DEF_HELPER_5、HELPER(fr_storewatch)（范围判定+address_space_ldub+FR-STW 行+复位清零）与中英文档行齐全",
+      "pass": true,
+      "detail": "{\"missing\": []}"
+    },
+    {
+      "name": "静态:insns-impl.c 全文件仅 1 处 tcg_gen_qemu_st_i32（fr_do_store 内），fr_do_store 顺序 = 定义→stw_len 守卫→gen_helper_fr_storewatch→qemu_st（默认零 TCG 指令）；fr_do_store 调用点 16 处（fr_do_st/dmov/str15*/bit_rmw/pushm*×2/logic_mem/logic_hl/xchb/enter 全覆盖）；translate.c fr_needs_exact_insn 含 stw_len != 0",
+      "pass": true,
+      "detail": "{\"n_st\": 1, \"n_calls\": 17, \"order\": true, \"exact\": true, \"pos\": [6288, 6489, 6537, 6687]}"
+    },
+    {
+      "name": "纯函数:命中判定复刻 C（addr+size<=base 或 addr>=base+len 不命中，uint32 运算）——12 例中命中 5 / 未命中 7（含首尾跨界、邻界外、uint32 回绕、size 0/5）",
+      "pass": true,
+      "detail": "{\"cases\": [[\"0x46630\", 4, true], [\"0x46636\", 2, true], [\"0x4663c\", 4, true], [\"0x4663f\", 2, true], [\"0x4662e\", 4, true], [\"0x46640\", 4, false], [\"0x4662e\", 2, false], [\"0x4662f\", 1, false], [\"0x12345678\", 4, false], [\"0xfffffffe\", 4, false], [\"0x46630\", 0, false], [\"0x46630\", 5, false]]}"
+    },
+    {
+      "name": "纯函数:旧值按大端拼装并截断——[0x46636..37]=80 82→0x8082、[0x46630..33]=12 34 56 78→0x12345678、单字节 0x82→0x82；全 0 时 0x0000（非恒真）",
+      "pass": true,
+      "detail": "{\"o2\": \"0x8082\", \"o4\": \"0x12345678\", \"o1\": \"0x82\", \"z2\": \"0x0\"}"
+    },
+    {
+      "name": "静态解码:0x08C486 stm1(reglist 0xE0=3 寄存器，压在 0x46640..0x46648 窗外)、0x08C48A enter #3（r14←r15-4）、0x08C492 sth disp9=253→sx(…,8)*2=-6（[r14-6]）、0x08C5C6 btsth #0x8→(u4<<4)&0xFF=0x80；纯函数算术：r14=0x4663C→r14-6=0x46636，0x80&0x80≠0（0x7F 则 0，非恒真）；0x08E134/0x0988E0 为 st、0x0FE77A 为 stm1",
+      "pass": true,
+      "detail": "{\"mn\": [\"stm1\", \"enter\", \"sth\", \"btsth\", \"st\", \"st\", \"stm1\"], \"reglist\": 224, \"disp9\": 253, \"off\": -6, \"r14\": \"0x4663c\", \"gate_mask\": \"0x80\"}"
+    },
+    {
+      "name": "D1_bridge",
+      "info": "{\"phase\": \"spi\", \"b_count\": 65, \"attempts\": [{\"phase\": \"spi\", \"b_count\": 65}], \"n_stw\": 7, \"other\": 0, \"lines\": [[2973042370, \"0x8c48a\", \"0x4663c\", 4, \"0x0\", \"0x0\"], [2973042373, \"0x8c492\", \"0x46636\", 2, \"0x0\", \"0x8082\"], [2973042395, \"0x8e134\", \"0x46630\", 4, \"0x0\", \"0x2\"], [2973043366, \"0x988e0\", \"0x46630\", 4, \"0x2\", \"0x8c5d0\"], [2973046474, \"0xfe77a\", \"0x46630\", 4, \"0x8c5d0\", \"0x4663c\"], [2973046659, \"0xfe77a\", \"0x46630\", 4, \"0x4663c\", \"0x4663c\"], [2973046756, \"0xfe77a\", \"0x46630\", 4, \"0x4663c\", \"0x4663c\"]]}"
+    },
+    {
+      "name": "动态(纯默认35s, stw 0x46630 len16):不扰动——phase=spi、b_count>=65（对照 Round 121 D300_WATCH 同区 0x46634 窗卡 c01/b_count=1），且 FR-STW 恰 7 条、无截断提示",
+      "pass": true,
+      "detail": "{\"phase\": \"spi\", \"b_count\": 65, \"n\": 7, \"other\": 0}"
+    },
+    {
+      "name": "动态(纯默认35s, stw 0x46630 len16):7 条写序 = enter 0x08C48A→[0x4663C]=0；sth 0x08C492→[0x46636] 2B 0x0000→0x8082（[0x46636]=0x80 写者）；st 0x08E134→[0x46630]=2；st 0x0988E0→[0x46630]=0x8C5D0；stm1 0x0FE77A ×3→[0x46630]=0x4663C",
+      "pass": true,
+      "detail": "{\"got\": [[\"0x8c48a\", \"0x4663c\", 4, \"0x0\", \"0x0\"], [\"0x8c492\", \"0x46636\", 2, \"0x0\", \"0x8082\"], [\"0x8e134\", \"0x46630\", 4, \"0x0\", \"0x2\"], [\"0x988e0\", \"0x46630\", 4, \"0x2\", \"0x8c5d0\"], [\"0xfe77a\", \"0x46630\", 4, \"0x8c5d0\", \"0x4663c\"], [\"0xfe77a\", \"0x46630\", 4, \"0x4663c\", \"0x4663c\"], [\"0xfe77a\", \"0x46630\", 4, \"0x4663c\", \"0x4663c\"]]}"
+    },
+    {
+      "name": "动态(纯默认35s, stw 0x46630 len16):覆盖 0x46636 的写只有 1 条（0x08C492 sth 0x0000→0x8082），其后到 35 s 结束无任何写触及 0x46636 → [0x46636]=0x80 保持到末尾，更正 Round 120「此后 bit7 不再为 1」推断（0x08C5C6 门只求值一次是因 Task5 入口 0x08C486 只执行一次）",
+      "pass": true,
+      "detail": "{\"cover\": [[\"0x8c492\", \"0x46636\", 2, \"0x0\", \"0x8082\"]]}"
+    },
+    {
+      "name": "D2_bridge",
+      "info": "{\"phase\": \"spi\", \"b_count\": 65, \"attempts\": [{\"phase\": \"spi\", \"b_count\": 65}], \"n_stw\": 3, \"lines\": [[12542, \"0x80518\", \"0x3f8d0\", 4, \"0x0\", \"0x0\"], [3012890288, \"0xad0ca\", \"0x3f8d0\", 1, \"0x0\", \"0x2\"], [3318965796, \"0xad0ca\", \"0x3f8d0\", 1, \"0x2\", \"0x6\"]]}"
+    },
+    {
+      "name": "动态(纯默认35s, stw 0x3F8D0 len4):3 条写 = 0x080518 size=4 0x00000000→0x00000000（BSS 清零循环，D300_WATCH 看成 4 条字节写）+ 0x0AD0CA size=1 0x00→0x02、0x02→0x06（置位辅助 idx=1、2）；全程无 new&0x20（bit5 未置起）；phase=spi/b_count>=65——与 Round 121 D300_WATCH 结果互证",
+      "pass": true,
+      "detail": "{\"got\": [[\"0x80518\", \"0x3f8d0\", 4, \"0x0\", \"0x0\"], [\"0xad0ca\", \"0x3f8d0\", 1, \"0x0\", \"0x2\"], [\"0xad0ca\", \"0x3f8d0\", 1, \"0x2\", \"0x6\"]], \"bit5\": false, \"phase\": \"spi\", \"b_count\": 65}"
+    },
+    {
+      "name": "D3_bridge",
+      "info": "{\"phase\": \"spi\", \"b_count\": 65, \"attempts\": [{\"phase\": \"spi\", \"b_count\": 65}], \"n_stw\": 0}"
+    },
+    {
+      "name": "动态(负对照, stw 0x10000000 len16):0 条 FR-STW 行、phase=spi/b_count>=65——logger 不是把所有写都打出来（非恒真）",
+      "pass": true,
+      "detail": "{\"n\": 0, \"raw\": 0, \"phase\": \"spi\", \"b_count\": 65, \"attempts\": [{\"phase\": \"spi\", \"b_count\": 65}]}"
+    }
+  ],
+  "dynamic": {
+    "d1": {
+      "phase": "spi",
+      "b_count": 65,
+      "attempts": [
+        {
+          "phase": "spi",
+          "b_count": 65
+        }
+      ],
+      "stores": [
+        {
+          "pc": 574602,
+          "addr": 288316,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2973042370
+        },
+        {
+          "pc": 574610,
+          "addr": 288310,
+          "size": 2,
+          "old": 0,
+          "new": 32898,
+          "steps": 2973042373
+        },
+        {
+          "pc": 581940,
+          "addr": 288304,
+          "size": 4,
+          "old": 0,
+          "new": 2,
+          "steps": 2973042395
+        },
+        {
+          "pc": 624864,
+          "addr": 288304,
+          "size": 4,
+          "old": 2,
+          "new": 574928,
+          "steps": 2973043366
+        },
+        {
+          "pc": 1042298,
+          "addr": 288304,
+          "size": 4,
+          "old": 574928,
+          "new": 288316,
+          "steps": 2973046474
+        },
+        {
+          "pc": 1042298,
+          "addr": 288304,
+          "size": 4,
+          "old": 288316,
+          "new": 288316,
+          "steps": 2973046659
+        },
+        {
+          "pc": 1042298,
+          "addr": 288304,
+          "size": 4,
+          "old": 288316,
+          "new": 288316,
+          "steps": 2973046756
+        }
+      ]
+    },
+    "d2": {
+      "phase": "spi",
+      "b_count": 65,
+      "attempts": [
+        {
+          "phase": "spi",
+          "b_count": 65
+        }
+      ],
+      "stores": [
+        {
+          "pc": 525592,
+          "addr": 260304,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 12542
+        },
+        {
+          "pc": 708810,
+          "addr": 260304,
+          "size": 1,
+          "old": 0,
+          "new": 2,
+          "steps": 3012890288
+        },
+        {
+          "pc": 708810,
+          "addr": 260304,
+          "size": 1,
+          "old": 2,
+          "new": 6,
+          "steps": 3318965796
+        }
+      ]
+    },
+    "d3": {
+      "phase": "spi",
+      "b_count": 65,
+      "attempts": [
+        {
+          "phase": "spi",
+          "b_count": 65
+        }
+      ],
+      "n_stw": 0
+    }
+  }
+}

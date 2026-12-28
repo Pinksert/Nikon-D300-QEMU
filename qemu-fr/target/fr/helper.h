@@ -67,6 +67,7 @@ DEF_HELPER_2(fr_op_inte, void, env, i32)          /* ret_pc（INTE 无操作数�
 DEF_HELPER_2(fr_cop_trap, void, env, i32)         /* ret_pc（cop* 无协处理器陷阱 #7） */
 DEF_HELPER_1(fr_op_reti, void, env)
 DEF_HELPER_2(fr_logw, void, env, i32)       /* 采样一个 32 位内核变量（只读 RAM） */
+DEF_HELPER_5(fr_storewatch, void, env, i32, i32, i32, i32) /* 非扰动写监视：pc, addr, val, size */
 DEF_HELPER_2(fr_dumpmem, void, env, i32)    /* 一次性转储一段 RAM（只读，不碰地址空间） */
 DEF_HELPER_2(fr_pslog, void, env, i32)      /* PS 变化日志（PS 不在内存里，只能这样看） */
 DEF_HELPER_2(fr_splog, void, env, i32)      /* SP + [SP]/[SP+4] 采样（reti 弹帧前） */

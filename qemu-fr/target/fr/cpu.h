@@ -325,6 +325,22 @@ typedef struct CPUArchState {
     uint32_t reglog_on_pc;
     uint32_t reglog_max;
     /*
+     * 写监视（`stw-addr` / `stw-len` / `stw-max`，默认关：stw_len == 0）。
+     * Round 122：不装 MMIO 窗的「非扰动写监视」。`D300_WATCH` 是把目标区间盖成
+     * MMIO 子区，A 侧 0x46630..0x4663F 一装窗就走不到原流程（Round 121 实证：
+     * TB 671→26173、末 TB 落低地址 RAM）；这里改成翻译期在每条 st 型指令的
+     * qemu_st 之前插一个 helper（仅 stw_len != 0 时生成，默认零 TCG 指令），
+     * helper 只判地址是否落在 [stw_addr, stw_addr + stw_len)，命中才用
+     * address_space_ldub 读旧值并打一行 `FR-STW:` 日志。不碰地址空间映射、
+     * 不改 TB 切分、不注入任何事件。
+     *   stw_addr ：起始地址
+     *   stw_len  ：监视字节数（0 = 关）
+     *   stw_max  ：最多打印多少行（默认 64；超出后只打一条截断提示）
+     */
+    uint32_t stw_addr;
+    uint32_t stw_len;
+    uint32_t stw_max;
+    /*
      * 寄存器反事实（诊断用，默认 0 = 关）。
      *
      * 用途：某道闸门 `cmp #1, r4` 看起来永远不成立时，直接把 r4 改成 1，
