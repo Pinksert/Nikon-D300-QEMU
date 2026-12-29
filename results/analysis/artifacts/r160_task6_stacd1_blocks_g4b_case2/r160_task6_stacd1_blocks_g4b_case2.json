@@ -1,0 +1,410 @@
+{
+ "s1_task_table": {
+  "ok": true,
+  "task1": [
+   "0x8133a",
+   "0x462ec",
+   "0x0",
+   "0x45a28",
+   "0x20004",
+   "0x0",
+   "0x0"
+  ],
+  "task6": [
+   "0xa6a30",
+   "0x467d0",
+   "0x0",
+   "0x45b04",
+   "0x70004",
+   "0x0",
+   "0x0"
+  ]
+ },
+ "s2_task1_sta_tsk6_2": {
+  "ok": true
+ },
+ "s3_task1_wai_flag4_800": {
+  "ok": true
+ },
+ "s4_task6_dispatch": {
+  "ok": true
+ },
+ "s5_task6_case2_chain": {
+  "ok": true
+ },
+ "s6_a89ee_no_syscall": {
+  "ok": true,
+  "int40": []
+ },
+ "s7_sta_tsk6_sites": {
+  "ok": true,
+  "sta61": [
+   "0x822a2",
+   "0x8a850"
+  ],
+  "sta62": [
+   "0x816d2",
+   "0x81ab2",
+   "0x8a87e"
+  ]
+ },
+ "runs": {
+  "a816d2": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1128,
+   "nhits": 1,
+   "hits": [
+    {
+     "steps": 2857410019,
+     "regs": {
+      "4": "0x6",
+      "5": "0x2",
+      "6": "0x3f7b6",
+      "7": "0x45582",
+      "12": "0xffffffe9"
+     }
+    }
+   ],
+   "stw": []
+  },
+  "a816d4": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1132,
+   "nhits": 1,
+   "hits": [
+    {
+     "steps": 2784375550,
+     "regs": {
+      "4": "0x6",
+      "5": "0x2",
+      "6": "0x3f7b6",
+      "7": "0x45582",
+      "12": "0xffffffc1"
+     }
+    }
+   ],
+   "stw": []
+  },
+  "a6a30": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1133,
+   "nhits": 1,
+   "hits": [
+    {
+     "steps": 141277715,
+     "regs": {
+      "4": "0x1",
+      "5": "0x0",
+      "6": "0x0",
+      "7": "0x0",
+      "12": "0x0"
+     }
+    }
+   ],
+   "stw": []
+  },
+  "a7fc6": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1132,
+   "nhits": 1,
+   "hits": [
+    {
+     "steps": 144724154,
+     "regs": {
+      "4": "0x467bc",
+      "5": "0x4",
+      "6": "0x780",
+      "7": "0x2",
+      "12": "0xffffffd2"
+     }
+    }
+   ],
+   "stw": []
+  },
+  "a6cb2": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1130,
+   "nhits": 0,
+   "hits": [],
+   "stw": []
+  },
+  "a6cc4": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1130,
+   "nhits": 0,
+   "hits": [],
+   "stw": []
+  },
+  "a6cdc": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1131,
+   "nhits": 0,
+   "hits": [],
+   "stw": []
+  },
+  "a6d16": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1126,
+   "nhits": 0,
+   "hits": [],
+   "stw": []
+  },
+  "a81720": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1128,
+   "nhits": 1,
+   "hits": [
+    {
+     "steps": 2641453706,
+     "regs": {
+      "4": "0x4630c",
+      "5": "0x4",
+      "6": "0x800",
+      "7": "0x2",
+      "12": "0xffffffd2"
+     }
+    }
+   ],
+   "stw": []
+  },
+  "a822a2": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1130,
+   "nhits": 1,
+   "hits": [
+    {
+     "steps": 131029202,
+     "regs": {
+      "4": "0x6",
+      "5": "0x1",
+      "6": "0x3f99a",
+      "7": "0x3f755",
+      "12": "0xffffffe9"
+     }
+    }
+   ],
+   "stw": []
+  },
+  "stw_flag4": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1128,
+   "nhits": 0,
+   "hits": [],
+   "stw": [
+    {
+     "pc": "0xfe668",
+     "addr": "0x45c74",
+     "old": "0x0",
+     "new": "0xfe1b4",
+     "steps": 9575
+    },
+    {
+     "pc": "0xfe662",
+     "addr": "0x45c78",
+     "old": "0x0",
+     "new": "0x45c78",
+     "steps": 9583
+    },
+    {
+     "pc": "0xfe664",
+     "addr": "0x45c7c",
+     "old": "0x0",
+     "new": "0x45c78",
+     "steps": 9584
+    },
+    {
+     "pc": "0xfed42",
+     "addr": "0x45c70",
+     "old": "0x0",
+     "new": "0x2000",
+     "steps": 2362983396
+    },
+    {
+     "pc": "0xfedd6",
+     "addr": "0x45c70",
+     "old": "0x2000",
+     "new": "0x2000",
+     "steps": 2450551590
+    }
+   ]
+  },
+  "stw_45571": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1130,
+   "nhits": 0,
+   "hits": [],
+   "stw": [
+    {
+     "pc": "0x816d8",
+     "addr": "0x45571",
+     "old": "0x0",
+     "new": "0x80",
+     "steps": 2515885922
+    }
+   ]
+  }
+ },
+ "summary": {
+  "a816d4_r12": "0xffffffc1",
+  "a6a30_r4": 1,
+  "flag4_events": [
+   {
+    "pc": "0xfe668",
+    "addr": "0x45c74",
+    "old": "0x0",
+    "new": "0xfe1b4",
+    "steps": 9575
+   },
+   {
+    "pc": "0xfe662",
+    "addr": "0x45c78",
+    "old": "0x0",
+    "new": "0x45c78",
+    "steps": 9583
+   },
+   {
+    "pc": "0xfe664",
+    "addr": "0x45c7c",
+    "old": "0x0",
+    "new": "0x45c78",
+    "steps": 9584
+   },
+   {
+    "pc": "0xfed42",
+    "addr": "0x45c70",
+    "old": "0x0",
+    "new": "0x2000",
+    "steps": 2362983396
+   },
+   {
+    "pc": "0xfedd6",
+    "addr": "0x45c70",
+    "old": "0x2000",
+    "new": "0x2000",
+    "steps": 2450551590
+   }
+  ],
+  "flag4_set800": 0
+ },
+ "checks": [
+  {
+   "name": "静态 S1：任务表基 0xFE004、步距 0x1C：task1 记录基 0xFE020（entry=0x8133A/stack=0x462EC/TCB=0x45A28），task6 记录基 0xFE0AC（entry=0xA6A30/stack=0x467D0/TCB=0x45B04）",
+   "pass": true,
+   "detail": "{\"task1\": [\"0x8133a\", \"0x462ec\", \"0x0\", \"0x45a28\", \"0x20004\", \"0x0\", \"0x0\"], \"task6\": [\"0xa6a30\", \"0x467d0\", \"0x0\", \"0x45b04\", \"0x70004\", \"0x0\", \"0x0\"]}"
+  },
+  {
+   "name": "静态 S2：Task1 0x816BC..0x816D4：clr_flg(4,~0x800)→0x816CA r4=6/r5=2/r12=0xE9/0x816D2 int（sys_sta_tsk(6,2)）→0x816D4 ldi [0x45571]→0x816D8 borh #8（置 bit7）；r25 表 0xE9=sys_sta_tsk，r96 表 0xFFFFFFC1=E_OBJ",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "静态 S3：Task1 在 [0x45571] bit7 置位后 0x81712..0x81720 发 wai_flg(4,0x800,2)（r5=4/r6=0x800/r7=2/r12=0xD2），返回点 0x81722 st r4,r13",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "静态 S4：Task6 入口 0xA6A30 按 r4 依次 cmp #3→#4→#1→#2（0xA6A52/0xA6B04/0xA6BC6/0xA6CB2，bne 目标 0xA6B04/0xA6BC6/0xA6CB2/0xA6D1A）；r4=1 进入 case1，r4=2 才进入 0xA6CB6；0xA7FB8..0xA7FC6 为 wai_flg(4,0x780,2)（r5=4/r6=0x780/r7=2/r12=0xD2）",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "静态 S5：Task6 case2 0xA6CB2 cmp #2→0xA6CC0 ldi 0xA89EE/0xA6CC4 call→0xA6CDC set_flg(4,0x2000)→0xA6D02..0xA6D0A chg_pri(6,1)（r12=0xE5）→0xA6D0C..0xA6D16 set_flg(4,0x800)（r5=0x800/r12=0xD0）→0xA6D18 bra 0xA6E0A→0xA6E14 int 0xEB(sys_ext_tsk)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "静态 S6：0xA89EE 及其子函数族 [0xA89EE,0xA8DEB)（0xA8A5E/0xA8B9E/0xA8DEA 以 ret 结束）0 处 int #0x40，即 0xA89EE 内部不可能有 RealOS 等待 syscall",
+   "pass": true,
+   "detail": "int40=[]"
+  },
+  {
+   "name": "静态 S7：全镜像 sys_sta_tsk 静态普查：sta_tsk(6,1) 只有 0x822A2、0x8A850；sta_tsk(6,2) 只有 0x816D2、0x81AB2、0x8A87E；0x822A2 位于 0x82298..0x822A2（r12=0xE9/r4=6/r5=1/int）",
+   "pass": true,
+   "detail": "{\"sta61\": [\"0x822a2\", \"0x8a850\"], \"sta62\": [\"0x816d2\", \"0x81ab2\", \"0x8a87e\"]}"
+  },
+  {
+   "name": "动态 D0：12 个 90 s 运行（10 reglog + 2 stw，并发 6）全部 phase=spi、error=None（未改默认 env/模型）",
+   "pass": true,
+   "detail": "{\"bad\": []}"
+  },
+  {
+   "name": "动态 D1：reglog 0x816D2 命中≥1（r4=6/r5=2/r12 low=0xE9）→ Task1 确实发出 sta_tsk(6,2)",
+   "pass": true,
+   "detail": "{\"hits\": 1, \"regs\": {\"0\": \"0x3f0eb\", \"1\": \"0x1c\", \"2\": \"0x3\", \"3\": \"0x3f755\", \"4\": \"0x6\", \"5\": \"0x2\", \"6\": \"0x3f7b6\", \"7\": \"0x45582\", \"8\": \"0x3f0ea\", \"9\": \"0x4630c\", \"10\": \"0x3f5d2\", \"11\": \"0x400bf\", \"12\": \"0xffffffe9\", \"13\": \"0x45704\", \"14\": \"0x46310\", \"15\": \"0x46164\"}}"
+  },
+  {
+   "name": "动态 D2：reglog 0x816D4 命中≥1 且 r12=0xFFFFFFC1（E_OBJ）→ sta_tsk(6,2) 返回 E_OBJ，Task6 已非 DORMANT，case2 未被创建",
+   "pass": true,
+   "detail": "{\"hits\": 1, \"regs\": {\"0\": \"0x45571\", \"1\": \"0x1c\", \"2\": \"0x3\", \"3\": \"0x3f755\", \"4\": \"0x6\", \"5\": \"0x2\", \"6\": \"0x3f7b6\", \"7\": \"0x45582\", \"8\": \"0x3f0ea\", \"9\": \"0x4630c\", \"10\": \"0x3f5d2\", \"11\": \"0x400bf\", \"12\": \"0xffffffc1\", \"13\": \"0x45704\", \"14\": \"0x46310\", \"15\": \"0x46308\"}}"
+  },
+  {
+   "name": "动态 D3：reglog 0xA6A30（Task6 入口）命中≥1 且 r4=1（不是 2）→ Task6 首次/唯一启动的 stacd=1",
+   "pass": true,
+   "detail": "{\"hits\": 1, \"regs\": {\"0\": \"0x0\", \"1\": \"0x0\", \"2\": \"0x0\", \"3\": \"0x0\", \"4\": \"0x1\", \"5\": \"0x0\", \"6\": \"0x0\", \"7\": \"0x0\", \"8\": \"0x0\", \"9\": \"0x0\", \"10\": \"0x0\", \"11\": \"0x0\", \"12\": \"0x0\", \"13\": \"0x0\", \"14\": \"0x0\", \"15\": \"0x46810\"}}"
+  },
+  {
+   "name": "动态 D4：reglog 0x822A2 命中≥1（r4=6/r5=1/r12 low=0xE9）→ Task6 stacd=1 由 0x822A2 发出（静态另一处 0x8A850 未列运行；与 0xA6A30 入口 r4=1 互证）",
+   "pass": true,
+   "detail": "{\"hits\": 1, \"regs\": {\"0\": \"0x82298\", \"1\": \"0x7\", \"2\": \"0x3f861\", \"3\": \"0x3f9b0\", \"4\": \"0x6\", \"5\": \"0x1\", \"6\": \"0x3f99a\", \"7\": \"0x3f755\", \"8\": \"0x3c\", \"9\": \"0x3f40e\", \"10\": \"0x3f404\", \"11\": \"0x3f407\", \"12\": \"0xffffffe9\", \"13\": \"0x4\", \"14\": \"0x0\", \"15\": \"0x46110\"}}"
+  },
+  {
+   "name": "动态 D5：reglog 0xA7FC6 命中≥1（r5=4/r6=0x780/r7=2/r12=0xD2）→ Task6 stacd=1 实例阻塞在 wai_flg(4,0x780,2)",
+   "pass": true,
+   "detail": "{\"hits\": 1, \"regs\": {\"0\": \"0xb1\", \"1\": \"0x271\", \"2\": \"0x40\", \"3\": \"0x0\", \"4\": \"0x467bc\", \"5\": \"0x4\", \"6\": \"0x780\", \"7\": \"0x2\", \"8\": \"0x4561c\", \"9\": \"0x6\", \"10\": \"0x3f81c\", \"11\": \"0xb1\", \"12\": \"0xffffffd2\", \"13\": \"0x271\", \"14\": \"0x467c4\", \"15\": \"0x46164\"}}"
+  },
+  {
+   "name": "动态 D6：reglog 0xA6CB2（Task6 case2 cmp #2）0 命中 → case2 从未被调度进入",
+   "pass": true,
+   "detail": "{\"hits\": 0}"
+  },
+  {
+   "name": "动态 D7：reglog 0xA6CC4（case2 call 0xA89EE）0 命中 → 不是卡在 0xA89EE 的短轮询循环",
+   "pass": true,
+   "detail": "{\"hits\": 0}"
+  },
+  {
+   "name": "动态 D8：reglog 0xA6CDC（case2 set_flg(4,0x2000)）0 命中",
+   "pass": true,
+   "detail": "{\"hits\": 0}"
+  },
+  {
+   "name": "动态 D9：reglog 0xA6D16（case2 set_flg(4,0x800)）0 命中 → 0x81720 的唯一静态写者从未执行",
+   "pass": true,
+   "detail": "{\"hits\": 0}"
+  },
+  {
+   "name": "动态 D10：reglog 0x81720 命中≥1（r5=4/r6=0x800/r7=2/r12=0xD2）→ Task1 到达并阻塞在 G4b wai_flg(4,0x800,2) 入口",
+   "pass": true,
+   "detail": "{\"hits\": 1, \"regs\": {\"0\": \"0x45571\", \"1\": \"0xc8\", \"2\": \"0x0\", \"3\": \"0x0\", \"4\": \"0x4630c\", \"5\": \"0x4\", \"6\": \"0x800\", \"7\": \"0x2\", \"8\": \"0x3f0ea\", \"9\": \"0x4630c\", \"10\": \"0x3f5d2\", \"11\": \"0x400bf\", \"12\": \"0xffffffd2\", \"13\": \"0xe62c0\", \"14\": \"0x46310\", \"15\": \"0x46164\"}}"
+  },
+  {
+   "name": "动态 D11：stw flag4 pattern 0x45C70 全程无任何 0x800 置位事件（0->0x2000 事件存在但来自其他写者）→ Task1 的 G4b 等待自然条件下无法被满足",
+   "pass": true,
+   "detail": "{\"events\": 6, \"set2000\": 1, \"any800\": 0, \"sample\": [\"0x0\", \"0x0\", \"0x0\", \"0x0\", \"0x2000\", \"0x2000\"]}"
+  },
+  {
+   "name": "动态 D12：stw [0x45571] 由 0x816D8 写 old=0→new=0x80 → Task1 走了 G4b 闸门分支并置 bit7",
+   "pass": true,
+   "detail": "{\"events\": [\"0x816d8\"]}"
+  },
+  {
+   "name": "汇总：Round 160 静态 7 + 动态 13（D0..D12）= 20 项检查全部执行，且 0 FAIL",
+   "pass": true,
+   "detail": "{\"passed\": 20, \"failed\": 0}"
+  }
+ ],
+ "passed": 21,
+ "failed": 0
+}
