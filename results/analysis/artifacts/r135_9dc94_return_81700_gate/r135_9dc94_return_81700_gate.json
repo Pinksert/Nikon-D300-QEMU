@@ -1,0 +1,156 @@
+{
+  "round": 135,
+  "source": "KNOWN_ISSUES.md §1 P1 — correct Round 132 '0x9DC94 not returned': 0x09DC94 body [0x09DC94,0x09DF9E] 292 instr, single ret 0x09DF9E, 0 int/call; 0x0816E6 call:d returns at 0x0816EA (no direct branch) and calls leaf 0x09EC5E; 0x081700 wai_flg(9,0x800,2) is the real blocking gate; unique set_flg(9,0x800) writer 0x08262E in callback slot4 0x08261C (self-clears [0x3F16C], installed by 0x0AD16C; command index 9 -> slot4); runtime plan B 42 s dispatcher sequence 01,02,04,18,03,11,15,2c,01,07,29,05,45,0b has no 09, 0x0816EA 1 hit, 0x081700 1 hit under plan B (0 hits pure default 35 s negative control), 0x08262E 0 hits, [0x3F16C] installed 0x08261C never self-cleared",
+  "passed": 14,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态 S0：A 固件线性解码 233072 条、首址 0x80000",
+      "pass": true,
+      "detail": "{\"n\": 233072}"
+    },
+    {
+      "name": "静态 S1：0x09DC94 体 [0x09DC94,0x09DF9E] 恰 292 条、唯一 ret 0x09DF9E、0 条 int/call；0x09DC94 ldi #0x3F8C6,r0 + 0x09DC98 btstl #8 (0x08 测 bit3) + 0x09DC9A beq→0x09DCA2；bit3=1 经 0x09DC9C ldi #0x09DF9E,r12 + 0x09DCA0 jmp r12 直达 ret 0x09DF9E；所有分支目标在体内",
+      "pass": true,
+      "detail": "{\"n\": 292, \"rets\": [\"0x9df9e\"], \"int_call\": [], \"jmps\": [[\"0x9dca0\", 12]], \"in_body\": true}"
+    },
+    {
+      "name": "静态 S2：0x0816E2 ldi #0x9DC94,r12 + 0x0816E6 call:d r12（延迟槽 0x0816E8 ldi #1,r4）→ 返回点 0x0816EA ldi #0x9EC5E,r12 且全镜像 0 处分支直接跳 0x0816EA；0x09EC5E 体 [0x09EC5E,0x09EF90] 恰 317 条、唯一 ret 0x09EF90、0 条 int/call、0x09EC66 ldi #0x09EF90,r12 + 0x09EC6A jmp",
+      "pass": true,
+      "detail": "{\"n2\": 317, \"rets2\": [\"0x9ef90\"], \"branch_to_ret\": [], \"in_body2\": true}"
+    },
+    {
+      "name": "静态 S3：0x0816F4 ldi #9,r5 + 0x0816F6 ldi #0x800,r6 + 0x0816FA ldi #2,r7 + 0x0816FC ldi #210,r12 + 0x0816FE extsb + 0x081700 int #0x40 = wai_flg(9,0x800,2)（svc -46）",
+      "pass": true,
+      "detail": "{\"svc\": -46}"
+    },
+    {
+      "name": "静态 S4：全镜像 int #0x40 且 svc=-48 的 sys_set_flg 共 213 站，其中 r4=9 共 39 站；r5 立即数 == 0x800 的恰 1 站 0x08262E（flag9 bit 0x800 唯一立即数形态写者）",
+      "pass": true,
+      "detail": "{\"total\": 213, \"flg9\": 39, \"f800\": [[534062, 9, 2048]], \"bits\": [1, 2, 4, 4, 8, 16, 32, 64, 128, 128, 128, 128, 128, 128, 128, 256, 256, 256, 256, 256, 256, 256, 256, 256, 256, 512, 1024, 2048, 4096, 4096, 8192, 16384, 32768, 65536, 65536, 131072, 262144, 262144, 524288]}"
+    },
+    {
+      "name": "静态 S5：0x08261C..0x082630 共 9 条、唯一 ret 0x082630；0x08261C/0x08261E/0x082622 把 0 写入 [0x3F16C]（自清 slot4 指针）+ 0x082624 ldi #9,r4 + 0x082626 ldi #0x800,r5 + int #0x40；0x0AD144 ldi #0x3F15C,r4 + 0x0AD166 ldi #0x08261C,r0 + 0x0AD16A ldi #16,r13 + 0x0AD16C st 安装 slot4",
+      "pass": true,
+      "detail": "{\"n\": 9}"
+    },
+    {
+      "name": "静态/纯函数 S6：分发器 0x0AD112 取 [0x41A5E]×12+0x0E6908 的 +3 字节 slot 再查 [0x3F15C+4*slot]；命令 index 0..47 中恰 index 9 的 slot=4 → 安装指针 0x08261C；自然 14 条命令中无一映射 0x08261C",
+      "pass": true,
+      "detail": "{\"slot9\": 4, \"cmd9_only\": [9], \"route9\": \"0x8261c\"}"
+    },
+    {
+      "name": "纯函数 S7：wai_flg(_,0x800,mode=2 ORW) 对 65536 个 flag 值恰 32768 个可满足；0x0000/0x07FF 假、0x0800/0xFFFF 真（非恒真）",
+      "pass": true,
+      "detail": "{\"true\": 32768}"
+    },
+    {
+      "name": "动态 D1（方案 B 42 s）：reglog 0x0AD11C 恰 14 次，命令序列 == [01,02,04,18,03,11,15,2c,01,07,29,05,45,0b]，全部 r12=0x41A5E；序列无 09 → 命令表 index 9（slot4→0x08261C）在自然窗口未被分发",
+      "pass": true,
+      "detail": "{\"phase\": \"spi\", \"b_count\": 375, \"seq\": [\"0x1\", \"0x2\", \"0x4\", \"0x18\", \"0x3\", \"0x11\", \"0x15\", \"0x2c\", \"0x1\", \"0x7\", \"0x29\", \"0x5\", \"0x45\", \"0xb\"]}"
+    },
+    {
+      "name": "动态 D2（方案 B 42 s）：reglog 0x0816EA 恰 1 次且 r12=0x9EC5E —— 该地址是 0x0816E6 call:d 0x09DC94 的延迟槽后返回点（无分支直接跳入）→ 0x09DC94 已返回，更正 Round 132「0x9DC94 未返回」",
+      "pass": true,
+      "detail": "{\"phase\": \"spi\", \"b_count\": 375, \"n\": 1, \"r12\": [\"0x9ec5e\"]}"
+    },
+    {
+      "name": "动态 D3（方案 B 42 s）：reglog 0x081700 恰 1 次，r5=9 / r6=0x800 / r7=2 / r12=0xFFFFFFD2 = wai_flg(9,0x800,2) 阻塞门",
+      "pass": true,
+      "detail": "{\"phase\": \"spi\", \"b_count\": 375, \"n\": 1, \"r5\": 9, \"r6\": \"0x800\", \"r7\": 2, \"r12\": \"0xffffffd2\"}"
+    },
+    {
+      "name": "动态 D4（方案 B 42 s）：stw 0x3F16C len4 恰 2 条 = 0x080518 BSS 4B 0→0 + 0x0AD16C 4B 0→0x08261C（slot4 安装）；无 0x082622 自清写；reglog 0x08262E 0 次 → flag9 0x800 唯一写者未被调用",
+      "pass": true,
+      "detail": "{\"phase\": \"spi\", \"b_count\": 375, \"n_stw\": 2, \"stw\": [[\"0x80518\", \"0x3f16c\", 4, 0, \"0x0\"], [\"0xad16c\", \"0x3f16c\", 4, 0, \"0x8261c\"]], \"n_reg\": 0}"
+    },
+    {
+      "name": "动态 D5（纯默认 35 s，b_count>=60）：reglog 0x081700 0 次 → 该 wai_flg(9,0x800,2) 门只在方案 B（A 侧 G1+G2 且 B 侧 SPI gate）下自然到达，纯默认负对照不命中（非恒真）",
+      "pass": true,
+      "detail": "{\"phase\": \"spi\", \"b_count\": 83, \"n\": 0}"
+    },
+    {
+      "name": "纯函数汇总：D1 无 cmd09（唯一 slot4 路由不触发）+ D2 0x0816EA 返回命中 + D3 方案 B 0x081700 wai_flg(9,0x800,2) 恰 1 次 / D5 纯默认 0 次（非恒真）+ D4 slot4 已安装但 0x08262E 0 命中 → 精确阻塞点 = flag9 0x800 缺回调 slot4 自然触发",
+      "pass": true,
+      "detail": "{\"d1_len\": 14, \"d2_n\": 1, \"d3_n\": 1, \"d4_n\": 0, \"d4_stw\": 2, \"d5_n\": 0}"
+    }
+  ],
+  "static": {
+    "s0": {
+      "n": 233072
+    },
+    "s6": {
+      "slot9": 4,
+      "cmd9_only": [
+        9
+      ],
+      "route9": 534044,
+      "ok_disp": true
+    }
+  },
+  "dynamic": {
+    "d1": {
+      "phase": "spi",
+      "b_count": 375,
+      "seq": [
+        1,
+        2,
+        4,
+        24,
+        3,
+        17,
+        21,
+        44,
+        1,
+        7,
+        41,
+        5,
+        69,
+        11
+      ]
+    },
+    "d2": {
+      "phase": "spi",
+      "b_count": 375,
+      "n": 1,
+      "r12": [
+        650334
+      ]
+    },
+    "d3": {
+      "phase": "spi",
+      "b_count": 375,
+      "n": 1,
+      "r5": 9,
+      "r6": 2048,
+      "r7": 2,
+      "r12": 4294967250
+    },
+    "d4": {
+      "phase": "spi",
+      "b_count": 375,
+      "stw": [
+        [
+          "0x80518",
+          "0x3f16c",
+          4,
+          0,
+          0
+        ],
+        [
+          "0xad16c",
+          "0x3f16c",
+          4,
+          0,
+          534044
+        ]
+      ],
+      "n_8262e": 0
+    },
+    "d5": {
+      "phase": "spi",
+      "b_count": 83,
+      "n": 0
+    }
+  }
+}
