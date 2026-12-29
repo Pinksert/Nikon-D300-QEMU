@@ -1,0 +1,360 @@
+{
+  "round": 145,
+  "source": "user continuation '继续推进双固件联动' on KNOWN_ISSUES.md §1 P1; read-only static + default-off diagnostic counterfactual; no C/H change",
+  "summary": "R144 showed cb_SH spins polling [0xBE]. R145 decodes the poll as delta-from-snapshot: 0xA9338 lduh [0xBE]->r4; exit when (([0xBE]-r4)&0xFFFF)>=2 (0xA9346 bge / 0xA9354 blt). After exit 0xA935A btstl #2 tests [0x06]&0x02 (u4 is a mask, bit1). Nonzero -> 0xA938A clears B1 bit5/1, clears slot 0x3F0E4, 0xA93A6 set_flg(4,0x100); zero -> fallback returns no flag4. Counterfactual using existing default-off poke-on-pc=0xA9338: baseline 0xA9348=0; single vec0x3E gives 64 hits/c01; BE|=2 alone gives 0xA9356=1 but 0xA938A=0 and Task6 0xA7FC8=0; BE|=1 stays spinning. BE|=2 + [0x06]|=0x02: 0xA9356=1 -> 0xA938A=1 -> 0xA93A6=1 (r4=4,r5=0x100) -> Task6 wake 0xA7FC8=1 (r5=4,r6=0x780,r7=2) -> Task6 calls 0xA8F58, sets slot 0x3F0E4=0xA95F2, clears flag4 except 0x200, blocks at 0xA8FC6 wai_flg(4,0x200,0); 0xA8FC8=0, 0xA6AFC=0, 0x81624=0; bridge stays spi. Next blocker = Task6 flag4 0x200; diagnostic counterfactual only, no C/H change, not natural hardware/linkage.",
+  "passed": 20,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态 S0：[0xBE] 轮询=相对快照增量（0xA9338 lduh [BE]->r4 快照；sub r4,r0+and 0xFFFF+cmp #2：0xA9346 bge->0xA9356 跳过轮询，0xA9354 blt->0xA9348 原地自旋；0xA9322 另读 [BE]->r13+0x7A2）",
+      "pass": true,
+      "detail": "{\"bge_target\": \"0xa9356\", \"blt_target\": \"0xa9348\"}"
+    },
+    {
+      "name": "静态 S1：出环后 0xA935A btstl #2,r0（u4=2 直接作 mask=0x02，测字节 [0x06] bit1）-> 0xA935C bne 目标 0xA938A：清 B1 bit5/bit1、清槽 0x3F0E4=0、0xA93A6 int 0x40=set_flg(4,0x100)；为零时 0xA935E..0xA9386 bra:d->0xA93A8 且该段无 int/不置 flag4",
+      "pass": true,
+      "detail": "{\"bne_target\": \"0xa938a\", \"bra_d_target\": \"0xa93a8\"}"
+    },
+    {
+      "name": "静态 S2：Task6 0xA7FC6 wai_flg(4,0x780,2) 返回点 0xA7FC8 -> 0xA7FD0 beq->0xA800A -> call 0xA8022（测 0x100，r4=0x7A2，call 0xA8F58）-> 0xA8F7A 槽 0x3F0E4=0xA95F2 -> int 0xD1=clr_flg(4,~0x200) -> 0xA8FC6 int 0xD2=wai_flg(4,0x200,0)，下一 PC 0xA8FC8",
+      "pass": true,
+      "detail": "{\"beq_target\": \"0xa800a\", \"call_target\": \"0xA8F58\"}"
+    },
+    {
+      "name": "纯函数 S3：btstl_mask(2)=0x02（[0x06] bit1：0x00/0x04 不过、0x02 过）；be_delta(base=0,val)：0/1 不出环、2/3 出环；clr_flg(~0x200) 后只剩 0x200",
+      "pass": true,
+      "detail": "{\"mask\": \"0x2\", \"keep\": \"0x200\"}"
+    },
+    {
+      "name": "动态 D0 基线：无注入/poke，0xA9348 0 命中、phase=spi b_count=126 xfers=113",
+      "pass": true,
+      "detail": "{\"hits\": 0, \"phase\": \"spi\", \"b_count\": 126, \"xfers\": 113}"
+    },
+    {
+      "name": "动态 D1 复现 R144：仅 vec0x3E+[B1]bit7 无 [0xBE] 增量，0xA9348 饱和 64、phase=c01 b_count=1",
+      "pass": true,
+      "detail": "{\"hits\": 64, \"phase\": \"c01\", \"b_count\": 1, \"first\": {\"0\": \"0x0\", \"1\": \"0xffff\", \"2\": \"0x1ca8\", \"3\": \"0x4e73\", \"4\": \"0x0\", \"5\": \"0x406\", \"6\": \"0x400\", \"7\": \"0x2\", \"8\": \"0xbe\", \"9\": \"0xb0\", \"10\": \"0x560\", \"11\": \"0x45625\", \"12\": \"0x3f0e4\", \"13\": \"0x7a2\", \"14\": \"0x462f0\", \"15\": \"0x46118\"}}"
+    },
+    {
+      "name": "动态 D2a：vec0x3E 后于 0xA9338 快照后 poke [0xBE] 0x0000->0x0002（不置 [0x06]），0xA9356 命中 1（r0=6/r4=0/r8=0xBE）；phase=spi b_count=128",
+      "pass": true,
+      "detail": "{\"hits\": 1, \"pokes\": [\"FR: poke-set 1 组（本拍改了 1 组）pc=0x000a9338 第 1 次 steps=4585873112\"], \"phase\": \"spi\", \"b_count\": 128, \"first\": {\"0\": \"0x6\", \"1\": \"0xffff\", \"2\": \"0x1ca8\", \"3\": \"0x4e73\", \"4\": \"0x0\", \"5\": \"0x406\", \"6\": \"0x400\", \"7\": \"0x2\", \"8\": \"0xbe\", \"9\": \"0xb0\", \"10\": \"0x560\", \"11\": \"0x45625\", \"12\": \"0x3f0e4\", \"13\": \"0x7a2\", \"14\": \"0x462f0\", \"15\": \"0x46118\"}}"
+    },
+    {
+      "name": "动态 D2b：仅 [0xBE]|=2 时 0xA938A（set_flg 分支）0 命中、phase=spi",
+      "pass": true,
+      "detail": "{\"hits\": 0, \"phase\": \"spi\", \"b_count\": 127}"
+    },
+    {
+      "name": "动态 D2c：仅 [0xBE]|=2 时 Task6 返回点 0xA7FC8 仍 0 命中、phase=spi",
+      "pass": true,
+      "detail": "{\"hits\": 0, \"phase\": \"spi\", \"b_count\": 130}"
+    },
+    {
+      "name": "动态 D3a：poke-set 2 组（BE|=2, [0x06]|=0x02）后 0xA9356 命中 1、phase=spi b_count=34",
+      "pass": true,
+      "detail": "{\"hits\": 1, \"pokes\": [\"FR: poke-set 2 组（本拍改了 2 组）pc=0x000a9338 第 1 次 steps=4534699020\"], \"phase\": \"spi\"}"
+    },
+    {
+      "name": "动态 D3b：同条件下 0xA938A 命中 1 → [0x06]&0x02!=0 走 set_flg 分支",
+      "pass": true,
+      "detail": "{\"hits\": 1, \"first\": {\"0\": \"0xb0\", \"1\": \"0xffff\", \"2\": \"0x1ca8\", \"3\": \"0x4e73\", \"4\": \"0x0\", \"5\": \"0x406\", \"6\": \"0x400\", \"7\": \"0x2\", \"8\": \"0xbe\", \"9\": \"0xb0\", \"10\": \"0x560\", \"11\": \"0x45625\", \"12\": \"0x3f0e4\", \"13\": \"0x7a2\", \"14\": \"0x462f0\", \"15\": \"0x46118\"}}"
+    },
+    {
+      "name": "动态 D3c：0xA93A6 int 0x40 命中 1，r4=4/r5=0x100 → set_flg(4,0x100)；phase=spi",
+      "pass": true,
+      "detail": "{\"hits\": 1, \"r4\": \"0x4\", \"r5\": \"0x100\", \"phase\": \"spi\", \"b_count\": 130}"
+    },
+    {
+      "name": "动态 D3d：Task6 0xA7FC6 的下一 PC 0xA7FC8 命中 1，r5=4/r6=0x780/r7=2 → Task6 等待返回；phase=spi b_count=29",
+      "pass": true,
+      "detail": "{\"hits\": 1, \"r5\": \"0x4\", \"r6\": \"0x780\", \"r7\": \"0x2\", \"phase\": \"spi\", \"b_count\": 29}"
+    },
+    {
+      "name": "动态 D3e：Task6 被唤醒后 0xA8FC6 int 0xD2 命中 1，r5=4/r6=0x200/r7=0 → 槽改 0xA95F2 后阻塞等 flag4 0x200；phase=spi b_count=128",
+      "pass": true,
+      "detail": "{\"hits\": 1, \"r5\": \"0x4\", \"r6\": \"0x200\", \"r7\": \"0x0\", \"phase\": \"spi\", \"b_count\": 128}"
+    },
+    {
+      "name": "动态 D3f：0xA8FC6 下一 PC 0xA8FC8 为 0 命中 → Task6 卡在 wai_flg(4,0x200,0)；phase=spi",
+      "pass": true,
+      "detail": "{\"hits\": 0, \"phase\": \"spi\"}"
+    },
+    {
+      "name": "动态 D3g：0xA6AFC（Task6 首处 set_flg(4,0x2000)）仍 0 命中 → Task6 卡在 0x200，未产出 0x2000",
+      "pass": true,
+      "detail": "{\"hits\": 0, \"phase\": \"spi\", \"b_count\": 34}"
+    },
+    {
+      "name": "动态 D3h：Task1 0x81622 下一 PC 0x81624 仍 0 命中 → Task1 仍卡 flag4 0x2000；phase=spi",
+      "pass": true,
+      "detail": "{\"hits\": 0, \"phase\": \"spi\"}"
+    },
+    {
+      "name": "动态 D4a 边界：poke [0xBE]=1（差值 1<2）且 [0x06]|=0x02，0xA9348 仍饱和 16、phase=c01 b_count=1",
+      "pass": true,
+      "detail": "{\"hits\": 16, \"phase\": \"c01\", \"b_count\": 1}"
+    },
+    {
+      "name": "动态 D4b 边界：差值 1 条件下 0xA9356 0 命中、phase=c01 → 未出环",
+      "pass": true,
+      "detail": "{\"hits\": 0, \"phase\": \"c01\", \"b_count\": 1}"
+    },
+    {
+      "name": "汇总：基线 0；仅 vec0x3E 时 0xA9348 64 饱和；BE 增量 1 仍 16 饱和；BE|=2 单独 0xA9356=1 但 0xA938A/0xA7FC8=0；BE|=2+[0x06]&0x02 后 0xA938A=1→0xA93A6=1(r4=4,r5=0x100)→Task6 0xA7FC8=1→0xA8FC6=1(r5=4,r6=0x200,r7=0)，随后 0xA8FC8=0/0xA6AFC=0/0x81624=0 → 下一阻塞=Task6 flag4 0x200；诊断反事实、不改 C/H、非自然打通",
+      "pass": true,
+      "detail": "{\"baseline_a9348_hits\": 0, \"single_vec_a9348_hits\": 64, \"be_delta2_only_a9356_hits\": 1, \"be_delta2_only_a938a_hits\": 0, \"be_delta2_only_a7fc8_hits\": 0, \"full_a9356_hits\": 1, \"full_a938a_hits\": 1, \"full_a93a6_hits\": 1, \"full_a7fc8_hits\": 1, \"full_a8fc6_hits\": 1, \"full_a8fc8_hits\": 0, \"full_a6afc_hits\": 0, \"full_a81624_hits\": 0, \"delta1_a9348_hits\": 16, \"delta1_a9356_hits\": 0, \"note\": \"diagnostic counterfactual via existing default-off fr-cpu injection/poke knobs; no C/H change; [0xBE]/[0x06] hardware sources still unmodelled; not natural linkage\"}"
+    }
+  ],
+  "data": {
+    "s0_be_poll": {
+      "snapshot_load": "0xA9338 lduh [r8=0xBE] -> r4",
+      "pre_check": "0xA933A lduh [0xBE]->r0; 0xA933C sub r4,r0; and 0xFFFF; cmp #2; 0xA9346 bge->0xA9356",
+      "poll_loop": "0xA9348 lduh [0xBE]->r0; sub r4,r0; and 0xFFFF; cmp #2; 0xA9354 blt->0xA9348",
+      "side_copy": "0xA9322 lduh [0xBE]->r13; +0x7A2"
+    },
+    "s1_post_loop_branch": {
+      "test": "0xA935A btstl u4=2 ri=0 -> fr_bit_test loads byte [r0=0x06] & 0x02",
+      "nonzero": "0xA935C bne->0xA938A: clear B1 bit5/1; clear slot 0x3F0E4; set_flg(4,0x100) at 0xA93A6; ret 0xA93AC",
+      "zero": "0xA935E..0xA9386 bra:d->0xA93A8, no int/flag4 write"
+    },
+    "s2_task6_next": {
+      "wake_return": "0xA7FC8 after 0xA7FC6 wai_flg(4,0x780,2)",
+      "dispatch": "0xA7FD0 beq->0xA800A -> call 0xA8022",
+      "rearm_callback": "0x3F0E4=0xA95F2 at 0xA8F7A",
+      "clear_then_wait": "0xA8F88 int 0xD1 clr_flg(4,0xFFFFFDFF) keeps only 0x200; 0xA8FC6 int 0xD2 wai_flg(4,0x200,0)"
+    },
+    "s3_pure": {
+      "btstl_mask_2": "0x02",
+      "be_small": {
+        "0": false,
+        "1": false,
+        "2": true,
+        "3": true
+      },
+      "keep_after_clr": "0x0200"
+    },
+    "d0_baseline": {
+      "hits_a9348": 0,
+      "phase": "spi",
+      "b_count": 126,
+      "xfers": 113,
+      "cmd02": 2
+    },
+    "d1_r144_spin": {
+      "hits_a9348": 64,
+      "phase": "c01",
+      "b_count": 1,
+      "first": {
+        "0": "0x0",
+        "1": "0xffff",
+        "2": "0x1ca8",
+        "3": "0x4e73",
+        "4": "0x0",
+        "5": "0x406",
+        "6": "0x400",
+        "7": "0x2",
+        "8": "0xbe",
+        "9": "0xb0",
+        "10": "0x560",
+        "11": "0x45625",
+        "12": "0x3f0e4",
+        "13": "0x7a2",
+        "14": "0x462f0",
+        "15": "0x46118"
+      }
+    },
+    "d2a_exit_only": {
+      "hits_a9356": 1,
+      "phase": "spi",
+      "b_count": 128,
+      "xfers": 115,
+      "poke": "FR: poke-set 1 组（本拍改了 1 组）pc=0x000a9338 第 1 次 steps=4585873112",
+      "first": {
+        "0": "0x6",
+        "1": "0xffff",
+        "2": "0x1ca8",
+        "3": "0x4e73",
+        "4": "0x0",
+        "5": "0x406",
+        "6": "0x400",
+        "7": "0x2",
+        "8": "0xbe",
+        "9": "0xb0",
+        "10": "0x560",
+        "11": "0x45625",
+        "12": "0x3f0e4",
+        "13": "0x7a2",
+        "14": "0x462f0",
+        "15": "0x46118"
+      }
+    },
+    "d2b_fallback_no_branch": {
+      "hits_a938a": 0,
+      "phase": "spi",
+      "b_count": 127
+    },
+    "d2c_task6_not_woken": {
+      "hits_a7fc8": 0,
+      "phase": "spi",
+      "b_count": 130
+    },
+    "d3a_exit": {
+      "hits_a9356": 1,
+      "phase": "spi",
+      "b_count": 34,
+      "poke": "FR: poke-set 2 组（本拍改了 2 组）pc=0x000a9338 第 1 次 steps=4534699020"
+    },
+    "d3b_branch": {
+      "hits_a938a": 1,
+      "first": {
+        "0": "0xb0",
+        "1": "0xffff",
+        "2": "0x1ca8",
+        "3": "0x4e73",
+        "4": "0x0",
+        "5": "0x406",
+        "6": "0x400",
+        "7": "0x2",
+        "8": "0xbe",
+        "9": "0xb0",
+        "10": "0x560",
+        "11": "0x45625",
+        "12": "0x3f0e4",
+        "13": "0x7a2",
+        "14": "0x462f0",
+        "15": "0x46118"
+      }
+    },
+    "d3c_setflg100": {
+      "hits_a93a6": 1,
+      "phase": "spi",
+      "b_count": 130,
+      "first": {
+        "0": "0x0",
+        "1": "0xffff",
+        "2": "0x1ca8",
+        "3": "0x4e73",
+        "4": "0x4",
+        "5": "0x100",
+        "6": "0x400",
+        "7": "0x2",
+        "8": "0xbe",
+        "9": "0xb1",
+        "10": "0x560",
+        "11": "0x45625",
+        "12": "0xffffffd0",
+        "13": "0x7a2",
+        "14": "0x462f0",
+        "15": "0x46110"
+      }
+    },
+    "d3d_task6_wake": {
+      "hits_a7fc8": 1,
+      "phase": "spi",
+      "b_count": 29,
+      "first": {
+        "0": "0xb1",
+        "1": "0x271",
+        "2": "0x40",
+        "3": "0x0",
+        "4": "0x467bc",
+        "5": "0x4",
+        "6": "0x780",
+        "7": "0x2",
+        "8": "0x4561c",
+        "9": "0x6",
+        "10": "0x3f81c",
+        "11": "0xb1",
+        "12": "0x0",
+        "13": "0x100",
+        "14": "0x467c4",
+        "15": "0x467bc"
+      }
+    },
+    "d3e_task6_wait200": {
+      "hits_a8fc6": 1,
+      "phase": "spi",
+      "b_count": 128,
+      "first": {
+        "0": "0xb1",
+        "1": "0x100",
+        "2": "0x40",
+        "3": "0x0",
+        "4": "0x46790",
+        "5": "0x4",
+        "6": "0x200",
+        "7": "0x0",
+        "8": "0xb0",
+        "9": "0x3",
+        "10": "0x0",
+        "11": "0x3f020",
+        "12": "0xffffffd2",
+        "13": "0x7a4",
+        "14": "0x46798",
+        "15": "0x46164"
+      }
+    },
+    "d3f_task6_still_blocked": {
+      "hits_a8fc8": 0,
+      "phase": "spi",
+      "b_count": 130
+    },
+    "d3g_no_2000_writer": {
+      "hits_a6afc": 0,
+      "phase": "spi",
+      "b_count": 34
+    },
+    "d3h_task1_still_blocked": {
+      "hits_a81624": 0,
+      "phase": "spi",
+      "b_count": 128
+    },
+    "d4a_delta1_still_spin": {
+      "hits_a9348": 16,
+      "phase": "c01",
+      "b_count": 1,
+      "first": {
+        "0": "0x1",
+        "1": "0xffff",
+        "2": "0x1ca8",
+        "3": "0x4e73",
+        "4": "0x0",
+        "5": "0x406",
+        "6": "0x400",
+        "7": "0x2",
+        "8": "0xbe",
+        "9": "0xb0",
+        "10": "0x560",
+        "11": "0x45625",
+        "12": "0x3f0e4",
+        "13": "0x7a2",
+        "14": "0x462f0",
+        "15": "0x46118"
+      }
+    },
+    "d4b_delta1_no_exit": {
+      "hits_a9356": 0,
+      "phase": "c01",
+      "b_count": 1
+    },
+    "summary": {
+      "baseline_a9348_hits": 0,
+      "single_vec_a9348_hits": 64,
+      "be_delta2_only_a9356_hits": 1,
+      "be_delta2_only_a938a_hits": 0,
+      "be_delta2_only_a7fc8_hits": 0,
+      "full_a9356_hits": 1,
+      "full_a938a_hits": 1,
+      "full_a93a6_hits": 1,
+      "full_a7fc8_hits": 1,
+      "full_a8fc6_hits": 1,
+      "full_a8fc8_hits": 0,
+      "full_a6afc_hits": 0,
+      "full_a81624_hits": 0,
+      "delta1_a9348_hits": 16,
+      "delta1_a9356_hits": 0,
+      "note": "diagnostic counterfactual via existing default-off fr-cpu injection/poke knobs; no C/H change; [0xBE]/[0x06] hardware sources still unmodelled; not natural linkage"
+    }
+  }
+}
