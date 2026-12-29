@@ -9,7 +9,7 @@
 | `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 312 篇（含本 README；专题报告 311 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r161_*` 子目录） | 215 个目录 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r162_*` 子目录） | 216 个目录 |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -681,3 +681,4 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r159_flag7_2000_late_uart1_unlock.md](r159_flag7_2000_late_uart1_unlock.md) | 15 PASS / 0 FAIL | P1 §1 桥接器默认关延迟 UART1 注入口（`a_uart1_late_pairs=0`，未改 C/默认 env，g4b+D582，90 s，20 运行，并发 6）：0x8ECA8 之后再送 vec `0x23` 使 writer B `0x8ED40→0x8EC34(0x12,0x8ECCC)`→vec `0x1E`→`0x8ECCC`→`0x8ECFE set_flg(7,0x2000)` 15/15 自然命中，Task4 从 `0x8EB7A` 返回 15 次并 1 次到 `0x8C600 set_flg(1,0x8000)`（stw flag1 `0x4220→0xC220`），Task1 从 `0x8C79C` 返回并走完主函数 `0x8133A` 于 `0x813F2 int 0xEB sys_ext_tsk` 自终止（`0x8199A`/`0x819DE`/`0x81378`/`0x813D6` 各 1） |
 | [r160_task6_stacd1_blocks_g4b_case2.md](r160_task6_stacd1_blocks_g4b_case2.md) | 21 PASS / 0 FAIL | P1 §1 去掉 setflg-on-pc=0x81720 的 g4b+D582（90 s，12 运行，并发 6）：Task6 早期被 0x822A2 sta_tsk(6,1) 启动（0xA6A30 r4=1）并阻塞于 0xA7FC6 wai_flg(4,0x780,2)；Task1 0x816D2 sta_tsk(6,2) 返回 E_OBJ（0x816D4 r12=0xFFFFFFC1），0xA6CB2/0xA6CC4/0xA6CDC/0xA6D16 全 0 命中；Task1 停在 0x81720 wai_flg(4,0x800,2)，stw 0x45C70 无 0x800 置位 |
 | [r161_task1_boot_timer_chain_spawns_task6_stacd1.md](r161_task1_boot_timer_chain_spawns_task6_stacd1.md) | 22 PASS / 0 FAIL | P1 §1 去掉 setflg-on-pc=0x81720 配置：Task1 0x81360→0x81400→0x81744 调度 0x8225E 延迟回调链（0x8225E→0x82278→0x82298→0x822A2 sta_tsk(6,1)→0x822B6），0xA6A30 r4=1 阻塞 0xA7FC6；0x81744/0x8223A 定时分发；Task1 后期 0x816D2 sta_tsk(6,2) 返回 E_OBJ；stw 0x417EC/0x45CC0 闭环 |
+| [r162_task6_all_sta_tsk_sites_and_task2_ge_handler.md](r162_task6_all_sta_tsk_sites_and_task2_ge_handler.md) | 15 PASS / 0 FAIL | P1 §1 A 侧 Task6 全部 10 个 sta_tsk(6,*) 启动点审计（90 s，20 运行，并发 6）：stacd=1 仅 0x822A2/0x8A850，stacd=2 仅 0x816D2/0x81AB2/0x8A87E；Task1 Path B 0x816D8 置 [0x45571] bit7=0x80 使 0x81A2C 后备 0x81AB2 被 btsth #8 门跳过；Task2 表项 14 "GE" handler 0x8A838（0x8A850 sta_tsk(6,1)→0x8A87E sta_tsk(6,2)）因 Task2 入口 0x89632 0 命中未调度 |

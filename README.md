@@ -7,7 +7,7 @@
 
 > **唯一运行时为 QEMU 8.2+ `fr-softmmu`（`qemu-system-fr`）**，支持 Nikon D300 A/B 两段大端序固件（`-M d300-a` / `-M d300-b`）。早期纯 Python 实现 `emu/frbox` 仅保留为**只读 Oracle**，用于生成黄金快照与校验基准。
 
-| 维度 | 现状（2026-12-30，Round 161） |
+| 维度 | 现状（2026-12-30，Round 162） |
 | --- | --- |
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
@@ -47,7 +47,9 @@
 
 ## 当前状态
 
-**最新提交**：Round 161（2026-12-30）——追出 Task6 `stacd=1` 启动上游：Task1 入口 `0x8133A` 在 `0x8135C cmp #0,r8` 闸门（本配置 r8=0）后于 `0x81360 call→0x81400`；`0x81400` 初始化 flag 后于 `0x8145A..0x81462` 以 `r4=1/r5=0xC/r6=0x8225E` 调 `0x81744`，写 `[0x417F0]=0xC`、`[0x417EC]=0x8225E`、`[0x3F404]|=2`；`0x80588`（字表 `0xFFF50`）经 `0x80602 btstl #2` 调 `0x8223A` 递减倒计时，归零后调度 `0x8225E→(10)0x82278 set_flg(9,0x400)→(8)0x82298/0x822A2 sta_tsk(6,1)→(30)0x822B6 set_flg(9,0x200)`；随后 Task6 入口 `0xA6A30` r4=1 并阻塞 `0xA7FC6 wai_flg(4,0x780,2)`，Task1 后期 `0x816D2 sta_tsk(6,2)` 返回 `r12=0xFFFFFFC1`（E_OBJ）。90 s、12 运行（10 reglog + 2 stw，并发 6；全部 `phase=spi`/`error=None`，`b_count=1124–1148`）；静态 7 + 动态 14 + 汇总 1，`probe_r161_task1_boot_timer_chain_spawns_task6_stacd1.py` **22 PASS / 0 FAIL**。详见 [`r161_task1_boot_timer_chain_spawns_task6_stacd1.md`](results/analysis/r161_task1_boot_timer_chain_spawns_task6_stacd1.md)。
+**最新提交**：Round 162（2026-12-30）——A 侧 Task6 全部 10 个 `sys_sta_tsk(6,*)` 启动点审计（stacd=0/1/2/3/4；stacd=1 仅 `0x822A2/0x8A850`，stacd=2 仅 `0x816D2/0x81AB2/0x8A87E`）：Task1 `0x81400` Path B 在 `0x816D2` 发 `sta_tsk(6,2)` 并在 `0x816D8` 置 `[0x45571]` bit7=`0x80`，使 `0x81A2C` 内受 `btsth #8` 门控的后备 `0x81AB2` 恒被 `bne→0x81AC8` 跳过；Task2 命令表 index 14 `"GE"`（`0xE3D04→0x8A838`）是 `clr_flg(4,~0x2000)→0x8A850 sta_tsk(6,1)→wai_flg(4,0x2000,2)→clr_flg→0x8A87E sta_tsk(6,2)→wai_flg(4,0x2000,2)` 顺序启动器，但 Task2 入口 `0x89632` 在 90 s 内 0 命中。90 s、20 运行（13 baseline reglog + 1 stw + 6 诊断 reglog，并发 6；全部 `phase=spi`/`error=None`，`b_count=1124–1184`）；静态 7 + 动态 7 + 汇总 1，`probe_r162_task6_all_sta_tsk_sites_and_task2_ge_handler.py` **15 PASS / 0 FAIL**。详见 [`r162_task6_all_sta_tsk_sites_and_task2_ge_handler.md`](results/analysis/r162_task6_all_sta_tsk_sites_and_task2_ge_handler.md)。
+
+**更早 Round 161（2026-12-30）**：追出 Task6 `stacd=1` 启动上游：Task1 入口 `0x8133A` 在 `0x8135C cmp #0,r8` 闸门（本配置 r8=0）后于 `0x81360 call→0x81400`；`0x81400` 初始化 flag 后于 `0x8145A..0x81462` 以 `r4=1/r5=0xC/r6=0x8225E` 调 `0x81744`，写 `[0x417F0]=0xC`、`[0x417EC]=0x8225E`、`[0x3F404]|=2`；`0x80588`（字表 `0xFFF50`）经 `0x80602 btstl #2` 调 `0x8223A` 递减倒计时，归零后调度 `0x8225E→(10)0x82278 set_flg(9,0x400)→(8)0x82298/0x822A2 sta_tsk(6,1)→(30)0x822B6 set_flg(9,0x200)`；随后 Task6 入口 `0xA6A30` r4=1 并阻塞 `0xA7FC6 wai_flg(4,0x780,2)`，Task1 后期 `0x816D2 sta_tsk(6,2)` 返回 `r12=0xFFFFFFC1`（E_OBJ）。90 s、12 运行（10 reglog + 2 stw，并发 6；全部 `phase=spi`/`error=None`，`b_count=1124–1148`）；静态 7 + 动态 14 + 汇总 1，`probe_r161_task1_boot_timer_chain_spawns_task6_stacd1.py` **22 PASS / 0 FAIL**。详见 [`r161_task1_boot_timer_chain_spawns_task6_stacd1.md`](results/analysis/r161_task1_boot_timer_chain_spawns_task6_stacd1.md)。
 
 **更早 Round 160（2026-12-30）**：在去掉 setflg-on-pc=0x81720 的 g4b（D300_A_D582=1）配置下重新取证 G4b `0x81720 wai_flg(4,0x800,2)` 自然性：静态 7 + 动态 13（D0..D12）+ 汇总 1，`probe_r160_task6_stacd1_blocks_g4b_case2.py` **21 PASS / 0 FAIL**；90 s、12 运行（10 reglog + 2 stw，并发 6；全部 `phase=spi`/`error=None`，`b_count=1126–1133`）。核心发现：Task6 早在 step≈1.3e8 由 `0x822A2 sys_sta_tsk(6,1)` 启动（入口 `0xA6A30` r4=1），走 case1 后永久阻塞于 `0xA7FC6 wai_flg(4,0x780,2)`；后期 Task1 `0x816D2 sta_tsk(6,2)` 返回 `r12=0xFFFFFFC1`（E_OBJ，`0x816D4` 命中 1 次），Task6 case2 路径 `0xA6CB2`/`0xA6CC4`/`0xA6CDC`/`0xA6D16` 全部 0 命中（从未进入 `0xA89EE`），Task1 停在 `0x81720`；stw flag4 pattern `0x45C70` 全程无 `0x800` 置位（仅 `0x2000` 于 step 2,362,983,396 由其他写者置入），stw `0x45571` 见 `0x816D8` 置 `0x80`。详见 [`r160_task6_stacd1_blocks_g4b_case2.md`](results/analysis/r160_task6_stacd1_blocks_g4b_case2.md)。
 
@@ -67,7 +69,7 @@
 
 **docs/ 目录整理（2026-12-29）**：重建 [`docs/README.md`](docs/README.md) 为「活跃文档 / 历史归档 / 相关入口」索引；`b3000112-diff-audit.md` 合并入 [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) 附录 A，`NO_LOCAL_PATHS.md` 合并入 [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md)「规定 2 完整口径」，`expeed-blocker.md` 与 `transition-plan.md` 合并为 [`docs/archive/early-design-notes.md`](docs/archive/early-design-notes.md)；同步更新进度日志、数据说明与脚本引用。
 
-**文档分工（README 不随轮次膨胀）**：本文件只维护当前状态与入口，不逐轮追加长段落；活跃问题与验证边界见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，Round 2–161 逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)，逐轮取证明细见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md) 与 [`docs/archive/known-issues-open-issue-details-r48-r136.md`](docs/archive/known-issues-open-issue-details-r48-r136.md)。
+**文档分工（README 不随轮次膨胀）**：本文件只维护当前状态与入口，不逐轮追加长段落；活跃问题与验证边界见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，Round 2–162 逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)，逐轮取证明细见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md) 与 [`docs/archive/known-issues-open-issue-details-r48-r136.md`](docs/archive/known-issues-open-issue-details-r48-r136.md)。
 
 ## 快速开始
 
