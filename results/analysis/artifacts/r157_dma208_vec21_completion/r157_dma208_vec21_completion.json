@@ -1,0 +1,1114 @@
+{
+  "round": 157,
+  "title": "DMA208 vec 0x21 completion model and writer1 boundary",
+  "probe": "qemu-fr/tools/probe_r157_dma208_vec21_completion.py",
+  "checks": [
+    {
+      "id": "S1",
+      "desc": "vec 0x21 向量表→0x80CB6 ISR；非零槽分发 [0x3F064]（0x80CBE/0x80CCC），延迟槽 0x80CD0 后跳 0x80CD6 call 0x81336；0x80CD4 bandl #8 仅零槽路径执行",
+      "ok": true,
+      "detail": {
+        "vec_off": "0xfff78",
+        "vec_val": "0x80cb6",
+        "eoi_call": "0x81336"
+      }
+    },
+    {
+      "id": "S2",
+      "desc": "0xAF79C 读 [0x20D]&7==3 走 0xAF7B6 发 int 0x40（r4=0xA/r5=0x400/r12=0xD0），否则清 [0x44C92] bit6",
+      "ok": true,
+      "detail": {
+        "gate_pc": "0xAF79E",
+        "sender_pc": "0xAF7B6"
+      }
+    },
+    {
+      "id": "S3",
+      "desc": "全镜像对 [0x20D] 的立即数引用仅 2 处：零槽路径 0x80CD0/0x80CD4 与回调读取 0xAF79E；无固件写完成码 3 的点",
+      "ok": true,
+      "detail": {
+        "refs": [
+          "0x80cd0",
+          "0xaf79e"
+        ]
+      }
+    },
+    {
+      "id": "S4",
+      "desc": "默认 QEMU 将 0x0000-0x0FFF 映射为普通 RAM；全源码仅新增 d300_a_dma208_timer_cb 请求 vec 0x21（补 DMA 完成中断缺口）",
+      "ok": true,
+      "detail": {
+        "vec21_request_lines": [
+          2799
+        ],
+        "timer_cb_line": 2792
+      }
+    },
+    {
+      "id": "S5",
+      "desc": "D300_A_DMA208 默认关（桥接器不注入该 env）：显式打开才在 0x208 建 8 字节 MMIO；0.2 ms 后置 [0x20D]|=0x0B 并请求 vec 0x21 lvl 0x10，fired 锁存防重入",
+      "ok": true,
+      "detail": {
+        "env_in_bridge_default": false
+      }
+    },
+    {
+      "id": "S6",
+      "desc": "模型生命周期：0x208.bit7=0（0xAF426 清控制）时撤销定时器/IRQ 并复位 fired；支持 1/2/4 字节大端访问",
+      "ok": true,
+      "detail": {
+        "cancel_irq": true
+      }
+    },
+    {
+      "id": "D1",
+      "desc": "默认关对照（2×70 s，g4b+D582，无 D300_A_DMA208）：无 DMA208 日志、无 vec 0x21 受理、0xAF7B6=0",
+      "ok": true,
+      "detail": {
+        "runs": [
+          [
+            "off_af7b6_1",
+            0,
+            0,
+            0
+          ],
+          [
+            "off_af7b6_2",
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "D2",
+      "desc": "打开 D300_A_DMA208 后模型实际触发：DMA208 日志≥1、status低4位含0x0B（[0x20D]&7==3 且 bit3=1）≥1、ISR 受理 vec 0x21→0x00080cb6 ≥1",
+      "ok": true,
+      "detail": {
+        "dma_raised": 5,
+        "vec21_accepted": 5,
+        "per_run": [
+          [
+            "on_af7b6_1",
+            1,
+            1,
+            1
+          ],
+          [
+            "on_af7b6_2",
+            0,
+            0,
+            0
+          ],
+          [
+            "on_af7b6_3",
+            1,
+            1,
+            1
+          ],
+          [
+            "on_af7b6_4",
+            0,
+            0,
+            0
+          ],
+          [
+            "on_adee2_1",
+            1,
+            1,
+            1
+          ],
+          [
+            "on_adee2_2",
+            1,
+            1,
+            1
+          ],
+          [
+            "on_adfc2_1",
+            0,
+            0,
+            0
+          ],
+          [
+            "on_adfc2_2",
+            1,
+            1,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "D3",
+      "desc": "触发模型的运行中 stw 捕获 0xAF3E0 对 [0x208] bit7 启动写（0x18→0x98）",
+      "ok": true,
+      "detail": {
+        "events": [
+          {
+            "run": "on_af7b6_1",
+            "pc": "0xaf3e0",
+            "old": "0x18",
+            "new": "0x98",
+            "steps": 2593421672
+          },
+          {
+            "run": "on_af7b6_3",
+            "pc": "0xaf3e0",
+            "old": "0x18",
+            "new": "0x98",
+            "steps": 2615419759
+          },
+          {
+            "run": "on_adee2_1",
+            "pc": "0xaf3e0",
+            "old": "0x18",
+            "new": "0x98",
+            "steps": 2583483857
+          },
+          {
+            "run": "on_adee2_2",
+            "pc": "0xaf3e0",
+            "old": "0x18",
+            "new": "0x98",
+            "steps": 2557253096
+          },
+          {
+            "run": "on_adfc2_2",
+            "pc": "0xaf3e0",
+            "old": "0x18",
+            "new": "0x98",
+            "steps": 2532298015
+          }
+        ]
+      }
+    },
+    {
+      "id": "D4",
+      "desc": "vec 0x21→[0x3F064]→0xAF79C→0xAF7B6 真正执行：日志受理 vec 0x21 的运行中 0xAF7B6 命中且 r4=0xA/r5=0x400/r12=0xD0",
+      "ok": true,
+      "detail": {
+        "af7b6_hits": 2,
+        "matching": 2,
+        "samples": [
+          [
+            "on_af7b6_1",
+            2593426960,
+            "0x400"
+          ],
+          [
+            "on_af7b6_3",
+            2615427487,
+            "0x400"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "D5",
+      "desc": "完成状态持久到清理：DMA 完成运行中 stw 捕获 0xAF42C 清 [0x20C] 前旧字含 [0x20D]=0x1B（低 3 位=3、bit3=1），随后清 0",
+      "ok": true,
+      "detail": {
+        "events": [
+          {
+            "run": "on_af7b6_1",
+            "pc": "0xaf42c",
+            "old": "0x41b0002",
+            "new": "0x0",
+            "steps": 2593427076
+          },
+          {
+            "run": "on_af7b6_3",
+            "pc": "0xaf42c",
+            "old": "0x41b0002",
+            "new": "0x0",
+            "steps": 2615427603
+          },
+          {
+            "run": "on_adee2_1",
+            "pc": "0xaf42c",
+            "old": "0x41b0002",
+            "new": "0x0",
+            "steps": 2583487535
+          },
+          {
+            "run": "on_adee2_2",
+            "pc": "0xaf42c",
+            "old": "0x41b0002",
+            "new": "0x0",
+            "steps": 2557265200
+          },
+          {
+            "run": "on_adfc2_2",
+            "pc": "0xaf42c",
+            "old": "0x41b0002",
+            "new": "0x0",
+            "steps": 2532302127
+          }
+        ]
+      }
+    },
+    {
+      "id": "D6",
+      "desc": "有界说明：DMA 完成已补只解锁 0xAF7B6 flag10 0x0400；writer1 仍走 0xADEE2 失败支路（≥1）且 0xADFC2=0，且全部 10 运行 phase=spi/error=None",
+      "ok": true,
+      "detail": {
+        "adee2_hits": 32,
+        "adfc2_hits": 0,
+        "all_runs_healthy": true,
+        "b_counts": [
+          944,
+          944,
+          944,
+          946,
+          946,
+          946,
+          946,
+          946,
+          948,
+          948
+        ]
+      }
+    },
+    {
+      "id": "SUM",
+      "desc": "全部检查汇总（静态 6 + 动态 6 + 汇总 1）",
+      "ok": true,
+      "detail": {
+        "passed": 13,
+        "total": 13
+      }
+    }
+  ],
+  "runs": [
+    {
+      "label": "off_af7b6_1",
+      "dma_on": false,
+      "reg_pc": 718774,
+      "phase": "spi",
+      "error": null,
+      "b_count": 946,
+      "dma_count": 0,
+      "dma_first": null,
+      "dma_status_0x0b": 0,
+      "vec21_accept": 0,
+      "vec21_first": null,
+      "d582_count": 2848,
+      "hits": [],
+      "stw": [
+        {
+          "pc": 717862,
+          "addr": 520,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2620338245
+        },
+        {
+          "pc": 717868,
+          "addr": 524,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2620338247
+        }
+      ]
+    },
+    {
+      "label": "off_af7b6_2",
+      "dma_on": false,
+      "reg_pc": 718774,
+      "phase": "spi",
+      "error": null,
+      "b_count": 944,
+      "dma_count": 0,
+      "dma_first": null,
+      "dma_status_0x0b": 0,
+      "vec21_accept": 0,
+      "vec21_first": null,
+      "d582_count": 2625,
+      "hits": [],
+      "stw": [
+        {
+          "pc": 717862,
+          "addr": 520,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2574332518
+        },
+        {
+          "pc": 717868,
+          "addr": 524,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2574332520
+        }
+      ]
+    },
+    {
+      "label": "on_af7b6_1",
+      "dma_on": true,
+      "reg_pc": 718774,
+      "phase": "spi",
+      "error": null,
+      "b_count": 944,
+      "dma_count": 1,
+      "dma_first": "FR-A-DMA208: vec 0x21 raised status=0x1b",
+      "dma_status_0x0b": 1,
+      "vec21_accept": 1,
+      "vec21_first": "FR: 受理中断 vec=0x21 lvl=16 ret=0x000caa9c -> 0x00080cb6（steps=2593426937）",
+      "d582_count": 2587,
+      "hits": [
+        {
+          "steps": 2593426960,
+          "r4": 10,
+          "r5": 1024,
+          "r12": 4294967248
+        }
+      ],
+      "stw": [
+        {
+          "pc": 717862,
+          "addr": 520,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2593007874
+        },
+        {
+          "pc": 717868,
+          "addr": 524,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2593007876
+        },
+        {
+          "pc": 717736,
+          "addr": 520,
+          "size": 4,
+          "old": 0,
+          "new": 402719974,
+          "steps": 2593421655
+        },
+        {
+          "pc": 717748,
+          "addr": 524,
+          "size": 4,
+          "old": 0,
+          "new": 68681730,
+          "steps": 2593421658
+        },
+        {
+          "pc": 717792,
+          "addr": 520,
+          "size": 1,
+          "old": 24,
+          "new": 152,
+          "steps": 2593421672
+        },
+        {
+          "pc": 717862,
+          "addr": 520,
+          "size": 4,
+          "old": 2550203622,
+          "new": 0,
+          "steps": 2593427074
+        },
+        {
+          "pc": 717868,
+          "addr": 524,
+          "size": 4,
+          "old": 68878338,
+          "new": 0,
+          "steps": 2593427076
+        },
+        {
+          "pc": 717862,
+          "addr": 520,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2662197052
+        },
+        {
+          "pc": 717868,
+          "addr": 524,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2662197054
+        }
+      ]
+    },
+    {
+      "label": "on_af7b6_2",
+      "dma_on": true,
+      "reg_pc": 718774,
+      "phase": "spi",
+      "error": null,
+      "b_count": 944,
+      "dma_count": 0,
+      "dma_first": null,
+      "dma_status_0x0b": 0,
+      "vec21_accept": 0,
+      "vec21_first": null,
+      "d582_count": 2584,
+      "hits": [],
+      "stw": [
+        {
+          "pc": 717862,
+          "addr": 520,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2583999769
+        },
+        {
+          "pc": 717868,
+          "addr": 524,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2583999771
+        }
+      ]
+    },
+    {
+      "label": "on_af7b6_3",
+      "dma_on": true,
+      "reg_pc": 718774,
+      "phase": "spi",
+      "error": null,
+      "b_count": 946,
+      "dma_count": 1,
+      "dma_first": "FR-A-DMA208: vec 0x21 raised status=0x1b",
+      "dma_status_0x0b": 1,
+      "vec21_accept": 1,
+      "vec21_first": "FR: 受理中断 vec=0x21 lvl=16 ret=0x000caa92 -> 0x00080cb6（steps=2615427464）",
+      "d582_count": 2608,
+      "hits": [
+        {
+          "steps": 2615427487,
+          "r4": 10,
+          "r5": 1024,
+          "r12": 4294967248
+        }
+      ],
+      "stw": [
+        {
+          "pc": 717862,
+          "addr": 520,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2615041017
+        },
+        {
+          "pc": 717868,
+          "addr": 524,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2615041019
+        },
+        {
+          "pc": 717736,
+          "addr": 520,
+          "size": 4,
+          "old": 0,
+          "new": 402719974,
+          "steps": 2615419742
+        },
+        {
+          "pc": 717748,
+          "addr": 524,
+          "size": 4,
+          "old": 0,
+          "new": 68681730,
+          "steps": 2615419745
+        },
+        {
+          "pc": 717792,
+          "addr": 520,
+          "size": 1,
+          "old": 24,
+          "new": 152,
+          "steps": 2615419759
+        },
+        {
+          "pc": 717862,
+          "addr": 520,
+          "size": 4,
+          "old": 2550203622,
+          "new": 0,
+          "steps": 2615427601
+        },
+        {
+          "pc": 717868,
+          "addr": 524,
+          "size": 4,
+          "old": 68878338,
+          "new": 0,
+          "steps": 2615427603
+        },
+        {
+          "pc": 717862,
+          "addr": 520,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2689578432
+        },
+        {
+          "pc": 717868,
+          "addr": 524,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2689578434
+        }
+      ]
+    },
+    {
+      "label": "on_af7b6_4",
+      "dma_on": true,
+      "reg_pc": 718774,
+      "phase": "spi",
+      "error": null,
+      "b_count": 948,
+      "dma_count": 0,
+      "dma_first": null,
+      "dma_status_0x0b": 0,
+      "vec21_accept": 0,
+      "vec21_first": null,
+      "d582_count": 2518,
+      "hits": [],
+      "stw": [
+        {
+          "pc": 717862,
+          "addr": 520,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2501669770
+        },
+        {
+          "pc": 717868,
+          "addr": 524,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2501669772
+        }
+      ]
+    },
+    {
+      "label": "on_adee2_1",
+      "dma_on": true,
+      "reg_pc": 712418,
+      "phase": "spi",
+      "error": null,
+      "b_count": 946,
+      "dma_count": 1,
+      "dma_first": "FR-A-DMA208: vec 0x21 raised status=0x1b",
+      "dma_status_0x0b": 1,
+      "vec21_accept": 1,
+      "vec21_first": "FR: 受理中断 vec=0x21 lvl=16 ret=0x000caaaa -> 0x00080cb6（steps=2583487396）",
+      "d582_count": 2540,
+      "hits": [
+        {
+          "steps": 2558455487,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2558457566,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2558597079,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2558602101,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2558608459,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2558620298,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2558633509,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2558639292,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2558645760,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2558652779,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2558660009,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2558666420,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2558673764,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2558678423,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2558685810,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2558692932,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        }
+      ],
+      "stw": [
+        {
+          "pc": 717862,
+          "addr": 520,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2582881001
+        },
+        {
+          "pc": 717868,
+          "addr": 524,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2582881003
+        },
+        {
+          "pc": 717736,
+          "addr": 520,
+          "size": 4,
+          "old": 0,
+          "new": 402719974,
+          "steps": 2583483840
+        },
+        {
+          "pc": 717748,
+          "addr": 524,
+          "size": 4,
+          "old": 0,
+          "new": 68681730,
+          "steps": 2583483843
+        },
+        {
+          "pc": 717792,
+          "addr": 520,
+          "size": 1,
+          "old": 24,
+          "new": 152,
+          "steps": 2583483857
+        },
+        {
+          "pc": 717862,
+          "addr": 520,
+          "size": 4,
+          "old": 2550203622,
+          "new": 0,
+          "steps": 2583487533
+        },
+        {
+          "pc": 717868,
+          "addr": 524,
+          "size": 4,
+          "old": 68878338,
+          "new": 0,
+          "steps": 2583487535
+        },
+        {
+          "pc": 717862,
+          "addr": 520,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2652845614
+        },
+        {
+          "pc": 717868,
+          "addr": 524,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2652845616
+        }
+      ]
+    },
+    {
+      "label": "on_adee2_2",
+      "dma_on": true,
+      "reg_pc": 712418,
+      "phase": "spi",
+      "error": null,
+      "b_count": 946,
+      "dma_count": 1,
+      "dma_first": "FR-A-DMA208: vec 0x21 raised status=0x1b",
+      "dma_status_0x0b": 1,
+      "vec21_accept": 1,
+      "vec21_first": "FR: 受理中断 vec=0x21 lvl=16 ret=0x000caade -> 0x00080cb6（steps=2557265061）",
+      "d582_count": 2470,
+      "hits": [
+        {
+          "steps": 2532818497,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2532820791,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2532822393,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2532829356,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2532838839,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2532844447,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2532856066,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2532871460,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2532883425,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2532894655,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2532901122,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2532908863,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2532915630,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2532927254,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2532941302,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        },
+        {
+          "steps": 2532952051,
+          "r4": 289660,
+          "r5": 10,
+          "r12": 712798
+        }
+      ],
+      "stw": [
+        {
+          "pc": 717862,
+          "addr": 520,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2556519889
+        },
+        {
+          "pc": 717868,
+          "addr": 524,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2556519891
+        },
+        {
+          "pc": 717736,
+          "addr": 520,
+          "size": 4,
+          "old": 0,
+          "new": 402719974,
+          "steps": 2557253079
+        },
+        {
+          "pc": 717748,
+          "addr": 524,
+          "size": 4,
+          "old": 0,
+          "new": 68681730,
+          "steps": 2557253082
+        },
+        {
+          "pc": 717792,
+          "addr": 520,
+          "size": 1,
+          "old": 24,
+          "new": 152,
+          "steps": 2557253096
+        },
+        {
+          "pc": 717862,
+          "addr": 520,
+          "size": 4,
+          "old": 2550203622,
+          "new": 0,
+          "steps": 2557265198
+        },
+        {
+          "pc": 717868,
+          "addr": 524,
+          "size": 4,
+          "old": 68878338,
+          "new": 0,
+          "steps": 2557265200
+        },
+        {
+          "pc": 717862,
+          "addr": 520,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2639801365
+        },
+        {
+          "pc": 717868,
+          "addr": 524,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2639801367
+        }
+      ]
+    },
+    {
+      "label": "on_adfc2_1",
+      "dma_on": true,
+      "reg_pc": 712642,
+      "phase": "spi",
+      "error": null,
+      "b_count": 946,
+      "dma_count": 0,
+      "dma_first": null,
+      "dma_status_0x0b": 0,
+      "vec21_accept": 0,
+      "vec21_first": null,
+      "d582_count": 2489,
+      "hits": [],
+      "stw": [
+        {
+          "pc": 717862,
+          "addr": 520,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2545115956
+        },
+        {
+          "pc": 717868,
+          "addr": 524,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2545115958
+        }
+      ]
+    },
+    {
+      "label": "on_adfc2_2",
+      "dma_on": true,
+      "reg_pc": 712642,
+      "phase": "spi",
+      "error": null,
+      "b_count": 948,
+      "dma_count": 1,
+      "dma_first": "FR-A-DMA208: vec 0x21 raised status=0x1b",
+      "dma_status_0x0b": 1,
+      "vec21_accept": 1,
+      "vec21_first": "FR: 受理中断 vec=0x21 lvl=16 ret=0x000caaee -> 0x00080cb6（steps=2532301988）",
+      "d582_count": 2435,
+      "hits": [],
+      "stw": [
+        {
+          "pc": 717862,
+          "addr": 520,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2531860283
+        },
+        {
+          "pc": 717868,
+          "addr": 524,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2531860285
+        },
+        {
+          "pc": 717736,
+          "addr": 520,
+          "size": 4,
+          "old": 0,
+          "new": 402719974,
+          "steps": 2532297998
+        },
+        {
+          "pc": 717748,
+          "addr": 524,
+          "size": 4,
+          "old": 0,
+          "new": 68681730,
+          "steps": 2532298001
+        },
+        {
+          "pc": 717792,
+          "addr": 520,
+          "size": 1,
+          "old": 24,
+          "new": 152,
+          "steps": 2532298015
+        },
+        {
+          "pc": 717862,
+          "addr": 520,
+          "size": 4,
+          "old": 2550203622,
+          "new": 0,
+          "steps": 2532302125
+        },
+        {
+          "pc": 717868,
+          "addr": 524,
+          "size": 4,
+          "old": 68878338,
+          "new": 0,
+          "steps": 2532302127
+        },
+        {
+          "pc": 717862,
+          "addr": 520,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2602040156
+        },
+        {
+          "pc": 717868,
+          "addr": 524,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 2602040158
+        }
+      ]
+    }
+  ],
+  "config": {
+    "runtime_s": 70.0,
+    "reg_pc": "0x0AD316",
+    "stw": {
+      "addr": "0x208",
+      "len": 8
+    },
+    "base": "R154 g4b + D300_A_D582=1 + setflg-on-pc=0x81720 diagnostics",
+    "dma_env": "D300_A_DMA208=1 (default off)"
+  }
+}

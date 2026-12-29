@@ -2771,6 +2771,88 @@ static const MemoryRegionOps d300_a_d582_ops = {
     .valid = { .min_access_size = 1, .max_access_size = 2 },
 };
 
+/* ---- R157：A 侧低页 0x208-0x20F DMA 启动/完成模型（默认关，D300_A_DMA208=1）----
+ * 固件 0xAF372 写 0x208.bit7（控制）与 0x20C=0x04180002（命令）启动 DMA，
+ * 并注册 [0x3F064]=0xAF79C 回调；真实硬件完成时把 0x20D 低 3 位写成 3、
+ * 置完成位 bit3，并请求 vec 0x21（ISR 0x080CB6）：
+ *   0x080CBE call [0x3F064] -> 0xAF79C 检查 [0x20D]&7==3 -> 0xAF7B6 set_flg(0xA,0x0400)
+ *   0x080CD0 bandl [0x20D],#8 清完成位 bit3 后 call 0x081336 退出中断。
+ * QEMU 默认把 0x0000-0x0FFF 映射为普通 RAM，既不会置状态位也不会请求 vec 0x21；
+ * 本器件仅在显式打开时模拟 0.2 ms 完成，且同一轮启动只触发一次（由清零 0x208.bit7 复位）。
+ */
+typedef struct D300ADma208 {
+    MemoryRegion iomem;
+    uint8_t regs[8];
+    CPUArchState *env;
+    QEMUTimer *timer;
+    int pending;
+    int fired;
+} D300ADma208;
+
+static void d300_a_dma208_timer_cb(void *opaque)
+{
+    D300ADma208 *d = opaque;
+    d->pending = 0;
+    d->fired = 1;
+    d->regs[5] |= 0x0Bu; /* 0x20D: 低 3 位完成码=3，bit3=完成中断标志 */
+    if (d->env) {
+        fr_request_irq(d->env, 0x21, 0x10);
+    }
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-A-DMA208: vec 0x21 raised status=0x%02x\n", d->regs[5]);
+}
+
+static void d300_a_dma208_update(D300ADma208 *d)
+{
+    bool trig = (d->regs[0] & 0x80u) != 0;
+    if (trig) {
+        if (!d->pending && !d->fired) {
+            d->pending = 1;
+            timer_mod(d->timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 200000LL);
+        }
+    } else {
+        if (d->pending) {
+            timer_del(d->timer);
+            d->pending = 0;
+        }
+        d->fired = 0;
+        if (d->env) {
+            fr_cancel_irq(d->env, 0x21);
+        }
+    }
+}
+
+static uint64_t d300_a_dma208_read(void *opaque, hwaddr off, unsigned size)
+{
+    D300ADma208 *d = opaque;
+    uint64_t v = 0;
+    unsigned i;
+    for (i = 0; i < size; i++) {
+        v = (v << 8) | ((off + i < sizeof(d->regs)) ? d->regs[off + i] : 0);
+    }
+    return v;
+}
+
+static void d300_a_dma208_write(void *opaque, hwaddr off, uint64_t val,
+                                unsigned size)
+{
+    D300ADma208 *d = opaque;
+    unsigned i;
+    for (i = 0; i < size; i++) {
+        if (off + i < sizeof(d->regs)) {
+            d->regs[off + i] = (uint8_t)(val >> (8 * (size - 1 - i)));
+        }
+    }
+    d300_a_dma208_update(d);
+}
+
+static const MemoryRegionOps d300_a_dma208_ops = {
+    .read = d300_a_dma208_read,
+    .write = d300_a_dma208_write,
+    .endianness = DEVICE_BIG_ENDIAN,
+    .valid = { .min_access_size = 1, .max_access_size = 4 },
+};
+
 static void d300_a_init(MachineState *machine)
 {
     FRCPU *cpu;
@@ -2969,6 +3051,15 @@ static void d300_a_init(MachineState *machine)
         memory_region_init_io(&d->iomem, NULL, &d300_a_d582_ops, d,
                               "d300-a.d582", 16);
         memory_region_add_subregion_overlap(get_system_memory(), 0x580,
+                                            &d->iomem, 3);
+    }
+    if (d300_env_on("D300_A_DMA208")) {
+        D300ADma208 *d = g_new0(D300ADma208, 1);
+        d->env = cpu ? &cpu->env : NULL;
+        d->timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, d300_a_dma208_timer_cb, d);
+        memory_region_init_io(&d->iomem, NULL, &d300_a_dma208_ops, d,
+                              "d300-a.dma208", 8);
+        memory_region_add_subregion_overlap(get_system_memory(), 0x208,
                                             &d->iomem, 3);
     }
     if (d300_env_on("D300_A_RLT50")) {

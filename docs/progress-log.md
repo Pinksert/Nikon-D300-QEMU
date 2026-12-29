@@ -1,8 +1,8 @@
-# 进展日志（Round 2–Round 156）
+# 进展日志（Round 2–Round 157）
 
 > 本文存档自 `README.md` 的“最新进展”一节，保留历轮实证细节与子系统专题摘要；当前状态与入口请见根目录 [`README.md`](../README.md)，未决问题以 [`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md) 为准。
 >
-> 阅读提示：目录覆盖 Round 2–27 与早期专题摘要；**Round 28–156 按时间顺序追加在文末**，可用 `grep '^## Round ' docs/progress-log.md` 快速定位。
+> 阅读提示：目录覆盖 Round 2–27 与早期专题摘要；**Round 28–157 按时间顺序追加在文末**，可用 `grep '^## Round ' docs/progress-log.md` 快速定位。
 
 ## 目录
 
@@ -1401,3 +1401,11 @@
 - **结论与边界**：`[0x3F3FE]` bit1 是 `0xAF376` 置位后被 `0xAF432` 清回的脉冲，非“从未置位”；DMA 启动侧静态成立且专项可见，完成侧 `0x80CBE→0xAF79C` 未发生，`[0x20D]&7` 从未为 3，故 `0xAF7B6` 未触发，writer1 仍卡 `0xADEE2`。沿用 R154 g4b 配置（含 `D300_A_D582=1` 与 `setflg-on-pc=0x81720` 诊断），未改 C/H、未新增 env、未 poke，非自然双固件打通；`0xAF750→0xAF372` 事件稀疏（70 s 单 run 偶见漏捕）。
 - **文档同步**：`README.md`/`README.en.md`/`KNOWN_ISSUES.md`/`docs/README.md`/`results/analysis/README.md` 更新至 Round 156（320 探针 / 310 报告 / `r3_*`–`r156_*` / progress-log 2–156）；R154 报告追加 R156 勘误。
 - **快速验证**：构建 PASS（QEMU 8.2.9）；`--spi-selftest` 30/30；`--spi-duplex` 默认 PASS（`b_count=56 xfers=25 cmd02_windows=2`）；`probe_acpu_uarts` 7/7；`probe_r111_tx_irq_spi_gate` 11 PASS/0 FAIL；`audit_assertions` PASS（320 探针 / 77 WARN）；`audit_boundaries` env_total=594/device_vars=262/undocumented=87（device 35 / tooling 52）；上传规则 normal/head PASS。未跑全量 `gate_all.sh`。
+
+## Round 157（2026-12-29，P1 §1）A 侧 DMA208 完成模型补齐：vec `0x21` ISR `0x080CB6` → `0xAF79C` → `0xAF7B6` 首次自然发出 flag10 `0x0400`
+
+- **模型改动**：`qemu-fr/hw/fr/nikon_d300.c` 新增默认关 `D300_A_DMA208=1` 低页 `0x208–0x20F` DMA 完成器件（8B 大端 MMIO，0x208.bit7 启动后 0.2 ms 置 `[0x20D]|=0x0B` 并 `fr_request_irq(env,0x21,0x10)`；fired 锁存防重入；0x208.bit7=0 时删定时器/取消 IRQ/清 fired）；桥接器默认 env 不注入，默认路径零改动。探针 `qemu-fr/tools/probe_r157_dma208_vec21_completion.py` **13 PASS / 0 FAIL**（静态 6 + 动态 6 + 汇总 1）；工件 `results/analysis/artifacts/r157_dma208_vec21_completion/r157_dma208_vec21_completion.json`；报告 `results/analysis/r157_dma208_vec21_completion.md`。
+- **静态**：向量表 `0xFFF78`（vec `0x21`）→`0x080CB6` ISR；`0x80CBE/0x80CCC` 读 `[0x3F064]` 槽并间接 call；`0x80CCE bra` 延迟槽 `0x80CD0 ldi 0x20D` 后跳 `0x80CD6 call 0x81336`，非零槽路径跳过 `0x80CD4 bandl #8`；`0xAF79C` 读 `[0x20D]&7==3` 经 `0xAF7B6` 发 `sys_set_flg(0xA,0x0400)`（r4=0xA/r5=0x400/r12=0xD0）。全镜像 `[0x20D]` 立即数引用仅 `0x80CD0`/`0xAF79E`，无固件写完成码 3；QEMU 原 `d300-a.mmio` 0x000–0xFFF 为普通 RAM，全 `hw/fr` 原无 vec `0x21` 请求。
+- **动态（g4b+D582，70 s，10 运行：2 off + 8 on，并发 5；stw 0x208 len8）**：off 2/2 无 DMA208/vec21/AF7B6；on 5/8 触发 `FR-A-DMA208 status=0x1b` 与 `FR: 受理中断 vec=0x21 ... -> 0x00080cb6`；5 个触发运行 stw 均见 `0xAF3E0 [0x208] 0x18→0x98` 与 `0xAF42C [0x20C] 0x041b0002→0`（`[0x20D]=0x1B`，低 3 位=3、bit3=1）；4 个 reglog `0xAF7B6` 运行中 2 次命中（`on_af7b6_1/3`，r4=0xA/r5=0x400/r12=0xFFFFFFD0）；2 个 reglog `0xADEE2` 运行合计 32 次失败支路；2 个 reglog `0xADFC2` 运行 0 次；全部 `phase=spi`/`error=None`，`b_count=944–948`，D582 2435–2848。
+- **时间线**：`on_af7b6_1` 启动写 step 2,593,421,672 → `0xAF7B6` 命中 2,593,426,960（+5,288）→ `0xAF426/0xAF42C` 清理 2,593,427,076（+5,404）；`[0x3F3FE]` bit1 窗口仅约 5.4k 步。结论：DMA 完成缺口补齐后 flag10 `0x0400` 自然投递链已实跑；writer1 仍卡 `0xADEE2`/`0xADFC2=0`，剩余阻塞为 bit1 生命周期与 writer1 调度相位错位。
+- **快速验证**：构建 PASS（QEMU 8.2.9，新增模型编译链接成功）；`--spi-selftest` 30/30；`--spi-duplex` PASS（`b_count=56 xfers=25 cmd02_windows=2`）；`probe_acpu_uarts` 7/7；`probe_r111_tx_irq_spi_gate` 11 PASS/0 FAIL；`audit_assertions` PASS（321 探针 / 77 WARN）；`audit_boundaries` env_total=595/device_vars=263/undocumented=88（device 36 / tooling 52）；上传规则 normal/head PASS。未跑全量 `gate_all.sh`。

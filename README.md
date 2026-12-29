@@ -7,13 +7,13 @@
 
 > **唯一运行时为 QEMU 8.2+ `fr-softmmu`（`qemu-system-fr`）**，支持 Nikon D300 A/B 两段大端序固件（`-M d300-a` / `-M d300-b`）。早期纯 Python 实现 `emu/frbox` 仅保留为**只读 Oracle**，用于生成黄金快照与校验基准。
 
-| 维度 | 现状（2026-12-29，Round 156） |
+| 维度 | 现状（2026-12-29，Round 157） |
 | --- | --- |
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
 | 双机 IPC 与协议 | A↔B 确认为 **1 字节全双工 SPI 移位寄存器**；`cmd 0x02` 双固件自然通过（零合成字节，`D300_A_UART3_TX_ANY_RX=1`）；已作为 `--spi-duplex` 合入 `d300_ab_bridge.py` 并持续供时钟，B 侧 TX poll/响应与 A 侧长度门/校验门均动态闭环 |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **320 个探针 0 FAIL / 77 条既有 WARN** |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **321 个探针 0 FAIL / 77 条既有 WARN** |
 
 ## 目录
 
@@ -47,7 +47,7 @@
 
 ## 当前状态
 
-**最新提交**：Round 156（2026-12-29）——纯取证承接 R153 交接包，纠正 R154 对 flag10 `0x4400` 候选的误标：`0xAEBC4`/`0xAEC84`/`0xAED1E` 是等待函数（`0xAEC6A`/`0xAED10`/`0xAEDE6` 为 `wai_flg(0xA,0x4400,2)`），真发送点仅 `0xAF648`（`0x4000`）/`0xAF6AA`/`0xAF7B6`（`0x0400`）。① 静态确认 D582 两条槽回调：Task9 状态 0/1 走 `0xAD7A0→0xADE7E→0xAE08A`，状态 2 走 `0xB7F6E→0xB8066→0xB81CC`（后者调 `0xAF5E2`、置 `[0x44C92]` bit6、调 `0xAF372`、`set_flg(0xA,0x800)`）；`0xAF372` 置 `[0x3F3FE]` bit1、注册 `0xAF79C` 到 `[0x3F064]`、写 `[0x45900]=5`、置 `[0x208]` bit7 启动 DMA；`0x80CBE` 分发 `[0x3F064]`，`0xAF79C` 按 `[0x20D]&7==3` 经 `0xAF7B6` 发 flag10 `0x0400`。② 动态（R154 g4b + `D300_A_D582=1`，70 s，11 运行，全部 `phase=spi`、`b_count=942–950`）：`0x80C24>=1`、`FR-A-D582` 2571–2831 条；Task9 只走状态 0/1（`0xAD7A0=1`/`0xAD7A4=0`/`0xB81CC=0`）；`0xAF750=1` 实际调用 `0xAF372`，stw 捕获 `[0x3F3FE]` `0x00→0x02`（`0xAF376`）后 `0x02→0x00`（`0xAF432`）、`[0x45900]` `0→5`、`[0x3F064]` `0→0xAF79C`（`0xAF3D2`）；`0xAF648`/`0xAF6AA` 各 1 次；`0x80CBE=0`/`0xAF79C=0`，`[0x20D]&7` 全程为 0（专项 90 s 仅见 `0x18→0x00`），writer1 `0xADEE8=0` 仍走 `0xADEE2` 失败支路。边界：沿用 g4b 诊断（含 `setflg-on-pc=0x81720`），未改 C/H、未新增 env、未 poke，非自然打通；`0xAF750→0xAF372` 事件稀疏。`probe_r156_d582_handoff_flag10_closure.py` **13 PASS / 0 FAIL**（静态 6 + 动态 6 + 汇总 1）。详见 [`r156_d582_handoff_flag10_closure.md`](results/analysis/r156_d582_handoff_flag10_closure.md)。
+**最新提交**：Round 157（2026-12-29）——定位并补齐 A 侧低页 DMA 完成模型缺口（默认关 `D300_A_DMA208=1`，不改默认路径）：`0x80CB6` 是向量表 `0xFFF78`/vec `0x21` 的 ISR，`0x80CBE` 为 ISR 内 `[0x3F064]` 槽分发段；`0xAF79C` 读 `[0x20D]&7==3` 经 `0xAF7B6` 发 flag10 `0x0400`；全镜像 `[0x20D]` 立即数引用仅 `0x80CD0`/`0xAF79E`，无固件写完成码 3 的点；QEMU 原 `d300-a.mmio` 将 `0x000–0xFFF` 当普通 RAM、无 vec `0x21` 事件源。新增 `D300ADma208`（0x208–0x20F，8B 大端，0x208.bit7 启动后 0.2 ms 置 `[0x20D]|=0x0B` 并请求 vec `0x21` lvl 0x10，`fired` 锁存、0x208.bit7 清 0 时撤销定时器/IRQ）。动态（g4b+D582，70 s，10 运行：2 off + 8 on，并发 5）：off 2/2 零事件；on 5/8 触发 `FR-A-DMA208 status=0x1b` 与 `受理中断 vec=0x21→0x00080cb6`；stw 捕获 `0xAF3E0` `[0x208]` `0x18→0x98`、`0xAF42C` 清 `[0x20C]` 前旧字 `0x041b0002`（`[0x20D]=0x1B`）→0；`0xAF7B6` 命中 2 次（`r4=0xA/r5=0x400/r12低8位0xD0`）真实发出 flag10 `0x0400`；非零槽 ISR 经 `bra` 延迟槽跳过 `0x80CD4 bandl`，状态保留到 `0xAF3E4` 清理。writer1 仍 `0xADEE2` 32 次失败支路、`0xADFC2=0`，未解锁；bit1 窗口仅约 5.4k 步（启动→清理 +5404）。边界：0.2 ms/固定 lvl 0x10 为诊断模型，5/8 on 触发稀疏，仍依赖 g4b+D582 诊断，非自然打通；无 poke、无 B 侧伪造。全部 10 运行 `phase=spi`/`b_count=944–948`。`probe_r157_dma208_vec21_completion.py` **13 PASS / 0 FAIL**（静态 6 + 动态 6 + 汇总 1）。详见 [`r157_dma208_vec21_completion.md`](results/analysis/r157_dma208_vec21_completion.md)。
 
 **更早 Round 154（2026-12-29）**：附件 `d300_g6_d582_patch_bundle.zip` 的默认关 `D300_A_D582`（A `0x580–0x58F` / vec `0x1D`，对称于 R13 `D300_A_D592`）正式落入 `qemu-fr/hw/fr/nikon_d300.c`（仅修正注释中寄存器偏移 `0x583(regs[3])`/`0x585(regs[5])`，触发/定时语义保持补丁原样；默认关、不改默认 env/基线）。① 静态：`D300AD582` 16 B MMIO priority 3、触发 `regs[3]&3==3 && regs[5]&0x10`、0.2 ms 后置 `regs[5]` bit0 并请求 vec `0x1D` level `0x10`；ISR `0x080C24` 清 `[0x585]` bit0 后调用槽 `0x3F050`（`0xAE08A`）；`0xAE13A` 置 `[0x44C92]` bit6、`0xAE156` 置 `[0x3F404]` bit7，writer2 守卫 `0x8062A`/入口 `0x8062E`。② 动态（25 运行=17 g4b + 3 staged + 5 off；g4b/staged 50 s、off 25 s、并发 4；全部 `phase=spi`/`error=None`，`b_count=534–764`）：`D300_A_D582=1` 时 `0x80C24`/`0xAE13A`/`0xAE156` 各 16（reglog 上限）、`FR-A-D582` 2589–2854 条；writer2 `0x8062A`/`0x8062E` 各 16 首次自然进入；`setflg-on-pc=0x81720` 诊断投 flag4 `0x800` 后 Task1 命中 `0x81720`/`0x81732`/`0x8195E`/`0x81960` 各 1，在 `0x8196E` 第二次调用 `0x8C712` 后停（`0x81970=0`，未到 `0x8199A`/`0x819DE`/`0x8136C`）。writer1 `0xADEDA=16` 但 `0xADEE8`/`0xADFC2` 与 flag10 `0x4400` 三投递点 `0xAEBC4`/`0xAEC84`/`0xAED1E` 仍全 0；默认关 off 对照 `FR-A-D582=0`、`0x8062E`/`0xADEDA`/`0x80C24`/`0xAE13A` 全 0 且既有 `0x8195E=1`；staged+D582 卡 G4b（`0x81720=1`/`0x81732=0`/`0x8195E=0`）。③ 边界：D582 触发位保留导致约 2.6k–2.9k 次/50 s 中断洪泛（本轮未改模型语义，待评估边沿/arm 清除条件）；Task1 越过 G6 依赖 `setflg-on-pc=0x81720` 诊断，非全自然打通。`probe_r154_d582_vec1d_g6_writer2.py` **13 PASS / 0 FAIL**（静态 5 + 动态 7 + 汇总 1）。详见 [`r154_d582_vec1d_g6_writer2.md`](results/analysis/r154_d582_vec1d_g6_writer2.md)。
 
@@ -59,7 +59,7 @@
 
 **docs/ 目录整理（2026-12-29）**：重建 [`docs/README.md`](docs/README.md) 为「活跃文档 / 历史归档 / 相关入口」索引；`b3000112-diff-audit.md` 合并入 [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) 附录 A，`NO_LOCAL_PATHS.md` 合并入 [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md)「规定 2 完整口径」，`expeed-blocker.md` 与 `transition-plan.md` 合并为 [`docs/archive/early-design-notes.md`](docs/archive/early-design-notes.md)；同步更新进度日志、数据说明与脚本引用。
 
-**文档分工（README 不随轮次膨胀）**：本文件只维护当前状态与入口，不逐轮追加长段落；活跃问题与验证边界见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，Round 2–156 逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)，逐轮取证明细见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md) 与 [`docs/archive/known-issues-open-issue-details-r48-r136.md`](docs/archive/known-issues-open-issue-details-r48-r136.md)。
+**文档分工（README 不随轮次膨胀）**：本文件只维护当前状态与入口，不逐轮追加长段落；活跃问题与验证边界见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，Round 2–157 逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)，逐轮取证明细见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md) 与 [`docs/archive/known-issues-open-issue-details-r48-r136.md`](docs/archive/known-issues-open-issue-details-r48-r136.md)。
 
 ## 快速开始
 
