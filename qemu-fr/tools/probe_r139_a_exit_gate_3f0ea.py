@@ -22,6 +22,10 @@ A 侧 UART3 关停 / `[0x3F0EA]` 门控 / B 侧 flag3 停滞，并纠正位测�
   C4 附件 §9.1 零旋钮 `231/216/cmd02=2` 与 §4 旧旋钮组合 `250/236/cmd02=4` 可复现；
      本轮重复 38 s 发现同一配置（含零旋钮新开关或旧旋钮）可停于 231/216/2 或 250/236/4
      两个稳态，计数不是开关来源的判据；附件 §7 把 250/236/4 当零旋钮唯一结果不成立。
+  C5 勘误（Round 140 复核）：S4 的 ea_sets_bit7=False 仅指「直接紧随
+     ldi:20 #0x3F0EA 的 9 个位写站点」；全镜像 ldi:20 #0x3F0EA 52 处引用中另有
+     3 处经寄存器/分支路径的 EA bit7 置位点：0x81AD4 / 0x82374 / 0x823A8。
+     完整结论见 probe_r140_task1_restart_ea_bit7.py 与 r140_task1_restart_ea_bit7.md。
 
 静态/纯函数：
   S0 A3000111 线性解码 233072 条、ROM base 0x80000。
@@ -341,11 +345,12 @@ def static_checks(rep, out, fw, sites, by_pc):
         and S(0x825B6) and S(0x825B6)[1]["i8"] == 0xD0 and svc8(0xD0) == -48
         and S(0x825D0) and S(0x825D0)[1]["i8"] == 0xD0
     )
-    rep.check("静态 S4：0x3F0EA 52 处引用；位写站点含 0x825AC borl #8(=0x08 置 bit3) 与 "
+    rep.check("静态 S4：0x3F0EA 52 处引用；直接位写站点含 0x825AC borl #8(=0x08 置 bit3) 与 "
               "0x825C6 bandl #7(=0xF7 清 bit3)；0x3F5D4 bit7 由 0x825AE borh #8 置位、"
               "0x825C8 bandh #7 清零；0x82586 基址 0x41A66 三字节 0xAA 比较，匹配走 "
               "0x825AC/0x825AE+sys_set_flg(9,0x2000)，失配走 0x825C6/0x825C8+sys_set_flg(9,0x4000)；"
-              "3F0EA 位操作无 bit7 置位点（仅 0x81F44 清 bit7）",
+              "上述 9 个直接位写站点内无 bit7 置位点（仅 0x81F44 清 bit7；Round 140 全镜像复核"
+              "另有 0x81AD4/0x82374/0x823A8 三处 bit7 setter）",
               ok_s4, {"bad_ops": bad_ops, "bad_aa": bad_aa, "ea_clears_bit7": ea_clears_bit7,
                       "ok_pair": ok_pair, "refs": len(idx_3f0ea(sites))})
     out["s4_bitops"] = {

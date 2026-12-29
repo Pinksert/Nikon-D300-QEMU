@@ -1,0 +1,331 @@
+{
+  "round": 140,
+  "source": "user attachment b_cmd09_and_rombase_analysis.md §9.4 + KNOWN_ISSUES.md §1 P1; read-only stw/reglog; no C/H change",
+  "summary": "Corrected attachment §9.4: 0x82346 btstl #8 tests bit3 of [0x3F7B5] (not bit7), 0x8234A btstl #4 tests bit2 of [0x3F0EA] (not bit6); both 0x82334 paths set [0x3F0EA].bit7 via 0x82374/0x823A8 borh #8 and sys_sta_tsk(1,1); full-image EA bit7 setters include a third site 0x81AD4 (0x81A2C via 0x81374); 0x8199A writes 0x3F0EB bit1/bit0 and 0x3F40C bit1 (not 0x3F0EC); zero-knob 38s enters 0x8133A once (r4=0) and blocks at 0x8157C wai_flg(9,0x400,2) inside 0x81400, so 0x81362 return point 0 hits; tick gate 0x80832 hits >0 but 0x8083A 0 hits and [0x3F40C].bit1 never set.",
+  "passed": 12,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态 S0：A3000111 线性解码 233072 条",
+      "pass": true,
+      "detail": "{\"sites\": 233072}"
+    },
+    {
+      "name": "静态 S1：0x82346 btstl #8 掩码 0x08 测 [0x3F7B5].bit3（非 bit7）；0x8234A btstl #4 掩码 0x04 测 [0x3F0EA].bit2（非 bit6）；任一非零 bne 0x82388；两条路径分别经 0x82374 / 0x823A8 borh #8(0x80) 置 EA bit7，清 EB bit0（bandl #0xE）与 3F40C bit1（bandl #0xD），再 sys_sta_tsk(1,1)(r4=1,r5=1,r12=0xE9)",
+      "pass": true,
+      "detail": "{\"m_346\": 8, \"m_34a\": 4, \"m_374\": 128, \"m_3a8\": 128, \"m_378\": 254, \"m_37a\": 253}"
+    },
+    {
+      "name": "静态 S2：0x8199A 先 sys_sta_tsk(10,0) 再 sys_sta_tsk(9,0x101)，调 0x8C7A8/0x8BB70；0x819C6 btstl #8(EA bit3) 为 0 跳 0x819D4 跳过 sta_tsk(2,0)；0x819D8 borl #2,r0 作用 r0=0x3F0EB bit1、0x819DC borl #1,r8 作用 r8=0x3F0EB bit0；0x819E2 borl #2,r0 才作用 0x3F40C bit1；0x3F0EC 全镜像只有 3 处无关引用，附件称 [0x3F0EC]|=0x01 不成立",
+      "pass": true,
+      "detail": "{\"t1\": {\"addr\": 258283, \"mask\": 2}, \"t2\": {\"addr\": 258283, \"mask\": 1}, \"t3\": {\"addr\": 259084, \"mask\": 2}, \"refs_3f0ec\": [531614, 532182, 660590]}"
+    },
+    {
+      "name": "静态 S3：0x8133A 入口 mov r4→r8；0x8134A borl #8 实际作用 r0=0x3F0EB（非 EA）；0x81360 call 0x81400 是状态 0 首个调用；0x81366 btstl #4 测 EB bit2，非零 bne 0x81374→call:d 0x81A2C（唯一调用者）；为零走 0x818C4→0x8199A→0x819EA；0x81A2C 经 0x81AD4 borh #8,r9(EA) 置 EA bit7，并清 EB bit7(0x81AD2)/bit0(0x81AD8)；0x8199A 直接调用者仅 0x8136C/0x813B4",
+      "pass": true,
+      "detail": "{\"m_134a\": 8, \"m_1366\": 4, \"m_1ad4\": 128, \"callers_8199a\": [\"0x8136c\", \"0x813b4\"]}"
+    },
+    {
+      "name": "静态 S4：全镜像 ldi:20 #0x3F0EA 的 52 处引用中，EA bit7 直接置位点 3 处：0x81AD4 / 0x82374 / 0x823A8（R139 的 9 个直接紧随站点只看低位，漏掉 3 处 bit7 setter）；0x82372 置 EB bit7；0x80824..0x80830 每 64 拍门，0x80832 载入 3F40C，0x80836 btstl #2 测 bit1，0x80838 beq 跳过 0x8083A ldi #0x82334；0x82334 全镜像唯一立即数引用为 0x8083A；0x819DE/0x819E2 唯一置 3F40C bit1",
+      "pass": true,
+      "detail": "{\"ea7\": [\"0x81ad4\", \"0x82374\", \"0x823a8\"], \"imms_82334\": [\"0x8083a\"]}"
+    },
+    {
+      "name": "纯函数 S5：位掩码证明 btstl #8=0x08 非 bit7、btstl #4=0x04 非 bit6、borh #8=0x80；task1_restart_route 证明仅 bit3(3F7B5)/bit2(EA) 选路径、bit7/bit6 不触发 0x82388，且仅 status==0x10 才置 EA/EB bit7 并 sta_tsk(1,1)；state0_dispatch_route 证明 EB bit2 才转 0x81A2C、bit3 不转；setter_map 证明 0x819D8/DC 目标 0x3F0EB 非 0x3F0EC；svc8 反例非恒真",
+      "pass": true,
+      "detail": "{\"r_a\": {\"path\": \"0x82334_call_823C2_82450\", \"ea_bit7\": true, \"eb_bit7\": true, \"eb_bit0_clear\": true, \"p3f40c_bit1_clear\": true, \"sta_tsk\": \"1,1\"}, \"r_b1\": {\"path\": \"0x82388\", \"ea_bit7\": true, \"eb_bit7\": true, \"eb_bit0_clear\": true, \"p3f40c_bit1_clear\": true, \"sta_tsk\": \"1,1\"}, \"r_b2\": {\"path\": \"0x82388\", \"ea_bit7\": true, \"eb_bit7\": true, \"eb_bit0_clear\": true, \"p3f40c_bit1_clear\": true, \"sta_tsk\": \"1,1\"}, \"r_no\": {\"path\": \"0x82334_call_823C2_82450\", \"ea_bit7\": false, \"eb_bit7\": false, \"eb_bit0_clear\": false, \"p3f40c_bit1_clear\": false, \"sta_tsk\": null}, \"r_wrongbits\": {\"path\": \"0x82334_call_823C2_82450\", \"ea_bit7\": true, \"eb_bit7\": true, \"eb_bit0_clear\": true, \"p3f40c_bit1_clear\": true, \"sta_tsk\": \"1,1\"}, \"s0\": [\"0x8136A_818C4_0x8199A_3f40c_bit1\", \"0x81374_to_0x81A2C_ea_bit7\", \"0x8136A_818C4_0x8199A_3f40c_bit1\"]}"
+    },
+    {
+      "name": "动态 D0（零旋钮新开关 38 s 只读）：A reglog 0x8133A 命中 1 次，r4=0（状态 0 入口）；[0x3F40C] 写仅开机 0x80518 4B 零写/0x826EC old=0,new=0，全程无 bit1(0x02) 置位、0x819DE 0 命中；phase=spi 计数观测 231/216/2（双稳态集合）",
+      "pass": true,
+      "detail": "{\"metrics\": [231, 216, 2], \"regs_n\": 1, \"first_r4\": 0, \"stw\": [[\"0x80518\", \"0x0\", \"0x0\"], [\"0x826ec\", \"0x0\", \"0x0\"]], \"bit1_any\": false}"
+    },
+    {
+      "name": "动态 D1（零旋钮新开关 38 s 只读）：A reglog 0x8157C 命中 1 次，r5=9/r6=0x400/r7=2/r12=0xFFFFFFD2（-46=wai_flg）→ 0x81360 调用 0x81400 后停在状态 0 宿主等待，未返回 0x81362；phase=spi 计数观测 231/216/2",
+      "pass": true,
+      "detail": "{\"metrics\": [231, 216, 2], \"regs_n\": 1, \"first_regs\": {\"0\": 258283, \"1\": 17679, \"2\": 7336, \"3\": 20083, \"4\": 287500, \"5\": 9, \"6\": 1024, \"7\": 2, \"8\": 258282, \"9\": 287500, \"10\": 259538, \"11\": 262335, \"12\": 4294967250, \"13\": 287428, \"14\": 287504, \"15\": 287076}}"
+    },
+    {
+      "name": "动态 D2（零旋钮新开关 38 s 只读）：A reglog 0x81362 命中 0 次 → 0x81400 未返回，后续 0x81366/0x8136A/0x8136C/0x81374 与 0x8199A/0x81A2C 全不可达；phase=spi 计数观测 231/216/2",
+      "pass": true,
+      "detail": "{\"metrics\": [231, 216, 2], \"regs_n\": 0}"
+    },
+    {
+      "name": "动态 D3（零旋钮新开关 38 s 只读，阳性对照）：A reglog 0x80832 命中 16 次（>0）→ vec=0x2B 每 64 拍门自然到达 3F40C 位测试；phase=spi 计数观测 231/216/2",
+      "pass": true,
+      "detail": "{\"metrics\": [231, 216, 2], \"regs_n\": 16}"
+    },
+    {
+      "name": "动态 D4（零旋钮新开关 38 s 只读）：A reglog 0x8083A 命中 0 次 → [0x3F40C].bit1 从未置位，0x80838 beq 总跳过 0x82334 调用（唯一立即数引用），0x82334/0x82374/0x823A8 与 0x81A2C/0x81AD4 不可达；phase=spi 计数观测 250/236/4",
+      "pass": true,
+      "detail": "{\"metrics\": [250, 236, 4], \"regs_n\": 0}"
+    },
+    {
+      "name": "汇总：D0 入口 0x8133A=1 次(r4=0) / D1 阻塞 0x8157C=1 次 / D2 返回点 0x81362=0 / D3 64拍门 0x80832=16 次 / D4 bit1 分支 0x8083A=0，3F40C 无 bit1 写 → 附件 §9.4 链上游被 0x8157C wai_flg(9,0x400,2) 截断；D1/D3 阳性对照非恒真",
+      "pass": true,
+      "detail": "{\"D0\": [231, 216, 2], \"D1\": [231, 216, 2], \"D2\": [231, 216, 2], \"D3\": [231, 216, 2], \"D4\": [250, 236, 4], \"hits\": [1, 1, 0, 16, 0]}"
+    }
+  ],
+  "data": {
+    "s0_sites": 233072,
+    "s1_82334": {
+      "mask_82346": 8,
+      "mask_8234a": 4,
+      "mask_82374": 128,
+      "mask_823a8": 128,
+      "mask_82378": 254,
+      "mask_8237a": 253,
+      "mask_8233ab": 254
+    },
+    "s2_8199a": {
+      "t1": {
+        "addr": 258283,
+        "mask": 2
+      },
+      "t2": {
+        "addr": 258283,
+        "mask": 1
+      },
+      "t3": {
+        "addr": 259084,
+        "mask": 2
+      },
+      "refs_3f0ec": [
+        "0x81c9e",
+        "0x81ed6",
+        "0xa146e"
+      ],
+      "call_3f0ea": 52
+    },
+    "s3_8133a": {
+      "mask_8134a": 8,
+      "mask_81366": 4,
+      "mask_81ad4": 128,
+      "mask_81ad8": 254,
+      "callers_8199a": [
+        "0x8136c",
+        "0x813b4"
+      ],
+      "callers_81a2c": [
+        "0x81374"
+      ]
+    },
+    "s4_ea_bit7": {
+      "ea_bit7_setters": [
+        "0x81ad4",
+        "0x82374",
+        "0x823a8"
+      ],
+      "r139_9_site_masks": [
+        "0x2",
+        "0x7f",
+        "0xfd",
+        "0x8",
+        "0xf7",
+        "0x10",
+        "0x20",
+        "0x4",
+        "0x4"
+      ],
+      "imms_82334": [
+        "0x8083a"
+      ],
+      "refs_3f40c": 29,
+      "refs_3f0ea": 52
+    },
+    "s5_pure": {
+      "restart_cases": {
+        "A_status10": {
+          "path": "0x82334_call_823C2_82450",
+          "ea_bit7": true,
+          "eb_bit7": true,
+          "eb_bit0_clear": true,
+          "p3f40c_bit1_clear": true,
+          "sta_tsk": "1,1"
+        },
+        "B_7b5_bit3": {
+          "path": "0x82388",
+          "ea_bit7": true,
+          "eb_bit7": true,
+          "eb_bit0_clear": true,
+          "p3f40c_bit1_clear": true,
+          "sta_tsk": "1,1"
+        },
+        "B_ea_bit2": {
+          "path": "0x82388",
+          "ea_bit7": true,
+          "eb_bit7": true,
+          "eb_bit0_clear": true,
+          "p3f40c_bit1_clear": true,
+          "sta_tsk": "1,1"
+        },
+        "A_status00": {
+          "path": "0x82334_call_823C2_82450",
+          "ea_bit7": false,
+          "eb_bit7": false,
+          "eb_bit0_clear": false,
+          "p3f40c_bit1_clear": false,
+          "sta_tsk": null
+        },
+        "wrong_bits_80_40": {
+          "path": "0x82334_call_823C2_82450",
+          "ea_bit7": true,
+          "eb_bit7": true,
+          "eb_bit0_clear": true,
+          "p3f40c_bit1_clear": true,
+          "sta_tsk": "1,1"
+        }
+      },
+      "state0_cases": {
+        "00": "0x8136A_818C4_0x8199A_3f40c_bit1",
+        "04": "0x81374_to_0x81A2C_ea_bit7",
+        "08": "0x8136A_818C4_0x8199A_3f40c_bit1"
+      },
+      "setter_map": [
+        {
+          "addr": 258283,
+          "mask": 2
+        },
+        {
+          "addr": 258283,
+          "mask": 1
+        },
+        {
+          "addr": 259084,
+          "mask": 2
+        }
+      ]
+    },
+    "s0_ref_3f0ea": 52,
+    "d0": {
+      "metrics": [
+        231,
+        216,
+        2
+      ],
+      "regs_n": 1,
+      "first_regs": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 0,
+        "12": 0,
+        "13": 0,
+        "14": 0,
+        "15": 287540
+      },
+      "stw": [
+        {
+          "pc": 525592,
+          "addr": 259084,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 11017
+        },
+        {
+          "pc": 534252,
+          "addr": 259084,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 4421753144
+        }
+      ],
+      "bit1_any": false
+    },
+    "d1": {
+      "metrics": [
+        231,
+        216,
+        2
+      ],
+      "regs_n": 1,
+      "first_regs": {
+        "0": 258283,
+        "1": 17679,
+        "2": 7336,
+        "3": 20083,
+        "4": 287500,
+        "5": 9,
+        "6": 1024,
+        "7": 2,
+        "8": 258282,
+        "9": 287500,
+        "10": 259538,
+        "11": 262335,
+        "12": 4294967250,
+        "13": 287428,
+        "14": 287504,
+        "15": 287076
+      }
+    },
+    "d2": {
+      "metrics": [
+        231,
+        216,
+        2
+      ],
+      "regs_n": 0
+    },
+    "d3": {
+      "metrics": [
+        231,
+        216,
+        2
+      ],
+      "regs_n": 16
+    },
+    "d4": {
+      "metrics": [
+        250,
+        236,
+        4
+      ],
+      "regs_n": 0
+    },
+    "summary": {
+      "D0": [
+        231,
+        216,
+        2
+      ],
+      "D1": [
+        231,
+        216,
+        2
+      ],
+      "D2": [
+        231,
+        216,
+        2
+      ],
+      "D3": [
+        231,
+        216,
+        2
+      ],
+      "D4": [
+        250,
+        236,
+        4
+      ],
+      "hits": {
+        "8133A": 1,
+        "8157C": 1,
+        "81362": 0,
+        "80832": 16,
+        "8083A": 0
+      },
+      "bit1_3f40c_never_set": true
+    }
+  }
+}

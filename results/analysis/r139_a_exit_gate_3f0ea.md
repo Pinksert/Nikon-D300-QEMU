@@ -1,5 +1,7 @@
 # Round 139（P1 §1）A 侧退出路径与 `[0x3F0EA]`/`[0x3F5D4]` 双门控核验
 
+> **Round 140 勘误**：本报告「`[0x3F0EA]` 无 bit7 置位点」的静态结论仅适用于 S4 直接紧随 `ldi:20 #0x3F0EA` 的 9 个位写站点，范围过窄；全镜像复核已发现 3 处经寄存器/分支路径的 EA bit7 直接置位点 `0x81AD4/0x82374/0x823A8`（零旋钮 38 s 内仍未置位）。详见 [`r140_task1_restart_ea_bit7.md`](r140_task1_restart_ea_bit7.md)。
+
 - **类型**：纯取证（未改 C/H、未新增环境变量、默认路径逐字节零改动、不伪造外设事件）；只读沿用既有 `fr-cpu.stw-*` 与 `fr-cpu.reglog-on-pc`。
 - **针对条目**：`KNOWN_ISSUES.md` §一.1（P1，A↔B 真实 IPC 与 A 侧 Task1/Task6 启动链）——对应用户新附件 `b_cmd09_and_rombase_analysis.md` §9「零旋钮双端停滞根因闭环」。
 - **探针**：`qemu-fr/tools/probe_r139_a_exit_gate_3f0ea.py`（静态/纯函数 6 + 动态 4）。
@@ -16,7 +18,7 @@
 4. **`[0x3F5D4].bit7` 与 `[0x3F0EA].bit3` 是配对位**：
    - `[0x41A66]` 起三字节均等于 `0xAA` 时，`0x825AC borl #8,r8`（`r8=0x3F0EA`，掩码 `0x08` 置 bit3）与 `0x825AE borh #8,r10`（`r10=0x3F5D4`，掩码 `0x80` 置 bit7）同时置位，并 `sys_set_flg(9,0x2000)`；
    - 任一字节不等于 `0xAA` 时走 `0x825C6 bandl #7,r8`（掩码 `0xF7` 清 `0x3F0EA` bit3）与 `0x825C8 bandh #7,r10`（掩码 `0x7F` 清 `0x3F5D4` bit7），并 `sys_set_flg(9,0x4000)`。
-   因此附件「`[0x3F0EA]` 无 bit7 置位点」在字面上接近（bit7 仅由 `0x81F44 bandh #7` 清零），但漏掉了 `0x3F0EA` 的 **bit3 置位点 `0x825AC`** 与 `0x3F5D4` 的 bit7 配对写者 `0x825AE`。
+   因此附件「`[0x3F0EA]` 无 bit7 置位点」在字面上接近（bit7 仅由 `0x81F44 bandh #7` 清零），但漏掉了 `0x3F0EA` 的 **bit3 置位点 `0x825AC`** 与 `0x3F5D4` 的 bit7 配对写者 `0x825AE`。**（Round 140 更正：bit7 另有 3 处直接置位点 `0x81AD4/0x82374/0x823A8`，见 [`r140_task1_restart_ea_bit7.md`](r140_task1_restart_ea_bit7.md)。）**
 5. **零旋钮 38 s 位写实测**：D0 `stw 0x3F0EA len1` 仅 4 次功能写（外加开机 BSS 4B 零写）：
    `0x8257E 0x00→0x00`（`bandl #0xD` 清 bit1）、`0x825C6 0x00→0x00`（清 bit3）、`0x825E0 0x00→0x10`（`borh #1` 置 bit4）、`0x82600 0x10→0x30`（`borh #2` 置 bit5）；`0x825AC` **0 次**，bit3/bit7 从未置 1。D1 `stw 0x3F5D4 len1` 仅开机 BSS 零写与 `0x825C8 0x00→0x00` 清零，`0x825AE` **0 次**。这解释了为什么 `[0x3F5D4]&0xC0==0` 且 `[0x3F0EA].bit3=0`：上游 `0x41A66..68` 从未三字节全 `0xAA`。
 6. **B 侧停滞对应**：D0 `reglog 0x12E4C8` 命中 16 次（`r5=3,r6=2,r7=2`），即 B 永久 `sys_wai_flg(flag=3,mask=0x02)`；与 A 停在 `0xADEC8 wai_flg(0xA,0x2800,2)` 并存，双侧停滞根因是同一握手位未被 `0xAA` 响应置位，而不是 A 的 `0xACD40` 空回调分支。
@@ -30,7 +32,7 @@
 | bit7 测试无对应 | `0xACD10 btsth #8,r9` 测 `[0x3F5D4].bit7`，其前 `0xACCAC/0xACCB0` 先测 `[0x3F5D4].bit6/bit7` | S1：`0xACC3A ldi #0x3F5D4,r9`；`btsth #8` 掩码 `0x80` |
 | 零旋钮走 `0xACD14` 失败到 `0xACD40` | 未命中：D0 `0xACD02` 8 次；D1 `0xACD14` 0 次；`0xACD40` 不在实际路径 | S2/S3 + D0/D1 reglog/stw |
 | `0xACD40` 注册空回调 `0xAD74C`、跳过 `0xAD67C` | 指令形态正确，但零旋钮不走该分支；实际 `0xACCF2 -> 0xACD02 -> 0xAD67C(0xACAFE,2)` | S2/S3 静态 |
-| `[0x3F0EA]` 无 bit7 置位写点 | bit7 确实无置位（仅 `0x81F44` 清）；但附件漏了 bit3 置位 `0x825AC` 与 `[0x3F5D4].bit7` 配对置位 `0x825AE` | S4 9 个 `3F0EA` 位写站点 + 2 个 `3F5D4` 配对站点 |
+| `[0x3F0EA]` 无 bit7 置位写点 | 字面不成立（Round 140 更正）：全镜像有 `0x81AD4/0x82374/0x823A8` 三处 bit7 setter（零旋钮 38 s 内均未执行）；本报告的 9 个直接位写站点仅覆盖低位与 `0x81F44` 清 bit7；bit3 置位 `0x825AC` 与 `[0x3F5D4].bit7` 配对置位 `0x825AE` 仍成立 | S4 9 个 `3F0EA` 位写站点 + 2 个 `3F5D4` 配对站点；R140 S4 |
 | 附件列 6 处“紧随 ldi”位操作 | 实为至少 9 处（补 `0x825AC` 及经寄存器保留的 `0x8257E/0x825C6` 等），且 `0x825AC/0x825C6` 条件由 `[0x41A66..68]==AA` 决定 | S4 |
 | 零旋钮 `231/216/cmd02=2` | 可复现但不稳定：同一新开关可 `231/216/2` 或 `250/236/4` | D0/D1 多次 38 s |
 | 旧旋钮 `250/236/cmd02=4` | 可复现；但零旋钮新开关也可达 `250/236/4` | D2 与 D0/D1 |
@@ -42,7 +44,7 @@
 - **S2 旁路路径**：`0xACCCA ldi #0x3F8C6,r4` 后五条 `lduh`（`0xACCCE/CCD6/CCDE/CCE6/CCEE`）比较全零/非零；非零 `bne -> 0xACCF4`；全零 `0xACCF2 beq -> 0xACD02`；`0xACCF4` 与 `0xACD02` 都调 `0xAD67C(0xACAFE,2)`；`0xACD00/0D0E/0D3E/0D56/0D9E` 五分支均汇入 `0xACDAA`（调 `0xAD726`）；`0xACDB4 ldi #0xEB,r12` + `0xACDB8 int #0x40` = `sys_ext_tsk`；`0xADEBE ldi #0x2800,r6` / `0xADEC2 ldi #2,r7` / `0xADEBC ldi #0xA,r5` / `0xADEC4 ldi #0xD2,r12` + `0xADEC8 int #0x40` = `sys_wai_flg(10,0x2800,2)`。
 - **S3 分支差异**：`0xACD40` 失败分支 `AD58E(2,0,0xAD74C)` + `AD56C(2)` 且不调 `AD67C`，`0xAD74C` 单条 `ret`；`0xACD1C` 成功分支 `AD58E(1,1,0xACBDA)` + `AD56C` + `AD67C(2)`。
 - **S4 位写站点**：`[0x3F0EA]` 全镜像 52 处 `ldi:20` 引用；位写站点 9 处（指令 PC / 掩码）：
-  `0x81BC6 borl #2 (0x02)`、`0x81F44 bandh #7 (0x7F)`、`0x8257E bandl #0xD (0xFD)`、`0x825AC borl #8 (0x08)`、`0x825C6 bandl #7 (0xF7)`、`0x825E0 borh #1 (0x10)`、`0x82600 borh #2 (0x20)`、`0xDD284 borl #4 (0x04)`、`0xE2C8E borl #4 (0x04)`；其中 bit3 置位仅 `0x825AC`、bit7 仅 `0x81F44` 清零、无 bit7 置位。
+  `0x81BC6 borl #2 (0x02)`、`0x81F44 bandh #7 (0x7F)`、`0x8257E bandl #0xD (0xFD)`、`0x825AC borl #8 (0x08)`、`0x825C6 bandl #7 (0xF7)`、`0x825E0 borh #1 (0x10)`、`0x82600 borh #2 (0x20)`、`0xDD284 borl #4 (0x04)`、`0xE2C8E borl #4 (0x04)`；其中 bit3 置位仅 `0x825AC`；这 9 个直接站点内无 bit7 置位、只有 `0x81F44` 清 bit7；Round 140 全镜像更正：EA bit7 直接置位另有 `0x81AD4/0x82374/0x823A8` 三处（均不在本 9 站点内）。
   `[0x3F5D4]`：`0x82578 ldi #0x3F5D4,r10`；`0x825AE borh #8,r10 (0x80)` 置位 bit7；`0x825C8 bandh #7,r10 (0x7F)` 清零。
   `0x82586 ldi #0x41A66,r9` 三处 `ldi:8 #0xAA` 比较，match 分支 `0x825AC/0x825AE` + `sys_set_flg(9,0x2000)`（`r4=9,r5=0x2000,r12=0xD0=-48` at `0x825BA`）；mismatch 分支 `0x825C6/0x825C8` + `sys_set_flg(9,0x4000)`（`0x825D4`）。
 - **S5 纯函数非恒真**：`bitop_mask` 8 个掩码（`btstl #8=0x08 ≠ btsth #8=0x80`）；`gate_route` 证明 `3F0EA bit7=1` 不能越过 `3F5D4 bit7=0` 的 skip 分支、`3F5D4` 仅 bit6=1 走 fail、`3F5D4 bit7=1 + 3F0EA bit3=1` 才 success；`aa_handler` 证明只有三字节全 `0xAA` 才置位配对 bit 与 flag `0x2000`，否则清位与 flag `0x4000`；`svc8(0xEB)=-21`、`svc8(0xD2)=-46`、`svc8(0xD0)=-48`（反例非恒真）。
