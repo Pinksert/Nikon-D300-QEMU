@@ -1,0 +1,341 @@
+{
+  "round": 136,
+  "source": "KNOWN_ISSUES.md §1 P1 — Task1 state 1/0x10 activation sites: 6 sys_sta_tsk(1,·) sites [0x82384,0x823B8 -> state1; 0x84EB6,0x85998,0x86CF6,0x86D4A -> state0x10] map to 5 host functions (0x82334, 0x84900, 0x85958, 0x86CAA, 0x86CFE); unique callers are periodic dispatcher 0x80824 gates ([0x3F40C]&0x02 -> 0x82334; &0x20 -> 0x84900) and 0x84900 tail path 0x84BCC -> 0x86CAA/0x86CFE/0x85958; Task1 dispatcher 0x81360 call 0x81400 returns at 0x81362, false branch calls 0x8199A whose 0x819DE/0x819E2 borl #2 sets [0x3F40C].bit1; state0 host contains 11 wai_flg sites incl first wait 0x8157C(9,0x400,2); runtime pure default 30 s: 0x81362 0 hits, [0x3F40C] never written nonzero, 0x8157C 1 hit wai_flg(9,0x400,2); plan B 42 s: 0x81362 0 hits, 0x82384 0 hits, 0x84EB6 0 hits -> root cause is state0 host not returning",
+  "passed": 18,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态 S0：A 镜像线性解码 233072 条",
+      "pass": true,
+      "detail": "{\"n\": 233072}"
+    },
+    {
+      "name": "静态 S1：全镜像 sys_sta_tsk(R4=1,R5=imm) 恰 6 处 == [0x82384,0x823B8 传 1；0x84EB6,0x85998,0x86CF6,0x86D4A 传 0x10]，无传 0 站点",
+      "pass": true,
+      "detail": "{\"sta1\": [[\"0x82384\", \"0x1\"], [\"0x823b8\", \"0x1\"], [\"0x84eb6\", \"0x10\"], [\"0x85998\", \"0x10\"], [\"0x86cf6\", \"0x10\"], [\"0x86d4a\", \"0x10\"]]}"
+    },
+    {
+      "name": "静态 S2：6 站点 → 5 宿主（0x82334[2]、0x84900[1]、0x85958[1]、0x86CAA[1]、0x86CFE[1]）；各宿主体长 68/661/33/37/37 且唯一 ret 分别 0x823C0/0x84F38/0x8599E/0x86CFC/0x86D50",
+      "pass": true,
+      "detail": "{\"hosts\": {\"0x82334\": {\"ret\": \"0x823c0\", \"len\": 68, \"sites\": [\"0x82384\", \"0x823b8\"], \"rets\": [\"0x823c0\"]}, \"0x84900\": {\"ret\": \"0x84f38\", \"len\": 661, \"sites\": [\"0x84eb6\"], \"rets\": [\"0x84f38\"]}, \"0x85958\": {\"ret\": \"0x8599e\", \"len\": 33, \"sites\": [\"0x85998\"], \"rets\": [\"0x8599e\"]}, \"0x86caa\": {\"ret\": \"0x86cfc\", \"len\": 37, \"sites\": [\"0x86cf6\"], \"rets\": [\"0x86cfc\"]}, \"0x86cfe\": {\"ret\": \"0x86d50\", \"len\": 37, \"sites\": [\"0x86d4a\"], \"rets\": [\"0x86d50\"]}}, \"mapping\": {\"0x82384\": \"0x82334\", \"0x823b8\": \"0x82334\", \"0x84eb6\": \"0x84900\", \"0x85998\": \"0x85958\", \"0x86cf6\": \"0x86caa\", \"0x86d4a\": \"0x86cfe\"}}"
+    },
+    {
+      "name": "静态 S2b：五宿主唯一调用点 == 0x8083A/0x8083E、0x80864/0x80868、0x84EE2/0x84EE6、0x84EBE/0x84EC2、0x84EC8/0x84ECC；0x84BCC 为宿主 0x84900 内 0x84A56 ldi + 0x84A5A jmp r12 尾跳目标（非独立入口）",
+      "pass": true,
+      "detail": "{\"refs\": {\"0x82334\": [[\"0x8083a\", \"0x8083e\", \"call\"]], \"0x84900\": [[\"0x80864\", \"0x80868\", \"call\"]], \"0x85958\": [[\"0x84ee2\", \"0x84ee6\", \"call\"]], \"0x86caa\": [[\"0x84ebe\", \"0x84ec2\", \"call\"]], \"0x86cfe\": [[\"0x84ec8\", \"0x84ecc\", \"call\"]]}, \"tail\": true}"
+    },
+    {
+      "name": "静态 S3：周期派发器 0x80824 外层 ((r8+31)&63)==0（0x8082E cmp #0 + 0x80830 bne→0x8087A）+ 五路 [0x3F40C] 门；bit1（0x80836 btstl #2）→0x8083A/0x8083E call 0x82334；bit5（0x80860 btsth #2）→0x80864/0x80868 call 0x84900",
+      "pass": true,
+      "detail": "{\"per\": true, \"t30\": \"0x8087a\", \"t62\": \"0x8086a\"}"
+    },
+    {
+      "name": "静态 S4：Task1 状态0 分发器 0x81360 call 0x81400 → 返回点 0x81362 mov r9,r0 + add #1 + btstl #4（(r9+1)&4）：真→0x81374 call 0x81A2C + ldi 1,r8 落入 0x8137C call 0x81AE2（状态1）；假→call 0x818C4 + 0x8199A + 0x819EA，其中 0x8199A 的 0x819DE/0x819E2 borl #2 置 [0x3F40C].bit1（周期派发器调 0x82334 的门）",
+      "pass": true,
+      "detail": "{\"disp\": true, \"t68\": \"0x81374\"}"
+    },
+    {
+      "name": "静态 S5：状态0 宿主 0x81400 体内恰 11 处 wai_flg(svc -46) == 期望表（0x8157C 首 wait 为 wai_flg(9,0x400,2)，另含 G1 0x81622(4,0x2000,2)/G2 0x81654(9,0x1000,2)/G3 0x81680(9,0x100,2)/0x81700(9,0x800,2)/0x818B8(9,0x60,2)）",
+      "pass": true,
+      "detail": "{\"n\": 11, \"diff\": {}}"
+    },
+    {
+      "name": "静态 S6：三个 0x10 宿主内部位门指令 == 0x8596E btsth #2(0x20)/0x8597E btstl #1(0x01)、0x86CD0+0x86CD8 btsth #4(0x40)、0x86D24+0x86D2C btsth #4(0x40)",
+      "pass": true,
+      "detail": "{\"g\": true}"
+    },
+    {
+      "name": "纯函数 S7：fr80_mask + periodic_dispatch —— 256 个 r8 中恰 4 个满足槽条件；0x21/0x61 配 f40c=0 无调用；f40c=0x02→[0x82334]、0x20→[0x84900]、0x22→两宿主；0x62 另含 bit6→[0x82334,0x84900,0xAC9E2]；槽外 r8=0x01 即使 f40c=0xFF 也无调用（非恒真）",
+      "pass": true,
+      "detail": "{\"slot\": 4}"
+    },
+    {
+      "name": "纯函数 S8：state0_post_call —— 256 个 r9 中恰 128 真/128 假；r9=0→假分支 [0x818C4,0x8199A,0x819EA] 并置 [0x3F40C].bit1；r9=3→真分支 [0x81A2C] 且 r8=1",
+      "pass": true,
+      "detail": "{\"true\": 128, \"p0\": {\"state\": 0, \"calls\": [530628, 530842, 530922], \"sets_f40c_bit1\": true}, \"p3\": {\"state\": 1, \"calls\": [530988], \"sets_f40c_bit1\": false}}"
+    },
+    {
+      "name": "纯函数 S9：host84900_callees —— 0x84BCC 尾路径按 r8 bit1/bit2/bit3 或 [0x45575] bit5/bit6 选 0x86CAA/0x86CFE/0x85958（3 路可组合，非恒真）",
+      "pass": true,
+      "detail": "{\"samples\": [[], [547160], [547160], [552106]]}"
+    },
+    {
+      "name": "纯函数 S10：三个 0x10 宿主内部门真值表非恒真 —— gate_85958 12 例 1 真、gate_86caa 16 例 1 真、gate_86cfe 16 例 1 真",
+      "pass": true,
+      "detail": "{\"c859\": 1, \"ccaa\": 1, \"cfe\": 1}"
+    },
+    {
+      "name": "动态 D1（纯默认 30 s）：reglog 0x81362 0 次（0x81360 call 0x81400 从未返回）；stw 0x3F40C len4 仅 BSS 0x80518 4B 0→0 等，无任何 addr=0x3F40C 非零写 → [0x3F40C] bit1/bit5 保持 0",
+      "pass": true,
+      "detail": "{\"phase\": \"spi\", \"b_count\": 83, \"nreg\": 0, \"nstw\": 5, \"nonzero\": [], \"stw_pcs\": [\"0x80518\", \"0x8186c\", \"0x826ec\", \"0x88a6c\", \"0x81870\"]}"
+    },
+    {
+      "name": "动态 D2（纯默认 30 s）：reglog 0x8157C 恰 1 次，r5=9/r6=0x400/r7=2/r12=0xFFFFFFD2 = wai_flg(9,0x400,2) —— 状态0 宿主首个 wait 门",
+      "pass": true,
+      "detail": "{\"phase\": \"spi\", \"b_count\": 83, \"n\": 1, \"r5\": 9, \"r6\": 1024, \"r7\": 2, \"r12\": 4294967250}"
+    },
+    {
+      "name": "动态 D3（方案 B 42 s）：reglog 0x81362 仍 0 次 → 即使 A 侧 G1+G2 注入与 B 侧 SPI gate，状态0 宿主 0x81400 仍未返回（与 Round 135 的 0x81700 阻塞相容）",
+      "pass": true,
+      "detail": "{\"phase\": \"spi\", \"b_count\": 375, \"n\": 0}"
+    },
+    {
+      "name": "动态 D4（方案 B 42 s）：reglog 0x82384（宿主 0x82334 状态 1 sta_tsk(1,1) 站点）0 次 → 周期派发器未因 [0x3F40C].bit1=0 调用 0x82334",
+      "pass": true,
+      "detail": "{\"phase\": \"spi\", \"b_count\": 375, \"n\": 0}"
+    },
+    {
+      "name": "动态 D5（方案 B 42 s）：reglog 0x84EB6（宿主 0x84900 状态 0x10 sta_tsk(1,0x10) 站点）0 次 → 周期派发器未因 [0x3F40C].bit5=0 调用 0x84900，其尾路径 0x84BCC/0x86CAA/0x86CFE/0x85958 亦不可达",
+      "pass": true,
+      "detail": "{\"phase\": \"spi\", \"b_count\": 375, \"n\": 0}"
+    },
+    {
+      "name": "纯函数汇总：D1 返回点 0 命中且 [0x3F40C] 无非零写 + D2 首个 wait 0x8157C 恰 1 次 + D3 方案 B 返回点仍 0 + D4 状态 1 站点 0 + D5 状态 0x10 站点 0 → 根因 = 状态0 宿主未返回",
+      "pass": true,
+      "detail": "{\"d1_n\": 0, \"d2_n\": 1, \"d3_n\": 0, \"d4_n\": 0, \"d5_n\": 0}"
+    }
+  ],
+  "static": {
+    "sta1": [
+      [
+        "0x82384",
+        "0x1"
+      ],
+      [
+        "0x823b8",
+        "0x1"
+      ],
+      [
+        "0x84eb6",
+        "0x10"
+      ],
+      [
+        "0x85998",
+        "0x10"
+      ],
+      [
+        "0x86cf6",
+        "0x10"
+      ],
+      [
+        "0x86d4a",
+        "0x10"
+      ]
+    ],
+    "hosts": {
+      "0x82334": {
+        "ret": "0x823c0",
+        "len": 68,
+        "sites": [
+          "0x82384",
+          "0x823b8"
+        ],
+        "rets": [
+          "0x823c0"
+        ]
+      },
+      "0x84900": {
+        "ret": "0x84f38",
+        "len": 661,
+        "sites": [
+          "0x84eb6"
+        ],
+        "rets": [
+          "0x84f38"
+        ]
+      },
+      "0x85958": {
+        "ret": "0x8599e",
+        "len": 33,
+        "sites": [
+          "0x85998"
+        ],
+        "rets": [
+          "0x8599e"
+        ]
+      },
+      "0x86caa": {
+        "ret": "0x86cfc",
+        "len": 37,
+        "sites": [
+          "0x86cf6"
+        ],
+        "rets": [
+          "0x86cfc"
+        ]
+      },
+      "0x86cfe": {
+        "ret": "0x86d50",
+        "len": 37,
+        "sites": [
+          "0x86d4a"
+        ],
+        "rets": [
+          "0x86d50"
+        ]
+      }
+    },
+    "refs": {
+      "0x82334": [
+        [
+          "0x8083a",
+          "0x8083e",
+          "call"
+        ]
+      ],
+      "0x84900": [
+        [
+          "0x80864",
+          "0x80868",
+          "call"
+        ]
+      ],
+      "0x85958": [
+        [
+          "0x84ee2",
+          "0x84ee6",
+          "call"
+        ]
+      ],
+      "0x86caa": [
+        [
+          "0x84ebe",
+          "0x84ec2",
+          "call"
+        ]
+      ],
+      "0x86cfe": [
+        [
+          "0x84ec8",
+          "0x84ecc",
+          "call"
+        ]
+      ]
+    },
+    "waits": {
+      "0x81490": [
+        3,
+        8192,
+        2
+      ],
+      "0x8157c": [
+        9,
+        1024,
+        2
+      ],
+      "0x8159e": [
+        9,
+        262400,
+        0
+      ],
+      "0x815c6": [
+        9,
+        57344,
+        2
+      ],
+      "0x81622": [
+        4,
+        8192,
+        2
+      ],
+      "0x81654": [
+        9,
+        4096,
+        2
+      ],
+      "0x81680": [
+        9,
+        256,
+        2
+      ],
+      "0x81700": [
+        9,
+        2048,
+        2
+      ],
+      "0x81720": [
+        4,
+        2048,
+        2
+      ],
+      "0x81732": [
+        9,
+        512,
+        2
+      ],
+      "0x818b8": [
+        9,
+        96,
+        2
+      ]
+    }
+  },
+  "dynamic": {
+    "d1": {
+      "phase": "spi",
+      "b_count": 83,
+      "nreg": 0,
+      "stw": [
+        [
+          "0x80518",
+          "0x3f40c",
+          4,
+          0,
+          0
+        ],
+        [
+          "0x8186c",
+          "0x3f40d",
+          1,
+          0,
+          4
+        ],
+        [
+          "0x826ec",
+          "0x3f40c",
+          1,
+          0,
+          0
+        ],
+        [
+          "0x88a6c",
+          "0x3f40e",
+          1,
+          0,
+          0
+        ],
+        [
+          "0x81870",
+          "0x3f40d",
+          1,
+          4,
+          0
+        ]
+      ]
+    },
+    "d2": {
+      "phase": "spi",
+      "b_count": 83,
+      "n": 1,
+      "r5": 9,
+      "r6": 1024,
+      "r7": 2,
+      "r12": 4294967250
+    },
+    "d3": {
+      "phase": "spi",
+      "b_count": 375,
+      "n": 0
+    },
+    "d4": {
+      "phase": "spi",
+      "b_count": 375,
+      "n": 0
+    },
+    "d5": {
+      "phase": "spi",
+      "b_count": 375,
+      "n": 0
+    }
+  }
+}
