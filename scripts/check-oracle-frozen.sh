@@ -2,7 +2,7 @@
 #
 # 只读守卫：确认 oracle（emu/frbox）没有被改动过。
 #
-# 背景见 docs/transition-plan.md：emu/frbox 已降级为 oracle（黄金快照产出方），
+# 背景见 docs/archive/early-design-notes.md：emu/frbox 已降级为 oracle（黄金快照产出方），
 # 允许修 bug，不允许加功能。这个脚本把"只读"变成可执行的检查，而不是口头约定。
 #
 # 做法：记录 emu/ 子树的 git tree hash。第一次运行会生成锁文件（bootstrap），

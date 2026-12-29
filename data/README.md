@@ -31,7 +31,7 @@ data/
 | `B3000111.bin` | 7,340,032 | `21af31a47cb3b1d3137ed655da1c20cce9f6a1b53b4ee3a7f3ff2a4f0f91b574` | 官方 B 段 1.11，仅用于兼容性分析与差分审计 |
 | `B3000112.bin` | 7,340,032 | `5fe04aa17f9cdeb3d7510b97b67414ee6f0a8286d39ce6920778b202860e8d61` | **1.12B 修改版**（64GB FAT32 修复 v3，相对 1.11B 改动 246 字节，CRC-16/XMODEM `0xA4A1`） |
 
-> `B3000112.bin` 与 [d300-112b-v3](https://github.com/Pinksert/D300-64GB-FAT32-analysis/releases/tag/d300-112b-v3) 发布页文件一致；全量字节差异审计见 [`docs/b3000112-diff-audit.md`](../docs/b3000112-diff-audit.md)。
+> `B3000112.bin` 与 [d300-112b-v3](https://github.com/Pinksert/D300-64GB-FAT32-analysis/releases/tag/d300-112b-v3) 发布页文件一致；全量字节差异审计见 [`docs/cf-fw-update-chain.md`](../docs/cf-fw-update-chain.md) 附录 A。
 
 ## 历史版本存档（`firmware-archive/`）
 

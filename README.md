@@ -55,6 +55,8 @@
 
 **文档整理（2026-12-29）**：精简 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)（462 行 / 157.9 KB → 397 行 / 57.4 KB）：§一.1 的 Round 48–136 逐轮明细与旧「最近提交」长记录移入 [`docs/archive/known-issues-open-issue-details-r48-r136.md`](docs/archive/known-issues-open-issue-details-r48-r136.md)（整理前原文快照，逐字保留、仅改写相对链接前缀）；活跃开放项收敛为 7 条可选点子项，基线表压缩为单行摘要，修正断言审计计数（300 探针 / 75 WARN）、边界审计计数（`device_vars=259`/`undocumented_device=35`）与专题报告计数（287 篇 / `artifacts/` `r3_*`–`r136_*`）。
 
+**docs/ 目录整理（2026-12-29）**：重建 [`docs/README.md`](docs/README.md) 为「活跃文档 / 历史归档 / 相关入口」索引；`b3000112-diff-audit.md` 合并入 [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) 附录 A，`NO_LOCAL_PATHS.md` 合并入 [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md)「规定 2 完整口径」，`expeed-blocker.md` 与 `transition-plan.md` 合并为 [`docs/archive/early-design-notes.md`](docs/archive/early-design-notes.md)；同步更新进度日志、数据说明与脚本引用。
+
 **文档分工（README 不随轮次膨胀）**：本文件只维护当前状态与入口，不逐轮追加长段落；活跃问题与验证边界见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，Round 2–136 逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)，逐轮取证明细见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md) 与 [`docs/archive/known-issues-open-issue-details-r48-r136.md`](docs/archive/known-issues-open-issue-details-r48-r136.md)。
 
 ## 快速开始
@@ -195,7 +197,7 @@ qemu-system-fr -M d300-b -bios data/B3000111.bin \
 | 位置 | 放什么 | 从哪里开始看 |
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | 工程交接与逆向专题（含 [环境变量全表](qemu-fr/docs/device-env-vars.md)、[工具清单](qemu-fr/docs/tools-inventory.md)、显示控制器、设备验收、RealOS 调度长文） | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 逐轮交接 · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
-| [`docs/`](docs/README.md) | 阶段文档、升级链归档与 [`progress-log.md`](docs/progress-log.md)（Round 2–88 逐轮进展日志） | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) · [`ghidra-reconstruction.md`](docs/ghidra-reconstruction.md)（仓库外 `<WORKSPACE>/gh\` 的 Ghidra 11.3.2 重建映射：FR 基址 `0x80000`/`0x40000`、11 个持久项目、函数表与模拟器锚点对照） · [`d300-open-source-references.md`](docs/d300-open-source-references.md)（可完善本模拟器的外部开源项目汇总：三梯队分级、按本地开放缺口速查、已集成/明确排除项） · [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md)（**强制规定**：每次上传必须同步更新 README + 全仓禁止本地路径，提交前跑 `check_upload_rules.py` 校验） · [`NO_LOCAL_PATHS.md`](docs/NO_LOCAL_PATHS.md)（禁本地路径细则） |
+| [`docs/`](docs/README.md) | 跨阶段专题、规范与 [`progress-log.md`](docs/progress-log.md)（Round 2–136 逐轮进展日志）+ 历史归档（索引见 [`docs/README.md`](docs/README.md)） | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md)（CF 文件 I/O + 固件升级检测链 + 附录 A `B3000112`/`B3000111` 全量 diff 审计） · [`natural-boot-cf-trace.md`](docs/natural-boot-cf-trace.md)（自然启动到 CF 卡检/挂载） · [`ghidra-reconstruction.md`](docs/ghidra-reconstruction.md)（仓库外 `<WORKSPACE>/gh\` 的 Ghidra 11.3.2 重建映射：FR 基址 `0x80000`/`0x40000`、11 个持久项目、函数表与模拟器锚点对照） · [`d300-open-source-references.md`](docs/d300-open-source-references.md)（外部开源参考：三梯队、按缺口速查、已集成/明确排除项） · [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md)（**强制规定**：每次上传必须同步更新 README + 全仓禁止本地路径，提交前跑 `check_upload_rules.py` 校验；含完整本地路径口径） |
 | [`results/analysis/`](results/analysis/README.md) | **287 篇专题报告** + [屏幕画廊](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
 | [`results/`](results/README.md) | 真机 PTP 探测、RealOS 活跃统计、历史 `frbox/` 存档 | [`results/README.md`](results/README.md) |
 | 根目录 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 已知问题 · [`BUILD.md`](BUILD.md) 构建入口与历史 · [`data/README.md`](data/README.md) 固件说明 · [`emu/NOTICE.md`](emu/NOTICE.md) 许可证 | — |

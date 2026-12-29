@@ -7,7 +7,7 @@
 >    0x407DC / frbox 卡在 0x407DC 是分歧"的说法是错的，两边一样。
 > 2. **只有中断能把它从空转里拽出来**。`-global fr-cpu.inject-every=1000`
 >    之后，REALOS 真的派发了一次任务（第 191503 步），应用代码从
->    `0x1200AC` 跑起来 —— 这一条推翻了 `docs/transition-plan.md` 里
+>    `0x1200AC` 跑起来 —— 这一条推翻了 `docs/archive/early-design-notes.md` 里
 >    "191k 步全在启动段"的旧记载。
 > 3. **终点是 PC=0**：第 250526 步，`0x14E832` 的 `ret` 弹出 RP=0。之后
 >    QEMU 会从 0 开始每 2 字节取一条，把 TB 缓存打爆，看起来像"卡死"。

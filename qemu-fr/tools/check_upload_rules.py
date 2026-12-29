@@ -5,7 +5,7 @@
 两条上传硬性规定（2026-12-27 起，见 docs/UPLOAD_RULES.md）：
   1. 每次向 GitHub 提交/推送都必须同步更新 README.md（当前状态段反映最新提交），
      否则视为未完成交付，不得提交。
-  2. 任何上传/提交的文件都不得涉及本地主机路径（见 docs/NO_LOCAL_PATHS.md）。
+  2. 任何上传/提交的文件都不得涉及本地主机路径（见 docs/UPLOAD_RULES.md「规定 2 完整口径」）。
 
 用法：
     python3 qemu-fr/tools/check_upload_rules.py             # 提交前：检查待提交集合

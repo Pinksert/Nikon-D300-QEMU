@@ -10,7 +10,7 @@
 # 设计原则：
 #   - 只清理「运行期临时产物」，绝不碰仓库受跟踪文件（results/、data/、.git/、target/、hw/）、
 #     生产 QEMU 构建（$HOME/qemu/build-fr）与固件镜像。
-#   - 全部路径用 $HOME 可移植表达，不写死本地主机路径（见 docs/NO_LOCAL_PATHS.md）。
+#   - 全部路径用 $HOME 可移植表达，不写死本地主机路径（见 docs/UPLOAD_RULES.md）。
 #   - 默认干跑；历史构建副本与探针工作目录需显式开关，且先列清单再删。
 set -u
 APPLY=0

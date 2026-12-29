@@ -1,6 +1,8 @@
-# 进展日志（Round 2–Round 30）
+# 进展日志（Round 2–Round 136）
 
 > 本文存档自 `README.md` 的“最新进展”一节，保留历轮实证细节与子系统专题摘要；当前状态与入口请见根目录 [`README.md`](../README.md)，未决问题以 [`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md) 为准。
+>
+> 阅读提示：目录覆盖 Round 2–27 与早期专题摘要；**Round 28–136 按时间顺序追加在文末**，可用 `grep '^## Round ' docs/progress-log.md` 快速定位。
 
 ## 目录
 
@@ -663,7 +665,7 @@
 ## 全仓清除本地路径 + 上传强制规定（2026-12-27）
 - **全量扫描**：1538 个已跟踪文件中 374 个涉及本地主机路径、共 896 处（Windows 盘符绝对路径、WSL `/mnt/<盘符>`、`/home/<用户名>`、`~/` 本地工作目录与私有用户名/工作区目录名）。
 - **清理**：全部替换为仓库相对路径、可移植环境变量或通用占位符（`<REPO>` / `<WORKSPACE>` / `<WORK>` / `<QEMU_BUILD>` / `<HOME>` / `<TEMP>` / `<FONTS>` / `<DOWNLOAD>`）；客户机固件内 `A:\B3000*.BIN` 路径、`$HOME/d300work` 可移植变量与代码转义/正则片段按豁免保留。复扫 0 处本地主机路径。
-- **强制规定**：新增 [`NO_LOCAL_PATHS.md`](NO_LOCAL_PATHS.md) 与确定性闸门 `qemu-fr/tools/check_local_paths.py`（正反对照均 PASS：全仓 0 处；负对照注入 `/mnt/<盘符>/...` 正确拦截 rc=1），给出可选 pre-commit 安装命令；README(.en) 文档索引与 KNOWN_ISSUES 基线同步引用。以后上传/提交文件须先跑该脚本至 PASS。
+- **强制规定**：新增 上传硬性规定文档（当时单独维护，后于 2026-12-29 合并入 [`UPLOAD_RULES.md`](UPLOAD_RULES.md)）与确定性闸门 `qemu-fr/tools/check_local_paths.py`（正反对照均 PASS：全仓 0 处；负对照注入 `/mnt/<盘符>/...` 正确拦截 rc=1），给出可选 pre-commit 安装命令；README(.en) 文档索引与 KNOWN_ISSUES 基线同步引用。以后上传/提交文件须先跑该脚本至 PASS。
 - **验证**：`py_compile` 382 个 .py 0 语法错误、`bash -n` 129 个 .sh 0 语法错误、文档相对链接 808 条仅 1 处既有历史断链（`03-frbox.md`→`02-findings.md`）、`check_local_paths.py` PASS（1540 文件 0 处）；`gate_all.sh` 末尾 QEMU 候选路径由硬编码家目录改为 `$HOME/qemu/build-fr/qemu-system-fr`（可移植）。
 
 ## Round 69（2026-12-27，第三方独立 FR 实现交叉校验，加固 Oracle↔QEMU 共模边界）
@@ -685,7 +687,7 @@
 ## 上传硬性规定增补：每次上传必须同步更新 README（2026-12-27）
 - 用户要求「每次更新上传到 GitHub 都是更新 README，写死在规定里面」，与既有「禁止本地路径」并列为两条上传硬性规定，统一固化于 [`UPLOAD_RULES.md`](UPLOAD_RULES.md)。
 - **规定 1**：每次提交/推送必须同步更新 `README.md`（及 `README.en.md`）「当前状态」段与文档计数，遵循「README 不随轮次膨胀」。
-- **规定 2**：任何上传文件不得涉及本地主机路径（见 [`NO_LOCAL_PATHS.md`](NO_LOCAL_PATHS.md) 口径与豁免）。
+- **规定 2**：任何上传文件不得涉及本地主机路径（见 [`UPLOAD_RULES.md`](UPLOAD_RULES.md)「规定 2 完整口径」）。
 - **确定性闸门** `qemu-fr/tools/check_upload_rules.py`：提交前检查待提交集合是否含 `README.md` + 变更文件 0 处本地路径；`--mode head` 复核最近提交。正反对照通过（仅加脚本未改 README 时 `FAIL [规定1]` rc=1；补齐 README 后两条 PASS）。
 - 同步 README(.en) 当前状态段与文档索引、KNOWN_ISSUES 基线、项目 MEMORY.md、云记忆与每小时定时任务 prompt。
 
@@ -849,7 +851,7 @@
 - **仍开放**：BSM（`0x3F0..0x3FF`）与 DISPATCH PRIO（`0x3F4..0x3FF`）MMIO 重叠，解耦后默认均关、同时启用属配置冲突需二选一，非默认路径行为；无新增一手规格模型。
 ## Round 90（2026-12-28）：修复 gate_all.sh 报错根因（脱敏字面量 <WORK> → 可移植路径）
 - **根因**：2026-12-27 全仓脱敏把可执行代码里的真实工作目录路径直接替换成字面量 `<WORK>`，`os.path.expanduser("<WORK>/...")` 无 `~` 故原样返回 `<WORK>/...`，导致 `probe_natural_fat32.py:49` 等找不到 `B3000112.bin` 及工作目录；并非缺少固件（仓库 `data/B3000112.bin` SHA-256 `5fe04aa17f9cdeb3d7510b97b67414ee6f0a8286d39ce6920778b202860e8d61` 与 [d300-112b-v3](https://github.com/Pinksert/D300-64GB-FAT32-analysis/releases/tag/d300-112b-v3) 发布一致）。
-- **修复**：109 个脚本/探针共 167 处可执行 `<WORK>` 字面量改为可移植路径——固件 `B3000112.bin` 默认指向仓库 `data/B3000112.bin`（保留 `BIOS` 覆盖），工作目录改 `D300_WORK` 环境变量（默认 `$HOME/d300work`，`NO_LOCAL_PATHS.md` 可移植豁免）；`.sh` 内带引号 heredoc 的 Python 用 `os.environ.get("D300_WORK", ...)` 而非 `$D300_WORK`（避免不展开）；注释/文档字符串中的 `<WORK>` 占位符保留。
+- **修复**：109 个脚本/探针共 167 处可执行 `<WORK>` 字面量改为可移植路径——固件 `B3000112.bin` 默认指向仓库 `data/B3000112.bin`（保留 `BIOS` 覆盖），工作目录改 `D300_WORK` 环境变量（默认 `$HOME/d300work`，`UPLOAD_RULES.md` 可移植豁免）；`.sh` 内带引号 heredoc 的 Python 用 `os.environ.get("D300_WORK", ...)` 而非 `$D300_WORK`（避免不展开）；注释/文档字符串中的 `<WORK>` 占位符保留。
 - **GitHub 来源链接**：在 `probe_natural_fat32.py`（含缺失固件报错提示）、`probe_reset_devices.py`、`results/round2_logs/run_baseline.sh`、`KNOWN_ISSUES.md` §四固件表把 `B3000112.bin` 来源链接到 `https://github.com/Pinksert/D300-64GB-FAT32-analysis/releases/tag/d300-112b-v3`。
 - **验证**：受影响 gate 维度全绿（probe_natural_fat32 64 项、probe_reset_devices 26 项、coverage_ledger 168/168、insn_diff 2624/2624、branch_diff 320/320、probe_lcd/done/dev5c 反向对照 PASS）；全仓 `py_compile` 404 .py 0 错误、`bash -n` 130 .sh 0 错误、heredoc Python 语法 OK；`check_local_paths.py` 0 处、`check_upload_rules.py` 两规定 PASS；文档链接仅既有历史 1 处断链。按约定未跑全量 `gate_all.sh`。
 ## Round 91（2026-12-28）：CF 热路径 getenv 缓存与 A3 探针可移植性修复（2 文件）
@@ -1183,3 +1185,10 @@
 - **改动**：`KNOWN_ISSUES.md` 由 462 行 / 157.9 KB 精简为 397 行 / 57.4 KB；§一.1 的 Round 48–136 逐轮明细与旧「最近提交」长记录移入 `docs/archive/known-issues-open-issue-details-r48-r136.md`（整理前原文快照，逐字保留、仅改写相对链接前缀）；§一.1 收敛为当前链路结论、最新阻塞与 7 条可选点子项；基线「最近提交」压缩为 Round 136 单行摘要并保留前序 135/134/133 摘要；同步修正旧审计计数（`300` 探针 / `75` WARN、`device_vars=259`/`undocumented_device=35`）、专题报告计数（`287` 篇、`artifacts/` `r3_*`–`r136_*`）与「断言与边界审计」历史行。
 - **索引**：更新 `README.md` / `README.en.md` 当前状态段、`docs/README.md` 归档表与 `KNOWN_ISSUES.md` §五历史归档入口。
 - **校验**：`KNOWN_ISSUES.md` 与新归档相对链接 191/191 存在；`check_upload_rules.py` PASS；未重跑全量 `gate_all.sh`（无代码变更）。
+
+## 文档整理（2026-12-29）docs/ 目录合并与索引重建
+
+- **类型**：纯文档整理，不改代码、探针、环境变量或 gate 行为。
+- **合并**：`b3000112-diff-audit.md` 合并入 `cf-fw-update-chain.md` 附录 A（同时修复 4 处字面量 `\n` 换行）；`NO_LOCAL_PATHS.md` 合并入 `UPLOAD_RULES.md`「规定 2 完整口径」；`expeed-blocker.md` 与 `transition-plan.md` 合并为 `docs/archive/early-design-notes.md`。
+- **索引**：重写 `docs/README.md` 为「活跃文档 / 历史归档 / 相关入口」三段，补列 `d300-open-source-references.md`、`ghidra-reconstruction.md`、`progress-log.md`、`UPLOAD_RULES.md`；`progress-log.md` 标题更新为 Round 2–136 并补阅读提示；根目录 `README.md` / `README.en.md` 文档索引与状态段同步。
+- **引用更新**：`data/README.md`、`qemu-fr/docs/realos-dispatch.md`、`scripts/check-oracle-frozen.sh`、`qemu-fr/tools/check_upload_rules.py`、`qemu-fr/tools/clean_gate_cache.sh` 及本文件历史条目统一指向合并后的规范/归档文件。
