@@ -1,0 +1,236 @@
+{
+  "round": 133,
+  "source": "KNOWN_ISSUES.md §1 P1 — [0x3F0EA]/[0x3F0EB] natural writers and bit2 gate chain: 52/44 ldi:20 refs; EB six-site mask sequence borl#8/bandh#D/bandh#E/borh#2/borh#4/bandl#B => (v&0x83)|0x68 (0x00->0x08->0x28->0x68->0x68); EA four writes 0x8257E/0x825C6/0x825E0/0x82600 (plan B handshake 0x00->0x10->0x30, pure default only two clears); gate 0x8155A btstl#8 [0x3F7B5].bit3 chooses 0x81566 clear bit2 vs 0x8156C set bit2; 0x816A8 btstl#4 routes 0x68 -> 0x816BC error; [0x3F7B5] copied from [0x3FDF6+1]=0 by 0x99702/0x99782; 0x3FDF6 block only BSS-cleared and never written at runtime",
+  "passed": 15,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态 S0：A 镜像线性解码 233072 条",
+      "pass": true,
+      "detail": "{\"n\": 233072}"
+    },
+    {
+      "name": "静态 S1：全镜像立即数等于 0x3F0EA 恰 52 处、等于 0x3F0EB 恰 44 处，全为 ldi:20",
+      "pass": true,
+      "detail": "{\"ea\": 52, \"eb\": 44, \"ea_non_ldi\": [], \"eb_non_ldi\": []}"
+    },
+    {
+      "name": "静态 S2：0x3F0EA 写段四站点 0x8257E bandl#D(0xFD 清 bit1) / 0x825C6 bandl#7(0xF7 清 bit3) / 0x825E0 borh#1(0x10 置 bit4) / 0x82600 borh#2(0x20 置 bit5)，前导 0x82574 ldi #0x3F0EA,r8",
+      "pass": true,
+      "detail": "{\"obs\": [[\"bandl\", 13, 253], [\"bandl\", 7, 247], [\"borh\", 1, 16], [\"borh\", 2, 32]]}"
+    },
+    {
+      "name": "静态 S3：0x3F0EB 写段六站点 = 0x8134A borl#8(0x08 置 bit3) / 0x817B0 bandh#D(0xDF 清 bit5) / 0x817B6 bandh#E(0xEF 清 bit4) / 0x817E4 borh#2(0x20 置 bit5) / 0x814BA borh#4(0x40 置 bit6) / 0x81566 bandl#B(0xFB 清 bit2)；入口 0x81342 ldi #0x3F0EA,r9 + mov r9,r0 + add #1,r0",
+      "pass": true,
+      "detail": "{\"obs\": [[\"borl\", 8, 8], [\"bandh\", 13, 223], [\"bandh\", 14, 239], [\"borh\", 2, 32], [\"borh\", 4, 64], [\"bandl\", 11, 251]]}"
+    },
+    {
+      "name": "静态 S4：0x8155A ldi #0x3F7B5,r0 + 0x8155E btstl #8(掩码 0x08) + 0x81560 bne:d->0x8156A；延迟槽 0x81562 mov r8,r0；bit3=0 路径 0x81564 add#1 + 0x81566 bandl#B(0xFB 清 bit2) + bra->0x8156E；bit3=1 路径 0x8156A add#1 + 0x8156C borl#4(0x04 置 bit2)",
+      "pass": true,
+      "detail": "{\"bne_target\": \"0x8156a\", \"bra_target\": \"0x8156e\"}"
+    },
+    {
+      "name": "静态 S5：0x816A4 mov r8,r0（r8=0x3F0EA）+ 0x816A6 add#1 + 0x816A8 btstl#4(掩码 0x04) + 0x816AA beq->0x816BC；bit2=1 走 0x816AC ldi #0x3F411 + 0x816B0 btsth#1(0x10)",
+      "pass": true,
+      "detail": "{\"beq_target\": \"0x816bc\"}"
+    },
+    {
+      "name": "静态 S6：0x3F7B5 两处自然拷贝链（0x0996F6..0x099702、0x099776..0x099782）均 ldi #0x3FDF6,r5 + ldi #1,r13 + ldub [r13+r5] -> ldi #0x3F7B5,r4 + stb [r4]（源=[0x3FDF7]）",
+      "pass": true,
+      "detail": "{\"obs\": [true, true]}"
+    },
+    {
+      "name": "纯函数 S7：六掩码复合变换 == (v & 0x83) | 0x68（256 值全一致，像集 8）；v=0 -> 0x68、v=0x04（bit2 被清）-> 0x68、v=0x68 -> 0x68、v=0xFF -> 0xEB -> 非恒真",
+      "pass": true,
+      "detail": "{\"mism\": 0, \"v0\": \"0x68\", \"v4\": \"0x68\", \"vff\": \"0xeb\"}"
+    },
+    {
+      "name": "纯函数 S8：gate_eb(0x68,b) 按 b&0x08 分半（128 置 bit2 -> 0x6C / 128 清 bit2 -> 0x68）；caller_eb_route(0x68)=err_816bc、caller_eb_route(0x6C)=check_3f411，256 值各 128/128",
+      "pass": true,
+      "detail": "{\"sets\": 128, \"clrs\": 128, \"route_err\": 128, \"route_ok\": 128}"
+    },
+    {
+      "name": "动态 D1（方案 B G1+G2，46 s，b_count>=60）：stw 0x3F0EA len2 恰 EB 六写 [0x8134A/0x817B0/0x817B6/0x817E4/0x814BA/0x81566] 0x00->0x08->0x28->0x68->0x68 与 EA 四写 [0x8257E/0x825C6/0x825E0/0x82600] 0x00->0x10->0x30（仅 BSS 4B 0->0）",
+      "pass": true,
+      "detail": "{\"phase\": \"spi\", \"b_count\": 375, \"eb\": [[\"0x8134a\", \"0x0\", \"0x8\"], [\"0x817b0\", \"0x8\", \"0x8\"], [\"0x817b6\", \"0x8\", \"0x8\"], [\"0x817e4\", \"0x8\", \"0x28\"], [\"0x814ba\", \"0x28\", \"0x68\"], [\"0x81566\", \"0x68\", \"0x68\"]], \"ea\": [[\"0x8257e\", \"0x0\", \"0x0\"], [\"0x825c6\", \"0x0\", \"0x0\"], [\"0x825e0\", \"0x0\", \"0x10\"], [\"0x82600\", \"0x10\", \"0x30\"]]}"
+    },
+    {
+      "name": "动态 D2（纯默认 35 s，b_count>=60）：stw 0x3F0EA len2 仍 EB 六写 0x68，但 EA 仅两清零 0x8257E/0x825C6（0->0），无 0x825E0/0x82600 握手写 → 方案 B 差异非恒真",
+      "pass": true,
+      "detail": "{\"phase\": \"spi\", \"b_count\": 83, \"eb_n\": 6, \"ea\": [[\"0x8257e\", \"0x0\", \"0x0\"], [\"0x825c6\", \"0x0\", \"0x0\"]]}"
+    },
+    {
+      "name": "动态 D3（方案 B 46 s）：stw 0x3F7B5 len1 非 BSS 写恰两处 0x099702/0x099782，均 old=0x00/new=0x00 -> bit3 保持 0（取自 [0x3FDF7]=0）",
+      "pass": true,
+      "detail": "{\"phase\": \"spi\", \"b_count\": 375, \"gw\": [[\"0x99702\", 0, 0], [\"0x99782\", 0, 0]]}"
+    },
+    {
+      "name": "动态 D4（纯默认 35 s）：stw 0x3F7B5 len1 非 BSS 仅 0x099702 一条 0->0，无 0x099782 -> 两个拷贝点均写 0，门字节无自然非零来源",
+      "pass": true,
+      "detail": "{\"phase\": \"spi\", \"b_count\": 83, \"gw\": [[\"0x99702\", 0, 0]]}"
+    },
+    {
+      "name": "动态 D5（方案 B 46 s）：stw 0x3FDF6 len8 仅 0x080518 BSS 4B 清零（覆盖 0x3FDF6..FD），无任何运行期写者 -> 源块保持全 0，[0x3FDF7]=0",
+      "pass": true,
+      "detail": "{\"phase\": \"spi\", \"b_count\": 375, \"stw\": [[\"0x80518\", \"0x3fdf4\", 4, 0, 0], [\"0x80518\", \"0x3fdf8\", 4, 0, 0], [\"0x80518\", \"0x3fdfc\", 4, 0, 0]]}"
+    },
+    {
+      "name": "纯函数汇总：D1/D2 末态 EB=0x68、D3 门字节 bit3=0、D5 源块无运行期写者 → 模型 gate_eb(0x68,0)=0x68 -> caller_eb_route=err_816bc；反事实 gate_byte=0x08 则 gate_eb(0x68,0x08)=0x6C -> check_3f411；D1 含 G2 握手写而 D2 不含",
+      "pass": true,
+      "detail": "{\"eb1\": \"0x68\", \"eb2\": \"0x68\", \"gate_b\": 0, \"d5_pcs\": [\"0x80518\"]}"
+    }
+  ],
+  "static": {
+    "ref_counts": {
+      "ea": 52,
+      "eb": 44
+    },
+    "eb_v0": "0x68",
+    "eb_v4": "0x68",
+    "gate_sets": 128,
+    "route_err": 128
+  },
+  "dynamic": {
+    "d1": {
+      "phase": "spi",
+      "b_count": 375,
+      "eb": [
+        [
+          "0x8134a",
+          0,
+          8
+        ],
+        [
+          "0x817b0",
+          8,
+          8
+        ],
+        [
+          "0x817b6",
+          8,
+          8
+        ],
+        [
+          "0x817e4",
+          8,
+          40
+        ],
+        [
+          "0x814ba",
+          40,
+          104
+        ],
+        [
+          "0x81566",
+          104,
+          104
+        ]
+      ],
+      "ea": [
+        [
+          "0x8257e",
+          0,
+          0
+        ],
+        [
+          "0x825c6",
+          0,
+          0
+        ],
+        [
+          "0x825e0",
+          0,
+          16
+        ],
+        [
+          "0x82600",
+          16,
+          48
+        ]
+      ]
+    },
+    "d2": {
+      "phase": "spi",
+      "b_count": 83,
+      "eb": [
+        [
+          "0x8134a",
+          0,
+          8
+        ],
+        [
+          "0x817b0",
+          8,
+          8
+        ],
+        [
+          "0x817b6",
+          8,
+          8
+        ],
+        [
+          "0x817e4",
+          8,
+          40
+        ],
+        [
+          "0x814ba",
+          40,
+          104
+        ],
+        [
+          "0x81566",
+          104,
+          104
+        ]
+      ],
+      "ea": [
+        [
+          "0x8257e",
+          0,
+          0
+        ],
+        [
+          "0x825c6",
+          0,
+          0
+        ]
+      ]
+    },
+    "d3": {
+      "phase": "spi",
+      "b_count": 375,
+      "gw": [
+        [
+          "0x99702",
+          0,
+          0
+        ],
+        [
+          "0x99782",
+          0,
+          0
+        ]
+      ]
+    },
+    "d4": {
+      "phase": "spi",
+      "b_count": 83,
+      "gw": [
+        [
+          "0x99702",
+          0,
+          0
+        ]
+      ]
+    },
+    "d5": {
+      "phase": "spi",
+      "b_count": 375,
+      "n_stw": 3,
+      "pcs": [
+        "0x80518"
+      ]
+    }
+  }
+}
