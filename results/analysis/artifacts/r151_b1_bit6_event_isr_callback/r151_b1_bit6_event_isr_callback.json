@@ -1,0 +1,1522 @@
+{
+  "round": 151,
+  "source": "user continuation '继续推进双固件联动' on KNOWN_ISSUES.md §1 P1; static exhaustive [0xB1] bit6 writer audit + 15 s diagnostic counterfactual",
+  "summary": "R151 proves [0xB1] bit6 has no firmware setter via 233,072 decoded instructions: 35 immediate 0xB1 refs, 34 direct bit/RMW ops, 0 borh/beorh u4=4; RMWs only clear bits or set bits 0/1/4 (AF436/E1B94 clear bit6 and arm bit4; ISR 0x812C2 clears bit6). 0xB0+1 derived RMWs (0xA8F5C/0xA92F0/0xA9568/0xA95F2/0xA9616) also only clear bits. So bit6 is an external event latch symmetric to bit7. Diagnostic counterfactual: synthetic vec0x3E event with set-mask 0x0050 at 0xADEB6 after AF436 registration makes ISR 0x812A6 hit 7 times (first step 2788774746 vs AF436 first step 2795528640), 0x812CC->0xAE08A->0xAE0F6->0xAF4A6->0xAF4CC/0xAF4D2 hit 7/7/7/7/7/7 times; dumps [0x3F0E0]=0x000AE08A, [0x44C90]=0x20 before / 0x30 after, [0x44C92]=0x81, [0x458F0]=0x01, [0xB1]=0x73 at ISR entry. Baseline G1 has ISR 2 early hits and 0 callback hits. Task1 still G1 (0x81624=0) and G6 writers 0: diagnostic counterfactual only, not natural linkage; no C/H change, no new env, no RAM write.",
+  "passed": 13,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态 S0：A3000111.bin 解码 233,072 条指令；ISR 0x812A6 读 [0x3F0E0]，0x812B2/0x812BA 测 [0xB1] bit6/bit4，0x812C2 bandh u4=11 清 bit6，0x812CC call r0；0xAF436 注册 [0x3F0E0] 并以 0xAF46E bandh u4=11 清 bit6、0xAF470/472 置 bit4/bit0；0xAE08A 高 nibble=2 路径在 0xAE0FE 调 0xAF4A6，0xAF4CC/0xAF4D2 置位",
+      "pass": true,
+      "detail": "{\"insns\": 233072, \"isr\": \"0x812A6\", \"reg\": \"0xAF436\", \"callback\": \"0xAE08A\", \"setter\": \"0xAF4A6\"}"
+    },
+    {
+      "name": "静态 S1：立即数 0xB1 共 35 处，其中 50 处紧跟 [0xB1] 位测试/RMW（RMW 31 条）；RMW 可置位集合=[0, 1, 4]（仅 0/1/4），可清位集合=[0, 1, 2, 3, 4, 5, 6, 7]（含 6）；无 borh/beorh u4=4（置 bit6）",
+      "pass": true,
+      "detail": "{\"imm_b1\": 35, \"direct_ops\": 50, \"rmw_direct\": 31, \"set_bits\": [0, 1, 4], \"clear_bits\": [0, 1, 2, 3, 4, 5, 6, 7], \"set6\": []}"
+    },
+    {
+      "name": "静态 S2：ldi 0xB0 + mov/add u4=1 间接 [0xB1] 访问 7 处（0xA8F5C/0xA92F0/0xA9568/0xA95F2/0xA9616 等），全部为 bandh/bandl 清位，无置 bit6 指令",
+      "pass": true,
+      "detail": "{\"ops\": [[\"0xa8278\", \"0xa8290\", \"bandh\", 7], [\"0xa8f5c\", \"0xa8f64\", \"bandh\", 7], [\"0xa92f0\", \"0xa930c\", \"bandh\", 13], [\"0xa93b4\", \"0xa93d4\", \"bandh\", 13], [\"0xa9568\", \"0xa9570\", \"bandh\", 13], [\"0xa95f2\", \"0xa95fa\", \"bandh\", 13], [\"0xa9616\", \"0xa961e\", \"bandh\", 13]], \"set6\": [], \"bad\": []}"
+    },
+    {
+      "name": "静态 S3：0xAF436（0xAF46E 清 bit6、0xAF470/472 置 bit4/bit0）、0xE1B94（0xE1B98/9A/9C 清 bit4/bit0/bit6，0xE1BC6/BC8 置 bit0/bit4）、0xAF476 清理（0xAF490/92/94 清 bit0/4/6）均不置 bit6；ISR 0x812C2 清 ch0 bit6、0x812E6 清 ch1 bit7",
+      "pass": true,
+      "detail": "{\"af436\": \"clear6/set4+0\", \"e1b94\": \"clear4+0+6/set0+4\", \"isr_clear\": \"bit6/bit7\"}"
+    },
+    {
+      "name": "动态 C1（15 s）：0xAF436 命中 7 次（首命中 r4=0x0xae08a，min steps=2795528640）；注入点 0xADEB6 命中 7 次；ISR 0x812A6 命中 7 次（min steps=2788774746 >2e9，远离基线早期 1.38e8 窗口），0x812B2 测 bit6 命中 7 次",
+      "pass": true,
+      "detail": "{\"af436\": 7, \"adeb6\": 7, \"812a6\": 7, \"812b2\": 7}"
+    },
+    {
+      "name": "动态 C2（15 s）：0x812CC call r0 命中 7 次（r0=0xae08a），回调 0xAE08A 命中 7 次，高 nibble=2 分支 0xAE0B2/0xAE0C2/0xAE0F6 命中 7/7/7 次，0xAF4A6 命中 7 次，0xAF4CC/0xAF4D2 命中 7/7 次",
+      "pass": true,
+      "detail": "{\"a_812cc_callback_call\": 7, \"a_ae08a_entry\": 7, \"a_ae0b2_nibble2\": 7, \"a_ae0c2_threshold\": 7, \"a_ae0f6_call_setup\": 7, \"a_af4a6_entry\": 7, \"a_af4cc_44c92_set\": 7, \"a_af4d2_458f0_set\": 7}"
+    },
+    {
+      "name": "动态 C3（15 s）：G6 三个写者 0xADFC2/0xAF6B6/0xB6664、G6 wait 0x8195E 与 0x81624（G1 返回后）全 0 命中；本轮只打通 ch0 回调→AF4A6 置位，Task1 仍在 G1，不宣称协议第二轮已恢复",
+      "pass": true,
+      "detail": "{\"a_adfc2_writer0\": 0, \"a_af6b6_writer1\": 0, \"a_b6664_writer2\": 0, \"a_8195e_g6_wait\": 0, \"a_81624_g1_after_wait\": 0}"
+    },
+    {
+      "name": "动态 C4（15 s 基线，R147 G1 原样）：ISR 0x812A6 仅命中 2 次（steps=[140906615, 140907925]，均 <1e9 且早于注册），0x812CC/0xAE08A/0xAF4A6 全 0；与 C1/C2 的注册后 7 次形成对照",
+      "pass": true,
+      "detail": "{\"isr\": 2, \"steps\": [140906615, 140907925], \"812cc\": 0, \"ae08a\": 0, \"af4a6\": 0}"
+    },
+    {
+      "name": "动态 M1（回调入口转储）：[0x3F0E0]=0x000ae08a；回调入口 [0x44C90..93]=0x20/0x00/0x02/0x04（高 nibble=2、bit3/bit0=0，[0x44C92] bit7=0/bit1=1，进入 AE08A nibble2 分支前）",
+      "pass": true,
+      "detail": "{\"slot\": 712842, \"44c90\": 32, \"44c92\": 2}"
+    },
+    {
+      "name": "动态 M2（转储 0x812B2）：[0xB0]=0x00、[0xB1]=0x73（bit6=1、bit4=1，注入事件同时置位 ch0 事件/使能）",
+      "pass": true,
+      "detail": "{\"b0\": 0, \"b1\": 115}"
+    },
+    {
+      "name": "动态 M3（转储 0xAF4D4=AF4D2 之后）：[0x44C90..93]=0x30/0x08/0x81/0x04（高 nibble=3、[0x44C92] bit7=1，证明 0xAF4CC 已置位）",
+      "pass": true,
+      "detail": "{\"44c90\": 48, \"44c92\": 129}"
+    },
+    {
+      "name": "动态 M4（转储 0xAF4D4）：[0x458F0]=0x01/[0x458F1]=0x08（bit0=1，0xAF4D2 borl u4=1 已执行）",
+      "pass": true,
+      "detail": "{\"458f0\": 1, \"458f1\": 8}"
+    },
+    {
+      "name": "汇总：静态证明 [0xB1] bit6 无固件置位写者（仅清位），为外部事件位；诊断反事实中注册后合成 ch0 事件使 ISR→0xAE08A→0xAF4A6 链执行 7 次并置 [0x44C92] bit7/[0x458F0] bit0，基线组 0 次；Task1/G6 写者仍未推进，非自然打通",
+      "pass": true,
+      "detail": "{\"failed\": []}"
+    }
+  ],
+  "data": {
+    "s0_entry_points": {
+      "insns": 233072,
+      "isr": "0x812A6",
+      "register": "0xAF436",
+      "callback": "0xAE08A",
+      "setter": "0xAF4A6"
+    },
+    "s1_direct_b1_ops": {
+      "imm_b1_sites": 35,
+      "direct_ops": [
+        {
+          "ldi_pc": "0x812ae",
+          "op_pc": "0x812b2",
+          "mn": "btsth",
+          "u4": 4,
+          "mask": "0x0"
+        },
+        {
+          "ldi_pc": "0x812b6",
+          "op_pc": "0x812ba",
+          "mn": "btsth",
+          "u4": 1,
+          "mask": "0x0"
+        },
+        {
+          "ldi_pc": "0x812be",
+          "op_pc": "0x812c2",
+          "mn": "bandh",
+          "u4": 11,
+          "mask": "0xb0"
+        },
+        {
+          "ldi_pc": "0x812d2",
+          "op_pc": "0x812d6",
+          "mn": "btsth",
+          "u4": 8,
+          "mask": "0x0"
+        },
+        {
+          "ldi_pc": "0x812da",
+          "op_pc": "0x812de",
+          "mn": "btsth",
+          "u4": 2,
+          "mask": "0x0"
+        },
+        {
+          "ldi_pc": "0x812e2",
+          "op_pc": "0x812e6",
+          "mn": "bandh",
+          "u4": 7,
+          "mask": "0x70"
+        },
+        {
+          "ldi_pc": "0xaf46a",
+          "op_pc": "0xaf46e",
+          "mn": "bandh",
+          "u4": 11,
+          "mask": "0xb0"
+        },
+        {
+          "ldi_pc": "0xaf46a",
+          "op_pc": "0xaf470",
+          "mn": "borh",
+          "u4": 1,
+          "mask": "0x10"
+        },
+        {
+          "ldi_pc": "0xaf46a",
+          "op_pc": "0xaf472",
+          "mn": "borl",
+          "u4": 1,
+          "mask": "0x1"
+        },
+        {
+          "ldi_pc": "0xaf48c",
+          "op_pc": "0xaf490",
+          "mn": "bandl",
+          "u4": 14,
+          "mask": "0xe"
+        },
+        {
+          "ldi_pc": "0xaf48c",
+          "op_pc": "0xaf492",
+          "mn": "bandh",
+          "u4": 14,
+          "mask": "0xe0"
+        },
+        {
+          "ldi_pc": "0xaf48c",
+          "op_pc": "0xaf494",
+          "mn": "bandh",
+          "u4": 11,
+          "mask": "0xb0"
+        },
+        {
+          "ldi_pc": "0xe1b94",
+          "op_pc": "0xe1b98",
+          "mn": "bandh",
+          "u4": 14,
+          "mask": "0xe0"
+        },
+        {
+          "ldi_pc": "0xe1b94",
+          "op_pc": "0xe1b9a",
+          "mn": "bandl",
+          "u4": 14,
+          "mask": "0xe"
+        },
+        {
+          "ldi_pc": "0xe1b94",
+          "op_pc": "0xe1b9c",
+          "mn": "bandh",
+          "u4": 11,
+          "mask": "0xb0"
+        },
+        {
+          "ldi_pc": "0xe1bc2",
+          "op_pc": "0xe1bc6",
+          "mn": "borl",
+          "u4": 1,
+          "mask": "0x1"
+        },
+        {
+          "ldi_pc": "0xe1bc2",
+          "op_pc": "0xe1bc8",
+          "mn": "borh",
+          "u4": 1,
+          "mask": "0x10"
+        },
+        {
+          "ldi_pc": "0xf37ba",
+          "op_pc": "0xf37be",
+          "mn": "bandh",
+          "u4": 13,
+          "mask": "0xd0"
+        },
+        {
+          "ldi_pc": "0xf37ba",
+          "op_pc": "0xf37c0",
+          "mn": "bandl",
+          "u4": 13,
+          "mask": "0xd"
+        },
+        {
+          "ldi_pc": "0xf37ba",
+          "op_pc": "0xf37c2",
+          "mn": "bandh",
+          "u4": 7,
+          "mask": "0x70"
+        },
+        {
+          "ldi_pc": "0xf37d6",
+          "op_pc": "0xf37da",
+          "mn": "borl",
+          "u4": 2,
+          "mask": "0x2"
+        },
+        {
+          "ldi_pc": "0xf37e0",
+          "op_pc": "0xf37e4",
+          "mn": "btsth",
+          "u4": 8,
+          "mask": "0x0"
+        },
+        {
+          "ldi_pc": "0xf37e8",
+          "op_pc": "0xf37ec",
+          "mn": "bandl",
+          "u4": 13,
+          "mask": "0xd"
+        },
+        {
+          "ldi_pc": "0xf37e8",
+          "op_pc": "0xf37ee",
+          "mn": "bandh",
+          "u4": 7,
+          "mask": "0x70"
+        },
+        {
+          "ldi_pc": "0xf38c0",
+          "op_pc": "0xf38c4",
+          "mn": "btsth",
+          "u4": 8,
+          "mask": "0x0"
+        },
+        {
+          "ldi_pc": "0xf3918",
+          "op_pc": "0xf391c",
+          "mn": "btsth",
+          "u4": 8,
+          "mask": "0x0"
+        },
+        {
+          "ldi_pc": "0xf3cc2",
+          "op_pc": "0xf3cc6",
+          "mn": "btsth",
+          "u4": 8,
+          "mask": "0x0"
+        },
+        {
+          "ldi_pc": "0xf3cd0",
+          "op_pc": "0xf3cd4",
+          "mn": "btsth",
+          "u4": 8,
+          "mask": "0x0"
+        },
+        {
+          "ldi_pc": "0xf86fc",
+          "op_pc": "0xf8700",
+          "mn": "btsth",
+          "u4": 8,
+          "mask": "0x0"
+        },
+        {
+          "ldi_pc": "0xf8726",
+          "op_pc": "0xf872a",
+          "mn": "btsth",
+          "u4": 8,
+          "mask": "0x0"
+        },
+        {
+          "ldi_pc": "0xf879a",
+          "op_pc": "0xf879e",
+          "mn": "btsth",
+          "u4": 8,
+          "mask": "0x0"
+        },
+        {
+          "ldi_pc": "0xf87c6",
+          "op_pc": "0xf87ca",
+          "mn": "bandh",
+          "u4": 13,
+          "mask": "0xd0"
+        },
+        {
+          "ldi_pc": "0xf87c6",
+          "op_pc": "0xf87cc",
+          "mn": "bandl",
+          "u4": 13,
+          "mask": "0xd"
+        },
+        {
+          "ldi_pc": "0xf87c6",
+          "op_pc": "0xf87ce",
+          "mn": "bandh",
+          "u4": 7,
+          "mask": "0x70"
+        },
+        {
+          "ldi_pc": "0xf87e2",
+          "op_pc": "0xf87e6",
+          "mn": "borl",
+          "u4": 2,
+          "mask": "0x2"
+        },
+        {
+          "ldi_pc": "0xf87ec",
+          "op_pc": "0xf87f0",
+          "mn": "btsth",
+          "u4": 8,
+          "mask": "0x0"
+        },
+        {
+          "ldi_pc": "0xf87f4",
+          "op_pc": "0xf87f8",
+          "mn": "bandl",
+          "u4": 13,
+          "mask": "0xd"
+        },
+        {
+          "ldi_pc": "0xf87f4",
+          "op_pc": "0xf87fa",
+          "mn": "bandh",
+          "u4": 7,
+          "mask": "0x70"
+        },
+        {
+          "ldi_pc": "0xf88a4",
+          "op_pc": "0xf88a8",
+          "mn": "btsth",
+          "u4": 8,
+          "mask": "0x0"
+        },
+        {
+          "ldi_pc": "0xfb7ba",
+          "op_pc": "0xfb7be",
+          "mn": "bandh",
+          "u4": 13,
+          "mask": "0xd0"
+        },
+        {
+          "ldi_pc": "0xfb7ba",
+          "op_pc": "0xfb7c0",
+          "mn": "bandl",
+          "u4": 13,
+          "mask": "0xd"
+        },
+        {
+          "ldi_pc": "0xfb7ba",
+          "op_pc": "0xfb7c2",
+          "mn": "bandh",
+          "u4": 7,
+          "mask": "0x70"
+        },
+        {
+          "ldi_pc": "0xfb7d6",
+          "op_pc": "0xfb7da",
+          "mn": "borl",
+          "u4": 2,
+          "mask": "0x2"
+        },
+        {
+          "ldi_pc": "0xfb7e0",
+          "op_pc": "0xfb7e4",
+          "mn": "btsth",
+          "u4": 8,
+          "mask": "0x0"
+        },
+        {
+          "ldi_pc": "0xfb7e8",
+          "op_pc": "0xfb7ec",
+          "mn": "bandl",
+          "u4": 13,
+          "mask": "0xd"
+        },
+        {
+          "ldi_pc": "0xfb7e8",
+          "op_pc": "0xfb7ee",
+          "mn": "bandh",
+          "u4": 7,
+          "mask": "0x70"
+        },
+        {
+          "ldi_pc": "0xfb8c0",
+          "op_pc": "0xfb8c4",
+          "mn": "btsth",
+          "u4": 8,
+          "mask": "0x0"
+        },
+        {
+          "ldi_pc": "0xfb918",
+          "op_pc": "0xfb91c",
+          "mn": "btsth",
+          "u4": 8,
+          "mask": "0x0"
+        },
+        {
+          "ldi_pc": "0xfbcc2",
+          "op_pc": "0xfbcc6",
+          "mn": "btsth",
+          "u4": 8,
+          "mask": "0x0"
+        },
+        {
+          "ldi_pc": "0xfbcd0",
+          "op_pc": "0xfbcd4",
+          "mn": "btsth",
+          "u4": 8,
+          "mask": "0x0"
+        }
+      ],
+      "rmw_count": 31,
+      "set_bits": [
+        0,
+        1,
+        4
+      ],
+      "clear_bits": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "set_bit6_count": 0
+    },
+    "s2_b0_derived_b1_ops": {
+      "ops": [
+        {
+          "ldi_pc": "0xa8278",
+          "op_pc": "0xa8290",
+          "mn": "bandh",
+          "u4": 7,
+          "mask": "0x70"
+        },
+        {
+          "ldi_pc": "0xa8f5c",
+          "op_pc": "0xa8f64",
+          "mn": "bandh",
+          "u4": 7,
+          "mask": "0x70"
+        },
+        {
+          "ldi_pc": "0xa92f0",
+          "op_pc": "0xa930c",
+          "mn": "bandh",
+          "u4": 13,
+          "mask": "0xd0"
+        },
+        {
+          "ldi_pc": "0xa93b4",
+          "op_pc": "0xa93d4",
+          "mn": "bandh",
+          "u4": 13,
+          "mask": "0xd0"
+        },
+        {
+          "ldi_pc": "0xa9568",
+          "op_pc": "0xa9570",
+          "mn": "bandh",
+          "u4": 13,
+          "mask": "0xd0"
+        },
+        {
+          "ldi_pc": "0xa95f2",
+          "op_pc": "0xa95fa",
+          "mn": "bandh",
+          "u4": 13,
+          "mask": "0xd0"
+        },
+        {
+          "ldi_pc": "0xa9616",
+          "op_pc": "0xa961e",
+          "mn": "bandh",
+          "u4": 13,
+          "mask": "0xd0"
+        }
+      ],
+      "set_bit6_count": 0,
+      "non_clear_ops": []
+    },
+    "s3_register_clear_semantics": {
+      "af436": "0xAF46E bandh u4=11 clear bit6; 0xAF470 borh u4=1 set bit4; 0xAF472 borl u4=1 set bit0",
+      "e1b94": "0xE1B98/9A/9C clear bit4/bit0/bit6; 0xE1BC6/BC8 set bit0/bit4",
+      "af476_cleanup": "0xAF490/92/94 clear bit0/4/6",
+      "isr_clear": "0x812C2 bandh u4=11 clear bit6; 0x812E6 bandh u4=7 clear bit7"
+    },
+    "causal_runs": {
+      "a_af436_register": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 329,
+        "hits": 7,
+        "first_steps": 2795528640,
+        "first": {
+          "0": "0x0",
+          "1": "0x4",
+          "2": "0x4",
+          "3": "0xffffffc7",
+          "4": "0xae08a",
+          "5": "0x2",
+          "6": "0x44c90",
+          "7": "0x2",
+          "8": "0x44c90",
+          "9": "0x0",
+          "10": "0x3faed",
+          "11": "0x0",
+          "12": "0xaf436",
+          "13": "0x4e",
+          "14": "0x46b80",
+          "15": "0x46b7c"
+        }
+      },
+      "a_adeb6_inject_site": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 329,
+        "hits": 7,
+        "first_steps": 4117794218,
+        "first": {
+          "0": "0xb1",
+          "1": "0x20",
+          "2": "0x4",
+          "3": "0xffffffc7",
+          "4": "0xae08a",
+          "5": "0x2",
+          "6": "0x44c90",
+          "7": "0x2",
+          "8": "0x44c90",
+          "9": "0x46b80",
+          "10": "0x3faed",
+          "11": "0x0",
+          "12": "0xadeb6",
+          "13": "0x2",
+          "14": "0x46b80",
+          "15": "0x46b7c"
+        }
+      },
+      "a_812a6_isr": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 327,
+        "hits": 7,
+        "first_steps": 2788774746,
+        "first": {
+          "0": "0xb1",
+          "1": "0x20",
+          "2": "0x4",
+          "3": "0xffffffc7",
+          "4": "0x3f0e0",
+          "5": "0x2",
+          "6": "0x44c90",
+          "7": "0x2",
+          "8": "0x44c90",
+          "9": "0x46b80",
+          "10": "0x3faed",
+          "11": "0x0",
+          "12": "0xadeb6",
+          "13": "0x2",
+          "14": "0x46b80",
+          "15": "0x4612c"
+        }
+      },
+      "a_812b2_bit6_test": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 329,
+        "hits": 7,
+        "first_steps": 2667159115,
+        "first": {
+          "0": "0xb1",
+          "1": "0x20",
+          "2": "0x4",
+          "3": "0xffffffc7",
+          "4": "0x3f0e0",
+          "5": "0x2",
+          "6": "0x44c90",
+          "7": "0x2",
+          "8": "0x3f0e4",
+          "9": "0x46b80",
+          "10": "0x3faed",
+          "11": "0x0",
+          "12": "0xadeb6",
+          "13": "0x2",
+          "14": "0x46b80",
+          "15": "0x4612c"
+        }
+      },
+      "a_812cc_callback_call": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 327,
+        "hits": 7,
+        "first_steps": 3953494081,
+        "first": {
+          "0": "0xae08a",
+          "1": "0x20",
+          "2": "0x4",
+          "3": "0xffffffc7",
+          "4": "0x3f0e0",
+          "5": "0x2",
+          "6": "0x44c90",
+          "7": "0x2",
+          "8": "0x3f0e4",
+          "9": "0x46b80",
+          "10": "0x3faed",
+          "11": "0x0",
+          "12": "0xadeb6",
+          "13": "0x2",
+          "14": "0x46b80",
+          "15": "0x4612c"
+        }
+      },
+      "a_ae08a_entry": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 327,
+        "hits": 7,
+        "first_steps": 2711692793,
+        "first": {
+          "0": "0xae08a",
+          "1": "0x20",
+          "2": "0x4",
+          "3": "0xffffffc7",
+          "4": "0x3f0e0",
+          "5": "0x2",
+          "6": "0x44c90",
+          "7": "0x2",
+          "8": "0x3f0e4",
+          "9": "0x46b80",
+          "10": "0x3faed",
+          "11": "0x0",
+          "12": "0xadeb6",
+          "13": "0x2",
+          "14": "0x46b80",
+          "15": "0x46120"
+        }
+      },
+      "a_ae0b2_nibble2": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 329,
+        "hits": 7,
+        "first_steps": 2690275453,
+        "first": {
+          "0": "0x2",
+          "1": "0x20",
+          "2": "0x4",
+          "3": "0xffffffc7",
+          "4": "0x0",
+          "5": "0x44c90",
+          "6": "0x44c90",
+          "7": "0x2",
+          "8": "0x44c90",
+          "9": "0x3f050",
+          "10": "0x44cde",
+          "11": "0x0",
+          "12": "0xaf5e2",
+          "13": "0x2",
+          "14": "0x46b80",
+          "15": "0x4611c"
+        }
+      },
+      "a_ae0c2_threshold": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 327,
+        "hits": 7,
+        "first_steps": 2763714765,
+        "first": {
+          "0": "0x7a1",
+          "1": "0x20",
+          "2": "0x4",
+          "3": "0xffffffc7",
+          "4": "0x0",
+          "5": "0x44c90",
+          "6": "0x44c90",
+          "7": "0x2",
+          "8": "0x44c90",
+          "9": "0x3f050",
+          "10": "0x44cde",
+          "11": "0x0",
+          "12": "0xaf5e2",
+          "13": "0x2",
+          "14": "0x46b80",
+          "15": "0x4611c"
+        }
+      },
+      "a_af4a6_entry": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 327,
+        "hits": 7,
+        "first_steps": 2806618543,
+        "first": {
+          "0": "0xae08a",
+          "1": "0xa3d",
+          "2": "0x4",
+          "3": "0xffffffc7",
+          "4": "0x0",
+          "5": "0x44c90",
+          "6": "0x44c90",
+          "7": "0x2",
+          "8": "0x44c91",
+          "9": "0x3f050",
+          "10": "0x44cde",
+          "11": "0x0",
+          "12": "0xaf4a6",
+          "13": "0x2",
+          "14": "0x46b80",
+          "15": "0x4610c"
+        }
+      },
+      "a_ae0f6_call_setup": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 329,
+        "hits": 7,
+        "first_steps": 2773492679,
+        "first": {
+          "0": "0xae08a",
+          "1": "0xa3d",
+          "2": "0x4",
+          "3": "0xffffffc7",
+          "4": "0x0",
+          "5": "0x44c90",
+          "6": "0x44c90",
+          "7": "0x2",
+          "8": "0x44c91",
+          "9": "0x3f050",
+          "10": "0x44cde",
+          "11": "0x0",
+          "12": "0x44cfc",
+          "13": "0x2",
+          "14": "0x46b80",
+          "15": "0x4611c"
+        }
+      },
+      "a_af4cc_44c92_set": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 329,
+        "hits": 7,
+        "first_steps": 2805110566,
+        "first": {
+          "0": "0x44c92",
+          "1": "0x30",
+          "2": "0x4",
+          "3": "0xffffffc7",
+          "4": "0x0",
+          "5": "0x44c90",
+          "6": "0x44c90",
+          "7": "0x2",
+          "8": "0x44c91",
+          "9": "0x3f050",
+          "10": "0x44c90",
+          "11": "0x44cec",
+          "12": "0xaf4a6",
+          "13": "0x2",
+          "14": "0x46b80",
+          "15": "0x46108"
+        }
+      },
+      "a_af4d2_458f0_set": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 327,
+        "hits": 7,
+        "first_steps": 2727136884,
+        "first": {
+          "0": "0x458f0",
+          "1": "0x30",
+          "2": "0x4",
+          "3": "0xffffffc7",
+          "4": "0x0",
+          "5": "0x44c90",
+          "6": "0x44c90",
+          "7": "0x2",
+          "8": "0x44c91",
+          "9": "0x3f050",
+          "10": "0x44c90",
+          "11": "0x44cec",
+          "12": "0xaf4a6",
+          "13": "0x2",
+          "14": "0x46b80",
+          "15": "0x46108"
+        }
+      },
+      "a_af6b6_writer1": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 329,
+        "hits": 0,
+        "first_steps": null,
+        "first": null
+      },
+      "a_b6664_writer2": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 327,
+        "hits": 0,
+        "first_steps": null,
+        "first": null
+      },
+      "a_adfc2_writer0": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 329,
+        "hits": 0,
+        "first_steps": null,
+        "first": null
+      },
+      "a_8195e_g6_wait": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 327,
+        "hits": 0,
+        "first_steps": null,
+        "first": null
+      },
+      "a_81624_g1_after_wait": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 327,
+        "hits": 0,
+        "first_steps": null,
+        "first": null
+      }
+    },
+    "baseline_runs": {
+      "b_812a6_isr": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "hits": 2,
+        "steps": [
+          140906615,
+          140907925
+        ],
+        "first": {
+          "0": "0xb1",
+          "1": "0x80",
+          "2": "0x40",
+          "3": "0x0",
+          "4": "0x3f0e0",
+          "5": "0x4",
+          "6": "0x200",
+          "7": "0x0",
+          "8": "0x4566b",
+          "9": "0x45658",
+          "10": "0x4565f",
+          "11": "0x4561f",
+          "12": "0xffffffd2",
+          "13": "0x271",
+          "14": "0x467d8",
+          "15": "0x4612c"
+        }
+      },
+      "b_812cc_callback_call": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "hits": 0,
+        "steps": [],
+        "first": null
+      },
+      "b_ae08a_entry": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 446,
+        "hits": 0,
+        "steps": [],
+        "first": null
+      },
+      "b_af4a6_entry": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 446,
+        "hits": 0,
+        "steps": [],
+        "first": null
+      }
+    },
+    "dumps": {
+      "m_state_at_ae08a": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 327,
+        "dumps": [
+          {
+            "addr": "0x44c80",
+            "pc": "0xae08a",
+            "steps": 2858203548,
+            "bytes": "00000000000000000000000000000000200002040001000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000434e8000000000000000000000000000007a1000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000"
+          }
+        ]
+      },
+      "m_slot_at_ae08a": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 327,
+        "dumps": [
+          {
+            "addr": "0x3f0e0",
+            "pc": "0xae08a",
+            "steps": 2832061426,
+            "bytes": "000ae08a000a95f20071006800000000"
+          }
+        ]
+      },
+      "m_b1_at_isr": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 329,
+        "dumps": [
+          {
+            "addr": "0xb0",
+            "pc": "0x812b2",
+            "steps": 2834486686,
+            "bytes": "00730000ffff000000440000ffff0000"
+          }
+        ]
+      },
+      "m_after_44c80": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 329,
+        "dumps": [
+          {
+            "addr": "0x44c80",
+            "pc": "0xaf4d4",
+            "steps": 2858313235,
+            "bytes": "00000000000000000000000000000000300881040001000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000434e8000000000000000000000000000007a1000000000000000000000000000000000000000000000080000000000004000000000000000000000000000000000000"
+          }
+        ]
+      },
+      "m_after_458c0": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 327,
+        "dumps": [
+          {
+            "addr": "0x458c0",
+            "pc": "0xaf4d4",
+            "steps": 2791211535,
+            "bytes": "000000000000000000000000000000000000000000000000000411110000000000008000000000000000000000000000010800000000000000010000000000fa"
+          }
+        ]
+      }
+    },
+    "c1_register_and_event": {
+      "af436_hits": 7,
+      "af436_r4_first": 712842,
+      "af436_first_step": 2795528640,
+      "adeb6_hits": 7,
+      "812a6_hits": 7,
+      "812a6_first_step": 2788774746,
+      "812b2_hits": 7
+    },
+    "c2_event_to_setter_chain": {
+      "pcs": {
+        "a_812cc_callback_call": 7,
+        "a_ae08a_entry": 7,
+        "a_ae0b2_nibble2": 7,
+        "a_ae0c2_threshold": 7,
+        "a_ae0f6_call_setup": 7,
+        "a_af4a6_entry": 7,
+        "a_af4cc_44c92_set": 7,
+        "a_af4d2_458f0_set": 7
+      },
+      "812cc_r0_first": 712842
+    },
+    "c3_downstream": {
+      "a_adfc2_writer0": 0,
+      "a_af6b6_writer1": 0,
+      "a_b6664_writer2": 0,
+      "a_8195e_g6_wait": 0,
+      "a_81624_g1_after_wait": 0
+    },
+    "c4_baseline": {
+      "isr": 2,
+      "isr_steps": [
+        140906615,
+        140907925
+      ],
+      "812cc": 0,
+      "ae08a": 0,
+      "af4a6": 0
+    },
+    "m1_callback_entry": {
+      "3f0e0": 712842,
+      "44c90": 32,
+      "44c91": 0,
+      "44c92": 2,
+      "44c93": 4
+    },
+    "m2_b1_at_isr": {
+      "b0": 0,
+      "b1": 115
+    },
+    "m3_after_callback": {
+      "44c90": 48,
+      "44c91": 8,
+      "44c92": 129,
+      "44c93": 4
+    },
+    "m4_458f0": {
+      "458f0": 1,
+      "458f1": 8
+    },
+    "summary": {
+      "diagnostic_knobs_causal": "setflg-on-pc=0xA7FC6 id=4 bits=0x780 (Task6 first wait only) + inject-on-pc=0xADEB6 vec=0x3E level=0x1E set-addr=0xB0 set-mask=0x0050 + D300_CF=1/D300_TIMER_TICK=1 on B side",
+      "diagnostic_knobs_baseline": "R147 G1 (setflg 0xA7FC6 0x100 + inject 0xA8FC4 vec0x3E mask0xA0)",
+      "static": {
+        "imm_b1_sites": 35,
+        "direct_ops": [
+          {
+            "ldi_pc": "0x812ae",
+            "op_pc": "0x812b2",
+            "mn": "btsth",
+            "u4": 4,
+            "mask": "0x0"
+          },
+          {
+            "ldi_pc": "0x812b6",
+            "op_pc": "0x812ba",
+            "mn": "btsth",
+            "u4": 1,
+            "mask": "0x0"
+          },
+          {
+            "ldi_pc": "0x812be",
+            "op_pc": "0x812c2",
+            "mn": "bandh",
+            "u4": 11,
+            "mask": "0xb0"
+          },
+          {
+            "ldi_pc": "0x812d2",
+            "op_pc": "0x812d6",
+            "mn": "btsth",
+            "u4": 8,
+            "mask": "0x0"
+          },
+          {
+            "ldi_pc": "0x812da",
+            "op_pc": "0x812de",
+            "mn": "btsth",
+            "u4": 2,
+            "mask": "0x0"
+          },
+          {
+            "ldi_pc": "0x812e2",
+            "op_pc": "0x812e6",
+            "mn": "bandh",
+            "u4": 7,
+            "mask": "0x70"
+          },
+          {
+            "ldi_pc": "0xaf46a",
+            "op_pc": "0xaf46e",
+            "mn": "bandh",
+            "u4": 11,
+            "mask": "0xb0"
+          },
+          {
+            "ldi_pc": "0xaf46a",
+            "op_pc": "0xaf470",
+            "mn": "borh",
+            "u4": 1,
+            "mask": "0x10"
+          },
+          {
+            "ldi_pc": "0xaf46a",
+            "op_pc": "0xaf472",
+            "mn": "borl",
+            "u4": 1,
+            "mask": "0x1"
+          },
+          {
+            "ldi_pc": "0xaf48c",
+            "op_pc": "0xaf490",
+            "mn": "bandl",
+            "u4": 14,
+            "mask": "0xe"
+          },
+          {
+            "ldi_pc": "0xaf48c",
+            "op_pc": "0xaf492",
+            "mn": "bandh",
+            "u4": 14,
+            "mask": "0xe0"
+          },
+          {
+            "ldi_pc": "0xaf48c",
+            "op_pc": "0xaf494",
+            "mn": "bandh",
+            "u4": 11,
+            "mask": "0xb0"
+          },
+          {
+            "ldi_pc": "0xe1b94",
+            "op_pc": "0xe1b98",
+            "mn": "bandh",
+            "u4": 14,
+            "mask": "0xe0"
+          },
+          {
+            "ldi_pc": "0xe1b94",
+            "op_pc": "0xe1b9a",
+            "mn": "bandl",
+            "u4": 14,
+            "mask": "0xe"
+          },
+          {
+            "ldi_pc": "0xe1b94",
+            "op_pc": "0xe1b9c",
+            "mn": "bandh",
+            "u4": 11,
+            "mask": "0xb0"
+          },
+          {
+            "ldi_pc": "0xe1bc2",
+            "op_pc": "0xe1bc6",
+            "mn": "borl",
+            "u4": 1,
+            "mask": "0x1"
+          },
+          {
+            "ldi_pc": "0xe1bc2",
+            "op_pc": "0xe1bc8",
+            "mn": "borh",
+            "u4": 1,
+            "mask": "0x10"
+          },
+          {
+            "ldi_pc": "0xf37ba",
+            "op_pc": "0xf37be",
+            "mn": "bandh",
+            "u4": 13,
+            "mask": "0xd0"
+          },
+          {
+            "ldi_pc": "0xf37ba",
+            "op_pc": "0xf37c0",
+            "mn": "bandl",
+            "u4": 13,
+            "mask": "0xd"
+          },
+          {
+            "ldi_pc": "0xf37ba",
+            "op_pc": "0xf37c2",
+            "mn": "bandh",
+            "u4": 7,
+            "mask": "0x70"
+          },
+          {
+            "ldi_pc": "0xf37d6",
+            "op_pc": "0xf37da",
+            "mn": "borl",
+            "u4": 2,
+            "mask": "0x2"
+          },
+          {
+            "ldi_pc": "0xf37e0",
+            "op_pc": "0xf37e4",
+            "mn": "btsth",
+            "u4": 8,
+            "mask": "0x0"
+          },
+          {
+            "ldi_pc": "0xf37e8",
+            "op_pc": "0xf37ec",
+            "mn": "bandl",
+            "u4": 13,
+            "mask": "0xd"
+          },
+          {
+            "ldi_pc": "0xf37e8",
+            "op_pc": "0xf37ee",
+            "mn": "bandh",
+            "u4": 7,
+            "mask": "0x70"
+          },
+          {
+            "ldi_pc": "0xf38c0",
+            "op_pc": "0xf38c4",
+            "mn": "btsth",
+            "u4": 8,
+            "mask": "0x0"
+          },
+          {
+            "ldi_pc": "0xf3918",
+            "op_pc": "0xf391c",
+            "mn": "btsth",
+            "u4": 8,
+            "mask": "0x0"
+          },
+          {
+            "ldi_pc": "0xf3cc2",
+            "op_pc": "0xf3cc6",
+            "mn": "btsth",
+            "u4": 8,
+            "mask": "0x0"
+          },
+          {
+            "ldi_pc": "0xf3cd0",
+            "op_pc": "0xf3cd4",
+            "mn": "btsth",
+            "u4": 8,
+            "mask": "0x0"
+          },
+          {
+            "ldi_pc": "0xf86fc",
+            "op_pc": "0xf8700",
+            "mn": "btsth",
+            "u4": 8,
+            "mask": "0x0"
+          },
+          {
+            "ldi_pc": "0xf8726",
+            "op_pc": "0xf872a",
+            "mn": "btsth",
+            "u4": 8,
+            "mask": "0x0"
+          },
+          {
+            "ldi_pc": "0xf879a",
+            "op_pc": "0xf879e",
+            "mn": "btsth",
+            "u4": 8,
+            "mask": "0x0"
+          },
+          {
+            "ldi_pc": "0xf87c6",
+            "op_pc": "0xf87ca",
+            "mn": "bandh",
+            "u4": 13,
+            "mask": "0xd0"
+          },
+          {
+            "ldi_pc": "0xf87c6",
+            "op_pc": "0xf87cc",
+            "mn": "bandl",
+            "u4": 13,
+            "mask": "0xd"
+          },
+          {
+            "ldi_pc": "0xf87c6",
+            "op_pc": "0xf87ce",
+            "mn": "bandh",
+            "u4": 7,
+            "mask": "0x70"
+          },
+          {
+            "ldi_pc": "0xf87e2",
+            "op_pc": "0xf87e6",
+            "mn": "borl",
+            "u4": 2,
+            "mask": "0x2"
+          },
+          {
+            "ldi_pc": "0xf87ec",
+            "op_pc": "0xf87f0",
+            "mn": "btsth",
+            "u4": 8,
+            "mask": "0x0"
+          },
+          {
+            "ldi_pc": "0xf87f4",
+            "op_pc": "0xf87f8",
+            "mn": "bandl",
+            "u4": 13,
+            "mask": "0xd"
+          },
+          {
+            "ldi_pc": "0xf87f4",
+            "op_pc": "0xf87fa",
+            "mn": "bandh",
+            "u4": 7,
+            "mask": "0x70"
+          },
+          {
+            "ldi_pc": "0xf88a4",
+            "op_pc": "0xf88a8",
+            "mn": "btsth",
+            "u4": 8,
+            "mask": "0x0"
+          },
+          {
+            "ldi_pc": "0xfb7ba",
+            "op_pc": "0xfb7be",
+            "mn": "bandh",
+            "u4": 13,
+            "mask": "0xd0"
+          },
+          {
+            "ldi_pc": "0xfb7ba",
+            "op_pc": "0xfb7c0",
+            "mn": "bandl",
+            "u4": 13,
+            "mask": "0xd"
+          },
+          {
+            "ldi_pc": "0xfb7ba",
+            "op_pc": "0xfb7c2",
+            "mn": "bandh",
+            "u4": 7,
+            "mask": "0x70"
+          },
+          {
+            "ldi_pc": "0xfb7d6",
+            "op_pc": "0xfb7da",
+            "mn": "borl",
+            "u4": 2,
+            "mask": "0x2"
+          },
+          {
+            "ldi_pc": "0xfb7e0",
+            "op_pc": "0xfb7e4",
+            "mn": "btsth",
+            "u4": 8,
+            "mask": "0x0"
+          },
+          {
+            "ldi_pc": "0xfb7e8",
+            "op_pc": "0xfb7ec",
+            "mn": "bandl",
+            "u4": 13,
+            "mask": "0xd"
+          },
+          {
+            "ldi_pc": "0xfb7e8",
+            "op_pc": "0xfb7ee",
+            "mn": "bandh",
+            "u4": 7,
+            "mask": "0x70"
+          },
+          {
+            "ldi_pc": "0xfb8c0",
+            "op_pc": "0xfb8c4",
+            "mn": "btsth",
+            "u4": 8,
+            "mask": "0x0"
+          },
+          {
+            "ldi_pc": "0xfb918",
+            "op_pc": "0xfb91c",
+            "mn": "btsth",
+            "u4": 8,
+            "mask": "0x0"
+          },
+          {
+            "ldi_pc": "0xfbcc2",
+            "op_pc": "0xfbcc6",
+            "mn": "btsth",
+            "u4": 8,
+            "mask": "0x0"
+          },
+          {
+            "ldi_pc": "0xfbcd0",
+            "op_pc": "0xfbcd4",
+            "mn": "btsth",
+            "u4": 8,
+            "mask": "0x0"
+          }
+        ],
+        "rmw_count": 31,
+        "set_bits": [
+          0,
+          1,
+          4
+        ],
+        "clear_bits": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "set_bit6_count": 0
+      },
+      "b0_derived": {
+        "ops": [
+          {
+            "ldi_pc": "0xa8278",
+            "op_pc": "0xa8290",
+            "mn": "bandh",
+            "u4": 7,
+            "mask": "0x70"
+          },
+          {
+            "ldi_pc": "0xa8f5c",
+            "op_pc": "0xa8f64",
+            "mn": "bandh",
+            "u4": 7,
+            "mask": "0x70"
+          },
+          {
+            "ldi_pc": "0xa92f0",
+            "op_pc": "0xa930c",
+            "mn": "bandh",
+            "u4": 13,
+            "mask": "0xd0"
+          },
+          {
+            "ldi_pc": "0xa93b4",
+            "op_pc": "0xa93d4",
+            "mn": "bandh",
+            "u4": 13,
+            "mask": "0xd0"
+          },
+          {
+            "ldi_pc": "0xa9568",
+            "op_pc": "0xa9570",
+            "mn": "bandh",
+            "u4": 13,
+            "mask": "0xd0"
+          },
+          {
+            "ldi_pc": "0xa95f2",
+            "op_pc": "0xa95fa",
+            "mn": "bandh",
+            "u4": 13,
+            "mask": "0xd0"
+          },
+          {
+            "ldi_pc": "0xa9616",
+            "op_pc": "0xa961e",
+            "mn": "bandh",
+            "u4": 13,
+            "mask": "0xd0"
+          }
+        ],
+        "set_bit6_count": 0,
+        "non_clear_ops": []
+      },
+      "event_chain": {
+        "pcs": {
+          "a_812cc_callback_call": 7,
+          "a_ae08a_entry": 7,
+          "a_ae0b2_nibble2": 7,
+          "a_ae0c2_threshold": 7,
+          "a_ae0f6_call_setup": 7,
+          "a_af4a6_entry": 7,
+          "a_af4cc_44c92_set": 7,
+          "a_af4d2_458f0_set": 7
+        },
+        "812cc_r0_first": 712842
+      },
+      "callback_entry": {
+        "3f0e0": 712842,
+        "44c90": 32,
+        "44c91": 0,
+        "44c92": 2,
+        "44c93": 4
+      },
+      "b1_at_isr": {
+        "b0": 0,
+        "b1": 115
+      },
+      "after_callback": {
+        "44c90": 48,
+        "44c91": 8,
+        "44c92": 129,
+        "44c93": 4
+      },
+      "458f0": {
+        "458f0": 1,
+        "458f1": 8
+      },
+      "downstream": {
+        "a_adfc2_writer0": 0,
+        "a_af6b6_writer1": 0,
+        "a_b6664_writer2": 0,
+        "a_8195e_g6_wait": 0,
+        "a_81624_g1_after_wait": 0
+      },
+      "baseline": {
+        "isr": 2,
+        "isr_steps": [
+          140906615,
+          140907925
+        ],
+        "812cc": 0,
+        "ae08a": 0,
+        "af4a6": 0
+      },
+      "conclusion": "Firmware has no instruction that sets [0xB1] bit6: direct 0xB1 RMWs and 0xB0+1 derived RMWs only clear bits or set bits 0/1/4; AF436/E1B94 clear bit6 while arming bit4, and ISR clears bit6 after dispatch. Bit6 is an external event latch symmetric to bit7. In the diagnostic causal group a synthetic ch0 event (bit6+bit4) at 0xADEB6 after registration makes ISR 0x812A6 call 0xAE08A 7 times, reaches AF4A6 7 times and sets [0x44C92] bit7 and [0x458F0] bit0; baseline G1 has 0 callback chain hits. Task1 still blocked at G1 (0x81624=0) and G6 writers 0: not natural linkage."
+    }
+  }
+}
