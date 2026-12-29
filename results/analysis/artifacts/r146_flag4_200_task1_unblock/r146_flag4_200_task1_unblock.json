@@ -1,0 +1,330 @@
+{
+  "round": 146,
+  "source": "user continuation '继续推进双固件联动' on KNOWN_ISSUES.md §1 P1; read-only static + default-off diagnostic counterfactual; no C/H change",
+  "summary": "R146 breaks the Task6 flag4 0x200 blocker from R145 using only existing default-off knobs: setflg-on-pc=0xA7FC6 bits=0x100 wakes Task6's 0xA7FC6 wai_flg(4,0x780,2) each cycle, and inject-on-pc=0xA8FC4 vec0x3E calls the re-armed slot callback 0x3F0E4=0xA95F2 which clears the slot and sets flag4 0x200, releasing 0xA8FC6 wai_flg(4,0x200,0). After two cycles Task6 falls through 0xA6C02/A6C28/A6C50/A6C88 and executes 0xA6CAA int 0xD0 set_flg(4,0x2000) (r4=4,r5=0x2000,r12=0xD0), waking Task1's 0x81622 wai_flg(4,0x2000,2): 0x81624 hits 1 with r5=4/r6=0x2000/r7=2. Task1 then reaches the next wait 0x81654 wai_flg(9,0x1000,2) (0x81654 hits 1, 0x81656 hits 0), which is the new blocker. Only 0xA6CAA of the 7 set_flg(4,0x2000) writers fires; the other six are 0 hits. Diagnostic counterfactual only; no C/H change; not natural hardware/linkage.",
+  "passed": 15,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态 S0：Task6 0xA7F10 先 clr_flg(4,0xFFFFF87F) 清 0x780 位、槽 0x3F0E4 重置 0xA92E8，再 0xA7FC6 wai_flg(4,0x780,2)；返回后 0xA7FD0 测 0x80 位，为 0 跳 0xA800A",
+      "pass": true,
+      "detail": "{\"beq_target\": \"0xa800a\", \"clr_mask_r5\": \"0xFFFFF87F\"}"
+    },
+    {
+      "name": "静态 S1：0x100 分支 0xA800A call 0xA8022 -> 0xA8F58 写槽 0xA95F2 -> 0xA8F88 clr_flg(4,0xFFFFFDFF) -> 0xA8FC6 wai_flg(4,0x200,0)",
+      "pass": true,
+      "detail": "{\"branch\": \"0xA803C beq->0xA8052; 0xA8048 call 0xA8F58; 0xA8050 jmp 0xA819A\"}"
+    },
+    {
+      "name": "静态 S2：槽回调 0xA95F2 清 0x3F0E4=0 并 int 0xD0=set_flg(4,0x200)；ISR 0x8129C 在 0x812E8/0x812EE/0x812F0 读 B1 条件并 call 槽函数",
+      "pass": true,
+      "detail": "{\"slot_clear\": \"0xA9602/0xA9606\", \"setflg\": \"0xA9608 r4=4; 0xA960A r5=0x200; 0xA9612 int 0xD0\"}"
+    },
+    {
+      "name": "静态 S3：Task6 状态 1 循环 0xA6C02->0xA6C28->0xA6C50->0xA6C88 后落入 0xA6C96..0xA6CAA int 0xD0=set_flg(4,0x2000)，再 0xA6CAC jmp 0xA6E0A；全镜像 7 处 0x2000 int 写者核验",
+      "pass": true,
+      "detail": "{\"fallthrough\": \"0xA6C88..0xA6CAA\", \"int_sites\": [\"0xa6afc\", \"0xa6bbe\", \"0xa6caa\", \"0xa6cdc\", \"0xa7400\", \"0xa8eb8\", \"0xa9170\"]}"
+    },
+    {
+      "name": "纯函数 S4：wai_flg mode=2 OR 语义（flag4 0x100/0x200/0x80/0x400 均满足 0x780；0x2000 不满足 0x780/0x200，0 不满足）",
+      "pass": true,
+      "detail": "{\"0x100\": true, \"0x200\": true, \"0x2000\": false}"
+    },
+    {
+      "name": "动态 D0 基线：无诊断开关时 0x81624 0 命中、phase=spi b_count=123",
+      "pass": true,
+      "detail": "{\"hits\": 0, \"phase\": \"spi\", \"b_count\": 123}"
+    },
+    {
+      "name": "动态 D1：setflg-on-pc=0xA7FC6 投 0x100 两次 + inject-on-pc=0xA8FC4 投 vec0x3E 两次后 0xA6CAA 命中 1（r4=4/r5=0x2000/r12=0xD0）；phase=spi b_count=133",
+      "pass": true,
+      "detail": "{\"hits\": 1, \"setflg_100\": 2, \"inject_3e\": 2, \"phase\": \"spi\", \"first\": {\"0\": \"0x0\", \"1\": \"0x27\", \"2\": \"0xc0\", \"3\": \"0x0\", \"4\": \"0x4\", \"5\": \"0x2000\", \"6\": \"0x3f81c\", \"7\": \"0x45669\", \"8\": \"0x3f15a\", \"9\": \"0x4561d\", \"10\": \"0x4561c\", \"11\": \"0x4\", \"12\": \"0xffffffd0\", \"13\": \"0x1\", \"14\": \"0x46808\", \"15\": \"0x46164\"}}"
+    },
+    {
+      "name": "动态 D2a：Task6 0xA6C02 命中 1 → 状态 1 循环重新进入 0xA7BBC/0xA7C16；phase=spi",
+      "pass": true,
+      "detail": "{\"hits\": 1, \"phase\": \"spi\", \"b_count\": 133}"
+    },
+    {
+      "name": "动态 D2b：Task6 0xA6C88 命中 1 → 二次 0xA7BBC/0xA7C16 后落入 set_flg(4,0x2000) 段；phase=spi",
+      "pass": true,
+      "detail": "{\"hits\": 1, \"phase\": \"spi\", \"b_count\": 133}"
+    },
+    {
+      "name": "动态 D2c：槽回调 0xA95F2 命中 2（两次 vec0x3E 受理 2 次）→ 两次真实回调置 flag4 0x200；phase=spi",
+      "pass": true,
+      "detail": "{\"hits\": 2, \"ack3e\": 2, \"phase\": \"spi\", \"first\": {\"0\": \"0xa95f2\", \"1\": \"0x80\", \"2\": \"0x40\", \"3\": \"0x0\", \"4\": \"0xb0\", \"5\": \"0x4\", \"6\": \"0x200\", \"7\": \"0x0\", \"8\": \"0x3f0e4\", \"9\": \"0x45658\", \"10\": \"0x4565f\", \"11\": \"0x4561f\", \"12\": \"0xffffffd2\", \"13\": \"0x271\", \"14\": \"0x467d8\", \"15\": \"0x4612c\"}}"
+    },
+    {
+      "name": "动态 D3a：Task1 0x81622 wai_flg(4,0x2000,2) 下一 PC 0x81624 命中 1（r5=4/r6=0x2000/r7=2） → Task1 被 0xA6CAA 的 set_flg(4,0x2000) 唤醒；phase=spi",
+      "pass": true,
+      "detail": "{\"hits\": 1, \"r5\": \"0x4\", \"r6\": \"0x2000\", \"first\": {\"0\": \"0x3f255\", \"1\": \"0x0\", \"2\": \"0x1ca8\", \"3\": \"0x4e73\", \"4\": \"0x4630c\", \"5\": \"0x4\", \"6\": \"0x2000\", \"7\": \"0x2\", \"8\": \"0x3f0ea\", \"9\": \"0x4630c\", \"10\": \"0x3f5d2\", \"11\": \"0x400bf\", \"12\": \"0x0\", \"13\": \"0x2100\", \"14\": \"0x46310\", \"15\": \"0x46308\"}}"
+    },
+    {
+      "name": "动态 D3b：Task1 越过 0x81622 后到达 0x81654 wai_flg(9,0x1000,2)（r5=9/r6=0x1000/r7=2）；phase=spi",
+      "pass": true,
+      "detail": "{\"hits\": 1, \"r5\": \"0x9\", \"r6\": \"0x1000\", \"first\": {\"0\": \"0x3f253\", \"1\": \"0x0\", \"2\": \"0x1ca8\", \"3\": \"0x4e73\", \"4\": \"0x4630c\", \"5\": \"0x9\", \"6\": \"0x1000\", \"7\": \"0x2\", \"8\": \"0x3f0ea\", \"9\": \"0x4630c\", \"10\": \"0x3f5d2\", \"11\": \"0x400bf\", \"12\": \"0xffffffd2\", \"13\": \"0x2\", \"14\": \"0x46310\", \"15\": \"0x46164\"}}"
+    },
+    {
+      "name": "动态 D3c：0x81654 下一 PC 0x81656 0 命中 → Task1 新阻塞点=flag9 0x1000；phase=spi",
+      "pass": true,
+      "detail": "{\"hits\": 0, \"phase\": \"spi\", \"b_count\": 133}"
+    },
+    {
+      "name": "动态 D4：其余 6 处 set_flg(4,0x2000) 写者（0xA6AFC/0xA6BBE/0xA6CDC/0xA7400/0xA8EB8/0xA9170）均 0 命中 → 本链唯一触发的是 0xA6CAA",
+      "pass": true,
+      "detail": "{\"A6AFC\": {\"hits\": 0, \"phase\": \"spi\", \"b_count\": 133}, \"A6BBE\": {\"hits\": 0, \"phase\": \"spi\", \"b_count\": 133}, \"A6CDC\": {\"hits\": 0, \"phase\": \"spi\", \"b_count\": 133}, \"A7400\": {\"hits\": 0, \"phase\": \"spi\", \"b_count\": 133}, \"A8EB8\": {\"hits\": 0, \"phase\": \"spi\", \"b_count\": 133}, \"A9170\": {\"hits\": 0, \"phase\": \"spi\", \"b_count\": 34}}"
+    },
+    {
+      "name": "汇总：基线 0x81624=0；A7FC6 投 0x100 每轮唤醒 + A8FC4 投 vec0x3E 调槽 0xA95F2 后，Task6 两轮循环落入 0xA6C88→0xA6CAA set_flg(4,0x2000)，Task1 0x81624=1 被唤醒，随后在 0x81654 wai_flg(9,0x1000,2) 处 0x81656=0 阻塞；诊断反事实、不改 C/H、非自然打通",
+      "pass": true,
+      "detail": "{\"baseline_a81624_hits\": 0, \"main_a6caa_hits\": 1, \"main_setflg100_count\": 2, \"main_inject3e_count\": 2, \"state1_a6c02_hits\": 1, \"state1_a6c88_hits\": 1, \"callback_a95f2_hits\": 2, \"task1_a81624_hits\": 1, \"task1_a81654_hits\": 1, \"task1_a81656_hits\": 0, \"other_2000_writers_hits\": {\"A6AFC\": 0, \"A6BBE\": 0, \"A6CDC\": 0, \"A7400\": 0, \"A8EB8\": 0, \"A9170\": 0}, \"note\": \"diagnostic counterfactual via existing default-off fr-cpu setflg-on-pc / inject-on-pc knobs; no C/H change; not natural hardware/linkage; next blocker = Task1 0x81654 wai_flg(9,0x1000,2)\"}"
+    }
+  ],
+  "data": {
+    "s0_task6_reset_wait": {
+      "pre_clear": "0xA7F6C ldi r4=4; 0xA7F6E ldi32 r5=0xFFFFF87F; 0xA7F78 int 0xD1 clr_flg(4,~0x780)",
+      "slot_reset": "0xA7F7A ldi r0=0xA92E8; 0xA7F7E ldi r12=0x3F0E4; 0xA7F82 st",
+      "wait": "0xA7FBC r12=0xD2; 0xA7FB8 r6=0x780; 0xA7FC0 r5=4; 0xA7FC2 r7=2; 0xA7FC6 int 0x40",
+      "post_wait": "0xA7FC8 st; 0xA7FCC ldi r1=0x80; 0xA7FCE and; 0xA7FD0 beq->0xA800A"
+    },
+    "s1_task6_branch_100": {
+      "call": "0xA800A call:d->0xA8022",
+      "test_100": "0xA8036 ldi r1=0x100; 0xA803A and; 0xA803C beq->0xA8052 (other branches)",
+      "call_a8f58": "0xA8044 r12=0xA8F58; 0xA8048 call:d r12; 0xA804C r12=0xA819A; 0xA8050 jmp r12",
+      "a8f58": "0xA8F7A slot 0x3F0E4=0xA95F2; 0xA8F7E r5=0xFFFFFDFF; 0xA8F88 int 0xD1; 0xA8FBC r6=0x200; 0xA8FC6 int 0xD2 wai_flg(4,0x200,0)"
+    },
+    "s2_slot_callback": {
+      "callback": "0xA95F2: clear slot 0x3F0E4 at 0xA9606; r4=4 at 0xA9608; r5=0x200 at 0xA960A; r12=0xD0 at 0xA960E; int 0x40 at 0xA9612; ret 0xA9614",
+      "isr_dispatch": "0x812A6 r4=0x3F0E0; 0x812AA r8=0x3F0E4; 0x812E8 ld r8; 0x812EE ld r8; 0x812F0 call r0"
+    },
+    "s3_state1_loop_setflg2000": {
+      "loop_entry": "0xA6BF2 btsth #8,r10 / 0xA6BF4 beq->0xA6C02",
+      "calls": "0xA6C02 call 0xA7BBC; 0xA6C08 call 0xA7C16; 0xA6C0E btsth #8,r9 -> 0xA6C28",
+      "second_pass": "0xA6C50..0xA6C86 calls 0xA7BBC/0xA7C16 and branches back to 0xA6C50",
+      "fallthrough": "0xA6C88 clear 0x3F00C/0x3F008; 0xA6C96 r4=6/r5=1; 0xA6CA0 r4=4; 0xA6CA2 r5=0x2000; 0xA6CA6 r12=0xD0; 0xA6CAA int 0x40; 0xA6CAC jmp 0xA6E0A",
+      "writers_4_2000": [
+        "0xa6afc",
+        "0xa6bbe",
+        "0xa6caa",
+        "0xa6cdc",
+        "0xa7400",
+        "0xa8eb8",
+        "0xa9170"
+      ]
+    },
+    "s4_pure": {
+      "wake_0x100": true,
+      "wake_0x200": true,
+      "wake_0x80": true,
+      "wake_0x400": true,
+      "wake_0x2000": false,
+      "wake_zero": false
+    },
+    "d0_baseline": {
+      "hits_a81624": 0,
+      "phase": "spi",
+      "b_count": 123,
+      "xfers": 110
+    },
+    "d1_setflg2000": {
+      "hits_a6caa": 1,
+      "setflg_100_count": 2,
+      "inject_3e_count": 2,
+      "phase": "spi",
+      "b_count": 133,
+      "first": {
+        "0": "0x0",
+        "1": "0x27",
+        "2": "0xc0",
+        "3": "0x0",
+        "4": "0x4",
+        "5": "0x2000",
+        "6": "0x3f81c",
+        "7": "0x45669",
+        "8": "0x3f15a",
+        "9": "0x4561d",
+        "10": "0x4561c",
+        "11": "0x4",
+        "12": "0xffffffd0",
+        "13": "0x1",
+        "14": "0x46808",
+        "15": "0x46164"
+      }
+    },
+    "d2a_state1_loop": {
+      "hits_a6c02": 1,
+      "phase": "spi",
+      "b_count": 133,
+      "first": {
+        "0": "0x3f15b",
+        "1": "0x4561d",
+        "2": "0x40",
+        "3": "0x0",
+        "4": "0x45624",
+        "5": "0x45623",
+        "6": "0x4562c",
+        "7": "0x3f824",
+        "8": "0x3f15a",
+        "9": "0x4561d",
+        "10": "0x4561c",
+        "11": "0x45667",
+        "12": "0xa7bbc",
+        "13": "0x300",
+        "14": "0x46808",
+        "15": "0x46804"
+      }
+    },
+    "d2b_state1_fallthrough": {
+      "hits_a6c88": 1,
+      "phase": "spi",
+      "b_count": 133,
+      "first": {
+        "0": "0x0",
+        "1": "0x27",
+        "2": "0xc0",
+        "3": "0x0",
+        "4": "0x4",
+        "5": "0x406",
+        "6": "0x3f81c",
+        "7": "0x45669",
+        "8": "0x3f15a",
+        "9": "0x4561d",
+        "10": "0x4561c",
+        "11": "0x4",
+        "12": "0xa7f06",
+        "13": "0x1",
+        "14": "0x46808",
+        "15": "0x46804"
+      }
+    },
+    "d2c_callback_a95f2": {
+      "hits_a95f2": 2,
+      "ack3e": 2,
+      "phase": "spi",
+      "b_count": 133,
+      "first": {
+        "0": "0xa95f2",
+        "1": "0x80",
+        "2": "0x40",
+        "3": "0x0",
+        "4": "0xb0",
+        "5": "0x4",
+        "6": "0x200",
+        "7": "0x0",
+        "8": "0x3f0e4",
+        "9": "0x45658",
+        "10": "0x4565f",
+        "11": "0x4561f",
+        "12": "0xffffffd2",
+        "13": "0x271",
+        "14": "0x467d8",
+        "15": "0x4612c"
+      }
+    },
+    "d3a_task1_wake": {
+      "hits_a81624": 1,
+      "phase": "spi",
+      "b_count": 133,
+      "first": {
+        "0": "0x3f255",
+        "1": "0x0",
+        "2": "0x1ca8",
+        "3": "0x4e73",
+        "4": "0x4630c",
+        "5": "0x4",
+        "6": "0x2000",
+        "7": "0x2",
+        "8": "0x3f0ea",
+        "9": "0x4630c",
+        "10": "0x3f5d2",
+        "11": "0x400bf",
+        "12": "0x0",
+        "13": "0x2100",
+        "14": "0x46310",
+        "15": "0x46308"
+      }
+    },
+    "d3b_next_wait": {
+      "hits_a81654": 1,
+      "phase": "spi",
+      "b_count": 133,
+      "first": {
+        "0": "0x3f253",
+        "1": "0x0",
+        "2": "0x1ca8",
+        "3": "0x4e73",
+        "4": "0x4630c",
+        "5": "0x9",
+        "6": "0x1000",
+        "7": "0x2",
+        "8": "0x3f0ea",
+        "9": "0x4630c",
+        "10": "0x3f5d2",
+        "11": "0x400bf",
+        "12": "0xffffffd2",
+        "13": "0x2",
+        "14": "0x46310",
+        "15": "0x46164"
+      }
+    },
+    "d3c_stuck_next": {
+      "hits_a81656": 0,
+      "phase": "spi",
+      "b_count": 133
+    },
+    "d4_other_writers": {
+      "A6AFC": {
+        "hits": 0,
+        "phase": "spi",
+        "b_count": 133
+      },
+      "A6BBE": {
+        "hits": 0,
+        "phase": "spi",
+        "b_count": 133
+      },
+      "A6CDC": {
+        "hits": 0,
+        "phase": "spi",
+        "b_count": 133
+      },
+      "A7400": {
+        "hits": 0,
+        "phase": "spi",
+        "b_count": 133
+      },
+      "A8EB8": {
+        "hits": 0,
+        "phase": "spi",
+        "b_count": 133
+      },
+      "A9170": {
+        "hits": 0,
+        "phase": "spi",
+        "b_count": 34
+      }
+    },
+    "summary": {
+      "baseline_a81624_hits": 0,
+      "main_a6caa_hits": 1,
+      "main_setflg100_count": 2,
+      "main_inject3e_count": 2,
+      "state1_a6c02_hits": 1,
+      "state1_a6c88_hits": 1,
+      "callback_a95f2_hits": 2,
+      "task1_a81624_hits": 1,
+      "task1_a81654_hits": 1,
+      "task1_a81656_hits": 0,
+      "other_2000_writers_hits": {
+        "A6AFC": 0,
+        "A6BBE": 0,
+        "A6CDC": 0,
+        "A7400": 0,
+        "A8EB8": 0,
+        "A9170": 0
+      },
+      "note": "diagnostic counterfactual via existing default-off fr-cpu setflg-on-pc / inject-on-pc knobs; no C/H change; not natural hardware/linkage; next blocker = Task1 0x81654 wai_flg(9,0x1000,2)"
+    }
+  }
+}

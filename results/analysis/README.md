@@ -4,12 +4,12 @@
 
 ## 目录结构
 
-| 路径 | 内容 | 当前数量（2026-12-28） |
+| 路径 | 内容 | 当前数量（2026-12-29） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 270 篇（含本 README；专题报告 269 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 301 篇（含本 README；专题报告 300 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（另含 `r3_*`–`r111_*` 子目录） | 163 个目录 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r146_*` 子目录） | 200 个目录 |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -662,3 +662,5 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r144_vec3e_counterfactual_b1_be.md](r144_vec3e_counterfactual_b1_be.md) | 12 PASS / 0 FAIL | P1 §1 双固件联动反事实（承接 R143，纯只读 + 既有默认关诊断开关；未改 C/H）：vec `0x3E` ISR `0x8129C` 双通道门 ch0 `[0xB1]` bit6&bit4→清 bit6 调 `0x3F0E0` / ch1 bit7&bit5→清 bit7 调 `0x3F0E4`；盘点 `[0xB1]` RMW 无固件置 bit7、bit5 为 cb_SH 使能；`0xCE136` 单次合成 vec `0x3E`+`0xB0|=0x00A0`（B1 0x22→0xA2）：阴性不置 bit7 时 `0x812F0=0` 桥 spi；阳性 `0x8129C=1`→`0x812F0=1`(r0=0xA92E8)→`0xA92E8=1`→`0xA9320=1` 写槽 `0x3F0E4=0xA9616`→立即陷入 `0xA9348 lduh [0xBE]` 轮询环（cap64 饱和 64 次，桥 phase=c01 b_count=1）；基线 `0xA9348=0` 桥 spi → 下一阻塞点=`[0xBE]` 16 位输入无模型/语义，诊断反事实非自然打通 |
 
 | [r145_be_delta_poll_exit_task6_wake.md](r145_be_delta_poll_exit_task6_wake.md) | 20 PASS / 0 FAIL | P1 §1 双固件联动反事实续（承接 R144，纯只读 + 既有默认关诊断开关；未改 C/H、不写自然 RAM）：`[0xBE]` 轮询为相对 `r4` 快照增量（`0xA9338 lduh [0xBE]->r4`，`sub r4,r0`+`and 0xFFFF`+`cmp #2`，`0xA9346 bge->0xA9356`；否则 `0xA9348..0xA9354 blt->0xA9348` 自旋）；出环 `0xA935A btstl u4=2` 掩码 0x02 测 `[0x06]` **bit1**（精确化 R144 报告“bit2”）：为 0 走 `0xA935E..0xA9386 bra:d->0xA93A8` 无 int；为 1 走 `0xA938A` 清 B1 bit5/1+清槽 `0x3F0E4=0`+`0xA93A6 set_flg(4,0x100)`；Task6 唤醒链 `0xA7FC8→0xA800A→0xA8022→0xA8F58` 改槽 `0xA95F2`、`clr_flg(4,~0x200)` 后卡 `0xA8FC6 wai_flg(4,0x200,0)`。零旋钮 A/B 双机 5 s + 默认关 `poke-on-pc=0x0A9338`/`poke-set`/`poke-max=1`：基线 `0xA9348=0` 桥 spi；仅 vec0x3E+B1 时 `0xA9348` 饱和 64、phase=c01；仅 `[0xBE]|=2` 时 `0xA9356=1` 但 `0xA938A=0`、`0xA7FC8=0`；`[0xBE]|=2`+`[0x06]|=0x02` 时 `0xA9356=1`→`0xA938A=1`→`0xA93A6=1`（r4=4/r5=0x100）→`0xA7FC8=1`（r5=4/r6=0x780/r7=2）→`0xA8FC6=1`（r5=4/r6=0x200/r7=0），`0xA8FC8`/`0xA6AFC`/`0x81624` 仍 0；边界 `[0xBE]|=1` 仍饱和 16、`0xA9356=0` → 下一阻塞点=`flag4 0x200`（需第二次 vec0x3E 触发槽 `0xA95F2/0xA9616`），诊断反事实非自然打通 |
+
+| [r146_flag4_200_task1_unblock.md](r146_flag4_200_task1_unblock.md) | 15 PASS / 0 FAIL | P1 §1 双固件联动反事实续（承接 R145，纯只读 + 既有默认关诊断开关；未改 C/H、不写自然 RAM）：`0xA7F10` 每轮先 `clr_flg(4,0xFFFFF87F)` 清 `flag4 0x780` 位并把槽 `0x3F0E4` 重置 `0xA92E8`，再 `0xA7FC6 wai_flg(4,0x780,2)`；`0x100` 分支经 `0xA800A→0xA8022→0xA8F58` 写槽 `0xA95F2`、`clr_flg(4,~0x200)` 后卡 `0xA8FC6 wai_flg(4,0x200,0)`；槽回调 `0xA95F2` 清槽并 `0xA9612 set_flg(4,0x200)`，ISR `0x8129C` 经 B1 条件间接 call。既有默认关开关 `setflg-on-pc=0x0A7FC6`/`setflg-id=4`/`setflg-bits=0x100` + `inject-on-pc=0x0A8FC4`/`inject-on-pc-vec=0x3E`/`inject-level=0x1E`/`inject-set-addr=0xB0`/`inject-set-mask=0x00A0`（无 poke；A/B 双机零旋钮 5 s）：`set_flg(4,0x100)` 2 次、vec `0x3E` 注入/受理各 2 次、`0xA95F2` 2 次；Task6 经 `0xA6BF2→0xA6C02→0xA6C28→0xA6C50→0xA6C88→0xA6C96→0xA6CAA`，仅 `0xA6CAA` 的 `set_flg(4,0x2000)` 触发（`r4=4/r5=0x2000/r12=0xFFFFFFD0`；其余 6 处均 0）；Task1 `0x81624` 命中 1 次（`r5=4/r6=0x2000/r7=2`）越过原阻塞，基线 0 次；随后到达下一等待 `0x81654 wai_flg(9,0x1000,2)`（1 次，`r5=9/r6=0x1000/r7=2`，下一 PC `0x81656` 0 命中，桥 `phase=spi b_count=133 xfers=120`）→ 新阻塞点=`flag9 0x1000`；`flag4 0x100/0x200` 与 `flag9 0x1000` 自然事件源仍未建模，诊断反事实非自然打通 |
