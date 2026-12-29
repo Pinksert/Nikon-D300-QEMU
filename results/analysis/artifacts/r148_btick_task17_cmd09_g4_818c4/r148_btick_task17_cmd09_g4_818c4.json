@@ -1,0 +1,624 @@
+{
+  "round": 148,
+  "source": "user continuation '继续推进双固件联动' on KNOWN_ISSUES.md §1 P1; static + 15 s dynamic counterfactual using R147 G1 plus existing default-off D300_CF=1 + D300_TIMER_TICK=1",
+  "summary": "R148 identifies B kernel tick starvation as the blocker before cmd09: Task17 calls 0x139138 whose frame executes 0x1391F0 sys_dly_tsk(1); with no B tick the int never returns (baseline 0x1391F2=0). With existing default-off D300_CF=1 + D300_TIMER_TICK=1 (periodic tick vec0x18) plus R147 A diagnostic G1, B dly_tsk returns (0x1391F2>=1), Task17 loop 0x137B60 runs, 0x19EAA6 cmd09 branch fires once, 0x12E6F8 enqueues r4=9; A slot4 callback 0x8262E sets flag9 0x800, G4 0x81700 returns (0x81702=1), optional 0x81720 returns, G5 0x81732 returns, 0x81742 ret returns Task1 to 0x81362/0x8136A calling 0x818C4. Inside 0x818C4 waits pass and Task1 stops at new blocker G6 0x8195E wai_flg(1,0x4000,2): 0x81960=0, Task1 never reaches 0x8136C/0x8199A/0x819DE and [0x3F40C] bit1 stays 0. All three direct flag1 0x4000 writers (0xADFC2/0xAF6B6/0xB6664) are 0 hits in 15 s. Diagnostic counterfactual only; no C/H change; D300_CF also enables CF/IDE and DMAC; not natural linkage.",
+  "passed": 24,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态 S0：B Task17 入口 0x137B56 call 0x139138；0x139138 内 0x1391EC ldi:8 #0xAB,r12 + 0x1391EE extsb + 0x1391F0 int 0x40（sys_dly_tsk(1)），下一 PC 0x1391F2 nop；循环头 0x137B60",
+      "pass": true,
+      "detail": "{\"dly_tsk_call\": \"0x137B5C call:d r12(0x139138)\", \"wait_int\": \"0x1391F0\", \"next\": \"0x1391F2\", \"loop_head\": \"0x137B60\"}"
+    },
+    {
+      "name": "静态 S1：B cmd09 分支 0x19EA1E 入口（0x19EA3C 早退守卫 bit3）、0x19EA5A tick 差阈值 0x32；0x19EAA6 call:d 0x12E6F8 延迟槽 0x19EAA8 ldi:8 #9,r4 = enqueue cmd09",
+      "pass": true,
+      "detail": "{\"guard\": \"0x19EA3C btsth #8,[0x9F58D098]; 0x19EA3E beq\", \"threshold\": \"0x19EA5A ldi:8 #0x32,r1\", \"cmd09_call\": \"0x19EAA6 call:d; 0x19EAA8 r4=9\"}"
+    },
+    {
+      "name": "静态 S2：Task1 G4 0x81700 wai_flg(9,0x800,2) 后 0x81702 返回；可选门 0x8170E btsth #8，0x81720 wai_flg(4,0x800,2)；G5 0x81730/0x81732 wai_flg(9,0x200,2)；0x81742 ret",
+      "pass": true,
+      "detail": "{\"g4\": \"0x81700\", \"opt\": \"0x81720\", \"g5\": \"0x81732\", \"ret\": \"0x81742\"}"
+    },
+    {
+      "name": "静态 S3：A 全镜像 flag9 0x800 唯一直接写者 0x8262E（slot4/cmd09）；flag9 0x200 唯一直接写者 0x822C0（0x822B6 ldi r4=9 / 0x822B8 r5=0x200 / r12=0xD0）",
+      "pass": true,
+      "detail": "{\"w800\": [\"0x8262e\"], \"w200\": [\"0x822c0\"]}"
+    },
+    {
+      "name": "静态 S4：Task1 从 0x81400 返回 0x81362 后 0x81368 bne；0x8136A call +684 -> 0x818C4；返回后 0x8136C call +790 -> 0x8199A；0x819DE/0x819E2 对 [0x3F40C] |= 2",
+      "pass": true,
+      "detail": "{\"call_818c4\": \"0x8136A rel12=684\", \"call_8199a\": \"0x8136C rel12=790\", \"set_bit\": \"0x819DE ldi 0x3F40C,r0; 0x819E2 borl #2,r0\"}"
+    },
+    {
+      "name": "静态 S5：0x818C4 内依次等待 flag9 0x100 (0x818EA)、flag9 0x10000 (0x81910)、flag6 0x1000 (0x81930)、flag6 0x100 (0x8194C)，随后 0x81950 r6=0x4000 / 0x81958 r5=1 / 0x8195A r7=2 / 0x8195E int（wai_flg(1,0x4000,2)），返回 0x81960；再 0x81962 ldi 0x8C712 / 0x81966 call:d",
+      "pass": true,
+      "detail": "{\"g6_wait\": \"0x8195E wai_flg(1,0x4000,2)\", \"pending_call\": \"0x8C712\"}"
+    },
+    {
+      "name": "静态 S6：A 全镜像 flag1 0x4000 直接写者恰 3 处 0xADFC2/0xAF6B6/0xB6664；flag1 0x8000 唯一写者 0x8C600（仅 r4=1 分支 0x8C79C 等待）",
+      "pass": true,
+      "detail": "{\"w4000\": [\"0xadfc2\", \"0xaf6b6\", \"0xb6664\"], \"w8000\": [\"0x8c600\"]}"
+    },
+    {
+      "name": "动态 D0（15 s，无 B tick 对照）：B 0x1391F2 0 命中 → Task17 仍停在 0x1391F0 sys_dly_tsk(1)；phase=spi b_count=375",
+      "pass": true,
+      "detail": "{\"hits\": 0, \"b_count\": 375, \"phase\": \"spi\"}"
+    },
+    {
+      "name": "动态 D1（15 s，D300_CF=1+D300_TIMER_TICK=1）：B 0x1391F2 命中 1 → dly_tsk(1) 返回，Task17 恢复运行；phase=spi b_count=446",
+      "pass": true,
+      "detail": "{\"hits\": 1, \"first\": {\"0\": \"0x70000008\", \"1\": \"0x0\", \"2\": \"0x0\", \"3\": \"0x0\", \"4\": \"0x1\", \"5\": \"0x0\", \"6\": \"0x9f58de98\", \"7\": \"0x2\", \"8\": \"0x70000000\", \"9\": \"0x1c0244\", \"10\": \"0x9f58de9a\", \"11\": \"0x9f58de9b\", \"12\": \"0x0\", \"13\": \"0x281\", \"14\": \"0x9f810eac\", \"15\": \"0x9f810eac\"}}"
+    },
+    {
+      "name": "动态 D2（15 s，有 tick）：B Task17 循环头 0x137B60 命中 16（max=16 封顶）→ Task17 主循环真实运行；phase=spi b_count=444",
+      "pass": true,
+      "detail": "{\"hits\": 16, \"first\": {\"0\": \"0x0\", \"1\": \"0x3\", \"2\": \"0x0\", \"3\": \"0x0\", \"4\": \"0x7000000f\", \"5\": \"0x0\", \"6\": \"0x9f58de98\", \"7\": \"0x2\", \"8\": \"0x1\", \"9\": \"0x9f58de9c\", \"10\": \"0x9f58deb8\", \"11\": \"0x0\", \"12\": \"0x84a2\", \"13\": \"0x0\", \"14\": \"0x9f810edc\", \"15\": \"0x9f810ec4\"}}"
+    },
+    {
+      "name": "动态 D3（15 s，有 tick）：B 0x19EAA6 cmd09 call:d 命中 1（延迟槽 0x19EAA8 ldi:8 #9,r4）→ Task17 进入 cmd09 enqueue 分支；phase=spi b_count=444",
+      "pass": true,
+      "detail": "{\"hits\": 1, \"first\": {\"0\": \"0x9f810ea4\", \"1\": \"0xff\", \"2\": \"0x0\", \"3\": \"0x9f58dea8\", \"4\": \"0x10\", \"5\": \"0x429320\", \"6\": \"0x5c003000\", \"7\": \"0x9f58d078\", \"8\": \"0x9\", \"9\": \"0x9f58d45d\", \"10\": \"0x9f5a3208\", \"11\": \"0x9f5a3204\", \"12\": \"0x12e6f8\", \"13\": \"0x0\", \"14\": \"0x9f810eac\", \"15\": \"0x9f810ea4\"}}"
+    },
+    {
+      "name": "动态 D4（15 s，有 tick）：B 0x12E6F8 enqueue 命中 11，r4 序列 [1, 7, 41, 5, 69, 11, 16, 18, 9, 18, 18] 含 9（真实 cmd09 enqueue）；phase=spi b_count=446",
+      "pass": true,
+      "detail": "{\"r4_sequence\": [1, 7, 41, 5, 69, 11, 16, 18, 9, 18, 18], \"steps\": [187943, 189998, 190261, 190706, 190987, 191290, 5866040, 5872866, 5940891, 117186614, 5828080419]}"
+    },
+    {
+      "name": "动态 D5（15 s，有 tick）：A 0x8262E（槽4/cmd09 回调 set_flg）命中 1，r4=0x9 r5=0x800 r12=0xffffffd0 → 真实 B cmd09 自然置 flag9 0x800",
+      "pass": true,
+      "detail": "{\"hits\": 1, \"first\": {\"0\": \"0x0\", \"1\": \"0xc\", \"2\": \"0x41a5c\", \"3\": \"0x41a5c\", \"4\": \"0x9\", \"5\": \"0x800\", \"6\": \"0xff\", \"7\": \"0x41a62\", \"8\": \"0x41a56\", \"9\": \"0x3f5d4\", \"10\": \"0x41a5e\", \"11\": \"0x41a60\", \"12\": \"0xffffffd0\", \"13\": \"0x10\", \"14\": \"0x1869\", \"15\": \"0x46164\"}}"
+    },
+    {
+      "name": "动态 D6（15 s，有 tick）：A 0x81700 wai_flg(9,0x800,2) 命中 1，r6=0x800 r7=2 → G4 被真实 B cmd09 自然解除",
+      "pass": true,
+      "detail": "{\"hits\": 1, \"first\": {\"0\": \"0x3f254\", \"1\": \"0x3\", \"2\": \"0x0\", \"3\": \"0x7\", \"4\": \"0x4630c\", \"5\": \"0x9\", \"6\": \"0x800\", \"7\": \"0x2\", \"8\": \"0x3f0ea\", \"9\": \"0x4630c\", \"10\": \"0x3f5d2\", \"11\": \"0x400bf\", \"12\": \"0xffffffd2\", \"13\": \"0x0\", \"14\": \"0x46310\", \"15\": \"0x46164\"}}"
+    },
+    {
+      "name": "动态 D7（15 s，有 tick）：A 0x81702（0x81700 返回后 st）命中 1 → G4 已返回",
+      "pass": true,
+      "detail": "{\"hits\": 1, \"first\": {\"0\": \"0x3f254\", \"1\": \"0x3\", \"2\": \"0x0\", \"3\": \"0x7\", \"4\": \"0x4630c\", \"5\": \"0x9\", \"6\": \"0x800\", \"7\": \"0x2\", \"8\": \"0x3f0ea\", \"9\": \"0x4630c\", \"10\": \"0x3f5d2\", \"11\": \"0x400bf\", \"12\": \"0x0\", \"13\": \"0x45f04\", \"14\": \"0x46310\", \"15\": \"0x46308\"}}"
+    },
+    {
+      "name": "动态 D8（15 s，有 tick）：A 0x81720 wai_flg(4,0x800,2) 命中 1，r5=0x4 r6=0x800 → 可选门已进入并返回",
+      "pass": true,
+      "detail": "{\"hits\": 1, \"first\": {\"0\": \"0x45571\", \"1\": \"0xc8\", \"2\": \"0x0\", \"3\": \"0x0\", \"4\": \"0x4630c\", \"5\": \"0x4\", \"6\": \"0x800\", \"7\": \"0x2\", \"8\": \"0x3f0ea\", \"9\": \"0x4630c\", \"10\": \"0x3f5d2\", \"11\": \"0x400bf\", \"12\": \"0xffffffd2\", \"13\": \"0xe62c0\", \"14\": \"0x46310\", \"15\": \"0x46164\"}}"
+    },
+    {
+      "name": "动态 D9（15 s，有 tick）：A 0x81732 wai_flg(9,0x200,2) 命中 1，r6=0x200 r7=2 → G5 flag9 0x200 自然解除",
+      "pass": true,
+      "detail": "{\"hits\": 1, \"first\": {\"0\": \"0x45571\", \"1\": \"0xc8\", \"2\": \"0x0\", \"3\": \"0x0\", \"4\": \"0x4630c\", \"5\": \"0x9\", \"6\": \"0x200\", \"7\": \"0x2\", \"8\": \"0x3f0ea\", \"9\": \"0x4630c\", \"10\": \"0x3f5d2\", \"11\": \"0x400bf\", \"12\": \"0xffffffd2\", \"13\": \"0x2900\", \"14\": \"0x46310\", \"15\": \"0x46164\"}}"
+    },
+    {
+      "name": "动态 D10（15 s，有 tick）：A 0x81742 ret 命中 1 → 0x81400 返回 Task1",
+      "pass": true,
+      "detail": "{\"hits\": 1, \"first\": {\"0\": \"0x3fae9\", \"1\": \"0x0\", \"2\": \"0x0\", \"3\": \"0x0\", \"4\": \"0xa\", \"5\": \"0x5\", \"6\": \"0x3f401\", \"7\": \"0x2\", \"8\": \"0x0\", \"9\": \"0x3f0ea\", \"10\": \"0x0\", \"11\": \"0x0\", \"12\": \"0x0\", \"13\": \"0x42034\", \"14\": \"0x4632c\", \"15\": \"0x46328\"}}"
+    },
+    {
+      "name": "动态 D11（15 s，有 tick）：A 0x8136A call 0x818C4 命中 1，但 0x8136C=0 / 0x8199A=0 / 0x819DE=0 → Task1 尚未返回至 [0x3F40C]|=0x02",
+      "pass": true,
+      "detail": "{\"8136A\": 1, \"8136C\": 0, \"8199A\": 0, \"819DE\": 0}"
+    },
+    {
+      "name": "动态 D12（15 s，有 tick）：A 0x818C4 入口命中 1 → Task1 已进入 0x818C4",
+      "pass": true,
+      "detail": "{\"hits\": 1, \"first\": {\"0\": \"0x3f0eb\", \"1\": \"0x0\", \"2\": \"0x0\", \"3\": \"0x0\", \"4\": \"0xa\", \"5\": \"0x5\", \"6\": \"0x3f401\", \"7\": \"0x2\", \"8\": \"0x0\", \"9\": \"0x3f0ea\", \"10\": \"0x0\", \"11\": \"0x0\", \"12\": \"0x0\", \"13\": \"0x42034\", \"14\": \"0x4632c\", \"15\": \"0x46324\"}}"
+    },
+    {
+      "name": "动态 D13（15 s，有 tick）：A 0x8195E int 命中 1，r5=0x1 r6=0x4000 r7=0x2 r12=0xffffffd2 → 新阻塞 G6=wai_flg(1,0x4000,2)（0x818C4 内前置等待均已通过）",
+      "pass": true,
+      "detail": "{\"hits\": 1, \"first\": {\"0\": \"0x3f40c\", \"1\": \"0x0\", \"2\": \"0xfffffff3\", \"3\": \"0x0\", \"4\": \"0x46318\", \"5\": \"0x1\", \"6\": \"0x4000\", \"7\": \"0x2\", \"8\": \"0x46318\", \"9\": \"0x3f0ea\", \"10\": \"0x0\", \"11\": \"0x0\", \"12\": \"0xffffffd2\", \"13\": \"0x300\", \"14\": \"0x4631c\", \"15\": \"0x46164\"}}"
+    },
+    {
+      "name": "动态 D14（15 s，有 tick）：A 0x81960（0x8195E 下一 PC）0 命中 → G6 flag1 0x4000 未返回",
+      "pass": true,
+      "detail": "{\"hits\": 0, \"phase\": \"spi\"}"
+    },
+    {
+      "name": "动态 D15（15 s，有 tick）：A flag1 0x4000 三个直接写者 0xADFC2/0xAF6B6/0xB6664 命中 [0, 0, 0] → 当前窗口无写者唤醒 G6",
+      "pass": true,
+      "detail": "{\"hits\": [0, 0, 0]}"
+    },
+    {
+      "name": "汇总：无 tick 时 B 0x1391F2=0；加既有 D300_CF+D300_TIMER_TICK 后 B dly_tsk 返回、Task17 循环运行、0x19EAA6 cmd09 入队（r4 序列含 9）；A 0x8262E 自然置 flag9 0x800 解除 G4，G5 解除，0x81400 返回；Task1 进 0x818C4 后停在 0x8195E wai_flg(1,0x4000,2)，0x81960=0，三个 flag1 0x4000 写者 0 命中；诊断反事实、不改 C/H、非自然打通",
+      "pass": true,
+      "detail": "{\"failed\": []}"
+    }
+  ],
+  "data": {
+    "s0_task17_dly_block": {
+      "entry_call": "0x137B56 ldi:32 #0x139138,r12; 0x137B5C call:d r12 (Task17)",
+      "dly_tsk": "0x1391EC ldi:8 #0xAB,r12; 0x1391EE extsb; 0x1391F0 int 0x40; next 0x1391F2 nop",
+      "loop_head": "0x137B60"
+    },
+    "s1_cmd09_branch": {
+      "entry": "0x19EA1E stm1",
+      "guard": "0x19EA3C btsth #8,[0x9F58D098]; 0x19EA3E beq skip",
+      "threshold": "0x19EA5A ldi:8 #0x32,r1 (tick delta >= 0x32)",
+      "cmd09": "0x19EAA6 call:d r12 -> 0x12E6F8; delay slot 0x19EAA8 ldi:8 #9,r4"
+    },
+    "s2_task1_g4_g5_return": {
+      "g4_wait": "0x81700 int 0x40; return 0x81702 st",
+      "optional_gate": "0x8170E btsth #8; 0x81720 wai_flg(4,0x800,2)",
+      "g5_wait": "0x81730 extsb; 0x81732 int 0x40 (wai_flg(9,0x200,2))",
+      "ret": "0x81742 ret"
+    },
+    "s3_flag9_800_200_writers": {
+      "direct_9_800": [
+        "0x8262e"
+      ],
+      "direct_9_200": [
+        "0x822c0"
+      ]
+    },
+    "s4_after_return": {
+      "81362": "mov r9->r0; 0x81368 bne -> 0x81374",
+      "call_818c4": "0x8136A call rel12=684 -> 0x818C4",
+      "call_8199a": "0x8136C call rel12=790 -> 0x8199A",
+      "flag_store": "0x819DE ldi 0x3F40C,r0; 0x819E2 borl #2,r0; [0x3F40C] |= 0x02"
+    },
+    "s5_818c4_chain": {
+      "waits": [
+        "0x818EA flag9 0x100",
+        "0x81910 flag9 0x10000",
+        "0x81930 flag6 0x1000",
+        "0x8194C flag6 0x100",
+        "0x8195E flag1 0x4000"
+      ],
+      "g6_wait": "0x81950 ldi 0x4000,r6; 0x81954 ldi #0xD2,r12; 0x81958 r5=1; 0x8195A r7=2; 0x8195C extsb; 0x8195E int 0x40; next 0x81960 st",
+      "after_g6": "0x81962 ldi:20 #0x8C712,r12; 0x81966 call:d r12 (r4=0); 0x8196E second call r4=1"
+    },
+    "s6_flag1_writers": {
+      "direct_1_4000": [
+        "0xadfc2",
+        "0xaf6b6",
+        "0xb6664"
+      ],
+      "direct_1_8000": [
+        "0x8c600"
+      ]
+    },
+    "dynamic_runs": {
+      "base_b_1391f2": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 375,
+        "xfers": 355,
+        "hits": 0,
+        "first": null
+      },
+      "b_137b60_loop": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "xfers": 304,
+        "hits": 16,
+        "first": {
+          "0": "0x0",
+          "1": "0x3",
+          "2": "0x0",
+          "3": "0x0",
+          "4": "0x7000000f",
+          "5": "0x0",
+          "6": "0x9f58de98",
+          "7": "0x2",
+          "8": "0x1",
+          "9": "0x9f58de9c",
+          "10": "0x9f58deb8",
+          "11": "0x0",
+          "12": "0x84a2",
+          "13": "0x0",
+          "14": "0x9f810edc",
+          "15": "0x9f810ec4"
+        }
+      },
+      "b_1391f2_ret": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 446,
+        "xfers": 304,
+        "hits": 1,
+        "first": {
+          "0": "0x70000008",
+          "1": "0x0",
+          "2": "0x0",
+          "3": "0x0",
+          "4": "0x1",
+          "5": "0x0",
+          "6": "0x9f58de98",
+          "7": "0x2",
+          "8": "0x70000000",
+          "9": "0x1c0244",
+          "10": "0x9f58de9a",
+          "11": "0x9f58de9b",
+          "12": "0x0",
+          "13": "0x281",
+          "14": "0x9f810eac",
+          "15": "0x9f810eac"
+        }
+      },
+      "b_19eaa6_cmd09": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "xfers": 304,
+        "hits": 1,
+        "first": {
+          "0": "0x9f810ea4",
+          "1": "0xff",
+          "2": "0x0",
+          "3": "0x9f58dea8",
+          "4": "0x10",
+          "5": "0x429320",
+          "6": "0x5c003000",
+          "7": "0x9f58d078",
+          "8": "0x9",
+          "9": "0x9f58d45d",
+          "10": "0x9f5a3208",
+          "11": "0x9f5a3204",
+          "12": "0x12e6f8",
+          "13": "0x0",
+          "14": "0x9f810eac",
+          "15": "0x9f810ea4"
+        }
+      },
+      "b_12e6f8_enqueue": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 446,
+        "xfers": 304,
+        "hits": 11,
+        "first": {
+          "0": "0x9f58d4fb",
+          "1": "0x31",
+          "2": "0xffff",
+          "3": "0x9f58f594",
+          "4": "0x1",
+          "5": "0x3",
+          "6": "0x80",
+          "7": "0x2",
+          "8": "0x9f58d475",
+          "9": "0x9f596dc6",
+          "10": "0x9f595aac",
+          "11": "0x9f800abc",
+          "12": "0x12e6f8",
+          "13": "0x2",
+          "14": "0x9f800ac0",
+          "15": "0x9f800ab8"
+        }
+      },
+      "a_81700_g4_wait": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 446,
+        "xfers": 304,
+        "hits": 1,
+        "first": {
+          "0": "0x3f254",
+          "1": "0x3",
+          "2": "0x0",
+          "3": "0x7",
+          "4": "0x4630c",
+          "5": "0x9",
+          "6": "0x800",
+          "7": "0x2",
+          "8": "0x3f0ea",
+          "9": "0x4630c",
+          "10": "0x3f5d2",
+          "11": "0x400bf",
+          "12": "0xffffffd2",
+          "13": "0x0",
+          "14": "0x46310",
+          "15": "0x46164"
+        }
+      },
+      "a_8262e_setflag": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 442,
+        "xfers": 303,
+        "hits": 1,
+        "first": {
+          "0": "0x0",
+          "1": "0xc",
+          "2": "0x41a5c",
+          "3": "0x41a5c",
+          "4": "0x9",
+          "5": "0x800",
+          "6": "0xff",
+          "7": "0x41a62",
+          "8": "0x41a56",
+          "9": "0x3f5d4",
+          "10": "0x41a5e",
+          "11": "0x41a60",
+          "12": "0xffffffd0",
+          "13": "0x10",
+          "14": "0x1869",
+          "15": "0x46164"
+        }
+      },
+      "a_81702_g4_ret": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "xfers": 304,
+        "hits": 1,
+        "first": {
+          "0": "0x3f254",
+          "1": "0x3",
+          "2": "0x0",
+          "3": "0x7",
+          "4": "0x4630c",
+          "5": "0x9",
+          "6": "0x800",
+          "7": "0x2",
+          "8": "0x3f0ea",
+          "9": "0x4630c",
+          "10": "0x3f5d2",
+          "11": "0x400bf",
+          "12": "0x0",
+          "13": "0x45f04",
+          "14": "0x46310",
+          "15": "0x46308"
+        }
+      },
+      "a_81720_opt_wait": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "xfers": 304,
+        "hits": 1,
+        "first": {
+          "0": "0x45571",
+          "1": "0xc8",
+          "2": "0x0",
+          "3": "0x0",
+          "4": "0x4630c",
+          "5": "0x4",
+          "6": "0x800",
+          "7": "0x2",
+          "8": "0x3f0ea",
+          "9": "0x4630c",
+          "10": "0x3f5d2",
+          "11": "0x400bf",
+          "12": "0xffffffd2",
+          "13": "0xe62c0",
+          "14": "0x46310",
+          "15": "0x46164"
+        }
+      },
+      "a_81732_g5_wait": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "xfers": 304,
+        "hits": 1,
+        "first": {
+          "0": "0x45571",
+          "1": "0xc8",
+          "2": "0x0",
+          "3": "0x0",
+          "4": "0x4630c",
+          "5": "0x9",
+          "6": "0x200",
+          "7": "0x2",
+          "8": "0x3f0ea",
+          "9": "0x4630c",
+          "10": "0x3f5d2",
+          "11": "0x400bf",
+          "12": "0xffffffd2",
+          "13": "0x2900",
+          "14": "0x46310",
+          "15": "0x46164"
+        }
+      },
+      "a_8136a_call818": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 442,
+        "xfers": 303,
+        "hits": 1,
+        "first": {
+          "0": "0x3f0eb",
+          "1": "0x0",
+          "2": "0x0",
+          "3": "0x0",
+          "4": "0xa",
+          "5": "0x5",
+          "6": "0x3f401",
+          "7": "0x2",
+          "8": "0x0",
+          "9": "0x3f0ea",
+          "10": "0x0",
+          "11": "0x0",
+          "12": "0x0",
+          "13": "0x42034",
+          "14": "0x4632c",
+          "15": "0x46328"
+        }
+      },
+      "a_81742_ret": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "xfers": 304,
+        "hits": 1,
+        "first": {
+          "0": "0x3fae9",
+          "1": "0x0",
+          "2": "0x0",
+          "3": "0x0",
+          "4": "0xa",
+          "5": "0x5",
+          "6": "0x3f401",
+          "7": "0x2",
+          "8": "0x0",
+          "9": "0x3f0ea",
+          "10": "0x0",
+          "11": "0x0",
+          "12": "0x0",
+          "13": "0x42034",
+          "14": "0x4632c",
+          "15": "0x46328"
+        }
+      },
+      "a_8136c_next": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "xfers": 304,
+        "hits": 0,
+        "first": null
+      },
+      "a_8199a_next": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "xfers": 304,
+        "hits": 0,
+        "first": null
+      },
+      "a_819de_flag": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 446,
+        "xfers": 304,
+        "hits": 0,
+        "first": null
+      },
+      "a_818c4_entry": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "xfers": 304,
+        "hits": 1,
+        "first": {
+          "0": "0x3f0eb",
+          "1": "0x0",
+          "2": "0x0",
+          "3": "0x0",
+          "4": "0xa",
+          "5": "0x5",
+          "6": "0x3f401",
+          "7": "0x2",
+          "8": "0x0",
+          "9": "0x3f0ea",
+          "10": "0x0",
+          "11": "0x0",
+          "12": "0x0",
+          "13": "0x42034",
+          "14": "0x4632c",
+          "15": "0x46324"
+        }
+      },
+      "a_8195e_g6_wait": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "xfers": 304,
+        "hits": 1,
+        "first": {
+          "0": "0x3f40c",
+          "1": "0x0",
+          "2": "0xfffffff3",
+          "3": "0x0",
+          "4": "0x46318",
+          "5": "0x1",
+          "6": "0x4000",
+          "7": "0x2",
+          "8": "0x46318",
+          "9": "0x3f0ea",
+          "10": "0x0",
+          "11": "0x0",
+          "12": "0xffffffd2",
+          "13": "0x300",
+          "14": "0x4631c",
+          "15": "0x46164"
+        }
+      },
+      "a_81960_g6_ret": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 454,
+        "xfers": 315,
+        "hits": 0,
+        "first": null
+      },
+      "a_af6b6_w": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 446,
+        "xfers": 304,
+        "hits": 0,
+        "first": null
+      },
+      "a_adfc2_w": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "xfers": 304,
+        "hits": 0,
+        "first": null
+      },
+      "a_b6664_w": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 446,
+        "xfers": 304,
+        "hits": 0,
+        "first": null
+      }
+    },
+    "summary": {
+      "diagnostic_knobs": "R147 G1 + D300_CF=1 + D300_TIMER_TICK=1 (D300_TIMER_MS=2,VEC=0x18,LVL=0x08,MAX=0)",
+      "baseline_1391f2": 0,
+      "tick_1391f2": 1,
+      "tick_137b60": 16,
+      "tick_19eaa6": 1,
+      "tick_12e6f8_r4": [
+        1,
+        7,
+        41,
+        5,
+        69,
+        11,
+        16,
+        18,
+        9,
+        18,
+        18
+      ],
+      "a_8262e": 1,
+      "a_81700": 1,
+      "a_81702": 1,
+      "a_81720": 1,
+      "a_81732": 1,
+      "a_81742": 1,
+      "a_8136A": 1,
+      "a_8136C": 0,
+      "a_8199A": 0,
+      "a_819DE": 0,
+      "a_818C4": 1,
+      "a_8195E": 1,
+      "a_81960": 0,
+      "a_flag1_4000_writers": [
+        0,
+        0,
+        0
+      ],
+      "new_blocker": "G6 A 0x8195E wai_flg(1,0x4000,2)",
+      "note": "Existing default-off diagnostic combination: R147 G1 + D300_CF=1 + D300_TIMER_TICK=1. No C/H change, no new env, no RAM write, no fake external event. D300_CF also creates CF/IDE and DMAC windows (possible side effects); QEMU periodic tick is a diagnostic source, not proven natural hardware tick. B tick starvation is dynamically shown to gate Task17 dly_tsk(1) -> cmd09. Not natural linkage."
+    },
+    "d0_control_no_tick": {
+      "base_b_1391f2": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 375,
+        "xfers": 355,
+        "hits": 0,
+        "first": null
+      }
+    }
+  }
+}
