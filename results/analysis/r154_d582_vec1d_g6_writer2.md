@@ -84,3 +84,8 @@ R153 已把 writer1 门链推进到 `0xADFC2` 反事实，但 G6 `flag1 0x4000` 
 | 上传规则 `check_upload_rules.py` / `--mode head` | PASS（normal/head 均 PASS） |
 
 诚实边界：25 个运行桥均保持 `phase=spi`、`error=None`；D582 打开的 20 个运行均有约 2.6k–2.9k 条 `FR-A-D582` 中断触发日志，寄存器日志命中数按上限 16 饱和（以日志计数与命中非零判定）。Task1 越过 G6 依赖 `setflg-on-pc=0x81720` 诊断 flag4 `0x800`；writer1 的唯一动态推进仅到 `0xADEDA`，未自然产生 flag1 `0x4000` 的第二个写者闭环。
+
+## 6. R156 勘误（2026-12-29）
+
+- **flag10 `0x4400` 投递点误标**：R154 §2/§4/§5 将 `0xAEBC4`/`0xAEC84`/`0xAED1E` 称为 flag10 `0x4400` 的“潜在投递点”有误。R156 核验二者是**等待函数入口**（内部 `0xAEC6A`/`0xAED10`/`0xAEDE6` 为 `sys_wai_flg(0xA,0x4400,2)`），真发送点仅 **`0xAF648`**（`sys_set_flg(0xA,0x4000)`）、**`0xAF6AA`** 与 **`0xAF7B6`**（`sys_set_flg(0xA,0x0400)`）。见 [`r156_d582_handoff_flag10_closure.md`](r156_d582_handoff_flag10_closure.md)。
+- **D582 槽路径补充**：R154 只列出 D582 槽 `[0x3F050]` 的 `0xAE08A` 路径（Task9 状态 0/1 → `0xAD7A0→0xADE7E`）。R156 确认还存在静态合法的 **`0xB81CC`** 路径：Task9 状态 2 `0xAD7A4→0xB7F6E→0xB8066` 注册 `0xB81CC` 到 `[0x3F050]`（`0xB81CC` 调 `0xAF5E2`、置 `[0x44C92]` bit6、调 `0xAF372`、`set_flg(0xA,0x800)`）；当前 R154 g4b 窗口未走该分支（`0xAD7A0=1`/`0xAD7A4=0`/`0xB81CC=0`）。

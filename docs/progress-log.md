@@ -1,8 +1,8 @@
-# 进展日志（Round 2–Round 155）
+# 进展日志（Round 2–Round 156）
 
 > 本文存档自 `README.md` 的“最新进展”一节，保留历轮实证细节与子系统专题摘要；当前状态与入口请见根目录 [`README.md`](../README.md)，未决问题以 [`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md) 为准。
 >
-> 阅读提示：目录覆盖 Round 2–27 与早期专题摘要；**Round 28–155 按时间顺序追加在文末**，可用 `grep '^## Round ' docs/progress-log.md` 快速定位。
+> 阅读提示：目录覆盖 Round 2–27 与早期专题摘要；**Round 28–156 按时间顺序追加在文末**，可用 `grep '^## Round ' docs/progress-log.md` 快速定位。
 
 ## 目录
 
@@ -1392,3 +1392,12 @@
 - **结论/边界**：R154 的旧矛盾解除（`clr_flg` AND 掩码清 flag1 `0x8000`，非保留）；Task1 第一次 `0x8C712` 用 `sta_tsk(4,0xFE01)` 启动的 Task4 第 3 次激活，经完整调度链与 helper 后自身停在 `0x8EB7A wai_flg(7,0x2000,2)`（先经 `0x8EB48` 通过并自清 flag7 `0x2000`）；flag7 `0x2000` 三写者 50 s 窗口全 0，故 Task4 永不到 `0x8C5EC/0x8C600`，Task1 `0x8C79C` 等不到第 3 次 `set_flg(1,0x8000)`。沿用既有诊断配置，非全自然打通；50 s 窗口不能排除更长窗口/其它任务触发 flag7 写者。未跑全量 `gate_all.sh`。
 - **文档同步**：`README.md`/`README.en.md`/`KNOWN_ISSUES.md`/`docs/README.md`/`results/analysis/README.md` 更新至 Round 155（319 探针 / 309 报告 / `r3_*`–`r155_*` / progress-log 2–155）。
 - **快速验证**：构建 PASS（QEMU 8.2.9）；`--spi-selftest` 30/30；`--spi-duplex` 默认 PASS；`probe_acpu_uarts` 7/7（首跑 6/7 瞬态，复跑 7/7）；`probe_r111_tx_irq_spi_gate` 11 PASS/0 FAIL；`audit_assertions` PASS（319 探针 / 77 WARN）；`audit_boundaries` env_total=594/device_vars=262/undocumented=87（device 35 / tooling 52）；上传规则 normal/head PASS。未跑全量 `gate_all.sh`。
+
+## Round 156（2026-12-29，P1 §1）R153 交接包核验：纠正 flag10 `0x4400` 等待者/发送者、确认 `0xB81CC` 双槽与 `0xAF372→[0x3F064]` DMA 链
+
+- **探针**：`qemu-fr/tools/probe_r156_d582_handoff_flag10_closure.py` **13 PASS / 0 FAIL**（静态 6 + 动态 6 + 汇总 1）；工件 `results/analysis/artifacts/r156_d582_handoff_flag10_closure/r156_d582_handoff_flag10_closure.json`；报告 `results/analysis/r156_d582_handoff_flag10_closure.md`。
+- **静态**：全镜像 `sys_set_flg(0xA,0x4000|0x0400)` 真发送点仅 `0xAF648`（`0x4000`）、`0xAF6AA`/`0xAF7B6`（`0x0400`）；`0xAEBC4/0xAEC84/0xAED1E` 内 `0xAEC6A/0xAED10/0xAEDE6` 为 `wai_flg(0xA,0x4400,2)`，纠正 R154 误标。D582 槽 `0x3F050` 有两条注册路径：Task9 状态 0/1 `0xAD7A0→0xADE7E→0xAE08A`（`0xAE13A` 置 `[0x44C92]` bit6、`0xAE156` 置 `[0x3F404]` bit7），状态 2 `0xAD7A4→0xB7F6E→0xB8066→0xB81CC`（`0xB81CC` 调 `0xAF5E2`、置 `[0x44C92]` bit6、清槽、调 `0xAF372`、`set_flg(0xA,0x800)`）；`0xAF372` 置 `[0x3F3FE]` bit1、注册 `0xAF79C→[0x3F064]`、写 `[0x45900]=5`、置 `[0x208]` bit7；`0x80CBE` 分发 `[0x3F064]`，`0xAF79C` 在 `[0x20D]&7==3` 时经 `0xAF7B6` 发 flag10 `0x0400`，否则清 `[0x44C92]` bit6 并调 `0xB03E4`；`[0x3F0EA]` bit1 两处置位点 `0x81BC6`/`0x822F8` 成立。
+- **动态（R154 g4b + `D300_A_D582=1`，70 s，并发 4，11 运行）**：全部 `phase=spi`、`error=None`、`b_count=942–950`。D1 `0x80C24>=1`、`FR-A-D582` 2571–2831 条、`[0x44C92]` bit6 经 `0xAE150` `0x80→0xC0`；D2 `0xAD7A0=1`/`0xAD7A4=0`/`0xB81CC=0`（Task9 仅走状态 0/1）；D3 `0xAF750=1` 实际调用 `0xAF372`，stw 见 `[0x3F3FE]` `0xAF376 0x00→0x02` 后 `0xAF432 0x02→0x00`、`[0x45900]` `0xAF3DA 0x00→0x05`、`[0x3F064]` `0xAF3D2 0→0xAF79C`，`0xADEE2=16`/`0xADEE8=0`；D4 `0x80CBE=0`/`0xAF79C=0`，`[0x20D]&7` 正式运行全为 0，专项 90 s stw 仅见 `0xAF3E0 [0x208] 0x18→0x98` 与 `0xAF42C [0x20C] 0x04180002→0`（`[0x20D] 0x18→0x00`），全程无 `&7==3`；D5 `0xAF648=1`（`0x4000`）、`0xAF6AA=1`（`0x0400`），writer1 仍未进 `0xADEE8`；D6 全部桥健康。
+- **结论与边界**：`[0x3F3FE]` bit1 是 `0xAF376` 置位后被 `0xAF432` 清回的脉冲，非“从未置位”；DMA 启动侧静态成立且专项可见，完成侧 `0x80CBE→0xAF79C` 未发生，`[0x20D]&7` 从未为 3，故 `0xAF7B6` 未触发，writer1 仍卡 `0xADEE2`。沿用 R154 g4b 配置（含 `D300_A_D582=1` 与 `setflg-on-pc=0x81720` 诊断），未改 C/H、未新增 env、未 poke，非自然双固件打通；`0xAF750→0xAF372` 事件稀疏（70 s 单 run 偶见漏捕）。
+- **文档同步**：`README.md`/`README.en.md`/`KNOWN_ISSUES.md`/`docs/README.md`/`results/analysis/README.md` 更新至 Round 156（320 探针 / 310 报告 / `r3_*`–`r156_*` / progress-log 2–156）；R154 报告追加 R156 勘误。
+- **快速验证**：构建 PASS（QEMU 8.2.9）；`--spi-selftest` 30/30；`--spi-duplex` 默认 PASS（`b_count=56 xfers=25 cmd02_windows=2`）；`probe_acpu_uarts` 7/7；`probe_r111_tx_irq_spi_gate` 11 PASS/0 FAIL；`audit_assertions` PASS（320 探针 / 77 WARN）；`audit_boundaries` env_total=594/device_vars=262/undocumented=87（device 35 / tooling 52）；上传规则 normal/head PASS。未跑全量 `gate_all.sh`。

@@ -1,0 +1,260 @@
+{
+ "round": 156,
+ "source": "user attachment d300_r153_v2_handoff_bundle.zip; verify R153 follow-up static closure and dynamic reachability under R154 g4b + D300_A_D582=1",
+ "summary": "R156 corrects R154's flag10 0x4400 producer list: 0xAEBC4/0xAEC84/0xAED1E are sys_wai_flg(0xA,0x4400,2) waiters (0xAEC6A/0xAED10/0xAEDE6), while the only set_flg(0xA,0x4000|0x0400) points are 0xAF648/0xAF6AA/0xAF7B6. In the 70 s R154 g4b + D300_A_D582 window, 0x80C24 ISR is active and AE150 sets [0x44C92] bit6; Task9 takes state 0/1 branch 0xAD7A0->0xADE7E and not 0xAD7A4->0xB7F6E->0xB8066->0xB81CC (B81CC=0). 0xAF750 still calls 0xAF372: it pulses [0x3F3FE] bit1 (0xAF376 0->2, 0xAF432 2->0), writes [0x45900]=5, registers 0xAF79C in [0x3F064] and sets [0x208] bit7 DMA. But 0x80CBE and 0xAF79C are 0-hit, [0x20D]&7 observations remain 0 (0x18->0), so the DMA/callback completion branch does not run; writer1 still fails at 0xADEE2 and does not reach 0xADEE8, although real senders 0xAF648 and 0xAF6AA fire once each. All 11 runs phase=spi/error=None; diagnostic G4b setflg remains in use.",
+ "passed": 13,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "静态 S1：flag10 0x4400 真发送点为 0xAF648(set 0x4000)/0xAF6AA(set 0x0400)/0xAF7B6(set 0x0400)，全镜像满足 sys_set_flg(0xA,0x4000|0x0400) 的 int 点恰为这三处；0xAEBC4/0xAEC84/0xAED1E 内的 0xAEC6A/0xAED10/0xAEDE6 均为 sys_wai_flg(0xA,0x4400,2)（r5=0xA/r6=0x4400/r7=2/r12=D2），是等待者不是发送者",
+   "pass": true,
+   "detail": "{\"senders\": {\"0xaf648\": {\"r4\": \"0xa\", \"r5\": \"0x4000\", \"r12\": \"0xd0\", \"ok\": true}, \"0xaf6aa\": {\"r4\": \"0xa\", \"r5\": \"0x400\", \"r12\": \"0xd0\", \"ok\": true}, \"0xaf7b6\": {\"r4\": \"0xa\", \"r5\": \"0x400\", \"r12\": \"0xd0\", \"ok\": true}}, \"waiters\": {\"0xaec6a\": {\"entry\": \"0xaebc4\", \"entry_stm1\": true, \"r5\": 10, \"r6\": \"0x4400\", \"r7\": 2, \"r12\": \"0xd2\", \"ok\": true}, \"0xaed10\": {\"entry\": \"0xaec84\", \"entry_stm1\": true, \"r5\": 10, \"r6\": \"0x4400\", \"r7\": 2, \"r12\": \"0xd2\", \"ok\": true}, \"0xaede6\": {\"entry\": \"0xaed1e\", \"entry_stm1\": true, \"r5\": 10, \"r6\": \"0x4400\", \"r7\": 2, \"r12\": \"0xd2\", \"ok\": true}}, \"found_senders\": [\"0xaf648\", \"0xaf6aa\", \"0xaf7b6\"]}"
+  },
+  {
+   "name": "静态 S2：0xB8066 将 0xB81CC 注册到 [0x3F050]，写 [0x583]、[0x582]=0x8026|…、[0x585]=0x10 触发 D582；0xB81CC 调 0xAF5E2、在 0xB81D8 borh #4 置 [0x44C92] bit6、清 [0x3F050]、0xB81E6 调 0xAF372，并在 0xB81F2 发 sys_set_flg(0xA,0x0800)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "静态 S3：0xAF372 在 0xAF376 borl #2 置 [0x3F3FE] bit1、清 [0x44C91] bit3，初始化 0x170/0x174/0x176/0x177 与 0x208/0x20C/0x1008/0x100C，0xAF3CA..D2 将 0xAF79C 写入 [0x3F064]，0xAF3D4..DA 写 [0x45900]=5，0xAF3DC/E0 对 [0x208] 置 bit7 启动传输",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "静态 S4：0x80CBE 取 [0x3F064] 槽并在非零时 0x80CCC call 回调；回调 0xAF79C 在 0xAF79E/A2 读 [0x20D] & 7，等于 3 时走 0xAF7B6 sys_set_flg(0xA,0x0400)，否则 0xAF7BA/BE 清 [0x44C92] bit6 并调 0xB03E4",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "静态 S5：Task9 选择分支 0/1→0xAD7A0 call 0xADE7E，2→0xAD7A4 ldi 0xB7F6E（0xB7FC0 call 0xB8066→注册 0xB81CC），3→0xAD7AC ldi 0xAEBAA",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "静态 S6：交接文档所列 [0x3F0EA] bit1 两处置位点 0x81BC2/0x81BC6 与 0x822F2/0x822F8 在当前 A3000111.bin 均存在且为 ldi 0x3F0EA + borl #2",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "动态 D1（70 s，g4b+D300_A_D582=1，并发 4）：vec 0x1D ISR 0x80C24 命中>=1、FR-A-D582 日志>=100 且含 'vec 0x1D raised'；stw [0x44C92] 捕获 0xAE150 置 bit6 （old bit6=0 → new bit6=1）>=1 次，证明 [0x44C92] bit6 在 70 s 窗口自然推进",
+   "pass": true,
+   "detail": "{\"80c24\": 16, \"d582_count\": 2720, \"first\": \"FR-A-D582: vec 0x1D raised regs[5]=0x11\", \"bit6_sets\": 498, \"ae150_events\": 498}"
+  },
+  {
+   "name": "动态 D2：Task9 分支 0xAD7A0>=1、0xAD7A4=0，D582 槽回调 0xB81CC=0；说明 70 s g4b 窗口选的是 0/1 状态分支（经 0xADE7E 注册 0xAE08A），未走 0xB7F6E→0xB8066→0xB81CC 的 state==2 分支（B81CC 路径静态存在但本轮未触发）",
+   "pass": true,
+   "detail": "{\"ad7a0\": 1, \"ad7a4\": 0, \"b81cc\": 0}"
+  },
+  {
+   "name": "动态 D3：0xAF750>=1（本轮实际调用点）→ 0xAF372 生效：stw [0x3F3FE] 捕获 0xAF376 置 bit1（0→0x02）并由 0xAF432 清回 0；stw [0x45900] 捕获 0xAF3DA 写 5；同时 0xADEE2>=1，writer1 仍在 bit1 门失败路径（000AF372 的 0xAF3D2→[0x3F064]=0xAF79C 由静态 S3 确认，专项 stw 采样见报告）",
+   "pass": true,
+   "detail": "{\"af750_reglog\": 1, \"set3fe\": 1, \"clr3fe\": 1, \"write_45900_5\": 1, \"write_3f064_af79c\": 1, \"adee2\": 16}"
+  },
+  {
+   "name": "动态 D4（DMA 完成侧）：D3 已证 0xAF750/0xAF3DA（AF372 执行）且静态 S3 确认 0xAF3E0 置 [0x208] bit7；但 [0x3F064] 槽从未被 0x80CBE 分发（reglog 0x80CBE=0）、回调 0xAF79C=0；监视到的 [0x20D] 取值 &7 均为 0（含 0x18→0x00），从未等于 3，故 0xAF79C 的 [0x20D]&7==3 发送 0xAF7B6 支路不成立",
+   "pass": true,
+   "detail": "{\"af750_reglog\": 1, \"write_45900_5\": 1, \"80cbe\": 0, \"af79c\": 0, \"obs_20d\": [\"0x0\", \"0x0\"], \"bad_20d\": [], \"dma_bit7_sets_in_208_run\": 0}"
+  },
+  {
+   "name": "动态 D5：flag10 0x4400 真发送点 0xAF648(set 0x4000)>=1、0xAF6AA(set 0x0400)>=1 在 70 s 窗口实际执行；但 writer1 仍卡在 bit1 门失败支路，0xADEE8 (wai_flg(10,0x4400,2)) 仍 0 命中",
+   "pass": true,
+   "detail": "{\"af648\": 1, \"af6aa\": 1, \"adee8\": 0}"
+  },
+  {
+   "name": "动态 D6 全局：11 个运行全部 phase=spi、error=None（5 个 stw+reglog 组合 + 6 个纯 reglog）",
+   "pass": true,
+   "detail": "{\"runs\": 11, \"phases\": [\"spi\"], \"b_count_min\": 942, \"b_count_max\": 950}"
+  },
+  {
+   "name": "汇总：Round 156 静态 6 + 动态 6 = 12 项功能检查全部执行，且 0 FAIL",
+   "pass": true,
+   "detail": "{\"passed\": 12, \"failed\": 0}"
+  }
+ ],
+ "data": {
+  "s1_flag10_senders_waiters": {
+   "ok": true
+  },
+  "s2_b81cc_slot_path": {
+   "ok": true
+  },
+  "s3_af372_chain": {
+   "ok": true
+  },
+  "s4_af79c_dispatch": {
+   "ok": true
+  },
+  "s5_task9_selector": {
+   "ok": true
+  },
+  "s6_3f0ea_bit1": {
+   "ok": true
+  },
+  "runs": {
+   "ad7a0": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 942,
+    "hits": 1,
+    "stw": 0,
+    "d582_count": 2595
+   },
+   "ad7a4": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 942,
+    "hits": 0,
+    "stw": 0,
+    "d582_count": 2601
+   },
+   "adee8": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 948,
+    "hits": 0,
+    "stw": 0,
+    "d582_count": 2820
+   },
+   "af648": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 950,
+    "hits": 1,
+    "stw": 0,
+    "d582_count": 2817
+   },
+   "af6aa": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 950,
+    "hits": 1,
+    "stw": 0,
+    "d582_count": 2831
+   },
+   "b81cc": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 942,
+    "hits": 0,
+    "stw": 0,
+    "d582_count": 2599
+   },
+   "stw208": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 944,
+    "hits": 0,
+    "stw": 4,
+    "d582_count": 2762
+   },
+   "stw3f064": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 944,
+    "hits": 0,
+    "stw": 4,
+    "d582_count": 2724
+   },
+   "stw3f3fe": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 944,
+    "hits": 16,
+    "stw": 4000,
+    "d582_count": 2747
+   },
+   "stw44c92": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 944,
+    "hits": 16,
+    "stw": 4000,
+    "d582_count": 2720
+   },
+   "stw45900": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 942,
+    "hits": 1,
+    "stw": 258,
+    "d582_count": 2571
+   }
+  },
+  "d582_first_line": "FR-A-D582: vec 0x1D raised regs[5]=0x11",
+  "b_count_range": [
+   942,
+   950
+  ],
+  "ff_44c92_ae150_sample": [
+   {
+    "pc": "0xae150",
+    "addr": "0x44c92",
+    "size": "0x1",
+    "old": "0x80",
+    "new": "0xc0",
+    "steps": "0xa8578015"
+   },
+   {
+    "pc": "0xae150",
+    "addr": "0x44c92",
+    "size": "0x1",
+    "old": "0x80",
+    "new": "0xc0",
+    "steps": "0xa85788cb"
+   },
+   {
+    "pc": "0xae150",
+    "addr": "0x44c92",
+    "size": "0x1",
+    "old": "0x80",
+    "new": "0xc0",
+    "steps": "0xa85790c5"
+   }
+  ],
+  "ff_3f3fe_set_sample": [
+   {
+    "pc": "0xaf376",
+    "addr": "0x3f3fe",
+    "size": "0x1",
+    "old": "0x0",
+    "new": "0x2",
+    "steps": "0xaad94501"
+   }
+  ],
+  "ff_3f3fe_clr_sample": [
+   {
+    "pc": "0xaf432",
+    "addr": "0x3f3fe",
+    "size": "0x1",
+    "old": "0x2",
+    "new": "0x0",
+    "steps": "0xb00b6862"
+   }
+  ],
+  "ff_3f064_sample": [
+   {
+    "pc": "0xaf3d2",
+    "addr": "0x3f064",
+    "size": "0x4",
+    "old": "0x0",
+    "new": "0xaf79c",
+    "steps": "0xaae4c648"
+   }
+  ],
+  "ff_208_sample": [],
+  "ff_20d_obs": [
+   "0x0",
+   "0x0"
+  ],
+  "ff_45900_5_sample": [
+   {
+    "pc": "0xaf3da",
+    "addr": "0x45900",
+    "size": "0x1",
+    "old": "0x0",
+    "new": "0x5",
+    "steps": "0xa5428a8c"
+   }
+  ]
+ }
+}
