@@ -1,8 +1,8 @@
-# 进展日志（Round 2–Round 157）
+# 进展日志（Round 2–Round 158）
 
 > 本文存档自 `README.md` 的“最新进展”一节，保留历轮实证细节与子系统专题摘要；当前状态与入口请见根目录 [`README.md`](../README.md)，未决问题以 [`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md) 为准。
 >
-> 阅读提示：目录覆盖 Round 2–27 与早期专题摘要；**Round 28–157 按时间顺序追加在文末**，可用 `grep '^## Round ' docs/progress-log.md` 快速定位。
+> 阅读提示：目录覆盖 Round 2–27 与早期专题摘要；**Round 28–158 按时间顺序追加在文末**，可用 `grep '^## Round ' docs/progress-log.md` 快速定位。
 
 ## 目录
 
@@ -1409,3 +1409,13 @@
 - **动态（g4b+D582，70 s，10 运行：2 off + 8 on，并发 5；stw 0x208 len8）**：off 2/2 无 DMA208/vec21/AF7B6；on 5/8 触发 `FR-A-DMA208 status=0x1b` 与 `FR: 受理中断 vec=0x21 ... -> 0x00080cb6`；5 个触发运行 stw 均见 `0xAF3E0 [0x208] 0x18→0x98` 与 `0xAF42C [0x20C] 0x041b0002→0`（`[0x20D]=0x1B`，低 3 位=3、bit3=1）；4 个 reglog `0xAF7B6` 运行中 2 次命中（`on_af7b6_1/3`，r4=0xA/r5=0x400/r12=0xFFFFFFD0）；2 个 reglog `0xADEE2` 运行合计 32 次失败支路；2 个 reglog `0xADFC2` 运行 0 次；全部 `phase=spi`/`error=None`，`b_count=944–948`，D582 2435–2848。
 - **时间线**：`on_af7b6_1` 启动写 step 2,593,421,672 → `0xAF7B6` 命中 2,593,426,960（+5,288）→ `0xAF426/0xAF42C` 清理 2,593,427,076（+5,404）；`[0x3F3FE]` bit1 窗口仅约 5.4k 步。结论：DMA 完成缺口补齐后 flag10 `0x0400` 自然投递链已实跑；writer1 仍卡 `0xADEE2`/`0xADFC2=0`，剩余阻塞为 bit1 生命周期与 writer1 调度相位错位。
 - **快速验证**：构建 PASS（QEMU 8.2.9，新增模型编译链接成功）；`--spi-selftest` 30/30；`--spi-duplex` PASS（`b_count=56 xfers=25 cmd02_windows=2`）；`probe_acpu_uarts` 7/7；`probe_r111_tx_irq_spi_gate` 11 PASS/0 FAIL；`audit_assertions` PASS（321 探针 / 77 WARN）；`audit_boundaries` env_total=595/device_vars=263/undocumented=88（device 36 / tooling 52）；上传规则 normal/head PASS。未跑全量 `gate_all.sh`。
+
+
+## Round 158（2026-12-30，P1 §1）`flag7 0x2000` 三个自然写者触发条件：vec `0x12`/`0x1E`/`0x23` 槽回调与时间线错位
+
+- **探针**：`qemu-fr/tools/probe_r158_flag7_2000_writer_triggers.py` **15 PASS / 0 FAIL**（静态 6 + 动态 8 + 汇总 1）；工件 `results/analysis/artifacts/r158_flag7_2000_writer_triggers/r158_flag7_2000_writer_triggers.json`；报告 `results/analysis/r158_flag7_2000_writer_triggers.md`；未改模型/默认路径。
+- **静态**：`0x8E954`/`0x8ECFE`/`0x8ED3C` 都是槽回调——vec `0x12` ISR `0x080A22`→槽 `0x3F024`（`0x8E87E→0x8E91A`）、vec `0x1E` ISR `0x080C52`（`[0x595]` bit0 门控）→槽 `0x3F054`（`0x8ED40→0x8ECCC`、`0x8ED02→0x8ED16→0x8ED2A`）、vec `0x23` ISR `0x080D8A`→槽 `0x3F074`；writer 先清自身槽再 `set_flg(7,0x2000)`；helper `0x8EC34`（`0x8EC4E st` 写槽 `0x3F054`）并武装 `0x590`；QEMU `hw/fr` 无 `fr_request_irq(...,0x12)`。
+- **动态（g4b+D582，70 s，12 运行，并发 5）**：`0x8EBA0`/`0x8EC2A` 实写 `[0x3F074] 0→0x8ED40`（step 3,146,632,123），`0x8EB7A` 命中 1（step 3,146,632,235，+112，r5=7/r6=0x2000/r7=2）；同运行 7 次 vec `0x23`（最大 2,720,681,233）与 7 次 vec `0x1E` 均早于安装，安装后仅 1 次 vec `0x1E` 派发槽 `0x3F054=0x8ECA8`，安装后 0 次 vec `0x23`；`0x8ED40`/`0x8ECFE`/`0x8ED3C`/`0x8E954` 全 0、vec `0x12` 受理 0、`0x8EC34` 命中 1（r5=0x8ECA8）；全 12 运行 `phase=spi`/`b_count=946–956`。
+- **结论与边界**：writer B 自然触发需「`0x8EC2A` 后来 vec `0x23`（装 `0x8ECCC`）+ 再来 vec `0x1E`」，writer C 需 `0x8EB7A` 返回后 3 次 vec `0x1E`，writer A 需 vec `0x12` 器件源；缺的是事件源时序而非固件分支。gap3 量化：`FR-A-D582` 2647 行=vec `0x1D` 2647、`FR-A-D592` 8 行=vec `0x1E` 8。仅静态+动态取证，反事实注入未做（单 inject 点不能同时保留 `0xADEB6` vec `0x3E`）；未跑全量 `gate_all.sh`。
+- **文档同步**：`README.md`/`README.en.md`/`KNOWN_ISSUES.md`/`docs/README.md`/`results/analysis/README.md` 更新至 Round 158（322 探针 / 312 报告 / 212 产物目录 / `r3_*`–`r158_*` / progress-log 2–158）。
+- **快速验证**：构建 PASS（QEMU 8.2.9）；`--spi-selftest` 30/30；`--spi-duplex` PASS（`b_count=56 xfers=25 cmd02_windows=2`）；`probe_acpu_uarts` 7/7；`probe_r111_tx_irq_spi_gate` 11 PASS/0 FAIL；`audit_assertions` PASS（322 探针 / 77 WARN）；`audit_boundaries` 595/263/87（device 35/tooling 52）。
