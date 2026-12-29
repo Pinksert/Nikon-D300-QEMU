@@ -1,7 +1,7 @@
 # frbox 0.34.0 —— D300 的全系统模拟器
 
 > 本文只讲**模拟器怎么造的**。为什么要造、造到哪一步、哪些结论已经被证伪，见
-> [`02-findings.md`](02-findings.md) 和 `reports/14`–`32`。想直接跑，跳到第二节。
+> [`docs/README.md`](README.md)、[`archive/known-issues-history.md`](archive/known-issues-history.md) 与根目录 [`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md)。想直接跑，跳到第二节。
 
 ---
 
@@ -28,8 +28,8 @@
 ## 2. 跑起来
 
 ```bash
-git clone https://github.com/Pinksert/D300-emulator-analysis
-cd D300-emulator-analysis/emu
+git clone https://github.com/Pinksert/Nikon-D300-QEMU
+cd Nikon-D300-QEMU/emu
 
 python -m frbox -M help                       # 列出机器
 python -m frbox -M d300-a -c "bp 0xFE50C;c;info"   # A 段跑到启动链尽头

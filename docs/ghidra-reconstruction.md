@@ -10,7 +10,7 @@
 | Ghidra | **11.3.2**（`gh/ghidra/`，`application.version=11.3.2`） |
 | JDK | `gh/jdk/`（Temurin 21.0.13 LTS） |
 | 无头入口 | `gh/ghidra/support/analyzeHeadless.bat` |
-| FR 处理器 | **Ghidra 自带** `Ghidra/Processors/FujitsuFR`（`fr.slaspec` / `fr.sinc` / `fr.cspec` / `fr.ldefs` / `fr.pspec` / `fr-8n.slaspec` / `fr-n.slaspec`），无需外挂扩展 |
+| FR 处理器 | 手动安装的第三方模块 `Ghidra/Processors/FujitsuFR`（`fr.slaspec` / `fr.sinc` / `fr.cspec` / `fr.ldefs` / `fr.pspec` / `fr-8n.slaspec` / `fr-n.slaspec`）；Ghidra 主线不内置该处理器模块 |
 | 语言 ID | `Fujitsu:BE:32:FRn:default`（32 位大端 Fujitsu FR）；MIPS 固件用 `MIPS:BE:32:default:default` |
 
 ## 2. 基址与固件映射（导入日志实证）
