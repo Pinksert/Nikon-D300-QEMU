@@ -1,0 +1,532 @@
+{
+  "round": 141,
+  "source": "user continuation on 0x8133A task1/task6 flag4 deadlock + KNOWN_ISSUES.md §1 P1; read-only reglog; no C/H change",
+  "summary": "Task table records corrected: actual 13x0x1C table @0xFE004; k=1 record 0xFE020 entry=0x8133A stack=0x462EC TCB=0x45A28; 0x80000000 @0xFE01C belongs to record k=0; k=6 record 0xFE0AC entry=0xA6A30 (0xFE0A0 is k=5 f4). Zero-knob 10s: Task1 passes 0x81492/0x81544/0x81590/0x815C8/0x825D6/0x8157E, blocks permanently at 0x81622 wai_flg(4,0x2000,2) (0x81624 0 hits; corrects R140 0x8157C premature claim). Task6 runs 0xA6A30 once and blocks at 0xA7FC6 wai_flg(4,0x780,2) (0xA7FC8 0 hits). All 7 immediate set_flg(4,0x2000) calls (0xA6AFC,0xA6BBE,0xA6CAA,0xA6CDC,0xA7400,0xA8EB8,0xA9170) lie in Task6 segment, and all 9 flag4 immediate writers touching 0x780 also lie there; outside writer 0xD9810 only sets 0x8000; 0xA6AFC 0 hits in 10s -> static/dynamic deadlock closure.",
+  "passed": 18,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态 S0：任务表 13×0x1C @0xFE004；Task1 记录 0xFE020={entry=0x8133A,stack=0x462EC,TCB=0x45A28,f4=0x00020004,f6=0}（不是 0xFE014..）；0xFE01C 的 0x80000000 属前一记录 k=0(entry=0x4616C)；Task6 记录 0xFE0AC={entry=0xA6A30,stack=0x467D0,TCB=0x45B04,f4=0x00070004}（不是 0xFE0A0，该地址是 k=5 的 f4=0x00060004）",
+      "pass": true,
+      "detail": "{\"r1\": {\"k\": \"0x1\", \"base\": \"0xfe020\", \"entry\": \"0x8133a\", \"stack\": \"0x462ec\", \"f2\": \"0x0\", \"tcb\": \"0x45a28\", \"f4\": \"0x20004\", \"f5\": \"0x0\", \"f6\": \"0x0\"}, \"r6\": {\"k\": \"0x6\", \"base\": \"0xfe0ac\", \"entry\": \"0xa6a30\", \"stack\": \"0x467d0\", \"f2\": \"0x0\", \"tcb\": \"0x45b04\", \"f4\": \"0x70004\", \"f5\": \"0x0\", \"f6\": \"0x0\"}, \"raw_01c\": \"0x80000000\", \"raw_0a0\": \"0x60004\"}"
+    },
+    {
+      "name": "静态 S1：0x8133A mov r4→r8 并于 0x81360 call 0x81400；0x81484/86/8A/8C→0x81490 int(wai_flg(3,0x2000,2))；0x81544 步3 handler；0x8156E/72/76→0x8157C wai_flg(9,0x400,2) 后下一 PC 0x8157E；0x81590/0x815C8/0x825D6 均为有效返回/回调点；0x81616/18/1C/1E→0x81622 int(wai_flg(4,0x2000,2))，下一 PC 0x81624 st",
+      "pass": true,
+      "detail": "{\"tgt_81360\": \"0x81400\"}"
+    },
+    {
+      "name": "静态 S2：Task6 入口 0xA6A30；0xA7FB8 ldi #0x780,r6、0xA7FC0 ldi #4,r5、0xA7FC2 ldi #2,r7、0xA7FBC ldi #0xD2,r12 → 0xA7FC6 int(wai_flg(4,0x780,2))，下一 PC 0xA7FC8 st",
+      "pass": true,
+      "detail": "{}"
+    },
+    {
+      "name": "静态 S3：全镜像立即数 sys_set_flg(flag=4,pattern) 中 pattern=0x2000 恰 7 处 [0xA6AFC,0xA6BBE,0xA6CAA,0xA6CDC,0xA7400,0xA8EB8,0xA9170]（ldi r5=call-8 即 0xA6AF4 等，与用户 7 处一一对应），全部位于 Task6 区段 [0xA6A30,0xA9A4E)；任何含 0x2000 位的 flag4 立即数写者也仅这 7 处；含 0x780 任一位的 9 处全部在 Task6 区段；区段外唯一 flag4 立即数写者 0xD9810 pattern=0x8000 与 0x780 不相交 → 静态上 Task1/Task6 的唤醒源均被 Task6 自身阻塞锁死",
+      "pass": true,
+      "detail": "{\"calls_2000\": [\"0xa6afc\", \"0xa6bbe\", \"0xa6caa\", \"0xa6cdc\", \"0xa7400\", \"0xa8eb8\", \"0xa9170\"], \"ldi_2000\": [\"0xa6af4\", \"0xa6bb6\", \"0xa6ca2\", \"0xa6cd4\", \"0xa73f8\", \"0xa8eb0\", \"0xa9168\"], \"writes_780\": [[\"0xa8158\", \"0x200\"], [\"0xa93a6\", \"0x100\"], [\"0xa93fa\", \"0x400\"], [\"0xa9444\", \"0x400\"], [\"0xa9474\", \"0x80\"], [\"0xa953e\", \"0x80\"], [\"0xa9612\", \"0x200\"], [\"0xa9636\", \"0x200\"], [\"0xa9652\", \"0x200\"]], \"outside_any\": [[\"0xd9810\", \"0x8000\"]]}"
+    },
+    {
+      "name": "纯函数 S4：wake_mode2 OR 语义真值（0x2000 需 0x2000 位；0x780 可被 0x80 唤醒，但 0x8000/0x2000 不行），反例证明非恒真；record_base(1)=0xFE020、record_base(6)=0xFE0AC 均不命中 0xFE014/0xFE0A0；Task6 区间判定正确；svc8(0xD0)=-48/svc8(0xD2)=-46 非恒真",
+      "pass": true,
+      "detail": "{\"wake\": [true, false, true, false, false, false]}"
+    },
+    {
+      "name": "动态 D1：A reglog 0x81492（0x81490 wai_flg(3,0x2000,2) 返回点）命中 1 次，r5=3/r6=0x2000/r7=2 → Task1 通过首个 flag3 wait；零旋钮 10 s",
+      "pass": true,
+      "detail": "{\"metrics\": [231, 215, 2], \"n\": 1, \"r5\": \"0x3\"}"
+    },
+    {
+      "name": "动态 D2：A reglog 0x81544（步 3 handler 首调）命中 1 次 → Task1 已运行至 0x81544",
+      "pass": true,
+      "detail": "{\"metrics\": [231, 215, 2], \"n\": 1}"
+    },
+    {
+      "name": "动态 D3：A reglog 0x81590 命中 1 次 → Task1 越过 0x8157C wait 后的 0x8158E 返回点",
+      "pass": true,
+      "detail": "{\"metrics\": [231, 215, 2], \"n\": 1}"
+    },
+    {
+      "name": "动态 D4：A reglog 0x815C8（0x815C6 wai_flg(9,0xE000,2) 返回点）命中 1 次",
+      "pass": true,
+      "detail": "{\"metrics\": [231, 215, 2], \"n\": 1}"
+    },
+    {
+      "name": "动态 D5：A reglog 0x825D6 命中 1 次 → 与用户 a.log 的已通过点一致",
+      "pass": true,
+      "detail": "{\"metrics\": [183, 170, 4], \"n\": 1}"
+    },
+    {
+      "name": "动态 D6：A reglog 0x8157E（0x8157C wai_flg(9,0x400,2) 下一 PC）命中 1 次 → 纠正 R140「停在该点」：该 wait 已返回",
+      "pass": true,
+      "detail": "{\"metrics\": [183, 170, 4], \"n\": 1}"
+    },
+    {
+      "name": "动态 D7：A reglog 0x81622 命中 1 次，r5=4/r6=0x2000/r7=2/r12=0xFFFFFFD2(-46) → Task1 阻塞在 wai_flg(4,0x2000,2)",
+      "pass": true,
+      "detail": "{\"metrics\": [231, 215, 2], \"n\": 1, \"r5\": \"0x4\", \"r6\": \"0x2000\"}"
+    },
+    {
+      "name": "动态 D8：A reglog 0x81624（0x81622 下一 PC）命中 0 次 → 0x81622 为 Task1 永久阻塞点（紧邻 0x81622 已命中作阳性对照）",
+      "pass": true,
+      "detail": "{\"metrics\": [231, 215, 2], \"n\": 0}"
+    },
+    {
+      "name": "动态 D9：A reglog 0xA6A30（Task6 记录入口）命中 1 次 → Task6 已启动",
+      "pass": true,
+      "detail": "{\"metrics\": [231, 215, 2], \"n\": 1}"
+    },
+    {
+      "name": "动态 D10：A reglog 0xA7FC6 命中 1 次，r5=4/r6=0x780/r7=2/r12=-46 → Task6 阻塞在 wai_flg(4,0x780,2)",
+      "pass": true,
+      "detail": "{\"metrics\": [231, 215, 2], \"n\": 1, \"r5\": \"0x4\", \"r6\": \"0x780\"}"
+    },
+    {
+      "name": "动态 D11：A reglog 0xA7FC8（0xA7FC6 下一 PC）命中 0 次 → 0xA7FC6 为 Task6 永久阻塞点",
+      "pass": true,
+      "detail": "{\"metrics\": [231, 215, 2], \"n\": 0}"
+    },
+    {
+      "name": "动态 D12：A reglog 0xA6AFC（7 处 set_flg(4,0x2000) 首站 int）命中 0 次 → Task6 未越阻塞点，未投递任何 flag4 0x2000 唤醒",
+      "pass": true,
+      "detail": "{\"metrics\": [231, 215, 2], \"n\": 0}"
+    },
+    {
+      "name": "汇总：零旋钮 10 s 下 Task1 通过 0x81492/0x81544/0x81590/0x815C8/0x825D6/0x8157E 各 1 次，停在 0x81622（0x81624 0 次）；Task6 入口 0xA6A30 1 次，停在 0xA7FC6（0xA7FC8 0 次）；7 处 set_flg(4,0x2000) 首站 0xA6AFC 0 次 → Task1/Task6 flag4 双端死锁（正/负对照非恒真）",
+      "pass": true,
+      "detail": "{\"hits\": {\"0x81492\": 1, \"0x81544\": 1, \"0x81590\": 1, \"0x815c8\": 1, \"0x825d6\": 1, \"0x8157e\": 1, \"0x81622\": 1, \"0x81624\": 0, \"0xa6a30\": 1, \"0xa7fc6\": 1, \"0xa7fc8\": 0, \"0xa6afc\": 0}}"
+    }
+  ],
+  "data": {
+    "s0_task_table": {
+      "record1": {
+        "k": "0x1",
+        "base": "0xfe020",
+        "entry": "0x8133a",
+        "stack": "0x462ec",
+        "f2": "0x0",
+        "tcb": "0x45a28",
+        "f4": "0x20004",
+        "f5": "0x0",
+        "f6": "0x0"
+      },
+      "record6": {
+        "k": "0x6",
+        "base": "0xfe0ac",
+        "entry": "0xa6a30",
+        "stack": "0x467d0",
+        "f2": "0x0",
+        "tcb": "0x45b04",
+        "f4": "0x70004",
+        "f5": "0x0",
+        "f6": "0x0"
+      },
+      "raw_fe01c": "0x80000000",
+      "raw_fe0a0": "0x60004"
+    },
+    "s1_task1": {
+      "call_81360": "0x81400",
+      "wait_81622": {
+        "flgid": 4,
+        "waiptn": "0x2000",
+        "mode": 2
+      }
+    },
+    "s2_task6": {
+      "entry": "0xA6A30",
+      "wait_a7fc6": {
+        "flgid": 4,
+        "waiptn": "0x780",
+        "mode": 2
+      }
+    },
+    "s3_flag4_writers": {
+      "calls_4_2000": [
+        "0xa6afc",
+        "0xa6bbe",
+        "0xa6caa",
+        "0xa6cdc",
+        "0xa7400",
+        "0xa8eb8",
+        "0xa9170"
+      ],
+      "ldi_r5_4_2000": [
+        "0xa6af4",
+        "0xa6bb6",
+        "0xa6ca2",
+        "0xa6cd4",
+        "0xa73f8",
+        "0xa8eb0",
+        "0xa9168"
+      ],
+      "any_4_with_bit_2000": [
+        "0xa6afc",
+        "0xa6bbe",
+        "0xa6caa",
+        "0xa6cdc",
+        "0xa7400",
+        "0xa8eb8",
+        "0xa9170"
+      ],
+      "writes_4_780_or": [
+        [
+          "0xa8158",
+          "0x200"
+        ],
+        [
+          "0xa93a6",
+          "0x100"
+        ],
+        [
+          "0xa93fa",
+          "0x400"
+        ],
+        [
+          "0xa9444",
+          "0x400"
+        ],
+        [
+          "0xa9474",
+          "0x80"
+        ],
+        [
+          "0xa953e",
+          "0x80"
+        ],
+        [
+          "0xa9612",
+          "0x200"
+        ],
+        [
+          "0xa9636",
+          "0x200"
+        ],
+        [
+          "0xa9652",
+          "0x200"
+        ]
+      ],
+      "outside_task6": [
+        [
+          "0xd9810",
+          "0x8000"
+        ]
+      ],
+      "n_flag4_writers_total": 31
+    },
+    "s4_pure": {
+      "wake_cases": {
+        "2000x2000": true,
+        "2000x200": false,
+        "780x80": true,
+        "780x1000": false,
+        "780x2000": false,
+        "0xffff": false
+      },
+      "bases": {
+        "k1": "0xfe020",
+        "k6": "0xfe0ac"
+      }
+    },
+    "529554": {
+      "pc": 529554,
+      "metrics": [
+        231,
+        215,
+        2
+      ],
+      "n": 1,
+      "first_regs": {
+        "0": "0x2000",
+        "1": "0x417dc",
+        "2": "0x40000",
+        "3": "0x48000",
+        "4": "0x4630c",
+        "5": "0x3",
+        "6": "0x2000",
+        "7": "0x2",
+        "8": "0x3f0ea",
+        "9": "0x4630c",
+        "10": "0x3f5d2",
+        "11": "0x400bf",
+        "12": "0x0",
+        "13": "0x2000",
+        "14": "0x46310",
+        "15": "0x46308"
+      },
+      "first_steps": 3005693239
+    },
+    "529732": {
+      "pc": 529732,
+      "metrics": [
+        231,
+        215,
+        2
+      ],
+      "n": 1,
+      "first_regs": {
+        "0": "0x1",
+        "1": "0x4e",
+        "2": "0x40",
+        "3": "0x1",
+        "4": "0x9",
+        "5": "0x1",
+        "6": "0x6",
+        "7": "0x3f028",
+        "8": "0x3f0ea",
+        "9": "0x4630c",
+        "10": "0x3f5d2",
+        "11": "0x400bf",
+        "12": "0x8c7be",
+        "13": "0xa",
+        "14": "0x46310",
+        "15": "0x46308"
+      },
+      "first_steps": 2994287963
+    },
+    "529808": {
+      "pc": 529808,
+      "metrics": [
+        231,
+        215,
+        2
+      ],
+      "n": 1,
+      "first_regs": {
+        "0": "0xffffffa8",
+        "1": "0x7fff",
+        "2": "0x1ca8",
+        "3": "0x4e73",
+        "4": "0x4630c",
+        "5": "0x5",
+        "6": "0x400",
+        "7": "0x2",
+        "8": "0x3f0ea",
+        "9": "0x4630c",
+        "10": "0x3f5d2",
+        "11": "0x400bf",
+        "12": "0x0",
+        "13": "0x40704",
+        "14": "0x46310",
+        "15": "0x46308"
+      },
+      "first_steps": 2995487033
+    },
+    "529864": {
+      "pc": 529864,
+      "metrics": [
+        231,
+        215,
+        2
+      ],
+      "n": 1,
+      "first_regs": {
+        "0": "0x3f7b6",
+        "1": "0x7fff",
+        "2": "0x1ca8",
+        "3": "0x4e73",
+        "4": "0x4630c",
+        "5": "0x9",
+        "6": "0xe000",
+        "7": "0x2",
+        "8": "0x3f0ea",
+        "9": "0x4630c",
+        "10": "0x3f5d2",
+        "11": "0x400bf",
+        "12": "0x0",
+        "13": "0x44704",
+        "14": "0x46310",
+        "15": "0x46308"
+      },
+      "first_steps": 3034162098
+    },
+    "533974": {
+      "pc": 533974,
+      "metrics": [
+        183,
+        170,
+        4
+      ],
+      "n": 1,
+      "first_regs": {
+        "0": "0x0",
+        "1": "0xaa",
+        "2": "0x41a5c",
+        "3": "0x41a5c",
+        "4": "0x9",
+        "5": "0x4000",
+        "6": "0x0",
+        "7": "0x3f40d",
+        "8": "0x3f0ea",
+        "9": "0x41a66",
+        "10": "0x3f5d4",
+        "11": "0x41a60",
+        "12": "0x0",
+        "13": "0x4",
+        "14": "0x0",
+        "15": "0x469c8"
+      },
+      "first_steps": 3043364193
+    },
+    "529790": {
+      "pc": 529790,
+      "metrics": [
+        183,
+        170,
+        4
+      ],
+      "n": 1,
+      "first_regs": {
+        "0": "0x3f0eb",
+        "1": "0x450f",
+        "2": "0x1ca8",
+        "3": "0x4e73",
+        "4": "0x4630c",
+        "5": "0x9",
+        "6": "0x400",
+        "7": "0x2",
+        "8": "0x3f0ea",
+        "9": "0x4630c",
+        "10": "0x3f5d2",
+        "11": "0x400bf",
+        "12": "0xce0d6",
+        "13": "0x40704",
+        "14": "0x46310",
+        "15": "0x46308"
+      },
+      "first_steps": 2960939894
+    },
+    "529954": {
+      "pc": 529954,
+      "metrics": [
+        231,
+        215,
+        2
+      ],
+      "n": 1,
+      "first_regs": {
+        "0": "0x3f255",
+        "1": "0x0",
+        "2": "0x1ca8",
+        "3": "0x4e73",
+        "4": "0x4630c",
+        "5": "0x4",
+        "6": "0x2000",
+        "7": "0x2",
+        "8": "0x3f0ea",
+        "9": "0x4630c",
+        "10": "0x3f5d2",
+        "11": "0x400bf",
+        "12": "0xffffffd2",
+        "13": "0x2",
+        "14": "0x46310",
+        "15": "0x46164"
+      },
+      "first_steps": 3044521699
+    },
+    "529956": {
+      "pc": 529956,
+      "metrics": [
+        231,
+        215,
+        2
+      ],
+      "n": 0,
+      "first_regs": null,
+      "first_steps": null
+    },
+    "682544": {
+      "pc": 682544,
+      "metrics": [
+        231,
+        215,
+        2
+      ],
+      "n": 1,
+      "first_regs": {
+        "0": "0x0",
+        "1": "0x0",
+        "2": "0x0",
+        "3": "0x0",
+        "4": "0x1",
+        "5": "0x0",
+        "6": "0x0",
+        "7": "0x0",
+        "8": "0x0",
+        "9": "0x0",
+        "10": "0x0",
+        "11": "0x0",
+        "12": "0x0",
+        "13": "0x0",
+        "14": "0x0",
+        "15": "0x46810"
+      },
+      "first_steps": 153490671
+    },
+    "688070": {
+      "pc": 688070,
+      "metrics": [
+        231,
+        215,
+        2
+      ],
+      "n": 1,
+      "first_regs": {
+        "0": "0xb1",
+        "1": "0x271",
+        "2": "0x40",
+        "3": "0x0",
+        "4": "0x467bc",
+        "5": "0x4",
+        "6": "0x780",
+        "7": "0x2",
+        "8": "0x4561c",
+        "9": "0x6",
+        "10": "0x3f81c",
+        "11": "0xb1",
+        "12": "0xffffffd2",
+        "13": "0x271",
+        "14": "0x467c4",
+        "15": "0x46164"
+      },
+      "first_steps": 160802467
+    },
+    "688072": {
+      "pc": 688072,
+      "metrics": [
+        231,
+        215,
+        2
+      ],
+      "n": 0,
+      "first_regs": null,
+      "first_steps": null
+    },
+    "682748": {
+      "pc": 682748,
+      "metrics": [
+        231,
+        215,
+        2
+      ],
+      "n": 0,
+      "first_regs": null,
+      "first_steps": null
+    },
+    "summary": {
+      "hits": {
+        "0x81492": 1,
+        "0x81544": 1,
+        "0x81590": 1,
+        "0x815c8": 1,
+        "0x825d6": 1,
+        "0x8157e": 1,
+        "0x81622": 1,
+        "0x81624": 0,
+        "0xa6a30": 1,
+        "0xa7fc6": 1,
+        "0xa7fc8": 0,
+        "0xa6afc": 0
+      }
+    }
+  }
+}

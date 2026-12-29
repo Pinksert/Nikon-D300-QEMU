@@ -31,11 +31,12 @@ A 侧 Task1 重启链 `[0x3F0EA]` bit7 / `[0x3F40C]` bit1，并纠正位测试�
      `0x819DE ldi #0x3F40C,r0` + `0x819E2 borl #2,r0` 才置 **0x3F40C bit1**。
      附件把 0x819D8/DC 写成 `[0x3F0EC]|=0x01` 不成立（`0x3F0EC` 全镜像只有
      0x81C9E/0x81ED6/0xA146E 三处引用，均不在 0x8199A）。
-  C4 上游实际卡点：`0x8133A` 在零旋钮 38 s 内并非 0 命中，而是早期进入 **1 次**
-     （r4=0 状态 0）；0x81360 `call 0x81400`（Task1 状态 0 宿主）后停在
-     `0x8157C wai_flg(9,0x400,2)`（D1 命中 >=1，r5=9/r6=0x400/r7=2），
-     因此返回点 `0x81362` 0 命中（D2），也就永远到不了 `0x81366/0x8136A/0x8136C/0x81374`
-     及 `0x8199A/0x81A2C`；附件「上游未到达」方向正确但根因应落在 `0x8157C` 旗标等待。
+  C4 上游实际卡点（Round 141 勘误）：`0x8133A` 在零旋钮 38 s 内并非 0 命中，而是早期进入
+     **1 次**（r4=0 状态 0）；0x81360 `call 0x81400`（Task1 状态 0 宿主）后 D1 命中
+     `0x8157C wai_flg(9,0x400,2)`（>=1，r5=9/r6=0x400/r7=2），因此返回点 `0x81362`
+     0 命中（D2），也就永远到不了 `0x81366/0x8136A/0x8136C/0x81374` 及 `0x8199A/0x81A2C`；
+     但 Round 141 挂 `0x8157E` 命中 1 次，证明 `0x8157C` wait 已返回，真正永久阻塞点是
+     更后面的 `0x81622 wai_flg(4,0x2000,2)`（见 r141 报告）。
   C5 周期门控：`0x80824..0x80830` 每 64 拍门后 `0x80832 ldi #0x3F40C,r0` 确实自然执行
      （D3 命中 >=1）；`0x80836 btstl #2,r0` 测 `[0x3F40C].bit1`，零旋钮 38 s 该位无任何
      置位写（D0 `stw 0x3F40C len1` 仅开机 0x80518 4B 零写与 0x826EC old=0/new=0），
@@ -550,7 +551,8 @@ def dynamic_checks(rep, out):
     )
     rep.check("动态 D1（零旋钮新开关 38 s 只读）：A reglog 0x8157C 命中 " + str(len(d1["a_regs"]))
               + " 次，r5=9/r6=0x400/r7=2/r12=0xFFFFFFD2（-46=wai_flg）→ 0x81360 调用 0x81400 后"
-              "停在状态 0 宿主等待，未返回 0x81362；phase=spi 计数观测 " + "/".join(map(str, obs1)),
+              "命中状态 0 宿主该 wait；Round 141 已证 0x8157E 返回、真正阻塞在 0x81622；"
+              "phase=spi 计数观测 " + "/".join(map(str, obs1)),
               ok1, {"metrics": obs1, "regs_n": len(d1["a_regs"]),
                     "first_regs": d1["a_regs"][0]["regs"] if d1["a_regs"] else None})
     out["d1"] = {"metrics": obs1, "regs_n": len(d1["a_regs"]),
@@ -608,10 +610,10 @@ def dynamic_checks(rep, out):
         and len(d2["a_regs"]) == 0 and len(d3["a_regs"]) >= 1
         and len(d4["a_regs"]) == 0 and not bit1_any
     )
-    rep.check("汇总：D0 入口 0x8133A=" + str(len(d0["a_regs"])) + " 次(r4=0) / D1 阻塞 0x8157C="
-              + str(len(d1["a_regs"])) + " 次 / D2 返回点 0x81362=0 / D3 64拍门 0x80832="
+    rep.check("汇总：D0 入口 0x8133A=" + str(len(d0["a_regs"])) + " 次(r4=0) / D1 0x8157C=1"
+              " 次（Round 141 更正：非永久阻塞，真正阻塞 0x81622）/ D2 返回点 0x81362=0 / D3 64拍门 0x80832="
               + str(len(d3["a_regs"])) + " 次 / D4 bit1 分支 0x8083A=0，3F40C 无 bit1 写 → "
-              "附件 §9.4 链上游被 0x8157C wai_flg(9,0x400,2) 截断；D1/D3 阳性对照非恒真",
+              "附件 §9.4 链上游在 0x81400 内被 0x81622 wai_flg(4,0x2000,2) 截断（见 r141）；D1/D3 阳性对照非恒真",
               ok_sum, {"D0": obs0, "D1": obs1, "D2": obs2, "D3": obs3, "D4": obs4,
                        "hits": [len(d0["a_regs"]), len(d1["a_regs"]),
                                 len(d2["a_regs"]), len(d3["a_regs"]), len(d4["a_regs"])]})
@@ -649,8 +651,9 @@ def main():
                    "and sys_sta_tsk(1,1); full-image EA bit7 setters include a third "
                    "site 0x81AD4 (0x81A2C via 0x81374); 0x8199A writes 0x3F0EB bit1/bit0 "
                    "and 0x3F40C bit1 (not 0x3F0EC); zero-knob 38s enters 0x8133A once "
-                   "(r4=0) and blocks at 0x8157C wai_flg(9,0x400,2) inside 0x81400, so "
-                   "0x81362 return point 0 hits; tick gate 0x80832 hits >0 but 0x8083A "
+                   "(r4=0) hits 0x8157C wai_flg(9,0x400,2) inside 0x81400; Round 141 errata: "
+                   "0x8157E hits so the wait returns and the real permanent block is 0x81622 "
+                   "wai_flg(4,0x2000,2); 0x81362 return point 0 hits; tick gate 0x80832 hits >0 but 0x8083A "
                    "0 hits and [0x3F40C].bit1 never set.",
         "passed": rep.passed, "failed": rep.failed,
         "checks": rep.records, "data": out,

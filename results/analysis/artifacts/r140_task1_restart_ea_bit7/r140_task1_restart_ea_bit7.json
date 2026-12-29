@@ -1,7 +1,7 @@
 {
   "round": 140,
   "source": "user attachment b_cmd09_and_rombase_analysis.md §9.4 + KNOWN_ISSUES.md §1 P1; read-only stw/reglog; no C/H change",
-  "summary": "Corrected attachment §9.4: 0x82346 btstl #8 tests bit3 of [0x3F7B5] (not bit7), 0x8234A btstl #4 tests bit2 of [0x3F0EA] (not bit6); both 0x82334 paths set [0x3F0EA].bit7 via 0x82374/0x823A8 borh #8 and sys_sta_tsk(1,1); full-image EA bit7 setters include a third site 0x81AD4 (0x81A2C via 0x81374); 0x8199A writes 0x3F0EB bit1/bit0 and 0x3F40C bit1 (not 0x3F0EC); zero-knob 38s enters 0x8133A once (r4=0) and blocks at 0x8157C wai_flg(9,0x400,2) inside 0x81400, so 0x81362 return point 0 hits; tick gate 0x80832 hits >0 but 0x8083A 0 hits and [0x3F40C].bit1 never set.",
+  "summary": "Corrected attachment §9.4: 0x82346 btstl #8 tests bit3 of [0x3F7B5] (not bit7), 0x8234A btstl #4 tests bit2 of [0x3F0EA] (not bit6); both 0x82334 paths set [0x3F0EA].bit7 via 0x82374/0x823A8 borh #8 and sys_sta_tsk(1,1); full-image EA bit7 setters include a third site 0x81AD4 (0x81A2C via 0x81374); 0x8199A writes 0x3F0EB bit1/bit0 and 0x3F40C bit1 (not 0x3F0EC); zero-knob 38s enters 0x8133A once (r4=0) hits 0x8157C wai_flg(9,0x400,2) inside 0x81400; Round 141 errata: 0x8157E hits so the wait returns and the real permanent block is 0x81622 wai_flg(4,0x2000,2); 0x81362 return point 0 hits; tick gate 0x80832 hits >0 but 0x8083A 0 hits and [0x3F40C].bit1 never set.",
   "passed": 12,
   "failed": 0,
   "checks": [
@@ -41,9 +41,9 @@
       "detail": "{\"metrics\": [231, 216, 2], \"regs_n\": 1, \"first_r4\": 0, \"stw\": [[\"0x80518\", \"0x0\", \"0x0\"], [\"0x826ec\", \"0x0\", \"0x0\"]], \"bit1_any\": false}"
     },
     {
-      "name": "动态 D1（零旋钮新开关 38 s 只读）：A reglog 0x8157C 命中 1 次，r5=9/r6=0x400/r7=2/r12=0xFFFFFFD2（-46=wai_flg）→ 0x81360 调用 0x81400 后停在状态 0 宿主等待，未返回 0x81362；phase=spi 计数观测 231/216/2",
+      "name": "动态 D1（零旋钮新开关 38 s 只读）：A reglog 0x8157C 命中 1 次，r5=9/r6=0x400/r7=2/r12=0xFFFFFFD2（-46=wai_flg）→ 0x81360 调用 0x81400 后命中状态 0 宿主该 wait；Round 141 已证 0x8157E 返回、真正阻塞在 0x81622；phase=spi 计数观测 250/236/4",
       "pass": true,
-      "detail": "{\"metrics\": [231, 216, 2], \"regs_n\": 1, \"first_regs\": {\"0\": 258283, \"1\": 17679, \"2\": 7336, \"3\": 20083, \"4\": 287500, \"5\": 9, \"6\": 1024, \"7\": 2, \"8\": 258282, \"9\": 287500, \"10\": 259538, \"11\": 262335, \"12\": 4294967250, \"13\": 287428, \"14\": 287504, \"15\": 287076}}"
+      "detail": "{\"metrics\": [250, 236, 4], \"regs_n\": 1, \"first_regs\": {\"0\": 258283, \"1\": 17679, \"2\": 7336, \"3\": 20083, \"4\": 287500, \"5\": 9, \"6\": 1024, \"7\": 2, \"8\": 258282, \"9\": 287500, \"10\": 259538, \"11\": 262335, \"12\": 4294967250, \"13\": 287428, \"14\": 287504, \"15\": 287076}}"
     },
     {
       "name": "动态 D2（零旋钮新开关 38 s 只读）：A reglog 0x81362 命中 0 次 → 0x81400 未返回，后续 0x81366/0x8136A/0x8136C/0x81374 与 0x8199A/0x81A2C 全不可达；phase=spi 计数观测 231/216/2",
@@ -56,14 +56,14 @@
       "detail": "{\"metrics\": [231, 216, 2], \"regs_n\": 16}"
     },
     {
-      "name": "动态 D4（零旋钮新开关 38 s 只读）：A reglog 0x8083A 命中 0 次 → [0x3F40C].bit1 从未置位，0x80838 beq 总跳过 0x82334 调用（唯一立即数引用），0x82334/0x82374/0x823A8 与 0x81A2C/0x81AD4 不可达；phase=spi 计数观测 250/236/4",
+      "name": "动态 D4（零旋钮新开关 38 s 只读）：A reglog 0x8083A 命中 0 次 → [0x3F40C].bit1 从未置位，0x80838 beq 总跳过 0x82334 调用（唯一立即数引用），0x82334/0x82374/0x823A8 与 0x81A2C/0x81AD4 不可达；phase=spi 计数观测 231/216/2",
       "pass": true,
-      "detail": "{\"metrics\": [250, 236, 4], \"regs_n\": 0}"
+      "detail": "{\"metrics\": [231, 216, 2], \"regs_n\": 0}"
     },
     {
-      "name": "汇总：D0 入口 0x8133A=1 次(r4=0) / D1 阻塞 0x8157C=1 次 / D2 返回点 0x81362=0 / D3 64拍门 0x80832=16 次 / D4 bit1 分支 0x8083A=0，3F40C 无 bit1 写 → 附件 §9.4 链上游被 0x8157C wai_flg(9,0x400,2) 截断；D1/D3 阳性对照非恒真",
+      "name": "汇总：D0 入口 0x8133A=1 次(r4=0) / D1 0x8157C=1 次（Round 141 更正：非永久阻塞，真正阻塞 0x81622）/ D2 返回点 0x81362=0 / D3 64拍门 0x80832=16 次 / D4 bit1 分支 0x8083A=0，3F40C 无 bit1 写 → 附件 §9.4 链上游在 0x81400 内被 0x81622 wai_flg(4,0x2000,2) 截断（见 r141）；D1/D3 阳性对照非恒真",
       "pass": true,
-      "detail": "{\"D0\": [231, 216, 2], \"D1\": [231, 216, 2], \"D2\": [231, 216, 2], \"D3\": [231, 216, 2], \"D4\": [250, 236, 4], \"hits\": [1, 1, 0, 16, 0]}"
+      "detail": "{\"D0\": [231, 216, 2], \"D1\": [250, 236, 4], \"D2\": [231, 216, 2], \"D3\": [231, 216, 2], \"D4\": [231, 216, 2], \"hits\": [1, 1, 0, 16, 0]}"
     }
   ],
   "data": {
@@ -237,16 +237,16 @@
           "size": 1,
           "old": 0,
           "new": 0,
-          "steps": 4421753144
+          "steps": 4460295269
         }
       ],
       "bit1_any": false
     },
     "d1": {
       "metrics": [
-        231,
-        216,
-        2
+        250,
+        236,
+        4
       ],
       "regs_n": 1,
       "first_regs": {
@@ -286,9 +286,9 @@
     },
     "d4": {
       "metrics": [
-        250,
-        236,
-        4
+        231,
+        216,
+        2
       ],
       "regs_n": 0
     },
@@ -299,9 +299,9 @@
         2
       ],
       "D1": [
-        231,
-        216,
-        2
+        250,
+        236,
+        4
       ],
       "D2": [
         231,
@@ -314,9 +314,9 @@
         2
       ],
       "D4": [
-        250,
-        236,
-        4
+        231,
+        216,
+        2
       ],
       "hits": {
         "8133A": 1,
