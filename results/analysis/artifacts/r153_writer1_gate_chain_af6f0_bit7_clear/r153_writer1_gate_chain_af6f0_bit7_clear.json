@@ -1,0 +1,279 @@
+{
+ "round": 153,
+ "source": "user continuation '继续推进双固件联动' on KNOWN_ISSUES.md §1 P1; writer1 gate chain + 0xAF6F0 bit7 clear + existing default-off poke/evtat counterfactual",
+ "summary": "R153 static: 0xAF6C8 counts [0x458FF] 0xFA->0; at zero 0xAF6E4 tests [0x44C91] bit4; bit4=0 calls 0xAF3E4 (writes 0x70 high nibble), 0xAF5E2, then 0xAF6F0 bandh u4=7 explicitly clears [0x44C92] bit7; 0xAF432 bandl u4=0xd clears [0x3F3FE] bit1; 0xAF376 sets bit1; 0xAF4CC sets bit7. Baseline dynamic: 0xAF6E8/0xAF6F0/0xAF432/0xAF372/0xADED0 all >=5; 0xADEDA/0xADEE8/0xADFC2 and 0xAEBC4/0xAEC84/0xAED1E all 0; non-invasive stw confirms 0xAF6F0 writes [0x44C92] 0x80->0x00 and 0xAF432 writes [0x3F3FE] 0x02->0x00 >=5 times. Counterfactual (poke at 0xAF6F2 restoring [0x44C90] bit1 + [0x44C92] bit7/bit6 + [0x3F3FE] bit1 + [0x3F0EA] bit1, evtat adding set_flg(10,0x4400)): writer1 reaches 0xADEDA/0xADEE8/0xADF08/0xADF36/0xADF3A/0xADF62/0xADF80/0xADFBA/0xADFC2/0xAE082 >=1; 0xADFC2 executes set_flg(1,0x4000) (r4=1,r5=0x4000,r12=0xFFFFFFD0). Controls confirm no-0x4400 stops at 0xADEE8, missing [0x44C90] bit1/[0x3F0EA] bit1 stops at 0xADF36->0xADF3A, early poke at 0xAF434 fails 0xADEDA. Counterfactual only; not natural linkage.",
+ "passed": 12,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "静态 S1：0xAF6E8 调 0xAF3E4（写 [0x44C90] 高 nibble 0x70），0xAF6EA 调 0xAF5E2；0xAF6F0 bandh u4=7 清 [0x44C92] bit7；0xAF432 bandl u4=0xd 清 [0x3F3FE] bit1；0xAF4CC 置 [0x44C92] bit7；0xAF376 置 [0x3F3FE] bit1；0xAF43E 置 [0x44C92] bit1",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "静态 S2：0xAF6C8 以 [0x458FF] 递减计数（FA→0），计数归零后 0xAF6E4 测 [0x44C91] bit4；bit4=0 → 0xAF6E8 调 0xAF3E4、0xAF6EA 调 0xAF5E2、0xAF6F0 清 [0x44C92] bit7；bit4=1 → 0xAF718 支路（flag1 0x200）；调用者 0x80700 ldi 0xAF6C8 + 0x80704 call",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "静态 S3：writer1 门链 0xADED0 [0x44C92] bit7 → 0xADEDE [0x3F3FE] bit1 → 0xADEE8 wai_flg(10,0x4400,2) → 0xADEFA btsth u4=4 [0x44C92] bit6 → 0xADF36 btstl u4=2 [0x44C90] bit1 → 0xADF80 btstl u4=2 [0x3F0EA] bit1 → 0xADFBA/0xADFC2 set_flg(1,0x4000)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "静态 S4：flag10 0x4400 的 3 个潜在投递点 0xAEC60/0xAED06/0xAEDDC 位于 0xAEBC4/0xAEC84/0xAED1E，均在 0xAE08A 后按 [0x44C92] bit7 条件投递",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "动态 D1 基线（28 s，并发 4）：0xAF6E8>=5、0xAF6F0>=5、0xAF432>=5、0xAF372>=5、0xADED0>=5，说明计数归零支路每轮清 bit7 与 [0x3F3FE] bit1，回调置位与 writer1 检查持续活跃",
+   "pass": true,
+   "detail": "{\"0xaf6e8\": 12, \"0xaf6f0\": 12, \"0xaf432\": 12, \"0xaf372\": 13, \"0xaded0\": 12}"
+  },
+  {
+   "name": "动态 D2 基线：writer1 下游 0xADEDA/0xADEE8/0xADFC2 全 0；flag10 0x4400 三个潜在投递函数 0xAEBC4/0xAEC84/0xAED1E 也全 0，故基线在 bit7/bit1 门链处阻塞",
+   "pass": true,
+   "detail": "{\"0xadeda\": 0, \"0xadee8\": 0, \"0xadfc2\": 0, \"0xaebc4\": 0, \"0xaec84\": 0, \"0xaed1e\": 0}"
+  },
+  {
+   "name": "动态 D3 非侵入写监视：0xAF6F0 将 [0x44C92] 0x80→0x00 >=5 次，0xAF4CC 0x01→0x81 >=5 次，0xAF3E4 未写 [0x44C92]（0 次）；0xAF432 将 [0x3F3FE] 0x02→0x00 >=5 次，0xAF376 0x00→0x02 >=5 次",
+   "pass": true,
+   "detail": "{\"44c92_af6f0\": 12, \"44c92_af4cc\": 13, \"44c92_af3e4\": 0, \"3f3fe_af432\": 12, \"3f3fe_af376\": 13}"
+  },
+  {
+   "name": "动态 D4 反事实（poke 0xAF6F2 恢复 [0x44C90] bit1 + [0x44C92] bit7/bit6 + [0x3F3FE] bit1 + [0x3F0EA] bit1，evtat 加投 flag10 0x4400）：0xADEDA/0xADEE8/0xADF08/0xADF36/0xADF3A/0xADF62/0xADF80/0xADFBA/0xADFC2/0xAE082 各 >=1",
+   "pass": true,
+   "detail": "{\"0xadeda\": 1, \"0xadee8\": 1, \"0xadf08\": 1, \"0xadf36\": 1, \"0xadf3a\": 1, \"0xadf62\": 1, \"0xadf80\": 1, \"0xadfba\": 1, \"0xadfc2\": 1, \"0xae082\": 1}"
+  },
+  {
+   "name": "动态 D5 反事实 0xADFC2 首命中 r4=1、r5=0x4000、r12=0xFFFFFFD0（set_flg(1,0x4000)），且 poke 日志非空",
+   "pass": true,
+   "detail": "{\"regs\": {\"0x0\": \"0x3f0ea\", \"0x1\": \"0x458e0\", \"0x2\": \"0xffffff3f\", \"0x3\": \"0xffffffcf\", \"0x4\": \"0x1\", \"0x5\": \"0x4000\", \"0x6\": \"0x3f401\", \"0x7\": \"0x44c9a\", \"0x8\": \"0x44c90\", \"0x9\": \"0x46b7c\", \"0xa\": \"0x3faed\", \"0xb\": \"0x0\", \"0xc\": \"0xffffffd0\", \"0xd\": \"0x2a\", \"0xe\": \"0x46b80\", \"0xf\": \"0x46164\"}, \"pokes\": 1, \"first_poke\": \"FR: poke-set 4 组（本拍改了 4 组）pc=0x000af6f2 第 1 次 steps=2553626036\"}"
+  },
+  {
+   "name": "动态 D6 对照：不投 flag10 0x4400 时 0xADEE8>=1 但 0xADF08=0；缺 0x44C90 bit1/[0x3F0EA] bit1 时 0xADF3A=0；仅在 0xAF434 恢复 bit7/bit1（早于 0xAF6F0）时 0xADEDA=0",
+   "pass": true,
+   "detail": "{\"no4400_adee8\": 1, \"no4400_adf08\": 0, \"partial_adf3a\": 0, \"af434_adeda\": 0}"
+  },
+  {
+   "name": "动态 D7 全局：28 个运行全部 phase=spi、error=None",
+   "pass": true,
+   "detail": "{\"runs\": 28, \"phases\": [\"spi\"], \"b_count_min\": 521, \"b_count_max\": 564}"
+  },
+  {
+   "name": "汇总：Round 153 静态 4 + 动态 7 = 11 项功能检查全部执行，且 0 FAIL",
+   "pass": true,
+   "detail": "{\"passed\": 11, \"failed\": 0}"
+  }
+ ],
+ "data": {
+  "s1_clearers": {
+   "ok": true
+  },
+  "s2_countdown_af6c8": {
+   "ok": true
+  },
+  "s3_writer1_chain": {
+   "ok": true
+  },
+  "s4_4400_producers": {
+   "ok": true
+  },
+  "main_runs": {
+   "main_af6f0": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 564,
+    "hits": 12
+   },
+   "main_af372": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 562,
+    "hits": 13
+   },
+   "main_af6e8": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 562,
+    "hits": 12
+   },
+   "main_af432": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 562,
+    "hits": 12
+   },
+   "main_adee8": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 562,
+    "hits": 0
+   },
+   "main_adeda": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 562,
+    "hits": 0
+   },
+   "main_adfc2": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 562,
+    "hits": 0
+   },
+   "main_aded0": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 561,
+    "hits": 12
+   },
+   "main_aebc4": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 562,
+    "hits": 0
+   },
+   "main_adeb6": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 560,
+    "hits": 15
+   },
+   "main_aed1e": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 562,
+    "hits": 0
+   },
+   "main_aec84": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 564,
+    "hits": 0
+   }
+  },
+  "full_runs": {
+   "full_adee8": {
+    "phase": "spi",
+    "b_count": 525,
+    "hits": 1,
+    "pokes": 1
+   },
+   "full_adeda": {
+    "phase": "spi",
+    "b_count": 523,
+    "hits": 1,
+    "pokes": 1
+   },
+   "full_adf08": {
+    "phase": "spi",
+    "b_count": 525,
+    "hits": 1,
+    "pokes": 1
+   },
+   "full_adf36": {
+    "phase": "spi",
+    "b_count": 525,
+    "hits": 1,
+    "pokes": 1
+   },
+   "full_adf62": {
+    "phase": "spi",
+    "b_count": 521,
+    "hits": 1,
+    "pokes": 1
+   },
+   "full_adf3a": {
+    "phase": "spi",
+    "b_count": 523,
+    "hits": 1,
+    "pokes": 1
+   },
+   "full_adf80": {
+    "phase": "spi",
+    "b_count": 533,
+    "hits": 1,
+    "pokes": 1
+   },
+   "full_ae082": {
+    "phase": "spi",
+    "b_count": 523,
+    "hits": 1,
+    "pokes": 1
+   },
+   "full_adfc2": {
+    "phase": "spi",
+    "b_count": 523,
+    "hits": 1,
+    "pokes": 1
+   },
+   "full_adfba": {
+    "phase": "spi",
+    "b_count": 523,
+    "hits": 1,
+    "pokes": 1
+   }
+  },
+  "control_runs": {
+   "no4400_adee8": {
+    "phase": "spi",
+    "b_count": 523,
+    "hits": 1,
+    "pokes": 1
+   },
+   "no4400_adf08": {
+    "phase": "spi",
+    "b_count": 521,
+    "hits": 0,
+    "pokes": 1
+   },
+   "partial_adf3a": {
+    "phase": "spi",
+    "b_count": 562,
+    "hits": 0,
+    "pokes": 2
+   },
+   "af434_adeda": {
+    "phase": "spi",
+    "b_count": 560,
+    "hits": 0,
+    "pokes": 12
+   }
+  },
+  "stw_summary": {
+   "44c92_af6f0_clear": 12,
+   "44c92_af4cc_set": 13,
+   "44c92_af3e4_writes": 0,
+   "3f3fe_af432_clear": 12,
+   "3f3fe_af376_set": 13,
+   "44c92_max_steps": 2741937727,
+   "3f3fe_max_steps": 2728678334
+  },
+  "full_adfc2_regs": {
+   "0x0": "0x3f0ea",
+   "0x1": "0x458e0",
+   "0x2": "0xffffff3f",
+   "0x3": "0xffffffcf",
+   "0x4": "0x1",
+   "0x5": "0x4000",
+   "0x6": "0x3f401",
+   "0x7": "0x44c9a",
+   "0x8": "0x44c90",
+   "0x9": "0x46b7c",
+   "0xa": "0x3faed",
+   "0xb": "0x0",
+   "0xc": "0xffffffd0",
+   "0xd": "0x2a",
+   "0xe": "0x46b80",
+   "0xf": "0x46164"
+  },
+  "phases": [
+   "spi"
+  ],
+  "b_count_range": [
+   521,
+   564
+  ]
+ }
+}
