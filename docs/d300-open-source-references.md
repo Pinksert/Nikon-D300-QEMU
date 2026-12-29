@@ -1,7 +1,7 @@
 # Nikon D300 QEMU 模拟器 — 可完善项目的完整汇总
 
 > **更新日期**：2026-12-29
-> **对应基线**：`Pinksert/Nikon-D300-QEMU` @ Round 132（`[0x45571]` bit7 状态字节全引用/写者/消费者闭环；已借鉴并落地的最新外部来源仍为 Round 120）
+> **对应基线**：`Pinksert/Nikon-D300-QEMU` @ Round 134（`[0x3FDF6]` 流缓冲唯一间接写者 `0x08E83C` 与 `[0x3F7C9].bit7` 自然门控闭环；已借鉴并落地的最新外部来源仍为 Round 120）
 > **来源**：整合早期整理清单（`d300_open_source_references.md`）与多轮联网检索增量，去重、分级并对齐本地开放缺口；2026-12-29 增补 6 条待选公开项目/资料（`marcuslow/D3-Manual-focus-Epic`、`ioelectro/fujitsu-dev`、`davidgfb/NikonHacker`、`noahengelking/nikon-d7500-firmware-notes`、`AL-255/Awesome-Camera-Hacking`、apertus Lens Mounts Wiki），均已核实链接存在、尚未落地。
 > **已借鉴标注**：凡已在本仓库落地的外部项目/手册，均在表中以 `✅ 已借鉴：Round NN` 标明，并在 [§4.5 已借鉴并落地清单（截至 Round 120）](#45-已借鉴并落地清单截至-round-120) 汇总对应开关、探针与报告，避免后续轮次重复引入；未标者仍为待选。
 
