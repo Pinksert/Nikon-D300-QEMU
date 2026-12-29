@@ -1,4 +1,4 @@
-# 进展日志（Round 2–Round 137）
+# 进展日志（Round 2–Round 138）
 
 > 本文存档自 `README.md` 的“最新进展”一节，保留历轮实证细节与子系统专题摘要；当前状态与入口请见根目录 [`README.md`](../README.md)，未决问题以 [`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md) 为准。
 >
@@ -1201,4 +1201,14 @@
 - **静态/纯函数**：S0 `nikon_d300.c` 的 `D300B_ROM_BASE=0x00040000`/`D300B_ROM_SIZE=0x00700000` 与 `0x40492→0x492`、`0x12E6F8→0xEE6F8`、`0x19EA1E→0x15EA1E`、`0x208A22→0x1C8A22` 偏移一致；S1 `0x40492` = `ldi:32 #0x68000114,r12` + `ret:d` 延迟槽 `ld r12,r4`；S2 `0x12E6F8` 入队原语（`0xC*r4` 索引 `0x9F58D508`、在队 `btsth #8`、`0x12E728 call:d 0x124F5A`、`borh #4` 重发、`ret:d`）；S3 `0x19EA1E` 内 `0x12E6F8` 恰 2 处 ldi（`0x19EAA0/0x19EB58`）→ call `0x19EAA6/0x19EB5E`，延迟槽 `ldi:8 #0x9,r4`（cmd 0x09）/`ldi:8 #0xB,r4`（cmd 0x0B），含 `[0x9F58D098]&8`、`0x40492`、`0x9F58D45D` 6B 比较、`#0x32` 超时、`[0x9F5A321D]` 变化门；S4 调用者 ldi PC `0x1383A6/0x1384FC`、真实 call PC `0x1383AC/0x138502`；S5 `0x1384D6` 的 3 处 rel12 调用点 `0x137E9C/0x138200/0x13823C`；S6 `0x208A22` 体（`0x40492`×2、`sys_clr_flg(10,0xFFFFFEFF)`、`0x208A84 call:d 0x12E6F8`、`0x1F4` 500 ms 轮询、`ret`）与 5 处 ldi PC `0x20F8DE/0x21D60C/0x21F5AC/0x228E8A/0x228EAE` → call PC `0x20F8E4/0x21D612/0x21F5B2/0x228E90/0x228EB4`；S7 `[0x9F59705A]` 10 处 ldi 指令 PC 为附件地址-2：`0x12EE16/0x138230/0x1382F6/0x138642/0x21810A/0x21812E/0x2182E4/0x218374/0x218522/0x242C94`；S8 5 处直接字节写（`0x12EE1C/0x2182EA/0x21837C/0x21852C/0x242C9A`）前置 `ldi:8 #0,r0` 全写 0，其余 5 处只读；S9 `0x1FC94A` 只写 `0x9F597059`、`0x242CA0/0x242CB6` 的 `[r10]` 为序言 `0x242BA8 ldi:32 #0x9F595AAC,r10` 所指字节（改 bit2-3），均非 705A 写者；S10 五个纯函数含反例非恒真。
 - **动态（真实双机方案 B 38 s ×3，B 侧只读 reglog+stw）**：D0 阳性对照 `reglog 0x12E6F8` 6 次（r4 集合 `0x1,0x7,0x29,0x5,0x45,0xB`，无 0x9）、`phase=spi b_count=375`；D1 `reglog 0x19EA1E` 0 次；D2 `reglog 0x208A22` 0 次；三轮 `stw 0x9F59705A len1` 均仅 `pc=0x40384 addr=0x9F597058 size=4 new=0 steps=75419` 的开机 4B 零写，无任何 705A 非零写 → 38 s 窗口内 705A 不是 cmd 0x09 未触发的置位阻塞，附件所指 10 个引用地址不能提供置 1 源；剩余缺口转向到达 `0x1384D6`/`0x1383A6` 入口与 `0x19EA1E` 内 `[0x9F58D098]&8`/tick 超时条件。
 - **快速验证**：`bash tools/wsl_build.sh`（-Werror）通过；`--spi-selftest` 30/30；`--spi-duplex` 默认 PASS；`probe_acpu_uarts.py` 7/7；`audit_assertions.py` 301 探针 0 FAIL / 75 WARN；`audit_boundaries.py` 不变；文档相对链接 0 缺失。未跑全量 `gate_all.sh`。
+
+## Round 138（2026-12-29，P1 §1）用户附件 stage-1「去旋钮化」两提案以默认关开关落地 + payload5[21] 属性链静态复核
+
+- **类型**：改 C/H（仅新增两个默认关显式开关，默认路径与旧旋钮语义逐字节保留）、新增 1 探针/1 报告/1 工件目录；未跑全量 `gate_all.sh`。
+- **探针**：`qemu-fr/tools/probe_r138_zero_knob_stage1.py` **10 PASS / 0 FAIL**（静态/纯函数 6 + 动态 4）。
+- **产物**：`results/analysis/artifacts/r138_zero_knob_stage1/r138_zero_knob_stage1.json`；报告 `results/analysis/r138_zero_knob_stage1.md`。
+- **代码与开关**：`qemu-fr/hw/fr/nikon_d300.c` 在 UART3 TDR 写路径新增 `D300_A_UART3_MODE2_TX_ACK`（仅 mode 2 `(regs[3]&0xE0)==0x40` 时每个 TDR 写含 `0x00` 置 `tx_ack_pending`，旧 `D300_A_UART3_TX_ZERO_ACK` 与默认分支保留）；`qemu-fr/hw/fr/d300_ctr5c.c` 新增 `D300_CTR5C_SPI_GATE_NATURAL`（旧 `D300_CTR5C_TX_IRQ_SPI_GATE` 未设置/为空时置 `tx_irq_spi_gate=true`，显式 `=0` 仍为 opt-out；旧赋值原句保留以兼容 `probe_r111` 静态断言）。双语 `qemu-fr/docs/device-env-vars*.md` 同步记录两新开关。
+- **静态/纯函数**：S0/S1 源码门控与旧路径保留；S2 双语文档；S3 `probe_r111` 静态断言兼容；S4 payload5[21] `0x9F58D4BD` 全镜像 21 处、表项 `0x1CB28C={0x9F5B53C1,0x187DA0,0x187E96}`、`0x9F5B53C1` 2 处、`0x9F59EE6C` 165 处、`0x12DE90`/`0x187E32`/`0x187E42` 为 `ldi:32` 指令 PC（附件列的是操作数地址 +2）、`0x187E4A` 掩码 `0xFFFFFF3F`；S5 `ack_pending`/`resolve_spi_gate`/`operand_to_pc` 含反例非恒真。
+- **动态（真实 A/B 双机 38 s ×3，无 evtat、无旧旋钮、无诊断 watch）**：D0 默认 `phase=spi b_count=65 xfers=27 cmd02=2`（与附件基线一致，默认路径零改动）；D1 两新 env=1 得 `231/216/cmd02=2`（`b_count` 3.55×、`xfers` 8×）；D2 两新 env=1 且旧 GATE=0 得 `99/34/cmd02=2`（opt-out 优先级生效）。附件第 7 节声称改后 `250/236/cmd02=4`，本轮同 38 s 在 `B3000111.bin` 与 `B3000112.bin` 均未复现（稳定 `231/216/2`），如实记录为边界。
+- **快速验证**：`bash tools/wsl_build.sh`（-Werror）通过；`--spi-selftest` 30/30；`--spi-duplex` 默认 PASS（`b_count=56 xfers=25 cmd02_windows=2`）；`probe_acpu_uarts.py` 7/7；`probe_r111_tx_irq_spi_gate.py` 空闲复跑 11 PASS / 0 FAIL（并发负载下 base 复位窗曾抖动 1 次）；`audit_assertions.py` 302 探针 0 FAIL / 75 WARN；`audit_boundaries.py` `env_total=593`/`device_vars=261`/`undocumented_device=35`；文档相对链接 0 缺失。未跑全量 `gate_all.sh`。
 

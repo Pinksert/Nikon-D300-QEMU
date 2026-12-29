@@ -2258,7 +2258,17 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
                 }
                 if (u->tx_timer && u->tx_irq_en) {
                     static int c01_zero_skipped;
-                    if (b != 0x00u) {
+                    /*
+                     * Round 138 default-off natural mode 2 option: FR80 Ch.24
+                     * clock-synchronous mode 2 (SMR:MD2..0 == 010b) shifts a
+                     * byte for every TDR write, including 0x00; the upstream
+                     * stage-1 proposal stays behind an explicit opt-in so the
+                     * default path remains byte-for-byte unchanged.
+                     */
+                    if (d300_env_on("D300_A_UART3_MODE2_TX_ACK")
+                        && (u->regs[3] & 0xE0u) == 0x40u) {
+                        u->tx_ack_pending = 1;
+                    } else if (b != 0x00u) {
                         u->tx_ack_pending = 1;
                     } else if (d300_env_on("D300_A_UART3_TX_ZERO_ACK")) {
                         if (c01_zero_skipped) {

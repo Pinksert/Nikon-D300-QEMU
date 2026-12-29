@@ -15,13 +15,13 @@
 | 上传规范 | 两条硬性规定（2026-12-27 起强制）：① 每次上传必须同步更新 `README.md` 当前状态段；② 全仓禁止本地主机路径（客户机 `A:\` 与 `$HOME/d300work` 可移植变量豁免）。统一由 `check_upload_rules.py` 校验 | [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md) |
 | 机器模型 | `d300-a`（A-CPU，512KB+2）与 `d300-b`（B-CPU，7MB 固件；`D300_FLASH=1` 为整颗 8MB flash 模型） | `qemu-fr/hw/fr/` |
 | 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维全绿：71 通过、0 SKIP、0 失败、0 `KNOWN-FLAKY`**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`；Round 55/56/62 全量 71/71，Round 64 合并复跑 71/71） | `gate_all.sh`、[`README.md`](README.md) |
-| 断言审计 | `audit_assertions.py qemu-fr/tools` **PASS：301 个探针 0 FAIL / 75 条既有 WARN**；恒真/伪证据由 AST 扫描拦截，观测记录列为 INFO | `qemu-fr/tools/audit_assertions.py`、`test_tautology_audit.md` |
+| 断言审计 | `audit_assertions.py qemu-fr/tools` **PASS：302 个探针 0 FAIL / 75 条既有 WARN**；恒真/伪证据由 AST 扫描拦截，观测记录列为 INFO | `qemu-fr/tools/audit_assertions.py`、`test_tautology_audit.md` |
 | 指令语义 | 168/168 编码覆盖；A/B 黄金快照 35/35 逐位一致；检查点 13/13（共模契约边界见 README） | [`README.md`](README.md)「证据边界」 |
 | 自然启动 | `d300-b` 推荐组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；其余任务 dormant/等外部事件 | [`README.md`](README.md)、[`qemu-fr/docs/code-review-handover.md`](qemu-fr/docs/code-review-handover.md) |
 | 屏幕/UI | 180 个真实固件上下文 640×480 8bpp 屏幕、Web 控制台 + live-cmd（71 状态 / 768 绑定） | [`results/analysis/README.md`](results/analysis/README.md)、[`ui_gallery.html`](results/analysis/ui_gallery.html) |
-| 专题报告 | **288 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r137_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
-| 最近提交 | Round 137（本轮）：核验用户附件 B 侧 cmd 0x09/ROM base：`D300B_ROM_BASE=0x40000` 与 `0x40492`/`0x12E6F8` 复核通过；`0x19EA1E` 两处入队为 `0x19EAA6`(`r4=9`→cmd 0x09) 与 `0x19EB5E`(`r4=0xB`→cmd 0x0B)，调用者 ldi PC `0x1383A6/0x1384FC` 对应 call PC `0x1383AC/0x138502`；`0x208A22` 5 处 ldi PC `0x20F8DE/0x21D60C/0x21F5AC/0x228E8A/0x228EAE` 对应 call PC +6；`[0x9F59705A]` 附件 10 地址为 ldi 操作数字段（指令 PC+2），真实 PC `0x12EE16/0x138230/0x1382F6/0x138642/0x21810A/0x21812E/0x2182E4/0x218374/0x218522/0x242C94`，5 处直接字节写全清 0、其余 5 处只读，`0x1FC94A` 只写 `0x9F597059`、`0x242CB6` 写 `[r10]=0x9F595AAC`；方案 B 38 s 阳性对照 `0x12E6F8` 6 次（无 r4=9），`0x19EA1E/0x208A22` 均 0，stw 705A 三轮仅开机 `0x40384` 4B 零写。`probe_r137_cmd09_enqueue_705a.py` **15 PASS / 0 FAIL**，见 [`r137_cmd09_enqueue_705a.md`](results/analysis/r137_cmd09_enqueue_705a.md) | [`r137_cmd09_enqueue_705a.md`](results/analysis/r137_cmd09_enqueue_705a.md) |
-| 前序提交 | Round 136（`68b2c7e`；Task1 状态 1/0x10 须状态 0 宿主 `0x081400` 先返回，`0x81362` 两窗口 0 次） · Round 135（`0x081700 wai_flg(9,0x800,2)` 阻塞门与 flag9 `0x800` 唯一写者 `0x08261C`） · Round 134（`[0x3FDF6]` 间接写者 `0x08E83C` 被 `[0x3F7C9].bit7` 门关闭） | [`docs/progress-log.md`](docs/progress-log.md)、[`docs/archive/known-issues-open-issue-details-r48-r136.md`](docs/archive/known-issues-open-issue-details-r48-r136.md) |
+| 专题报告 | **292 篇**（`results/analysis/*.md`，不含该目录 README）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r138_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
+| 最近提交 | Round 138（本轮）：按用户附件 `d300_r136_zero_knob_and_cmd09_bundle.zip` 将 stage-1 两提案以默认关开关落地——`D300_A_UART3_MODE2_TX_ACK=1`（UART3 mode 2 每次 TDR 写含 `0x00` 置 TX ACK）与 `D300_CTR5C_SPI_GATE_NATURAL=1`（旧 `D300_CTR5C_TX_IRQ_SPI_GATE` 缺失/为空时启用 SPI 门控，显式 `=0` 仍优先）；旧旋钮/默认路径逐字节零改动，`probe_r111` 静态断言保持。`probe_r138_zero_knob_stage1.py` **10 PASS / 0 FAIL**：payload5[21] 静态链 `0x9F58D4BD` 21 处/表 `0x1CB28C`/掩码 `0xFFFFFF3F`/ldi 操作数地址=PC+2；38 s 裸跑无 evtat/无旧旋钮 D0 `65/27/cmd02=2`、D1 两开关 `231/216/cmd02=2`、D2 旧 GATE=0 opt-out `99/34/cmd02=2`；附件声称 `250/236/4` 未复现，如实记边界。见 [`r138_zero_knob_stage1.md`](results/analysis/r138_zero_knob_stage1.md) | [`r138_zero_knob_stage1.md`](results/analysis/r138_zero_knob_stage1.md) |
+| 前序提交 | Round 137（`a329c7c`；核验 B 侧 cmd 0x09 发送链与 `[0x9F59705A]` 写者，38 s 仅开机零写，`15 PASS`） · Round 136（`68b2c7e`；Task1 状态 1/0x10 须状态 0 宿主 `0x081400` 先返回） · Round 135（`0x081700 wai_flg(9,0x800,2)` 阻塞门与 flag9 `0x800` 唯一写者 `0x08261C`） | [`docs/progress-log.md`](docs/progress-log.md)、[`docs/archive/known-issues-open-issue-details-r48-r136.md`](docs/archive/known-issues-open-issue-details-r48-r136.md) |
 
 ---
 
@@ -36,19 +36,20 @@
   - **方案 B**：42 s 下 `0x81362` 仍 0 次、状态 1 站点 `0x82384` 与状态 0x10 站点 `0x84EB6` 均 0 次；阻挡点为 `0x081700 wai_flg(9,0x800,2)`。flag9 `0x800` 全镜像唯一立即数形态写者为回调 slot4 `0x08261C`（先自清 `[0x3F16C]` 再 `0x08262E set_flg(9,0x800)`）；分发器 `0x0AD112` 由 `[0x41A5E]×12+0x0E6908` 的 slot 查回调表，cmd 0x09 对应 slot4，但方案 B 42 s 恰 14 条命令 `[01,02,04,18,03,11,15,2c,01,07,29,05,45,0b]` 无 09。见 [`r135_9dc94_return_81700_gate.md`](results/analysis/r135_9dc94_return_81700_gate.md)。
   - **状态 1/0x10 激活面**：6 处 `sys_sta_tsk(1,·)` 落入 5 宿主 `0x82334/0x84900/0x85958/0x86CAA/0x86CFE`；`0x82334` 由周期派发器 `[0x3F40C]` bit1（`0x80836 btstl #2`）、`0x84900` 由 bit5（`0x80860 btsth #2`）门控，`0x84900` 尾跳 `0x84BCC` 按 `r8`/`[0x45575]` 选三宿主；所有站点均须状态 0 宿主 `0x081400` 先返回。状态 0 宿主含 11 处 `wai_flg`：`0x81490(3,0x2000,2)`、`0x8157C(9,0x400,2)`、`0x8159E(9,0x40100,0)`、`0x815C6(9,0xE000,2)`、`0x81622(4,0x2000,2)`（G1）、`0x81654(9,0x1000,2)`（G2）、`0x81680(9,0x100,2)`（G3）、`0x81700(9,0x800,2)`、`0x81720(4,0x800,2)`、`0x81732(9,0x200,2)`、`0x818B8(9,0x60,2)`。见 [`r136_task1_state_activation.md`](results/analysis/r136_task1_state_activation.md)。
   - **B 侧 cmd 0x09 发送链（Round 137 附件核验）**：`0x19EA1E` 两处 `0x12E6F8` 入队（`0x19EAA6` 延迟槽 `r4=9` → cmd 0x09；`0x19EB5E` 延迟槽 `r4=0xB` → cmd 0x0B，条件为 `[0x9F5A321D]` 变化），调用者 ldi PC `0x1383A6/0x1384FC`、真实 call PC `0x1383AC/0x138502`；`0x208A22` 5 处 ldi PC `0x20F8DE/0x21D60C/0x21F5AC/0x228E8A/0x228EAE`、call PC 均 +6；`[0x9F59705A]` 10 处附件地址为 ldi 操作数字段（指令 PC+2），真实 PC `0x12EE16/0x138230/0x1382F6/0x138642/0x21810A/0x21812E/0x2182E4/0x218374/0x218522/0x242C94`，5 处直接字节写全清 0、其余只读；方案 B 38 s 阳性对照 `0x12E6F8` 6 次无 r4=9，`0x19EA1E/0x208A22` 均 0，stw 705A 三轮仅开机 `0x40384` 4B 零写 → 705A 非零门非 38 s 窗口阻塞。见 [`r137_cmd09_enqueue_705a.md`](results/analysis/r137_cmd09_enqueue_705a.md)。
+  - **stage-1 去旋钮化与 payload5[21]（Round 138 附件）**：两项提案已以默认关开关 `D300_A_UART3_MODE2_TX_ACK` / `D300_CTR5C_SPI_GATE_NATURAL` 等价落地（旧 `D300_A_UART3_TX_ZERO_ACK` / `D300_CTR5C_TX_IRQ_SPI_GATE` 保留，后者显式 `=0` 为 opt-out）；38 s 裸跑无 evtat/无旧旋钮 D0 `65/27/cmd02=2` → D1 两开关 `231/216/cmd02=2`（D2 opt-out `99/34/cmd02=2`），附件声称 `250/236/4` 未复现。payload5[21]=`0x9F58D4BD` 全镜像 21 处引用，属性表 `0x1CB28C={0x9F5B53C1,0x187DA0,0x187E96}`，`0x12DE90`/`0x187E32`/`0x187E42` 为 `ldi:32` 指令 PC（附件列为操作数地址 +2），`0x187E4A` 掩码 `0xFFFFFF3F`；该 G1 模式门源字节受 B 侧属性 setter/getter 与上下文状态影响，且 Round 124 实测自然 P5[21]=`0x00`。见 [`r138_zero_knob_stage1.md`](results/analysis/r138_zero_knob_stage1.md)。
   - **`[0x3FDF6]` 源块**：唯一间接写者 `0x08E83C`（经 `[0x3FF94]`，调用点 `0x08E60A`）被同函数 `[0x3F7C9].bit7` 门关闭——`0x8E646 btstl #4,[0x6]` 测得 `mem[0x6].bit2=0` → `0x8E692` 置 bit7=0x80 → `0x8E696 bne` 跳过拷贝；且源区 `0x3FD50..0x3FD5F` 全零。即使放行仍需源区非零。见 [`r134_3fdf6_stream_source.md`](results/analysis/r134_3fdf6_stream_source.md)。
   - **`0x82E2A` 与 flag9 `0x100`**：方案 B 下走 `0x82F14` 出口，`[0x3F0EA..ED]=00 68 00 00`；其余出口 `0x82E54`（早退）/`0x82F04`/`0x82F1C` 触发条件与 flag9 `0x100` 自然来源仍未闭合。见 [`r131_82e2a_branch_path.md`](results/analysis/r131_82e2a_branch_path.md)。
   - **Task6/Task8 与 B tid8**：A Task8 TCB `0x45B30` 休眠；两路创建回调 `0x0ACAFE`/`0x0ACBDA` 与 `sys_sta_tsk(8)` 站点 `0x0ACB28`/`0x0ACC12`、入口 `0x0ACC32` 在自然启动与两组长 trace 均 0 命中。Task6 flag4 `0x2000` 的全镜像 7 处 `set_flg(4,0x2000)` 自然 0 命中。B tid8 仍 dormant，`0x40070000` 最小模型缺口。见 [`r65_task1_flag4_bit3.md`](results/analysis/r65_task1_flag4_bit3.md)、[`r23_a_task8_trigger.md`](results/analysis/r23_a_task8_trigger.md)、[`r23_dev700.md`](results/analysis/r23_dev700.md)。
   - **B 侧帧重映射边界**：`D300_A_IPC_RESP_FIRST`/`_LOG` 仅在 SPI 桥稳态生效，CTR 桥不生效，两桥不宜强行统一；B 侧协议栈帧重映射边界仍未落实。
 - **本轮可直接选点的开放子项**：
   1. 纯默认 `0x8157C wai_flg(9,0x400,2)` 的 flag9 `0x400` 自然写者/事件源。
-  2. 方案 B B→A 命令帧 `0x09` 自然到达或其他 flag9 `0x800` 来源（使 `0x08261C` 执行并越过 `0x081700`）；此后 `0x081680`/`0x0818B8` wait 门（Round 137 已排除 705A 置位门作为 38 s 窗口阻塞，转查到达 `0x1384D6`/`0x1383A6` 入口与 `0x19EA1E` 内 `[0x9F58D098]&8`/tick 超时条件）。
+  2. 方案 B B→A 命令帧 `0x09` 自然到达或其他 flag9 `0x800` 来源（使 `0x08261C` 执行并越过 `0x081700`）；此后 `0x081680`/`0x0818B8` wait 门（Round 137 已排除 705A 置位门作为 38 s 窗口阻塞；Round 138 证明两 stage-1 开关仅 opt-in 时把裸跑 `b_count` 65→231，但 cmd09 仍未自然出现且 P5[21]=0，转查到达 `0x1384D6`/`0x1383A6` 入口、`0x19EA1E` 内 `[0x9F58D098]&8`/tick 超时条件及 B 侧 P5[21] 属性上下文）。
   3. 状态 0 宿主返回后的状态 1/0x10 路径：五宿主内部位门（`0x85958`/`0x86CAA`/`0x86CFE`）与 `[0x3F40C]` bit1/bit5 后续自然置位链。
   4. `0x82E2A` 其余出口（`0x82E54`/`0x82F04`/`0x82F1C`）与 flag9 `0x100` 自然来源。
   5. `[0x3FDF6]` 源块：自然事件源令 `mem[0x6].bit2=1` 且 syscall 返回 `r4=0`（另需源区 `0x3FD50..` 非零填充）或其他上游写者。
   6. A Task8 / B tid8、Task6 flag4 `0x2000` 的自然外设事件源。
   7. B 侧协议栈/双桥帧重映射边界验证。
-- **一手与专项报告**：关键链见 [`r137_cmd09_enqueue_705a.md`](results/analysis/r137_cmd09_enqueue_705a.md)、[`r136_task1_state_activation.md`](results/analysis/r136_task1_state_activation.md)、[`r135_9dc94_return_81700_gate.md`](results/analysis/r135_9dc94_return_81700_gate.md)、[`r134_3fdf6_stream_source.md`](results/analysis/r134_3fdf6_stream_source.md)、[`r133_3f0ea_3f0eb_writers.md`](results/analysis/r133_3f0ea_3f0eb_writers.md)、[`r101_cmd03_fullchain.md`](results/analysis/r101_cmd03_fullchain.md)、[`r98_ipc_msgcat.md`](results/analysis/r98_ipc_msgcat.md)、[`d300_ab_ipc_static_audit.md`](results/analysis/d300_ab_ipc_static_audit.md)、[`ctr5c_ipc_byte_mode.md`](results/analysis/ctr5c_ipc_byte_mode.md)。
+- **一手与专项报告**：关键链见 [`r138_zero_knob_stage1.md`](results/analysis/r138_zero_knob_stage1.md)、[`r137_cmd09_enqueue_705a.md`](results/analysis/r137_cmd09_enqueue_705a.md)、[`r136_task1_state_activation.md`](results/analysis/r136_task1_state_activation.md)、[`r135_9dc94_return_81700_gate.md`](results/analysis/r135_9dc94_return_81700_gate.md)、[`r134_3fdf6_stream_source.md`](results/analysis/r134_3fdf6_stream_source.md)、[`r133_3f0ea_3f0eb_writers.md`](results/analysis/r133_3f0ea_3f0eb_writers.md)、[`r101_cmd03_fullchain.md`](results/analysis/r101_cmd03_fullchain.md)、[`r98_ipc_msgcat.md`](results/analysis/r98_ipc_msgcat.md)、[`d300_ab_ipc_static_audit.md`](results/analysis/d300_ab_ipc_static_audit.md)、[`ctr5c_ipc_byte_mode.md`](results/analysis/ctr5c_ipc_byte_mode.md)。
 
 
 ### 2. `[OPEN]` 物理按键到菜单导航仍阻塞（P1）
@@ -280,11 +281,11 @@
   `D300_TICK_INJECT` 等是测试桩。完整环境变量/桩入口清点见
   `results/analysis/artifacts/boundary_audit_round2.json` 与
   [`boundary_audit_round2.md`](results/analysis/boundary_audit_round2.md)；未文档化项以
-  `tools/audit_boundaries.py` 为准（当前实测 `device_vars=259`/`undocumented_device=35`，其中早期既有未文档化探针 `D300_R5_EXTRA_SCEN` 仍计入）。这些夹具在结论中仍一律带条件限定，不计入独立规格证据。
-  当前 `audit_assertions.py` 覆盖 **301 个探针**（0 FAIL / 75 条既有 WARN）；逐轮审计计数枚举（R23–R40）见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md) §D。
+  `tools/audit_boundaries.py` 为准（当前实测 `device_vars=261`/`undocumented_device=35`，其中早期既有未文档化探针 `D300_R5_EXTRA_SCEN` 仍计入）。这些夹具在结论中仍一律带条件限定，不计入独立规格证据。
+  当前 `audit_assertions.py` 覆盖 **302 个探针**（0 FAIL / 75 条既有 WARN）；逐轮审计计数枚举（R23–R40）见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md) §D。
 - **观测替代 PASS**：`probe_aux_dma_semantics.py` 的 10 条 reglog 统计是 INFO；恒真断言
   `check(..., True)`/`or True`/`assert True`/自比较/`assertTrue(True)` 已由
-  `audit_assertions.py` 拦截（当前 `qemu-fr/tools` **301 个 `.py` 探针 PASS，0 FAIL / 75 条既有 WARN**，
+  `audit_assertions.py` 拦截（当前 `qemu-fr/tools` **302 个 `.py` 探针 PASS，0 FAIL / 75 条既有 WARN**，
   WARN 为清理/轮询/误报等待复核）；`audit_assertions_selftest.py` 以 13 条坏样例 + 7 条合法样例做
   负/正对照；不得再以恒真记录充数。
 - **屏幕证据**：180 个上下文/画廊像素用于回归与展示，不代表固件全部约 7MB 代码路径已覆盖；
@@ -325,7 +326,7 @@
 | 串口位时序 | SER50 默认关的模型级位时序层（边沿/计数/虚拟时间戳/停滞锁存），8/8 PASS；非自主逐位波形（见 §1.4） | `ser50_baud_timing.md` |
 | Flash 失败/长忙 | 失败路径无记录落盘/无回拷 6/6、长忙虚拟时钟 13/13、CIS22 边界复核（见 §1.5） | `flash_upgrade_round2.md` |
 | 29 任务状态 | 11 个 dormant 任务逐项溯源（8/12/13/14/15/18/19/22/23/24/25），flag6/显示队列两条模型缺口 | `natural_boot_tasks_round2.md` |
-| 断言与边界审计 | 当前 **301 个探针 0 FAIL / 75 条既有 WARN**；`audit_boundaries.py` 实测 `device_vars=259`/`undocumented_device=35` | `test_tautology_audit.md`、`boundary_audit_round2.md` |
+| 断言与边界审计 | 当前 **302 个探针 0 FAIL / 75 条既有 WARN**；`audit_boundaries.py` 实测 `device_vars=261`/`undocumented_device=35` | `test_tautology_audit.md`、`boundary_audit_round2.md` |
 | A↔B 全双工 SPI / IPC 应答链 | R50 确认 1B 全双工 SPI 与 `0x01+0xFE=0xFF`；R55–R65 闭环命令调度、`[0x41A5E]` 装载优先级与 bit3→cmd 0x03 静态全链；R98–R136 推进到自然方案 B 链，当前缺口见 §1.1 | `r50_spi_duplex.md`、`r58_checksum_unify.md`、`r65_task1_flag4_bit3.md`、`r101_cmd03_fullchain.md` |
 | frbox 历史 | V1–V104（KI#1–#422）任务/flag/工具链结论保留在归档；当前实现以 QEMU 口径为准 | `docs/archive/known-issues-history.md` |
 
@@ -376,8 +377,8 @@
 | `realos-systemcalls.properties` | 6,102 B | RealOS 系统调用编号表 |
 | `README.md` | 1,305 B | 数据来源与校验说明 |
 
-`results/analysis/` 当前含 **288 篇专题报告**（`*.md`，不含 README）+ `ui_gallery.html`
-（180 条屏幕索引）+ `screens/`（243 张 PNG）+ `artifacts/`（JSON/日志与 `r3_*`–`r137_*`
+`results/analysis/` 当前含 **292 篇专题报告**（`*.md`，不含 README）+ `ui_gallery.html`
+（180 条屏幕索引）+ `screens/`（243 张 PNG）+ `artifacts/`（JSON/日志与 `r3_*`–`r138_*`
 子目录）+ `round2_logs/`，另有 `results/round2_logs/` 原始证据日志。完整清单与生成方式见
 [`results/analysis/README.md`](results/analysis/README.md) 和 [`results/README.md`](results/README.md)。
 

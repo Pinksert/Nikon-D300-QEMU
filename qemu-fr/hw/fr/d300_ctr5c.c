@@ -390,6 +390,20 @@ void d300_add_ctr5c(MachineState *machine, hwaddr base)
         ctr5c_sock.vec20_on = d300_env_on("D300_CTR5C_VEC20");
         ctr5c_sock.tx_irq_on = d300_env_on("D300_CTR5C_TX_IRQ");
         ctr5c_sock.tx_irq_spi_gate = d300_env_on("D300_CTR5C_TX_IRQ_SPI_GATE");
+        /*
+         * Round 138 default-off natural-gate option: the upstream stage-1
+         * proposal asks for the SPI RX-driven TX gate to become the default.
+         * Keep the legacy variable authoritative whenever it is set (including
+         * an explicit 0); only when it is absent/empty and this new opt-in is
+         * enabled does the gate turn on.
+         */
+        if (!ctr5c_sock.tx_irq_spi_gate
+            && d300_env_on("D300_CTR5C_SPI_GATE_NATURAL")) {
+            const char *sg = getenv("D300_CTR5C_TX_IRQ_SPI_GATE");
+            if (sg == NULL || *sg == '\0') {
+                ctr5c_sock.tx_irq_spi_gate = true;
+            }
+        }
         if (ctr5c_sock.tx_irq_on && ctr5c_sock.tx_timer == NULL) {
             ctr5c_sock.tx_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL,
                                                ctr5c_tx_done_cb, NULL);

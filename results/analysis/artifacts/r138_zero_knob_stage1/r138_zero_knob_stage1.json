@@ -1,0 +1,232 @@
+{
+  "round": 138,
+  "source": "user attachment d300_r136_zero_knob_and_cmd09_bundle.zip (stage-1.1/1.2 patches + b_cmd09_and_rombase_analysis.md) + KNOWN_ISSUES.md §1 P1",
+  "summary": "Landed stage-1 proposals as default-off opt-in env vars D300_A_UART3_MODE2_TX_ACK and D300_CTR5C_SPI_GATE_NATURAL, preserving legacy variables/default bytes and probe_r111 static assertions. Static payload5[21] chain cross-check: 0x9F58D4BD 21 refs, table 0x1CB28C={0x9F5B53C1,0x187DA0,0x187E96}, 0x9F5B53C1 2 refs, 0x9F59EE6C 165 refs, operand-address-vs-PC correction (-2). Dynamic 38s bare A/B no evtat/no legacy knobs: D0 default 65/27/cmd02=2; D1 both opt-ins 231/216/cmd02=2; D2 both + legacy GATE=0 99/34/cmd02=2. Bundle report claim 250/236/4 not reproduced (231/216/2 on B3000111 and B3000112), recorded as boundary.",
+  "passed": 10,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态 S0：UART3 新增 D300_A_UART3_MODE2_TX_ACK 仅位于旧条件之前且受 env 门控；旧 b!=0 与 D300_A_UART3_TX_ZERO_ACK 分支原位保留，无默认无条件自然化",
+      "pass": true,
+      "detail": "{\"nat_idx\": 86712, \"b_idx\": 86882, \"z_idx\": 86974}"
+    },
+    {
+      "name": "静态 S1：CTR5C 保留旧 D300_CTR5C_TX_IRQ_SPI_GATE 赋值原句；新 D300_CTR5C_SPI_GATE_NATURAL 仅在旧 env 缺失/为空时置 true（=0 opt-out 优先）",
+      "pass": true,
+      "detail": "{\"old_line\": true, \"natural_count\": 1}"
+    },
+    {
+      "name": "静态 S2：zh/en 环境变量文档均记录两个新开关、保留两个旧开关并链接本轮报告",
+      "pass": true,
+      "detail": "{\"zh_missing\": [], \"en_missing\": []}"
+    },
+    {
+      "name": "静态 S3：既有 probe_r111 的两条字符串静态断言在源码与探针中仍成立（零回归）",
+      "pass": true,
+      "detail": "{\"ctr_old\": true, \"br_old\": true}"
+    },
+    {
+      "name": "静态 S4：B3000111 payload5[21]=0x9F58D4BD 全镜像 21 处；属性表 0x1CB28C={0x9F5B53C1,0x187DA0,0x187E96}；0x9F5B53C1 2 处；0x9F59EE6C 165 处；0x12DE90/0x187E32/0x187E42 ldi:32 与 0x187E4A 掩码 0xFFFFFF3F 逐字节吻合",
+      "pass": true,
+      "detail": "{\"n4\": 21, \"n53\": 2, \"nee\": 165, \"table\": \"9f5b53c100187da000187e96\", \"ldi_12de\": \"9f8c9f58d4bd\", \"ldi_187e32\": \"9f8c9f58d4bd\", \"ldi_187e42\": \"9f809f58d4bd\", \"mask\": \"9f82ffffff3f\"}"
+    },
+    {
+      "name": "纯函数 S5：ack_pending 默认关(mode2 b=0→False)、natural 仅 mode2 为真、旧 ZERO_ACK 首跳过次通过、非零恒真；resolve_spi_gate 旧值显式 0 压过 natural、未设置才由 natural 决定；operand_to_pc 非恒真（全部含反例）",
+      "pass": true,
+      "detail": "{\"a_default\": [false, 0], \"a_nat\": [true, 0], \"a_legacy1\": [false, 1], \"a_legacy2\": [true, 1], \"a_boundary\": [true, true, false, false], \"gates\": [false, true, true, true, false, false]}"
+    },
+    {
+      "name": "动态 D0（38 s 裸跑，无新 env/无 evtat/无旧旋钮）：phase=spi b_count=65 xfers=27 cmd02=2 → 默认路径未被本轮改动",
+      "pass": true,
+      "detail": "{\"label\": \"r138_d0_base\", \"error\": null, \"phase\": \"spi\", \"b_count\": 65, \"xfers\": 27, \"cmd02\": 2, \"miso_first\": [\"0x0\", \"0x1\", \"0x0\", \"0x0\", \"0x0\", \"0x0\", \"0x1\", \"0x0\"], \"mosi_first\": [\"0x2\", \"0x6\", \"0x1\", \"0x11\", \"0x0\", \"0x0\", \"0x0\", \"0x0\"]}"
+    },
+    {
+      "name": "动态 D1（38 s 裸跑，两新 env=1，无 evtat/无旧旋钮）：phase=spi b_count=231 xfers=216 cmd02=2 → 零旋钮自然推进，b_count 为基线 3.55 倍",
+      "pass": true,
+      "detail": "{\"label\": \"r138_d1_natural\", \"error\": null, \"phase\": \"spi\", \"b_count\": 231, \"xfers\": 216, \"cmd02\": 2, \"miso_first\": [\"0x0\", \"0x1\", \"0x0\", \"0x0\", \"0x0\", \"0x0\", \"0x1\", \"0x3\"], \"mosi_first\": [\"0x2\", \"0x6\", \"0x1\", \"0x11\", \"0x0\", \"0x0\", \"0x0\", \"0x0\"]}"
+    },
+    {
+      "name": "动态 D2（38 s 裸跑，两新 env=1 且旧 GATE=0）：phase=spi b_count=99 xfers=34 cmd02=2 → 旧变量显式 0 压过 natural，A 侧新开关单独生效但未出现 D1 跃升",
+      "pass": true,
+      "detail": "{\"label\": \"r138_d2_optout\", \"error\": null, \"phase\": \"spi\", \"b_count\": 99, \"xfers\": 34, \"cmd02\": 2, \"miso_first\": [\"0x0\", \"0x1\", \"0x0\", \"0x0\", \"0x0\", \"0x0\", \"0x1\", \"0x0\"], \"mosi_first\": [\"0x2\", \"0x6\", \"0x1\", \"0x11\", \"0x0\", \"0x0\", \"0x0\", \"0x0\"]}"
+    },
+    {
+      "name": "汇总：b_count/xfers 严格 D0 < D2 < D1，D1 ≥3×D0；opt-out 非恒真 → 两开关与旧变量优先级共同决定自然推进幅度",
+      "pass": true,
+      "detail": "{\"b_count\": [65, 99, 231], \"xfers\": [27, 34, 216]}"
+    },
+    {
+      "name": "BUNDLE-NOTE",
+      "info": "附件第 7 节声称改后零旋钮 250/236/cmd02=4；本轮 38 s 裸跑 B3000111 与 B3000112 均稳定为 231/216/cmd02=2，差异如实记为边界。"
+    }
+  ],
+  "data": {
+    "s0_uart3": {
+      "mode2_ack_refs": 1,
+      "ordered_guard": true
+    },
+    "s1_ctr5c": {
+      "old_line": true,
+      "natural_count": 1
+    },
+    "s2_docs": {
+      "zh_all": true,
+      "en_all": true
+    },
+    "s4_payload5": {
+      "refs_d4bd": 21,
+      "refs_53c1": 2,
+      "refs_ee6c": 165,
+      "table_1cb28c": "9f5b53c100187da000187e96",
+      "ldi_12de90": "9f8c9f58d4bd",
+      "ldi_187e32": "9f8c9f58d4bd",
+      "ldi_187e42": "9f809f58d4bd",
+      "mask_187e4a": "9f82ffffff3f",
+      "operand_to_pc": [
+        "0x12de90",
+        "0x187e32",
+        "0x187e42"
+      ]
+    },
+    "s5_pure": {
+      "a_default": [
+        false,
+        0
+      ],
+      "a_nat": [
+        true,
+        0
+      ],
+      "a_legacy_first": [
+        false,
+        1
+      ],
+      "a_legacy_second": [
+        true,
+        1
+      ],
+      "a_boundary_40_5f_3f_60": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "gates_none_false_none_true_empty_true_1false_0true_0false": [
+        false,
+        true,
+        true,
+        true,
+        false,
+        false
+      ]
+    },
+    "d0": {
+      "label": "r138_d0_base",
+      "error": null,
+      "phase": "spi",
+      "b_count": 65,
+      "xfers": 27,
+      "cmd02": 2,
+      "miso_first": [
+        "0x0",
+        "0x1",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x1",
+        "0x0"
+      ],
+      "mosi_first": [
+        "0x2",
+        "0x6",
+        "0x1",
+        "0x11",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0"
+      ]
+    },
+    "d1": {
+      "label": "r138_d1_natural",
+      "error": null,
+      "phase": "spi",
+      "b_count": 231,
+      "xfers": 216,
+      "cmd02": 2,
+      "miso_first": [
+        "0x0",
+        "0x1",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x1",
+        "0x3"
+      ],
+      "mosi_first": [
+        "0x2",
+        "0x6",
+        "0x1",
+        "0x11",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0"
+      ]
+    },
+    "d2": {
+      "label": "r138_d2_optout",
+      "error": null,
+      "phase": "spi",
+      "b_count": 99,
+      "xfers": 34,
+      "cmd02": 2,
+      "miso_first": [
+        "0x0",
+        "0x1",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x1",
+        "0x0"
+      ],
+      "mosi_first": [
+        "0x2",
+        "0x6",
+        "0x1",
+        "0x11",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0"
+      ]
+    },
+    "summary": {
+      "b_count": [
+        65,
+        99,
+        231
+      ],
+      "xfers": [
+        27,
+        34,
+        216
+      ],
+      "bundle_claim_not_reproduced": {
+        "bundle": [
+          250,
+          236,
+          4
+        ],
+        "observed_d1": [
+          231,
+          216,
+          2
+        ]
+      }
+    }
+  }
+}
