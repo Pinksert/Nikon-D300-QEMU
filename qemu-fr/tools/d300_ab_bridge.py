@@ -593,7 +593,9 @@ class SpiDuplexBridge:
                  watch_a=None, watch_b=None, spi_clock_ms=None,
                  a_rx_first_override=None, a_rx_response_first_override=None,
                  a_globals=None, b_globals=None, miso_fifo=False,
-                 b_tx_irq_spi_gate=False):
+                 b_tx_irq_spi_gate=False,
+                 a_uart1_late_pairs=0, a_uart1_late_start_s=40.0,
+                 a_uart1_late_period_s=2.0):
         self.qemu = qemu
         self.fwa = fwa
         self.fwb = fwb
@@ -627,6 +629,13 @@ class SpiDuplexBridge:
         # Round 111 方案 B：B-CPU spi 阶段停自时钟 tx_timer、改由 A 的 SPI RX 字节
         # 逐拍驱动 vec=0x1B 移位（默认 False 零改动，需已重编带 SPI_GATE 旋钮的 QEMU）
         self.b_tx_irq_spi_gate = bool(b_tx_irq_spi_gate)
+        # Round 159 诊断注入口（默认 0 = 零改动）：初始 7 对 UART1 字节发完后，
+        # 在 a_uart1_late_start_s 秒起每 a_uart1_late_period_s 秒再向 A 侧
+        # UART1 RX socket 送一对 "\x55\x57"；用于验证「0x8ECA8 之后再来一次
+        # vec 0x23（RDR/FCR0 门控）⇒ 槽 0x3F074=0x8ED40 ⇒ D592 重武装」的时序。
+        self.a_uart1_late_pairs = int(a_uart1_late_pairs or 0)
+        self.a_uart1_late_start_s = float(a_uart1_late_start_s)
+        self.a_uart1_late_period_s = float(a_uart1_late_period_s)
 
     def run(self, label="spi_duplex"):
         td = tempfile.mkdtemp(prefix=f"d300_ab_spi_{label}_")
@@ -653,6 +662,7 @@ class SpiDuplexBridge:
             srv.settimeout(10.0)
             try:
                 c, _ = srv.accept()
+                t_acc = time.time()
                 time.sleep(1.0)
                 for _ in range(7):
                     if stop.is_set():
@@ -662,6 +672,18 @@ class SpiDuplexBridge:
                     except OSError:
                         break
                     time.sleep(0.2)
+                for i in range(self.a_uart1_late_pairs):
+                    if stop.is_set():
+                        break
+                    due = t_acc + self.a_uart1_late_start_s + i * self.a_uart1_late_period_s
+                    while not stop.is_set() and time.time() < due:
+                        time.sleep(0.05)
+                    if stop.is_set():
+                        break
+                    try:
+                        c.sendall(b"\x55\x57")
+                    except OSError:
+                        break
                 while not stop.is_set():
                     time.sleep(0.1)
                 c.close()

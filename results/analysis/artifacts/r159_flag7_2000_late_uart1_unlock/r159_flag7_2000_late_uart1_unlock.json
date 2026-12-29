@@ -1,0 +1,1016 @@
+{
+ "s1_bridge_defaults": {
+  "ok": true
+ },
+ "s2_8eb_after_wake": {
+  "ok": true
+ },
+ "s3_task4_caller_tail": {
+  "ok": true
+ },
+ "s4_task1_post_wait": {
+  "ok": true
+ },
+ "s5_uart1_model_gate": {
+  "ok": true
+ },
+ "s6_ext_tsk": {
+  "ok": true
+ },
+ "stw_flag7_events": [
+  {
+   "pc": "0xfed42",
+   "addr": "0x45ca0",
+   "old": "0x0",
+   "new": "0x2000",
+   "steps": 37574097111
+  },
+  {
+   "pc": "0xfedd6",
+   "addr": "0x45ca0",
+   "old": "0x2000",
+   "new": "0x0",
+   "steps": 37574116307
+  },
+  {
+   "pc": "0xfed42",
+   "addr": "0x45ca0",
+   "old": "0x0",
+   "new": "0x2000",
+   "steps": 37674817135
+  },
+  {
+   "pc": "0xfedd6",
+   "addr": "0x45ca0",
+   "old": "0x2000",
+   "new": "0x0",
+   "steps": 37674830606
+  },
+  {
+   "pc": "0xfed42",
+   "addr": "0x45ca0",
+   "old": "0x0",
+   "new": "0x200",
+   "steps": 37675358078
+  },
+  {
+   "pc": "0xfedd6",
+   "addr": "0x45ca0",
+   "old": "0x200",
+   "new": "0x0",
+   "steps": 37737774821
+  },
+  {
+   "pc": "0xfed42",
+   "addr": "0x45ca0",
+   "old": "0x0",
+   "new": "0x2000",
+   "steps": 37776446150
+  },
+  {
+   "pc": "0xfedd6",
+   "addr": "0x45ca0",
+   "old": "0x2000",
+   "new": "0x0",
+   "steps": 37776458662
+  },
+  {
+   "pc": "0xfed42",
+   "addr": "0x45ca0",
+   "old": "0x0",
+   "new": "0x2000",
+   "steps": 37863062789
+  },
+  {
+   "pc": "0xfedd6",
+   "addr": "0x45ca0",
+   "old": "0x2000",
+   "new": "0x0",
+   "steps": 37863075301
+  },
+  {
+   "pc": "0xfed42",
+   "addr": "0x45ca0",
+   "old": "0x0",
+   "new": "0x2000",
+   "steps": 37964683431
+  },
+  {
+   "pc": "0xfedd6",
+   "addr": "0x45ca0",
+   "old": "0x2000",
+   "new": "0x0",
+   "steps": 37964695647
+  },
+  {
+   "pc": "0xfed42",
+   "addr": "0x45ca0",
+   "old": "0x0",
+   "new": "0x2000",
+   "steps": 38066699333
+  },
+  {
+   "pc": "0xfedd6",
+   "addr": "0x45ca0",
+   "old": "0x2000",
+   "new": "0x0",
+   "steps": 38066712176
+  },
+  {
+   "pc": "0xfed42",
+   "addr": "0x45ca0",
+   "old": "0x0",
+   "new": "0x2000",
+   "steps": 38170656702
+  },
+  {
+   "pc": "0xfedd6",
+   "addr": "0x45ca0",
+   "old": "0x2000",
+   "new": "0x0",
+   "steps": 38170669214
+  },
+  {
+   "pc": "0xfed42",
+   "addr": "0x45ca0",
+   "old": "0x0",
+   "new": "0x2000",
+   "steps": 38271372202
+  },
+  {
+   "pc": "0xfedd6",
+   "addr": "0x45ca0",
+   "old": "0x2000",
+   "new": "0x0",
+   "steps": 38271385205
+  },
+  {
+   "pc": "0xfed42",
+   "addr": "0x45ca0",
+   "old": "0x0",
+   "new": "0x2000",
+   "steps": 38377343512
+  },
+  {
+   "pc": "0xfedd6",
+   "addr": "0x45ca0",
+   "old": "0x2000",
+   "new": "0x0",
+   "steps": 38377356024
+  },
+  {
+   "pc": "0xfed42",
+   "addr": "0x45ca0",
+   "old": "0x0",
+   "new": "0x2000",
+   "steps": 38484041578
+  },
+  {
+   "pc": "0xfedd6",
+   "addr": "0x45ca0",
+   "old": "0x2000",
+   "new": "0x0",
+   "steps": 38484054090
+  },
+  {
+   "pc": "0xfed42",
+   "addr": "0x45ca0",
+   "old": "0x0",
+   "new": "0x2000",
+   "steps": 38589325420
+  },
+  {
+   "pc": "0xfedd6",
+   "addr": "0x45ca0",
+   "old": "0x2000",
+   "new": "0x0",
+   "steps": 38589337636
+  },
+  {
+   "pc": "0xfed42",
+   "addr": "0x45ca0",
+   "old": "0x0",
+   "new": "0x2000",
+   "steps": 38695382529
+  },
+  {
+   "pc": "0xfedd6",
+   "addr": "0x45ca0",
+   "old": "0x2000",
+   "new": "0x0",
+   "steps": 38695395683
+  },
+  {
+   "pc": "0xfed42",
+   "addr": "0x45ca0",
+   "old": "0x0",
+   "new": "0x2000",
+   "steps": 38800540388
+  },
+  {
+   "pc": "0xfedd6",
+   "addr": "0x45ca0",
+   "old": "0x2000",
+   "new": "0x0",
+   "steps": 38800552923
+  },
+  {
+   "pc": "0xfed42",
+   "addr": "0x45ca0",
+   "old": "0x0",
+   "new": "0x2000",
+   "steps": 38903728696
+  },
+  {
+   "pc": "0xfedd6",
+   "addr": "0x45ca0",
+   "old": "0x2000",
+   "new": "0x0",
+   "steps": 38903741115
+  },
+  {
+   "pc": "0xfed42",
+   "addr": "0x45ca0",
+   "old": "0x0",
+   "new": "0x2000",
+   "steps": 39006161284
+  },
+  {
+   "pc": "0xfedd6",
+   "addr": "0x45ca0",
+   "old": "0x2000",
+   "new": "0x0",
+   "steps": 39006173796
+  }
+ ],
+ "stw_flag1_events": [
+  {
+   "pc": "0xfed42",
+   "addr": "0x45c40",
+   "old": "0x0",
+   "new": "0x8000",
+   "steps": 2796234959
+  },
+  {
+   "pc": "0xfed42",
+   "addr": "0x45c40",
+   "old": "0x8000",
+   "new": "0x8200",
+   "steps": 2918666892
+  },
+  {
+   "pc": "0xfedd6",
+   "addr": "0x45c40",
+   "old": "0x8200",
+   "new": "0x200",
+   "steps": 2918672384
+  },
+  {
+   "pc": "0xfed42",
+   "addr": "0x45c40",
+   "old": "0x200",
+   "new": "0x8200",
+   "steps": 2918688669
+  },
+  {
+   "pc": "0xfed42",
+   "addr": "0x45c40",
+   "old": "0x8200",
+   "new": "0x8200",
+   "steps": 2918692968
+  },
+  {
+   "pc": "0xfed42",
+   "addr": "0x45c40",
+   "old": "0x8200",
+   "new": "0xc200",
+   "steps": 3813479835
+  },
+  {
+   "pc": "0xfedd6",
+   "addr": "0x45c40",
+   "old": "0xc200",
+   "new": "0x4200",
+   "steps": 3813480178
+  },
+  {
+   "pc": "0xfed42",
+   "addr": "0x45c40",
+   "old": "0x4200",
+   "new": "0x4220",
+   "steps": 6199161733
+  },
+  {
+   "pc": "0xfed42",
+   "addr": "0x45c40",
+   "old": "0x4220",
+   "new": "0xc220",
+   "steps": 45571150955
+  },
+  {
+   "pc": "0xfed42",
+   "addr": "0x45c40",
+   "old": "0xc220",
+   "new": "0xc228",
+   "steps": 45571171657
+  },
+  {
+   "pc": "0xfed42",
+   "addr": "0x45c40",
+   "old": "0xc228",
+   "new": "0xc238",
+   "steps": 45571171739
+  }
+ ],
+ "runs": {
+  "base_8199a": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1127,
+   "hits": 0,
+   "stw": 0,
+   "u1_irq": 7,
+   "vec": {
+    "23": 7,
+    "1e": 8,
+    "1d": 3383,
+    "12": 0
+   },
+   "steps_first": [],
+   "steps_last": [],
+   "regs_sample": []
+  },
+  "base_8c600": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1128,
+   "hits": 2,
+   "stw": 0,
+   "u1_irq": 7,
+   "vec": {
+    "23": 7,
+    "1e": 8,
+    "1d": 3354,
+    "12": 0
+   },
+   "steps_first": [
+    2526322859,
+    2733183262
+   ],
+   "steps_last": [
+    2733183262
+   ],
+   "regs_sample": [
+    {
+     "steps": 2526322859,
+     "regs": {
+      "4": "0x1",
+      "5": "0x8000",
+      "6": "0x3fec6",
+      "7": "0x3f7b0",
+      "12": "0xffffffd0"
+     }
+    }
+   ]
+  },
+  "base_8ecfe": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1126,
+   "hits": 0,
+   "stw": 0,
+   "u1_irq": 7,
+   "vec": {
+    "23": 7,
+    "1e": 8,
+    "1d": 3477,
+    "12": 0
+   },
+   "steps_first": [],
+   "steps_last": [],
+   "regs_sample": []
+  },
+  "base_8ed40": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1126,
+   "hits": 0,
+   "stw": 0,
+   "u1_irq": 7,
+   "vec": {
+    "23": 7,
+    "1e": 8,
+    "1d": 3239,
+    "12": 0
+   },
+   "steps_first": [],
+   "steps_last": [],
+   "regs_sample": []
+  },
+  "late_81378": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1124,
+   "hits": 1,
+   "stw": 0,
+   "u1_irq": 22,
+   "vec": {
+    "23": 22,
+    "1e": 156,
+    "1d": 4926,
+    "12": 0
+   },
+   "steps_first": [
+    19343088252
+   ],
+   "steps_last": [
+    19343088252
+   ],
+   "regs_sample": [
+    {
+     "steps": 19343088252,
+     "regs": {
+      "4": "0x0",
+      "5": "0x3f7b0",
+      "6": "0x3f7b5",
+      "7": "0x2",
+      "12": "0x8bcf6"
+     }
+    }
+   ]
+  },
+  "late_813d6": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1126,
+   "hits": 1,
+   "stw": 0,
+   "u1_irq": 22,
+   "vec": {
+    "23": 22,
+    "1e": 144,
+    "1d": 4857,
+    "12": 0
+   },
+   "steps_first": [
+    20519421419
+   ],
+   "steps_last": [
+    20519421419
+   ],
+   "regs_sample": [
+    {
+     "steps": 20519421419,
+     "regs": {
+      "4": "0x0",
+      "5": "0x3f7b0",
+      "6": "0x3f7b5",
+      "7": "0x2",
+      "12": "0x8bcf6"
+     }
+    }
+   ]
+  },
+  "late_813f2": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1128,
+   "hits": 1,
+   "stw": 0,
+   "u1_irq": 22,
+   "vec": {
+    "23": 22,
+    "1e": 122,
+    "1d": 4856,
+    "12": 0
+   },
+   "steps_first": [
+    20684325832
+   ],
+   "steps_last": [
+    20684325832
+   ],
+   "regs_sample": [
+    {
+     "steps": 20684325832,
+     "regs": {
+      "4": "0x0",
+      "5": "0xfffffffd",
+      "6": "0x3f401",
+      "7": "0x2",
+      "12": "0xeb"
+     }
+    }
+   ]
+  },
+  "late_8199a": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1126,
+   "hits": 1,
+   "stw": 0,
+   "u1_irq": 22,
+   "vec": {
+    "23": 22,
+    "1e": 154,
+    "1d": 4892,
+    "12": 0
+   },
+   "steps_first": [
+    20007720551
+   ],
+   "steps_last": [
+    20007720551
+   ],
+   "regs_sample": [
+    {
+     "steps": 20007720551,
+     "regs": {
+      "4": "0x9",
+      "5": "0xfffffeff",
+      "6": "0x100",
+      "7": "0x2",
+      "12": "0x0"
+     }
+    }
+   ]
+  },
+  "late_819de": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1130,
+   "hits": 1,
+   "stw": 0,
+   "u1_irq": 22,
+   "vec": {
+    "23": 22,
+    "1e": 119,
+    "1d": 4882,
+    "12": 0
+   },
+   "steps_first": [
+    20622915244
+   ],
+   "steps_last": [
+    20622915244
+   ],
+   "regs_sample": [
+    {
+     "steps": 20622915244,
+     "regs": {
+      "4": "0xf4307",
+      "5": "0x40098",
+      "6": "0x3f7b5",
+      "7": "0x2",
+      "12": "0x8bcf6"
+     }
+    }
+   ]
+  },
+  "late_8c562": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1124,
+   "hits": 15,
+   "stw": 0,
+   "u1_irq": 22,
+   "vec": {
+    "23": 22,
+    "1e": 98,
+    "1d": 4948,
+    "12": 0
+   },
+   "steps_first": [
+    20502054085,
+    20569034443
+   ],
+   "steps_last": [
+    21458104740
+   ],
+   "regs_sample": [
+    {
+     "steps": 20502054085,
+     "regs": {
+      "4": "0x46638",
+      "5": "0x6",
+      "6": "0x80",
+      "7": "0x2",
+      "12": "0xffffffd2"
+     }
+    }
+   ]
+  },
+  "late_8c5ec": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1124,
+   "hits": 3,
+   "stw": 0,
+   "u1_irq": 22,
+   "vec": {
+    "23": 22,
+    "1e": 134,
+    "1d": 4849,
+    "12": 0
+   },
+   "steps_first": [
+    2258485479,
+    2510683452
+   ],
+   "steps_last": [
+    20176841897
+   ],
+   "regs_sample": [
+    {
+     "steps": 2258485479,
+     "regs": {
+      "4": "0x0",
+      "5": "0x3ff63",
+      "6": "0x3fec6",
+      "7": "0x3f7b0",
+      "12": "0xe5"
+     }
+    }
+   ]
+  },
+  "late_8c600": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1124,
+   "hits": 3,
+   "stw": 0,
+   "u1_irq": 22,
+   "vec": {
+    "23": 22,
+    "1e": 114,
+    "1d": 4880,
+    "12": 0
+   },
+   "steps_first": [
+    2257551811,
+    2436748463
+   ],
+   "steps_last": [
+    21271073785
+   ],
+   "regs_sample": [
+    {
+     "steps": 2257551811,
+     "regs": {
+      "4": "0x1",
+      "5": "0x8000",
+      "6": "0x3fec6",
+      "7": "0x3f7b0",
+      "12": "0xffffffd0"
+     }
+    }
+   ]
+  },
+  "late_8c60a": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1126,
+   "hits": 3,
+   "stw": 0,
+   "u1_irq": 22,
+   "vec": {
+    "23": 22,
+    "1e": 123,
+    "1d": 4859,
+    "12": 0
+   },
+   "steps_first": [
+    2256069551,
+    2504322400
+   ],
+   "steps_last": [
+    20137468808
+   ],
+   "regs_sample": [
+    {
+     "steps": 2256069551,
+     "regs": {
+      "4": "0x1",
+      "5": "0x8000",
+      "6": "0x3fec6",
+      "7": "0x3f7b0",
+      "12": "0xffffffeb"
+     }
+    }
+   ]
+  },
+  "late_8c79c": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1126,
+   "hits": 1,
+   "stw": 0,
+   "u1_irq": 22,
+   "vec": {
+    "23": 22,
+    "1e": 115,
+    "1d": 4893,
+    "12": 0
+   },
+   "steps_first": [
+    2700265358
+   ],
+   "steps_last": [
+    2700265358
+   ],
+   "regs_sample": [
+    {
+     "steps": 2700265358,
+     "regs": {
+      "4": "0x46304",
+      "5": "0x1",
+      "6": "0x8000",
+      "7": "0x2",
+      "12": "0xffffffd2"
+     }
+    }
+   ]
+  },
+  "late_8eb9e": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1128,
+   "hits": 15,
+   "stw": 0,
+   "u1_irq": 22,
+   "vec": {
+    "23": 22,
+    "1e": 140,
+    "1d": 4942,
+    "12": 0
+   },
+   "steps_first": [
+    21355168060,
+    21422834664
+   ],
+   "steps_last": [
+    22331535373
+   ],
+   "regs_sample": [
+    {
+     "steps": 21355168060,
+     "regs": {
+      "4": "0x2",
+      "5": "0xc000",
+      "6": "0x2000",
+      "7": "0x2",
+      "12": "0x0"
+     }
+    }
+   ]
+  },
+  "late_8ecfe": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1128,
+   "hits": 15,
+   "stw": 0,
+   "u1_irq": 22,
+   "vec": {
+    "23": 22,
+    "1e": 124,
+    "1d": 4912,
+    "12": 0
+   },
+   "steps_first": [
+    24974095155,
+    25049411778
+   ],
+   "steps_last": [
+    26090965288
+   ],
+   "regs_sample": [
+    {
+     "steps": 24974095155,
+     "regs": {
+      "4": "0x7",
+      "5": "0x2000",
+      "6": "0x0",
+      "7": "0x0",
+      "12": "0xffffffd0"
+     }
+    }
+   ]
+  },
+  "late_8ed40": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1130,
+   "hits": 15,
+   "stw": 0,
+   "u1_irq": 22,
+   "vec": {
+    "23": 22,
+    "1e": 111,
+    "1d": 4891,
+    "12": 0
+   },
+   "steps_first": [
+    24519826148,
+    24604709110
+   ],
+   "steps_last": [
+    25694772009
+   ],
+   "regs_sample": [
+    {
+     "steps": 24519826148,
+     "regs": {
+      "4": "0x3f074",
+      "5": "0x0",
+      "6": "0x0",
+      "7": "0x0",
+      "12": "0x0"
+     }
+    }
+   ]
+  },
+  "late_96aa4": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1126,
+   "hits": 15,
+   "stw": 0,
+   "u1_irq": 22,
+   "vec": {
+    "23": 22,
+    "1e": 108,
+    "1d": 4828,
+    "12": 0
+   },
+   "steps_first": [
+    20303471810,
+    20374380577
+   ],
+   "steps_last": [
+    21262609614
+   ],
+   "regs_sample": [
+    {
+     "steps": 20303471810,
+     "regs": {
+      "4": "0x2",
+      "5": "0xc000",
+      "6": "0x2000",
+      "7": "0x2",
+      "12": "0x96aa4"
+     }
+    }
+   ]
+  },
+  "stw_flag1": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 836,
+   "hits": 15,
+   "stw": 33,
+   "u1_irq": 22,
+   "vec": {
+    "23": 22,
+    "1e": 95,
+    "1d": 5204,
+    "12": 0
+   },
+   "steps_first": [
+    45571145570,
+    45672591863
+   ],
+   "steps_last": [
+    47012672706
+   ],
+   "regs_sample": [
+    {
+     "steps": 45571145570,
+     "regs": {
+      "4": "0x7",
+      "5": "0x2000",
+      "6": "0x0",
+      "7": "0x0",
+      "12": "0xffffffd0"
+     }
+    }
+   ]
+  },
+  "stw_flag7": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1136,
+   "hits": 15,
+   "stw": 54,
+   "u1_irq": 22,
+   "vec": {
+    "23": 22,
+    "1e": 93,
+    "1d": 5112,
+    "12": 0
+   },
+   "steps_first": [
+    37574097063,
+    37674817087
+   ],
+   "steps_last": [
+    39006161236
+   ],
+   "regs_sample": [
+    {
+     "steps": 37574097063,
+     "regs": {
+      "4": "0x7",
+      "5": "0x2000",
+      "6": "0x0",
+      "7": "0x0",
+      "12": "0xffffffd0"
+     }
+    }
+   ]
+  }
+ },
+ "b_count_range": [
+  836,
+  1136
+ ],
+ "checks": [
+  {
+   "name": "静态 S1：桥接器 env_a 默认已含 D300_A_UART1=1/D300_A_UART1_IRQ=1/D300_A_D592=1（用户担心的「D592 未打开」在 R158/R159 的桥接器默认 env 中并不成立）；本轮新增诊断注入参数 a_uart1_late_pairs=0/a_uart1_late_start_s=40.0/a_uart1_late_period_s=2.0 默认全为 0/默认值（range(0) 零改动），初始 7 对字节循环保持 for _ in range(7)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "静态 S2：0x8EB7A 返回后进入 0x8EB88 bne（step[r0]≠8 跳过 0x8EB8A call 0x8EC6C 的第二次等待），走 0x8EB8C r5=0xC000 / 0x8EB90 r12=0xD0 / 0x8EB92 r4=2 / 0x8EB96 int = set_flg(2,0xC000) 并在 0x8EB9E ret 返回 Task4 调用者",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "静态 S3：Task4 调用 0x8EB2C 返回后 0x8C524/0x8C528 call 0x96AA4；0x8C558..0x8C562 为 wai_flg(6,0x80,2)；0x8C5EC r12=0xE5 / 0x8C5F4 int（sta_tsk(4,1)）→0x8C5F6 r5=0x8000/0x8C5FA r12=0xD0/0x8C5FC r4=1/0x8C600 int（set_flg(1,0x8000)）→0x8C604 r12=0xEB/0x8C60A int（sys_ext_tsk）→0x8C60C leave/0x8C612 ret",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "静态 S4：Task1 越过 0x8C79C 后依次 0x81972/0x81980 wai_flg(9,0x100,2)→0x81984 r5=0xFFFFFEFF/0x81990 clr_flg(9,~0x100)→0x81996 ret:d 返回主函数；主函数 0x8136C call 0x8199A、0x8136E call:d 0x819EA、0x81378 cmp→0x813D6→0x813EE/0x813F0→0x813F2 r12=0xEB/0x813F4 extsb/0x813F6 int（sys_ext_tsk）→0x813FE ret；0x8199A 内 0x819B0 sta_tsk(9,0x101)→0x819B8 int、0x819BE/0x819C4 调用与 0x819DE [0x3F40C] 尾段",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "静态 S5：QEMU UART 模型 uart1（0x00080, reg_size=16）在 D300_A_UART1_IRQ=1 时 rx_vec=0x23u/rx_lvl=1u，d300_a_uart_rx_cb 每 50 µs 轮询且需 !rx_pending_irq && (regs[0x0f]&0x01) && cnt>=thresh(regs[0x0c]或1) 才请求 vec 0x23 并打印含 cnt/thresh 的 RX IRQ 日志 → 解释了「0x8ECA8 之后无新字节 ⇒ 0 次 vec 0x23」",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "静态 S6：r25_task8_dispatch.md 的 syscall 表给出 0xEB=sys_ext_tsk；0x813F2 r12=0xEB/0x813F4 int 位于 Task1 主函数 0x8133A 尾部（0x813EE add #1,r9→0x813F0 bandl #7,r9→0x813FC ldm1→0x813FE ret），0x8C60A 亦为 Task4 的 sys_ext_tsk 出口",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "动态 D1（基线：a_uart1_late_pairs=0，90 s）：0x8ECFE=0、0x8ED40=0、0x8C600=2（仅开机前两次）、0x8199A=0；vec 0x23 受理 7 次（桥接器初始 7 对 UART1 字节）→ 无延迟字节时 writer B 永不执行",
+   "pass": true,
+   "detail": "{\"8ecfe\": 0, \"8ed40\": 0, \"8c600\": 2, \"8199a\": 0, \"vec\": {\"23\": 7, \"1e\": 8, \"1d\": 3477, \"12\": 0}}"
+  },
+  {
+   "name": "动态 D2（a_uart1_late_pairs=15，40 s 起每 2 s 一对，90 s）：0x8ED40=15、0x8ECFE=15；同一运行 UART1 RX IRQ 日志 22 行（7 初始 + 15 延迟）、vec 0x23 受理 22 次 → 每个延迟字节对都走通 vec 0x23→0x8ED40→D592→vec 0x1E→0x8ECCC→0x8ECFE set_flg(7,0x2000)",
+   "pass": true,
+   "detail": "{\"8ed40\": 15, \"8ecfe\": 15, \"u1_irq\": 22, \"vec23\": 22, \"last_8ecfe\": [{\"steps\": 26090965288, \"regs\": {\"4\": \"0x7\", \"5\": \"0x2000\", \"6\": \"0x0\", \"7\": \"0x4574c\", \"12\": \"0xffffffd0\"}}]}"
+  },
+  {
+   "name": "动态 D3：Task4 从 0x8EB7A 返回——0x8EB9E ret=15、0x96AA4=15、0x8C562 wai_flg(6,0x80,2)=15；0x8C562 样本 r5=6/r6=0x80/r7=2，与 0x8EB2C 返回后 0x8C524 call 0x96AA4→0x8C562 的静态序列一致 → 每次置位都唤醒了一次 Task4 等待",
+   "pass": true,
+   "detail": "{\"8eb9e\": 15, \"96aa4\": 15, \"8c562\": 15, \"regs_8c562\": {\"0x5\": \"0x6\", \"0x6\": \"0x80\", \"0x7\": \"0x2\"}}"
+  },
+  {
+   "name": "动态 D4：0x8C5EC=3、0x8C600=3、0x8C60A=3（前 2 次为开机 0x8082/0x8085，第 3 次为延迟注入窗口）；0x8C600 第 3 次命中 r4=1/r5=0x8000 即 set_flg(1,0x8000)，随后 0x8C60A int 0xEB 自终止；步数对比证明第 3 次远晚于前两次（>5×）",
+   "pass": true,
+   "detail": "{\"8c5ec\": 3, \"8c600\": 3, \"8c60a\": 3, \"steps_8c600\": [2257551811, 2436748463, 21271073785], \"regs_8c600_3rd\": {\"0x4\": \"0x1\", \"0x5\": \"0x8000\", \"0xc\": \"0xffffffd0\"}}"
+  },
+  {
+   "name": "动态 D5：Task1 在 90 s 内 0x8C79C 仅 1 次（原始等待，未再次阻塞），0x8199A=1、0x819DE=1、0x81378=1、0x813D6=1、0x813F2=1 且 r12 低 8 位=0xEB（sys_ext_tsk）→ Task1 越过第二次 0x8C712 等待后走完主函数 0x8133A 并自终止（0x813FE ret=0）",
+   "pass": true,
+   "detail": "{\"8c79c\": 1, \"8199a\": 1, \"819de\": 1, \"81378\": 1, \"813d6\": 1, \"813f2\": 1, \"r12_813f2\": \"0xeb\"}"
+  },
+  {
+   "name": "动态 D6（stw 0x45CA0 + reglog 0x8ECFE，同一延迟注入运行）：flag7 位模式字 0x45CA0 被内核 0xFED42 set_flg 置入 0x2000 至少 15 次、被 0xFEDD6 clr_flg 清掉至少 15 次（每次 0x8ECFE 后 置位→Task4 等待被满足后清除），直接证明 writer B 自然写入了 flag7 0x2000",
+   "pass": true,
+   "detail": "{\"stw_total\": 54, \"a7\": 36, \"set\": 15, \"clr\": 15, \"pc_set\": [\"0xfed42\"], \"pc_clr\": [\"0xfedd6\"]}"
+  },
+  {
+   "name": "动态 D7（stw 0x45C40 + reglog 0x8ECFE，同一延迟注入运行）：flag1 位模式字 0x45C40 在延迟注入窗口（step>1e10）被内核 0xFED42 以 old=0x4220→new=0xC220 置入 0x8000，即 0x8C600 set_flg(1,0x8000) 第 3 次自然发生，正是它解除了 Task1 的 0x8C79C wai_flg(1,0x8000,2)",
+   "pass": true,
+   "detail": "{\"stw_total\": 33, \"a1\": 15, \"late_set\": 1, \"sample\": [{\"pc\": \"0xfed42\", \"addr\": \"0x45c40\", \"old\": \"0x4220\", \"new\": \"0xc220\", \"steps\": 45571150955}]}"
+  },
+  {
+   "name": "动态 D8 全局：20 个运行（4 基线 + 14 延迟注入 reglog + 2 stw）全部 phase=spi、error=None，b_count 均有效",
+   "pass": true,
+   "detail": "{\"runs\": 20, \"phases\": [\"spi\"], \"b_count_min\": 836, \"b_count_max\": 1136}"
+  },
+  {
+   "name": "汇总：Round 159 静态 6 + 动态 8 = 14 项功能检查全部执行，且 0 FAIL",
+   "pass": true,
+   "detail": "{\"passed\": 14, \"failed\": 0}"
+  }
+ ],
+ "passed": 15,
+ "failed": 0
+}
