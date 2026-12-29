@@ -1,0 +1,284 @@
+{
+ "round": 154,
+ "source": "user continuation '继续推进双固件联动' + attachment d300_g6_d582_patch_bundle.zip; default-off D300_A_D582 (A 0x580..0x58F / vec 0x1D) integrated in nikon_d300.c",
+ "summary": "R154 integrates the supplied default-off D300_A_D582 model: A-side 0x580..0x58F 16-byte MMIO region (priority 3), trigger ((regs[3]&3)==3 && (regs[5]&0x10)), 0.2 ms timer, sets regs[5]|=1 and requests vec 0x1D level 0x10; ISR 0x080C24 clears [0x585] bit0 and calls slot 0x3F050 (0xAE08A). With D300_A_D582=1, 0x80C24 / 0xAE13A / 0xAE156 fire, writer2 guard 0x8062A and entry 0x8062E fire (G6 flag1 0x4000 writer2 unlocked); with setflg-on-pc=0x81720 (flag4 0x800) Task1 passes G4b/G5/G6 (0x81720/0x81732/0x8195E/0x81960) and calls 0x8C712 at 0x8196E, stopping before 0x81970. Writer1 reaches 0xADEDA>=1 but 0xADEE8/0xADFC2 and flag10 0x4400 producers 0xAEBC4/0xAEC84/0xAED1E remain 0. Default-off control has FR-A-D582=0, all D582/writer2/writer1-new hits 0, and still reaches R152 G6 0x8195E>=1. Staged evtat + D582 control stops Task1 at G4b (0x81720>=1, 0x81732=0, 0x8195E=0). All 25 runs phase=spi/error=None. G6 pass uses setflg diagnostic, not fully natural linkage.",
+ "passed": 13,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "静态 S1：nikon_d300.c 集成默认关 D300_A_D582（d300_env_on 门控、0x580 起 16 B、0.2 ms 定时、触发条件 regs[3]&0x03==0x03 且 regs[5]&0x10、请求 vec 0x1D level 0x10、priority 3 overlap 映射）",
+   "pass": true,
+   "detail": "{\"source\": \"qemu-fr/hw/fr/nikon_d300.c\"}"
+  },
+  {
+   "name": "静态 S2：vec 0x1D ISR 0x080C24 保存现场后取槽地址 0x3F050，0x080C32 ldi 0x585、0x080C36 bandl u4=0xE 清 [0x585] bit0，非空则 0x080C40 call 槽（0xAE08A 状态机），0x080C44 call rel12=888 清理并返回",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "静态 S3：固件写 0x580 区——0xAF558 读 [0x583] 并 0xAF564 向 0x582 写 16 位、0xAF56C/0xAF570 向 0x585 写 0x10；0xDD40C 将 [0x583] 置 bits1/0=0x03，0xDD414/0xDD418 将 [0x585] 置 bit4=0x10；0xB809E 也发 [0x583]=0x03",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "静态 S4：0xAE08A 高 nibble==3 支路（0xAE108 cmp/bne）经 0xAE13A 置 [0x44C92] bit6、0xAE152/0xAE156 置 [0x3F404] bit7；writer2 0x8062A btsth u4=8 测 [0x3F404] bit7，bit7=1 时 0x8062E 调用写者2，0x80634 继续下一项",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "静态 S5：d300_ab_bridge.py 中无 D300_A_D582 默认注入（默认关，基线 env 不变）；器件仅在 d300_env_on(\"D300_A_D582\") 时实例化",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "动态 D1（D300_A_D582=1，G4b setflg 诊断配置，50 s，并发 4）：vec 0x1D ISR 0x80C24>=1、状态机 0xAE13A>=1、0xAE156>=1；FR-A-D582 日志>=100 且含 'vec 0x1D raised'，说明 0x580 区事件经 vec 0x1D 真正进入 0xAE08A 高 nibble==3 支路（模型触发位保留导致反复重武装）",
+   "pass": true,
+   "detail": "{\"counts\": {\"0x80c24\": 16, \"0xae13a\": 16, \"0xae156\": 16}, \"d582_count\": 2831, \"first\": \"FR-A-D582: vec 0x1D raised regs[5]=0x11\"}"
+  },
+  {
+   "name": "动态 D2：[0x3F404] bit7 被 0xAE156 置位后，writer2 守卫 0x8062A>=1 且写者入口 0x8062E>=1（G6 flag1 0x4000 写者2 首次自然进入）",
+   "pass": true,
+   "detail": "{\"0x8062a\": 16, \"0x8062e\": 16}"
+  },
+  {
+   "name": "动态 D3：Task1 在 setflg-on-pc=0x81720 投 flag4 0x800 后越过 G4b 0x81720、G5 0x81732、G6 0x8195E（wai_flg(1,0x4000,2) 返回 0x81960），并在 0x8196E 第二次调用 0x8C712；随后 0x81970=0（阻塞在第二次 0x8C712 内部，未返回主流程）",
+   "pass": true,
+   "detail": "{\"0x81720\": 1, \"0x81732\": 1, \"0x8195e\": 1, \"0x81960\": 1, \"0x8196e\": 1, \"0x81970\": 0}"
+  },
+  {
+   "name": "动态 D4：D582 让 writer1 越过 bit7 检查 0xADED0 到达 0xADEDA>=1，但仍未到 0xADEE8（wai_flg(10,0x4400,2)）与 0xADFC2（set_flg(1,0x4000)）；flag10 0x4400 三个潜在投递点 0xAEBC4/0xAEC84/0xAED1E 仍全 0",
+   "pass": true,
+   "detail": "{\"0xadeda\": 16, \"0xadee8\": 0, \"0xadfc2\": 0, \"0xaebc4\": 0, \"0xaec84\": 0, \"0xaed1e\": 0}"
+  },
+  {
+   "name": "动态 D5 默认关对照（不设 D300_A_D582，R152 main 配置，25 s）：FR-A-D582=0、0x80C24/0xAE13A/0x8062E/0xADEDA 全 0，同时既有 R152 链仍到 0x8195E>=1（零回归）",
+   "pass": true,
+   "detail": "{\"counts\": {\"0x80c24\": 0, \"0xae13a\": 0, \"0x8062e\": 0, \"0xadeda\": 0, \"0x8195e\": 1}, \"d582_lines\": 0}"
+  },
+  {
+   "name": "动态 D6 对照（D300_A_D582=1 但保留 R152 staged evtat 0:4:2000,C0000000:4:800）：Task1 到 0x81720>=1 后停在 G4b，0x81732=0、0x8195E=0；说明 D582 本身不投 G4b flag4 0x800，越过 G6 依赖 setflg-on-pc=0x81720 诊断",
+   "pass": true,
+   "detail": "{\"counts\": {\"0x81720\": 1, \"0x81732\": 0, \"0x8195e\": 0}, \"d582_lines\": 2638}"
+  },
+  {
+   "name": "动态 D7 全局：25 个运行全部 phase=spi、error=None（17 g4b + 3 staged + 5 off）",
+   "pass": true,
+   "detail": "{\"runs\": 25, \"phases\": [\"spi\"], \"b_count_min\": 534, \"b_count_max\": 764}"
+  },
+  {
+   "name": "汇总：Round 154 静态 5 + 动态 7 = 12 项功能检查全部执行，且 0 FAIL",
+   "pass": true,
+   "detail": "{\"passed\": 12, \"failed\": 0}"
+  }
+ ],
+ "data": {
+  "s1_source_present": {
+   "ok": true
+  },
+  "s2_vec1d_isr": {
+   "ok": true
+  },
+  "s3_d582_writers": {
+   "ok": true
+  },
+  "s4_ae13a_writer2": {
+   "ok": true
+  },
+  "s5_default_off": {
+   "ok": true
+  },
+  "runs": {
+   "g4b_8062a": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 762,
+    "hits": 16,
+    "d582_count": 2835
+   },
+   "g4b_8062e": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 762,
+    "hits": 16,
+    "d582_count": 2719
+   },
+   "g4b_80c24": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 762,
+    "hits": 16,
+    "d582_count": 2831
+   },
+   "g4b_81720": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 760,
+    "hits": 1,
+    "d582_count": 2691
+   },
+   "g4b_81732": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 764,
+    "hits": 1,
+    "d582_count": 2723
+   },
+   "g4b_8195e": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 764,
+    "hits": 1,
+    "d582_count": 2729
+   },
+   "g4b_81960": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 762,
+    "hits": 1,
+    "d582_count": 2691
+   },
+   "g4b_8196e": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 762,
+    "hits": 1,
+    "d582_count": 2709
+   },
+   "g4b_81970": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 762,
+    "hits": 0,
+    "d582_count": 2727
+   },
+   "g4b_adeda": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 762,
+    "hits": 16,
+    "d582_count": 2717
+   },
+   "g4b_adee8": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 760,
+    "hits": 0,
+    "d582_count": 2589
+   },
+   "g4b_adfc2": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 760,
+    "hits": 0,
+    "d582_count": 2595
+   },
+   "g4b_ae13a": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 762,
+    "hits": 16,
+    "d582_count": 2854
+   },
+   "g4b_ae156": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 764,
+    "hits": 16,
+    "d582_count": 2831
+   },
+   "g4b_aebc4": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 762,
+    "hits": 0,
+    "d582_count": 2603
+   },
+   "g4b_aec84": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 760,
+    "hits": 0,
+    "d582_count": 2624
+   },
+   "g4b_aed1e": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 760,
+    "hits": 0,
+    "d582_count": 2631
+   },
+   "off_8062e": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 534,
+    "hits": 0,
+    "d582_count": 0
+   },
+   "off_80c24": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 534,
+    "hits": 0,
+    "d582_count": 0
+   },
+   "off_8195e": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 538,
+    "hits": 1,
+    "d582_count": 0
+   },
+   "off_adeda": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 534,
+    "hits": 0,
+    "d582_count": 0
+   },
+   "off_ae13a": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 535,
+    "hits": 0,
+    "d582_count": 0
+   },
+   "staged_81720": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 764,
+    "hits": 1,
+    "d582_count": 2610
+   },
+   "staged_81732": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 764,
+    "hits": 0,
+    "d582_count": 2608
+   },
+   "staged_8195e": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 762,
+    "hits": 0,
+    "d582_count": 2638
+   }
+  },
+  "phases": [
+   "spi"
+  ],
+  "b_count_range": [
+   534,
+   764
+  ],
+  "d582_first_line": "FR-A-D582: vec 0x1D raised regs[5]=0x11",
+  "g4b_evtat_sample": [
+   "FR-EVTAT: 1 条排程已装载",
+   "FR-EVTAT: 投 set_flg(4, 0x00002000) @pc=0x000adeb6（排程步 0，实际 2881746745）"
+  ],
+  "staged_evtat_sample": [
+   "FR-EVTAT: 2 条排程已装载",
+   "FR-EVTAT: 投 set_flg(4, 0x00002000) @pc=0x000adeb6（排程步 0，实际 2861620469）"
+  ]
+ }
+}
