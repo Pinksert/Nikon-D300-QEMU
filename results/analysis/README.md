@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-29） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 309 篇（含本 README；专题报告 308 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 310 篇（含本 README；专题报告 309 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r154_*` 子目录） | 208 个目录 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r155_*` 子目录） | 209 个目录 |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 309 篇报告）
+## 主题索引（全部 310 篇报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -674,3 +674,4 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r152_evtat_task1_g6_writer1_bit7_transient.md](r152_evtat_task1_g6_writer1_bit7_transient.md) | 13 PASS / 0 FAIL | P1 §1 静态取证 + 既有默认关诊断反事实（A `setflg-on-pc=0x0A7FC6` flag4 `0x100` + `evtat-on-pc=0x0ADEB6` `evtat-set=0:4:2000,C0000000:4:800` + `inject-on-pc=0x0ADEB6` vec `0x3E` level `0x1E` + `[0xB1]` mask `0x0050`；B 侧 `D300_CF=1`/`D300_TIMER_TICK=1`；未改 C/H、未新增 env、未写 RAM、未伪造 B 侧交互；只读 reglog/dumpmem）：两级 evtat 首次把 Task1 推到 G6 `0x8195E`（`0x81624`/`0x81654`/`0x81700`/`0x81702`/`0x81720`/`0x81732`/`0x81742`/`0x8195E` 各 1）；`0x81960`/`0x8199A`/`0x819DE`/`0x8136C` 与 G6 三写者 `0xADFC2`/`0xAF6B6`/`0xB6664`/`0xADEDA` 全 0；`0xAF3E4`=11、`0xADEB6`=14、`0xADED0`=11、`0x812A6`=12、`0xAE08A`=12、`0xAF4A6`=12；转储 `[0x44C90..93]`：`0xAE0A6` `20/00/00/08`（高 nibble=2）→ `0xAF4D4` `30/08/81/08`（高 nibble=3、`[0x44C92]` bit7=1）→ `0xADED0` `70/00/00/08`（高 nibble=7、bit7=0），证明回调 bit7 置位瞬态被 `0xAF3E4` 写 `0x70` 覆盖；仅投 `0x2000` 卡 G4b、无 evtat 卡 G1；诊断反事实、非自然打通。 |
 | [r153_writer1_gate_chain_af6f0_bit7_clear.md](r153_writer1_gate_chain_af6f0_bit7_clear.md) | 12 PASS / 0 FAIL | P1 §1 静态取证 + 既有默认关诊断反事实（R152 基线 + `poke-on-pc=0xAF6F2` `poke-set=44C90:0200,44C92:C000,3F3FE:0200,3F0EA:0200` + `evtat-set=0:4:2000,0:A:4400,C0000000:4:800`；不改 C/H、不新增 env、不伪造 B 侧交互；只读 reglog/stw；明确诊断反事实、非自然打通）：纠正 R152 归因——`0xAF3E4` 只写 `[0x44C90]` 高 nibble `0x70` 并清 `[0x3F3FE]` bit1，真正清 `[0x44C92]` bit7 的是 `0xAF6F0 bandh u4=7`；`0xAF6C8` 以 `[0x458FF]`（`0xFA`）递减计数，归零后 `0xAF6E4` 测 `[0x44C91]` bit4，bit4=0 经 `0xAF6E8` 调 `0xAF3E4`/`0xAF6EA` 调 `0xAF5E2` 后清 bit7；writer1 门链 `0xADED0` bit7→`0xADEDE` `[0x3F3FE]` bit1→`0xADEE8 wai_flg(10,0x4400,2)`→`0xADEFE` `[0x44C92]` bit6→`0xADF36` `[0x44C90]` bit1→`0xADF80` `[0x3F0EA]` bit1→`0xADFBA/0xADFC2 set_flg(1,0x4000)`；28 s 28 运行（桥全 `phase=spi`，`b_count=521–564`）：STW 实测 `0xAF6F0` 清 `[0x44C92]` 80→00 12 次、`0xAF4CC` 01→81 13 次、`0xAF3E4` 写 0 次；`0xAF432` 清 `[0x3F3FE]` 02→00 12 次、`0xAF376` 00→02 13 次；全量反事实 `0xADEDA`/`0xADEE8`/`0xADF08`/`0xADF36`/`0xADF3A`/`0xADF62`/`0xADF80`/`0xADFBA`/`0xADFC2`/`0xAE082` 各 1，`0xADFC2` 首命中 `r4=1`/`r5=0x4000`/`r12=0xFFFFFFD0`；对照无 flag10 `0x4400` 卡 `0xADEE8`、缺 `[0x44C90]` bit1/`[0x3F0EA]` bit1 卡 `0xADF3A`、`0xAF434` 早恢复 `0xADEDA=0`。
 | [r154_d582_vec1d_g6_writer2.md](r154_d582_vec1d_g6_writer2.md) | 13 PASS / 0 FAIL | P1 §1 附件默认关 `D300_A_D582`（A `0x580–0x58F` / vec `0x1D`）正式落地：`0x80C24` ISR/`0xAE13A`/`0xAE156` 命中、G6 writer2 `0x8062A`/`0x8062E` 首次自然进入；`setflg-on-pc=0x81720` 诊断下 Task1 越过 G4b/G5/G6 到 `0x81960` 并在 `0x8196E` 第二次调 `0x8C712`（`0x81970=0`）；writer1 `0xADEDA=16` 但 `0xADEE8`/`0xADFC2` 与 flag10 三投递点仍 0；默认关对照 25 s 零回归，staged+D582 卡 G4b；25 运行全 `phase=spi` |
+| [r155_task4_fe01_flag7_2000_blocker.md](r155_task4_fe01_flag7_2000_blocker.md) | 14 PASS / 0 FAIL | P1 §1 纯取证续（沿用 R154 g4b 配置，含 `D300_A_D582=1` 与 `setflg-on-pc=0x81720` 诊断；未改 C/H、未新增 env、未 RAM poke）：`0x8C712(r4=0)` 长路径 `0x8C77C clr_flg(1,0xFFFF7FFF)` 为 AND 掩码语义，实清 flag1 `0x8000`（stw `0x45C40` 实证），随后 `0x8C788 sta_tsk(4,0xFE01)` 启动 Task4；Task4 `0x8C486` 3 次激活（r4 `0x8082/0x8085/0xFE01`），前两次到 `0x8C5EC/0x8C600 set_flg(1,0x8000)` 各 2 次，第 3 次 `0xFE01` 经 `0x0988E0`/`0x0A156C` 调度链与 helper 到 `0x8EB2C`；`0x8EB48 wai_flg(2,0x4000,3)` 通过后 `0x8EB60 clr_flg(7,0xFFFFDFFF)` 清 flag7 `0x2000`，Task4 永久停在 `0x8EB7A wai_flg(7,0x2000,2)`（`0x8EB9E=0`），flag7 `0x2000` 三静态写者 `0x8E954`/`0x8ECFE`/`0x8ED3C` 50 s g4b 全 0、非侵入 stw `0x45CA0` 无 `0x2000`；故 Task1 停 `0x8C79C wai_flg(1,0x8000,2)`（`0x81970=0`）；15 运行全 `phase=spi`，`b_count=760–766`；非自然打通 |

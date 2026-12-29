@@ -1,8 +1,8 @@
-# 进展日志（Round 2–Round 150）
+# 进展日志（Round 2–Round 155）
 
 > 本文存档自 `README.md` 的“最新进展”一节，保留历轮实证细节与子系统专题摘要；当前状态与入口请见根目录 [`README.md`](../README.md)，未决问题以 [`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md) 为准。
 >
-> 阅读提示：目录覆盖 Round 2–27 与早期专题摘要；**Round 28–149 按时间顺序追加在文末**，可用 `grep '^## Round ' docs/progress-log.md` 快速定位。
+> 阅读提示：目录覆盖 Round 2–27 与早期专题摘要；**Round 28–155 按时间顺序追加在文末**，可用 `grep '^## Round ' docs/progress-log.md` 快速定位。
 
 ## 目录
 
@@ -1382,3 +1382,13 @@
 - **结论/边界**：D582 通道真实进入 `0xAE08A` 高 nibble==3 支路，解锁 G6 writer2 `0x8062A`/`0x8062E`；在 1 个既有诊断开关（`setflg-on-pc=0x81720` flag4 `0x800`）配合下 Task1 首次越过 G6 `0x8195E` 到 `0x81960`，并暴露下一阻塞点为第二次 `0x8C712` 调用（`0x8196E` 内部，`0x81970=0`）。D582 本身不投 G4b flag4 `0x800`；writer1 仍停在 `0xADEDA` 之后（`0xADEE8=0`），flag10 `0x4400` 自然来源仍缺；触发位保留导致约 2.6k–2.9k 次/50 s 中断洪泛，本轮未改模型语义。非全自然打通。未跑全量 `gate_all.sh`。
 - **文档同步**：`README.md`/`README.en.md`/`KNOWN_ISSUES.md`/`docs/README.md`/`results/analysis/README.md` + `qemu-fr/docs/device-env-vars.md`/`.en.md` 更新至 Round 154（318 探针 / 308 报告 / `r3_*`–`r154_*` / progress-log 2–154；`D300_A_D582` 已登记，audit_boundaries `env_total=594/device_vars=262/undocumented=87`）。
 - **快速验证**：构建 PASS（QEMU 8.2.9）；--spi-selftest 30/30；--spi-duplex 默认 PASS（phase=spi b_count=56 xfers=25 cmd02_windows=2）；probe_acpu_uarts 7/7；probe_r111_tx_irq_spi_gate 11 PASS/0 FAIL（单独复跑）；probe_r153_writer1_gate_chain_af6f0_bit7_clear 默认关回归 12 PASS/0 FAIL；audit_assertions PASS（318 探针 / 77 WARN）；audit_boundaries env_total=594/device_vars=262/undocumented=87（device 35 / tooling 52）；上传规则 normal/head PASS。未跑全量 `gate_all.sh`。
+
+## Round 155（2026-12-29，P1 §1）Task4(`0xFE01`) 自己停在 `0x8EB7A wai_flg(7,0x2000,2)`，Task1 第二次 `0x8C712` 的 flag1 `0x8000` 供方未闭环
+
+- **类型**：纯静态/动态取证（沿用 R154 g4b 配置：A `D300_A_D582=1`、`setflg-on-pc=0x81720` flag4 `0x800`、`evtat-on-pc=0x0ADEB6`、`inject-on-pc=0x0ADEB6` vec `0x3E` level `0x1E`、B `D300_CF=1`/`D300_TIMER_TICK=1`/`MS=2`/`VEC=0x18`/`LVL=0x08`/`MAX=0`；未改 C/H、未新增 env、未写 RAM、未伪造 B 侧字节；明确非自然打通）。
+- **探针**：`qemu-fr/tools/probe_r155_task4_fe01_flag7_2000_blocker.py` **14 PASS / 0 FAIL**（静态 5 + 动态 8 + 汇总 1）；工件 `results/analysis/artifacts/r155_task4_fe01_flag7_2000_blocker/r155_task4_fe01_flag7_2000_blocker.json`；报告 `results/analysis/r155_task4_fe01_flag7_2000_blocker.md`。
+- **静态**：`0x8C712` 长路径 `0x8C770 r4=1` / `0x8C772 r5=0xFFFF7FFF` / `0x8C778 r12=0xD1` / `0x8C77C int` = `clr_flg(1,0xFFFF7FFF)`，AND 掩码语义 `flgptn &= 0xFFFF7FFF` 清除 bit15 `0x8000`；随后 `0x8C77E..0x8C788` r4=4/r5=0xFE01/r12=0xE9 = `sta_tsk(4,0xFE01)`；短路径 `0x8C790..0x8C79C` = `wai_flg(1,0x8000,2)`；Task4 尾段 `0x8C5EC..0x8C600` = `set_flg(1,0x8000)`。Task4 `0x8C486` 的 `lo=0x01` 路径经 `0x8C516 0x8E134`、`0x8C51E 0x8EB2C`、`0x8C524 0x96AA4`；`0x8EB2C` 序列 `0x8EB48 wai_flg(2,0x4000,3)` → `0x8EB60 clr_flg(7,0xFFFFDFFF)`（AND 掩码清 bit13 `0x2000`）→ `0x8EB7A wai_flg(7,0x2000,2)` → 才 `0x8EB96 set_flg(2,0xC000)`；全镜像 `set_flg(flag7, pattern&0x2000)` ldi 前驱可识别写者恰 `0x8E954`/`0x8ECFE`/`0x8ED3C` 3 处。
+- **动态（g4b 50 s、并发 4、13 reglog + 2 stw = 15 运行；全部 `phase=spi`/`error=None`，`b_count=760–766`）**：Task1 `0x8C79C=1`（r5=1/r6=0x8000/r7=2/r12=0xFFFFFFD2）、`0x81970=0`；`0x8C788=1`（r4=4/r5=0xFE01/r12=0xFFFFFFE9）；`0x8C486=3`（r4 `0x8082/0x8085/0xFE01`）；`0x8C5EC=2`、`0x8C600=2`；Task4 `0x8EB2C=1`、`0x8EB48=1`（r5=2/r6=0x4000/r7=3）、`0x8EB7A=1`（r5=7/r6=0x2000/r7=2）、`0x8EB9E=0`；三 flag7 写者均 0。非侵入 stw `0x45C40`+reglog `0x8C79C`：15 条写，内核 `0xFED42` 写入 `0x8000`，`0xFEDD6` 把 `0xC200→0x4200`、`0xC220→0x4220`，等待前最后写入 `new=0x4220`（bit15=0）；stw `0x45CA0`+reglog `0x8EB7A`：7 条写全程无 `0x2000`，等待前有 `0xFEDD6` clr_flg（0→0），等待时位模式不含 `0x2000`。
+- **结论/边界**：R154 的旧矛盾解除（`clr_flg` AND 掩码清 flag1 `0x8000`，非保留）；Task1 第一次 `0x8C712` 用 `sta_tsk(4,0xFE01)` 启动的 Task4 第 3 次激活，经完整调度链与 helper 后自身停在 `0x8EB7A wai_flg(7,0x2000,2)`（先经 `0x8EB48` 通过并自清 flag7 `0x2000`）；flag7 `0x2000` 三写者 50 s 窗口全 0，故 Task4 永不到 `0x8C5EC/0x8C600`，Task1 `0x8C79C` 等不到第 3 次 `set_flg(1,0x8000)`。沿用既有诊断配置，非全自然打通；50 s 窗口不能排除更长窗口/其它任务触发 flag7 写者。未跑全量 `gate_all.sh`。
+- **文档同步**：`README.md`/`README.en.md`/`KNOWN_ISSUES.md`/`docs/README.md`/`results/analysis/README.md` 更新至 Round 155（319 探针 / 309 报告 / `r3_*`–`r155_*` / progress-log 2–155）。
+- **快速验证**：构建 PASS（QEMU 8.2.9）；`--spi-selftest` 30/30；`--spi-duplex` 默认 PASS；`probe_acpu_uarts` 7/7（首跑 6/7 瞬态，复跑 7/7）；`probe_r111_tx_irq_spi_gate` 11 PASS/0 FAIL；`audit_assertions` PASS（319 探针 / 77 WARN）；`audit_boundaries` env_total=594/device_vars=262/undocumented=87（device 35 / tooling 52）；上传规则 normal/head PASS。未跑全量 `gate_all.sh`。

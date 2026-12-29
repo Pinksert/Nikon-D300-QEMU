@@ -1,0 +1,424 @@
+{
+ "round": 155,
+ "source": "user continuation '继续推进双固件联动'; follows r154_d582_vec1d_g6_writer2",
+ "summary": "R155 resolves why Task1's second 0x8C712(r4=1) still blocks at 0x8C79C wai_flg(1,0x8000,2): the long 0x8C712(r4=0) path first clears flag1 bit15 via 0x8C77C clr_flg(1,0xFFFF7FFF) (AND-mask semantics) then starts Task4(4,0xFE01) at 0x8C788. Task4 entry 0x8C486 activates 3 times (0x8082, 0x8085, 0xFE01); the 0xFE01 activation runs the extended param path (0x0988E0/0x0A156C chain and extra helpers) and finally enters 0x8EB2C, where 0x8EB48 wai_flg(2,0x4000,3) is satisfied (flag2 0xC000, cleared by kernel 0xFEE48), then 0x8EB60 clr_flg(7,0xFFFFDFFF) clears flag7 0x2000 and 0x8EB7A wai_flg(7,0x2000,2) blocks forever: flag7 pattern never gets 0x2000 (stw 0x45CA0) and all three static writers 0x8E954/0x8ECFE/0x8ED3C are 0-hit. Therefore Task4 never reaches third tail 0x8C5EC/0x8C600 set_flg(1,0x8000) (both stay 2 hits) and Task1 stays at 0x8C79C; 0x81970=0. Uses existing diagnostic g4b config, 13 reglog + 2 stw runs, all phase=spi/error=None.",
+ "passed": 14,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "静态 S1：Task1 调用的 0x8C712 长路径含 0x8C772 r5=0xFFFF7FFF / 0x8C778 r12=0xD1 / 0x8C77C int（clr_flg(1,0xFFFF7FFF)，AND 掩码语义 flgptn &= 0xFFFF7FFF 只清 bit15=0x8000）与 0x8C77E..0x8C788 r4=4/r5=0xFE01/r12=0xE9（sta_tsk(4,0xFE01)）；短路径 0x8C790..0x8C79C 为 wai_flg(1,0x8000,2)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "静态 S2：Task4 0x8C486 的 param 路径在 0x8C510 ldub/cmp 后分流；非 0/非 0x80 的 lo 路径经 0x8C516 0x8E134、0x8C51E 0x8EB2C、0x8C524 0x96AA4 依次调用（0x8FE01 的 lo=0x01 落此路）",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "静态 S3：0x8EB2C 序列为 0x8EB48 wai_flg(2,0x4000,3) → 0x8EB60 clr_flg(7,0xFFFFDFFF)（AND 掩码只保留除 bit13=0x2000 外各位，即清 flag7 0x2000）→ 0x8EB7A wai_flg(7,0x2000,2)；其后的 0x8EB96 才 set_flg(2,0xC000)，因此停在 0x8EB7A 就永远到不了 0x8EB96 及 Task4 尾段",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "静态 S4：全镜像 1377 处 int 0x40 中以 ldi 前驱可识别的 set_flg(flag7, pattern&0x2000) 写者恰 3 处：0x8E954、0x8ECFE、0x8ED3C（与 R154 的 g4b 窗口零命中对应）",
+   "pass": true,
+   "detail": "{\"writers\": [\"0x8e954\", \"0x8ecfe\", \"0x8ed3c\"]}"
+  },
+  {
+   "name": "静态 S5：Task4 尾段 0x8C5EC 后置 0x8C5F6 r5=0x8000/0x8C5FA r12=0xD0/0x8C5FC r4=1/0x8C600 int = set_flg(1,0x8000)；Task1 的第二调用 0x8196E call:d 0x8C712 延迟槽 0x81970 ldi #1,r4，返回后才到 0x81972",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "动态 D1：Task1 第二次调用 0x8C712 命中 1 次于 0x8C79C wai_flg(1,0x8000,2)（r5=1/r6=0x8000/r7=2/r12=0xFFFFFFD2），且 0x81970=0（未从第二次调用返回）",
+   "pass": true,
+   "detail": "{\"8c79c\": 1, \"81970\": 0, \"regs\": {\"0x5\": \"0x1\", \"0x6\": \"0x8000\", \"0x7\": \"0x2\", \"0xc\": \"0xffffffd2\"}}"
+  },
+  {
+   "name": "动态 D2：Task1 经 0x8C788 动态 r4=4/r5=0xFE01/r12=0xFFFFFFE9 发起 sta_tsk(4,0xFE01)；Task4 入口 0x8C486 共 3 次，第 3 次 r4=0xFE01（前两次为 0x8082/0x8085）",
+   "pass": true,
+   "detail": "{\"8c788\": 1, \"regs788\": {\"0x4\": \"0x4\", \"0x5\": \"0xfe01\", \"0xc\": \"0xffffffe9\"}, \"8c486\": 3, \"r4_seq\": [\"0x8082\", \"0x8085\", \"0xfe01\"]}"
+  },
+  {
+   "name": "动态 D3：0x8C5EC（Task4 尾段）与 0x8C600（set_flg(1,0x8000)）各仅 2 次（前两次 0x8082/0x8085），第 3 次 0xFE01 激活未到达尾段，故 Task1 等待的 flag1 0x8000 无第 3 次置位",
+   "pass": true,
+   "detail": "{\"8c5ec\": 2, \"8c600\": 2}"
+  },
+  {
+   "name": "动态 D4：Task4 第 3 次激活进入 0x8EB2C；0x8EB48 wai_flg(2,0x4000,3) 命中 1 次（r5=2/r6=0x4000/r7=3），随后 0x8EB7A wai_flg(7,0x2000,2) 命中 1 次（r5=7/r6=0x2000/r7=2），0x8EB9E ret=0（0x8EB2C 未返回）",
+   "pass": true,
+   "detail": "{\"8eb2c\": 1, \"8eb48\": 1, \"8eb7a\": 1, \"8eb9e\": 0, \"regs48\": {\"0x5\": \"0x2\", \"0x6\": \"0x4000\", \"0x7\": \"0x3\"}, \"regs7a\": {\"0x5\": \"0x7\", \"0x6\": \"0x2000\", \"0x7\": \"0x2\"}}"
+  },
+  {
+   "name": "动态 D5：flag7 0x2000 三个 ldi 前驱可识别写者 0x8E954/0x8ECFE/0x8ED3C 在 50 s g4b 窗口均 0 命中",
+   "pass": true,
+   "detail": "{\"0x8e954\": 0, \"0x8ecfe\": 0, \"0x8ed3c\": 0}"
+  },
+  {
+   "name": "动态 D6（非侵入 stw 0x45C40 + reglog 0x8C79C，同一运行）：flag1 位模式字曾由内核 0xFED42 置入 0x8000，也被内核 0xFEDD6 clr_flg 清零（old bit15=1→new bit15=0）；0x8C79C 等待时最后一次写入的 new 不含 0x8000，直接证明 0x8C77C clr_flg(1,0xFFFF7FFF)的 AND 掩码语义把 bit15 清掉了",
+   "pass": true,
+   "detail": "{\"stw_events\": 15, \"set_events\": 6, \"clear_events\": 2, \"wait_step\": 3210964897, \"last\": {\"pc\": \"0xfedd6\", \"addr\": \"0x45c40\", \"size\": \"0x4\", \"old\": \"0xc220\", \"new\": \"0x4220\", \"steps\": \"0xbf636edb\"}}"
+  },
+  {
+   "name": "动态 D7（非侵入 stw 0x45CA0 + reglog 0x8EB7A，同一运行）：flag7 位模式字全程无 0x2000 置位；0x8EB7A 等待前有内核 0xFEDD6 clr_flg 写入且等待时位模式不含 0x2000，证明 Task4 停在 flag7 0x2000 等待",
+   "pass": true,
+   "detail": "{\"stw_events\": 7, \"set_events\": 0, \"clear_events_before\": 2, \"wait_step\": 3201316520, \"last\": {\"pc\": \"0xfedd6\", \"addr\": \"0x45ca0\", \"size\": \"0x4\", \"old\": \"0x0\", \"new\": \"0x0\", \"steps\": \"0xbed03672\"}}"
+  },
+  {
+   "name": "动态 D8 全局：15 个运行全部 phase=spi、error=None（13 个 reglog + 2 个 stw 运行）",
+   "pass": true,
+   "detail": "{\"runs\": 15, \"phases\": [\"spi\"], \"b_count_min\": 760, \"b_count_max\": 766}"
+  },
+  {
+   "name": "汇总：Round 155 静态 5 + 动态 8 = 13 项功能检查全部执行，且 0 FAIL",
+   "pass": true,
+   "detail": "{\"passed\": 13, \"failed\": 0}"
+  }
+ ],
+ "data": {
+  "s1_clr_flg_and_sta_tsk": {
+   "ok": true
+  },
+  "s2_param_path": {
+   "ok": true
+  },
+  "s3_8eb2c_sequence": {
+   "ok": true
+  },
+  "s4_flag7_writers": {
+   "ok": true,
+   "writers": [
+    "0x8e954",
+    "0x8ecfe",
+    "0x8ed3c"
+   ]
+  },
+  "s5_task4_tail_setflg": {
+   "ok": true
+  },
+  "runs": {
+   "g4b_81970": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 764,
+    "hits": 0,
+    "stw": 0
+   },
+   "g4b_8c486": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 762,
+    "hits": 3,
+    "stw": 0
+   },
+   "g4b_8c5ec": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 760,
+    "hits": 2,
+    "stw": 0
+   },
+   "g4b_8c600": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 762,
+    "hits": 2,
+    "stw": 0
+   },
+   "g4b_8c788": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 762,
+    "hits": 1,
+    "stw": 0
+   },
+   "g4b_8c79c": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 762,
+    "hits": 1,
+    "stw": 0
+   },
+   "g4b_8e954": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 760,
+    "hits": 0,
+    "stw": 0
+   },
+   "g4b_8eb2c": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 760,
+    "hits": 1,
+    "stw": 0
+   },
+   "g4b_8eb48": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 760,
+    "hits": 1,
+    "stw": 0
+   },
+   "g4b_8eb7a": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 760,
+    "hits": 1,
+    "stw": 0
+   },
+   "g4b_8eb9e": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 760,
+    "hits": 0,
+    "stw": 0
+   },
+   "g4b_8ecfe": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 760,
+    "hits": 0,
+    "stw": 0
+   },
+   "g4b_8ed3c": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 764,
+    "hits": 0,
+    "stw": 0
+   },
+   "stw_flag1": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 766,
+    "hits": 1,
+    "stw": 15
+   },
+   "stw_flag7": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 764,
+    "hits": 1,
+    "stw": 7
+   }
+  },
+  "regs_samples": {
+   "8c79c": {
+    "0x4": "0x46304",
+    "0x5": "0x1",
+    "0x6": "0x8000",
+    "0x7": "0x2",
+    "0xc": "0xffffffd2",
+    "0xe": "0x46308"
+   },
+   "8c788": {
+    "0x4": "0x4",
+    "0x5": "0xfe01",
+    "0xc": "0xffffffe9",
+    "0xe": "0x46308"
+   },
+   "8eb48": {
+    "0x4": "0x46620",
+    "0x5": "0x2",
+    "0x6": "0x4000",
+    "0x7": "0x3",
+    "0xc": "0xffffffd2",
+    "0xe": "0x46624"
+   },
+   "8eb7a": {
+    "0x4": "0x46620",
+    "0x5": "0x7",
+    "0x6": "0x2000",
+    "0x7": "0x2",
+    "0xc": "0xffffffd2",
+    "0xe": "0x46624"
+   }
+  },
+  "stw_flag1_events": [
+   {
+    "pc": "0xfe528",
+    "addr": "0x45c43",
+    "size": "0x1",
+    "old": "0x0",
+    "new": "0x0",
+    "steps": "0xbc3"
+   },
+   {
+    "pc": "0xfe528",
+    "addr": "0x45c42",
+    "size": "0x1",
+    "old": "0x0",
+    "new": "0x0",
+    "steps": "0xbc6"
+   },
+   {
+    "pc": "0xfe528",
+    "addr": "0x45c41",
+    "size": "0x1",
+    "old": "0x0",
+    "new": "0x0",
+    "steps": "0xbc9"
+   },
+   {
+    "pc": "0xfe528",
+    "addr": "0x45c40",
+    "size": "0x1",
+    "old": "0x0",
+    "new": "0x0",
+    "steps": "0xbcc"
+   },
+   {
+    "pc": "0xfe666",
+    "addr": "0x45c40",
+    "size": "0x4",
+    "old": "0x0",
+    "new": "0x0",
+    "steps": "0x2545"
+   },
+   {
+    "pc": "0xfedd6",
+    "addr": "0x45c40",
+    "size": "0x4",
+    "old": "0x0",
+    "new": "0x0",
+    "steps": "0xaef0"
+   },
+   {
+    "pc": "0xfedd6",
+    "addr": "0x45c40",
+    "size": "0x4",
+    "old": "0x0",
+    "new": "0x0",
+    "steps": "0xa496ca04"
+   },
+   {
+    "pc": "0xfed42",
+    "addr": "0x45c40",
+    "size": "0x4",
+    "old": "0x0",
+    "new": "0x8000",
+    "steps": "0xa496dd22"
+   },
+   {
+    "pc": "0xfed42",
+    "addr": "0x45c40",
+    "size": "0x4",
+    "old": "0x8000",
+    "new": "0x8200",
+    "steps": "0xaa6ab2e5"
+   },
+   {
+    "pc": "0xfed42",
+    "addr": "0x45c40",
+    "size": "0x4",
+    "old": "0x8200",
+    "new": "0xc200",
+    "steps": "0xac592c44"
+   },
+   {
+    "pc": "0xfedd6",
+    "addr": "0x45c40",
+    "size": "0x4",
+    "old": "0xc200",
+    "new": "0x4200",
+    "steps": "0xb11a11ba"
+   },
+   {
+    "pc": "0xfed42",
+    "addr": "0x45c40",
+    "size": "0x4",
+    "old": "0x4200",
+    "new": "0xc200",
+    "steps": "0xb11a28b4"
+   },
+   {
+    "pc": "0xfed42",
+    "addr": "0x45c40",
+    "size": "0x4",
+    "old": "0xc200",
+    "new": "0xc200",
+    "steps": "0xb11a2b93"
+   },
+   {
+    "pc": "0xfed42",
+    "addr": "0x45c40",
+    "size": "0x4",
+    "old": "0xc200",
+    "new": "0xc220",
+    "steps": "0xb1855376"
+   },
+   {
+    "pc": "0xfedd6",
+    "addr": "0x45c40",
+    "size": "0x4",
+    "old": "0xc220",
+    "new": "0x4220",
+    "steps": "0xbf636edb"
+   }
+  ],
+  "stw_flag7_events": [
+   {
+    "pc": "0xfe528",
+    "addr": "0x45ca3",
+    "size": "0x1",
+    "old": "0x0",
+    "new": "0x0",
+    "steps": "0xaa3"
+   },
+   {
+    "pc": "0xfe528",
+    "addr": "0x45ca2",
+    "size": "0x1",
+    "old": "0x0",
+    "new": "0x0",
+    "steps": "0xaa6"
+   },
+   {
+    "pc": "0xfe528",
+    "addr": "0x45ca1",
+    "size": "0x1",
+    "old": "0x0",
+    "new": "0x0",
+    "steps": "0xaa9"
+   },
+   {
+    "pc": "0xfe528",
+    "addr": "0x45ca0",
+    "size": "0x1",
+    "old": "0x0",
+    "new": "0x0",
+    "steps": "0xaac"
+   },
+   {
+    "pc": "0xfe666",
+    "addr": "0x45ca0",
+    "size": "0x4",
+    "old": "0x0",
+    "new": "0x0",
+    "steps": "0x2587"
+   },
+   {
+    "pc": "0xfedd6",
+    "addr": "0x45ca0",
+    "size": "0x4",
+    "old": "0x0",
+    "new": "0x0",
+    "steps": "0xa455c23f"
+   },
+   {
+    "pc": "0xfedd6",
+    "addr": "0x45ca0",
+    "size": "0x4",
+    "old": "0x0",
+    "new": "0x0",
+    "steps": "0xbed03672"
+   }
+  ],
+  "b_count_range": [
+   760,
+   766
+  ]
+ }
+}
