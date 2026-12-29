@@ -12,6 +12,7 @@
 | [`03-frbox.md`](03-frbox.md) | 早期纯 Python 全系统模拟器 frbox 0.34.0 的构造长文（540 KB，历史参考） | 存档 |
 | [`progress-log.md`](progress-log.md) | Round 2–20 归档段 + Round 21–73 追加记录（当前逐轮进展见 `progress-log.md`） | 活跃维护 |
 | [`archive/build-historical.md`](archive/build-historical.md) | 根目录 `BUILD.md` 2026-12-24 整理前全文快照：早期 frbox 与 NikonEmulator 环境搭建、驱动与探针手册 | 历史归档 |
+| [`archive/known-issues-open-issue-details-r48-r136.md`](archive/known-issues-open-issue-details-r48-r136.md) | 根目录 `KNOWN_ISSUES.md` 2026-12-29 整理迁出的 §一.1 Round 48–136 逐轮记录与旧「最近提交」长记录（整理前原文快照，逐字保留、仅改写相对链接前缀） | 历史归档 |
 | [`archive/known-issues-round-log-r18-r65.md`](archive/known-issues-round-log-r18-r65.md) | 根目录 `KNOWN_ISSUES.md` 2026-12-27 整理迁出的逐轮取证明细（§A–§D：R17–R30 内联明细；§E：Round 28–65 补充记录，逐字保留） | 历史归档 |
 | [`archive/known-issues-round-log.md`](archive/known-issues-round-log.md) | 根目录 `KNOWN_ISSUES.md` 2026-12-24 整理前全文快照（含 Round 1–17 原始长记录与旧基线） | 历史归档 |
 | [`archive/known-issues-history.md`](archive/known-issues-history.md) | 根目录 `KNOWN_ISSUES.md` 整理前完整历史台账（KI#1–#422，NikonEmulator / frbox 时代，旧编号引用目标） | 历史归档 |

@@ -1176,3 +1176,10 @@
 - **动态（真实双机，只读 stw/reglog）**：纯默认 30 s（`b_count=83`）`reglog 0x81362` 0 次、`stw 0x3F40C len4` 仅 BSS `0x80518` 4B 0→0 等且无 `addr=0x3F40C` 非零写、`reglog 0x8157C` 恰 1 次 r5=9/r6=0x400/r7=2/r12=0xFFFFFFD2；方案 B 42 s（A 侧 G1+G2 + B 侧 SPI gate）`reglog 0x81362` 0 次、`reglog 0x82384` 0 次、`reglog 0x84EB6` 0 次 → 状态 1/0x10 站点 0 执行，根因是状态 0 宿主未返回（纯默认首个 wait `0x8157C`，方案 B 与 Round 135 `0x81700` 阻塞相容）。
 - **结论**：Round 130 登记的 Task1 状态 1/0x10 激活源缺口不是 6 个 `sta_tsk(1,·)` 站点缺事件源；五宿主路径被周期派发器 `[0x3F40C]` bit1/bit5 与 0x10 宿主内部位门控制，且全部要求状态 0 宿主 `0x081400` 先返回；剩余开放收敛为 `flag9 0x400` 自然写者/事件源、`0x81700` 之后 `0x81680/0x818B8` wait 门、五宿主内部位门与 `[0x3F40C]` bit1/bit5 后续自然置位链。
 - **快速验证**：`bash tools/wsl_build.sh`（-Werror）通过；`--spi-selftest` 30/30；`--spi-duplex` 默认 PASS；`probe_acpu_uarts.py` 7/7；`audit_assertions.py` 300 探针 0 FAIL / 75 WARN；`audit_boundaries.py` 不变；文档相对链接 0 缺失。普通轮次不跑全量 `gate_all.sh`。
+
+## 文档整理（2026-12-29）KNOWN_ISSUES.md 精简为活跃台账 + Round 48–136 明细归档
+
+- **类型**：纯文档整理，不改代码、探针、环境变量或 gate 行为。
+- **改动**：`KNOWN_ISSUES.md` 由 462 行 / 157.9 KB 精简为 397 行 / 57.4 KB；§一.1 的 Round 48–136 逐轮明细与旧「最近提交」长记录移入 `docs/archive/known-issues-open-issue-details-r48-r136.md`（整理前原文快照，逐字保留、仅改写相对链接前缀）；§一.1 收敛为当前链路结论、最新阻塞与 7 条可选点子项；基线「最近提交」压缩为 Round 136 单行摘要并保留前序 135/134/133 摘要；同步修正旧审计计数（`300` 探针 / `75` WARN、`device_vars=259`/`undocumented_device=35`）、专题报告计数（`287` 篇、`artifacts/` `r3_*`–`r136_*`）与「断言与边界审计」历史行。
+- **索引**：更新 `README.md` / `README.en.md` 当前状态段、`docs/README.md` 归档表与 `KNOWN_ISSUES.md` §五历史归档入口。
+- **校验**：`KNOWN_ISSUES.md` 与新归档相对链接 191/191 存在；`check_upload_rules.py` PASS；未重跑全量 `gate_all.sh`（无代码变更）。

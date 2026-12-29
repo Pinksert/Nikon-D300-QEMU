@@ -53,7 +53,9 @@
 
 **外部参考清单补充（2026-12-29）**：在 [`docs/d300-open-source-references.md`](docs/d300-open-source-references.md) 增补 6 条尚未收录的公开项目/资料——`marcuslow/D3-Manual-focus-Epic`、`ioelectro/fujitsu-dev`、`davidgfb/NikonHacker`、`noahengelking/nikon-d7500-firmware-notes`、`AL-255/Awesome-Camera-Hacking`、apertus Lens Mounts Wiki——按同代 EXPEED 1/FR 双固件、Softune 官方模拟器、NikonHacker B 固件归档、离线校验工程、相机逆向索引与 F 卡口协议线索归入第一至第三梯队，并同步 §5 速查表；均为待选、未落地，不改变已借鉴清单与 71 维 gate 行为。同时修复文档一致性扫描问题：更正 Ghidra `FujitsuFR` 为手动安装第三方模块（非主线内置）、拆分 §4.5 粘连表格行、更新 §4.5 锚点/基线说明、修复 `docs/03-frbox.md` 历史死链与旧仓库名、统一 README 目录树仓库名为 `Nikon-D300-QEMU/`、移除参考文档顶部占位符表述。
 
-**文档分工（README 不随轮次膨胀）**：本文件只维护当前状态与入口，不逐轮追加长段落；活跃问题与验证边界见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，Round 2–136 逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)，逐轮取证明细见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md)。
+**文档整理（2026-12-29）**：精简 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)（462 行 / 157.9 KB → 397 行 / 57.4 KB）：§一.1 的 Round 48–136 逐轮明细与旧「最近提交」长记录移入 [`docs/archive/known-issues-open-issue-details-r48-r136.md`](docs/archive/known-issues-open-issue-details-r48-r136.md)（整理前原文快照，逐字保留、仅改写相对链接前缀）；活跃开放项收敛为 7 条可选点子项，基线表压缩为单行摘要，修正断言审计计数（300 探针 / 75 WARN）、边界审计计数（`device_vars=259`/`undocumented_device=35`）与专题报告计数（287 篇 / `artifacts/` `r3_*`–`r136_*`）。
+
+**文档分工（README 不随轮次膨胀）**：本文件只维护当前状态与入口，不逐轮追加长段落；活跃问题与验证边界见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，Round 2–136 逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)，逐轮取证明细见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md) 与 [`docs/archive/known-issues-open-issue-details-r48-r136.md`](docs/archive/known-issues-open-issue-details-r48-r136.md)。
 
 ## 快速开始
 
