@@ -1,0 +1,199 @@
+{
+  "round": 143,
+  "source": "user continuation '继续推进双固件联动' on KNOWN_ISSUES.md §1 P1; read-only reglog; no C/H change",
+  "summary": "Locates the unique dispatcher of shared callback slot 0x3F0E4: A vec0x3E entry 0xFFF04=0x8129C (stm0/stm1...reti@0x81300); inside ISR r4=0x3F0E0 (0x812A6), r8=0x3F0E4 (0x812AA), gate reads [0xB1] via btsth; first branch 0x812C4 ld + 0x812CC call @r0 (slot 0x3F0E0), second branch 0x812E8 ld + 0x812F0 call @r0 (slot 0x3F0E4). All 15 immediate refs to 0x3F0E4: only 0x812AA is a read-dispatch; other 14 are stores. QEMU hw/fr has no fr_request_irq(...,0x3E) or vec0x3E literal and no 0xB1 MMIO model. Dynamic zero-knob 10s: A 0x8129C/0x812F0/0x812D2/0x812CC all 0 hits while positive A 0xA7FC6=1 and B 0x12E4C8 >=2 (cap128) -> B vec0x20/status3 loop still active; A 0x3F0E4 callbacks are registered but never dispatched because vec0x3E event source is absent.",
+  "passed": 11,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态 S0：A vec0x3E 表项 0xFFF04=0x0008129C，0x8129C 为 stm0/stm1…reti@0x81300 的 ISR；相邻 vec0x3D(0xFFF08)=0x00081236",
+      "pass": true,
+      "detail": "{\"vec3e\": \"0x8129c\", \"vec3d\": \"0x81236\"}"
+    },
+    {
+      "name": "静态 S1：ISR 0x8129C 内 r4=0x3F0E0（0x812A6）、r8=0x3F0E4（0x812AA），以 [0xB1] btsth 为门；第一分支 0x812C4 ld r0,[r4] + 0x812CC call @r0（槽 0x3F0E0），第二分支 0x812E8 ld r0,[r8] + 0x812F0 call @r0（槽 0x3F0E4）",
+      "pass": true,
+      "detail": "{\"call_3f0e0\": \"0x812CC\", \"call_3f0e4\": \"0x812F0\"}"
+    },
+    {
+      "name": "静态 S2：全镜像立即数 0x3F0E4 引用恰 15 处（0x812AA + 14 处写者），仅 0x812AA 后接同寄存器 ld + call @r0（0x812F0）；其余 14 处首条访存均为 st/stb/sth → 0x812F0 是槽 0x3F0E4 唯一间接 call 消费点，宿主即 vec0x3E ISR 0x8129C",
+      "pass": true,
+      "detail": "{\"refs\": [\"0x812aa\", \"0xa7f7e\", \"0xa80ec\", \"0xa8138\", \"0xa8184\", \"0xa8f76\", \"0xa931c\", \"0xa9396\", \"0xa93c4\", \"0xa9578\", \"0xa9602\", \"0xa9626\", \"0xf37c6\", \"0xf87d2\", \"0xfb7c6\"], \"call_site\": \"0x812f0\", \"others_write_only\": true, \"ot\": [[\"0xa7f7e\", \"st\"], [\"0xa80ec\", \"st\"], [\"0xa8138\", \"st\"], [\"0xa8184\", \"st\"], [\"0xa8f76\", \"st\"], [\"0xa931c\", \"st\"], [\"0xa9396\", \"st\"], [\"0xa93c4\", \"st\"], [\"0xa9578\", \"st\"], [\"0xa9602\", \"st\"], [\"0xa9626\", \"st\"], [\"0xf37c6\", \"st\"], [\"0xf87d2\", \"st\"], [\"0xfb7c6\", \"st\"]]}"
+    },
+    {
+      "name": "静态 S3：qemu-fr/hw/fr/*.c 无 fr_request_irq(...,0x3E) 字面量请求、无 VEC/IRQ 0x3E 宏 → 当前 QEMU 模型没有任何 vec0x3E 请求源（R22 候选向量仅列 0x11/0x12/0x25/0x26，漏列 0x3F0E4 实际派发向量 vec0x3E）",
+      "pass": true,
+      "detail": "{\"req_hits\": [], \"define_hits\": []}"
+    },
+    {
+      "name": "纯函数 S4：a_vec_slot(0x3E)=0xFFF04 / (0x3D)=0xFFF08 / (0x25)=0xFFF68 / (0x11)=0xFFFB8，且表项值 [0xFFF68]=0x80DDA / [0xFFFB8]=0x809F0；b_vec_slot(0x20)=0xEFF7C；非恒真反例 0xA931C 非槽读者",
+      "pass": true,
+      "detail": "{\"a3e\": \"0xfff04\", \"a3d\": \"0xfff08\", \"v25\": \"0x80dda\", \"v11\": \"0x809f0\", \"b20\": \"0xeff7c\"}"
+    },
+    {
+      "name": "动态 D1：零旋钮 10 s A reglog 0x8129C（vec0x3E ISR 入口）0 命中；同轮 B reglog(cap128) 0x12E4C8 返回 14 次（>=2）→ B 侧 vec0x20/status3 循环仍在跑，而 A vec0x3E ISR 从未进入",
+      "pass": true,
+      "detail": "{\"a_hits\": 0, \"b_hits\": 14, \"metrics\": [183, 170, 4]}"
+    },
+    {
+      "name": "动态 D2：零旋钮 10 s A reglog 0x812F0（槽 0x3F0E4 间接 call @r0 点）0 命中 → 0x3F0E4 回调 0xA92E8/0xA95F2/0xA9616 从未被 vec0x3E ISR 派发",
+      "pass": true,
+      "detail": "{\"n\": 0, \"metrics\": [231, 215, 2]}"
+    },
+    {
+      "name": "动态 D3：零旋钮 10 s A reglog 0x812D2（0x3F0E4 分支入口）0 命中 → ISR 未走到槽 0x3F0E4 门",
+      "pass": true,
+      "detail": "{\"n\": 0, \"metrics\": [231, 215, 2]}"
+    },
+    {
+      "name": "动态 D4：零旋钮 10 s A reglog 0x812CC（槽 0x3F0E0 间接 call @r0 点）0 命中 → 同 ISR 另一槽 0x3F0E0 亦未派发",
+      "pass": true,
+      "detail": "{\"n\": 0, \"metrics\": [231, 215, 2]}"
+    },
+    {
+      "name": "动态 D5：阳性对照零旋钮 10 s A 0xA7FC6 命中 1 次（r5=4/r6=0x780/r7=2），同轮 B 0x12E4C8 返回 16 次（>=2）→ 挂点/双机采样有效；相对照 D1–D4 的 vec0x3E 派发链全 0 命中",
+      "pass": true,
+      "detail": "{\"a_hits\": 1, \"b_hits\": 16, \"metrics\": [231, 215, 2]}"
+    },
+    {
+      "name": "汇总：A vec0x3E ISR 入口 0x8129C / 槽 0x3F0E4 call 0x812F0 / 分支 0x812D2 / 槽 0x3F0E0 call 0x812CC 全 0 命中，而阳性对照 A 0xA7FC6=1、B 0x12E4C8>=2 → 槽 0x3F0E4 的 3 个回调缺的不是注册而是 vec0x3E 事件源；QEMU 无 vec0x3E 请求且 无 DirectPage 0xB1 模型；B 仍在 vec0x20/status3 循环",
+      "pass": true,
+      "detail": "{\"a_vec3e_zero\": true, \"b_active\": 14, \"a_positive\": 1}"
+    }
+  ],
+  "data": {
+    "s0_vec3e": {
+      "slot": "0xfff04",
+      "entry": "0x8129c",
+      "vec3d_entry": "0x81236"
+    },
+    "s1_dispatcher": {
+      "slot_3f0e0_call": "0x812CC",
+      "slot_3f0e4_call": "0x812F0",
+      "gate_byte": "0xB1"
+    },
+    "s2_refs": {
+      "count": 15,
+      "refs": [
+        "0x812aa",
+        "0xa7f7e",
+        "0xa80ec",
+        "0xa8138",
+        "0xa8184",
+        "0xa8f76",
+        "0xa931c",
+        "0xa9396",
+        "0xa93c4",
+        "0xa9578",
+        "0xa9602",
+        "0xa9626",
+        "0xf37c6",
+        "0xf87d2",
+        "0xfb7c6"
+      ],
+      "slot_3f0e4_call_site": "0x812f0",
+      "others_write_only": true
+    },
+    "s3_model_src": {
+      "request_3e_hits": [],
+      "define_3e_hits": []
+    },
+    "s4_pure": {
+      "a3e": "0xfff04",
+      "a3d": "0xfff08",
+      "a25_slot": "0xfff68",
+      "a25_val": "0x80dda",
+      "a11_slot": "0xfffb8",
+      "a11_val": "0x809f0",
+      "b20": "0xeff7c"
+    },
+    "d1_vec3e_entry": {
+      "a_hits": 0,
+      "b_hits": 14,
+      "metrics": [
+        183,
+        170,
+        4
+      ],
+      "b_first": {
+        "0": "0x3",
+        "1": "0x10",
+        "2": "0x9f58da81",
+        "3": "0x5c003000",
+        "4": "0x9f8036d4",
+        "5": "0x3",
+        "6": "0x2",
+        "7": "0x2",
+        "8": "0x62",
+        "9": "0x0",
+        "10": "0x50000000",
+        "11": "0x39",
+        "12": "0x0",
+        "13": "0x2a3",
+        "14": "0x9f8036d8",
+        "15": "0x9f8036d4"
+      }
+    },
+    "D2_812f0": {
+      "pc": "0x812f0",
+      "n": 0,
+      "metrics": [
+        231,
+        215,
+        2
+      ]
+    },
+    "D3_812d2": {
+      "pc": "0x812d2",
+      "n": 0,
+      "metrics": [
+        231,
+        215,
+        2
+      ]
+    },
+    "D4_812cc": {
+      "pc": "0x812cc",
+      "n": 0,
+      "metrics": [
+        231,
+        215,
+        2
+      ]
+    },
+    "d5_positive_control": {
+      "a_hits": 1,
+      "b_hits": 16,
+      "metrics": [
+        231,
+        215,
+        2
+      ],
+      "a_first": {
+        "0": "0xb1",
+        "1": "0x271",
+        "2": "0x40",
+        "3": "0x0",
+        "4": "0x467bc",
+        "5": "0x4",
+        "6": "0x780",
+        "7": "0x2",
+        "8": "0x4561c",
+        "9": "0x6",
+        "10": "0x3f81c",
+        "11": "0xb1",
+        "12": "0xffffffd2",
+        "13": "0x271",
+        "14": "0x467c4",
+        "15": "0x46164"
+      }
+    },
+    "summary": {
+      "vec3e_entry_hits": 0,
+      "slot3f0e4_call_hits": 0,
+      "slot3f0e0_call_hits": 0,
+      "b_active_hits": 14,
+      "a_positive_7fc6_hits": 1
+    }
+  }
+}
