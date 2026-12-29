@@ -1,0 +1,426 @@
+{
+ "round": 152,
+ "source": "user continuation '继续推进双固件联动' on KNOWN_ISSUES.md §1 P1; staged evtat flag4 0x2000/0x800 counterfactual + writer1 0x44C92 bit7 transient dump",
+ "summary": "R152: staged evtat at writer1 entry 0xADEB6 (set_flg(4,0x2000) at step 0; set_flg(4,0x800) at step 0xC0000000) plus inject-on-pc vec 0x3E with [0xB1] bit6+bit4. Task1 wakes at G1 0x81624, crosses G2 0x81654, G4 0x81700->0x81702, optional G4b 0x81720, G5 0x81732->0x81742, and first reaches G6 0x8195E; 0x81960/0x8199A/0x819DE/0x8136C remain 0. control without delayed 0x800 stops at G4b (0x81732/0x8195E=0); control without evtat stops at G1 (0x81624/0x8195E=0). writer1 loop 0xAF3E4/0xADEB6/0xADED0 and ch0 callback 0x812A6/0xAE08A/0xAF4A6 all hit >=5 times, but 0xADEDA/0xADFC2/0xAF6B6/0xB6664 remain 0. Dumps: at 0xAE0A6 entry [0x44C90..]=20/00/00/08 (high nibble 2); at 0xAF4D4 after 0xAF4CC [0x44C90..]=30/08/81/08 ([0x44C92] bit7=1); at 0xADED0 writer1 check [0x44C90..]=70/00/00/08 ([0x44C92] bit7=0). 0xAF3E4 (called from 0xADE30) writes high nibble 0x70 and clears the low bytes, so the callback bit7 write is transient and the writer1 gate stays shut. Counterfactual only, not natural linkage.",
+ "passed": 13,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "静态 S1：0xADEB6 循环前已由 0xADEAC 调 0xAF436 注册回调；0xADED0 测 [0x44C92] bit7，0xADEDA 再测 [0x3F3FE] bit1",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "静态 S2：0x44C90 状态块写者清单（0xAF3E4 写高 nibble 0x70；0xAF4CC 置 [0x44C92] bit7；0xAE08A 入口按高 nibble 2 分支，0xAE104 按高 nibble 3 分支）",
+   "pass": true,
+   "detail": "{\"refs\": 33}"
+  },
+  {
+   "name": "静态 S3：0x81720=wai_flg(4,0x800,2)（静态唯一写者 0xA6D16，位于 Task6 0xA6CAA 之后）；0x81732=wai_flg(9,0x200,2)；0x8195E=wai_flg(1,0x4000,2)",
+   "pass": true,
+   "detail": "{\"flag4_800_writers\": [\"0xa6d0e\"]}"
+  },
+  {
+   "name": "静态 S4：Task1 状态链路锚点（G1 0x81624 / G2 0x81654 / G4 0x81700→0x81702 / G4b 0x81720 / G5 0x81732→0x81742 / G6 0x8195E→0x81960→0x8199A/0x819DE→0x8136C）",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "动态 C1（25 s，并发 4）：staged evtat 后 Task1 越过 G1 0x81624、G2 0x81654、G4 0x81700→0x81702、G4b 0x81720、G5 0x81732→0x81742，首次到达 G6 0x8195E",
+   "pass": true,
+   "detail": "{\"0x81624\": 1, \"0x81654\": 1, \"0x81700\": 1, \"0x81702\": 1, \"0x81720\": 1, \"0x81732\": 1, \"0x81742\": 1, \"0x8195e\": 1}"
+  },
+  {
+   "name": "动态 C2：G6 等待 0x81960 0 命中；后续 0x8199A/0x819DE/0x8136C 全 0；writer1 bit7 分支 0xADEDA 0、G6 三写者 0xADFC2/0xAF6B6/0xB6664 全 0",
+   "pass": true,
+   "detail": "{\"0x81960\": 0, \"0x8199a\": 0, \"0x819de\": 0, \"0x8136c\": 0, \"0xadfc2\": 0, \"0xaf6b6\": 0, \"0xb6664\": 0, \"0xadeda\": 0}"
+  },
+  {
+   "name": "动态 C3：writer1 循环活跃（0xAF3E4>=5、0xADEB6>=5、0xADED0>=5），且 ch0 回调链 0x812A6/0xAE08A/0xAF4A6 各 >=5 次",
+   "pass": true,
+   "detail": "{\"0xaf3e4\": 11, \"0xadeb6\": 14, \"0xaded0\": 11, \"0x812a6\": 12, \"0xae08a\": 12, \"0xaf4a6\": 12}"
+  },
+  {
+   "name": "动态 C4：0xADEB6 evtat 排程日志实测投递 flag4 0x2000（步 0）与 flag4 0x800（步 0xC0000000）各 1 次；全部运行 phase=spi、error=None",
+   "pass": true,
+   "detail": "{\"ev2000\": true, \"ev800\": true, \"phases\": [\"spi\"]}"
+  },
+  {
+   "name": "动态 C5 对照：仅投 0x2000（无延迟 0x800）时 0x81720=1 但 0x81732=0、0x8195E=0；无 evtat 时 0x81624=0、0x8195E=0",
+   "pass": true,
+   "detail": "{\"one\": {\"0x81720\": 1, \"0x81732\": 0, \"0x8195e\": 0}, \"noevt\": {\"0x81624\": 0, \"0x8195e\": 0}}"
+  },
+  {
+   "name": "动态 M1 转储（0xAE0A6 入口）：[0x44C90] 高 nibble=2（回调入口状态 0x20）",
+   "pass": true,
+   "detail": "{\"bytes\": [32, 0, 0, 8], \"steps\": 3242396373}"
+  },
+  {
+   "name": "动态 M2 转储（0xAF4D4，0xAF4CC 置链后）：[0x44C90..93]=0x30/0x08/0x81/0x08，[0x44C92] bit7=1",
+   "pass": true,
+   "detail": "{\"bytes\": [48, 8, 129, 8], \"steps\": 3368165269}"
+  },
+  {
+   "name": "动态 M3 转储（0xADED0，writer1 检查点）：[0x44C90..93]=0x70/0x00/0x00/0x08，[0x44C92] bit7=0（回调置位瞬态被覆盖/清零）",
+   "pass": true,
+   "detail": "{\"bytes\": [112, 0, 0, 8], \"steps\": 3392473777}"
+  },
+  {
+   "name": "汇总：Round 152 静态 4 + 动态 8 = 12 项功能检查全部执行，且 0 FAIL",
+   "pass": true,
+   "detail": "{\"passed\": 12, \"failed\": 0}"
+  }
+ ],
+ "data": {
+  "s1_writer1_loop": {
+   "checked": [
+    "0xADEA4",
+    "0xADEA8",
+    "0xADEAC",
+    "0xADED0",
+    "0xADEDA",
+    "0xADEDE"
+   ],
+   "ok": true
+  },
+  "s2_state_44c90": {
+   "refs": [
+    "0xad7c6",
+    "0xade84",
+    "0xae094",
+    "0xae13a",
+    "0xae166",
+    "0xae4ca",
+    "0xaebde",
+    "0xaec9e",
+    "0xaed24",
+    "0xaee00",
+    "0xaeee0",
+    "0xaef38",
+    "0xaefa4",
+    "0xaeffc",
+    "0xaf2a6",
+    "0xaf30e",
+    "0xaf344",
+    "0xaf3e4",
+    "0xaf436",
+    "0xaf476",
+    "0xaf4a8",
+    "0xaf5e2",
+    "0xaf656",
+    "0xaf6d2",
+    "0xaf7ca",
+    "0xb5800",
+    "0xb6634",
+    "0xb6844",
+    "0xb698a",
+    "0xb6c8e",
+    "0xb7f7e",
+    "0xb8208",
+    "0xbf39e"
+   ],
+   "ok": true
+  },
+  "s3_gates": {
+   "flag4_800_writers": [
+    "0xa6d0e"
+   ],
+   "ok": true
+  },
+  "s4_anchors": {
+   "ok": true
+  },
+  "main_runs": {
+   "main_af3e4": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 536,
+    "hits": 11
+   },
+   "main_adeda": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 536,
+    "hits": 0
+   },
+   "main_adeb6": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 536,
+    "hits": 14
+   },
+   "main_aded0": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 536,
+    "hits": 11
+   },
+   "main_ae08a": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 536,
+    "hits": 12
+   },
+   "main_812a6": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 536,
+    "hits": 12
+   },
+   "main_adfc2": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 536,
+    "hits": 0
+   },
+   "main_af4a6": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 536,
+    "hits": 12
+   },
+   "main_81654": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 534,
+    "hits": 1
+   },
+   "main_81624": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 536,
+    "hits": 1
+   },
+   "main_b6664": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 534,
+    "hits": 0
+   },
+   "main_af6b6": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 534,
+    "hits": 0
+   },
+   "main_81700": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 534,
+    "hits": 1
+   },
+   "main_81702": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 536,
+    "hits": 1
+   },
+   "main_81720": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 534,
+    "hits": 1
+   },
+   "main_81732": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 534,
+    "hits": 1
+   },
+   "main_81742": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 534,
+    "hits": 1
+   },
+   "main_8195e": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 534,
+    "hits": 1
+   },
+   "main_81960": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 536,
+    "hits": 0
+   },
+   "main_8199a": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 534,
+    "hits": 0
+   },
+   "main_819de": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 534,
+    "hits": 0
+   },
+   "main_8136c": {
+    "phase": "spi",
+    "error": null,
+    "b_count": 536,
+    "hits": 0
+   }
+  },
+  "one_runs": {
+   "one_81720": {
+    "phase": "spi",
+    "b_count": 534,
+    "hits": 1
+   },
+   "one_81732": {
+    "phase": "spi",
+    "b_count": 534,
+    "hits": 0
+   },
+   "one_8195e": {
+    "phase": "spi",
+    "b_count": 534,
+    "hits": 0
+   }
+  },
+  "noevt_runs": {
+   "noevt_81624": {
+    "phase": "spi",
+    "b_count": 421,
+    "hits": 0
+   },
+   "noevt_8195e": {
+    "phase": "spi",
+    "b_count": 421,
+    "hits": 0
+   }
+  },
+  "dumps": {
+   "dump_ae0a6": {
+    "phase": "spi",
+    "b_count": 534,
+    "first": {
+     "addr": 281744,
+     "pc": 712870,
+     "steps": 3242396373,
+     "bytes": [
+      32,
+      0,
+      0,
+      8,
+      0,
+      1,
+      0,
+      1
+     ]
+    }
+   },
+   "dump_af4d4": {
+    "phase": "spi",
+    "b_count": 540,
+    "first": {
+     "addr": 281744,
+     "pc": 718036,
+     "steps": 3368165269,
+     "bytes": [
+      48,
+      8,
+      129,
+      8,
+      0,
+      1,
+      0,
+      1
+     ]
+    }
+   },
+   "dump_aded0": {
+    "phase": "spi",
+    "b_count": 540,
+    "first": {
+     "addr": 281744,
+     "pc": 712400,
+     "steps": 3392473777,
+     "bytes": [
+      112,
+      0,
+      0,
+      8,
+      0,
+      1,
+      0,
+      1
+     ]
+    }
+   }
+  },
+  "c1_task1_to_g6": {
+   "0x81624": 1,
+   "0x81654": 1,
+   "0x81700": 1,
+   "0x81702": 1,
+   "0x81720": 1,
+   "0x81732": 1,
+   "0x81742": 1,
+   "0x8195e": 1
+  },
+  "c2_still_blocked": {
+   "0x81960": 0,
+   "0x8199a": 0,
+   "0x819de": 0,
+   "0x8136c": 0,
+   "0xadfc2": 0,
+   "0xaf6b6": 0,
+   "0xb6664": 0,
+   "0xadeda": 0
+  },
+  "c3_writer1_callback": {
+   "0xaf3e4": 11,
+   "0xadeb6": 14,
+   "0xaded0": 11,
+   "0x812a6": 12,
+   "0xae08a": 12,
+   "0xaf4a6": 12
+  },
+  "c4_evtat_log": {
+   "ev2000": true,
+   "ev800": true,
+   "phases": [
+    "spi"
+   ]
+  },
+  "c5_controls": {
+   "one": {
+    "0x81720": 1,
+    "0x81732": 0,
+    "0x8195e": 0
+   },
+   "noevt": {
+    "0x81624": 0,
+    "0x8195e": 0
+   }
+  },
+  "m1_ae0a6": {
+   "bytes": [
+    32,
+    0,
+    0,
+    8
+   ]
+  },
+  "m2_af4d4": {
+   "bytes": [
+    48,
+    8,
+    129,
+    8
+   ]
+  },
+  "m3_aded0": {
+   "bytes": [
+    112,
+    0,
+    0,
+    8
+   ]
+  }
+ }
+}
