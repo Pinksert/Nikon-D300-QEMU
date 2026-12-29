@@ -1,0 +1,256 @@
+{
+  "round": 147,
+  "source": "user continuation '继续推进双固件联动' on KNOWN_ISSUES.md §1 P1; static + extended 46 s dynamic counterfactual using R146 default-off diagnostic G1; no C/H change",
+  "summary": "R147 extends R146's diagnostic G1 to 46 s and shows Task1 advances naturally through two gates: flag9 0x1000 has only two direct writers, slot2 0x825DC (cmd07) and slot3 0x825FC (cmd05). Real B command sequence reaches cmd07 then cmd05; cmd05 callback 0x825FC/0x82618 sets flag9 0x1000 naturally ([0x3F0EA] 0x10->0x30), returning Task1 0x81654 -> 0x81656. Task1 then passes 0x81680 wai_flg(9,0x100,2) -> 0x81682 and calls 0x82E2A, reaching new blocker 0x81700 wai_flg(9,0x800,2) (r5=9/r6=0x800/r7=2/r12=0xFFFFFFD2). 0x81702 and unique writer 0x8262E (slot4 cmd09 set_flg(9,0x800)) are both 0 hits; natural 46 s command sequence contains 0x07/0x05 but not 0x09. Diagnostic G1 only; no C/H change; not natural linkage.",
+  "passed": 13,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态 S0：Task1 0x81654 wai_flg(9,0x1000,2) -> call 0x9F250 -> 0x81680 wai_flg(9,0x100,2) -> call 0x82E2A -> 0x81700 wai_flg(9,0x800,2)；bit2/bit3 置位时跳 0x81704",
+      "pass": true,
+      "detail": "{\"calls\": [\"0x9F250\", \"0x82E2A\", \"0x9DC94\", \"0x9EC5E\"], \"waits\": [\"0x81654:9/0x1000\", \"0x81680:9/0x100\", \"0x81700:9/0x800\"]}"
+    },
+    {
+      "name": "静态 S1：全镜像 sys_set_flg(9,0x1000) 恰两处 int PC=0x825F8/0x82618；槽2 0x825DC 置 [0x3F0EA] bit4、清 [0x3F164]、测 bit5；槽3 0x825FC 置 bit5、清 [0x3F168]、测 bit4；互补才在第二回调执行 set_flg(9,0x1000)",
+      "pass": true,
+      "detail": "{\"w1000\": [\"0x825f8\", \"0x82618\"], \"w800\": [\"0x8262e\"]}"
+    },
+    {
+      "name": "静态 S2：0xAD144.. 安装槽表 0x3F15C：slot1=0x82572, slot2=0x825DC, slot3=0x825FC, slot4=0x8261C；80×12B 命令表唯一映射 cmd0x07->slot2, cmd0x05->slot3, cmd0x09->slot4",
+      "pass": true,
+      "detail": "{\"slot2_cmds\": [7], \"slot3_cmds\": [5], \"slot4_cmds\": [9]}"
+    },
+    {
+      "name": "静态 S3：全镜像 sys_set_flg(9,0x800) 唯一写者 0x8262E 位于槽4回调 0x8261C（cmd09）；先清 [0x3F16C]=0，再 r4=9/r5=0x800/r12=0xD0 执行 int 0x40",
+      "pass": true,
+      "detail": "{\"w800\": [\"0x8262e\"]}"
+    },
+    {
+      "name": "纯函数 S4：wai_flg mode=2 OR 语义（flag9 0x1000 只满足 0x1000，flag9 0x800 只满足 0x800；0x100 不满足 G2、0x1000 不满足 G4）",
+      "pass": true,
+      "detail": "{\"1000_for_1000\": true, \"100_for_1000\": false, \"800_for_800\": true, \"1000_for_800\": false}"
+    },
+    {
+      "name": "动态 D0（5 s 对照）：主配置 0x82618 0 命中、phase=spi b_count=29 -> 短窗时 B 自然命令尚未到 cmd05，flag9 0x1000 未置",
+      "pass": true,
+      "detail": "{\"hits\": 0, \"phase\": \"spi\", \"b_count\": 29}"
+    },
+    {
+      "name": "动态 D1（46 s）：cmd05 槽3 分支 0x82618 命中 1，r4=9/r5=0x1000/r12=0xD0/r13=0xC，[0x3F0EA]=[48, 104, 0, 0] → 真实 sys_set_flg(9,0x1000)；phase=spi b_count=356",
+      "pass": true,
+      "detail": "{\"hits\": 1, \"r4\": 9, \"r5\": \"0x1000\", \"r12\": \"0xffffffd0\", \"ea\": [48, 104, 0, 0], \"first\": {\"0\": \"0x0\", \"1\": \"0xc\", \"2\": \"0x41a5c\", \"3\": \"0x41a5c\", \"4\": \"0x9\", \"5\": \"0x1000\", \"6\": \"0xff\", \"7\": \"0x41a62\", \"8\": \"0x41a56\", \"9\": \"0x3f5d4\", \"10\": \"0x41a5e\", \"11\": \"0x41a60\", \"12\": \"0xffffffd0\", \"13\": \"0xc\", \"14\": \"0x1869\", \"15\": \"0x46164\"}}"
+    },
+    {
+      "name": "动态 D2（46 s）：Task1 0x81656 命中 1（r5=9/r6=0x1000/r7=2）→ 0x81654 被自然 sys_set_flg(9,0x1000) 唤醒；phase=spi b_count=356",
+      "pass": true,
+      "detail": "{\"hits\": 1, \"r5\": \"0x9\", \"r6\": \"0x1000\", \"first\": {\"0\": \"0x3f253\", \"1\": \"0x0\", \"2\": \"0x1ca8\", \"3\": \"0x4e73\", \"4\": \"0x4630c\", \"5\": \"0x9\", \"6\": \"0x1000\", \"7\": \"0x2\", \"8\": \"0x3f0ea\", \"9\": \"0x4630c\", \"10\": \"0x3f5d2\", \"11\": \"0x400bf\", \"12\": \"0x0\", \"13\": \"0x45704\", \"14\": \"0x46310\", \"15\": \"0x46308\"}}"
+    },
+    {
+      "name": "动态 D3（46 s）：Task1 0x81682 命中 1（r5=9/r6=0x100/r7=2）→ 0x81680 flag9 0x100 G3 自然已满足；phase=spi b_count=356",
+      "pass": true,
+      "detail": "{\"hits\": 1, \"r5\": \"0x9\", \"r6\": \"0x100\", \"first\": {\"0\": \"0x1\", \"1\": \"0x3\", \"2\": \"0x3\", \"3\": \"0x3f755\", \"4\": \"0x4630c\", \"5\": \"0x9\", \"6\": \"0x100\", \"7\": \"0x2\", \"8\": \"0x3f0ea\", \"9\": \"0x4630c\", \"10\": \"0x3f5d2\", \"11\": \"0x400bf\", \"12\": \"0x0\", \"13\": \"0x45704\", \"14\": \"0x46310\", \"15\": \"0x46308\"}}"
+    },
+    {
+      "name": "动态 D4（46 s）：Task1 0x81700 命中 1（r5=9/r6=0x800/r7=2/r12=0xFFFFFFD2）→ 新等待 G4=wai_flg(9,0x800,2)；phase=spi b_count=356",
+      "pass": true,
+      "detail": "{\"hits\": 1, \"r5\": \"0x9\", \"r6\": \"0x800\", \"r12\": \"0xffffffd2\", \"first\": {\"0\": \"0x3f254\", \"1\": \"0x3\", \"2\": \"0x0\", \"3\": \"0x7\", \"4\": \"0x4630c\", \"5\": \"0x9\", \"6\": \"0x800\", \"7\": \"0x2\", \"8\": \"0x3f0ea\", \"9\": \"0x4630c\", \"10\": \"0x3f5d2\", \"11\": \"0x400bf\", \"12\": \"0xffffffd2\", \"13\": \"0x0\", \"14\": \"0x46310\", \"15\": \"0x46164\"}}"
+    },
+    {
+      "name": "动态 D5（46 s）：0x81702（0x81700 下一 PC）0 命中 → G4 flag9 0x800 未返回；phase=spi b_count=375",
+      "pass": true,
+      "detail": "{\"hits\": 0, \"phase\": \"spi\", \"b_count\": 375}"
+    },
+    {
+      "name": "动态 D6（46 s）：唯一 flag9 0x800 写者 0x8262E（槽4/cmd09）0 命中 → 46 s 自然命令序列确实未发 cmd09；phase=spi b_count=375",
+      "pass": true,
+      "detail": "{\"hits\": 0, \"phase\": \"spi\", \"b_count\": 375}"
+    },
+    {
+      "name": "汇总：46 s 长窗仅沿用 R146 默认关诊断 G1 后，真实 B cmd07->cmd05 在 0x82618 自然置 flag9 0x1000，Task1 越过 0x81654 与 0x81680，到达新阻塞 0x81700 wai_flg(9,0x800,2)（0x81702=0，唯一写者 0x8262E=0）；诊断反事实、不改 C/H、非自然打通",
+      "pass": true,
+      "detail": "{\"diagnostic_knobs_only\": \"fr-cpu.setflg-on-pc=0x0A7FC6 bits=0x100 + inject-on-pc=0x0A8FC4 vec0x3E\", \"d0_5s_82618_hits\": 0, \"d1_82618_hits\": 1, \"d1_ea_at_setflg\": [48, 104, 0, 0], \"d2_81656_hits\": 1, \"d3_81682_hits\": 1, \"d4_81700_hits\": 1, \"d5_81702_hits\": 0, \"d6_8262e_hits\": 0, \"note\": \"46 s extended window under R146 default-off diagnostic G1; G2 naturally released by real B cmd07/cmd05; G3 flag9 0x100 naturally satisfied; new blocker G4 0x81700 wai_flg(9,0x800,2) awaiting cmd09; no C/H change; not natural linkage\"}"
+    }
+  ],
+  "data": {
+    "s0_task1_wait_chain": {
+      "g2_wait": "0x81654 wai_flg(9,0x1000,2), r4=9,r5=9,r6=0x1000,r7=2,r12=0xD2",
+      "g2_return": "0x81656 st; 0x81658 ldi 0x9F250; 0x8165C call:d",
+      "g3_wait": "0x81680 wai_flg(9,0x100,2), r6=0x100,r7=2,r12=0xD2",
+      "g3_return": "0x81682 st; 0x81684..0x81690 clr_flg(9,0xFFFFFDFF); 0x81692..0x8169C set_flg(1,0x200)",
+      "pre_g4": "0x8169E ldi 0x82E2A / 0x816A2 call; 0x816A4 mov; 0x816DA btstl #2 on [0x3F0EA]; 0x816DE btstl #8 on [0x3F0EA]; both set -> 0x81704; else call 0x9DC94 + 0x9EC5E",
+      "g4_wait": "0x816F2 mov r9->r4; 0x816F4 r5=9; 0x816F6 r6=0x800; 0x816FA r7=2; 0x816FC r12=0xD2; 0x81700 int 0x40; 0x81702 st"
+    },
+    "s1_flag9_1000_writers": {
+      "direct_writers_9_1000": [
+        "0x825f8",
+        "0x82618"
+      ],
+      "slot2_825DC": "0x825DC ldi 0x3F0EA,r4; 0x825E0 borh #1,r4 (bit4); 0x825E4 ldi 0x3F164,r12; 0x825E8 st 0; 0x825EA btsth #2,r4 (bit5); if set 0x825EE r4=9 / 0x825F0 r5=0x1000 / 0x825F4 r12=0xD0 / 0x825F8 int 0x40; 0x825FA ret",
+      "slot3_825FC": "0x825FC ldi 0x3F0EA,r4; 0x82600 borh #2,r4 (bit5); 0x82604 ldi 0x3F168,r12; 0x82608 st 0; 0x8260A btsth #1,r4 (bit4); if set 0x8260E r4=9 / 0x82610 r5=0x1000 / 0x82614 r12=0xD0 / 0x82618 int 0x40; 0x8261A ret"
+    },
+    "s2_slot_dispatch": {
+      "install": "0xAD14E 0x82572->slot1; 0xAD156 0x825DC->slot2; 0xAD15E 0x825FC->slot3; 0xAD166 0x8261C->slot4 (base 0x3F15C, offsets 4/8/12/16)",
+      "slot2_cmds": [
+        7
+      ],
+      "slot3_cmds": [
+        5
+      ],
+      "slot4_cmds": [
+        9
+      ],
+      "cmd_entries": {
+        "0x07": "slot2",
+        "0x05": "slot3",
+        "0x09": "slot4"
+      }
+    },
+    "s3_flag9_800_writer": {
+      "direct_writers_9_800": [
+        "0x8262e"
+      ],
+      "slot4_8261C": "0x8261C ldi r0=0; 0x8261E ldi r12=0x3F16C; 0x82622 st; 0x82624 r4=9; 0x82626 r5=0x800; 0x8262A r12=0xD0; 0x8262E int 0x40; 0x82630 ret"
+    },
+    "s4_pure": {
+      "wake_9_0x1000_by_0x1000": true,
+      "wake_9_0x1000_by_0x100": false,
+      "wake_9_0x800_by_0x800": true,
+      "wake_9_0x800_by_0x1000": false
+    },
+    "d0_5s": {
+      "hits_82618": 0,
+      "phase": "spi",
+      "b_count": 29,
+      "xfers": 22
+    },
+    "d1_natural_setflg9_1000": {
+      "hits_82618": 1,
+      "first": {
+        "0": "0x0",
+        "1": "0xc",
+        "2": "0x41a5c",
+        "3": "0x41a5c",
+        "4": "0x9",
+        "5": "0x1000",
+        "6": "0xff",
+        "7": "0x41a62",
+        "8": "0x41a56",
+        "9": "0x3f5d4",
+        "10": "0x41a5e",
+        "11": "0x41a60",
+        "12": "0xffffffd0",
+        "13": "0xc",
+        "14": "0x1869",
+        "15": "0x46164"
+      },
+      "ea_bytes": [
+        48,
+        104,
+        0,
+        0
+      ],
+      "phase": "spi",
+      "b_count": 356,
+      "xfers": 334
+    },
+    "d2_task1_g2_return": {
+      "hits_81656": 1,
+      "first": {
+        "0": "0x3f253",
+        "1": "0x0",
+        "2": "0x1ca8",
+        "3": "0x4e73",
+        "4": "0x4630c",
+        "5": "0x9",
+        "6": "0x1000",
+        "7": "0x2",
+        "8": "0x3f0ea",
+        "9": "0x4630c",
+        "10": "0x3f5d2",
+        "11": "0x400bf",
+        "12": "0x0",
+        "13": "0x45704",
+        "14": "0x46310",
+        "15": "0x46308"
+      },
+      "phase": "spi",
+      "b_count": 356,
+      "xfers": 334
+    },
+    "d3_task1_g3_return": {
+      "hits_81682": 1,
+      "first": {
+        "0": "0x1",
+        "1": "0x3",
+        "2": "0x3",
+        "3": "0x3f755",
+        "4": "0x4630c",
+        "5": "0x9",
+        "6": "0x100",
+        "7": "0x2",
+        "8": "0x3f0ea",
+        "9": "0x4630c",
+        "10": "0x3f5d2",
+        "11": "0x400bf",
+        "12": "0x0",
+        "13": "0x45704",
+        "14": "0x46310",
+        "15": "0x46308"
+      },
+      "phase": "spi",
+      "b_count": 356,
+      "xfers": 334
+    },
+    "d4_task1_g4_wait": {
+      "hits_81700": 1,
+      "first": {
+        "0": "0x3f254",
+        "1": "0x3",
+        "2": "0x0",
+        "3": "0x7",
+        "4": "0x4630c",
+        "5": "0x9",
+        "6": "0x800",
+        "7": "0x2",
+        "8": "0x3f0ea",
+        "9": "0x4630c",
+        "10": "0x3f5d2",
+        "11": "0x400bf",
+        "12": "0xffffffd2",
+        "13": "0x0",
+        "14": "0x46310",
+        "15": "0x46164"
+      },
+      "phase": "spi",
+      "b_count": 356,
+      "xfers": 334
+    },
+    "d5_g4_no_return": {
+      "hits_81702": 0,
+      "phase": "spi",
+      "b_count": 375
+    },
+    "d6_flag9_800_writer_zero": {
+      "hits_8262E": 0,
+      "phase": "spi",
+      "b_count": 375
+    },
+    "summary": {
+      "diagnostic_knobs_only": "fr-cpu.setflg-on-pc=0x0A7FC6 bits=0x100 + inject-on-pc=0x0A8FC4 vec0x3E",
+      "d0_5s_82618_hits": 0,
+      "d1_82618_hits": 1,
+      "d1_ea_at_setflg": [
+        48,
+        104,
+        0,
+        0
+      ],
+      "d2_81656_hits": 1,
+      "d3_81682_hits": 1,
+      "d4_81700_hits": 1,
+      "d5_81702_hits": 0,
+      "d6_8262e_hits": 0,
+      "note": "46 s extended window under R146 default-off diagnostic G1; G2 naturally released by real B cmd07/cmd05; G3 flag9 0x100 naturally satisfied; new blocker G4 0x81700 wai_flg(9,0x800,2) awaiting cmd09; no C/H change; not natural linkage"
+    }
+  }
+}
