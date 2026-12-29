@@ -1,6 +1,8 @@
 # Round 139（P1 §1）A 侧退出路径与 `[0x3F0EA]`/`[0x3F5D4]` 双门控核验
 
 > **Round 140 勘误**：本报告「`[0x3F0EA]` 无 bit7 置位点」的静态结论仅适用于 S4 直接紧随 `ldi:20 #0x3F0EA` 的 9 个位写站点，范围过窄；全镜像复核已发现 3 处经寄存器/分支路径的 EA bit7 直接置位点 `0x81AD4/0x82374/0x823A8`（零旋钮 38 s 内仍未置位）。详见 [`r140_task1_restart_ea_bit7.md`](r140_task1_restart_ea_bit7.md)。
+>
+> **Round 142 勘误**：本报告中 B 停在 `0x12E4C8 wai_flg(3,2)` 的 16 次是 `reglog-max=16` 饱和，并非“B 永久等待”；R142 以 cap128 复测：B 0x12E4C8 10 s 返回 16 次、B vec0x20 分发包装 0x12FE50 (`set_flg(3,2)`) 命中 43 次，0x12FE20 0 次。详见 [`r142_flag4_writer_callback_semantics.md`](r142_flag4_writer_callback_semantics.md)。
 
 - **类型**：纯取证（未改 C/H、未新增环境变量、默认路径逐字节零改动、不伪造外设事件）；只读沿用既有 `fr-cpu.stw-*` 与 `fr-cpu.reglog-on-pc`。
 - **针对条目**：`KNOWN_ISSUES.md` §一.1（P1，A↔B 真实 IPC 与 A 侧 Task1/Task6 启动链）——对应用户新附件 `b_cmd09_and_rombase_analysis.md` §9「零旋钮双端停滞根因闭环」。

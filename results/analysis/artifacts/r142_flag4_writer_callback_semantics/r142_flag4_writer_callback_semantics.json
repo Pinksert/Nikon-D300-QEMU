@@ -1,0 +1,354 @@
+{
+  "round": 142,
+  "source": "user continuation '继续推进双固件联动' on KNOWN_ISSUES.md §1 P1; read-only reglog; no C/H change",
+  "summary": "Corrects R141 flag4 deadlock semantics and R139/R141 B permanent-wait claim: (A) 5 of 7 set_flg(4,0x2000) writers are numerically before 0xA7FC6 (only 0xA8EB8/0xA9170 after); 8 of 9 0x780 writers live in callback-slot functions registered to 0x3F0E4/0x3F07C/0x3F020 with vec25 0x80DDA/vec11 0x809F0 indirect dispatch, only 0xA8158 in local 0xA8024; dynamic 10s A 0xA7FC6=1 but callback entries/local/writers all 0 hits -> missing external callback events, not Task6 self-lock. (B) B vec0x20 0x12FE54 reads [0x9F58DA85] into table 0x1BC480; status=3 -> 0x12FE48 set_flg(3,2) at 0x12FE50, status=2 -> 0x12FE20 set_flg(3,6). With reglog-max=128 in 10s, 0x12E4C8 returned 16 times and 0x12FE50 fired 43 times (>16 cap) while 0x12FE20=0 -> B not permanently blocked; old 16-hit count was cap16 saturation.",
+  "passed": 15,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态 S0：7 处 set_flg(4,0x2000) 中 5 处（0xA6AFC/0xA6BBE/0xA6CAA/0xA6CDC/0xA7400）在 0xA7FC6 之前、仅 0xA8EB8/0xA9170 在其之后；0xA7326 的 4 个直接调用点（0xA7294/0xA72A2/0xA7774/0xA779A）均 < 0xA7FC6，0xA8DEC 由 0xA6DC2 直接调用 → R141「全部排在 0xA7FC6 之后」不成立",
+      "pass": true,
+      "detail": "{\"pre\": [\"0xa6afc\", \"0xa6bbe\", \"0xa6caa\", \"0xa6cdc\", \"0xa7400\"], \"post\": [\"0xa8eb8\", \"0xa9170\"], \"calls_7326\": [\"0xa7294\", \"0xa72a2\", \"0xa7774\", \"0xa779a\"], \"refs_8dec\": [\"0xa6dc2\"]}"
+    },
+    {
+      "name": "静态 S1：9 处 0x780 写者中 8 处所在函数已注册到回调槽（0xA92E8/0xA95F2/0xA9616→0x3F0E4；0xA93AE→0x3F07C 且 vec0x25=0x80DDA 读槽间接 call；0xA963A→0x3F020 且 vec0x11=0x809F0 读槽间接 call），仅 0xA8158（0xA8024 本地，无大端指针/立即数引用）非槽回调；R141「全部只能由 Task6 自身置位」不成立",
+      "pass": true,
+      "detail": "{\"w780\": [[\"0xa8158\", \"0x200\"], [\"0xa93a6\", \"0x100\"], [\"0xa93fa\", \"0x400\"], [\"0xa9444\", \"0x400\"], [\"0xa9474\", \"0x80\"], [\"0xa953e\", \"0x80\"], [\"0xa9612\", \"0x200\"], [\"0xa9636\", \"0x200\"], [\"0xa9652\", \"0x200\"]], \"actual_cb\": [\"0xa93a6\", \"0xa93fa\", \"0xa9444\", \"0xa9474\", \"0xa953e\", \"0xa9612\", \"0xa9636\", \"0xa9652\"], \"expected_cb\": [\"0xa93a6\", \"0xa93fa\", \"0xa9444\", \"0xa9474\", \"0xa953e\", \"0xa9612\", \"0xa9636\", \"0xa9652\"], \"raw_refs_8024\": [], \"imm_refs_8024\": [], \"reg_ok\": true, \"disp_ok\": true, \"vec25\": \"0x80dda\", \"vec11\": \"0x809f0\"}"
+    },
+    {
+      "name": "静态 S2：B 侧含 bit1 的 flag3 立即数 set_flg 仅 0x12FE44(pat=0x6,包装 0x12FE20) 与 0x12FE50(pat=0x2,包装 0x12FE48)；B vec0x20(0xEFF7C)=0x12FE54 读 [0x9F58DA85]、lsl#2、查表 0x1BC480（[0x12FE12,0x12FE14,0x12FE20,0x12FE48]）间接调用：status=2→set_flg(3,6)、status=3→set_flg(3,2)",
+      "pass": true,
+      "detail": "{\"w3\": [[\"0x12fe44\", \"0x6\"], [\"0x12fe50\", \"0x2\"]], \"vec20\": \"0x12fe54\", \"table\": [\"0x12fe12\", \"0x12fe14\", \"0x12fe20\", \"0x12fe48\"]}"
+    },
+    {
+      "name": "纯函数 S3：wake_mode2/0x780 真值（0x80 命中、0x1000/0x2000 不命中）；before_wait 对 0xA6AFC/0xA7400=True、对 0xA8EB8/0xA9170/0xA7FC6=False；slot_for_writer 映射 0x3F07C/0x3F0E4/0x3F020/None；B status 仅 2/3 唤醒 bit1；svc8 反例非恒真",
+      "pass": true,
+      "detail": "{\"wake\": [true, false, false, true]}"
+    },
+    {
+      "name": "动态 D1：零旋钮 10 s A reglog 0xA7FC6 命中 1 次（r5=4/r6=0x780/r7=2/r12=-46）→ Task6 自身仍在 wai_flg(4,0x780,2) 等待",
+      "pass": true,
+      "detail": "{\"metrics\": [231, 215, 2], \"n\": 1}"
+    },
+    {
+      "name": "动态 D2：同轮 B reglog(cap=128) 0x12E4C8 命中 16 次（>=2；实测 16 次，r5=3/r6=2/r7=2）→ 0x12E4C6 wai_flg(3,2) 多次返回，并非 R139/R141 所称「B 永久等待 0x12E4C8」（旧 16 次是 cap16 饱和）",
+      "pass": true,
+      "detail": "{\"b_hits\": 16, \"first_steps\": 452395570, \"last_steps\": 13644733547, \"metrics\": [231, 215, 2]}"
+    },
+    {
+      "name": "动态 D3：零旋钮 10 s A reglog 0xA93AE（vec0x25 槽 0x3F07C 回调入口；含 0xA93FA/0xA9444/0xA9474/0xA953E 四处 flag4 写者）0 命中 → vec0x25 回调未触发",
+      "pass": true,
+      "detail": "{\"metrics\": [231, 215, 2], \"n\": 0}"
+    },
+    {
+      "name": "动态 D4：零旋钮 10 s A reglog 0xA92E8（槽 0x3F0E4 回调入口；含 0xA93A6 set_flg(4,0x100)）0 命中 → 0x3F0E4 此回调未触发",
+      "pass": true,
+      "detail": "{\"metrics\": [231, 215, 2], \"n\": 0}"
+    },
+    {
+      "name": "动态 D5：零旋钮 10 s A reglog 0xA95F2（槽 0x3F0E4 回调入口；含 0xA9612 set_flg(4,0x200)）0 命中 → 0x3F0E4 此回调未触发",
+      "pass": true,
+      "detail": "{\"metrics\": [183, 170, 4], \"n\": 0}"
+    },
+    {
+      "name": "动态 D6：零旋钮 10 s A reglog 0xA8024（含 0xA8158 set_flg(4,0x200) 的本地函数）0 命中 → Task6 未进入该本地路径",
+      "pass": true,
+      "detail": "{\"metrics\": [231, 215, 2], \"n\": 0}"
+    },
+    {
+      "name": "动态 D7：零旋钮 10 s A reglog 0xA7400（数值在 0xA7FC6 之前的 set_flg(4,0x2000) 写者，所在 0xA7326）0 命中 → 分支未走，并非「排在 wait 之后」",
+      "pass": true,
+      "detail": "{\"metrics\": [231, 215, 2], \"n\": 0}"
+    },
+    {
+      "name": "动态 D8：零旋钮 10 s A reglog 0xA8EB8（数值在 0xA7FC6 之后的 set_flg(4,0x2000) 写者，所在 0xA8DEC）0 命中 → 未达该写者",
+      "pass": true,
+      "detail": "{\"metrics\": [231, 215, 2], \"n\": 0}"
+    },
+    {
+      "name": "动态 D9：零旋钮 10 s B reglog(cap=128) 0x12FE50（vec0x20 表项 0x12FE48 的 set_flg(3,2) int）命中 43 次（>=17；实测 43 次，r4=3/r5=2/r12=-48）→ 旧 reglog-max=16 的 16 次是饱和，B ISR 正在反复置位 flag3 bit1",
+      "pass": true,
+      "detail": "{\"b_hits\": 43, \"a_positive\": 1, \"first_regs\": {\"0\": \"0x12fe48\", \"1\": \"0x0\", \"2\": \"0x0\", \"3\": \"0x0\", \"4\": \"0x3\", \"5\": \"0x2\", \"6\": \"0xf33\", \"7\": \"0x0\", \"8\": \"0x401c0000\", \"9\": \"0x0\", \"10\": \"0x0\", \"11\": \"0x0\", \"12\": \"0xffffffd0\", \"13\": \"0x1bc480\", \"14\": \"0x9f802edc\", \"15\": \"0x83bc\"}, \"metrics\": [231, 215, 2]}"
+    },
+    {
+      "name": "动态 D10：零旋钮 10 s B reglog 0x12FE20（表项 index2，set_flg(3,6)）0 命中；对照同轮 A 0xA7FC6=1 → 当前 vec0x20 仅走 status=3/index3 的 set_flg(3,2) 路径",
+      "pass": true,
+      "detail": "{\"a_positive\": 1, \"b_hits\": 0, \"metrics\": [183, 170, 4]}"
+    },
+    {
+      "name": "汇总：A 0xA7FC6=1（Task6 等待）但 8/9 回调关联写者所在入口/本地函数/写者 0xA93AE/0xA92E8/0xA95F2/0xA8024/0xA7400/0xA8EB8 全 0 命中；B 0x12E4C8 返回 16 次、0x12FE50 置位 43 次（>16）、0x12FE20=0 → 双固件两侧均非「任务顺序自锁」，而是等待/受外部 ISR 回调事件驱动",
+      "pass": true,
+      "detail": "{\"a_zero_total\": 0, \"b_wait_hits\": 16, \"b_writer_hits\": 43}"
+    }
+  ],
+  "data": {
+    "s0_2000_order": {
+      "calls": [
+        "0xa6afc",
+        "0xa6bbe",
+        "0xa6caa",
+        "0xa6cdc",
+        "0xa7400",
+        "0xa8eb8",
+        "0xa9170"
+      ],
+      "pre_wait": [
+        "0xa6afc",
+        "0xa6bbe",
+        "0xa6caa",
+        "0xa6cdc",
+        "0xa7400"
+      ],
+      "post_wait": [
+        "0xa8eb8",
+        "0xa9170"
+      ],
+      "calls_7326": [
+        "0xa7294",
+        "0xa72a2",
+        "0xa7774",
+        "0xa779a"
+      ],
+      "refs_8dec": [
+        "0xa6dc2"
+      ]
+    },
+    "s1_callback_map": {
+      "writers_780": [
+        [
+          "0xa8158",
+          "0x200"
+        ],
+        [
+          "0xa93a6",
+          "0x100"
+        ],
+        [
+          "0xa93fa",
+          "0x400"
+        ],
+        [
+          "0xa9444",
+          "0x400"
+        ],
+        [
+          "0xa9474",
+          "0x80"
+        ],
+        [
+          "0xa953e",
+          "0x80"
+        ],
+        [
+          "0xa9612",
+          "0x200"
+        ],
+        [
+          "0xa9636",
+          "0x200"
+        ],
+        [
+          "0xa9652",
+          "0x200"
+        ]
+      ],
+      "callback_writers": [
+        "0xa93a6",
+        "0xa93fa",
+        "0xa9444",
+        "0xa9474",
+        "0xa953e",
+        "0xa9612",
+        "0xa9636",
+        "0xa9652"
+      ],
+      "local_writer": "0xA8158 in 0xA8024",
+      "reg_ok": true,
+      "disp_ok": true,
+      "vec25": "0x80dda",
+      "vec11": "0x809f0"
+    },
+    "s2_b_flag3_dispatch": {
+      "writers_bit1": [
+        [
+          "0x12fe44",
+          "0x6"
+        ],
+        [
+          "0x12fe50",
+          "0x2"
+        ]
+      ],
+      "vec20_entry": "0x12fe54",
+      "table_1bc480_0_3": [
+        "0x12fe12",
+        "0x12fe14",
+        "0x12fe20",
+        "0x12fe48"
+      ]
+    },
+    "s3_pure": {
+      "wake_cases": [
+        true,
+        false,
+        false,
+        true
+      ],
+      "before_wait": {
+        "a6afc": true,
+        "a8eb8": false
+      },
+      "b_status_bit1": [
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    "d1_d2_both_wait": {
+      "metrics": [
+        231,
+        215,
+        2
+      ],
+      "a_hits": 1,
+      "a_first": {
+        "0": "0xb1",
+        "1": "0x271",
+        "2": "0x40",
+        "3": "0x0",
+        "4": "0x467bc",
+        "5": "0x4",
+        "6": "0x780",
+        "7": "0x2",
+        "8": "0x4561c",
+        "9": "0x6",
+        "10": "0x3f81c",
+        "11": "0xb1",
+        "12": "0xffffffd2",
+        "13": "0x271",
+        "14": "0x467c4",
+        "15": "0x46164"
+      },
+      "b_hits": 16,
+      "b_first": {
+        "0": "0x3",
+        "1": "0x10",
+        "2": "0x9f58da81",
+        "3": "0x5c003000",
+        "4": "0x9f8036d4",
+        "5": "0x3",
+        "6": "0x2",
+        "7": "0x2",
+        "8": "0x62",
+        "9": "0x0",
+        "10": "0x50000000",
+        "11": "0x39",
+        "12": "0x0",
+        "13": "0x2a3",
+        "14": "0x9f8036d8",
+        "15": "0x9f8036d4"
+      },
+      "b_steps_first_last": [
+        452395570,
+        13644733547
+      ]
+    },
+    "D3_a93ae": {
+      "pc": "0xa93ae",
+      "n": 0,
+      "metrics": [
+        231,
+        215,
+        2
+      ]
+    },
+    "D4_a92e8": {
+      "pc": "0xa92e8",
+      "n": 0,
+      "metrics": [
+        231,
+        215,
+        2
+      ]
+    },
+    "D5_a95f2": {
+      "pc": "0xa95f2",
+      "n": 0,
+      "metrics": [
+        183,
+        170,
+        4
+      ]
+    },
+    "D6_a8024": {
+      "pc": "0xa8024",
+      "n": 0,
+      "metrics": [
+        231,
+        215,
+        2
+      ]
+    },
+    "D7_a7400": {
+      "pc": "0xa7400",
+      "n": 0,
+      "metrics": [
+        231,
+        215,
+        2
+      ]
+    },
+    "D8_a8eb8": {
+      "pc": "0xa8eb8",
+      "n": 0,
+      "metrics": [
+        231,
+        215,
+        2
+      ]
+    },
+    "d9_b_writer_fe50": {
+      "b_hits": 43,
+      "a_positive": 1,
+      "metrics": [
+        231,
+        215,
+        2
+      ],
+      "first_regs": {
+        "0": "0x12fe48",
+        "1": "0x0",
+        "2": "0x0",
+        "3": "0x0",
+        "4": "0x3",
+        "5": "0x2",
+        "6": "0xf33",
+        "7": "0x0",
+        "8": "0x401c0000",
+        "9": "0x0",
+        "10": "0x0",
+        "11": "0x0",
+        "12": "0xffffffd0",
+        "13": "0x1bc480",
+        "14": "0x9f802edc",
+        "15": "0x83bc"
+      }
+    },
+    "d10_b_entry_fe20": {
+      "b_hits": 0,
+      "a_positive": 1,
+      "metrics": [
+        183,
+        170,
+        4
+      ]
+    },
+    "summary": {
+      "a_zero_total": 0,
+      "b_wait_hits": 16,
+      "b_writer_hits": 43,
+      "b_entry20_hits": 0
+    }
+  }
+}

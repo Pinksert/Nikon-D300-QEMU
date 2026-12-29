@@ -35,6 +35,9 @@ A 侧 Task1/Task6 flag4 双端死锁；复核用户新增结论并校正任务�
      - flag4 立即数写者中含 0x780 任一位的 9 处全部也位于 Task6 区段；区段外唯一
        flag4 立即数写者是 0xD9810，pattern=0x8000（与 0x780 不相交）→ 静态上 Task1 与
        Task6 的唤醒位都只能由 Task6 自己越过后置位，Task6 先卡住形成双端死锁。
+       （R142 勘误：此处仅证明地址区间；7 处 0x2000 写者中 5 处数值上在 0xA7FC6 之前，
+       9 处 0x780 写者中 8 处位于回调槽函数可被 ISR/共享回调独立调用，见
+       probe_r142_flag4_writer_callback_semantics.py。）
   C5 动态抽样 0xA6AFC（7 处 set_flg(4,0x2000) 首站）命中 0 次，与静态/阻塞结论一致；
      所有动态用例均用零旋钮新开关（D300_A_UART3_MODE2_TX_ACK=1 +
      D300_CTR5C_SPI_GATE_NATURAL=1）、纯只读 reglog，不改 C/H、不新增环境变量、
@@ -284,7 +287,8 @@ def static_checks(rep, out, sites, by_pc, fw):
               "即 0xA6AF4 等，与用户 7 处一一对应），全部位于 Task6 区段 [0xA6A30,0xA9A4E)；"
               "任何含 0x2000 位的 flag4 立即数写者也仅这 7 处；含 0x780 任一位的 9 处"
               "全部在 Task6 区段；区段外唯一 flag4 立即数写者 0xD9810 pattern=0x8000 与 "
-              "0x780 不相交 → 静态上 Task1/Task6 的唤醒源均被 Task6 自身阻塞锁死",
+              "0x780 不相交 → 静态地址区间事实（R142 勘误：地址区间不等于 Task6 顺序执行；"
+              "8/9 写者在 ISR/共享回调槽函数内，不能据此推出由 Task6 自身置位锁死）",
               ok_s3, {"calls_2000": [hex(x) for x in calls_2000],
                       "ldi_2000": [hex(x) for x in ldi_2000],
                       "writes_780": [[hex(p), hex(q)] for p, q in writes_780],
@@ -438,7 +442,8 @@ def dynamic_checks(rep, out):
     rep.check("汇总：零旋钮 10 s 下 Task1 通过 0x81492/0x81544/0x81590/0x815C8/0x825D6/"
               "0x8157E 各 1 次，停在 0x81622（0x81624 0 次）；Task6 入口 0xA6A30 1 次，"
               "停在 0xA7FC6（0xA7FC8 0 次）；7 处 set_flg(4,0x2000) 首站 0xA6AFC 0 次 → "
-              "Task1/Task6 flag4 双端死锁（正/负对照非恒真）", ok_sum,
+              "Task1/Task6 分别阻塞于 0x81622/0xA7FC6（R142 勘误：非 Task6 顺序自锁；"
+              "正/负对照非恒真）", ok_sum,
               {"hits": hit_map})
     out["summary"] = {"hits": hit_map}
 
@@ -474,7 +479,9 @@ def main():
                    "All 7 immediate set_flg(4,0x2000) calls (0xA6AFC,0xA6BBE,0xA6CAA,"
                    "0xA6CDC,0xA7400,0xA8EB8,0xA9170) lie in Task6 segment, and all 9 flag4 "
                    "immediate writers touching 0x780 also lie there; outside writer 0xD9810 "
-                   "only sets 0x8000; 0xA6AFC 0 hits in 10s -> static/dynamic deadlock closure.",
+                   "only sets 0x8000; 0xA6AFC 0 hits in 10s. R142 erratum: segment membership "
+                   "does not prove Task6 sequential self-lock (5 pre-wait 0x2000 sites; 8/9 "
+                   "0x780 writers in callback-slot functions).",
         "passed": rep.passed, "failed": rep.failed,
         "checks": rep.records, "data": out,
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
