@@ -1,0 +1,338 @@
+{
+  "round": 139,
+  "source": "user attachment b_cmd09_and_rombase_analysis.md §9 + KNOWN_ISSUES.md §1 P1; read-only stw/reglog; no C/H change",
+  "summary": "Verified A-side zero-knob exit bypasses 0xACD14 gate; 0xACD18 btstl #8 tests mask 0x08 (bit3), while 0xACD10 btsth #8,r9 tests bit7 of [0x3F5D4], not [0x3F0EA]; [0x3F5D4].bit7 and [0x3F0EA].bit3 are paired writes at 0x825AE/0x825AC conditioned on [0x41A66..68]==AA, cleared at 0x825C8/0x825C6 otherwise. Zero-knob 38s 231/216/2 hits 0xACD02 but 0 hits 0xACD14; old knobs reproduce 250/236/4, resolving R138 discrepancy.",
+  "passed": 10,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态 S0：A3000111 线性解码 233072 条",
+      "pass": true,
+      "detail": "{\"sites\": 233072}"
+    },
+    {
+      "name": "静态 S1：0xACD10 btsth #8,r9 测 [0x3F5D4].bit7(0x80)→beq 0xACD40；0xACD14 才载入 r0=0x3F0EA，0xACD18 btstl #8,r0 测 bit3(0x08)→beq:d 0xACD40；0xACCAC/ACCB0 对 r9=0x3F5D4 先测 bit6/bit7→bne 0xACD10。附件把 btstl #8 当 bit7、把 3F5D4 bit7 当成 3F0EA bit7 均不成立",
+      "pass": true,
+      "detail": "{\"m_acd10\": 128, \"m_acd18\": 8, \"t_acd12\": \"0xacd40\", \"t_acd1a\": \"0xacd40\"}"
+    },
+    {
+      "name": "静态 S2：0xACCCA ldi r4=0x3F8C6 后五条 lduh+比较，任一非零 bne 0xACCF4，全零经 0xACCF2 beq→0xACD02；0xACCF4/0xACD02 均调 0xAD67C(0xACAFE,2)；五个汇合分支均到 0xACDAA(ldi #0xAD726)；0xACDAA→0xACDB8 int #0x40(r12=0xEB=-21)；0xADEC8 前 r5=0xA/r6=0x2800/r7=2/r12=0xD2(-46)",
+      "pass": true,
+      "detail": "{\"lduh5\": true, \"bne5\": true, \"t_accf2\": \"0xacd02\"}"
+    },
+    {
+      "name": "静态 S3：0xACD40 失败分支 AD58E(2,0,0xAD74C)+AD56C(2) 且不调 AD67C；0xAD74C 仅 ret；0xACD1C 成功分支 AD58E(1,1,0xACBDA)+AD56C+AD67C(2)",
+      "pass": true,
+      "detail": "{\"ret_ad74c\": \"ret\"}"
+    },
+    {
+      "name": "静态 S4：0x3F0EA 52 处引用；位写站点含 0x825AC borl #8(=0x08 置 bit3) 与 0x825C6 bandl #7(=0xF7 清 bit3)；0x3F5D4 bit7 由 0x825AE borh #8 置位、0x825C8 bandh #7 清零；0x82586 基址 0x41A66 三字节 0xAA 比较，匹配走 0x825AC/0x825AE+sys_set_flg(9,0x2000)，失配走 0x825C6/0x825C8+sys_set_flg(9,0x4000)；3F0EA 位操作无 bit7 置位点（仅 0x81F44 清 bit7）",
+      "pass": true,
+      "detail": "{\"bad_ops\": [], \"bad_aa\": [], \"ea_clears_bit7\": [\"0x81f44\"], \"ok_pair\": true, \"refs\": 52}"
+    },
+    {
+      "name": "纯函数 S5：bitop_mask 复刻 8 个指令掩码（btstl#8=0x08≠btsth#8=0x80）；gate_route 证明 3F0EA bit7 不能跳过 3F5D4 bit7 门、3F5D4 仅 bit6 走 fail、3F5D4 bit7+3F0EA bit3 才 success；aa_handler 全 AA 才置 0x08/0x80/flag0x2000，否则清位/flag0x4000；svc8 反例（0xEB→-21）非恒真",
+      "pass": true,
+      "detail": "{\"match\": {\"bits_5d4_set\": 128, \"bits_0ea_set\": 8, \"flag\": 8192, \"path\": \"0x825AC_match\"}, \"mismatch\": {\"bits_5d4_clear\": 128, \"bits_0ea_clear\": 8, \"flag\": 16384, \"path\": \"0x825C6_mismatch\"}}"
+    },
+    {
+      "name": "动态 D0（零旋钮新开关，38 s 只读）：phase=spi 观测 250/236/4（38 s 观测，属 231/216/2 或 250/236/4 双稳态集合）；A 实际命中 0xACD02（入口 r4=0xACAFE,r9=0x3F5D4，r5=1 在 0xACD0C 才置 2）而非 ACD14 分支；[0x3F0EA] 写仅 0x8257E/0x825C6/0x825E0/0x82600 等，0x825AC 0 次、bit3/bit7 无置位；B 永久等待 0x12E4C8 命中(r5=3,r6=2)；A 日志含 ret=0xACDBA 与 ret=0xADECA",
+      "pass": true,
+      "detail": "{\"metrics\": [250, 236, 4], \"a_regs\": 8, \"b_regs\": 16, \"stw\": [[\"0x80518\", \"0x0\", \"0x0\"], [\"0x8257e\", \"0x0\", \"0x0\"], [\"0x825c6\", \"0x0\", \"0x0\"], [\"0x825e0\", \"0x0\", \"0x10\"], [\"0x82600\", \"0x10\", \"0x30\"]], \"ret\": [12, 18]}"
+    },
+    {
+      "name": "动态 D1（零旋钮新开关，38 s 只读）：phase=spi 观测 231/216/2（属 231/216/2 或 250/236/4 双稳态集合）；A 0xACD14 门控入口 0 命中；[0x3F5D4] 无任何非零写、0x825AE/0x825AC 0 次；A 日志仍见 ret=0xACDBA/0xADECA → A 走 ACD02 旁路而非 ACD14 门控",
+      "pass": true,
+      "detail": "{\"metrics\": [231, 216, 2], \"a_regs\": 0, \"stw\": [[\"0x80518\", 0, 0], [\"0x825c8\", 0, 0]], \"ret\": [12, 18]}"
+    },
+    {
+      "name": "动态 D2（旧旋钮组合 ZERO_ACK=1 + TX_IRQ_SPI_GATE=1，不用新开关，38 s）：phase=spi 观测 250/236/4（属 231/216/2 或 250/236/4 双稳态集合；本轮旧旋钮实测 250/236/4）；同时验证附件 §7 的 250/236/4 并非零旋钮独有，Count 不能区分开关来源",
+      "pass": true,
+      "detail": "{\"metrics\": [250, 236, 4]}"
+    },
+    {
+      "name": "汇总：38 s 同一配置计数可停于 231/216/2 或 250/236/4（双稳态；D0/D1/D2 观测 250/236/4 / 231/216/2 / 250/236/4），不能以计数区分开关；但 D0 挂热探针命中 ACD02（8 次）而 D1 ACD14 0 命中，D0 [0x3F0EA] 4 次写/无 0x825AC vs D1 [0x3F5D4] 仅 0 写，结构性判据非恒真",
+      "pass": true,
+      "detail": "{\"D0\": [250, 236, 4], \"D1\": [231, 216, 2], \"D2\": [250, 236, 4], \"acd02_hits\": 8, \"acd14_hits\": 0}"
+    }
+  ],
+  "data": {
+    "s0_sites": 233072,
+    "s1_gates": {
+      "m_acd10": 128,
+      "m_acd18": 8,
+      "m_accac": 64,
+      "m_accb0": 128,
+      "t_acd12": "0xacd40",
+      "t_acd1a": "0xacd40"
+    },
+    "s2_exit": {
+      "lduh5": true,
+      "bne5": true,
+      "t_accf2": "0xacd02",
+      "svc_ext_tsk": -21,
+      "svc_wai_flg": -46
+    },
+    "s3_branches": {
+      "ad74c_ret": true
+    },
+    "s4_bitops": {
+      "refs_3f0ea": 52,
+      "ops": [
+        {
+          "load_pc": "0x81bc2",
+          "op_pc": "0x81bc6",
+          "mnem": "borl",
+          "mask": "0x2"
+        },
+        {
+          "load_pc": "0x81f40",
+          "op_pc": "0x81f44",
+          "mnem": "bandh",
+          "mask": "0x7f"
+        },
+        {
+          "load_pc": "0x82574",
+          "op_pc": "0x8257e",
+          "mnem": "bandl",
+          "mask": "0xfd"
+        },
+        {
+          "load_pc": "0x82574",
+          "op_pc": "0x825ac",
+          "mnem": "borl",
+          "mask": "0x8"
+        },
+        {
+          "load_pc": "0x82574",
+          "op_pc": "0x825c6",
+          "mnem": "bandl",
+          "mask": "0xf7"
+        },
+        {
+          "load_pc": "0x825dc",
+          "op_pc": "0x825e0",
+          "mnem": "borh",
+          "mask": "0x10"
+        },
+        {
+          "load_pc": "0x825fc",
+          "op_pc": "0x82600",
+          "mnem": "borh",
+          "mask": "0x20"
+        },
+        {
+          "load_pc": "0xdd280",
+          "op_pc": "0xdd284",
+          "mnem": "borl",
+          "mask": "0x4"
+        },
+        {
+          "load_pc": "0xe2c8a",
+          "op_pc": "0xe2c8e",
+          "mnem": "borl",
+          "mask": "0x4"
+        }
+      ],
+      "ea_sets_bit3": true,
+      "ea_sets_bit7": false,
+      "ea_clears_bit7": [
+        "0x81f44"
+      ],
+      "pair_3f5d4": true,
+      "aa_match_flag": 8192,
+      "aa_mismatch_flag": 16384
+    },
+    "s5_pure": {
+      "match": {
+        "bits_5d4_set": 128,
+        "bits_0ea_set": 8,
+        "flag": 8192,
+        "path": "0x825AC_match"
+      },
+      "mismatch": {
+        "bits_5d4_clear": 128,
+        "bits_0ea_clear": 8,
+        "flag": 16384,
+        "path": "0x825C6_mismatch"
+      },
+      "gate_cases": {
+        "00_30": "skip_gate_ACCF2",
+        "80_30": "fail_ACD40",
+        "00_80": "skip_gate_ACCF2",
+        "40_08": "fail_ACD40",
+        "80_08": "success_ACD1C"
+      }
+    },
+    "d0": {
+      "phase": "spi",
+      "error": null,
+      "b_count": 250,
+      "xfers": 236,
+      "cmd02": 4,
+      "a_stw": [
+        {
+          "pc": 525592,
+          "addr": 258280,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 10012
+        },
+        {
+          "pc": 533886,
+          "addr": 258282,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 4462591102
+        },
+        {
+          "pc": 533958,
+          "addr": 258282,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 4462591121
+        },
+        {
+          "pc": 533984,
+          "addr": 258282,
+          "size": 1,
+          "old": 0,
+          "new": 16,
+          "steps": 5002211483
+        },
+        {
+          "pc": 534016,
+          "addr": 258282,
+          "size": 1,
+          "old": 16,
+          "new": 48,
+          "steps": 5076152142
+        }
+      ],
+      "ret_acdba": 12,
+      "ret_adeca": 18,
+      "a_log_lines": 44132,
+      "b_log_lines": 30257,
+      "metrics_observed": [
+        250,
+        236,
+        4
+      ],
+      "hot_probe_note": "38 s 计数属 {231/216/2, 250/236/4} 双稳态集合；仅作观测记录，不用于区分开关来源",
+      "a_regs_n": 8,
+      "b_regs_n": 16,
+      "a_regs_first": {
+        "0": 0,
+        "1": 7,
+        "2": 268892,
+        "3": 268892,
+        "4": 707326,
+        "5": 1,
+        "6": 707546,
+        "7": 258088,
+        "8": 268886,
+        "9": 259540,
+        "10": 268894,
+        "11": 268896,
+        "12": 709996,
+        "13": 8,
+        "14": 0,
+        "15": 289240
+      },
+      "b_regs_first": {
+        "0": 3,
+        "1": 16,
+        "2": 2673400449,
+        "3": 1543516160,
+        "4": 2675979988,
+        "5": 3,
+        "6": 2,
+        "7": 2,
+        "8": 98,
+        "9": 0,
+        "10": 1342177280,
+        "11": 57,
+        "12": 0,
+        "13": 675,
+        "14": 2675979992,
+        "15": 2675979988
+      }
+    },
+    "d1": {
+      "phase": "spi",
+      "error": null,
+      "b_count": 231,
+      "xfers": 216,
+      "cmd02": 2,
+      "a_stw": [
+        {
+          "pc": 525592,
+          "addr": 259540,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 11587
+        },
+        {
+          "pc": 533960,
+          "addr": 259540,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 4467168202
+        }
+      ],
+      "b_regs": [],
+      "ret_acdba": 12,
+      "ret_adeca": 18,
+      "a_log_lines": 43895,
+      "b_log_lines": 29790,
+      "a_regs_n": 0
+    },
+    "d2": {
+      "phase": "spi",
+      "error": null,
+      "b_count": 250,
+      "xfers": 236,
+      "cmd02": 4,
+      "ret_acdba": 12,
+      "ret_adeca": 18,
+      "a_log_lines": 44148,
+      "b_log_lines": 29783
+    },
+    "summary": {
+      "D0_hot": [
+        250,
+        236,
+        4
+      ],
+      "D1_zero_knob": [
+        231,
+        216,
+        2
+      ],
+      "D2_old_knobs": [
+        250,
+        236,
+        4
+      ],
+      "bistable_metrics": [
+        [
+          231,
+          216,
+          2
+        ],
+        [
+          250,
+          236,
+          4
+        ]
+      ],
+      "acd02_hits": 8,
+      "acd14_hits": 0
+    }
+  }
+}
