@@ -1,0 +1,695 @@
+{
+  "round": 149,
+  "source": "user continuation '继续推进双固件联动' on KNOWN_ISSUES.md §1 P1; static + 15 s dynamic counterfactual using R147 G1 plus existing default-off D300_CF=1 + D300_TIMER_TICK=1",
+  "summary": "R149 gates before the three flag1 0x4000 writers of G6 0x8195E: (1) common guard [0x458D9] btsth u4=14 is mask 0xE0 (bits5-7), runtime 0x04 passes; (2) writer1 0xADFC2 state machine 0xADE7E runs (body 0xADEB6 loops), but 0xADED0 tests [0x44C92]&0x80 and runtime [0x44C92]=0x02 -> loopback 0xAE05E, never reaching 0xADF62/0xADFB4/0xADFC2; only bit7 setter 0xB81B6 and callers 0xDEC6C/0xDED02 are 0 hits; (3) writer2 0xAF6B6 only called from dispatcher 0x8062E, but 0x8062A tests [0x3F404]&0x80 with runtime 0x00 and always branches to 0x80634, plus early compare runtime [0x45900] != [0x3F755]=0x02; (4) writer3 0xB6664 caller 0xB57F8 is only called from writer1 late path 0xADF30/0xAE010 and its function gate [0x458F0]&0x80=0. Dynamic 15 s confirms G6 still blocked, all three writers and prerequisites 0 hits, and memory gates as above. Diagnostic counterfactual only; no C/H change; not natural linkage.",
+  "passed": 18,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态 S0：G6 等待点不变 0x81950 r6=0x4000 / 0x81958 r5=1 / 0x8195A r7=2 / 0x8195E int（wai_flg(1,0x4000,2)），下一 PC 0x81960 st",
+      "pass": true,
+      "detail": "{\"g6\": \"0x8195E\"}"
+    },
+    {
+      "name": "静态 S1：A 全镜像 flag1 0x4000 直接写者仍恰 3 处 0xADFC2/0xAF6B6/0xB6664；三者在 int 0x40 前均 ldi 0x458D9,r0 + btsth u4=14（掩码 (14<<4)&0xFF=0xE0，测 bits5-7）+ bne 守卫",
+      "pass": true,
+      "detail": "{\"direct_1_4000\": [\"0xadfc2\", \"0xaf6b6\", \"0xb6664\"], \"guard_masks\": \"btsth u4=14 => 0xE0 (bits5-7), not bits1-3\"}"
+    },
+    {
+      "name": "静态 S2：0xAD7A0 call -> 0xADE7E（写者1 状态机入口）；循环体 0xADEB6 -> 0xADEC8 wai_flg(10,0x2800,2) -> 0xADECC r0=r8 / 0xADECE r0+=2 / 0xADED0 btsth u4=8,@r0（[0x44C92] bit7）-> 不满足分支 0xADED4 r12=0xAE05E / 0xADED8 jmp；0xAE05E 收尾后经 0xAE07C 跳回 0xADEB6",
+      "pass": true,
+      "detail": "{\"entry\": \"0xAD7A0 call -> 0xADE7E\", \"gate\": \"0xADED0 btsth #8,@[0x44C92]\", \"loop_target\": \"0xAE05E\", \"loop_back\": \"0xAE07C -> 0xADEB6\"}"
+    },
+    {
+      "name": "静态 S3：写者1 在 0xADED0 放行后还须经 0xADF6C/0xADF72（[0x458D9] 守卫）、0xADF7C/0xADF80 [0x3F0EA]&0x02 可选门、0xADFA6..0xADFB4 wai_flg(1,4,2)，随后 0xADFBA ldi r5=0x4000 / 0xADFC2 int 才 set_flg(1,0x4000)",
+      "pass": true,
+      "detail": "{\"gate\": \"0xADED0 masks it\", \"later_wait\": \"0xADFB4 wai_flg(1,4,2)\", \"writer\": \"0xADFC2\"}"
+    },
+    {
+      "name": "静态 S4：全镜像 [0x44C92] bit7 唯一直接置位者 0xB81B6（0xB81BA borh u4=8）；其直接调用点 0xDEC6C/0xDEC70 与 0xDED02/0xDED06；另 0xADE52/0xADE56 borh u4=1 只置 bit4（0x10），不置 bit7",
+      "pass": true,
+      "detail": "{\"bit7_setters\": [\"0xb81b6\"], \"callers\": [\"0xdec6c\", \"0xded02\"], \"note\": \"0xADE56 u4=1 -> 0x10 (bit4)\"}"
+    },
+    {
+      "name": "静态 S5：写者2 唯一直接调用点 0x8062E/0x80632（分派链 0x805D6 之后）；分派先 0x8062A btsth u4=8,@r10（bit7）→ 0x8062C beq 跳过 0x8062E；函数 0xAF64C 内 0xAF65E/0xAF664 比较 [0x45900] 与 [0x3F755]，0xAF666 bne 早退；放行后仍须 0xAF67A [0x458D9] btsth u4=14 守卫与 0xAF6B6 int",
+      "pass": true,
+      "detail": "{\"call_site\": \"0x8062E\", \"dispatch_gate\": \"0x8062A btsth u4=8\", \"early_cmp\": \"0xAF65E/0xAF664/0xAF666\", \"writer\": \"0xAF6B6\"}"
+    },
+    {
+      "name": "静态 S6：写者3 唯一直接调用点 0xB5818/0xB581C（函数 0xB57F8 内）；0xB57F8 的全部直接调用点仅 0xADF30 与 0xAE010，均在写者1 状态机下游（被 0xADED0 门挡）",
+      "pass": true,
+      "detail": "{\"w3_refs\": [\"0xb5818\"], \"b57f8_callers\": [\"0xadf30\", \"0xae010\"]}"
+    },
+    {
+      "name": "静态 S7：写者3 函数 0xB65E4 首先 0xB65F8 btsth u4=8,@[0x458F0]（bit7），不满足 0xB65FA beq -> 0xB6670 写 [0x45902]=0 并 ret；通过后才有 0xB6624 [0x458D9] 守卫与 0xB6664 int",
+      "pass": true,
+      "detail": "{\"gate\": \"0xB65F8 btsth u4=8,@[0x458F0]\", \"early_exit\": \"0xB6670..0xB6674\", \"writer\": \"0xB6664\"}"
+    },
+    {
+      "name": "动态 D0（15 s，R147 G1+D300_CF/TICK）：G6 0x8195E wai_flg(1,0x4000,2) 命中 1（r5=0x1 r6=0x4000 r7=2），0x81960 命中 0 → G6 仍阻塞",
+      "pass": true,
+      "detail": "{\"8195E\": 1, \"81960\": 0, \"first\": {\"0\": \"0x3f40c\", \"1\": \"0x0\", \"2\": \"0xfffffff3\", \"3\": \"0x0\", \"4\": \"0x46318\", \"5\": \"0x1\", \"6\": \"0x4000\", \"7\": \"0x2\", \"8\": \"0x46318\", \"9\": \"0x3f0ea\", \"10\": \"0x0\", \"11\": \"0x0\", \"12\": \"0xffffffd2\", \"13\": \"0x300\", \"14\": \"0x4631c\", \"15\": \"0x46164\"}}"
+    },
+    {
+      "name": "动态 D1（15 s）：写者1 状态机入口 0xADE7E=1；循环体 0xADEB6=7、门槛 0xADED2=6、失败回环 0xAE05E=6 → 状态机在运行但反复走回环",
+      "pass": true,
+      "detail": "{\"ade7e\": 1, \"adeb6\": 7, \"aded2\": 6, \"ae05e\": 6}"
+    },
+    {
+      "name": "动态 D2（15 s）：写者1 后段 0xADF62/0xADF74/0xADFB4/0xADFC2 命中 [0, 0, 0, 0] → [0x44C92] bit7 门未通过，写者 0xADFC2 不可达",
+      "pass": true,
+      "detail": "{\"a_adf62_unreached\": 0, \"a_adf74_guard_unreached\": 0, \"a_adfb4_wait_unreached\": 0, \"a_adfc2_writer\": 0}"
+    },
+    {
+      "name": "动态 D3（15 s）：[0x44C92] bit7 唯一置位方 0xB81B6 及其调用点 0xDEC6C/0xDED02 命中 [0, 0, 0] → bit7 置位路径在窗口内从未执行",
+      "pass": true,
+      "detail": "{\"a_b81b6_setter\": 0, \"a_dec6c_setter_caller\": 0, \"a_ded02_setter_caller\": 0}"
+    },
+    {
+      "name": "动态 D4（15 s）：分派链经过 0x805D6=4、门槛 0x8062A=16，但调用点 0x8062E=0、跳过目标 0x80634=16，写者2 函数 0xAF64C=0 / 写点 0xAF6B6=0 → 分派门恒跳过写者2",
+      "pass": true,
+      "detail": "{\"805d6\": 4, \"8062a\": 16, \"8062e\": 0, \"80634\": 16, \"af64c\": 0, \"af6b6\": 0}"
+    },
+    {
+      "name": "动态 D5（15 s）：写者3 上游 0xB57F8=0、函数入口 0xB65E4=0、写点 0xB6664=0 → 写者3 链路完全未执行",
+      "pass": true,
+      "detail": "{\"a_b57f8_entry\": 0, \"a_b65e4_entry\": 0, \"a_b6664_writer\": 0}"
+    },
+    {
+      "name": "动态 M1（15 s，0x8195E 转储）：[0x44C90..93]=0x20/0x02/0x08 → [0x44C92]=0x02，bit7=0，写者1 门槛不满足",
+      "pass": true,
+      "detail": "{\"44c90\": \"0x20\", \"44c92\": \"0x2\", \"44c93\": \"0x8\"}"
+    },
+    {
+      "name": "动态 M2（15 s，0x8195E 转储）：[0x458D9]=0x04 → &0xE0=0（三写者共同守卫实际放行）；[0x458F0]=0x00 → bit7=0（写者3 入口门关闭）；[0x458F1]=0x08",
+      "pass": true,
+      "detail": "{\"458d9\": \"0x4\", \"458d9_guard\": \"0x0\", \"458f0\": \"0x0\", \"458f1\": \"0x8\"}"
+    },
+    {
+      "name": "动态 M3（15 s，转储）：[0x3F404]=0x00（bit7=0，分派门关闭）；[0x45900]=0x00 != [0x3F755]=0x02（写者2 入口比较不等）；[0x45902]=0x00；[0x3F2BC]=0x40；[0x3F0EA]=0x30",
+      "pass": true,
+      "detail": "{\"3f404\": \"0x0\", \"45900\": \"0x0\", \"3f755\": \"0x2\", \"45902\": \"0x0\", \"3f2bc\": \"0x40\", \"3f0ea\": \"0x30\"}"
+    },
+    {
+      "name": "汇总：G6 仍停 0x8195E；写者1 状态机运行但被 [0x44C92] bit7=0 挡在 0xADED0 回环，唯一 setter 0xB81B6 0 命中；写者2 分派门 [0x3F404] bit7=0 恒跳过 0x8062E 且 运行时 [0x45900] != [0x3F755]=0x02；写者3 上游 0xB57F8 在写者1 下游且 [0x458F0] bit7=0；共同守卫 [0x458D9]&0xE0=0 实际放行；诊断反事实、非自然打通",
+      "pass": true,
+      "detail": "{\"failed_dynamic\": []}"
+    }
+  ],
+  "data": {
+    "s0_g6_wait": {
+      "wait": "0x81950 ldi:20 #0x4000,r6; 0x81954 ldi:8 #0xD2,r12; 0x81958 ldi:8 #1,r5; 0x8195A ldi:8 #2,r7; 0x8195C extsb; 0x8195E int 0x40; next 0x81960 st",
+      "args": {
+        "flag_id": 1,
+        "pattern": "0x4000",
+        "mode": 2
+      }
+    },
+    "s1_writers_guard": {
+      "direct_1_4000": [
+        "0xadfc2",
+        "0xaf6b6",
+        "0xb6664"
+      ],
+      "guard_sites": [
+        "0xADF6E/0xADF72/0xADF74",
+        "0xAF676/0xAF67A/0xAF67C",
+        "0xB6620/0xB6624/0xB6626"
+      ],
+      "guard_bits": "btsth u4=14 -> mask 0xE0 (bits5-7)"
+    },
+    "s2_writer1_loop_gate": {
+      "entry": "0xAD7A0 call +878 -> 0xADE7E",
+      "loop_head": "0xADEB6",
+      "wait": "0xADEB6..0xADEC8 int 0x40 (wai_flg(10,0x2800,2))",
+      "gate": "0xADECC r0=r8(0x44C90); 0xADECE r0+=2 -> 0x44C92; 0xADED0 btsth u4=8,@r0 (bit7); 0xADED2 bne -> 0xADEDA; fail 0xADED4 r12=0xAE05E; 0xADED8 jmp r12",
+      "loop_back": "0xAE05E..0xAE07C ldi r12=0xADEB6; jmp r12"
+    },
+    "s3_writer1_late_path": {
+      "guard": "0xADF6E ldi 0x458D9; 0xADF72 btsth u4=14; 0xADF74 bne -> 0xADFC6",
+      "opt_gate": "0xADF7C ldi 0x3F0EA; 0xADF80 btstl u4=2; 0xADF82 bne:d -> 0xADFBA",
+      "wait_flag1_4": "0xADFAA r5=1; 0xADFAC r6=4; 0xADFAE r7=2; 0xADFB0 r12=0xD2; 0xADFB4 int",
+      "writer": "0xADFBA r5=0x4000; 0xADFBE r12=0xD0; 0xADFC2 int"
+    },
+    "s4_44c92_bit7_setter": {
+      "bit7_setters": [
+        "0xb81b6"
+      ],
+      "setter_callers": [
+        "0xdec6c",
+        "0xded02"
+      ],
+      "setter_insn": "0xB81B6 ldi:20 #0x44C92,r0; 0xB81BA borh u4=8,r0 (mask 0x80)",
+      "not_bit7": "0xADE52/0xADE56 borh u4=1 -> mask 0x10 (bit4)"
+    },
+    "s5_writer2_dispatch": {
+      "dispatch_gate": "0x8062A btsth u4=8,@r10 (bit7); 0x8062C beq -> 0x80634",
+      "call_site": "0x8062E ldi:20 #0xAF64C,r12; 0x80632 call r12",
+      "early_compare": "0xAF65E ldub (from [0x45900]); 0xAF660 ldi #0x3F755; 0xAF664 cmp; 0xAF666 bne -> return",
+      "guard": "0xAF676 ldi 0x458D9; 0xAF67A btsth u4=14; 0xAF67C bne",
+      "writer": "0xAF6AC r5=0x4000; 0xAF6B2 r4=1; 0xAF6B6 int (set_flg(1,0x4000))"
+    },
+    "s6_writer3_caller_chain": {
+      "writer3_call_site": "0xB5818 ldi:20 #0xB65E4,r12; 0xB581C call r12 (in 0xB57F8 stm1)",
+      "b57f8_callers": [
+        "0xadf30",
+        "0xae010"
+      ],
+      "caller_sites": [
+        "0xADF30 ldi 0xB57F8 (inside writer1 late path)",
+        "0xAE010 ldi 0xB57F8 (inside writer1 late path)"
+      ]
+    },
+    "s7_writer3_function_gate": {
+      "gate": "0xB65F4 ldi 0x458F0; 0xB65F8 btsth u4=8,@r0; 0xB65FA beq -> 0xB6670",
+      "early_exit": "0xB6670 ldi:8 #0; 0xB6672 stb (r5=0x45902); 0xB6674 ret",
+      "guard": "0xB6620 ldi 0x458D9; 0xB6624 btsth u4=14; 0xB6626 bne",
+      "writer": "0xB6658 ldi 0x4000,r5; 0xB6660 ldi #1,r4; 0xB6664 int"
+    },
+    "dynamic_runs": {
+      "a_ade7e_entry": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "xfers": 304,
+        "hits": 1,
+        "first": {
+          "0": "0x0",
+          "1": "0x8",
+          "2": "0x0",
+          "3": "0xffffffc7",
+          "4": "0x0",
+          "5": "0xffff0330",
+          "6": "0x200",
+          "7": "0x2",
+          "8": "0x458d9",
+          "9": "0x0",
+          "10": "0x0",
+          "11": "0x0",
+          "12": "0x44d18",
+          "13": "0x2",
+          "14": "0x46b98",
+          "15": "0x46b88"
+        }
+      },
+      "a_81960_g6_ret": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "xfers": 304,
+        "hits": 0,
+        "first": null
+      },
+      "a_adeb6_loop": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "xfers": 304,
+        "hits": 7,
+        "first": {
+          "0": "0xb1",
+          "1": "0x20",
+          "2": "0x4",
+          "3": "0xffffffc7",
+          "4": "0xae08a",
+          "5": "0x2",
+          "6": "0x44c90",
+          "7": "0x2",
+          "8": "0x44c90",
+          "9": "0x46b80",
+          "10": "0x3faed",
+          "11": "0x0",
+          "12": "0xadeb6",
+          "13": "0x2",
+          "14": "0x46b80",
+          "15": "0x46b7c"
+        }
+      },
+      "a_8195e_g6_wait": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 494,
+        "xfers": 356,
+        "hits": 1,
+        "first": {
+          "0": "0x3f40c",
+          "1": "0x0",
+          "2": "0xfffffff3",
+          "3": "0x0",
+          "4": "0x46318",
+          "5": "0x1",
+          "6": "0x4000",
+          "7": "0x2",
+          "8": "0x46318",
+          "9": "0x3f0ea",
+          "10": "0x0",
+          "11": "0x0",
+          "12": "0xffffffd2",
+          "13": "0x300",
+          "14": "0x4631c",
+          "15": "0x46164"
+        }
+      },
+      "a_ae05e_loopback": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "xfers": 304,
+        "hits": 6,
+        "first": {
+          "0": "0x44c90",
+          "1": "0x20",
+          "2": "0x4",
+          "3": "0xffffffc7",
+          "4": "0x46b7c",
+          "5": "0xa",
+          "6": "0x2800",
+          "7": "0x2",
+          "8": "0x44c90",
+          "9": "0x46b7c",
+          "10": "0x3faed",
+          "11": "0x0",
+          "12": "0xae05e",
+          "13": "0x800",
+          "14": "0x46b80",
+          "15": "0x46b7c"
+        }
+      },
+      "a_aded2_gate": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 446,
+        "xfers": 304,
+        "hits": 6,
+        "first": {
+          "0": "0x44c92",
+          "1": "0x20",
+          "2": "0x4",
+          "3": "0xffffffc7",
+          "4": "0x46b7c",
+          "5": "0xa",
+          "6": "0x2800",
+          "7": "0x2",
+          "8": "0x44c90",
+          "9": "0x46b7c",
+          "10": "0x3faed",
+          "11": "0x0",
+          "12": "0x0",
+          "13": "0x800",
+          "14": "0x46b80",
+          "15": "0x46b7c"
+        }
+      },
+      "a_adf74_guard_unreached": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 477,
+        "xfers": 339,
+        "hits": 0,
+        "first": null
+      },
+      "a_adf62_unreached": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "xfers": 304,
+        "hits": 0,
+        "first": null
+      },
+      "a_adfb4_wait_unreached": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "xfers": 304,
+        "hits": 0,
+        "first": null
+      },
+      "a_adfc2_writer": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "xfers": 304,
+        "hits": 0,
+        "first": null
+      },
+      "a_b81b6_setter": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "xfers": 304,
+        "hits": 0,
+        "first": null
+      },
+      "a_dec6c_setter_caller": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "xfers": 304,
+        "hits": 0,
+        "first": null
+      },
+      "a_805d6_dispatch": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "xfers": 304,
+        "hits": 4,
+        "first": {
+          "0": "0x3f402",
+          "1": "0x3f7c9",
+          "2": "0x0",
+          "3": "0x0",
+          "4": "0x3f018",
+          "5": "0xc000",
+          "6": "0x4000",
+          "7": "0x3",
+          "8": "0x35",
+          "9": "0x3f40e",
+          "10": "0x3f404",
+          "11": "0x3f407",
+          "12": "0xaf61c",
+          "13": "0x4000",
+          "14": "0x4663c",
+          "15": "0x46120"
+        }
+      },
+      "a_8062a_gate": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "xfers": 304,
+        "hits": 16,
+        "first": {
+          "0": "0xb",
+          "1": "0x7",
+          "2": "0x3f861",
+          "3": "0x3f9b0",
+          "4": "0x417f0",
+          "5": "0x3ff66",
+          "6": "0x3f99a",
+          "7": "0x3f755",
+          "8": "0x2",
+          "9": "0x3f40e",
+          "10": "0x3f404",
+          "11": "0x3f407",
+          "12": "0x8223a",
+          "13": "0x4",
+          "14": "0x466d4",
+          "15": "0x46120"
+        }
+      },
+      "a_8062e_call_w2": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "xfers": 304,
+        "hits": 0,
+        "first": null
+      },
+      "a_ded02_setter_caller": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 448,
+        "xfers": 309,
+        "hits": 0,
+        "first": null
+      },
+      "a_80634_skip_w2": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "xfers": 304,
+        "hits": 16,
+        "first": {
+          "0": "0x3f405",
+          "1": "0x7",
+          "2": "0x3f861",
+          "3": "0x3f9b0",
+          "4": "0x417f0",
+          "5": "0x3ff66",
+          "6": "0x3f99a",
+          "7": "0x3f755",
+          "8": "0x2",
+          "9": "0x3f40e",
+          "10": "0x3f404",
+          "11": "0x3f407",
+          "12": "0x8223a",
+          "13": "0x4",
+          "14": "0x466ec",
+          "15": "0x46120"
+        }
+      },
+      "a_af64c_entry": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "xfers": 304,
+        "hits": 0,
+        "first": null
+      },
+      "a_af6b6_writer": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "xfers": 304,
+        "hits": 0,
+        "first": null
+      },
+      "a_b57f8_entry": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "xfers": 304,
+        "hits": 0,
+        "first": null
+      },
+      "a_b65e4_entry": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "xfers": 304,
+        "hits": 0,
+        "first": null
+      },
+      "a_b6664_writer": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 446,
+        "xfers": 304,
+        "hits": 0,
+        "first": null
+      }
+    },
+    "dynamic_dumps": {
+      "m_44c80": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "dumps": [
+          {
+            "addr": "0x44c80",
+            "pc": "0x8195e",
+            "steps": 3277320417,
+            "bytes": "0000000000000000000000000000000020000208000100010202000000000000"
+          }
+        ]
+      },
+      "m_458d0": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "dumps": [
+          {
+            "addr": "0x458d0",
+            "pc": "0x8195e",
+            "steps": 3211676865,
+            "bytes": "00000000000000000004111100000000000080000000000000000000000000000008000000003000000100000000005a00000000050000000007000000000000"
+          }
+        ]
+      },
+      "m_45900": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 446,
+        "dumps": [
+          {
+            "addr": "0x45900",
+            "pc": "0x8195e",
+            "steps": 3228031995,
+            "bytes": "0000000005000000"
+          }
+        ]
+      },
+      "m_3f3f0": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "dumps": [
+          {
+            "addr": "0x3f3f0",
+            "pc": "0x8195e",
+            "steps": 3196821990,
+            "bytes": "0000000000000000000000000000000000020000000000800000000028000000"
+          }
+        ]
+      },
+      "m_3f750": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "dumps": [
+          {
+            "addr": "0x3f750",
+            "pc": "0x8195e",
+            "steps": 3203616453,
+            "bytes": "0000000000020000"
+          }
+        ]
+      },
+      "m_3f2b0": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 446,
+        "dumps": [
+          {
+            "addr": "0x3f2b0",
+            "pc": "0x8195e",
+            "steps": 3210626961,
+            "bytes": "00000000000000000000000040000080"
+          }
+        ]
+      },
+      "m_3f0e0": {
+        "phase": "spi",
+        "error": null,
+        "b_count": 444,
+        "dumps": [
+          {
+            "addr": "0x3f0e0",
+            "pc": "0x8195e",
+            "steps": 3575670862,
+            "bytes": "000ae08a0000000000b0306800000000"
+          }
+        ]
+      }
+    },
+    "d0_g6": {
+      "hits_8195e": 1,
+      "hits_81960": 0,
+      "regs_8195e": {
+        "0": "0x3f40c",
+        "1": "0x0",
+        "2": "0xfffffff3",
+        "3": "0x0",
+        "4": "0x46318",
+        "5": "0x1",
+        "6": "0x4000",
+        "7": "0x2",
+        "8": "0x46318",
+        "9": "0x3f0ea",
+        "10": "0x0",
+        "11": "0x0",
+        "12": "0xffffffd2",
+        "13": "0x300",
+        "14": "0x4631c",
+        "15": "0x46164"
+      }
+    },
+    "d1_writer1_loop": {
+      "ade7e": 1,
+      "adeb6": 7,
+      "aded2": 6,
+      "ae05e": 6
+    },
+    "d2_writer1_unreached": {
+      "a_adf62_unreached": 0,
+      "a_adf74_guard_unreached": 0,
+      "a_adfb4_wait_unreached": 0,
+      "a_adfc2_writer": 0
+    },
+    "d3_44c92_bit7_zero": {
+      "a_b81b6_setter": 0,
+      "a_dec6c_setter_caller": 0,
+      "a_ded02_setter_caller": 0
+    },
+    "d4_writer2_dispatch": {
+      "805d6": 4,
+      "8062a": 16,
+      "8062e": 0,
+      "80634": 16,
+      "af64c": 0,
+      "af6b6": 0
+    },
+    "d5_writer3_zero": {
+      "a_b57f8_entry": 0,
+      "a_b65e4_entry": 0,
+      "a_b6664_writer": 0
+    },
+    "m1_44c92": {
+      "44c90": 32,
+      "44c92": 2,
+      "44c93": 8
+    },
+    "m2_guards": {
+      "458d9": 4,
+      "458d9_bits5_7": 0,
+      "458f0": 0,
+      "458f1": 8
+    },
+    "m3_data_gates": {
+      "3f404": 0,
+      "45900": 0,
+      "3f755": 2,
+      "45902": 0,
+      "3f2bc": 64,
+      "3f0ea": 48
+    },
+    "summary": {
+      "diagnostic_knobs": "R147 G1 + D300_CF=1 + D300_TIMER_TICK=1 (D300_TIMER_MS=2,VEC=0x18,LVL=0x08,MAX=0)",
+      "g6_wait_hits": 1,
+      "g6_return_hits": 0,
+      "writer1_entry_ade7e": 1,
+      "writer1_loop_adeb6": 7,
+      "writer1_gate_aded2": 6,
+      "writer1_loopback_ae05e": 6,
+      "writer1_late_hits": {
+        "a_adf62_unreached": 0,
+        "a_adf74_guard_unreached": 0,
+        "a_adfb4_wait_unreached": 0,
+        "a_adfc2_writer": 0
+      },
+      "setter_44c92_bit7": {
+        "a_b81b6_setter": 0,
+        "a_dec6c_setter_caller": 0,
+        "a_ded02_setter_caller": 0
+      },
+      "writer2_dispatch": {
+        "805d6": 4,
+        "8062a": 16,
+        "8062e": 0,
+        "80634": 16,
+        "af64c": 0,
+        "af6b6": 0
+      },
+      "writer3_hits": {
+        "a_b57f8_entry": 0,
+        "a_b65e4_entry": 0,
+        "a_b6664_writer": 0
+      },
+      "mem": {
+        "44c92": 2,
+        "458d9": 4,
+        "458f0": 0,
+        "458f1": 8,
+        "3f404": 0,
+        "45900": 0,
+        "3f755": 2,
+        "45902": 0,
+        "3f2bc": 64,
+        "3f0ea": 48
+      },
+      "gate_summary": "G6 flag1 0x4000 not set because: writer1 state machine loops at 0xADED0 on [0x44C92]&0x80=0 (bit7 setter 0xB81B6 never called); writer2 dispatcher always skips 0x8062E at 0x8062A because [0x3F404]&0x80=0 and its early compare runtime [0x45900]=0x00 != [0x3F755]=0x02; writer3 caller 0xB57F8 lies downstream of writer1 path and [0x458F0]&0x80=0. Common guard [0x458D9] btsth u4=14 is mask 0xE0 and [0x458D9]=0x04 passes (not a blocker).",
+      "note": "Existing default-off diagnostic combination: R147 A G1 + D300_CF=1 + D300_TIMER_TICK=1. No C/H change, no new env, no RAM write, no fake external event; read-only reglog/dumpmem. Periodic tick is a diagnostic source, not proven natural hardware tick. Not natural linkage."
+    }
+  }
+}

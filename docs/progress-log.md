@@ -1,8 +1,8 @@
-# 进展日志（Round 2–Round 138）
+# 进展日志（Round 2–Round 149）
 
 > 本文存档自 `README.md` 的“最新进展”一节，保留历轮实证细节与子系统专题摘要；当前状态与入口请见根目录 [`README.md`](../README.md)，未决问题以 [`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md) 为准。
 >
-> 阅读提示：目录覆盖 Round 2–27 与早期专题摘要；**Round 28–137 按时间顺序追加在文末**，可用 `grep '^## Round ' docs/progress-log.md` 快速定位。
+> 阅读提示：目录覆盖 Round 2–27 与早期专题摘要；**Round 28–149 按时间顺序追加在文末**，可用 `grep '^## Round ' docs/progress-log.md` 快速定位。
 
 ## 目录
 
@@ -1319,3 +1319,14 @@
 - **结论/边界**：B 默认无内核 tick 使 Task17 停在 `sys_dly_tsk(1)`，是 R147「B 不发 cmd09」之前的真正阻塞；既有默认关 tick 组合下真实 B 固件自然 enqueue cmd09，A G4/G5 自然解除，Task1 进入 `0x818C4` 后停在 **G6 `0x8195E wai_flg(1,0x4000,2)`**（15 s 窗口无写者）。`D300_CF=1` 同时启用 CF/IDE 与 DMAC（可能副作用），周期 tick 为既有默认关诊断源，非自然打通；下一步查 `0xADFC2`/`0xAF6B6`/`0xB6664` 三个写者条件与自然 tick 源。
 - **文档同步**：`README.md`/`README.en.md`/`KNOWN_ISSUES.md`/`docs/README.md`/`results/analysis/README.md` 更新至 Round 148（312 探针 / 302 报告 / `r3_*`–`r148_*` / progress-log 2–148）。
 - **快速验证**：`bash tools/wsl_build.sh`（-Werror）PASS；`--spi-selftest` 30/30 PASS；`--spi-duplex` 默认 PASS（`phase=spi b_count=56 xfers=25 cmd02_windows=2`）；`probe_acpu_uarts.py` 7/7；`probe_r111_tx_irq_spi_gate.py` 11 PASS / 0 FAIL；`audit_assertions.py` 312 探针 0 FAIL / 75 WARN；`audit_boundaries.py` `env_total=593`/`device_vars=261`/`undocumented=87`/`undocumented_device=35`/`undocumented_tooling=52` 不变；上传规则 `check_upload_rules.py` 与 `--mode head` 均 PASS（head 9 文件 0 本地路径）；未跑全量 `gate_all.sh`。
+
+
+## Round 149（2026-12-29，P1 §1）G6 `flag1 0x4000` 三写者前置门：写者1 状态机 `0xADED0` 因 `[0x44C92]` bit7=0 回环，写者2 分派门 `0x8062A` 因 `[0x3F404]` bit7=0 恒跳过，写者3 在写者1 下游且 `[0x458F0]` bit7=0
+
+- **类型**：静态取证 + 既有默认关诊断开关组合反事实（沿用 R147 A 侧诊断 G1 + B 侧 `D300_CF=1`/`D300_TIMER_TICK=1`/`MS=2`/`VEC=0x18`/`LVL=0x08`/`MAX=0`；不改 C/H、不新增环境变量、不写 RAM、不伪造外部事件；只读 reglog/dumpmem；明确为诊断反事实，不计自然打通）。
+- **探针**：`qemu-fr/tools/probe_r149_g6_writer_gates_44c92_3f404_458f0.py` **18 PASS / 0 FAIL**（静态 8 + 动态 9 + 汇总 1）；工件 `results/analysis/artifacts/r149_g6_writer_gates_44c92_3f404_458f0/r149_g6_writer_gates_44c92_3f404_458f0.json`；报告 `results/analysis/r149_g6_writer_gates_44c92_3f404_458f0.md`。
+- **静态**：三写者 `0xADFC2/0xAF6B6/0xB6664` 写前共同守卫 `btsth u4=14,@[0x458D9]`，QEMU `trans_btsth` 掩码 `(u4<<4)&0xFF=0xE0`（bits5–7），不是 bits1–3。写者1 状态机 `0xAD7A0 call→0xADE7E`，循环体 `0xADEB6` 每轮 `wai_flg(10,0x2800,2)` 后在 `0xADECC r0=r8`/`0xADECE r0+=2`/`0xADED0 btsth u4=8,@r0` 测 `[0x44C92]` bit7；不成立经 `0xADED4 r12=0xAE05E`/`0xADED8 jmp` 回环，`0xAE07C` 跳回 `0xADEB6`；`[0x44C92]` bit7 唯一直接置位者 `0xB81B6`（`0xB81BA borh u4=8`），调用点 `0xDEC6C/0xDEC70` 与 `0xDED02/0xDED06`；`0xADE56 borh u4=1` 只置 bit4。写者2 函数 `0xAF64C` 唯一直接调用点 `0x8062E/0x80632`；分派先 `0x8062A btsth u4=8,@r10`→`0x8062C beq→0x80634`；函数入口 `0xAF65E/0xAF664` 比较 `[0x45900]` 与 `[0x3F755]`，`0xAF666 bne` 早退。写者3 函数 `0xB65E4` 唯一直接调用点 `0xB5818/0xB581C`（函数 `0xB57F8`），而 `0xB57F8` 直接调用点仅 `0xADF30/0xAE010`（都在写者1 后段）；函数入口 `0xB65F8 btsth u4=8,@[0x458F0]` 失败经 `0xB6670` 清 `[0x45902]=0` 并 ret。
+- **动态（15 s，并发 4，只读 reglog/dumpmem）**：G6 `0x8195E=1`（r5=1/r6=0x4000/r7=2）、`0x81960=0`。写者1：`0xADE7E=1`、`0xADEB6=7`、`0xADED2=6`、`0xAE05E=6`，`0xADF62/0xADF74/0xADFB4/0xADFC2` 全 0；`0xB81B6`=0、`0xDEC6C=0`、`0xDED02=0`；转储 `[0x44C90..93]=0x20/0x02/0x08` → `[0x44C92]` bit7=0。写者2：`0x805D6=4`、`0x8062A=16`、`0x8062E=0`、`0x80634=16`、`0xAF64C=0`、`0xAF6B6=0`；转储 `[0x3F404]=0x00`（bit7=0）、`[0x45900]=0x00 != [0x3F755]=0x02`。写者3：`0xB57F8=0`、`0xB65E4=0`、`0xB6664=0`；转储 `[0x458D9]=0x04`（`&0xE0=0` 守卫放行）、`[0x458F0]=0x00`（bit7=0）、`[0x458F1]=0x08`、`[0x45902]=0`、`[0x3F2BC]=0x40`、`[0x3F0EA]=0x30`。
+- **结论/边界**：R148 的三个 `flag1 0x4000` 写者 0 命中已拆到前置门——共同守卫实际放行；写者1 状态机运行但卡 `[0x44C92]` bit7=0，唯一 setter/callers 0 命中；写者2 被 `[0x3F404]` bit7=0 分派门恒跳过且入口比较不等；写者3 在写者1 下游且入口门 `[0x458F0]` bit7=0。`D300_CF=1` 同时启用 CF/IDE 与 DMAC（可能副作用），周期 tick 为既有默认关诊断源，非自然打通；下一步查 `[0x44C92]` bit7（`0xDEC6C/0xDED02` 上游）、`[0x3F404]` bit7 候选 setter `0xAE156`、`[0x458F0]` bit7 候选 setter `0xB6560`。
+- **文档同步**：`README.md`/`README.en.md`/`KNOWN_ISSUES.md`/`docs/README.md`/`results/analysis/README.md` 更新至 Round 149（313 探针 / 303 报告 / `r3_*`–`r149_*` / progress-log 2–149）。
+- **快速验证**：构建 PASS（QEMU 8.2.9）；--spi-selftest 30/30；--spi-duplex 默认 PASS（phase=spi b_count=56 xfers=25 cmd02_windows=2）；probe_acpu_uarts 7/7；probe_r111_tx_irq_spi_gate 11 PASS/0 FAIL；audit_assertions PASS（313 探针 / 77 WARN）；audit_boundaries env_total=593/device_vars=261/undocumented=87；上传规则 normal/head PASS。
