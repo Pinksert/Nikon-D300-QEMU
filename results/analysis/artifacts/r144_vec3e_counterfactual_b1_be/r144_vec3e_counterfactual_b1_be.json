@@ -1,0 +1,363 @@
+{
+  "round": 144,
+  "source": "user continuation '继续推进双固件联动' on KNOWN_ISSUES.md §1 P1; read-only static + default-off diagnostic counterfactual; no C/H change",
+  "summary": "R143 located the dispatcher of slot 0x3F0E4 at A vec0x3E ISR 0x8129C gated by [0xB1]. R144 decodes gate masks: ch0 slot 0x3F0E0 requires bit6&bit4 then clears bit6; ch1 slot 0x3F0E4 requires bit7&bit5 then clears bit7. Among inventoried [0xB1] RMW sites, firmware only clears bit7 (init 0xA8290; ISR 0x812E6) and sets/clears bit5/bit1 (cb_SH 0xA9330 borh #2 / 0xA9336 borl #2); no firmware site sets bit7 -> bit7 is an external hardware event status bit, bit5 is enable. Using existing default-off diagnostic knobs (inject-on-pc=0xCE136, inject-on-pc-vec=0x3E, inject-level=0x1E, inject-set-addr=0xB0, inject-set-mask=0x00A0) with zero-knob A/B bridge: negative (no set mask) vec0x3E is accepted once but [0xB1]=0x22 bit7=0 rejects, 0x812F0 0 hits and bridge stays phase=spi; positive logs 0xB0 0x0022->0x00A2, accepts vec0x3E once, 0x8129C=1, 0x812F0=1 (r0=0xA92E8, r8=0x3F0E4), callback 0xA92E8=1, 0xA9320=1 writes slot 0x3F0E4=0xA9616, then 0xA9348 poll loop (lduh [0xBE]) hits 64 (reglog-max=64) and bridge stalls at phase=c01 b_count<=2; baseline no injection: 0xA9348=0, phase=spi. Thus synthetic vec0x3E reaches and runs cb_SH, but cb_SH immediately blocks polling [0xBE]; Task6 flag4 0x780 is not released. Boundary: counterfactual diagnostic, not natural linkage.",
+  "passed": 12,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态 S0：vec0x3E ISR 双通道门语义 = 通道0([B1] bit6&bit4→清 bit6→0x812CC 调 0x3F0E0)；通道1([B1] bit7&bit5→清 bit7→0x812F0 调 0x3F0E4)；任一条件缺失走 0x812D2/0x812F6",
+      "pass": true,
+      "detail": "{\"s0\": \"gate\"}"
+    },
+    {
+      "name": "静态 S1：cb_SH 0xA92E8 先用 0xA9318/0xA931C/0xA9320 把槽 0x3F0E4 改写为 0xA9616；随后 0xA9348 lduh r0,[r8=0xBE]（r8 由 0xA92EC 载入）→ 0xA9354 blt 回边 0xA9348 → 若 [0xBE] 的换算比较不过则原地自旋，出口 0xA9356→…→0xA93A8/0xA93AA ldm1",
+      "pass": true,
+      "detail": "{\"loop_target\": \"0xa9348\"}"
+    },
+    {
+      "name": "静态 S2：已盘点的 [0xB1] RMW 站点（init 0xA8270、cb_SH 0xA92E8、cb25 0xA93AE、cb11 0xA9560/0xA95F2）中，唯一置位是 cb_SH 0xA9330 borh #2 / 0xA9336 borl #2 → bit5/bit1；bit7 只见清除（init 0xA8290 bandh #7 与 ISR 0x812E6 bandh #7），无固件站点置 bit7 → [0xB1].bit7 是外部硬件事件状态位、bit5 是使能位",
+      "pass": true,
+      "detail": "{\"b1_mods\": [[\"0xa8290\", \"bandh\", \"clear bit7\", \"clear_mask=0x80\"], [\"0xa8296\", \"bandh\", \"clear bit5\", \"clear_mask=0x20\"], [\"0xa829a\", \"bandl\", \"clear bit1\", \"clear_mask=0x02\"], [\"0xa930c\", \"bandh\", \"clear bit5\", \"clear_mask=0x20\"], [\"0xa9312\", \"bandl\", \"clear bit1\", \"clear_mask=0x02\"], [\"0xa9330\", \"borh\", \"set bit5\", \"set_mask=0x20\"], [\"0xa9336\", \"borl\", \"set bit1\", \"set_mask=0x02\"], [\"0xa938e\", \"bandh\", \"clear bit5\", \"clear_mask=0x20\"], [\"0xa9392\", \"bandl\", \"clear bit1\", \"clear_mask=0x02\"], [\"0xa93d4\", \"bandh\", \"clear bit5\", \"clear_mask=0x20\"], [\"0xa93da\", \"bandl\", \"clear bit1\", \"clear_mask=0x02\"], [\"0xa9570\", \"bandh\", \"clear bit5\", \"clear_mask=0x20\"], [\"0xa9574\", \"bandl\", \"clear bit1\", \"clear_mask=0x02\"], [\"0xa95fa\", \"bandh\", \"clear bit5\", \"clear_mask=0x20\"], [\"0xa95fe\", \"bandl\", \"clear bit1\", \"clear_mask=0x02\"]]}"
+    },
+    {
+      "name": "纯函数 S3：btsth/bandh/borh/borl 掩码与门判定——[B1]=0x22 时 ch0/ch1 均不触发；16 位大端 0xB0 |= 0x00A0 得 0x00A2 → [B1]=0xA2 时 ch1(bit7&bit5) 触发、ch0 不触发；mask=0 阴性保持 0x0022/0x22",
+      "pass": true,
+      "detail": "{\"22\": {\"bit6\": false, \"bit4\": false, \"bit7\": false, \"bit5\": true}, \"A2\": {\"bit6\": false, \"bit4\": false, \"bit7\": true, \"bit5\": true}}"
+    },
+    {
+      "name": "动态 D0 阴性对照：0xCE136 单次合成 vec0x3E 被受理 1 次（ret=0xCE138→0x8129C，[0xB1] 保持 0x22 不置 bit7）；0x812F0（槽 0x3F0E4 call）0 命中；桥 phase=spi b_count=123 → 门控必要",
+      "pass": true,
+      "detail": "{\"ack\": 1, \"ev\": 0, \"hits\": 0, \"phase\": \"spi\", \"b_count\": 123, \"xfers\": 110, \"cmd02\": 2}"
+    },
+    {
+      "name": "动态 D1 阳性：0xCE136 单次合成 vec0x3E + inject-set 0xB0|=0x00A0（事件位日志 0x000000b0: 0x0022 -> 0x00a2）→ 受理 vec0x3E → 0x8129C 命中 1 次",
+      "pass": true,
+      "detail": "{\"ack\": 1, \"ev\": \"FR: 事件位 0x000000b0: 0x0022 -> 0x00a2（16位大端写，steps=2982962676）\", \"hits\": 1}"
+    },
+    {
+      "name": "动态 D2 阳性：0x812F0（槽 0x3F0E4 间接 call）命中 1 次，r0=0xA92E8 / r8=0x3F0E4 / r4=0x3F0E0 → ISR 第二分支把 0x3F0E4 当前回调 0xA92E8 调入",
+      "pass": true,
+      "detail": "{\"hits\": 1, \"r0\": \"0xa92e8\", \"r8\": \"0x3f0e4\"}"
+    },
+    {
+      "name": "动态 D3 阳性：回调入口 0xA92E8 命中 1 次（r0=0xA92E8）→ 合成 vec0x3E 事件完成 ISR→槽→回调派发",
+      "pass": true,
+      "detail": "{\"hits\": 1, \"r0\": \"0xa92e8\"}"
+    },
+    {
+      "name": "动态 D4 阳性：0xA9320 命中 1 次，r0=0xA9616 / r12=0x3F0E4 → 回调在轮询 [0xBE] 前先把槽 0x3F0E4 改写为 0xA9616；同拍 r8=0xBE / r9=0xB0 / r10=0x560 / r11=0x45625",
+      "pass": true,
+      "detail": "{\"hits\": 1, \"r0\": \"0xa9616\", \"r12\": \"0x3f0e4\", \"r8\": \"0xbe\"}"
+    },
+    {
+      "name": "动态 D5 阳性：0xA9348（[0xBE] 轮询环头）在 reglog-max=64 下饱和命中 64 次，每次 r8=0xBE / r13=0x7A2 / r4=0；同轮 phase=c01 b_count=1（桥不再推进 SPI）→ 回调在无 [0xBE] 硬件数据时原地自旋",
+      "pass": true,
+      "detail": "{\"hits\": 64, \"phase\": \"c01\", \"b_count\": 1, \"first\": {\"0\": \"0x0\", \"1\": \"0xffff\", \"2\": \"0x1ca8\", \"3\": \"0x4e73\", \"4\": \"0x0\", \"5\": \"0x406\", \"6\": \"0x400\", \"7\": \"0x2\", \"8\": \"0xbe\", \"9\": \"0xb0\", \"10\": \"0x560\", \"11\": \"0x45625\", \"12\": \"0x3f0e4\", \"13\": \"0x7a2\", \"14\": \"0x462f0\", \"15\": \"0x46118\"}}"
+    },
+    {
+      "name": "动态 D6 基线：不加任何注入，0xA9348 0 命中；桥 phase=spi b_count=127 xfers=114 → 自旋环与 c01 停滞均由合成 vec0x3E 事件引入",
+      "pass": true,
+      "detail": "{\"hits\": 0, \"phase\": \"spi\", \"b_count\": 127, \"xfers\": 114}"
+    },
+    {
+      "name": "汇总：vec0x3E 事件门控（bit7=0 拒绝 0/bit7&bit5=1 放行 1）→ 槽 0x3F0E4 call 1 → 回调 0xA92E8 1 → 槽改写 0xA9616 1 → [0xBE] 轮询环 64 饱和；基线 0 命中 → R143 的缺口是事件源；补上 vec0x3E/[0xB1].bit7 后下一阻塞点是回调对 [0xBE] 的硬件数据等待",
+      "pass": true,
+      "detail": "{\"hits_a9348\": 64, \"phase\": \"c01\", \"b_count\": 1, \"xfers\": 0, \"first\": {\"0\": \"0x0\", \"1\": \"0xffff\", \"2\": \"0x1ca8\", \"3\": \"0x4e73\", \"4\": \"0x0\", \"5\": \"0x406\", \"6\": \"0x400\", \"7\": \"0x2\", \"8\": \"0xbe\", \"9\": \"0xb0\", \"10\": \"0x560\", \"11\": \"0x45625\", \"12\": \"0x3f0e4\", \"13\": \"0x7a2\", \"14\": \"0x462f0\", \"15\": \"0x46118\"}}"
+    }
+  ],
+  "data": {
+    "s0_gate": {
+      "ch0": {
+        "condition_bits": [
+          "bit6(0x40)",
+          "bit4(0x10)"
+        ],
+        "btsth_pcs": [
+          "0x812B2",
+          "0x812BA"
+        ],
+        "clear_keep_mask": "0xBF",
+        "call": "0x812CC"
+      },
+      "ch1": {
+        "condition_bits": [
+          "bit7(0x80)",
+          "bit5(0x20)"
+        ],
+        "btsth_pcs": [
+          "0x812D6",
+          "0x812DE"
+        ],
+        "clear_keep_mask": "0x7F",
+        "call": "0x812F0"
+      },
+      "miss_targets": {
+        "ch1_entry": "0x812D2",
+        "epilogue": "0x812F6"
+      }
+    },
+    "s1_callback": {
+      "slot_rewrite": [
+        "0xA9318 -> r0=0xA9616",
+        "0xA931C -> r12=0x3F0E4",
+        "0xA9320 st [r12]"
+      ],
+      "be_port_load": "0xA92EC ldi 190=0xBE -> r8",
+      "poll_loop": {
+        "head": "0xA9348 lduh r0,[r8]",
+        "backedge": "0xA9354 blt -> 0xA9348",
+        "threshold_constant": "0xA9356 ldi #6"
+      },
+      "return": "0xA93A8 ld / 0xA93AA ldm1"
+    },
+    "s2_b1_rmw": [
+      [
+        "0xa8290",
+        "bandh",
+        "clear bit7",
+        "clear_mask=0x80"
+      ],
+      [
+        "0xa8296",
+        "bandh",
+        "clear bit5",
+        "clear_mask=0x20"
+      ],
+      [
+        "0xa829a",
+        "bandl",
+        "clear bit1",
+        "clear_mask=0x02"
+      ],
+      [
+        "0xa930c",
+        "bandh",
+        "clear bit5",
+        "clear_mask=0x20"
+      ],
+      [
+        "0xa9312",
+        "bandl",
+        "clear bit1",
+        "clear_mask=0x02"
+      ],
+      [
+        "0xa9330",
+        "borh",
+        "set bit5",
+        "set_mask=0x20"
+      ],
+      [
+        "0xa9336",
+        "borl",
+        "set bit1",
+        "set_mask=0x02"
+      ],
+      [
+        "0xa938e",
+        "bandh",
+        "clear bit5",
+        "clear_mask=0x20"
+      ],
+      [
+        "0xa9392",
+        "bandl",
+        "clear bit1",
+        "clear_mask=0x02"
+      ],
+      [
+        "0xa93d4",
+        "bandh",
+        "clear bit5",
+        "clear_mask=0x20"
+      ],
+      [
+        "0xa93da",
+        "bandl",
+        "clear bit1",
+        "clear_mask=0x02"
+      ],
+      [
+        "0xa9570",
+        "bandh",
+        "clear bit5",
+        "clear_mask=0x20"
+      ],
+      [
+        "0xa9574",
+        "bandl",
+        "clear bit1",
+        "clear_mask=0x02"
+      ],
+      [
+        "0xa95fa",
+        "bandh",
+        "clear bit5",
+        "clear_mask=0x20"
+      ],
+      [
+        "0xa95fe",
+        "bandl",
+        "clear bit1",
+        "clear_mask=0x02"
+      ]
+    ],
+    "s3_pure": {
+      "gate_0x22": {
+        "bit6": false,
+        "bit4": false,
+        "bit7": false,
+        "bit5": true
+      },
+      "gate_0xA2": {
+        "bit6": false,
+        "bit4": false,
+        "bit7": true,
+        "bit5": true
+      },
+      "poke_0022_or_A0": [
+        "0x00A2",
+        "0xA2"
+      ]
+    },
+    "d0_gate_off": {
+      "ack": 1,
+      "ev": 0,
+      "hits_812f0": 0,
+      "phase": "spi",
+      "b_count": 123,
+      "xfers": 110,
+      "cmd02": 2,
+      "ack_first": "FR: 受理中断 vec=0x3E lvl=30 ret=0x000ce138 -> 0x0008129c（steps=4504398487）"
+    },
+    "d1_isr_entry": {
+      "ack": 1,
+      "ev_first": "FR: 事件位 0x000000b0: 0x0022 -> 0x00a2（16位大端写，steps=2982962676）",
+      "hits_8129c": 1,
+      "first": {
+        "0": "0x0",
+        "1": "0x1e",
+        "2": "0x1ca8",
+        "3": "0x4e73",
+        "4": "0x48",
+        "5": "0x4",
+        "6": "0x400",
+        "7": "0x2",
+        "8": "0x524",
+        "9": "0x40118",
+        "10": "0x42328",
+        "11": "0x527",
+        "12": "0x526",
+        "13": "0x40704",
+        "14": "0x462f0",
+        "15": "0x46144"
+      }
+    },
+    "d2_slot_call": {
+      "hits_812f0": 1,
+      "first": {
+        "0": "0xa92e8",
+        "1": "0x1e",
+        "2": "0x1ca8",
+        "3": "0x4e73",
+        "4": "0x3f0e0",
+        "5": "0x4",
+        "6": "0x400",
+        "7": "0x2",
+        "8": "0x3f0e4",
+        "9": "0x40118",
+        "10": "0x42328",
+        "11": "0x527",
+        "12": "0x526",
+        "13": "0x40704",
+        "14": "0x462f0",
+        "15": "0x4612c"
+      }
+    },
+    "d3_callback_entry": {
+      "hits_a92e8": 1,
+      "first": {
+        "0": "0xa92e8",
+        "1": "0x1e",
+        "2": "0x1ca8",
+        "3": "0x4e73",
+        "4": "0x3f0e0",
+        "5": "0x4",
+        "6": "0x400",
+        "7": "0x2",
+        "8": "0x3f0e4",
+        "9": "0x40118",
+        "10": "0x42328",
+        "11": "0x527",
+        "12": "0x526",
+        "13": "0x40704",
+        "14": "0x462f0",
+        "15": "0x4611c"
+      }
+    },
+    "d4_slot_rewrite": {
+      "hits_a9320": 1,
+      "first": {
+        "0": "0xa9616",
+        "1": "0x1e",
+        "2": "0x1ca8",
+        "3": "0x4e73",
+        "4": "0x1",
+        "5": "0x406",
+        "6": "0x400",
+        "7": "0x2",
+        "8": "0xbe",
+        "9": "0xb0",
+        "10": "0x560",
+        "11": "0x45625",
+        "12": "0x3f0e4",
+        "13": "0x40704",
+        "14": "0x462f0",
+        "15": "0x46118"
+      }
+    },
+    "d5_be_spin": {
+      "hits_a9348": 64,
+      "phase": "c01",
+      "b_count": 1,
+      "xfers": 0,
+      "first": {
+        "0": "0x0",
+        "1": "0xffff",
+        "2": "0x1ca8",
+        "3": "0x4e73",
+        "4": "0x0",
+        "5": "0x406",
+        "6": "0x400",
+        "7": "0x2",
+        "8": "0xbe",
+        "9": "0xb0",
+        "10": "0x560",
+        "11": "0x45625",
+        "12": "0x3f0e4",
+        "13": "0x7a2",
+        "14": "0x462f0",
+        "15": "0x46118"
+      }
+    },
+    "d6_baseline": {
+      "hits_a9348": 0,
+      "phase": "spi",
+      "b_count": 127,
+      "xfers": 114,
+      "cmd02": 2
+    },
+    "summary": {
+      "negative_gate_ack": 1,
+      "negative_gate_slot_hits": 0,
+      "positive_isr_hits": 1,
+      "positive_slot_hits": 1,
+      "positive_callback_hits": 1,
+      "positive_rewrite_hits": 1,
+      "positive_be_spin_hits": 64,
+      "baseline_be_spin_hits": 0,
+      "note": "diagnostic counterfactual via existing default-off fr-cpu injection knobs; no C/H change; not a natural QEMU hardware model and not counted as natural linkage"
+    }
+  }
+}
