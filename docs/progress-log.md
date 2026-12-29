@@ -1,8 +1,8 @@
-# 进展日志（Round 2–Round 136）
+# 进展日志（Round 2–Round 137）
 
 > 本文存档自 `README.md` 的“最新进展”一节，保留历轮实证细节与子系统专题摘要；当前状态与入口请见根目录 [`README.md`](../README.md)，未决问题以 [`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md) 为准。
 >
-> 阅读提示：目录覆盖 Round 2–27 与早期专题摘要；**Round 28–136 按时间顺序追加在文末**，可用 `grep '^## Round ' docs/progress-log.md` 快速定位。
+> 阅读提示：目录覆盖 Round 2–27 与早期专题摘要；**Round 28–137 按时间顺序追加在文末**，可用 `grep '^## Round ' docs/progress-log.md` 快速定位。
 
 ## 目录
 
@@ -1192,3 +1192,13 @@
 - **合并**：`b3000112-diff-audit.md` 合并入 `cf-fw-update-chain.md` 附录 A（同时修复 4 处字面量 `\n` 换行）；`NO_LOCAL_PATHS.md` 合并入 `UPLOAD_RULES.md`「规定 2 完整口径」；`expeed-blocker.md` 与 `transition-plan.md` 合并为 `docs/archive/early-design-notes.md`。
 - **索引**：重写 `docs/README.md` 为「活跃文档 / 历史归档 / 相关入口」三段，补列 `d300-open-source-references.md`、`ghidra-reconstruction.md`、`progress-log.md`、`UPLOAD_RULES.md`；`progress-log.md` 标题更新为 Round 2–136 并补阅读提示；根目录 `README.md` / `README.en.md` 文档索引与状态段同步。
 - **引用更新**：`data/README.md`、`qemu-fr/docs/realos-dispatch.md`、`scripts/check-oracle-frozen.sh`、`qemu-fr/tools/check_upload_rules.py`、`qemu-fr/tools/clean_gate_cache.sh` 及本文件历史条目统一指向合并后的规范/归档文件。
+
+## Round 137（2026-12-29，P1 §1 / §2）用户附件 B 侧 `cmd 0x09` 发送链与 ROM base 核验 + `[0x9F59705A]` 写者取证
+
+- **类型**：纯取证（未改 C/H、未新增环境变量、默认路径逐字节零改动、不伪造外设事件）；沿用既有默认关只读 `fr-cpu.reglog-on-pc` / `fr-cpu.stw-*`；未引入新的外部开源项目。
+- **探针**：`qemu-fr/tools/probe_r137_cmd09_enqueue_705a.py` **15 PASS / 0 FAIL**（静态/纯函数 11 + 动态 4）。
+- **产物**：`results/analysis/artifacts/r137_cmd09_enqueue_705a/r137_cmd09_enqueue_705a.json`；报告 `results/analysis/r137_cmd09_enqueue_705a.md`。
+- **静态/纯函数**：S0 `nikon_d300.c` 的 `D300B_ROM_BASE=0x00040000`/`D300B_ROM_SIZE=0x00700000` 与 `0x40492→0x492`、`0x12E6F8→0xEE6F8`、`0x19EA1E→0x15EA1E`、`0x208A22→0x1C8A22` 偏移一致；S1 `0x40492` = `ldi:32 #0x68000114,r12` + `ret:d` 延迟槽 `ld r12,r4`；S2 `0x12E6F8` 入队原语（`0xC*r4` 索引 `0x9F58D508`、在队 `btsth #8`、`0x12E728 call:d 0x124F5A`、`borh #4` 重发、`ret:d`）；S3 `0x19EA1E` 内 `0x12E6F8` 恰 2 处 ldi（`0x19EAA0/0x19EB58`）→ call `0x19EAA6/0x19EB5E`，延迟槽 `ldi:8 #0x9,r4`（cmd 0x09）/`ldi:8 #0xB,r4`（cmd 0x0B），含 `[0x9F58D098]&8`、`0x40492`、`0x9F58D45D` 6B 比较、`#0x32` 超时、`[0x9F5A321D]` 变化门；S4 调用者 ldi PC `0x1383A6/0x1384FC`、真实 call PC `0x1383AC/0x138502`；S5 `0x1384D6` 的 3 处 rel12 调用点 `0x137E9C/0x138200/0x13823C`；S6 `0x208A22` 体（`0x40492`×2、`sys_clr_flg(10,0xFFFFFEFF)`、`0x208A84 call:d 0x12E6F8`、`0x1F4` 500 ms 轮询、`ret`）与 5 处 ldi PC `0x20F8DE/0x21D60C/0x21F5AC/0x228E8A/0x228EAE` → call PC `0x20F8E4/0x21D612/0x21F5B2/0x228E90/0x228EB4`；S7 `[0x9F59705A]` 10 处 ldi 指令 PC 为附件地址-2：`0x12EE16/0x138230/0x1382F6/0x138642/0x21810A/0x21812E/0x2182E4/0x218374/0x218522/0x242C94`；S8 5 处直接字节写（`0x12EE1C/0x2182EA/0x21837C/0x21852C/0x242C9A`）前置 `ldi:8 #0,r0` 全写 0，其余 5 处只读；S9 `0x1FC94A` 只写 `0x9F597059`、`0x242CA0/0x242CB6` 的 `[r10]` 为序言 `0x242BA8 ldi:32 #0x9F595AAC,r10` 所指字节（改 bit2-3），均非 705A 写者；S10 五个纯函数含反例非恒真。
+- **动态（真实双机方案 B 38 s ×3，B 侧只读 reglog+stw）**：D0 阳性对照 `reglog 0x12E6F8` 6 次（r4 集合 `0x1,0x7,0x29,0x5,0x45,0xB`，无 0x9）、`phase=spi b_count=375`；D1 `reglog 0x19EA1E` 0 次；D2 `reglog 0x208A22` 0 次；三轮 `stw 0x9F59705A len1` 均仅 `pc=0x40384 addr=0x9F597058 size=4 new=0 steps=75419` 的开机 4B 零写，无任何 705A 非零写 → 38 s 窗口内 705A 不是 cmd 0x09 未触发的置位阻塞，附件所指 10 个引用地址不能提供置 1 源；剩余缺口转向到达 `0x1384D6`/`0x1383A6` 入口与 `0x19EA1E` 内 `[0x9F58D098]&8`/tick 超时条件。
+- **快速验证**：`bash tools/wsl_build.sh`（-Werror）通过；`--spi-selftest` 30/30；`--spi-duplex` 默认 PASS；`probe_acpu_uarts.py` 7/7；`audit_assertions.py` 301 探针 0 FAIL / 75 WARN；`audit_boundaries.py` 不变；文档相对链接 0 缺失。未跑全量 `gate_all.sh`。
+

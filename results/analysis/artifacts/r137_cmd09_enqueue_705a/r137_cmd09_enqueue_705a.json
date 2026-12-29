@@ -1,0 +1,269 @@
+{
+  "round": 137,
+  "source": "user attachment b_cmd09_and_rombase_analysis.md (baseline 71101b7) + KNOWN_ISSUES.md §1 P1 cmd 0x09 / §2 gate 705A",
+  "summary": "Verified D300B_ROM_BASE=0x40000 and file offsets; 0x12E6F8 is B->A queue enqueue (0x9F58D508+0xC*r4, 0x124F5A) per R52/R57/R108; 0x19EA1E has two 0x12E6F8 calls: 0x19EAA6 delay-slot r4=9 (cmd09) and 0x19EB5E delay-slot r4=0xB (state-change cmd 0x0B), plus [0x9F58D098]&8 guard, 0x40492 tick, 6-byte compare 0x9F58D45D, 0x32 timeout; its callers are ldi PCs 0x1383A6/0x1384FC, actual call PCs 0x1383AC/0x138502; 0x1384D6 rel12 callers 0x137E9C/0x138200/0x13823C confirmed. 0x208A22 has 0x40492 x2, sys_clr_flg(10,0xFFFFFEFF), 0x208A84 call 0x12E6F8, 500ms poll; its five ldi refs are 0x20F8DE/0x21D60C/0x21F5AC/0x228E8A/0x228EAE, actual calls +6 (attachment listed first four ldi PCs and last call PC). [0x9F59705A] ten attachment addresses are ldi operand field addresses (insn PC+2): actual PCs are 0x12EE16/0x138230/0x1382F6/0x138642/0x21810A/0x21812E/0x2182E4/0x218374/0x218522/0x242C94; five direct byte stores all write zero (preceded by ldi #0,r0), other five read only; 0x1FC94A writes adjacent 0x9F597059; 0x242CB6 writes [r10]=0x9F595AAC not 705A. Runtime plan B 38s: positive control reglog 0x12E6F8 hits nonzero without r4=9; 0x19EA1E and 0x208A22 0 hits; stw 0x9F59705A sees only boot 0x40384 4-byte zero write to 0x9F597058 in all three runs -> 705A never set nonzero in the 38s window; all direct writers are clears.",
+  "passed": 15,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "静态 S0：nikon_d300.c D300B_ROM_BASE=0x00040000 / D300B_ROM_SIZE=0x00700000；四个对象文件偏移 0x492/0xEE6F8/0x15EA1E/0x1C8A22 与附件一致",
+      "pass": true,
+      "detail": "{\"c_base\": true, \"c_size\": true, \"pre_4_lsb\": true, \"offsets\": {\"0x40492\": \"0x492\", \"0x12E6F8\": \"0xee6f8\", \"0x19EA1E\": \"0x15ea1e\", \"0x208A22\": \"0x1c8a22\"}}"
+    },
+    {
+      "name": "静态 S1：0x40492 = ldi:32 #0x68000114,r12 + ret:d 延迟槽 ld r12,r4（读 32 位计数）",
+      "pass": true,
+      "detail": "{\"lines\": [\"00040492  9f8c68000114   ldi:32   #0x68000114, r12\", \"00040498  9f20           ret:d    \", \"0004049A  04c4           ld       r12, r4\"]}"
+    },
+    {
+      "name": "静态 S2：0x12E6F8 体含 0xC*r4 项索引(0x9F58D508)/在队 bit3/0x124F5A 入队调用/重发 bit2/ret，是 Round 52/57/108 的 B→A 入队原语",
+      "pass": true,
+      "detail": "{\"miss\": [], \"call_124f5a\": \"0012E728  9f1c           call:d   r12\"}"
+    },
+    {
+      "name": "静态 S3：0x19EA1E 内 0x12E6F8 恰 2 处 ldi（0x19EAA0/0x19EB58）→ call 0x19EAA6/0x19EB5E，延迟槽分别 ldi #9,r4（cmd 0x09）与 ldi #0xB,r4（cmd 0x0B）；含 [0x9F58D098]&8 守卫、0x40492 tick、0x9F58D45D 六字节比较、#0x32 超时、[0x9F5A321D] 变化门",
+      "pass": true,
+      "detail": "{\"refs\": [\"0x19eaa0\", \"0x19eb58\"], \"calls\": [{\"ldi\": \"0x19eaa0\", \"call\": \"0x19eaa6\", \"delay\": \"0019EAA8  c094           ldi:8    #0x9, r4\", \"ok\": true}, {\"ldi\": \"0x19eb58\", \"call\": \"0x19eb5e\", \"delay\": \"0019EB60  c0b4           ldi:8    #0xB, r4\", \"ok\": true}], \"markers_miss\": []}"
+    },
+    {
+      "name": "静态 S4：0x19EA1E 全镜像 ldi:32 引用恰 2 处 0x1383A6/0x1384FC；真实 call PC 为 0x1383AC/0x138502（附件列的是 ldi PC）",
+      "pass": true,
+      "detail": "{\"ldi\": [\"0x1383a6\", \"0x1384fc\"], \"calls\": [\"0x1383ac\", \"0x138502\"]}"
+    },
+    {
+      "name": "静态 S5：0x1384D6 全镜像 rel12 调用点恰 3 处 0x137E9C/0x138200/0x13823C（与附件一致）",
+      "pass": true,
+      "detail": "[\"0x137e9c\", \"0x138200\", \"0x13823c\"]"
+    },
+    {
+      "name": "静态 S6：0x208A22 体含 0x40492×2、sys_clr_flg(10,0xFFFFFEFF)、0x208A84 调 0x12E6F8、500ms(0x1F4) 轮询、ret；5 处 ldi 引用 0x20F8DE/0x21D60C/0x21F5AC/0x228E8A/0x228EAE，真实 call PC 均 +6（附件第 5 列误写为 0x228EB4 call PC）",
+      "pass": true,
+      "detail": "{\"markers_miss\": [], \"ldi\": [\"0x20f8de\", \"0x21d60c\", \"0x21f5ac\", \"0x228e8a\", \"0x228eae\"], \"calls\": [\"0x20f8e4\", \"0x21d612\", \"0x21f5b2\", \"0x228e90\", \"0x228eb4\"]}"
+    },
+    {
+      "name": "静态 S7：0x9F59705A 的 10 处 ldi:32 指令 PC 恰为附件地址-2（附件列的是操作数字段 PC+2）；经典修正函数 operand_to_insn_pc 还原全部 10 处",
+      "pass": true,
+      "detail": "{\"refs\": [\"0x12ee16\", \"0x138230\", \"0x1382f6\", \"0x138642\", \"0x21810a\", \"0x21812e\", \"0x2182e4\", \"0x218374\", \"0x218522\", \"0x242c94\"], \"ops\": [\"0x12ee18\", \"0x138232\", \"0x1382f8\", \"0x138644\", \"0x21810c\", \"0x218130\", \"0x2182e6\", \"0x218376\", \"0x218524\", \"0x242c96\"], \"stores\": [\"0x12ee16\", \"0x2182e4\", \"0x218374\", \"0x218522\", \"0x242c94\"], \"store_vals\": [0, 0, 0, 0, 0], \"reads\": [\"0x138230\", \"0x1382f6\", \"0x138642\", \"0x21810a\", \"0x21812e\"]}"
+    },
+    {
+      "name": "静态 S8：705A 直接字节写恰 5 处 0x12EE1C/0x2182EA/0x21837C/0x21852C/0x242C9A，前置 ldi #0,r0 全写 0；其余 5 处 0x138236/0x1382FC/0x138648/0x218110/0x218134 为读/指针使用",
+      "pass": true,
+      "detail": "{\"refs\": [\"0x12ee16\", \"0x138230\", \"0x1382f6\", \"0x138642\", \"0x21810a\", \"0x21812e\", \"0x2182e4\", \"0x218374\", \"0x218522\", \"0x242c94\"], \"ops\": [\"0x12ee18\", \"0x138232\", \"0x1382f8\", \"0x138644\", \"0x21810c\", \"0x218130\", \"0x2182e6\", \"0x218376\", \"0x218524\", \"0x242c96\"], \"stores\": [\"0x12ee16\", \"0x2182e4\", \"0x218374\", \"0x218522\", \"0x242c94\"], \"store_vals\": [0, 0, 0, 0, 0], \"reads\": [\"0x138230\", \"0x1382f6\", \"0x138642\", \"0x21810a\", \"0x21812e\"]}"
+    },
+    {
+      "name": "静态 S9：0x1FC94A 与 0x24330E 的写目标是 0x9F597059（非 705A）；0x242CA0/0x242CB6 的 [r10] 实为序言 0x242BA8 装载的 0x9F595AAC（改其 bit2-3），不是 705A 写者",
+      "pass": true,
+      "detail": "{\"7059_refs\": [\"0x1fc940\", \"0x1fcabc\", \"0x1fcba0\", \"0x242ca4\", \"0x2432da\"], \"1fc94a\": \"001FC94A  16c0           stb      r12, r0\", \"242ba8\": \"00242BA8  9f8a9f595aac   ldi:32   #0x9F595AAC, r10\", \"242ca0\": \"00242CA0  06a0           ldub     r10, r0\", \"242cb6\": \"00242CB6  16a0           stb      r10, r0\"}"
+    },
+    {
+      "name": "纯函数 S10：operand_to_insn_pc/ldi_call_pc/classify_stores/only_boot_zero_writes/positive_control_has_enqueue 均非恒真（含反例）",
+      "pass": true,
+      "detail": "{\"p1\": true, \"p2\": true, \"p3\": true, \"p4\": true, \"p5\": true}"
+    },
+    {
+      "name": "动态 D0（方案 B 38 s 阳性对照）：B 侧 reglog 0x12E6F8 命中非零（采样 r4 集合不含 0x9）→ B 侧 reglog/stw 观测通路有效；stw 0x9F59705A 仅开机 0x40384 对 0x9F597058 的 4B 零写",
+      "pass": true,
+      "detail": "{\"phase\": \"spi\", \"b_count\": 375, \"nreg\": 6, \"r4\": [\"0x1\", \"0x7\", \"0x29\", \"0x5\", \"0x45\", \"0xb\"], \"stw\": [[\"0x40384\", \"0x9f597058\", 4, 0, 75419]]}"
+    },
+    {
+      "name": "动态 D1（方案 B 38 s）：reglog 0x19EA1E 命中 0 次；stw 705A 仍仅 0x40384 4B 零写 → cmd09/0xB 通知器未执行且 705A 保持 0",
+      "pass": true,
+      "detail": "{\"phase\": \"spi\", \"b_count\": 375, \"nreg\": 0, \"stw\": [[\"0x40384\", \"0x9f597058\", 4, 0, 75419]]}"
+    },
+    {
+      "name": "动态 D2（方案 B 38 s）：reglog 0x208A22 命中 0 次；stw 705A 仍仅 0x40384 4B 零写 → 动态封装未执行，与附件 0 命中结论一致",
+      "pass": true,
+      "detail": "{\"phase\": \"spi\", \"b_count\": 375, \"nreg\": 0, \"stw\": [[\"0x40384\", \"0x9f597058\", 4, 0, 75419]]}"
+    },
+    {
+      "name": "汇总：阳性对照有入队 + 0x19EA1E/0x208A22 均 0 + 三跑 705A 无任何非零写 → 38 s 窗口内 705A 不是 cmd09 未触发的置位阻塞，5 处直接写者全是清 0",
+      "pass": true,
+      "detail": "{\"d0_n\": 6, \"d1_n\": 0, \"d2_n\": 0}"
+    }
+  ],
+  "static": {
+    "base": {
+      "c_base": true,
+      "c_size": true,
+      "pre_4_lsb": true,
+      "offsets": {
+        "0x40492": "0x492",
+        "0x12E6F8": "0xee6f8",
+        "0x19EA1E": "0x15ea1e",
+        "0x208A22": "0x1c8a22"
+      }
+    },
+    "enqueue": {
+      "miss": [],
+      "call_124f5a": "0012E728  9f1c           call:d   r12"
+    },
+    "cmd09": {
+      "refs": [
+        "0x19eaa0",
+        "0x19eb58"
+      ],
+      "calls": [
+        {
+          "ldi": "0x19eaa0",
+          "call": "0x19eaa6",
+          "delay": "0019EAA8  c094           ldi:8    #0x9, r4",
+          "ok": true
+        },
+        {
+          "ldi": "0x19eb58",
+          "call": "0x19eb5e",
+          "delay": "0019EB60  c0b4           ldi:8    #0xB, r4",
+          "ok": true
+        }
+      ],
+      "markers_miss": []
+    },
+    "cmd09_callers": {
+      "ldi": [
+        "0x1383a6",
+        "0x1384fc"
+      ],
+      "calls": [
+        "0x1383ac",
+        "0x138502"
+      ]
+    },
+    "cmd09_sub": [
+      "0x137e9c",
+      "0x138200",
+      "0x13823c"
+    ],
+    "wrap": {
+      "markers_miss": [],
+      "ldi": [
+        "0x20f8de",
+        "0x21d60c",
+        "0x21f5ac",
+        "0x228e8a",
+        "0x228eae"
+      ],
+      "calls": [
+        "0x20f8e4",
+        "0x21d612",
+        "0x21f5b2",
+        "0x228e90",
+        "0x228eb4"
+      ]
+    },
+    "705a": {
+      "refs": [
+        "0x12ee16",
+        "0x138230",
+        "0x1382f6",
+        "0x138642",
+        "0x21810a",
+        "0x21812e",
+        "0x2182e4",
+        "0x218374",
+        "0x218522",
+        "0x242c94"
+      ],
+      "ops": [
+        "0x12ee18",
+        "0x138232",
+        "0x1382f8",
+        "0x138644",
+        "0x21810c",
+        "0x218130",
+        "0x2182e6",
+        "0x218376",
+        "0x218524",
+        "0x242c96"
+      ],
+      "stores": [
+        "0x12ee16",
+        "0x2182e4",
+        "0x218374",
+        "0x218522",
+        "0x242c94"
+      ],
+      "store_vals": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "reads": [
+        "0x138230",
+        "0x1382f6",
+        "0x138642",
+        "0x21810a",
+        "0x21812e"
+      ]
+    },
+    "adjacent": {
+      "7059_refs": [
+        "0x1fc940",
+        "0x1fcabc",
+        "0x1fcba0",
+        "0x242ca4",
+        "0x2432da"
+      ],
+      "1fc94a": "001FC94A  16c0           stb      r12, r0",
+      "242ba8": "00242BA8  9f8a9f595aac   ldi:32   #0x9F595AAC, r10",
+      "242ca0": "00242CA0  06a0           ldub     r10, r0",
+      "242cb6": "00242CB6  16a0           stb      r10, r0"
+    }
+  },
+  "dynamic": {
+    "d0": {
+      "phase": "spi",
+      "b_count": 375,
+      "nreg": 6,
+      "r4": [
+        "0x1",
+        "0x7",
+        "0x29",
+        "0x5",
+        "0x45",
+        "0xb"
+      ],
+      "stw": [
+        [
+          "0x40384",
+          "0x9f597058",
+          4,
+          0,
+          0,
+          75419
+        ]
+      ]
+    },
+    "d1": {
+      "phase": "spi",
+      "b_count": 375,
+      "nreg": 0,
+      "stw": [
+        [
+          "0x40384",
+          "0x9f597058",
+          4,
+          0,
+          0,
+          75419
+        ]
+      ]
+    },
+    "d2": {
+      "phase": "spi",
+      "b_count": 375,
+      "nreg": 0,
+      "stw": [
+        [
+          "0x40384",
+          "0x9f597058",
+          4,
+          0,
+          0,
+          75419
+        ]
+      ]
+    }
+  }
+}

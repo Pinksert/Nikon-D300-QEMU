@@ -7,13 +7,13 @@
 
 > **唯一运行时为 QEMU 8.2+ `fr-softmmu`（`qemu-system-fr`）**，支持 Nikon D300 A/B 两段大端序固件（`-M d300-a` / `-M d300-b`）。早期纯 Python 实现 `emu/frbox` 仅保留为**只读 Oracle**，用于生成黄金快照与校验基准。
 
-| 维度 | 现状（2026-12-29，Round 136） |
+| 维度 | 现状（2026-12-29，Round 137） |
 | --- | --- |
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
 | 双机 IPC 与协议 | A↔B 确认为 **1 字节全双工 SPI 移位寄存器**；`cmd 0x02` 双固件自然通过（零合成字节，`D300_A_UART3_TX_ANY_RX=1`）；已作为 `--spi-duplex` 合入 `d300_ab_bridge.py` 并持续供时钟，B 侧 TX poll/响应与 A 侧长度门/校验门均动态闭环 |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **300 个探针 0 FAIL / 75 条既有 WARN** |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **301 个探针 0 FAIL / 75 条既有 WARN** |
 
 ## 目录
 
@@ -47,17 +47,17 @@
 
 ## 当前状态
 
-**最新提交**：Round 136（2026-12-29）——按 KNOWN_ISSUES.md §1 P1 主线，把 Task1 状态 1 与 0x10 的 6 处 `sta_tsk(1,·)` 激活站点归入 5 个宿主函数，并定位根因为状态 0 宿主 `0x081400` 未返回：`probe_r136_task1_state_activation.py` **18 PASS / 0 FAIL**（静态/纯函数 13 + 动态 5；纯取证未改 C/H、未新增环境变量）。① `sys_sta_tsk(1,·)` 恰 6 处：`0x82384/0x823B8`（传 1）→宿主 `0x82334..0x823C0`；`0x84EB6`（传 0x10）→宿主 `0x84900..0x84F38`；`0x85998`→`0x85958..0x8599E`；`0x86CF6`→`0x86CAA..0x86CFC`；`0x86D4A`→`0x86CFE..0x86D50`；`0x84BCC` 为 `0x84900` 内 `0x84A5A jmp r12` 尾跳目标，按 `r8`/[0x45575] 位调用三个 0x10 宿主；② 五宿主唯一调用点：周期派发器 `0x80824` 槽（外层 `((r8+31)&63)==0`；`0x80836 btstl #2` 测 `[0x3F40C]` bit1→`0x82334`，`0x80860 btsth #2` 测 bit5→`0x84900`）与 `0x84EE2/0x84EBE/0x84EC8`；③ Task1 状态 0 分发器 `0x81360 call 0x81400` 返回点 `0x81362`：真分支 `0x81374 call 0x81A2C` 置 r8=1 落 `0x8137C`（状态 1），假分支调 `0x818C4/0x8199A/0x819EA`，其中 `0x8199A` 内 `0x819DE/0x819E2 borl #2` 置 `[0x3F40C]` bit1 → 无论哪支均要求状态 0 宿主先返回；④ 状态 0 宿主含 11 处 `wai_flg`，纯默认 30 s `reglog 0x81362` 0 次、`stw 0x3F40C` 无非零写、首阻塞 `0x8157C wai_flg(9,0x400,2)` 恰 1 次；方案 B 42 s `0x81362` 仍 0 次、状态 1 站点 `0x82384` 与状态 0x10 站点 `0x84EB6` 均 0 次 → 剩余缺口收敛到 `flag9 0x400` 自然写者与 `0x81700` 之后的 wait 门；详见 [`r136_task1_state_activation.md`](results/analysis/r136_task1_state_activation.md)。
+**最新提交**：Round 137（2026-12-29）——按用户附件复核 B 侧 `cmd 0x09` 发送链与 `[0x9F59705A]` 写者：`probe_r137_cmd09_enqueue_705a.py` **15 PASS / 0 FAIL**（静态/纯函数 11 + 动态 4；纯取证未改 C/H、未新增环境变量）。① 基址 `D300B_ROM_BASE=0x40000`/`0x40492`/`0x12E6F8` B→A 入队原语复核通过；② `0x19EA1E` 两处入队为 `0x19EAA6`（延迟槽 `r4=9`→cmd 0x09）与 `0x19EB5E`（延迟槽 `r4=0xB`→cmd 0x0B），调用者 ldi PC `0x1383A6/0x1384FC` 对应 call PC `0x1383AC/0x138502`；③ `0x208A22` 5 处 ldi PC `0x20F8DE/0x21D60C/0x21F5AC/0x228E8A/0x228EAE` 对应 call PC +6；④ `[0x9F59705A]` 附件 10 地址实为 ldi 操作数字段（指令 PC+2），真实 PC `0x12EE16/0x138230/0x1382F6/0x138642/0x21810A/0x21812E/0x2182E4/0x218374/0x218522/0x242C94`；5 处直接字节写全清 0（`0x12EE14/0x2182E2/0x21837A/0x21852A/0x242C92` 前置 `ldi #0,r0`），其余 5 处只读；`0x1FC94A` 只写相邻 `0x9F597059`，`0x242CB6` 写 `[r10]=0x9F595AAC`；⑤ 方案 B 38 s 阳性对照 `0x12E6F8` 命中 6 次（r4 集合无 9），`0x19EA1E/0x208A22` 均 0 次，B 侧 `stw 0x9F59705A len1` 三轮仅开机 `0x40384` 对 `0x9F597058` 的 4B 零写 → 38 s 窗口 705A 从未置非零，不是当前 cmd09 未触发的置位阻塞；详见 [`r137_cmd09_enqueue_705a.md`](results/analysis/r137_cmd09_enqueue_705a.md)。
 
-**前次 Round 135（2026-12-29）**：纠正 Round 132「`0x9DC94` 未返回」口径：`0x09DC94`/`0x09EC5E` 均立即返回，消费者 A 真正阻塞在 `0x081700 wai_flg(9,0x800,2)`，flag9 `0x800` 唯一写者为回调 slot4 `0x08261C`；`probe_r135_9dc94_return_81700_gate.py` **14 PASS / 0 FAIL**；详见 [`r135_9dc94_return_81700_gate.md`](results/analysis/r135_9dc94_return_81700_gate.md)。
+**前次 Round 136/135（2026-12-29）**：Round 136 定位 Task1 状态 1/0x10 须状态 0 宿主 `0x081400` 先返回（`probe_r136_task1_state_activation.py` **18 PASS**）；Round 135 纠正 `0x9DC94` 未返回口径并定位消费者 A 阻塞在 `0x081700 wai_flg(9,0x800,2)`（`probe_r135_9dc94_return_81700_gate.py` **14 PASS**）。
 
 **外部参考清单补充（2026-12-29）**：在 [`docs/d300-open-source-references.md`](docs/d300-open-source-references.md) 增补 6 条尚未收录的公开项目/资料——`marcuslow/D3-Manual-focus-Epic`、`ioelectro/fujitsu-dev`、`davidgfb/NikonHacker`、`noahengelking/nikon-d7500-firmware-notes`、`AL-255/Awesome-Camera-Hacking`、apertus Lens Mounts Wiki——按同代 EXPEED 1/FR 双固件、Softune 官方模拟器、NikonHacker B 固件归档、离线校验工程、相机逆向索引与 F 卡口协议线索归入第一至第三梯队，并同步 §5 速查表；均为待选、未落地，不改变已借鉴清单与 71 维 gate 行为。同时修复文档一致性扫描问题：更正 Ghidra `FujitsuFR` 为手动安装第三方模块（非主线内置）、拆分 §4.5 粘连表格行、更新 §4.5 锚点/基线说明、修复 `docs/03-frbox.md` 历史死链与旧仓库名、统一 README 目录树仓库名为 `Nikon-D300-QEMU/`、移除参考文档顶部占位符表述。
 
-**文档整理（2026-12-29）**：精简 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)（462 行 / 157.9 KB → 397 行 / 57.4 KB）：§一.1 的 Round 48–136 逐轮明细与旧「最近提交」长记录移入 [`docs/archive/known-issues-open-issue-details-r48-r136.md`](docs/archive/known-issues-open-issue-details-r48-r136.md)（整理前原文快照，逐字保留、仅改写相对链接前缀）；活跃开放项收敛为 7 条可选点子项，基线表压缩为单行摘要，修正断言审计计数（300 探针 / 75 WARN）、边界审计计数（`device_vars=259`/`undocumented_device=35`）与专题报告计数（287 篇 / `artifacts/` `r3_*`–`r136_*`）。
+**文档整理（2026-12-29）**：精简 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)（462 行 / 157.9 KB → 397 行 / 57.4 KB）：§一.1 的 Round 48–136 逐轮明细与旧「最近提交」长记录移入 [`docs/archive/known-issues-open-issue-details-r48-r136.md`](docs/archive/known-issues-open-issue-details-r48-r136.md)（整理前原文快照，逐字保留、仅改写相对链接前缀）；活跃开放项收敛为 7 条可选点子项，基线表压缩为单行摘要，修正断言审计计数（301 探针 / 75 WARN）、边界审计计数（`device_vars=259`/`undocumented_device=35`）与专题报告计数（288 篇 / `artifacts/` `r3_*`–`r137_*`）。
 
 **docs/ 目录整理（2026-12-29）**：重建 [`docs/README.md`](docs/README.md) 为「活跃文档 / 历史归档 / 相关入口」索引；`b3000112-diff-audit.md` 合并入 [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) 附录 A，`NO_LOCAL_PATHS.md` 合并入 [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md)「规定 2 完整口径」，`expeed-blocker.md` 与 `transition-plan.md` 合并为 [`docs/archive/early-design-notes.md`](docs/archive/early-design-notes.md)；同步更新进度日志、数据说明与脚本引用。
 
-**文档分工（README 不随轮次膨胀）**：本文件只维护当前状态与入口，不逐轮追加长段落；活跃问题与验证边界见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，Round 2–136 逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)，逐轮取证明细见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md) 与 [`docs/archive/known-issues-open-issue-details-r48-r136.md`](docs/archive/known-issues-open-issue-details-r48-r136.md)。
+**文档分工（README 不随轮次膨胀）**：本文件只维护当前状态与入口，不逐轮追加长段落；活跃问题与验证边界见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，Round 2–137 逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)，逐轮取证明细见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md) 与 [`docs/archive/known-issues-open-issue-details-r48-r136.md`](docs/archive/known-issues-open-issue-details-r48-r136.md)。
 
 ## 快速开始
 
@@ -130,7 +130,7 @@ Nikon-D300-QEMU/
 ├── emu/                     # 历史原型 / 只读 Oracle（fr30.cpu, fr_emu.py, frbox/）
 ├── data/                    # 固件镜像与资料（firmware-archive/ 收藏 D300 v1.02–v1.11 全版本固件）
 ├── docs/                    # 阶段文档、升级链归档与 Round 2–50 进展日志（progress-log.md）
-├── results/                 # 287 篇专题报告、屏幕画廊与探测产物（analysis/、ptp/、realos/ 等）
+├── results/                 # 288 篇专题报告、屏幕画廊与探测产物（analysis/、ptp/、realos/ 等）
 ├── start-d300.bat           # Windows 一键启动脚本
 ├── KNOWN_ISSUES.md          # 已知问题清单
 └── BUILD.md                 # 当前构建入口 + 早期 Python 线历史说明
@@ -197,8 +197,8 @@ qemu-system-fr -M d300-b -bios data/B3000111.bin \
 | 位置 | 放什么 | 从哪里开始看 |
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | 工程交接与逆向专题（含 [环境变量全表](qemu-fr/docs/device-env-vars.md)、[工具清单](qemu-fr/docs/tools-inventory.md)、显示控制器、设备验收、RealOS 调度长文） | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 逐轮交接 · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
-| [`docs/`](docs/README.md) | 跨阶段专题、规范与 [`progress-log.md`](docs/progress-log.md)（Round 2–136 逐轮进展日志）+ 历史归档（索引见 [`docs/README.md`](docs/README.md)） | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md)（CF 文件 I/O + 固件升级检测链 + 附录 A `B3000112`/`B3000111` 全量 diff 审计） · [`natural-boot-cf-trace.md`](docs/natural-boot-cf-trace.md)（自然启动到 CF 卡检/挂载） · [`ghidra-reconstruction.md`](docs/ghidra-reconstruction.md)（仓库外 `<WORKSPACE>/gh\` 的 Ghidra 11.3.2 重建映射：FR 基址 `0x80000`/`0x40000`、11 个持久项目、函数表与模拟器锚点对照） · [`d300-open-source-references.md`](docs/d300-open-source-references.md)（外部开源参考：三梯队、按缺口速查、已集成/明确排除项） · [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md)（**强制规定**：每次上传必须同步更新 README + 全仓禁止本地路径，提交前跑 `check_upload_rules.py` 校验；含完整本地路径口径） |
-| [`results/analysis/`](results/analysis/README.md) | **287 篇专题报告** + [屏幕画廊](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
+| [`docs/`](docs/README.md) | 跨阶段专题、规范与 [`progress-log.md`](docs/progress-log.md)（Round 2–137 逐轮进展日志）+ 历史归档（索引见 [`docs/README.md`](docs/README.md)） | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md)（CF 文件 I/O + 固件升级检测链 + 附录 A `B3000112`/`B3000111` 全量 diff 审计） · [`natural-boot-cf-trace.md`](docs/natural-boot-cf-trace.md)（自然启动到 CF 卡检/挂载） · [`ghidra-reconstruction.md`](docs/ghidra-reconstruction.md)（仓库外 `<WORKSPACE>/gh\` 的 Ghidra 11.3.2 重建映射：FR 基址 `0x80000`/`0x40000`、11 个持久项目、函数表与模拟器锚点对照） · [`d300-open-source-references.md`](docs/d300-open-source-references.md)（外部开源参考：三梯队、按缺口速查、已集成/明确排除项） · [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md)（**强制规定**：每次上传必须同步更新 README + 全仓禁止本地路径，提交前跑 `check_upload_rules.py` 校验；含完整本地路径口径） |
+| [`results/analysis/`](results/analysis/README.md) | **288 篇专题报告** + [屏幕画廊](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
 | [`results/`](results/README.md) | 真机 PTP 探测、RealOS 活跃统计、历史 `frbox/` 存档 | [`results/README.md`](results/README.md) |
 | 根目录 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 已知问题 · [`BUILD.md`](BUILD.md) 构建入口与历史 · [`data/README.md`](data/README.md) 固件说明 · [`emu/NOTICE.md`](emu/NOTICE.md) 许可证 | — |
 
