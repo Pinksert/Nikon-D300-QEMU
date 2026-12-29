@@ -1,8 +1,8 @@
 # Nikon D300 QEMU 模拟器 — 可完善项目的完整汇总
 
 > **更新日期**：2026-12-29
-> **对应基线**：`Pinksert/Nikon-D300-QEMU` @ Round 120（Task5 派发链 `btsth #0x8,[r14-6]` 内存字节门实证 + `nikon-firmware-tools` `FrInstructionSet.java` 第三方语义 oracle）
-> **来源**：整合用户清单 `<DOWNLOAD>/d300_open_source_references.md` 与多轮联网检索增量，去重、分级并对齐本地开放缺口。
+> **对应基线**：`Pinksert/Nikon-D300-QEMU` @ Round 132（`[0x45571]` bit7 状态字节全引用/写者/消费者闭环；已借鉴并落地的最新外部来源仍为 Round 120）
+> **来源**：整合用户清单 `<DOWNLOAD>/d300_open_source_references.md` 与多轮联网检索增量，去重、分级并对齐本地开放缺口；2026-12-29 增补 6 条待选公开项目/资料（`marcuslow/D3-Manual-focus-Epic`、`ioelectro/fujitsu-dev`、`davidgfb/NikonHacker`、`noahengelking/nikon-d7500-firmware-notes`、`AL-255/Awesome-Camera-Hacking`、apertus Lens Mounts Wiki），均已核实链接存在、尚未落地。
 > **已借鉴标注**：凡已在本仓库落地的外部项目/手册，均在表中以 `✅ 已借鉴：Round NN` 标明，并在 [§4.5 已借鉴并落地清单](#45-已借鉴并落地清单截至-round-120) 汇总对应开关、探针与报告，避免后续轮次重复引入；未标者仍为待选。
 
 ## 0. 架构前提与已集成底座（必读，避免误判 / 重复引入）
@@ -18,6 +18,9 @@
 
 | 项目 | 地址 | 关联与对应本地缺口 | 推荐用法 |
 |---|---|---|---|
+| `marcuslow/D3-Manual-focus-Epic` | https://github.com/marcuslow/D3-Manual-focus-Epic | 同代 **EXPEED 1**（Nikon D3 2.03，A/B 双固件：A 子 CPU 负责释放/AF/测光/肩顶与后 LCD，B 主 CPU 负责菜单/图像处理/EXIF）的公开自定义固件项目：手动头陷阱对焦、快门计数、内置 D2X 模式；`tools/` 含 `patch_a.py`/`patch_d3.py`/`d3crc.py`（CRC16 trailer 校验）、FR mini-assembler 与反汇编辅助脚本，`NOTES.md` 记录地址/hook/失败路径，可用 binutils `objdump -m fr30 -EB` 重建反汇编 | 优先对照同代 FR 双固件的补丁点定位、CRC 尾部校验、A/B 分工与对焦/释放事件逻辑，以及可复现补丁工程组织。⚠ 仅作方法论与同代行为参照，不照搬其地址/补丁，不下载或再分发其中 Nikon 原厂固件（待选、未落地） |
+| `ioelectro/fujitsu-dev` | https://github.com/ioelectro/fujitsu-dev | 归档富士通官方 Softune 开发包（含 32 位 MB91/FR 的 `FRSTAPACK600005FME01.exe` v3.6、v3.5 `frstapack600004fme01.exe` 等）；README 说明 Softune 提供编译器/汇编器/调试器与**软模拟器**，支持 I/O 操作调试与中断仿真 | 用于交叉核对 Softune 编译器 ABI、FR 寄存器行为与中断响应时序；先核对安装包完整性/许可与可运行性，再按点选用，勿直接套用 MB91 片内外设偏移（待选、未落地） |
+| `davidgfb/NikonHacker` | https://github.com/davidgfb/NikonHacker | NikonHacker 历史目录归档：README 树列出 **`D300/1.11 B File`**、**`D300s/1.02`**，以及 D3100/D3200/D3300/D4/D5100/D5200/D5300/D600/D610/D7000/D800/D800E 等目录 | 横向对照同源机型 B 固件版本差异与目录结构；使用前核验内容来源、哈希与版权/许可，不在本仓库提交或再分发原厂固件镜像（待选、未落地） |
 | `OpenEXPEED-Nikon-D90-Firmware-Research` | https://github.com/AleLosco/OpenEXPEED-Nikon-D90-Firmware-Research | 同代际 **EXPEED 1**（D90）；NKLD 解析、Ghidra OS/任务实验、`tools/analyze.py` 导出 JSON 与 `reports/reference.json` diff | 对照 EXPEED 1 固件打包格式与任务表共性 |
 | `nikon-firmware-tools` | https://github.com/simeonpilgrim/nikon-firmware-tools | `FR IDA Plugin`（FR65/FR80）、`Java/Emulator`（`FrEmulator` 基于富士通 FR/FR80 官方手册，独立 `FrInstructionSet` + `FrEmulatorTest`）、`FrSysCallEnvironment`、`firmware decode`、`PTP Tools`、`USB/wireshark/release`、`FirmwareNotes`、`GNU Patches`（FR80 GCC 3.4.5/binutils）、`softune` | ① 第三方独立指令语义参照（加固 Oracle↔QEMU 共模证据边界）；② uITRON/Softune 调度与 syscall 语义；③ USB/PTP 抓包解析、固件校验。**✅ 已借鉴：Round 69**（`FrEmulatorTest.java` 44 条富士通手册单指令向量 + `realos-systemcalls.properties` 58 条 syscall 固化离线交叉校验，`probe_r69_third_party_oracle.py`；另核实 `FrSysCallEnvironment` 的 µITRON 3.0 语义）；**✅ 已借鉴：Round 96**（`FrSysCallEnvironment.java`/`ITron3.java`/`ErrorCode.java` 58 服务号 + 23 错误码 ABI 核对，R12 服务号/错误码数值重叠实证）；**✅ 已借鉴：Round 120**（`FrInstructionSet.java`（文件 commit `d15a4430769c7c5736d8a55faca51584c78d36c8`）作**第三方独立语义 oracle**：8 条 4 位立即数位操作 BANDL/BANDH/BTSTL/BTSTH/BORL/BORH/BEORL/BEORH 的 Java 原实现与本仓库 `emu/fr_emu.py:556-578`、QEMU `qemu-fr/target/fr/insns-impl.c` 三方在 128 组掩码 / 8192 组 btst N·Z / 24576 组回写值完全一致，且三方一致确认 `btstl/btsth #u4,@Ri` 测的是 `@Ri` 所指**内存字节**——据此纠正 Round 117–119 把 Task5 派发门 `0x08C4B0`/`0x08C5C6` 的 `btsth #0x8,r0` 当寄存器值测试的误读，纯默认 35 s 实证 `[0x46636]=0x80` 门真、`0x0988E0→0x098924→0x0A156C` 自然进入；探针 `probe_r120_task5_dispatch_oracle.py` 12 PASS，向量固化 `results/analysis/artifacts/r120_task5_dispatch_oracle/fr_instruction_set_oracle.json`）；④ 尚未落地 |
 | `ghidra-fr60` | https://github.com/desrdev/ghidra-fr60 | 面向 Fujitsu FR60（Sony PSX MB91302A）的 Ghidra 插件（45★）；含 `ResolveUTronSyscalls`、富士通 `cspec`、`LoadInternalMaskRomScript`、`os/` 目录 | 交叉核对 `data/realos-systemcalls.properties` 与富士通 C/C++ 调用约定/函数签名 |
@@ -38,6 +41,7 @@
 | `WonderLantern` 组织 | https://github.com/WonderLantern | `z7-qemu`、`z8-qemu`、`z9-qemu`、`z30-qemu`、`z63-qemu`、`zr-qemu`、`zf-qemu`、`wonder-lantern-z7`、`nikon-fw-key-tool`、`Fenestra`；Z 系列 AArch64 QEMU 整机模拟、RAW→ISP→LCD 管线、按键/UI 测试 Harness、浏览器控制、旧式 XOR 密钥 | 仅借鉴 UI/按键/浏览器控制与测试 Harness（AArch64 与 D300 FR 底层不同） |
 | `fdkevin0/nikon-firmware-tools` | https://github.com/fdkevin0/nikon-firmware-tools | 社区主仓扩展分支，含 `firmware decode/z-series/qemu/z8/`（Z8 AArch64 QEMU 10.2.4 板级模拟）、FR/TX19 IDA 插件 | QEMU 板级模拟组织参考（原清单 §4 标「未核实」，本轮已核实存在） |
 | `EPM2Mod`（`emulator/`） | https://github.com/cfu288/EPM2Mod/blob/main/emulator/README.md | Olympus E-PM2 的 Python uITRON 模型（事件标志、队列、信号量、休眠、定时器） | 跨品牌轻量 RTOS 状态机建模参考（外设地址不可复用） |
+| `noahengelking/nikon-d7500-firmware-notes` | https://github.com/noahengelking/nikon-d7500-firmware-notes | EXPEED 5（D7500，ARM）独立逆向笔记与轻量工具（MIT/CC BY 4.0）：更新容器 32B 头/模块目录/CRC16-XMODEM、重打包校验、`tools/triage.py` 只读结构报告、`tools/m0_unicorn.py` Unicorn 启动验证脚本；仓库不含固件/密钥 | 借鉴「文档—校验—回归脚本解耦」与无需刷机的离线验证组织方式；CPU 架构与容器代际不同，不复用其指令或固件格式假设（待选、未落地） |
 
 ## 3. 第三梯队：动态分析框架 / 交叉校验备选 / 弱参考
 
@@ -48,6 +52,8 @@
 | `ammaraskar/ghidra-fujitsu-risc` | https://github.com/ammaraskar/ghidra-fujitsu-risc | 冗余备选：Ghidra FR Sleigh 模块（基于 `CM71-00101-4E.pdf`），仅核对解码差异 |
 | `nihilus/fujitsu-fr30-idp` | https://github.com/nihilus/fujitsu-fr30-idp | 低优先级：IDA Pro FR30 插件（CGEN），无反编译/模拟能力 |
 | `engineeror/NikonD200RE` | https://github.com/engineeror/NikonD200RE | 弱参考：D200 固件修改尝试，含 CRC16-CCITT 修正脚本 |
+| `AL-255/Awesome-Camera-Hacking` | https://github.com/AL-255/Awesome-Camera-Hacking | 相机逆向工程聚合索引（MIT）：涵盖 `nikon-firmware-tools`（D5100/D7000 固件）、NikonHacker 归档站、Canon EF/EF-S 与 Sony E 卡口协议逆向、传感器逆向等线索 | 用于扩充后续外设/协议调研入口，不直接提供 D300 实现（待选、未落地） |
+| apertus Lens Mounts Wiki（F 卡口索引） | https://apertus.org/wiki/index.php?title=Lens_Mounts | 卡口资料汇总；其中 **Nikon F-Mount** 小节给出机身↔镜头通信协议入口（指向 NikonHacker 论坛帖子 `viewtopic.php?f=8&t=1437`）与卡口机械尺寸/触点数参考 | 后续做镜头握手/镜头协议模拟时的线索入口；论坛旧链可能需归档站核验（待选、未落地） |
 | QEMU 主线 `canon-a1100` | https://qemu.readthedocs.io/en/stable-10.0/system/arm/digic.html | 上游唯一合并的相机板级模型（DIGIC SoC），增量很小 |
 
 ## 4. 已集成 / 明确排除（切勿重复引入或误套）
@@ -101,11 +107,12 @@
 
 | 本地缺口（见 [`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md)） | 优先查 |
 |---|---|
-| P1 A↔B IPC / Task1 启动链 `wai_flg(9,0x1000)` / flag4·flag9 自然事件源 | `TOPPERS/ASP`（✅ 事件标志语义口径核对 Round 87 已落地）、`nikon-firmware-tools` 的 `FrSysCallEnvironment`（✅ syscall ABI/ErrorCode 核对 Round 96 已落地）、`EPM2Mod`、`qemu-eos`/`magiclantern_70D` |
-| P1 物理按键到菜单导航阻塞 | `WonderLantern` 按键/UI Harness、`qemu-eos`、`nikon-firmware-tools` 的 `Java/Emulator` |
+| P1 A↔B IPC / Task1 启动链 `wai_flg(9,0x1000)` / flag4·flag9 自然事件源 | `TOPPERS/ASP`（✅ 事件标志语义口径核对 Round 87 已落地）、`nikon-firmware-tools` 的 `FrSysCallEnvironment`（✅ syscall ABI/ErrorCode 核对 Round 96 已落地）、`EPM2Mod`、`qemu-eos`/`magiclantern_70D`、`marcuslow/D3-Manual-focus-Epic`（同代 A/B 双固件事件对照） |
+| P1 物理按键到菜单导航阻塞 | `WonderLantern` 按键/UI Harness、`qemu-eos`、`nikon-firmware-tools` 的 `Java/Emulator`、`marcuslow/D3-Manual-focus-Epic`（AF/释放事件逻辑）、`AL-255/Awesome-Camera-Hacking` |
 | P1 辅助 DMA 运行期未自然驱动 | `DICE`、`Avatar2`、`nikon-firmware-tools` 的 `dmaController`、`qemu-expeed` |
-| P2 外设时序近似 / UART BGR 仅记日志 | **Infineon FR60 MB91470/480 硬件手册 Ch.8/15、AN205263**、`ghidra-fr60`（✅ BGR 分频 R68 / 过采样下限 R70 / BSM R72 / FR80 FIFO R71 / ICR R73 / Delayed Interrupt Module R74 / ICR↔中断仲裁联动 R75 / TBR+3FC−4×vec EIT 向量表取址 R76 / FR80 UART SSR ORE·REC 误码清除 R77 / FR80 UART SSR 发送侧 TDRE·TBI R78 / FR80 ESCR·SMR 帧格式 R79 / FR80 FCR0·FCR1 FIFO 清零与使能 R80 / FR80 SMR 工作模式·时钟·位序 R81 / FR80 FRIIE 8 时钟接收空闲检测 R82 / FR80 FSET·FLD·FLST 发送 FIFO 重传 R83 / FR80 逐位 TX NRZ 波形引擎 R84 / FR80 逐位 RX NRZ 采样与 PE·FRE 误码检测 R85 / FR80 SCR 控制位解码与中断使能聚合 R86 / FR80 双 FIFO 物理缓冲 R92–94 / FR80 双 FIFO TX 侧独立发送调度与 FDRQ·FTIE 策略门控 R95 / FR80 RLT50 下溢 UF·W0C·RELD·CSL 联动状态机 R100 / FR80 时钟同步 mode 2 位串行移位编解码与 SCKE·SOE·BDS 门控 R102 / A↔B IPC 真实端口 UART3 寄存器配置与 11 字节帧契约解码 R103 / UART3 字节级帧滑窗与 `0x0AD316` 校验门运行期自然联动 R104 / UART3 长度门 `0x0AD304..0x0AD314` 与校验门 `[0x41848]`/`[0x41A56]` RAM 状态机绑定 R105 已落地） |
-| 指令语义 / 解码 / syscall 号核对 | `ghidra_fujitsu_fr`、`ghidra-fr60`、`nikon-firmware-tools` 的 `FrEmulator`/`FR IDA Plugin`、`ammaraskar/ghidra-fujitsu-risc`、`GNU Binutils/CGEN`（✅ `nikon-firmware-tools` 44 向量 + 58 syscall 交叉校验 R69 已落地） |
-| EXPEED 1 固件格式 / 打包 / 校验 | `OpenEXPEED-Nikon-D90-Firmware-Research`、`nikon-d200-to-e3-evidence`、`nikon-firmware-tools` 的 `firmware decode` |
+| P2 外设时序近似 / UART BGR 仅记日志 | **Infineon FR60 MB91470/480 硬件手册 Ch.8/15、AN205263**、`ghidra-fr60`（✅ BGR 分频 R68 / 过采样下限 R70 / BSM R72 / FR80 FIFO R71 / ICR R73 / Delayed Interrupt Module R74 / ICR↔中断仲裁联动 R75 / TBR+3FC−4×vec EIT 向量表取址 R76 / FR80 UART SSR ORE·REC 误码清除 R77 / FR80 UART SSR 发送侧 TDRE·TBI R78 / FR80 ESCR·SMR 帧格式 R79 / FR80 FCR0·FCR1 FIFO 清零与使能 R80 / FR80 SMR 工作模式·时钟·位序 R81 / FR80 FRIIE 8 时钟接收空闲检测 R82 / FR80 FSET·FLD·FLST 发送 FIFO 重传 R83 / FR80 逐位 TX NRZ 波形引擎 R84 / FR80 逐位 RX NRZ 采样与 PE·FRE 误码检测 R85 / FR80 SCR 控制位解码与中断使能聚合 R86 / FR80 双 FIFO 物理缓冲 R92–94 / FR80 双 FIFO TX 侧独立发送调度与 FDRQ·FTIE 策略门控 R95 / FR80 RLT50 下溢 UF·W0C·RELD·CSL 联动状态机 R100 / FR80 时钟同步 mode 2 位串行移位编解码与 SCKE·SOE·BDS 门控 R102 / A↔B IPC 真实端口 UART3 寄存器配置与 11 字节帧契约解码 R103 / UART3 字节级帧滑窗与 `0x0AD316` 校验门运行期自然联动 R104 / UART3 长度门 `0x0AD304..0x0AD314` 与校验门 `[0x41848]`/`[0x41A56]` RAM 状态机绑定 R105 已落地）、`ioelectro/fujitsu-dev`（Softune 官方软模拟器/中断仿真交叉核验） |
+| 指令语义 / 解码 / syscall 号核对 | `ghidra_fujitsu_fr`、`ghidra-fr60`、`nikon-firmware-tools` 的 `FrEmulator`/`FR IDA Plugin`、`ammaraskar/ghidra-fujitsu-risc`、`GNU Binutils/CGEN`（✅ `nikon-firmware-tools` 44 向量 + 58 syscall 交叉校验 R69 已落地）、`ioelectro/fujitsu-dev`（Softune ABI/寄存器/模拟器） |
+| EXPEED 1 固件格式 / 打包 / 校验 | `OpenEXPEED-Nikon-D90-Firmware-Research`、`nikon-d200-to-e3-evidence`、`nikon-firmware-tools` 的 `firmware decode`、`marcuslow/D3-Manual-focus-Epic`（同代 D3 补丁/CRC16 trailer/`objdump -m fr30 -EB`）、`davidgfb/NikonHacker`（D300 1.11 B / D300s 1.02 横向对照）、`noahengelking/nikon-d7500-firmware-notes`（离线校验脚本组织） |
+| 镜头 F 卡口握手 / 外设协议调研 | apertus Lens Mounts Wiki、`AL-255/Awesome-Camera-Hacking` |
 
 > 验收回归使用 `python3 gate_json_runner.py --repo .`，跨轮次对比用 `--diff runs/old/session.json runs/new/session.json`；引入外部参考时按模块核对，不整体搬运无关架构代码。
