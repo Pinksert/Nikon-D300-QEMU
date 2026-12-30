@@ -1693,3 +1693,10 @@
 - **静态**：A 向量 `0x0FFF68=0x080DDA`，ISR 读槽 `0x3F07C` 并 `call r0`；`0xA93AE` 清 bit4/测 bit3(0x08)/置 bit7/`set_flg(4,0x400)`；`d300_icr.c:21` `0x455(vec 0x25)=0x17`；`d300_lcd.c` `dispdone` 默认 vec 0x25/lvl 0x17 仅接 B CPU（`nikon_d300.c:3778`）；A 低页 8 个 MMIO 窗口 `0xAF/0x174/0x208/0x3F4/0x524/0x534/0x580/0x590` 均不覆盖 `0x560`（普通 RAM）；纯函数写掩码闭包 bit3 恒 0。
 - **动态**：R182 底座 40 s × 2 + 5 s 默认关对照，三 PC reglog + `stw 0x560`；全 `phase=spi`/`b_count=670/672/187`，仅见开机 `0xA822E` 写 `0x80`、0 笔置 bit3、vec `0x25` ISR 0 命中。
 - **结论**：所需契约 = A-RAM `[0x560]|=0x08` + A-vec `0x25`(level `0x17`) 同时提供；现有模型无一覆盖。纯只读取证，未改 C/H/默认 env、未写自然 RAM、未伪造 IRQ/flag，底座含 g4b 诊断，非自然打通；未跑全量 `gate_all.sh`。`probe_r189_a_vec25_560_bit3_contract.py` **10 PASS / 0 FAIL**，见 [`r189_a_vec25_560_bit3_contract.md`](../results/analysis/r189_a_vec25_560_bit3_contract.md)。
+
+## Round 191（2026-12-30，P1 §1 writer1 前门 `[0x3F3FE]` bit1 脉冲与检查点时序窗口收敛）
+
+- **选点**：裁决 R153（28 s 诊断底座 13 次 bit1 置位）与 R184（60 s g4b 底座 3/3 0 次）对 writer1 前门 `[0x3F3FE]` bit1 的观测冲突。
+- **静态**：`emu/fr_emu.py` 全镜像解码 `#0x3F3FE` 恰 11 处引用；同寄存器位操作闭包得 bit1 置位点仅 `0xAF376`/`0xAF76A`、清零 4 处 `0xAEE64`/`0xAEECE`/`0xAF2F2`/`0xAF432`、测试 `0xADE2C`/`0xADEDE`；`0x9C958 borl u4=4` / `0x9C992 bandl u4=11` 仅切换 bit2 并保留 bit1；`0xAF372` 调用点 `0xAF0BE`/`0xAF5D8`/`0xAF750`，`0xAF756` 唯一引用 `0x80980`。
+- **动态**：60 s × 3 g4b 底座 (`stw 0x3F3FE,len=2` + 三 PC `reglog-max=100000`)，全 `phase=spi`/`error=None`/`b_count=852–854`；g4b_0 见 `0xAF376 0→2`（step 4,013,275,398）→`0xAF432 2→0`（4,014,170,115，~894,717 步），8,094 次 `0xADEDA` 检查点 bit1 全 0，3/3 `0xAF648 set_flg(10,0x4000)`（3,862,497,205–3,907,254,704）早于脉冲；R153 强诊断底座 28 s 精确复现 13 次置位/12 次清零而 `0xADED0` 0 命中；默认关 5 s `FR-STW=0`/`FR: REG=0`。
+- **结论与边界**：R184「3/3 未置位」属采样窗口现象而非静态不可能，writer1 前门阻塞性质修正为「bit1 稀疏自然脉冲与 `flag10 0x4000` 窗及 `0xADEDA` 检查时刻错开」，下游 `[0x44C90]` bit1 无自然置位写者不变；排除「`[0x3F3FE]` bit1 无自然写者」「bit2 瞬态清 bit1」。纯只读取证，未改 C/H/默认 env、未写自然 RAM、未伪造 IRQ/flag，底座含 g4b 诊断，非自然打通；未跑全量 `gate_all.sh`。`probe_r191_writer1_3f3fe_bit1_pulse_window.py` **11 PASS / 0 FAIL**，见 [`r191_writer1_3f3fe_bit1_pulse_window.md`](../results/analysis/r191_writer1_3f3fe_bit1_pulse_window.md)。

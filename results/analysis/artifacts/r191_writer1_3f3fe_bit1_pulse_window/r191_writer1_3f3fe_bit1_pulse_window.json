@@ -1,0 +1,449 @@
+{
+  "round": 191,
+  "source": "probe_r191_writer1_3f3fe_bit1_pulse_window.py",
+  "s1_ldi": {
+    "all": [
+      "0x8a1a2",
+      "0x8a1d8",
+      "0x9c94a",
+      "0xade28",
+      "0xadeda",
+      "0xaee60",
+      "0xaeeca",
+      "0xaf2ee",
+      "0xaf372",
+      "0xaf42e",
+      "0xaf75a"
+    ],
+    "setters": [
+      "0xaf372",
+      "0xaf75a"
+    ],
+    "clearers": [
+      "0xaee60",
+      "0xaeeca",
+      "0xaf2ee",
+      "0xaf42e"
+    ],
+    "tests": [
+      "0xade28",
+      "0xadeda"
+    ]
+  },
+  "s3_callers": {
+    "af372": [
+      "0xaf0be",
+      "0xaf5d8",
+      "0xaf750"
+    ],
+    "af756_ref": [
+      "0x80980"
+    ]
+  },
+  "g4b_0": {
+    "label": "g4b_0",
+    "phase": "spi",
+    "error": null,
+    "b_count": 852,
+    "stw_n": 3789,
+    "pc_counts": {
+      "0x9c958": 1892,
+      "0x9c992": 1892,
+      "0xaf432": 3,
+      "0xaf376": 1,
+      "0xaee64": 1
+    },
+    "bit1_sets": [
+      {
+        "pc": 717686,
+        "addr": 259070,
+        "size": 1,
+        "old": 0,
+        "new": 2,
+        "steps": 4013275398
+      }
+    ],
+    "bit1_clrs": [
+      {
+        "pc": 717874,
+        "addr": 259070,
+        "size": 1,
+        "old": 2,
+        "new": 0,
+        "steps": 4014170115
+      }
+    ],
+    "checkpoints": 2715,
+    "checkpoints_bit1": 0,
+    "flag10_4000": [
+      {
+        "pc": 718408,
+        "steps": 3907254704,
+        "regs": {
+          "0": 259074,
+          "4": 10,
+          "5": 16384,
+          "6": 261772,
+          "7": 260016,
+          "12": 4294967248
+        }
+      }
+    ],
+    "bit2_toggles": 1892
+  },
+  "g4b_1": {
+    "label": "g4b_1",
+    "phase": "spi",
+    "error": null,
+    "b_count": 854,
+    "stw_n": 3788,
+    "pc_counts": {
+      "0x9c958": 1893,
+      "0x9c992": 1893,
+      "0xaf432": 1,
+      "0xaee64": 1
+    },
+    "bit1_sets": [],
+    "bit1_clrs": [],
+    "checkpoints": 2695,
+    "checkpoints_bit1": 0,
+    "flag10_4000": [
+      {
+        "pc": 718408,
+        "steps": 3894998022,
+        "regs": {
+          "0": 259074,
+          "4": 10,
+          "5": 16384,
+          "6": 287396,
+          "7": 9,
+          "12": 4294967248
+        }
+      }
+    ],
+    "bit2_toggles": 1893
+  },
+  "g4b_2": {
+    "label": "g4b_2",
+    "phase": "spi",
+    "error": null,
+    "b_count": 854,
+    "stw_n": 3794,
+    "pc_counts": {
+      "0x9c958": 1896,
+      "0x9c992": 1896,
+      "0xaf432": 1,
+      "0xaee64": 1
+    },
+    "bit1_sets": [],
+    "bit1_clrs": [],
+    "checkpoints": 2684,
+    "checkpoints_bit1": 0,
+    "flag10_4000": [
+      {
+        "pc": 718408,
+        "steps": 3862497205,
+        "regs": {
+          "0": 259074,
+          "4": 10,
+          "5": 16384,
+          "6": 0,
+          "7": 261930,
+          "12": 4294967248
+        }
+      }
+    ],
+    "bit2_toggles": 1896
+  },
+  "r153_diag": {
+    "label": "r153_diag",
+    "phase": "spi",
+    "error": null,
+    "b_count": 566,
+    "stw_n": 299,
+    "pc_counts": {
+      "0x9c958": 137,
+      "0x9c992": 137,
+      "0xaf376": 13,
+      "0xaf432": 12
+    },
+    "bit1_sets": [
+      {
+        "pc": 717686,
+        "addr": 259070,
+        "size": 1,
+        "old": 0,
+        "new": 2,
+        "steps": 2544884424
+      },
+      {
+        "pc": 717686,
+        "addr": 259070,
+        "size": 1,
+        "old": 0,
+        "new": 2,
+        "steps": 2672597590
+      },
+      {
+        "pc": 717686,
+        "addr": 259070,
+        "size": 1,
+        "old": 0,
+        "new": 2,
+        "steps": 2795330480
+      },
+      {
+        "pc": 717686,
+        "addr": 259070,
+        "size": 1,
+        "old": 0,
+        "new": 2,
+        "steps": 2913658176
+      },
+      {
+        "pc": 717686,
+        "addr": 259070,
+        "size": 1,
+        "old": 0,
+        "new": 2,
+        "steps": 3039821313
+      },
+      {
+        "pc": 717686,
+        "addr": 259070,
+        "size": 1,
+        "old": 0,
+        "new": 2,
+        "steps": 3165147455
+      },
+      {
+        "pc": 717686,
+        "addr": 259070,
+        "size": 1,
+        "old": 0,
+        "new": 2,
+        "steps": 3299476559
+      },
+      {
+        "pc": 717686,
+        "addr": 259070,
+        "size": 1,
+        "old": 0,
+        "new": 2,
+        "steps": 5896265966
+      },
+      {
+        "pc": 717686,
+        "addr": 259070,
+        "size": 1,
+        "old": 0,
+        "new": 2,
+        "steps": 8520715111
+      },
+      {
+        "pc": 717686,
+        "addr": 259070,
+        "size": 1,
+        "old": 0,
+        "new": 2,
+        "steps": 11076122964
+      },
+      {
+        "pc": 717686,
+        "addr": 259070,
+        "size": 1,
+        "old": 0,
+        "new": 2,
+        "steps": 13689243712
+      },
+      {
+        "pc": 717686,
+        "addr": 259070,
+        "size": 1,
+        "old": 0,
+        "new": 2,
+        "steps": 16277096648
+      },
+      {
+        "pc": 717686,
+        "addr": 259070,
+        "size": 1,
+        "old": 0,
+        "new": 2,
+        "steps": 18943251140
+      }
+    ],
+    "bit1_clrs": [
+      {
+        "pc": 717874,
+        "addr": 259070,
+        "size": 1,
+        "old": 2,
+        "new": 0,
+        "steps": 2671851591
+      },
+      {
+        "pc": 717874,
+        "addr": 259070,
+        "size": 1,
+        "old": 2,
+        "new": 0,
+        "steps": 2794417677
+      },
+      {
+        "pc": 717874,
+        "addr": 259070,
+        "size": 1,
+        "old": 2,
+        "new": 0,
+        "steps": 2912813781
+      },
+      {
+        "pc": 717874,
+        "addr": 259070,
+        "size": 1,
+        "old": 2,
+        "new": 0,
+        "steps": 3038962036
+      },
+      {
+        "pc": 717874,
+        "addr": 259070,
+        "size": 1,
+        "old": 2,
+        "new": 0,
+        "steps": 3164308638
+      },
+      {
+        "pc": 717874,
+        "addr": 259070,
+        "size": 1,
+        "old": 2,
+        "new": 0,
+        "steps": 3284352388
+      },
+      {
+        "pc": 717874,
+        "addr": 259070,
+        "size": 1,
+        "old": 2,
+        "new": 0,
+        "steps": 5877898946
+      },
+      {
+        "pc": 717874,
+        "addr": 259070,
+        "size": 1,
+        "old": 2,
+        "new": 0,
+        "steps": 8502303557
+      },
+      {
+        "pc": 717874,
+        "addr": 259070,
+        "size": 1,
+        "old": 2,
+        "new": 0,
+        "steps": 11057803280
+      },
+      {
+        "pc": 717874,
+        "addr": 259070,
+        "size": 1,
+        "old": 2,
+        "new": 0,
+        "steps": 13679824522
+      },
+      {
+        "pc": 717874,
+        "addr": 259070,
+        "size": 1,
+        "old": 2,
+        "new": 0,
+        "steps": 16258147486
+      },
+      {
+        "pc": 717874,
+        "addr": 259070,
+        "size": 1,
+        "old": 2,
+        "new": 0,
+        "steps": 18924465086
+      }
+    ],
+    "checkpoints": 0,
+    "checkpoints_bit1": 0,
+    "flag10_4000": [],
+    "bit2_toggles": 137
+  },
+  "off": {
+    "label": "off",
+    "phase": "spi",
+    "error": null,
+    "b_count": 189,
+    "reg_n": 0,
+    "stw_n": 0
+  },
+  "summary": {
+    "passed": 11,
+    "failed": 0
+  },
+  "checks": [
+    {
+      "name": "静态 S1：全镜像 #0x3F3FE 立即数引用恰 11 处；bit1 置位点恰 0xAF372/0xAF75A，bit1 清零点 4 处，bit1 测试点 0xADE28/0xADEDA",
+      "ok": true,
+      "detail": "{'ldi': ['0x8a1a2', '0x8a1d8', '0x9c94a', '0xade28', '0xadeda', '0xaee60', '0xaeeca', '0xaf2ee', '0xaf372', '0xaf42e', '0xaf75a'], 'setters': ['0xaf372', '0xaf75a'], 'clearers': ['0xaee60', '0xaeeca', '0xaf42e', '0xaf2ee'], 'tests': ['0xade28', '0xadeda']}"
+    },
+    {
+      "name": "静态 S2：0xAF376 borl u4=2 置 bit1、0xAF432 bandl u4=13 清 bit1；0x9C958/0x9C992 (u4=4/11) 仅切换 bit2 并保留 bit1；纯函数重放 0→2→4→0 且 bit1 谓词可翻真（非恒真）",
+      "ok": true,
+      "detail": "{'m_set': 2, 'm_clr': 13, 'm_b2s': 4, 'm_b2c': 11, 'm_test': 2, 'replay': 0}"
+    },
+    {
+      "name": "静态 S3：0xAF372 直接调用点 0xAF0BE/0xAF5D8/0xAF750，门控 [0x44C90] bit3/bit0 与 [0x458DE]/[0x3F6F7]；0xAF756 唯一引用 0x80980（[0x3F403] bit1 派发）",
+      "ok": true,
+      "detail": "{'c1': ['0xaf0be', '0xaf5d8', '0xaf750'], 'c2': ['0x80980'], 'g1': [('0xaf34c', 'btstl', {'op1': 8, 'op2': 8, 'u4': 8, 'ri': 4}), ('0xaf350', 'btstl', {'op1': 8, 'op2': 8, 'u4': 1, 'ri': 4}), ('0xaf354', 'btsth', {'op1': 8, 'op2': 9, 'u4': 8, 'ri': 5}), ('0xaf360', 'bne', {'op1': 14, 'cc': 3, 'rel9': 7})]}"
+    },
+    {
+      "name": "静态 S4：writer1 前门 0xADED0 btsth u4=8 → 0xADEDA ldi #0x3F3FE → 0xADEDE btstl u4=2 → 0xADEE8；另有 0xADE2C 同掩码消费者",
+      "ok": true,
+      "detail": "[('0xaded0', 'btsth', {'op1': 8, 'op2': 9, 'u4': 8, 'ri': 0}), ('0xadeda', 'ldi:20', {'op1': 9, 'i20': 259070, 'op2': 11, 'ri': 0}), ('0xadede', 'btstl', {'op1': 8, 'op2': 8, 'u4': 2, 'ri': 0}), ('0xade2c', 'btstl', {'op1': 8, 'op2': 8, 'u4': 2, 'ri': 0})]"
+    },
+    {
+      "name": "动态 D1：3 次 60 s g4b 底座全部 phase=spi/error=None/b_count>=500，stw>=1000 条且 0xADEDA 检查点>=100",
+      "ok": true,
+      "detail": "[('g4b_0', 'spi', 852, 3789, 2715), ('g4b_1', 'spi', 854, 3788, 2695), ('g4b_2', 'spi', 854, 3794, 2684)]"
+    },
+    {
+      "name": "动态 D2：g4b 底座下 0xAF376 自然置 [0x3F3FE] bit1 脉冲确实存在（>=1 次），且每次均被 0xAF432 清零（次数一致）",
+      "ok": true,
+      "detail": "{'sets': 1, 'clrs': 1, 'windows': [[[{'pc': 717686, 'addr': 259070, 'size': 1, 'old': 0, 'new': 2, 'steps': 4013275398}], [{'pc': 717874, 'addr': 259070, 'size': 1, 'old': 2, 'new': 0, 'steps': 4014170115}]], [[], []], [[], []]]}"
+    },
+    {
+      "name": "动态 D3：全部 0xADEDA 检查点（按 stw 重建 [0x3F3FE] 字节）bit1 均为 0，即自然脉冲窗口与 writer1 检查时刻错开",
+      "ok": true,
+      "detail": "{'total_checkpoints': 8094, 'bit1_at_checkpoint': 0}"
+    },
+    {
+      "name": "动态 D4：至少一次同运行中 0xAF648 set_flg(10,0x4000) 早于 0xAF376 bit1 脉冲，证 OR 等待满足窗与 bit1 前门窗不相交",
+      "ok": true,
+      "detail": "{'flag10_steps_vs_bit1_set_steps': [(3907254704, 4013275398), (3894998022, None), (3862497205, None)]}"
+    },
+    {
+      "name": "动态 D5（R153 诊断底座复现）：28 s 见 >=5 次 0xAF376 bit1 置位/0xAF432 清零，但 0xADED0 bit7 前门 0 命中（0xADEDA 0 次）→ 脉冲频次非充分条件",
+      "ok": true,
+      "detail": "{'sets': 13, 'clrs': 12, 'adeda': 0, 'b_count': 566}"
+    },
+    {
+      "name": "动态 D6（默认关）：5 s 无 stw/reglog 时 FR-STW=0 / FR: REG=0",
+      "ok": true,
+      "detail": "{'reg_n': 0, 'stw_n': 0}"
+    },
+    {
+      "name": "汇总：静态 4 + 动态 6 全通过",
+      "ok": true,
+      "detail": "{'passed': 10, 'failed': 0}"
+    }
+  ],
+  "info": []
+}
