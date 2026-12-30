@@ -1,0 +1,179 @@
+{
+  "round": 221,
+  "base": "clean (no g4b inject) + bridge default D300_A_RLT50=1/500000us vs D300_A_RLT50=0 control",
+  "note": "纯只读取证；非自然打通",
+  "static": {
+    "bridge_default": [
+      "D300_A_RLT50=\"1\", D300_A_RLT50_DELAY_US=\"500000\", D300_A_RLT50_LOG=\"0\","
+    ],
+    "vec19_table_hits": [
+      25
+    ],
+    "isr_direct_refs": [],
+    "c_rlt50_vec": [
+      "\"FR-A-RLT50: TMRLR=0x%04x fire #%u → vec=0x%02x lvl=0x%02x\\n\",",
+      "\"FR-A-RLT50: TMRLR=0x%04x underflow #%u (INTE=0, no IRQ)\\n\",",
+      "s->vec = (vs && vs[0]) ? (uint8_t)strtoul(vs, NULL, 0) : 0x19u;"
+    ]
+  },
+  "runs": [
+    {
+      "label": "r221_rlt_on",
+      "rlt50_on": true,
+      "phase": "spi",
+      "error": null,
+      "b_count": 331,
+      "frt_irq": [
+        "FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271"
+      ],
+      "rlt50_banner": [
+        "FR-A-RLT50: 0x0050..0x0057 TMRLR/TMCSR 已建模 (vec=0x19 lvl=0x10 delay=500000000ns log=0)"
+      ],
+      "rlt50_fires": 79,
+      "irq19_accepts": 79,
+      "reg_counts": {
+        "0x80b92": 79,
+        "0xad430": 0,
+        "0xadfc2": 0
+      },
+      "slot_writes": 465,
+      "slot_vals": [
+        "0x0",
+        "0xacafe",
+        "0xad430",
+        "0xad4f4"
+      ],
+      "windows": {
+        "0x0": {
+          "windows": 195,
+          "isr_inside": 0
+        },
+        "0xacafe": {
+          "windows": 16,
+          "isr_inside": 75
+        },
+        "0xad430": {
+          "windows": 175,
+          "isr_inside": 0
+        },
+        "0xad4f4": {
+          "windows": 4,
+          "isr_inside": 4
+        }
+      }
+    },
+    {
+      "label": "r221_rlt_off",
+      "rlt50_on": false,
+      "phase": "spi",
+      "error": null,
+      "b_count": 9,
+      "frt_irq": [
+        "FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271"
+      ],
+      "rlt50_banner": [],
+      "rlt50_fires": 0,
+      "irq19_accepts": 0,
+      "reg_counts": {
+        "0x80b92": 0,
+        "0xad430": 0,
+        "0xadfc2": 0
+      },
+      "slot_writes": 11,
+      "slot_vals": [
+        "0x0",
+        "0xacafe"
+      ],
+      "windows": {
+        "0x0": {
+          "windows": 2,
+          "isr_inside": 0
+        },
+        "0xacafe": {
+          "windows": 1,
+          "isr_inside": 0
+        }
+      }
+    },
+    {
+      "label": "r221_off5s",
+      "rlt50_on": true,
+      "phase": "spi",
+      "error": null,
+      "b_count": 177,
+      "frt_irq": [
+        "FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271"
+      ],
+      "rlt50_banner": [
+        "FR-A-RLT50: 0x0050..0x0057 TMRLR/TMCSR 已建模 (vec=0x19 lvl=0x10 delay=500000000ns log=0)"
+      ],
+      "rlt50_fires": 9,
+      "irq19_accepts": 9,
+      "reg_counts": {
+        "0x80b92": 9,
+        "0xad430": 0,
+        "0xadfc2": 0
+      },
+      "slot_writes": 339,
+      "slot_vals": [
+        "0x0",
+        "0xacafe",
+        "0xad430"
+      ],
+      "windows": {
+        "0x0": {
+          "windows": 163,
+          "isr_inside": 0
+        },
+        "0xacafe": {
+          "windows": 10,
+          "isr_inside": 9
+        },
+        "0xad430": {
+          "windows": 153,
+          "isr_inside": 0
+        }
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "静态 S0：桥接器 A 侧默认环境硬编码 `D300_A_RLT50=1` 与 `D300_A_RLT50_DELAY_US=500000`（500 ms 固定周期）",
+      "ok": true,
+      "detail": "['D300_A_RLT50=\"1\", D300_A_RLT50_DELAY_US=\"500000\", D300_A_RLT50_LOG=\"0\",']"
+    },
+    {
+      "name": "静态 S1：`nikon_d300.c` RLT50 `0x0050..0x0057` 默认 `s->vec=0x19`、`s->level=0x10`，到期经 `fr_request_irq` 投递；A 向量表全 256 项中 `0x19→0x080B78` 唯一，`0x080B78` 0 处直接 call/分支引用",
+      "ok": true,
+      "detail": "{'vec19': '0x80b78', 'vec_hits': [25], 'refs': [], 'c': ['\"FR-A-RLT50: TMRLR=0x%04x fire #%u → vec=0x%02x lvl=0x%02x\\\\n\",', '\"FR-A-RLT50: TMRLR=0x%04x underflow #%u (INTE=0, no IRQ)\\\\n\",', 's->vec = (vs && vs[0]) ? (uint8_t)strtoul(vs, NULL, 0) : 0x19u;']}"
+    },
+    {
+      "name": "动态 D1：三组全部 phase=spi / error=None，40 s 两组自然触发 FRT_BE vec 0x3E",
+      "ok": true,
+      "detail": "[{'label': 'r221_rlt_on', 'phase': 'spi', 'error': None, 'b_count': 331, 'frt': ['FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271']}, {'label': 'r221_rlt_off', 'phase': 'spi', 'error': None, 'b_count': 9, 'frt': ['FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271']}, {'label': 'r221_off5s', 'phase': 'spi', 'error': None, 'b_count': 177, 'frt': ['FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271']}]"
+    },
+    {
+      "name": "动态 D2（勘误 R220）：桥接默认下 `FR-A-RLT50 ... fire → vec=0x19` 与 `FR: 受理中断 vec=0x19 ... -> 0x00080b78` 均 >0，与 ISR `0x080B92` reglog 一致；`0xAD430` 窗口内 ISR 0 次",
+      "ok": true,
+      "detail": "{'rlt50_fires': 79, 'irq19_accepts': 79, 'reg_counts': {'0x80b92': 79, '0xad430': 0, '0xadfc2': 0}, 'w430': {'windows': 175, 'isr_inside': 0}, 'banner': ['FR-A-RLT50: 0x0050..0x0057 TMRLR/TMCSR 已建模 (vec=0x19 lvl=0x10 delay=500000000ns log=0)']}"
+    },
+    {
+      "name": "动态 D3：通过 `watch_a` 关 `D300_A_RLT50=0` 后 RLT50 日志、`受理中断 vec=0x19`、`0x080B92`/`0xAD430`/`0xADFC2` 全部归 0，证 R220 所计 78 次中断完全来自诊断 RLT50 模型，而非自然固件源",
+      "ok": true,
+      "detail": "{'off': {'b_count': 9, 'rlt50_fires': 0, 'irq19_accepts': 0, 'reg_counts': {'0x80b92': 0, '0xad430': 0, '0xadfc2': 0}, 'slot_writes': 11, 'slot_vals': ['0x0', '0xacafe']}, 'on_b_count': 331, 'off_b_count': 9}"
+    },
+    {
+      "name": "动态 D4：5 s RLT50 开对照仍见 vec `0x19` 受理，`0xAD430`/`0xADFC2` 全 0（与 40 s 一致）",
+      "ok": true,
+      "detail": "{'fires': 9, 'accepts': 9, 'counts': {'0x80b92': 9, '0xad430': 0, '0xadfc2': 0}}"
+    }
+  ],
+  "pass": 6,
+  "total": 6,
+  "info": [
+    {
+      "key": "boundary",
+      "detail": "R220 所称「vec 0x19 自然 78 次」为桥接器硬编码诊断 RLT50（500 ms）产生的合成中断；关闭该模型后 A 端 vec 0x19 与 0xAD430/0xADFC2 归零且 A↔B 流量大幅收缩。 真实 FR Reload Timer ch.0 周期与 0xAD430 自然派发条件未证， 不外推、不伪造 IRQ/flag，P1 仍 OPEN。"
+    }
+  ]
+}

@@ -364,3 +364,9 @@
 - **静态**：回调 `0xAD430` 由 `0xAD016→0xAD408(r4=1)→0xAD67C` 装入 vec `0x19` ISR `0x080B78`（ICR `[0x449]=0x1A`，冷热两份 `0x80236`/`0xF824C`）的共享槽 `[0x3F040]`；`0xAD430` 内 `0xADF72 btsth #0xE,r0`（掩码 `0xE0`）判 `[0x458D9].bits5..7`，`sel==0` 后 `0xADF7C` 常量 `r0=0x3F0EA` 使 `0xADF80 btstl #0x2,r0` 恒真并 `0xADF82 bne` 跳过 `0xADFB4 wai_flg(4,0x4,2)` 直达 `0xADFC2`。
 - **动态**：`probe_r220_ad430_vec19_slot_window_closure.py` **10 PASS / 0 FAIL**（纯底座 40 s × 2 + 5 s 全默认关）：vec `0x19` 自然 78 次，派发目标仅 `{0xACAFE,0xAD4F4}`；`[0x3F040]` 全量写仅取 `{0,0xACAFE,0xAD430,0xAD4F4}`，窗口交叉统计证 `0xAD430` 175 窗口 0 次 ISR，`0xACAFE` 16 窗口 74 次、`0xAD4F4` 4 窗口 4 次；`0xAD016` 自然 11 次、`[0x458D9]=0x4`（`sel=0`），`0xAD430`/`0xADFC2` 仍 0。
 - **结论/边界**：R219 等待门归因精确化，真实阻塞为 `0xAD430` 槽窗口与 vec `0x19` 触发互斥；vec `0x19` 真机源与窗口调度条件未证，不外推、不伪造 flag/IRQ，P1 仍 OPEN；未跑全量 `gate_all.sh`。见 [`r220_ad430_vec19_slot_window_closure.md`](../results/analysis/r220_ad430_vec19_slot_window_closure.md)。
+
+## Round 221（2026-12-30，P1 §1 vec `0x19` 触发源归因与 R220「自然命中」勘误）
+- **选点**：承接 R220，追 78 次 vec `0x19` ISR `0x080B78` 的真实触发源，核验「自然命中」措辞。
+- **静态**：`d300_ab_bridge.py:854` A 侧默认环境硬编码 `D300_A_RLT50=1`、`D300_A_RLT50_DELAY_US=500000`；`nikon_d300.c:393/419/475/495/713` RLT50 `0x0050..0x0057` 默认 `vec=0x19/lvl=0x10`，到期 `fr_request_irq` 并打 `FR-A-RLT50: TMRLR=... fire #N → vec=0x19`；A 全 256 向量仅 `0x19→0x080B78`，且 `0x080B78` 全镜像 0 处直接 call/分支引用。
+- **动态**：`probe_r221_vec19_rlt50_diagnostic_source_erratum.py` **6 PASS / 0 FAIL**（40 s 开/关对照 + 5 s）：RLT50 开时 fire=79、受理 vec `0x19`=79、`0x080B92`=79、`0xAD430` 175 窗口内 0 次；`watch_a` 设 `D300_A_RLT50=0` 后三者全 0、`0xAD430`/`0xADFC2` 全 0、B→A 流量 331→9。
+- **结论/边界**：R220 的 78 次中断为桥接默认诊断 RLT50（500 ms）合成周期中断而非自然事件，`0xAD430` 在当前底座无自然 vec `0x19` 源；真机 Reload Timer ch.0 周期（KI#191）与窗口重合条件未证，不外推、不伪造 IRQ/flag，P1 仍 OPEN；未跑全量 `gate_all.sh`。见 [`r221_vec19_rlt50_diagnostic_source_erratum.md`](../results/analysis/r221_vec19_rlt50_diagnostic_source_erratum.md)。
