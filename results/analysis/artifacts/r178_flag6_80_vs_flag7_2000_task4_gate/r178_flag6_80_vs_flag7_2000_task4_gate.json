@@ -1,0 +1,3503 @@
+{
+  "round": 178,
+  "checks": [
+    {
+      "name": "静态 S1：Oracle flag6/7/8 控制块 0x045C88/0x045C98/0x045CA8（步长 0x10，+0x08 模式字 0x45C90/0x45CA0/0x45CB0）",
+      "ok": true,
+      "detail": "realos-objects.txt 控制块表不符"
+    },
+    {
+      "name": "静态 S2：Task4 前置链 0x8C528 call 0x96AA4 → 0x8EB7A wai_flg(7,0x2000,2) → 0x8C562 wai_flg(6,0x80,2) → 0x8C600 set_flg(1,0x8000)（R158/R159）",
+      "ok": true,
+      "detail": "Task4 前置链解码不符"
+    },
+    {
+      "name": "静态 S3：flag7 0x2000 全镜像三处立即数写者 0x8E954/0x8ECFE/0x8ED3C（一次性自注销槽回调，R158）",
+      "ok": true,
+      "detail": "flag7 0x2000 写者解码不符"
+    },
+    {
+      "name": "动态 D1：纯底座两次运行中 flag6 模式字 0x45C90 均出现 bit7=0x80 置位（0x200→0x280）且之后无 bit7 清除（R177 长窗复现）",
+      "ok": true,
+      "detail": "{'base_eb7a': ([{'steps': 1798261561, 'pc': '0xfed42', 'addr': '0x45c90', 'old': 512, 'new': 640}], []), 'base_8c562': ([{'steps': 1814814623, 'pc': '0xfed42', 'addr': '0x45c90', 'old': 512, 'new': 640}], [])}"
+    },
+    {
+      "name": "动态 D2：纯底座两次运行中 flag7 模式字 0x45CA0 全窗从未出现 bit13=0x2000（所有写入 new & 0x2000 == 0）",
+      "ok": true,
+      "detail": "{'base_eb7a': [], 'base_8c562': []}"
+    },
+    {
+      "name": "动态 D3：纯底座下 0x8EB7A wai_flg(7,0x2000,2) 自然命中 1 次并永久阻塞，0x8C562 wai_flg(6,0x80,2) 0 命中",
+      "ok": true,
+      "detail": "{'eb7a': [{'steps': 1798226083, 'regs': {4: 288288, 5: 7, 6: 8192, 7: 2, 12: 4294967250}}], '8c562': []}"
+    },
+    {
+      "name": "动态 D4：R159 延迟 UART1 注入对照下 flag7 模式字 0x45CA0 出现 bit13=0x2000，且 0x8C562 自然命中",
+      "ok": true,
+      "detail": "{'late_8c562': {'flag7': [{'steps': 24580491740, 'pc': '0xfed42', 'addr': '0x45ca0', 'old': 0, 'new': 8192}, {'steps': 24646027847, 'pc': '0xfed42', 'addr': '0x45ca0', 'old': 0, 'new': 8192}, {'steps': 24708324502, 'pc': '0xfed42', 'addr': '0x45ca0', 'old': 0, 'new': 8192}, {'steps': 24783159763, 'pc': '0xfed42', 'addr': '0x45ca0', 'old': 0, 'new': 8192}, {'steps': 24858655453, 'pc': '0xfed42', 'addr': '0x45ca0', 'old': 0, 'new': 8192}, {'steps': 24932075741, 'pc': '0xfed42', 'addr': '0x45ca0', 'old': 0, 'new': 8192}, {'steps': 25012466410, 'pc': '0xfed42', 'addr': '0x45ca0', 'old': 0, 'new': 8192}, {'steps': 25091375620, 'pc': '0xfed42', 'addr': '0x45ca0', 'old': 0, 'new': 8192}], 'hits': 8}, 'late_eb7a': {'flag7': [{'steps': 22902382315, 'pc': '0xfed42', 'addr': '0x45ca0', 'old': 0, 'new': 8192}, {'steps': 22965884749, 'pc': '0xfed42', 'addr': '0x45ca0', 'old': 0, 'new': 8192}, {'steps': 23035000564, 'pc': '0xfed42', 'addr': '0x45ca0', 'old': 0, 'new': 8192}, {'steps': 23106375501, 'pc': '0xfed42', 'addr': '0x45ca0', 'old': 0, 'new': 8192}, {'steps': 23180597690, 'pc': '0xfed42', 'addr': '0x45ca0', 'old': 0, 'new': 8192}, {'steps': 23253877162, 'pc': '0xfed42', 'addr': '0x45ca0', 'old': 0, 'new': 8192}, {'steps': 23320353107, 'pc': '0xfed42', 'addr': '0x45ca0', 'old': 0, 'new': 8192}, {'steps': 23385462825, 'pc': '0xfed42', 'addr': '0x45ca0', 'old': 0, 'new': 8192}], 'hits': 9}}"
+    },
+    {
+      "name": "动态 D5：全部 4 运行桥接保持 phase=spi/error=None",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "汇总：静态 3 + 动态 5 全通过",
+      "ok": true,
+      "detail": "存在未通过项"
+    }
+  ],
+  "runs": [
+    {
+      "label": "base_eb7a",
+      "pc": "0x8eb7a",
+      "late_uart1": false,
+      "phase": "spi",
+      "error": null,
+      "b_count": 843,
+      "hits": [
+        {
+          "steps": 1798226083,
+          "regs": {
+            "4": 288288,
+            "5": 7,
+            "6": 8192,
+            "7": 2,
+            "12": 4294967250
+          }
+        }
+      ],
+      "stw": [
+        {
+          "steps": 2663,
+          "pc": "0xfe528",
+          "addr": "0x45cb7",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2666,
+          "pc": "0xfe528",
+          "addr": "0x45cb6",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2669,
+          "pc": "0xfe528",
+          "addr": "0x45cb5",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2672,
+          "pc": "0xfe528",
+          "addr": "0x45cb4",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2675,
+          "pc": "0xfe528",
+          "addr": "0x45cb3",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2678,
+          "pc": "0xfe528",
+          "addr": "0x45cb2",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2681,
+          "pc": "0xfe528",
+          "addr": "0x45cb1",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2684,
+          "pc": "0xfe528",
+          "addr": "0x45cb0",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2687,
+          "pc": "0xfe528",
+          "addr": "0x45caf",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2690,
+          "pc": "0xfe528",
+          "addr": "0x45cae",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2693,
+          "pc": "0xfe528",
+          "addr": "0x45cad",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2696,
+          "pc": "0xfe528",
+          "addr": "0x45cac",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2699,
+          "pc": "0xfe528",
+          "addr": "0x45cab",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2702,
+          "pc": "0xfe528",
+          "addr": "0x45caa",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2705,
+          "pc": "0xfe528",
+          "addr": "0x45ca9",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2708,
+          "pc": "0xfe528",
+          "addr": "0x45ca8",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2711,
+          "pc": "0xfe528",
+          "addr": "0x45ca7",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2714,
+          "pc": "0xfe528",
+          "addr": "0x45ca6",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2717,
+          "pc": "0xfe528",
+          "addr": "0x45ca5",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2720,
+          "pc": "0xfe528",
+          "addr": "0x45ca4",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2723,
+          "pc": "0xfe528",
+          "addr": "0x45ca3",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2726,
+          "pc": "0xfe528",
+          "addr": "0x45ca2",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2729,
+          "pc": "0xfe528",
+          "addr": "0x45ca1",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2732,
+          "pc": "0xfe528",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2735,
+          "pc": "0xfe528",
+          "addr": "0x45c9f",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2738,
+          "pc": "0xfe528",
+          "addr": "0x45c9e",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2741,
+          "pc": "0xfe528",
+          "addr": "0x45c9d",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2744,
+          "pc": "0xfe528",
+          "addr": "0x45c9c",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2747,
+          "pc": "0xfe528",
+          "addr": "0x45c9b",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2750,
+          "pc": "0xfe528",
+          "addr": "0x45c9a",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2753,
+          "pc": "0xfe528",
+          "addr": "0x45c99",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2756,
+          "pc": "0xfe528",
+          "addr": "0x45c98",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2759,
+          "pc": "0xfe528",
+          "addr": "0x45c97",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2762,
+          "pc": "0xfe528",
+          "addr": "0x45c96",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2765,
+          "pc": "0xfe528",
+          "addr": "0x45c95",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2768,
+          "pc": "0xfe528",
+          "addr": "0x45c94",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2771,
+          "pc": "0xfe528",
+          "addr": "0x45c93",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2774,
+          "pc": "0xfe528",
+          "addr": "0x45c92",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2777,
+          "pc": "0xfe528",
+          "addr": "0x45c91",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2780,
+          "pc": "0xfe528",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 9596,
+          "pc": "0xfe666",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 9597,
+          "pc": "0xfe668",
+          "addr": "0x45c94",
+          "old": 0,
+          "new": 1040852
+        },
+        {
+          "steps": 9605,
+          "pc": "0xfe662",
+          "addr": "0x45c98",
+          "old": 0,
+          "new": 285848
+        },
+        {
+          "steps": 9606,
+          "pc": "0xfe664",
+          "addr": "0x45c9c",
+          "old": 0,
+          "new": 285848
+        },
+        {
+          "steps": 9607,
+          "pc": "0xfe666",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 9608,
+          "pc": "0xfe668",
+          "addr": "0x45ca4",
+          "old": 0,
+          "new": 1040868
+        },
+        {
+          "steps": 9616,
+          "pc": "0xfe662",
+          "addr": "0x45ca8",
+          "old": 0,
+          "new": 285864
+        },
+        {
+          "steps": 9617,
+          "pc": "0xfe664",
+          "addr": "0x45cac",
+          "old": 0,
+          "new": 285864
+        },
+        {
+          "steps": 9618,
+          "pc": "0xfe666",
+          "addr": "0x45cb0",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 9619,
+          "pc": "0xfe668",
+          "addr": "0x45cb4",
+          "old": 0,
+          "new": 1040884
+        },
+        {
+          "steps": 45310,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 4096
+        },
+        {
+          "steps": 1365637943,
+          "pc": "0xfedd6",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 1797549041,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 4096,
+          "new": 4096
+        },
+        {
+          "steps": 1797549135,
+          "pc": "0xfee48",
+          "addr": "0x45c90",
+          "old": 4096,
+          "new": 0
+        },
+        {
+          "steps": 1797549611,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 1798208897,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 1798210816,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 512,
+          "new": 768
+        },
+        {
+          "steps": 1798211027,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 768,
+          "new": 4864
+        },
+        {
+          "steps": 1798223653,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 4864,
+          "new": 4864
+        },
+        {
+          "steps": 1798223755,
+          "pc": "0xfeea4",
+          "addr": "0x45c90",
+          "old": 4864,
+          "new": 0
+        },
+        {
+          "steps": 1798226029,
+          "pc": "0xfedd6",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 1798226176,
+          "pc": "0xfefe6",
+          "addr": "0x45c98",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 1798226178,
+          "pc": "0xfefea",
+          "addr": "0x45c9c",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 1798226377,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 1798259970,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 1798261561,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 512,
+          "new": 640
+        },
+        {
+          "steps": 1798261669,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 640,
+          "new": 4736
+        }
+      ]
+    },
+    {
+      "label": "base_8c562",
+      "pc": "0x8c562",
+      "late_uart1": false,
+      "phase": "spi",
+      "error": null,
+      "b_count": 866,
+      "hits": [],
+      "stw": [
+        {
+          "steps": 2663,
+          "pc": "0xfe528",
+          "addr": "0x45cb7",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2666,
+          "pc": "0xfe528",
+          "addr": "0x45cb6",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2669,
+          "pc": "0xfe528",
+          "addr": "0x45cb5",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2672,
+          "pc": "0xfe528",
+          "addr": "0x45cb4",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2675,
+          "pc": "0xfe528",
+          "addr": "0x45cb3",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2678,
+          "pc": "0xfe528",
+          "addr": "0x45cb2",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2681,
+          "pc": "0xfe528",
+          "addr": "0x45cb1",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2684,
+          "pc": "0xfe528",
+          "addr": "0x45cb0",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2687,
+          "pc": "0xfe528",
+          "addr": "0x45caf",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2690,
+          "pc": "0xfe528",
+          "addr": "0x45cae",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2693,
+          "pc": "0xfe528",
+          "addr": "0x45cad",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2696,
+          "pc": "0xfe528",
+          "addr": "0x45cac",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2699,
+          "pc": "0xfe528",
+          "addr": "0x45cab",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2702,
+          "pc": "0xfe528",
+          "addr": "0x45caa",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2705,
+          "pc": "0xfe528",
+          "addr": "0x45ca9",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2708,
+          "pc": "0xfe528",
+          "addr": "0x45ca8",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2711,
+          "pc": "0xfe528",
+          "addr": "0x45ca7",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2714,
+          "pc": "0xfe528",
+          "addr": "0x45ca6",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2717,
+          "pc": "0xfe528",
+          "addr": "0x45ca5",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2720,
+          "pc": "0xfe528",
+          "addr": "0x45ca4",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2723,
+          "pc": "0xfe528",
+          "addr": "0x45ca3",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2726,
+          "pc": "0xfe528",
+          "addr": "0x45ca2",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2729,
+          "pc": "0xfe528",
+          "addr": "0x45ca1",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2732,
+          "pc": "0xfe528",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2735,
+          "pc": "0xfe528",
+          "addr": "0x45c9f",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2738,
+          "pc": "0xfe528",
+          "addr": "0x45c9e",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2741,
+          "pc": "0xfe528",
+          "addr": "0x45c9d",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2744,
+          "pc": "0xfe528",
+          "addr": "0x45c9c",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2747,
+          "pc": "0xfe528",
+          "addr": "0x45c9b",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2750,
+          "pc": "0xfe528",
+          "addr": "0x45c9a",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2753,
+          "pc": "0xfe528",
+          "addr": "0x45c99",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2756,
+          "pc": "0xfe528",
+          "addr": "0x45c98",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2759,
+          "pc": "0xfe528",
+          "addr": "0x45c97",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2762,
+          "pc": "0xfe528",
+          "addr": "0x45c96",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2765,
+          "pc": "0xfe528",
+          "addr": "0x45c95",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2768,
+          "pc": "0xfe528",
+          "addr": "0x45c94",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2771,
+          "pc": "0xfe528",
+          "addr": "0x45c93",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2774,
+          "pc": "0xfe528",
+          "addr": "0x45c92",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2777,
+          "pc": "0xfe528",
+          "addr": "0x45c91",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2780,
+          "pc": "0xfe528",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 9596,
+          "pc": "0xfe666",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 9597,
+          "pc": "0xfe668",
+          "addr": "0x45c94",
+          "old": 0,
+          "new": 1040852
+        },
+        {
+          "steps": 9605,
+          "pc": "0xfe662",
+          "addr": "0x45c98",
+          "old": 0,
+          "new": 285848
+        },
+        {
+          "steps": 9606,
+          "pc": "0xfe664",
+          "addr": "0x45c9c",
+          "old": 0,
+          "new": 285848
+        },
+        {
+          "steps": 9607,
+          "pc": "0xfe666",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 9608,
+          "pc": "0xfe668",
+          "addr": "0x45ca4",
+          "old": 0,
+          "new": 1040868
+        },
+        {
+          "steps": 9616,
+          "pc": "0xfe662",
+          "addr": "0x45ca8",
+          "old": 0,
+          "new": 285864
+        },
+        {
+          "steps": 9617,
+          "pc": "0xfe664",
+          "addr": "0x45cac",
+          "old": 0,
+          "new": 285864
+        },
+        {
+          "steps": 9618,
+          "pc": "0xfe666",
+          "addr": "0x45cb0",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 9619,
+          "pc": "0xfe668",
+          "addr": "0x45cb4",
+          "old": 0,
+          "new": 1040884
+        },
+        {
+          "steps": 45876,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 4096
+        },
+        {
+          "steps": 1363425360,
+          "pc": "0xfedd6",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 1812564131,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 4096,
+          "new": 4096
+        },
+        {
+          "steps": 1812564225,
+          "pc": "0xfee48",
+          "addr": "0x45c90",
+          "old": 4096,
+          "new": 0
+        },
+        {
+          "steps": 1812564701,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 1814252394,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 1814253965,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 512,
+          "new": 768
+        },
+        {
+          "steps": 1814254176,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 768,
+          "new": 4864
+        },
+        {
+          "steps": 1814266986,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 4864,
+          "new": 4864
+        },
+        {
+          "steps": 1814267088,
+          "pc": "0xfeea4",
+          "addr": "0x45c90",
+          "old": 4864,
+          "new": 0
+        },
+        {
+          "steps": 1814269811,
+          "pc": "0xfedd6",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 1814269958,
+          "pc": "0xfefe6",
+          "addr": "0x45c98",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 1814269960,
+          "pc": "0xfefea",
+          "addr": "0x45c9c",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 1814270159,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 1814813072,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 1814814623,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 512,
+          "new": 640
+        },
+        {
+          "steps": 1814814731,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 640,
+          "new": 4736
+        }
+      ]
+    },
+    {
+      "label": "late_8c562",
+      "pc": "0x8c562",
+      "late_uart1": true,
+      "phase": "spi",
+      "error": null,
+      "b_count": 863,
+      "hits": [
+        {
+          "steps": 24580497112,
+          "regs": {
+            "4": 288312,
+            "5": 6,
+            "6": 128,
+            "7": 2,
+            "12": 4294967250
+          }
+        },
+        {
+          "steps": 24646030511,
+          "regs": {
+            "4": 288312,
+            "5": 6,
+            "6": 128,
+            "7": 2,
+            "12": 4294967250
+          }
+        },
+        {
+          "steps": 24708327047,
+          "regs": {
+            "4": 288312,
+            "5": 6,
+            "6": 128,
+            "7": 2,
+            "12": 4294967250
+          }
+        },
+        {
+          "steps": 24783161840,
+          "regs": {
+            "4": 288312,
+            "5": 6,
+            "6": 128,
+            "7": 2,
+            "12": 4294967250
+          }
+        },
+        {
+          "steps": 24858657530,
+          "regs": {
+            "4": 288312,
+            "5": 6,
+            "6": 128,
+            "7": 2,
+            "12": 4294967250
+          }
+        },
+        {
+          "steps": 24932077818,
+          "regs": {
+            "4": 288312,
+            "5": 6,
+            "6": 128,
+            "7": 2,
+            "12": 4294967250
+          }
+        },
+        {
+          "steps": 25012468487,
+          "regs": {
+            "4": 288312,
+            "5": 6,
+            "6": 128,
+            "7": 2,
+            "12": 4294967250
+          }
+        },
+        {
+          "steps": 25091377697,
+          "regs": {
+            "4": 288312,
+            "5": 6,
+            "6": 128,
+            "7": 2,
+            "12": 4294967250
+          }
+        }
+      ],
+      "stw": [
+        {
+          "steps": 2663,
+          "pc": "0xfe528",
+          "addr": "0x45cb7",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2666,
+          "pc": "0xfe528",
+          "addr": "0x45cb6",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2669,
+          "pc": "0xfe528",
+          "addr": "0x45cb5",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2672,
+          "pc": "0xfe528",
+          "addr": "0x45cb4",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2675,
+          "pc": "0xfe528",
+          "addr": "0x45cb3",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2678,
+          "pc": "0xfe528",
+          "addr": "0x45cb2",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2681,
+          "pc": "0xfe528",
+          "addr": "0x45cb1",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2684,
+          "pc": "0xfe528",
+          "addr": "0x45cb0",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2687,
+          "pc": "0xfe528",
+          "addr": "0x45caf",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2690,
+          "pc": "0xfe528",
+          "addr": "0x45cae",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2693,
+          "pc": "0xfe528",
+          "addr": "0x45cad",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2696,
+          "pc": "0xfe528",
+          "addr": "0x45cac",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2699,
+          "pc": "0xfe528",
+          "addr": "0x45cab",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2702,
+          "pc": "0xfe528",
+          "addr": "0x45caa",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2705,
+          "pc": "0xfe528",
+          "addr": "0x45ca9",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2708,
+          "pc": "0xfe528",
+          "addr": "0x45ca8",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2711,
+          "pc": "0xfe528",
+          "addr": "0x45ca7",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2714,
+          "pc": "0xfe528",
+          "addr": "0x45ca6",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2717,
+          "pc": "0xfe528",
+          "addr": "0x45ca5",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2720,
+          "pc": "0xfe528",
+          "addr": "0x45ca4",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2723,
+          "pc": "0xfe528",
+          "addr": "0x45ca3",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2726,
+          "pc": "0xfe528",
+          "addr": "0x45ca2",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2729,
+          "pc": "0xfe528",
+          "addr": "0x45ca1",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2732,
+          "pc": "0xfe528",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2735,
+          "pc": "0xfe528",
+          "addr": "0x45c9f",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2738,
+          "pc": "0xfe528",
+          "addr": "0x45c9e",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2741,
+          "pc": "0xfe528",
+          "addr": "0x45c9d",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2744,
+          "pc": "0xfe528",
+          "addr": "0x45c9c",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2747,
+          "pc": "0xfe528",
+          "addr": "0x45c9b",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2750,
+          "pc": "0xfe528",
+          "addr": "0x45c9a",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2753,
+          "pc": "0xfe528",
+          "addr": "0x45c99",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2756,
+          "pc": "0xfe528",
+          "addr": "0x45c98",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2759,
+          "pc": "0xfe528",
+          "addr": "0x45c97",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2762,
+          "pc": "0xfe528",
+          "addr": "0x45c96",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2765,
+          "pc": "0xfe528",
+          "addr": "0x45c95",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2768,
+          "pc": "0xfe528",
+          "addr": "0x45c94",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2771,
+          "pc": "0xfe528",
+          "addr": "0x45c93",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2774,
+          "pc": "0xfe528",
+          "addr": "0x45c92",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2777,
+          "pc": "0xfe528",
+          "addr": "0x45c91",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2780,
+          "pc": "0xfe528",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 9596,
+          "pc": "0xfe666",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 9597,
+          "pc": "0xfe668",
+          "addr": "0x45c94",
+          "old": 0,
+          "new": 1040852
+        },
+        {
+          "steps": 9605,
+          "pc": "0xfe662",
+          "addr": "0x45c98",
+          "old": 0,
+          "new": 285848
+        },
+        {
+          "steps": 9606,
+          "pc": "0xfe664",
+          "addr": "0x45c9c",
+          "old": 0,
+          "new": 285848
+        },
+        {
+          "steps": 9607,
+          "pc": "0xfe666",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 9608,
+          "pc": "0xfe668",
+          "addr": "0x45ca4",
+          "old": 0,
+          "new": 1040868
+        },
+        {
+          "steps": 9616,
+          "pc": "0xfe662",
+          "addr": "0x45ca8",
+          "old": 0,
+          "new": 285864
+        },
+        {
+          "steps": 9617,
+          "pc": "0xfe664",
+          "addr": "0x45cac",
+          "old": 0,
+          "new": 285864
+        },
+        {
+          "steps": 9618,
+          "pc": "0xfe666",
+          "addr": "0x45cb0",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 9619,
+          "pc": "0xfe668",
+          "addr": "0x45cb4",
+          "old": 0,
+          "new": 1040884
+        },
+        {
+          "steps": 45876,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 4096
+        },
+        {
+          "steps": 1472561541,
+          "pc": "0xfedd6",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 1925703181,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 4096,
+          "new": 4096
+        },
+        {
+          "steps": 1925703275,
+          "pc": "0xfee48",
+          "addr": "0x45c90",
+          "old": 4096,
+          "new": 0
+        },
+        {
+          "steps": 1925703751,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 1926332163,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 1926334057,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 512,
+          "new": 768
+        },
+        {
+          "steps": 1926334268,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 768,
+          "new": 4864
+        },
+        {
+          "steps": 1926347641,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 4864,
+          "new": 4864
+        },
+        {
+          "steps": 1926347743,
+          "pc": "0xfeea4",
+          "addr": "0x45c90",
+          "old": 4864,
+          "new": 0
+        },
+        {
+          "steps": 1926350466,
+          "pc": "0xfedd6",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 1926350613,
+          "pc": "0xfefe6",
+          "addr": "0x45c98",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 1926350615,
+          "pc": "0xfefea",
+          "addr": "0x45c9c",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 1926350814,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 1927064120,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 1927065671,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 512,
+          "new": 640
+        },
+        {
+          "steps": 1927065779,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 640,
+          "new": 4736
+        },
+        {
+          "steps": 24580491740,
+          "pc": "0xfed42",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 8192
+        },
+        {
+          "steps": 24580491769,
+          "pc": "0xfefb4",
+          "addr": "0x45c98",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 24580491771,
+          "pc": "0xfefb8",
+          "addr": "0x45c9c",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 24580509433,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 4736,
+          "new": 4608
+        },
+        {
+          "steps": 24580509558,
+          "pc": "0xfeea4",
+          "addr": "0x45c90",
+          "old": 4608,
+          "new": 0
+        },
+        {
+          "steps": 24580511855,
+          "pc": "0xfedd6",
+          "addr": "0x45ca0",
+          "old": 8192,
+          "new": 0
+        },
+        {
+          "steps": 24580512492,
+          "pc": "0xfefe6",
+          "addr": "0x45c98",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 24580512494,
+          "pc": "0xfefea",
+          "addr": "0x45c9c",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 24580512693,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 24580514654,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 24580516205,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 512,
+          "new": 640
+        },
+        {
+          "steps": 24580516313,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 640,
+          "new": 4736
+        },
+        {
+          "steps": 24646027847,
+          "pc": "0xfed42",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 8192
+        },
+        {
+          "steps": 24646027876,
+          "pc": "0xfefb4",
+          "addr": "0x45c98",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 24646027878,
+          "pc": "0xfefb8",
+          "addr": "0x45c9c",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 24646038388,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 4736,
+          "new": 4608
+        },
+        {
+          "steps": 24646038490,
+          "pc": "0xfeea4",
+          "addr": "0x45c90",
+          "old": 4608,
+          "new": 0
+        },
+        {
+          "steps": 24646041489,
+          "pc": "0xfedd6",
+          "addr": "0x45ca0",
+          "old": 8192,
+          "new": 0
+        },
+        {
+          "steps": 24646041636,
+          "pc": "0xfefe6",
+          "addr": "0x45c98",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 24646041638,
+          "pc": "0xfefea",
+          "addr": "0x45c9c",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 24646041837,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 24646648716,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 24646650143,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 512,
+          "new": 640
+        },
+        {
+          "steps": 24646650251,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 640,
+          "new": 4736
+        },
+        {
+          "steps": 24708324502,
+          "pc": "0xfed42",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 8192
+        },
+        {
+          "steps": 24708324531,
+          "pc": "0xfefb4",
+          "addr": "0x45c98",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 24708324533,
+          "pc": "0xfefb8",
+          "addr": "0x45c9c",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 24708335144,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 4736,
+          "new": 4608
+        },
+        {
+          "steps": 24708335246,
+          "pc": "0xfeea4",
+          "addr": "0x45c90",
+          "old": 4608,
+          "new": 0
+        },
+        {
+          "steps": 24708337520,
+          "pc": "0xfedd6",
+          "addr": "0x45ca0",
+          "old": 8192,
+          "new": 0
+        },
+        {
+          "steps": 24708337667,
+          "pc": "0xfefe6",
+          "addr": "0x45c98",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 24708337669,
+          "pc": "0xfefea",
+          "addr": "0x45c9c",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 24708337868,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 24709630368,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 24709631795,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 512,
+          "new": 640
+        },
+        {
+          "steps": 24709631903,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 640,
+          "new": 4736
+        },
+        {
+          "steps": 24783159763,
+          "pc": "0xfed42",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 8192
+        },
+        {
+          "steps": 24783159792,
+          "pc": "0xfefb4",
+          "addr": "0x45c98",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 24783159794,
+          "pc": "0xfefb8",
+          "addr": "0x45c9c",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 24783169747,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 4736,
+          "new": 4608
+        },
+        {
+          "steps": 24783169849,
+          "pc": "0xfeea4",
+          "addr": "0x45c90",
+          "old": 4608,
+          "new": 0
+        },
+        {
+          "steps": 24783172192,
+          "pc": "0xfedd6",
+          "addr": "0x45ca0",
+          "old": 8192,
+          "new": 0
+        },
+        {
+          "steps": 24783172339,
+          "pc": "0xfefe6",
+          "addr": "0x45c98",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 24783172341,
+          "pc": "0xfefea",
+          "addr": "0x45c9c",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 24783172540,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 24784670462,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 24784672110,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 512,
+          "new": 640
+        },
+        {
+          "steps": 24784672218,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 640,
+          "new": 4736
+        },
+        {
+          "steps": 24858655453,
+          "pc": "0xfed42",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 8192
+        },
+        {
+          "steps": 24858655482,
+          "pc": "0xfefb4",
+          "addr": "0x45c98",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 24858655484,
+          "pc": "0xfefb8",
+          "addr": "0x45c9c",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 24858665527,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 4736,
+          "new": 4608
+        },
+        {
+          "steps": 24858665629,
+          "pc": "0xfeea4",
+          "addr": "0x45c90",
+          "old": 4608,
+          "new": 0
+        },
+        {
+          "steps": 24858667926,
+          "pc": "0xfedd6",
+          "addr": "0x45ca0",
+          "old": 8192,
+          "new": 0
+        },
+        {
+          "steps": 24858668073,
+          "pc": "0xfefe6",
+          "addr": "0x45c98",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 24858668075,
+          "pc": "0xfefea",
+          "addr": "0x45c9c",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 24858668274,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 24859619896,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 24859621323,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 512,
+          "new": 640
+        },
+        {
+          "steps": 24859621431,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 640,
+          "new": 4736
+        },
+        {
+          "steps": 24932075741,
+          "pc": "0xfed42",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 8192
+        },
+        {
+          "steps": 24932075770,
+          "pc": "0xfefb4",
+          "addr": "0x45c98",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 24932075772,
+          "pc": "0xfefb8",
+          "addr": "0x45c9c",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 24932085935,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 4736,
+          "new": 4608
+        },
+        {
+          "steps": 24932086037,
+          "pc": "0xfeea4",
+          "addr": "0x45c90",
+          "old": 4608,
+          "new": 0
+        },
+        {
+          "steps": 24932088334,
+          "pc": "0xfedd6",
+          "addr": "0x45ca0",
+          "old": 8192,
+          "new": 0
+        },
+        {
+          "steps": 24932088481,
+          "pc": "0xfefe6",
+          "addr": "0x45c98",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 24932088483,
+          "pc": "0xfefea",
+          "addr": "0x45c9c",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 24932088682,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 24933205834,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 24933207261,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 512,
+          "new": 640
+        },
+        {
+          "steps": 24933207369,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 640,
+          "new": 4736
+        },
+        {
+          "steps": 25012466410,
+          "pc": "0xfed42",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 8192
+        },
+        {
+          "steps": 25012466439,
+          "pc": "0xfefb4",
+          "addr": "0x45c98",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 25012466441,
+          "pc": "0xfefb8",
+          "addr": "0x45c9c",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 25012476868,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 4736,
+          "new": 4608
+        },
+        {
+          "steps": 25012476970,
+          "pc": "0xfeea4",
+          "addr": "0x45c90",
+          "old": 4608,
+          "new": 0
+        },
+        {
+          "steps": 25012479313,
+          "pc": "0xfedd6",
+          "addr": "0x45ca0",
+          "old": 8192,
+          "new": 0
+        },
+        {
+          "steps": 25012479460,
+          "pc": "0xfefe6",
+          "addr": "0x45c98",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 25012479462,
+          "pc": "0xfefea",
+          "addr": "0x45c9c",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 25012479661,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 25013597201,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 25013598628,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 512,
+          "new": 640
+        },
+        {
+          "steps": 25013598736,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 640,
+          "new": 4736
+        },
+        {
+          "steps": 25091375620,
+          "pc": "0xfed42",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 8192
+        },
+        {
+          "steps": 25091375649,
+          "pc": "0xfefb4",
+          "addr": "0x45c98",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 25091375651,
+          "pc": "0xfefb8",
+          "addr": "0x45c9c",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 25091385814,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 4736,
+          "new": 4608
+        },
+        {
+          "steps": 25091385916,
+          "pc": "0xfeea4",
+          "addr": "0x45c90",
+          "old": 4608,
+          "new": 0
+        },
+        {
+          "steps": 25091388236,
+          "pc": "0xfedd6",
+          "addr": "0x45ca0",
+          "old": 8192,
+          "new": 0
+        },
+        {
+          "steps": 25091388383,
+          "pc": "0xfefe6",
+          "addr": "0x45c98",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 25091388385,
+          "pc": "0xfefea",
+          "addr": "0x45c9c",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 25091388584,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 25092428190,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 25092429617,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 512,
+          "new": 640
+        },
+        {
+          "steps": 25092429725,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 640,
+          "new": 4736
+        }
+      ]
+    },
+    {
+      "label": "late_eb7a",
+      "pc": "0x8eb7a",
+      "late_uart1": true,
+      "phase": "spi",
+      "error": null,
+      "b_count": 919,
+      "hits": [
+        {
+          "steps": 1784868693,
+          "regs": {
+            "4": 288288,
+            "5": 7,
+            "6": 8192,
+            "7": 2,
+            "12": 4294967250
+          }
+        },
+        {
+          "steps": 22902404722,
+          "regs": {
+            "4": 288288,
+            "5": 7,
+            "6": 8192,
+            "7": 2,
+            "12": 4294967250
+          }
+        },
+        {
+          "steps": 22965898396,
+          "regs": {
+            "4": 288288,
+            "5": 7,
+            "6": 8192,
+            "7": 2,
+            "12": 4294967250
+          }
+        },
+        {
+          "steps": 23035013164,
+          "regs": {
+            "4": 288288,
+            "5": 7,
+            "6": 8192,
+            "7": 2,
+            "12": 4294967250
+          }
+        },
+        {
+          "steps": 23106388269,
+          "regs": {
+            "4": 288288,
+            "5": 7,
+            "6": 8192,
+            "7": 2,
+            "12": 4294967250
+          }
+        },
+        {
+          "steps": 23180610714,
+          "regs": {
+            "4": 288288,
+            "5": 7,
+            "6": 8192,
+            "7": 2,
+            "12": 4294967250
+          }
+        },
+        {
+          "steps": 23253889553,
+          "regs": {
+            "4": 288288,
+            "5": 7,
+            "6": 8192,
+            "7": 2,
+            "12": 4294967250
+          }
+        },
+        {
+          "steps": 23320365731,
+          "regs": {
+            "4": 288288,
+            "5": 7,
+            "6": 8192,
+            "7": 2,
+            "12": 4294967250
+          }
+        },
+        {
+          "steps": 23385475753,
+          "regs": {
+            "4": 288288,
+            "5": 7,
+            "6": 8192,
+            "7": 2,
+            "12": 4294967250
+          }
+        }
+      ],
+      "stw": [
+        {
+          "steps": 2663,
+          "pc": "0xfe528",
+          "addr": "0x45cb7",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2666,
+          "pc": "0xfe528",
+          "addr": "0x45cb6",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2669,
+          "pc": "0xfe528",
+          "addr": "0x45cb5",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2672,
+          "pc": "0xfe528",
+          "addr": "0x45cb4",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2675,
+          "pc": "0xfe528",
+          "addr": "0x45cb3",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2678,
+          "pc": "0xfe528",
+          "addr": "0x45cb2",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2681,
+          "pc": "0xfe528",
+          "addr": "0x45cb1",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2684,
+          "pc": "0xfe528",
+          "addr": "0x45cb0",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2687,
+          "pc": "0xfe528",
+          "addr": "0x45caf",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2690,
+          "pc": "0xfe528",
+          "addr": "0x45cae",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2693,
+          "pc": "0xfe528",
+          "addr": "0x45cad",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2696,
+          "pc": "0xfe528",
+          "addr": "0x45cac",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2699,
+          "pc": "0xfe528",
+          "addr": "0x45cab",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2702,
+          "pc": "0xfe528",
+          "addr": "0x45caa",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2705,
+          "pc": "0xfe528",
+          "addr": "0x45ca9",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2708,
+          "pc": "0xfe528",
+          "addr": "0x45ca8",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2711,
+          "pc": "0xfe528",
+          "addr": "0x45ca7",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2714,
+          "pc": "0xfe528",
+          "addr": "0x45ca6",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2717,
+          "pc": "0xfe528",
+          "addr": "0x45ca5",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2720,
+          "pc": "0xfe528",
+          "addr": "0x45ca4",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2723,
+          "pc": "0xfe528",
+          "addr": "0x45ca3",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2726,
+          "pc": "0xfe528",
+          "addr": "0x45ca2",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2729,
+          "pc": "0xfe528",
+          "addr": "0x45ca1",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2732,
+          "pc": "0xfe528",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2735,
+          "pc": "0xfe528",
+          "addr": "0x45c9f",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2738,
+          "pc": "0xfe528",
+          "addr": "0x45c9e",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2741,
+          "pc": "0xfe528",
+          "addr": "0x45c9d",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2744,
+          "pc": "0xfe528",
+          "addr": "0x45c9c",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2747,
+          "pc": "0xfe528",
+          "addr": "0x45c9b",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2750,
+          "pc": "0xfe528",
+          "addr": "0x45c9a",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2753,
+          "pc": "0xfe528",
+          "addr": "0x45c99",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2756,
+          "pc": "0xfe528",
+          "addr": "0x45c98",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2759,
+          "pc": "0xfe528",
+          "addr": "0x45c97",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2762,
+          "pc": "0xfe528",
+          "addr": "0x45c96",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2765,
+          "pc": "0xfe528",
+          "addr": "0x45c95",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2768,
+          "pc": "0xfe528",
+          "addr": "0x45c94",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2771,
+          "pc": "0xfe528",
+          "addr": "0x45c93",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2774,
+          "pc": "0xfe528",
+          "addr": "0x45c92",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2777,
+          "pc": "0xfe528",
+          "addr": "0x45c91",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2780,
+          "pc": "0xfe528",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 9596,
+          "pc": "0xfe666",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 9597,
+          "pc": "0xfe668",
+          "addr": "0x45c94",
+          "old": 0,
+          "new": 1040852
+        },
+        {
+          "steps": 9605,
+          "pc": "0xfe662",
+          "addr": "0x45c98",
+          "old": 0,
+          "new": 285848
+        },
+        {
+          "steps": 9606,
+          "pc": "0xfe664",
+          "addr": "0x45c9c",
+          "old": 0,
+          "new": 285848
+        },
+        {
+          "steps": 9607,
+          "pc": "0xfe666",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 9608,
+          "pc": "0xfe668",
+          "addr": "0x45ca4",
+          "old": 0,
+          "new": 1040868
+        },
+        {
+          "steps": 9616,
+          "pc": "0xfe662",
+          "addr": "0x45ca8",
+          "old": 0,
+          "new": 285864
+        },
+        {
+          "steps": 9617,
+          "pc": "0xfe664",
+          "addr": "0x45cac",
+          "old": 0,
+          "new": 285864
+        },
+        {
+          "steps": 9618,
+          "pc": "0xfe666",
+          "addr": "0x45cb0",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 9619,
+          "pc": "0xfe668",
+          "addr": "0x45cb4",
+          "old": 0,
+          "new": 1040884
+        },
+        {
+          "steps": 45876,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 4096
+        },
+        {
+          "steps": 1291108683,
+          "pc": "0xfedd6",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 1784005110,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 4096,
+          "new": 4096
+        },
+        {
+          "steps": 1784005204,
+          "pc": "0xfee48",
+          "addr": "0x45c90",
+          "old": 4096,
+          "new": 0
+        },
+        {
+          "steps": 1784005680,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 1784849917,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 1784851488,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 512,
+          "new": 768
+        },
+        {
+          "steps": 1784852956,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 768,
+          "new": 4864
+        },
+        {
+          "steps": 1784865965,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 4864,
+          "new": 4864
+        },
+        {
+          "steps": 1784866067,
+          "pc": "0xfeea4",
+          "addr": "0x45c90",
+          "old": 4864,
+          "new": 0
+        },
+        {
+          "steps": 1784868639,
+          "pc": "0xfedd6",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 1784868786,
+          "pc": "0xfefe6",
+          "addr": "0x45c98",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 1784868788,
+          "pc": "0xfefea",
+          "addr": "0x45c9c",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 1784869436,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 1789832684,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 1789834235,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 512,
+          "new": 640
+        },
+        {
+          "steps": 1789834343,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 640,
+          "new": 4736
+        },
+        {
+          "steps": 22902382315,
+          "pc": "0xfed42",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 8192
+        },
+        {
+          "steps": 22902382344,
+          "pc": "0xfefb4",
+          "addr": "0x45c98",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 22902382346,
+          "pc": "0xfefb8",
+          "addr": "0x45c9c",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 22902402246,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 4736,
+          "new": 4608
+        },
+        {
+          "steps": 22902402348,
+          "pc": "0xfeea4",
+          "addr": "0x45c90",
+          "old": 4608,
+          "new": 0
+        },
+        {
+          "steps": 22902404668,
+          "pc": "0xfedd6",
+          "addr": "0x45ca0",
+          "old": 8192,
+          "new": 0
+        },
+        {
+          "steps": 22902404815,
+          "pc": "0xfefe6",
+          "addr": "0x45c98",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 22902404817,
+          "pc": "0xfefea",
+          "addr": "0x45c9c",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 22902405016,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 22902408060,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 22902409611,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 512,
+          "new": 640
+        },
+        {
+          "steps": 22902409719,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 640,
+          "new": 4736
+        },
+        {
+          "steps": 22965884749,
+          "pc": "0xfed42",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 8192
+        },
+        {
+          "steps": 22965884778,
+          "pc": "0xfefb4",
+          "addr": "0x45c98",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 22965884780,
+          "pc": "0xfefb8",
+          "addr": "0x45c9c",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 22965895943,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 4736,
+          "new": 4608
+        },
+        {
+          "steps": 22965896045,
+          "pc": "0xfeea4",
+          "addr": "0x45c90",
+          "old": 4608,
+          "new": 0
+        },
+        {
+          "steps": 22965898319,
+          "pc": "0xfedd6",
+          "addr": "0x45ca0",
+          "old": 8192,
+          "new": 0
+        },
+        {
+          "steps": 22965898489,
+          "pc": "0xfefe6",
+          "addr": "0x45c98",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 22965898491,
+          "pc": "0xfefea",
+          "addr": "0x45c9c",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 22965898690,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 22966962860,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 22966964287,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 512,
+          "new": 640
+        },
+        {
+          "steps": 22966964395,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 640,
+          "new": 4736
+        },
+        {
+          "steps": 23035000564,
+          "pc": "0xfed42",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 8192
+        },
+        {
+          "steps": 23035000593,
+          "pc": "0xfefb4",
+          "addr": "0x45c98",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 23035000595,
+          "pc": "0xfefb8",
+          "addr": "0x45c9c",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 23035010688,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 4736,
+          "new": 4608
+        },
+        {
+          "steps": 23035010790,
+          "pc": "0xfeea4",
+          "addr": "0x45c90",
+          "old": 4608,
+          "new": 0
+        },
+        {
+          "steps": 23035013110,
+          "pc": "0xfedd6",
+          "addr": "0x45ca0",
+          "old": 8192,
+          "new": 0
+        },
+        {
+          "steps": 23035013257,
+          "pc": "0xfefe6",
+          "addr": "0x45c98",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 23035013259,
+          "pc": "0xfefea",
+          "addr": "0x45c9c",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 23035013458,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 23036336534,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 23036339180,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 512,
+          "new": 640
+        },
+        {
+          "steps": 23036339288,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 640,
+          "new": 4736
+        },
+        {
+          "steps": 23106375501,
+          "pc": "0xfed42",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 8192
+        },
+        {
+          "steps": 23106375530,
+          "pc": "0xfefb4",
+          "addr": "0x45c98",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 23106375532,
+          "pc": "0xfefb8",
+          "addr": "0x45c9c",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 23106385485,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 4736,
+          "new": 4608
+        },
+        {
+          "steps": 23106385587,
+          "pc": "0xfeea4",
+          "addr": "0x45c90",
+          "old": 4608,
+          "new": 0
+        },
+        {
+          "steps": 23106388215,
+          "pc": "0xfedd6",
+          "addr": "0x45ca0",
+          "old": 8192,
+          "new": 0
+        },
+        {
+          "steps": 23106388362,
+          "pc": "0xfefe6",
+          "addr": "0x45c98",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 23106388364,
+          "pc": "0xfefea",
+          "addr": "0x45c9c",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 23106388563,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 23107473458,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 23107474885,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 512,
+          "new": 640
+        },
+        {
+          "steps": 23107474993,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 640,
+          "new": 4736
+        },
+        {
+          "steps": 23180597690,
+          "pc": "0xfed42",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 8192
+        },
+        {
+          "steps": 23180597719,
+          "pc": "0xfefb4",
+          "addr": "0x45c98",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 23180597721,
+          "pc": "0xfefb8",
+          "addr": "0x45c9c",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 23180608261,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 4736,
+          "new": 4608
+        },
+        {
+          "steps": 23180608363,
+          "pc": "0xfeea4",
+          "addr": "0x45c90",
+          "old": 4608,
+          "new": 0
+        },
+        {
+          "steps": 23180610660,
+          "pc": "0xfedd6",
+          "addr": "0x45ca0",
+          "old": 8192,
+          "new": 0
+        },
+        {
+          "steps": 23180610807,
+          "pc": "0xfefe6",
+          "addr": "0x45c98",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 23180610809,
+          "pc": "0xfefea",
+          "addr": "0x45c9c",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 23180611008,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 23181776882,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 23181778309,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 512,
+          "new": 640
+        },
+        {
+          "steps": 23181778417,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 640,
+          "new": 4736
+        },
+        {
+          "steps": 23253877162,
+          "pc": "0xfed42",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 8192
+        },
+        {
+          "steps": 23253877191,
+          "pc": "0xfefb4",
+          "addr": "0x45c98",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 23253877193,
+          "pc": "0xfefb8",
+          "addr": "0x45c9c",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 23253887100,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 4736,
+          "new": 4608
+        },
+        {
+          "steps": 23253887202,
+          "pc": "0xfeea4",
+          "addr": "0x45c90",
+          "old": 4608,
+          "new": 0
+        },
+        {
+          "steps": 23253889499,
+          "pc": "0xfedd6",
+          "addr": "0x45ca0",
+          "old": 8192,
+          "new": 0
+        },
+        {
+          "steps": 23253889646,
+          "pc": "0xfefe6",
+          "addr": "0x45c98",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 23253889648,
+          "pc": "0xfefea",
+          "addr": "0x45c9c",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 23253889847,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 23255478453,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 23255479880,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 512,
+          "new": 640
+        },
+        {
+          "steps": 23255479988,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 640,
+          "new": 4736
+        },
+        {
+          "steps": 23320353107,
+          "pc": "0xfed42",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 8192
+        },
+        {
+          "steps": 23320353136,
+          "pc": "0xfefb4",
+          "addr": "0x45c98",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 23320353138,
+          "pc": "0xfefb8",
+          "addr": "0x45c9c",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 23320363301,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 4736,
+          "new": 4608
+        },
+        {
+          "steps": 23320363403,
+          "pc": "0xfeea4",
+          "addr": "0x45c90",
+          "old": 4608,
+          "new": 0
+        },
+        {
+          "steps": 23320365677,
+          "pc": "0xfedd6",
+          "addr": "0x45ca0",
+          "old": 8192,
+          "new": 0
+        },
+        {
+          "steps": 23320365824,
+          "pc": "0xfefe6",
+          "addr": "0x45c98",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 23320365826,
+          "pc": "0xfefea",
+          "addr": "0x45c9c",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 23320366025,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 23321321559,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 23321322986,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 512,
+          "new": 640
+        },
+        {
+          "steps": 23321323094,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 640,
+          "new": 4736
+        },
+        {
+          "steps": 23385462825,
+          "pc": "0xfed42",
+          "addr": "0x45ca0",
+          "old": 0,
+          "new": 8192
+        },
+        {
+          "steps": 23385462854,
+          "pc": "0xfefb4",
+          "addr": "0x45c98",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 23385462856,
+          "pc": "0xfefb8",
+          "addr": "0x45c9c",
+          "old": 285312,
+          "new": 285848
+        },
+        {
+          "steps": 23385473300,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 4736,
+          "new": 4608
+        },
+        {
+          "steps": 23385473402,
+          "pc": "0xfeea4",
+          "addr": "0x45c90",
+          "old": 4608,
+          "new": 0
+        },
+        {
+          "steps": 23385475699,
+          "pc": "0xfedd6",
+          "addr": "0x45ca0",
+          "old": 8192,
+          "new": 0
+        },
+        {
+          "steps": 23385475846,
+          "pc": "0xfefe6",
+          "addr": "0x45c98",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 23385475848,
+          "pc": "0xfefea",
+          "addr": "0x45c9c",
+          "old": 285848,
+          "new": 285312
+        },
+        {
+          "steps": 23385476047,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 23386225503,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 23386226930,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 512,
+          "new": 640
+        },
+        {
+          "steps": 23386227038,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "old": 640,
+          "new": 4736
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "pass": 9,
+    "fail": 0
+  }
+}

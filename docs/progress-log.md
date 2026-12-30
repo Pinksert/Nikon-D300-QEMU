@@ -1602,3 +1602,12 @@
 - **动态（R173–R176 底座 60 s × 2，并发 2，全 `phase=spi`/`error=None`，`b_count=856–858`）**：两次运行均捕获开机 `0→0x1000`（step 44,423）、`0xFEDD6` 等值 clr 写、`0xFEE48`/`0xFEEA4` TA_CLR 清零、`0→0x200→0x300→0x1300`、**bit7 置位 `0x200→0x280`**、追加 `0x280→0x1280`；`0xAC942` reglog 命中后 +49 步 `0xFEDD6`、`0xAA160` reglog 命中后 +49 步 `0xFED42 0x200→0x280`。bit7 置位晚于全部清零写且此后 0 次 bit7 清除。
 - **结论/边界**：`flag6 0x80` 长窗持续为 1 得到同运行一手解释；补充纠正 R176“唯一清除者”口径（`clr_flg` 唯一之外，TA_CLR 亦可整体清零 bit7）。仍开放 `0x8C562` 在此长窗内仍只在 R159 延迟 UART1 注入下到达的 Task4 激活前置门槛、`flag7 0x2000` 自然硬件源；底座含 g4b 诊断，非自然打通，未改 C/H/默认 env，未跑全量 `gate_all.sh`。
 - **快速验证**：`audit_assertions.py qemu-fr/tools` PASS（343 探针文件 / 340 已提交 / 76 WARN）；`audit_boundaries.py` env_total=643/device_vars=272/undocumented_device=33；`check_upload_rules.py --mode normal/head` PASS。
+
+## Round 178（2026-12-30，P1 §1）：单运行并列量化 `flag6 0x80` 长窗与 `flag7 0x2000` 缺失
+
+- **选点**：承接 R177（`flag6 0x80` 长窗持续为 1）与 R158/R159（`flag7 0x2000` 时间线错位与注入解锁），用单次 `stw` 覆盖 flag6/7/8 模式字并列量化两个标志。
+- **静态取证**：Oracle `results/frbox/realos-objects.txt` §3 flag6/7/8 CB `0x045C88`/`0x045C98`/`0x045CA8`（步长 0x10，`+0x08` 模式字 `0x45C90`/`0x45CA0`/`0x45CB0`）；Task4 链 `0x8C528 call 0x96AA4` → `0x8EB7A wai_flg(7,0x2000,2)` → `0x8C562 wai_flg(6,0x80,2)` → `0x8C600`；`flag7 0x2000` 三写者 `0x8E954`/`0x8ECFE`/`0x8ED3C`（R158）。
+- **探针/产物**：`qemu-fr/tools/probe_r178_flag6_80_vs_flag7_2000_task4_gate.py` **9 PASS / 0 FAIL**（静态 3 + 动态 5 + 汇总 1），工件 `results/analysis/artifacts/r178_flag6_80_vs_flag7_2000_task4_gate/r178_flag6_80_vs_flag7_2000_task4_gate.json`，报告 [`r178_flag6_80_vs_flag7_2000_task4_gate.md`](../results/analysis/r178_flag6_80_vs_flag7_2000_task4_gate.md)。
+- **动态（60 s × 4，并发 4，全 `phase=spi`/`error=None`，`b_count=843–919`）**：纯底座两次 `flag6 0x80` 各置位 1 次（step 1,798,261,561 / 1,814,814,623）且此后 0 清除，`flag7 0x45CA0` 4 次写入 `new & 0x2000` 全 0，`0x8EB7A` 命中 1 次（step 1,798,226,083）永久阻塞而 `0x8C562` 0 命中；R159 注入下 `0xFED42` 写 `0→0x2000` 8 次（step 24,580,491,740 起），连带 `flag6 0x80` 重武装 9 次与 `0x8C562` 命中 8 次（step 24,580,497,112 起）。
+- **结论/边界**：Task1 后续链全部中间门已闭环，第一自然阻塞唯一收敛为安装后 UART1 RX（vec `0x23`）后续字节自然硬件源（R158 证 7 次全早于 `0x8EC2A` 装槽）；排除“`flag6 0x80` 长窗不持久单独阻塞 `0x8C562`”与“Task4 激活前置未到达”。底座含 g4b 诊断且注入为默认关参数，非自然打通，未改 C/H/默认 env，未跑全量 `gate_all.sh`。
+- **快速验证**：`audit_assertions.py qemu-fr/tools` PASS（345 探针文件 / 344 已提交 / 76 WARN）；`audit_boundaries.py` env_total=643/device_vars=272/undocumented_device=33；`check_upload_rules.py --mode normal/head` PASS。
