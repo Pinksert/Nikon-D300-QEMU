@@ -1,5 +1,12 @@
 # Round 191（P1 §1）：writer1 前门 `[0x3F3FE]` bit1 自然脉冲与检查点时序窗口收敛（R153/R184 冲突裁决）
 
+> **补充核验（Round 195）**：全镜像 `#0x44C90` 直接引用 33 处，其 `+0x60`
+> 内 `bor* u4=2` 候选 5 处（`0xAEEE0→0xAEF28 borh #0x2,r8`、
+> `0xAF344→0xAF376`、`0xAF3E4/0xAF436→0xAF43E`、`0xB6634→0xB6668`），
+> 逐一核对均不写 `[0x44C90].bit1`（分别作用于 r8 计数器、`0x3F3FE`、`0x44C92`、
+> r4 标志）；R184「`[0x44C90].bit1` 无自然置位写者」结论成立。
+> 见 [`r195_uart1_rx_callback_protocol.md`](r195_uart1_rx_callback_protocol.md)。
+
 ## 1. 选点与核心结论
 
 R153 在 28 s 强诊断底座下记 `0xAF376` 置 `[0x3F3FE]` bit1 **13 次**、`0xAF432` 清 **12 次**；
