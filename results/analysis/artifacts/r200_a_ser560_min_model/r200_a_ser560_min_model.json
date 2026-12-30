@@ -1,0 +1,742 @@
+{
+  "round": 200,
+  "checks": [
+    {
+      "name": "静态 S1：R200 C 模型锚点（默认关 D300_A_SER560、0x560 8B 窗口、vec 0x25/lvl 0x17、reset、4 env）",
+      "ok": true,
+      "detail": "{'model_lines': 104}"
+    },
+    {
+      "name": "静态 S2：`0xA93AE` 清 bit4(0xEF)/测 bit3(0x08)/置 bit7 并 int 0x40；开机仅写 0x80",
+      "ok": true,
+      "detail": "{'cb': ['000a93e2  0250           ldub     r5, r0', '000a93e4  cef1           ldi:8    #0xef, r1', '000a93e6  8210           and      r1, r0', '000a93e8  1250           stb      r5, r0', '000a93ea  8885           btstl    #0x8, r5', '000a93ec  e20a           beq      cc=2, *20', '000a93ee  9185           borh     #0x8, r5', '000a93f0  c044           ldi:8    #0x4, r4']}"
+    },
+    {
+      "name": "纯函数 S3：echo 路径 bit3=0/bit4=1；nack 路径 bit3=1（非恒真）",
+      "ok": true,
+      "detail": "{'echo': '0x90', 'nack': '0x88'}"
+    },
+    {
+      "name": "动态 D1：四组全部 phase=spi / error=None",
+      "ok": true,
+      "detail": "[{'label': 'r200_off', 'phase': 'spi', 'error': None, 'b_count': 578}, {'label': 'r200_echo', 'phase': 'spi', 'error': None, 'b_count': 580}, {'label': 'r200_nack', 'phase': 'spi', 'error': None, 'b_count': 578}, {'label': 'r200_off5', 'phase': 'spi', 'error': None, 'b_count': 189}]"
+    },
+    {
+      "name": "动态 D2：默认关 0 banner、vec 0x25 ISR / 0xA93AE 全 0 命中，但开机 0xA822E 写 0x80 可观测（非恒真负对照）",
+      "ok": true,
+      "detail": "{'label': 'r200_off', 'banner_n': 0, 'reg_n': 0, 'stw_n': 20, 'boot': [('0x560', '0x80'), ('0x560', '0x80')]}"
+    },
+    {
+      "name": "动态 D3：echo 模式 banner(nack=0) 出现，模型不自发请求 vec 0x25，30 s 自然链无 `[0x566]` TX 写",
+      "ok": true,
+      "detail": "{'label': 'r200_echo', 'banner': ['FR-A-SER560: enabled delay_us=200 nack=0'], 'reg_n': 0, 'stw_n': 20, 'tx_writes': 0}"
+    },
+    {
+      "name": "动态 D4：nack 模式 banner(nack=1) 出现，模型不自发请求 vec 0x25，30 s 自然链无 `[0x566]` TX 写",
+      "ok": true,
+      "detail": "{'label': 'r200_nack', 'banner': ['FR-A-SER560: enabled delay_us=200 nack=1'], 'reg_n': 0, 'stw_n': 20, 'tx_writes': 0}"
+    },
+    {
+      "name": "动态 D5：默认关 5 s 对照 0 banner / 0 ISR 命中",
+      "ok": true,
+      "detail": "{'label': 'r200_off5', 'banner_n': 0, 'reg_n': 0}"
+    },
+    {
+      "name": "动态 D6：四组全窗 0 笔 `[0x566]` TX 写且开机 0xA822E 写 0x80 存在（非恒真；上游 vec 0x11 状态机 0xA9560 未自然到达，P1 仍 OPEN）",
+      "ok": true,
+      "detail": "[{'label': 'r200_off', 'stw_n': 20, 'pcs': ['0xa81cc', '0xa81d2', '0xa81d8', '0xa81de', '0xa81e4', '0xa81f8', '0xa81fe', '0xa8204', '0xa820a', '0xa8210', '0xa8216', '0xa822e', '0xa8234', '0xa823e', '0xa8242']}, {'label': 'r200_echo', 'stw_n': 20, 'pcs': ['0xa81cc', '0xa81d2', '0xa81d8', '0xa81de', '0xa81e4', '0xa81f8', '0xa81fe', '0xa8204', '0xa820a', '0xa8210', '0xa8216', '0xa822e', '0xa8234', '0xa823e', '0xa8242']}, {'label': 'r200_nack', 'stw_n': 20, 'pcs': ['0xa81cc', '0xa81d2', '0xa81d8', '0xa81de', '0xa81e4', '0xa81f8', '0xa81fe', '0xa8204', '0xa820a', '0xa8210', '0xa8216', '0xa822e', '0xa8234', '0xa823e', '0xa8242']}, {'label': 'r200_off5', 'stw_n': 20, 'pcs': ['0xa81cc', '0xa81d2', '0xa81d8', '0xa81de', '0xa81e4', '0xa81f8', '0xa81fe', '0xa8204', '0xa820a', '0xa8210', '0xa8216', '0xa822e', '0xa8234', '0xa823e', '0xa8242']}]"
+    }
+  ],
+  "pass": 9,
+  "total": 9,
+  "runs": [
+    {
+      "label": "r200_off",
+      "phase": "spi",
+      "error": null,
+      "b_count": 578,
+      "banner": [],
+      "banner_n": 0,
+      "regs": [],
+      "stw": [
+        {
+          "pc": 688588,
+          "addr": 1378,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 186664176
+        },
+        {
+          "pc": 688594,
+          "addr": 1378,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 186664477
+        },
+        {
+          "pc": 688600,
+          "addr": 1378,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 186664480
+        },
+        {
+          "pc": 688606,
+          "addr": 1378,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 186664483
+        },
+        {
+          "pc": 688612,
+          "addr": 1378,
+          "size": 1,
+          "old": 0,
+          "new": 128,
+          "steps": 186664486
+        },
+        {
+          "pc": 688632,
+          "addr": 1379,
+          "size": 1,
+          "old": 0,
+          "new": 64,
+          "steps": 186664494
+        },
+        {
+          "pc": 688632,
+          "addr": 1379,
+          "size": 1,
+          "old": 0,
+          "new": 64,
+          "steps": 186664494
+        },
+        {
+          "pc": 688638,
+          "addr": 1379,
+          "size": 1,
+          "old": 64,
+          "new": 64,
+          "steps": 186664497
+        },
+        {
+          "pc": 688644,
+          "addr": 1379,
+          "size": 1,
+          "old": 64,
+          "new": 64,
+          "steps": 186664500
+        },
+        {
+          "pc": 688650,
+          "addr": 1379,
+          "size": 1,
+          "old": 64,
+          "new": 66,
+          "steps": 186664503
+        },
+        {
+          "pc": 688656,
+          "addr": 1379,
+          "size": 1,
+          "old": 66,
+          "new": 67,
+          "steps": 186664506
+        },
+        {
+          "pc": 688662,
+          "addr": 1378,
+          "size": 1,
+          "old": 128,
+          "new": 0,
+          "steps": 186664509
+        },
+        {
+          "pc": 688662,
+          "addr": 1378,
+          "size": 1,
+          "old": 128,
+          "new": 0,
+          "steps": 186664509
+        },
+        {
+          "pc": 688686,
+          "addr": 1376,
+          "size": 1,
+          "old": 0,
+          "new": 128,
+          "steps": 186664517
+        },
+        {
+          "pc": 688686,
+          "addr": 1376,
+          "size": 1,
+          "old": 0,
+          "new": 128,
+          "steps": 186664517
+        },
+        {
+          "pc": 688692,
+          "addr": 1377,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 186664520
+        },
+        {
+          "pc": 688692,
+          "addr": 1377,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 186664520
+        },
+        {
+          "pc": 688702,
+          "addr": 1380,
+          "size": 2,
+          "old": 0,
+          "new": 249,
+          "steps": 186664524
+        },
+        {
+          "pc": 688702,
+          "addr": 1380,
+          "size": 2,
+          "old": 0,
+          "new": 249,
+          "steps": 186664524
+        },
+        {
+          "pc": 688706,
+          "addr": 1378,
+          "size": 1,
+          "old": 0,
+          "new": 128,
+          "steps": 186664526
+        }
+      ]
+    },
+    {
+      "label": "r200_echo",
+      "phase": "spi",
+      "error": null,
+      "b_count": 580,
+      "banner": [
+        "FR-A-SER560: enabled delay_us=200 nack=0"
+      ],
+      "banner_n": 1,
+      "regs": [],
+      "stw": [
+        {
+          "pc": 688588,
+          "addr": 1378,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 200661707
+        },
+        {
+          "pc": 688594,
+          "addr": 1378,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 200661710
+        },
+        {
+          "pc": 688600,
+          "addr": 1378,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 200661713
+        },
+        {
+          "pc": 688606,
+          "addr": 1378,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 200661716
+        },
+        {
+          "pc": 688612,
+          "addr": 1378,
+          "size": 1,
+          "old": 0,
+          "new": 128,
+          "steps": 200661719
+        },
+        {
+          "pc": 688632,
+          "addr": 1379,
+          "size": 1,
+          "old": 0,
+          "new": 64,
+          "steps": 200661727
+        },
+        {
+          "pc": 688632,
+          "addr": 1379,
+          "size": 1,
+          "old": 0,
+          "new": 64,
+          "steps": 200661727
+        },
+        {
+          "pc": 688638,
+          "addr": 1379,
+          "size": 1,
+          "old": 64,
+          "new": 64,
+          "steps": 200661730
+        },
+        {
+          "pc": 688644,
+          "addr": 1379,
+          "size": 1,
+          "old": 64,
+          "new": 64,
+          "steps": 200661733
+        },
+        {
+          "pc": 688650,
+          "addr": 1379,
+          "size": 1,
+          "old": 64,
+          "new": 66,
+          "steps": 200661736
+        },
+        {
+          "pc": 688656,
+          "addr": 1379,
+          "size": 1,
+          "old": 66,
+          "new": 67,
+          "steps": 200661739
+        },
+        {
+          "pc": 688662,
+          "addr": 1378,
+          "size": 1,
+          "old": 128,
+          "new": 0,
+          "steps": 200661742
+        },
+        {
+          "pc": 688662,
+          "addr": 1378,
+          "size": 1,
+          "old": 128,
+          "new": 0,
+          "steps": 200661742
+        },
+        {
+          "pc": 688686,
+          "addr": 1376,
+          "size": 1,
+          "old": 0,
+          "new": 128,
+          "steps": 200661750
+        },
+        {
+          "pc": 688686,
+          "addr": 1376,
+          "size": 1,
+          "old": 0,
+          "new": 128,
+          "steps": 200661750
+        },
+        {
+          "pc": 688692,
+          "addr": 1377,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 200661753
+        },
+        {
+          "pc": 688692,
+          "addr": 1377,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 200661753
+        },
+        {
+          "pc": 688702,
+          "addr": 1380,
+          "size": 2,
+          "old": 0,
+          "new": 249,
+          "steps": 200661757
+        },
+        {
+          "pc": 688702,
+          "addr": 1380,
+          "size": 2,
+          "old": 0,
+          "new": 249,
+          "steps": 200661757
+        },
+        {
+          "pc": 688706,
+          "addr": 1378,
+          "size": 1,
+          "old": 0,
+          "new": 128,
+          "steps": 200661759
+        }
+      ]
+    },
+    {
+      "label": "r200_nack",
+      "phase": "spi",
+      "error": null,
+      "b_count": 578,
+      "banner": [
+        "FR-A-SER560: enabled delay_us=200 nack=1"
+      ],
+      "banner_n": 1,
+      "regs": [],
+      "stw": [
+        {
+          "pc": 688588,
+          "addr": 1378,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 188784298
+        },
+        {
+          "pc": 688594,
+          "addr": 1378,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 188784301
+        },
+        {
+          "pc": 688600,
+          "addr": 1378,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 188784304
+        },
+        {
+          "pc": 688606,
+          "addr": 1378,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 188784307
+        },
+        {
+          "pc": 688612,
+          "addr": 1378,
+          "size": 1,
+          "old": 0,
+          "new": 128,
+          "steps": 188784310
+        },
+        {
+          "pc": 688632,
+          "addr": 1379,
+          "size": 1,
+          "old": 0,
+          "new": 64,
+          "steps": 188784318
+        },
+        {
+          "pc": 688632,
+          "addr": 1379,
+          "size": 1,
+          "old": 0,
+          "new": 64,
+          "steps": 188784318
+        },
+        {
+          "pc": 688638,
+          "addr": 1379,
+          "size": 1,
+          "old": 64,
+          "new": 64,
+          "steps": 188784321
+        },
+        {
+          "pc": 688644,
+          "addr": 1379,
+          "size": 1,
+          "old": 64,
+          "new": 64,
+          "steps": 188784324
+        },
+        {
+          "pc": 688650,
+          "addr": 1379,
+          "size": 1,
+          "old": 64,
+          "new": 66,
+          "steps": 188784327
+        },
+        {
+          "pc": 688656,
+          "addr": 1379,
+          "size": 1,
+          "old": 66,
+          "new": 67,
+          "steps": 188784330
+        },
+        {
+          "pc": 688662,
+          "addr": 1378,
+          "size": 1,
+          "old": 128,
+          "new": 0,
+          "steps": 188784333
+        },
+        {
+          "pc": 688662,
+          "addr": 1378,
+          "size": 1,
+          "old": 128,
+          "new": 0,
+          "steps": 188784333
+        },
+        {
+          "pc": 688686,
+          "addr": 1376,
+          "size": 1,
+          "old": 0,
+          "new": 128,
+          "steps": 188784341
+        },
+        {
+          "pc": 688686,
+          "addr": 1376,
+          "size": 1,
+          "old": 0,
+          "new": 128,
+          "steps": 188784341
+        },
+        {
+          "pc": 688692,
+          "addr": 1377,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 188784344
+        },
+        {
+          "pc": 688692,
+          "addr": 1377,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 188784344
+        },
+        {
+          "pc": 688702,
+          "addr": 1380,
+          "size": 2,
+          "old": 0,
+          "new": 249,
+          "steps": 188784348
+        },
+        {
+          "pc": 688702,
+          "addr": 1380,
+          "size": 2,
+          "old": 0,
+          "new": 249,
+          "steps": 188784348
+        },
+        {
+          "pc": 688706,
+          "addr": 1378,
+          "size": 1,
+          "old": 0,
+          "new": 128,
+          "steps": 188784350
+        }
+      ]
+    },
+    {
+      "label": "r200_off5",
+      "phase": "spi",
+      "error": null,
+      "b_count": 189,
+      "banner": [],
+      "banner_n": 0,
+      "regs": [],
+      "stw": [
+        {
+          "pc": 688588,
+          "addr": 1378,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 199280534
+        },
+        {
+          "pc": 688594,
+          "addr": 1378,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 199280537
+        },
+        {
+          "pc": 688600,
+          "addr": 1378,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 199280540
+        },
+        {
+          "pc": 688606,
+          "addr": 1378,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 199280543
+        },
+        {
+          "pc": 688612,
+          "addr": 1378,
+          "size": 1,
+          "old": 0,
+          "new": 128,
+          "steps": 199280546
+        },
+        {
+          "pc": 688632,
+          "addr": 1379,
+          "size": 1,
+          "old": 0,
+          "new": 64,
+          "steps": 199280554
+        },
+        {
+          "pc": 688632,
+          "addr": 1379,
+          "size": 1,
+          "old": 0,
+          "new": 64,
+          "steps": 199280554
+        },
+        {
+          "pc": 688638,
+          "addr": 1379,
+          "size": 1,
+          "old": 64,
+          "new": 64,
+          "steps": 199280557
+        },
+        {
+          "pc": 688644,
+          "addr": 1379,
+          "size": 1,
+          "old": 64,
+          "new": 64,
+          "steps": 199280560
+        },
+        {
+          "pc": 688650,
+          "addr": 1379,
+          "size": 1,
+          "old": 64,
+          "new": 66,
+          "steps": 199280563
+        },
+        {
+          "pc": 688656,
+          "addr": 1379,
+          "size": 1,
+          "old": 66,
+          "new": 67,
+          "steps": 199280566
+        },
+        {
+          "pc": 688662,
+          "addr": 1378,
+          "size": 1,
+          "old": 128,
+          "new": 0,
+          "steps": 199280569
+        },
+        {
+          "pc": 688662,
+          "addr": 1378,
+          "size": 1,
+          "old": 128,
+          "new": 0,
+          "steps": 199280569
+        },
+        {
+          "pc": 688686,
+          "addr": 1376,
+          "size": 1,
+          "old": 0,
+          "new": 128,
+          "steps": 199280577
+        },
+        {
+          "pc": 688686,
+          "addr": 1376,
+          "size": 1,
+          "old": 0,
+          "new": 128,
+          "steps": 199280577
+        },
+        {
+          "pc": 688692,
+          "addr": 1377,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 199280580
+        },
+        {
+          "pc": 688692,
+          "addr": 1377,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 199280580
+        },
+        {
+          "pc": 688702,
+          "addr": 1380,
+          "size": 2,
+          "old": 0,
+          "new": 249,
+          "steps": 199280584
+        },
+        {
+          "pc": 688702,
+          "addr": 1380,
+          "size": 2,
+          "old": 0,
+          "new": 249,
+          "steps": 199280584
+        },
+        {
+          "pc": 688706,
+          "addr": 1378,
+          "size": 1,
+          "old": 0,
+          "new": 128,
+          "steps": 199280586
+        }
+      ]
+    }
+  ]
+}

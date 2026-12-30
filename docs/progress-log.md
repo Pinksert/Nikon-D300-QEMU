@@ -237,3 +237,8 @@
 - **验证**：`git apply --check` 干净；`bash -n` 与 `--help` 输出正确；本地 `$HOME/qemu` HEAD 即 `327f76f`（v8.2.9），`./configure --target-list=fr-softmmu --enable-werror --disable-docs --disable-user --disable-dbus-display` rc=0（`werror=true`、`dbus_display=disabled`）；`ninja -C "$HOME/qemu/build-fr" -j12 qemu-system-fr` rc=0；根 README 中英状态表同步。
 - **CI 首跑修复**：远端 Actions run `52731718874` 报 `(Line: 26, Col: 13): Unrecognized named-value: 'runner'`，原因是 `runner.temp` 不能用于顶层 `env`；job 级 `env` 同样不允许 `runner` 上下文（run `52732948663` 报 Line 32），最终按修复版把 `QEMU_SRC` 移出顶层 `env:`、在 `Set QEMU source directory` 步骤写入 `$GITHUB_ENV`，并恢复多行命令 `\` 续行符（与用户提供的 `qemu-fr-build.yml` 逐字节一致）后重新推送。查询方法：公开仓库可用 `curl https://api.github.com/repos/Pinksert/Nikon-D300-QEMU/actions/runs?per_page=5` 或网页 `Actions` 页，日志下载接口需 admin 权限。
 - **边界**：未自动修改 `.wslconfig` 或 WSL 线程数，未跑全量 `gate_all.sh`；CI 由 GitHub Actions 在 push/PR 时执行。
+
+## Round 200（2026-12-30，P1 §1 A 侧 `0x560` 默认关最小串行回显模型）
+- **输入**：`r200_a_ser560_min_model.patch`（用户附加）；`qemu-fr/hw/fr/nikon_d300.c` 新增 `D300ASer560`（`0x560..0x567` 8B overlap RAM、大端 1/2 字节、写 `[0x566]`/`[0x567]` 后虚拟时钟延时请求 A `vec 0x25`/`lvl 0x17`、`_NACK` 决定 bit3/bit4、自带 `qemu_register_reset`、默认关）。
+- **验证**：`git apply --check` CLEAN，`ninja -C "$HOME/qemu/build-fr" -j12 qemu-system-fr`（`-Werror`）rc=0；`probe_r200_a_ser560_min_model.py` **9 PASS / 0 FAIL**（30 s × 3 + 5 s 默认关对照，全部 `phase=spi`/`error=None`）。中英 `device-env-vars` 登记 4 个新旋钮。
+- **结论/边界**：默认关 0 banner / 0 vec 0x25；echo/nack 开模型仅见 banner 且无自发 IRQ；四组全窗 0 笔 `[0x566]` TX 写、固件仅执行开机 `0xA81CC..0xA8242`，上游 vec `0x11` 状态机 `0xA9560` 未到达，故 **P1 未打通**，不宣称真机对端身份已证。未跑全量 `gate_all.sh`。见 [`r200_a_ser560_min_model.md`](../results/analysis/r200_a_ser560_min_model.md)。

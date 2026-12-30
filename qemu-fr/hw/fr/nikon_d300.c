@@ -3258,6 +3258,110 @@ static void d300_a_d582_reset(void *opaque)
     d->pending = 0;
 }
 
+/* ---- R200: A-side 0x560..0x567 byte-level serial echo engine (default off: D300_A_SER560=1) ----
+ * Verified contract from A3000111.bin (R182/R189/R200):
+ *   0x0A8212..0x0A8242: installs [0x3F07C]=0xA93AE (vec 0x25, ICR21=0x17) and
+ *     [0x3F020]=0xA9560 (vec 0x11); initializes [0x560]=0x80, [0x561]=0x00,
+ *     [0x564..0x565]=[0x41836], [0x562]|=0x80.
+ *   0x0A93AE: clears [0x560].bit4 (&=0xEF), tests [0x560].bit3 (0x08):
+ *     - bit3==1 -> ERROR/NACK: sets [0x560].bit7, set_flg(4, 0x400), skips RX read.
+ *     - bit3==0 -> normal echo: reads lduh [0x566], compares against [0x4562C+idx-1];
+ *       match completes TX -> set_flg(4, 0x80) and arms [0xAA]=[0xBE]+0x7A2.
+ */
+typedef struct D300ASer560 {
+    MemoryRegion iomem;
+    uint8_t regs[8];
+    CPUArchState *env;
+    QEMUTimer *timer;
+    int pending;
+    int64_t delay_ns;
+    bool nack_mode;
+    bool log_on;
+    uint32_t irq_count;
+} D300ASer560;
+
+static void d300_a_ser560_timer_cb(void *opaque)
+{
+    D300ASer560 *d = opaque;
+    d->pending = 0;
+    if (d->nack_mode) {
+        d->regs[0] |= 0x08u; /* bit3 = ERROR/NACK -> flag4 0x400 */
+    } else {
+        d->regs[0] &= (uint8_t)~0x08u;
+        d->regs[0] |= 0x10u; /* bit4 cleared by 0x0A93E4 */
+    }
+    d->irq_count++;
+    if (d->env) {
+        fr_request_irq(d->env, 0x25, 0x17);
+    }
+    if (d->log_on && d->irq_count <= 32) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-A-SER560: vec 0x25 #%u regs[0]=0x%02x data=0x%02x%02x nack=%d\n",
+                      d->irq_count, d->regs[0], d->regs[6], d->regs[7], d->nack_mode ? 1 : 0);
+    }
+}
+
+static uint64_t d300_a_ser560_read(void *opaque, hwaddr off, unsigned size)
+{
+    D300ASer560 *d = opaque;
+    uint64_t v = 0;
+    unsigned i;
+    for (i = 0; i < size; i++) {
+        v = (v << 8) | ((off + i < 8) ? d->regs[off + i] : 0);
+    }
+    return v;
+}
+
+static void d300_a_ser560_write(void *opaque, hwaddr off, uint64_t val, unsigned size)
+{
+    D300ASer560 *d = opaque;
+    unsigned i;
+    bool touched_data = false;
+
+    for (i = 0; i < size; i++) {
+        if (off + i < 8) {
+            d->regs[off + i] = (uint8_t)(val >> (8 * (size - 1 - i)));
+            if (off + i == 6 || off + i == 7) {
+                touched_data = true;
+            }
+        }
+    }
+    if (off == 0 && !(d->regs[0] & 0x18u) && d->env) {
+        fr_cancel_irq(d->env, 0x25);
+    }
+    if (touched_data && d->timer && !d->pending) {
+        d->pending = 1;
+        timer_mod(d->timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + d->delay_ns);
+        if (d->log_on && d->irq_count < 32) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-A-SER560: TX off=%u val=0x%04" PRIx64 " regs[2]=0x%02x\n",
+                          (unsigned)off, val, d->regs[2]);
+        }
+    }
+}
+
+static const MemoryRegionOps d300_a_ser560_ops = {
+    .read = d300_a_ser560_read,
+    .write = d300_a_ser560_write,
+    .endianness = DEVICE_BIG_ENDIAN,
+    .valid = { .min_access_size = 1, .max_access_size = 2 },
+};
+
+static void d300_a_ser560_reset(void *opaque)
+{
+    D300ASer560 *d = opaque;
+
+    if (d->timer) {
+        timer_del(d->timer);
+    }
+    if (d->env) {
+        fr_cancel_irq(d->env, 0x25);
+    }
+    memset(d->regs, 0, sizeof(d->regs));
+    d->pending = 0;
+    d->irq_count = 0;
+}
+
 /* ---- R157：A 侧低页 0x208-0x20F DMA 启动/完成模型（默认关，D300_A_DMA208=1）----
  * 固件 0xAF372 写 0x208.bit7（控制）与 0x20C=0x04180002（命令）启动 DMA，
  * 并注册 [0x3F064]=0xAF79C 回调；真实硬件完成时把 0x20D 低 3 位写成 3、
@@ -3571,6 +3675,32 @@ static void d300_a_init(MachineState *machine)
         memory_region_add_subregion_overlap(get_system_memory(), 0x580,
                                             &d->iomem, 3);
         qemu_register_reset(d300_a_d582_reset, d);
+    }
+    if (d300_env_on("D300_A_SER560")) {
+        D300ASer560 *d = g_new0(D300ASer560, 1);
+        const char *ds = getenv("D300_A_SER560_DELAY_US");
+        int64_t us = (ds && ds[0]) ? strtoll(ds, NULL, 0) : 200;
+        if (us < 1) {
+            us = 1;
+        }
+        if (us > 1000000) {
+            us = 1000000;
+        }
+        d->env = cpu ? &cpu->env : NULL;
+        d->delay_ns = us * 1000LL;
+        d->nack_mode = d300_env_on("D300_A_SER560_NACK");
+        d->log_on = d300_env_on("D300_A_SER560_LOG");
+        d->timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, d300_a_ser560_timer_cb, d);
+        memory_region_init_io(&d->iomem, NULL, &d300_a_ser560_ops, d,
+                              "d300-a.ser560", 8);
+        memory_region_add_subregion_overlap(get_system_memory(), 0x560,
+                                            &d->iomem, 3);
+        qemu_register_reset(d300_a_ser560_reset, d);
+        if (d->log_on) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-A-SER560: enabled delay_us=%" PRId64 " nack=%d\n",
+                          us, d->nack_mode ? 1 : 0);
+        }
     }
     if (d300_env_on("D300_A_DMA208")) {
         D300ADma208 *d = g_new0(D300ADma208, 1);
