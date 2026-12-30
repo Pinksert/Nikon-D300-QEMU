@@ -55,6 +55,7 @@
 #include "d300_uart_rxwave.h"
 #include "d300_uart_scr.h"
 #include "d300_uart_sync.h"
+#include "d300_uart_sync_sck.h"
 #include "d300_uart3_ipc.h"
 #include "d300_uart3_frame.h"
 #include "d300_uart3_rxgate.h"
@@ -1551,6 +1552,10 @@ typedef struct D300AUart {
      * （默认关 D300_A_UART_SYNC=1）。仅 UART1(reg_size>=16) 在 TDR 写路径输出
      * SYNC-STATE 诊断；默认 sync==0 逐字节零改动、无新定时器/IRQ。 */
     int sync;
+    /* Round 245: FR80 CSIO/FBYTE 帧预算与 SCK 脉冲诊断（默认关
+     * D300_A_UART_SYNC_SCK=1）。仅 UART1 TDR 写路径输出 SYNC-SCK 诊断行；
+     * 默认 sync_sck==0 逐字节零改动、无新定时器/IRQ。 */
+    int sync_sck;
     /* Round 103: FR80 UART3（A↔B IPC 链路 0x90..0x97）寄存器配置与 11 字节帧
      * 契约解码（默认关 D300_A_UART3_IPC=1）。仅 UART3(base==0x90) 在
      * SMR/ESCR/SCR/BGR 写路径输出 IPC3-CFG 诊断；默认 uart3_ipc==0 零改动。 */
@@ -2226,6 +2231,29 @@ static void d300_a_uart_sync_diag(D300AUart *u, uint8_t data)
                   d300_uart_sync_tx_active(smr) ? 1 : 0,
                   d300_uart_sync_frame_bits(smr, escr),
                   d300_uart_sync_sck_pulses(smr, escr), n > 0 ? seq : "-");
+}
+
+/* Round 245：FR80 MB91610 §24.4.7-24.4.9 FCR1/FCR0/FBYTE 与 §24.5.2 CSIO
+ * operation 帧预算/SCK 脉冲诊断行；仅在启用 u->sync_sck 且 UART1 TDR 写路径
+ * 调用，输出纯函数全部输入与 frames/bits/pulses/edges 供探针重放；默认关零改动。 */
+static void d300_a_uart_sync_sck_diag(D300AUart *u, uint8_t data)
+{
+    D300UartSyncSckPlan plan;
+    uint8_t smr = u->regs[3];
+    uint8_t escr = u->regs[1];
+    uint8_t fcr0 = u->regs[0x0f];
+    uint8_t fcr1 = u->regs[0x0e];
+    uint8_t fbyte1 = u->regs[0x0d];
+    uint8_t fbyte2 = u->regs[0x0c];
+
+    d300_uart_sync_sck_plan(smr, escr, fcr0, fcr1, fbyte1, fbyte2, &plan);
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-A-UART[0x%05llx]: SYNC-SCK data=0x%02x smr=0x%02x "
+                  "escr=0x%02x fcr0=0x%02x fcr1=0x%02x role=%d fifo=%d "
+                  "fe=%d fbyte=%d frames=%d bits=%d pulses=%d edges=%d\n",
+                  (unsigned long long)u->base, data, smr, escr, fcr0, fcr1,
+                  plan.role, plan.tx_fifo, plan.fe, plan.fbyte,
+                  plan.frames, plan.bits, plan.pulses, plan.edges);
 }
 
 /* Round 85：FR80 MB91610 §24.5.1 Fig.24-13 / §24.4.3 Table 24-7 /
@@ -3004,6 +3032,9 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
                     && d300_env_on("D300_A_UART_SYNC_LOG")) {
                     d300_a_uart_sync_diag(u, b);
                 }
+                if (u->sync_sck && u->reg_size >= 16) {
+                    d300_a_uart_sync_sck_diag(u, b);
+                }
                 if (u->ssr_tx) {
                     /* Table 24-7 / §24.5.3：写 TDR 清 TDRE/TBI、清发送中断请求。 */
                     uint8_t tx_prev = u->regs[0];
@@ -3264,6 +3295,8 @@ static D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
     u->scr = d300_env_on("D300_A_UART_SCR");
     /* Round 102：FR80 时钟同步 mode 2 位串行移位编解码，默认关 D300_A_UART_SYNC=1。 */
     u->sync = d300_env_on("D300_A_UART_SYNC");
+    /* Round 245：FR80 CSIO/FBYTE 帧预算与 SCK 脉冲诊断，默认关 D300_A_UART_SYNC_SCK=1。 */
+    u->sync_sck = d300_env_on("D300_A_UART_SYNC_SCK");
     /* Round 103：FR80 UART3（A↔B IPC 链路）寄存器配置与帧契约解码，
      * 默认关 D300_A_UART3_IPC=1；仅 UART3（base==0x90）且 env 打开时诊断。 */
     u->uart3_ipc = (base == 0x00090u) && d300_env_on("D300_A_UART3_IPC");
@@ -4257,6 +4290,11 @@ static void d300_a_init(MachineState *machine)
     if (d300_env_on("D300_A_UART_SYNC")
         && d300_env_on("D300_A_UART_SYNC_SELFTEST")) {
         d300_uart_sync_selftest();
+    }
+    /* Round 245：CSIO/FBYTE SCK 帧预算一次性自检（D300_A_UART_SYNC_SCK_SELFTEST=1）。 */
+    if (d300_env_on("D300_A_UART_SYNC_SCK")
+        && d300_env_on("D300_A_UART_SYNC_SCK_SELFTEST")) {
+        d300_uart_sync_sck_selftest();
     }
     /* Round 103：设备级一次性自检（D300_A_UART3_IPC_SELFTEST=1），
      * 经真实纯函数重放 20 条 FR80 UART3 IPC 配置与 11 字节帧契约样例。 */

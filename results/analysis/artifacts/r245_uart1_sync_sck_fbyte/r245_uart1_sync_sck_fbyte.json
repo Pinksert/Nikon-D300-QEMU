@@ -1,0 +1,173 @@
+{
+  "round": 245,
+  "topic": "uart1_sync_sck_fbyte",
+  "check": "D300_A_UART_SYNC_SCK",
+  "pass": 14,
+  "total": 14,
+  "checks": [
+    {
+      "name": "静态:H/C/nikon 全部模型与接线锚点存在",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:meson 构建清单加入 d300_uart_sync_sck.c",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:中英 device-env-vars 均记录 SYNC_SCK / SYNC_SCK_SELFTEST",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:默认关（env 未开时不接线/不打印）锚点",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:独立 Python 规格重放 16 条向量（FIFO/FBYTE/主从/位数）",
+      "ok": true,
+      "detail": "vectors=16 mismatches=[]"
+    },
+    {
+      "name": "静态:规格非恒真边界（FIFO=0 1 帧 vs FIFO=1 FBYTE=3 24 脉冲；从属 0 脉冲；FBYTE=0 0 脉冲；9-bit 27 脉冲）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:纯函数 SCR:MS+SMR:SCKE 主从配对校验 6 组边界",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:SYNC_SCK_SELFTEST 真实 C 纯函数 16 条样例逐条 PASS",
+      "ok": true,
+      "detail": "16"
+    },
+    {
+      "name": "动态:counterfactual PASS 且 RESULT PASS(fails=0 cases=16)",
+      "ok": true,
+      "detail": "{'detail_lines': 16, 'result': ['PASS', '0', '16'], 'counterfactual': True}"
+    },
+    {
+      "name": "动态:自检 16 行日志逐字段与独立 Python 规格 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:开启后自然 UART1 TDR 写产生 SYNC-SCK 行且字段重放 0 失配",
+      "ok": true,
+      "detail": "(38, [])"
+    },
+    {
+      "name": "动态:真实窗口配置为 smr=4f/escr=00/fcr0=0f/fcr1=04/fbyte=0 -> fifo=1 fe=1 frames=0 pulses=0 且 data 多值非恒真",
+      "ok": true,
+      "detail": "(2, [0, 5])"
+    },
+    {
+      "name": "动态:默认关+同刺激 0 条 SYNC-SCK 行（默认路径零改动反事实）",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:默认关 legacy UART1 tx 日志路径仍在",
+      "ok": true,
+      "detail": "20"
+    }
+  ],
+  "static": {
+    "vectors": 16,
+    "sample_plans": {
+      "fw_sync_fifo_off": {
+        "role": 1,
+        "fifo": 1,
+        "fe": 0,
+        "fbyte": 0,
+        "frames": 1,
+        "bits": 8,
+        "pulses": 8,
+        "edges": 16
+      },
+      "fsel0_fe1_fbyte1_3": {
+        "role": 1,
+        "fifo": 1,
+        "fe": 1,
+        "fbyte": 3,
+        "frames": 3,
+        "bits": 8,
+        "pulses": 24,
+        "edges": 48
+      },
+      "slave_scke0_fifo1_fbyte4": {
+        "role": 0,
+        "fifo": 1,
+        "fe": 1,
+        "fbyte": 4,
+        "frames": 4,
+        "bits": 8,
+        "pulses": 0,
+        "edges": 0
+      },
+      "fsel0_fe1_fbyte1_zero": {
+        "role": 1,
+        "fifo": 1,
+        "fe": 1,
+        "fbyte": 0,
+        "frames": 0,
+        "bits": 8,
+        "pulses": 0,
+        "edges": 0
+      },
+      "fsel1_fe2_9bit_fbyte3": {
+        "role": 1,
+        "fifo": 2,
+        "fe": 1,
+        "fbyte": 3,
+        "frames": 3,
+        "bits": 9,
+        "pulses": 27,
+        "edges": 54
+      }
+    }
+  },
+  "dynamic": {
+    "selftest": {
+      "detail_lines": 16,
+      "result": [
+        "PASS",
+        "0",
+        "16"
+      ],
+      "counterfactual": true
+    },
+    "on": {
+      "lines": 38,
+      "mismatches": [],
+      "unique_data": [
+        0,
+        5
+      ],
+      "first": {
+        "base": 128,
+        "data": 5,
+        "smr": 79,
+        "escr": 0,
+        "fcr0": 15,
+        "fcr1": 4,
+        "role": 1,
+        "fifo": 1,
+        "fe": 1,
+        "fbyte": 0,
+        "frames": 0,
+        "bits": 8,
+        "pulses": 0,
+        "edges": 0
+      }
+    },
+    "off": {
+      "sync_sck_lines": 0,
+      "legacy_tx_lines": 20
+    }
+  }
+}
