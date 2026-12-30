@@ -23,11 +23,13 @@ on:
 env:
   QEMU_VER: v8.2.9
   QEMU_COMMIT: 327f76fbb40e0d5147a161679f44fc5fb0b32752
-  QEMU_SRC: ${{ runner.temp }}/qemu-v8.2.9
 
 jobs:
   build-fr-softmmu:
     runs-on: ubuntu-latest
+    # runner.temp 只在 job/step 级上下文可用，不能放在顶层 env
+    env:
+      QEMU_SRC: ${{ runner.temp }}/qemu-v8.2.9
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
