@@ -1,0 +1,1100 @@
+{
+  "round": 211,
+  "base": "D300_A_D582 + D300_A_DMA208 + D300_B_TICK48 + D300_A_FRT_BE + D300_A_SER560（无 g4b 注入）",
+  "note": "[0xB1].bit6 全镜像无固件置位；bit4 有 2 处置位且在 vec 0x3E ISR 之后；非自然打通",
+  "static": {
+    "sites": 233072,
+    "addr_b1": {
+      "set": [
+        [
+          "0xa7fa8",
+          "borh",
+          "0x20"
+        ],
+        [
+          "0xa7fac",
+          "borl",
+          "0x2"
+        ],
+        [
+          "0xa8100",
+          "borh",
+          "0x20"
+        ],
+        [
+          "0xa8106",
+          "borl",
+          "0x2"
+        ],
+        [
+          "0xa8fa8",
+          "borh",
+          "0x20"
+        ],
+        [
+          "0xa8fac",
+          "borl",
+          "0x2"
+        ],
+        [
+          "0xa9330",
+          "borh",
+          "0x20"
+        ],
+        [
+          "0xa9336",
+          "borl",
+          "0x2"
+        ],
+        [
+          "0xa948a",
+          "borh",
+          "0x20"
+        ],
+        [
+          "0xa948e",
+          "borl",
+          "0x2"
+        ],
+        [
+          "0xaf470",
+          "borh",
+          "0x10"
+        ],
+        [
+          "0xaf472",
+          "borl",
+          "0x1"
+        ],
+        [
+          "0xe1bc6",
+          "borl",
+          "0x1"
+        ],
+        [
+          "0xe1bc8",
+          "borh",
+          "0x10"
+        ],
+        [
+          "0xf37da",
+          "borl",
+          "0x2"
+        ],
+        [
+          "0xf87e6",
+          "borl",
+          "0x2"
+        ],
+        [
+          "0xfb7da",
+          "borl",
+          "0x2"
+        ]
+      ],
+      "clr": [
+        [
+          "0x812c2",
+          "bandh",
+          "0xbf"
+        ],
+        [
+          "0x812e6",
+          "bandh",
+          "0x7f"
+        ],
+        [
+          "0xa80b2",
+          "bandh",
+          "0xdf"
+        ],
+        [
+          "0xa80b8",
+          "bandl",
+          "0xfd"
+        ],
+        [
+          "0xa8128",
+          "bandh",
+          "0x7f"
+        ],
+        [
+          "0xa812e",
+          "bandh",
+          "0xdf"
+        ],
+        [
+          "0xa8134",
+          "bandl",
+          "0xfd"
+        ],
+        [
+          "0xa8176",
+          "bandh",
+          "0x7f"
+        ],
+        [
+          "0xa817c",
+          "bandh",
+          "0xdf"
+        ],
+        [
+          "0xa8180",
+          "bandl",
+          "0xfd"
+        ],
+        [
+          "0xa8290",
+          "bandh",
+          "0x7f"
+        ],
+        [
+          "0xa8296",
+          "bandh",
+          "0xdf"
+        ],
+        [
+          "0xa829a",
+          "bandl",
+          "0xfd"
+        ],
+        [
+          "0xa8f64",
+          "bandh",
+          "0x7f"
+        ],
+        [
+          "0xa8f6a",
+          "bandh",
+          "0xdf"
+        ],
+        [
+          "0xa8f70",
+          "bandl",
+          "0xfd"
+        ],
+        [
+          "0xa930c",
+          "bandh",
+          "0xdf"
+        ],
+        [
+          "0xa9312",
+          "bandl",
+          "0xfd"
+        ],
+        [
+          "0xa938e",
+          "bandh",
+          "0xdf"
+        ],
+        [
+          "0xa9392",
+          "bandl",
+          "0xfd"
+        ],
+        [
+          "0xa93d4",
+          "bandh",
+          "0xdf"
+        ],
+        [
+          "0xa93da",
+          "bandl",
+          "0xfd"
+        ],
+        [
+          "0xa9570",
+          "bandh",
+          "0xdf"
+        ],
+        [
+          "0xa9574",
+          "bandl",
+          "0xfd"
+        ],
+        [
+          "0xa95fa",
+          "bandh",
+          "0xdf"
+        ],
+        [
+          "0xa95fe",
+          "bandl",
+          "0xfd"
+        ],
+        [
+          "0xa961e",
+          "bandh",
+          "0xdf"
+        ],
+        [
+          "0xa9622",
+          "bandl",
+          "0xfd"
+        ],
+        [
+          "0xaf46e",
+          "bandh",
+          "0xbf"
+        ],
+        [
+          "0xaf490",
+          "bandl",
+          "0xfe"
+        ],
+        [
+          "0xaf492",
+          "bandh",
+          "0xef"
+        ],
+        [
+          "0xaf494",
+          "bandh",
+          "0xbf"
+        ],
+        [
+          "0xe1b98",
+          "bandh",
+          "0xef"
+        ],
+        [
+          "0xe1b9a",
+          "bandl",
+          "0xfe"
+        ],
+        [
+          "0xe1b9c",
+          "bandh",
+          "0xbf"
+        ],
+        [
+          "0xf37be",
+          "bandh",
+          "0xdf"
+        ],
+        [
+          "0xf37c0",
+          "bandl",
+          "0xfd"
+        ],
+        [
+          "0xf37c2",
+          "bandh",
+          "0x7f"
+        ],
+        [
+          "0xf37ec",
+          "bandl",
+          "0xfd"
+        ],
+        [
+          "0xf37ee",
+          "bandh",
+          "0x7f"
+        ],
+        [
+          "0xf87ca",
+          "bandh",
+          "0xdf"
+        ],
+        [
+          "0xf87cc",
+          "bandl",
+          "0xfd"
+        ],
+        [
+          "0xf87ce",
+          "bandh",
+          "0x7f"
+        ],
+        [
+          "0xf87f8",
+          "bandl",
+          "0xfd"
+        ],
+        [
+          "0xf87fa",
+          "bandh",
+          "0x7f"
+        ],
+        [
+          "0xfb7be",
+          "bandh",
+          "0xdf"
+        ],
+        [
+          "0xfb7c0",
+          "bandl",
+          "0xfd"
+        ],
+        [
+          "0xfb7c2",
+          "bandh",
+          "0x7f"
+        ],
+        [
+          "0xfb7ec",
+          "bandl",
+          "0xfd"
+        ],
+        [
+          "0xfb7ee",
+          "bandh",
+          "0x7f"
+        ]
+      ],
+      "test": [
+        [
+          "0x812b2",
+          "btsth",
+          "0x40"
+        ],
+        [
+          "0x812ba",
+          "btsth",
+          "0x10"
+        ],
+        [
+          "0x812d6",
+          "btsth",
+          "0x80"
+        ],
+        [
+          "0x812de",
+          "btsth",
+          "0x20"
+        ],
+        [
+          "0xf37e4",
+          "btsth",
+          "0x80"
+        ],
+        [
+          "0xf38c4",
+          "btsth",
+          "0x80"
+        ],
+        [
+          "0xf391c",
+          "btsth",
+          "0x80"
+        ],
+        [
+          "0xf3cc6",
+          "btsth",
+          "0x80"
+        ],
+        [
+          "0xf3cd4",
+          "btsth",
+          "0x80"
+        ],
+        [
+          "0xf8700",
+          "btsth",
+          "0x80"
+        ],
+        [
+          "0xf872a",
+          "btsth",
+          "0x80"
+        ],
+        [
+          "0xf879e",
+          "btsth",
+          "0x80"
+        ],
+        [
+          "0xf87f0",
+          "btsth",
+          "0x80"
+        ],
+        [
+          "0xf88a8",
+          "btsth",
+          "0x80"
+        ],
+        [
+          "0xfb7e4",
+          "btsth",
+          "0x80"
+        ],
+        [
+          "0xfb8c4",
+          "btsth",
+          "0x80"
+        ],
+        [
+          "0xfb91c",
+          "btsth",
+          "0x80"
+        ],
+        [
+          "0xfbcc6",
+          "btsth",
+          "0x80"
+        ],
+        [
+          "0xfbcd4",
+          "btsth",
+          "0x80"
+        ]
+      ],
+      "byte_read": [],
+      "byte_write": [],
+      "word_read": [],
+      "word_write": []
+    },
+    "isr3e": [
+      "0008129c  8eff           stm0     {r0,r1,r2,r3,r4,r5,r6,r7}",
+      "0008129e  8f8c           stm1     {r10,r11,r15}",
+      "000812a0  1784           st       dr4",
+      "000812a2  1785           st       dr5",
+      "000812a4  1781           st       dr1",
+      "000812a6  9b34f0e0       ldi:20   #0x3f0e0, r4",
+      "000812aa  9b38f0e4       ldi:20   #0x3f0e4, r8",
+      "000812ae  9b0000b1       ldi:20   #0xb1, r0",
+      "000812b2  8940           btsth    #0x4, r0",
+      "000812b4  e20e           beq      cc=2, *28",
+      "000812b6  9b0000b1       ldi:20   #0xb1, r0",
+      "000812ba  8910           btsth    #0x1, r0",
+      "000812bc  e20a           beq      cc=2, *20",
+      "000812be  9b0000b1       ldi:20   #0xb1, r0",
+      "000812c2  81b0           bandh    #0xb, r0",
+      "000812c4  0440           ld       r4, r0",
+      "000812c6  a800           cmp      #0x0, r0",
+      "000812c8  e203           beq      cc=2, *6",
+      "000812ca  0440           ld       r4, r0",
+      "000812cc  9710           call     r0",
+      "000812ce  e001           bra      cc=0, *2",
+      "000812d0  d032           call     op5=0, *100"
+    ],
+    "set4_routines": {
+      "af436": [
+        "000af436  9b464c90       ldi:20   #0x44c90, r6",
+        "000af43a  8b60           mov      r6, r0",
+        "000af43c  a420           add      #0x2, r0",
+        "000af43e  9020           borl     #0x2, r0",
+        "000af440  0660           ldub     r6, r0",
+        "000af442  9f81ffffff0f   ldi:32   #0xffffff0f, r1",
+        "000af448  8210           and      r1, r0",
+        "000af44a  c201           ldi:8    #0x20, r1",
+        "000af44c  9210           or       r1, r0",
+        "000af44e  1660           stb      r6, r0",
+        "000af450  cfa0           ldi:8    #0xfa, r0",
+        "000af452  9b4c58ff       ldi:20   #0x458ff, r12",
+        "000af456  16c0           stb      r12, r0",
+        "000af458  9b30f407       ldi:20   #0x3f407, r0",
+        "000af45c  9180           borh     #0x8, r0",
+        "000af45e  9b3cf0e0       ldi:20   #0x3f0e0, r12",
+        "000af462  14c4           st       r12, r4",
+        "000af464  095f           dmovh    #190",
+        "000af466  a65d           add      r5, r13",
+        "000af468  1954           dmovh    #168",
+        "000af46a  9b0000b1       ldi:20   #0xb1, r0",
+        "000af46e  81b0           bandh    #0xb, r0",
+        "000af470  9110           borh     #0x1, r0",
+        "000af472  9010           borl     #0x1, r0",
+        "000af474  9720           ret      "
+      ],
+      "e1b94": [
+        "000e1b94  9b0000b1       ldi:20   #0xb1, r0",
+        "000e1b98  81e0           bandh    #0xe, r0",
+        "000e1b9a  80e0           bandl    #0xe, r0",
+        "000e1b9c  81b0           bandh    #0xb, r0",
+        "000e1b9e  9b3cf0e0       ldi:20   #0x3f0e0, r12",
+        "000e1ba2  14c4           st       r12, r4",
+        "000e1ba4  a805           cmp      #0x0, r5",
+        "000e1ba6  ec11           ble      cc=12, *34",
+        "000e1ba8  a806           cmp      #0x0, r6",
+        "000e1baa  e306           bne      cc=3, *12",
+        "000e1bac  095f           dmovh    #190",
+        "000e1bae  8bd0           mov      r13, r0",
+        "000e1bb0  a650           add      r5, r0",
+        "000e1bb2  8b0d           mov      r0, r13",
+        "000e1bb4  1954           dmovh    #168",
+        "000e1bb6  e005           bra      cc=0, *10",
+        "000e1bb8  0954           dmovh    #168",
+        "000e1bba  8bd0           mov      r13, r0",
+        "000e1bbc  a650           add      r5, r0",
+        "000e1bbe  8b0d           mov      r0, r13",
+        "000e1bc0  1954           dmovh    #168",
+        "000e1bc2  9b0000b1       ldi:20   #0xb1, r0",
+        "000e1bc6  9010           borl     #0x1, r0",
+        "000e1bc8  9110           borh     #0x1, r0",
+        "000e1bca  9720           ret      "
+      ]
+    },
+    "aaa62": [
+      "000aaa62  cb10           ldi:8    #0xb1, r0",
+      "000aaa64  1640           stb      r4, r0",
+      "000aaa66  0660           ldub     r6, r0"
+    ],
+    "slot_init": [
+      "000a7f7a  9ba092e8       ldi:20   #0xa92e8, r0",
+      "000a7f7e  9b3cf0e4       ldi:20   #0x3f0e4, r12",
+      "000a7f82  14c0           st       r12, r0"
+    ]
+  },
+  "runs": [
+    {
+      "label": "r211_gate",
+      "phase": "spi",
+      "error": null,
+      "b_count": 331,
+      "frt_banner": [
+        "FR-A-FRTBE: enabled period_us=1000 vec=0x3e lvl=0x1a"
+      ],
+      "frt_irq": [
+        "FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271"
+      ],
+      "frt_irq_n": 1,
+      "ser_banner": [
+        "FR-A-SER560: enabled delay_us=200 nack=0"
+      ],
+      "reg_pcs": [
+        "0x812b2",
+        "0x812cc",
+        "0x812c2"
+      ],
+      "reg_counts": {
+        "0x812b2": 1,
+        "0x812cc": 0,
+        "0x812c2": 0
+      },
+      "reg_sample": [
+        {
+          "pc": "0x812b2",
+          "steps": 1309002544,
+          "ps": "0x1a0004",
+          "regs": {
+            "0x0": "0xb1",
+            "0x4": "0x3f0e0",
+            "0x5": "0x0",
+            "0x6": "0x0",
+            "0x7": "0x0",
+            "0x8": "0x3f0e4",
+            "0xa": "0x0",
+            "0xb": "0x0",
+            "0xc": "0x0"
+          }
+        }
+      ],
+      "stw_total": 59,
+      "stw_vals": [
+        "0x20",
+        "0x22",
+        "0x32",
+        "0x33"
+      ],
+      "stw_pcs": [
+        "0xa7fa8",
+        "0xa7fac",
+        "0xaf46e",
+        "0xaf470",
+        "0xaf472"
+      ],
+      "stw_sample": [
+        {
+          "addr": "0xb1",
+          "old": "0x0",
+          "new": "0x20",
+          "pc": "0xa7fa8",
+          "steps": 192358788
+        },
+        {
+          "addr": "0xb1",
+          "old": "0x20",
+          "new": "0x22",
+          "pc": "0xa7fac",
+          "steps": 192358790
+        },
+        {
+          "addr": "0xb1",
+          "old": "0x22",
+          "new": "0x22",
+          "pc": "0xaf46e",
+          "steps": 3744582805
+        },
+        {
+          "addr": "0xb1",
+          "old": "0x22",
+          "new": "0x32",
+          "pc": "0xaf470",
+          "steps": 3744582806
+        },
+        {
+          "addr": "0xb1",
+          "old": "0x32",
+          "new": "0x33",
+          "pc": "0xaf472",
+          "steps": 3744582807
+        },
+        {
+          "addr": "0xb1",
+          "old": "0x33",
+          "new": "0x33",
+          "pc": "0xaf46e",
+          "steps": 3843636350
+        },
+        {
+          "addr": "0xb1",
+          "old": "0x33",
+          "new": "0x33",
+          "pc": "0xaf470",
+          "steps": 3843636351
+        },
+        {
+          "addr": "0xb1",
+          "old": "0x33",
+          "new": "0x33",
+          "pc": "0xaf472",
+          "steps": 3843636352
+        },
+        {
+          "addr": "0xb1",
+          "old": "0x33",
+          "new": "0x33",
+          "pc": "0xaf46e",
+          "steps": 3930096019
+        },
+        {
+          "addr": "0xb1",
+          "old": "0x33",
+          "new": "0x33",
+          "pc": "0xaf470",
+          "steps": 3930096020
+        },
+        {
+          "addr": "0xb1",
+          "old": "0x33",
+          "new": "0x33",
+          "pc": "0xaf472",
+          "steps": 3930096021
+        },
+        {
+          "addr": "0xb1",
+          "old": "0x33",
+          "new": "0x33",
+          "pc": "0xaf46e",
+          "steps": 4104368880
+        }
+      ]
+    },
+    {
+      "label": "r211_set4",
+      "phase": "spi",
+      "error": null,
+      "b_count": 331,
+      "frt_banner": [
+        "FR-A-FRTBE: enabled period_us=1000 vec=0x3e lvl=0x1a"
+      ],
+      "frt_irq": [
+        "FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271"
+      ],
+      "frt_irq_n": 1,
+      "ser_banner": [
+        "FR-A-SER560: enabled delay_us=200 nack=0"
+      ],
+      "reg_pcs": [
+        "0xaf470",
+        "0xe1bc8",
+        "0xa92e8"
+      ],
+      "reg_counts": {
+        "0xaf470": 19,
+        "0xe1bc8": 0,
+        "0xa92e8": 0
+      },
+      "reg_sample": [
+        {
+          "pc": "0xaf470",
+          "steps": 3772650653,
+          "ps": "0x1f0030",
+          "regs": {
+            "0x0": "0xb1",
+            "0x4": "0xae08a",
+            "0x5": "0x2",
+            "0x6": "0x44c90",
+            "0x7": "0x2",
+            "0x8": "0x44c90",
+            "0xa": "0x3faed",
+            "0xb": "0x0",
+            "0xc": "0x3f0e0"
+          }
+        },
+        {
+          "pc": "0xaf470",
+          "steps": 3869915086,
+          "ps": "0x1f0020",
+          "regs": {
+            "0x0": "0xb1",
+            "0x4": "0xae08a",
+            "0x5": "0x5738",
+            "0x6": "0x44c90",
+            "0x7": "0x452e4",
+            "0x8": "0x44cea",
+            "0xa": "0x44c90",
+            "0xb": "0x44c94",
+            "0xc": "0x3f0e0"
+          }
+        },
+        {
+          "pc": "0xaf470",
+          "steps": 3956779742,
+          "ps": "0x1f0020",
+          "regs": {
+            "0x0": "0xb1",
+            "0x4": "0xae08a",
+            "0x5": "0x4f8b",
+            "0x6": "0x44c90",
+            "0x7": "0x452e4",
+            "0x8": "0x44cea",
+            "0xa": "0x44c90",
+            "0xb": "0x44c94",
+            "0xc": "0x3f0e0"
+          }
+        },
+        {
+          "pc": "0xaf470",
+          "steps": 4124156201,
+          "ps": "0x1f0020",
+          "regs": {
+            "0x0": "0xb1",
+            "0x4": "0xae08a",
+            "0x5": "0x47dd",
+            "0x6": "0x44c90",
+            "0x7": "0x452e4",
+            "0x8": "0x44cea",
+            "0xa": "0x44c90",
+            "0xb": "0x44c94",
+            "0xc": "0x3f0e0"
+          }
+        },
+        {
+          "pc": "0xaf470",
+          "steps": 7437971936,
+          "ps": "0x1f0020",
+          "regs": {
+            "0x0": "0xb1",
+            "0x4": "0xae08a",
+            "0x5": "0x4022",
+            "0x6": "0x44c90",
+            "0x7": "0x452e4",
+            "0x8": "0x44cea",
+            "0xa": "0x44c90",
+            "0xb": "0x44c94",
+            "0xc": "0x3f0e0"
+          }
+        },
+        {
+          "pc": "0xaf470",
+          "steps": 10509996297,
+          "ps": "0x1f0020",
+          "regs": {
+            "0x0": "0xb1",
+            "0x4": "0xae08a",
+            "0x5": "0x3868",
+            "0x6": "0x44c90",
+            "0x7": "0x452e4",
+            "0x8": "0x44cea",
+            "0xa": "0x44c90",
+            "0xb": "0x44c94",
+            "0xc": "0x3f0e0"
+          }
+        },
+        {
+          "pc": "0xaf470",
+          "steps": 13862745281,
+          "ps": "0x1f0020",
+          "regs": {
+            "0x0": "0xb1",
+            "0x4": "0xae08a",
+            "0x5": "0x30ae",
+            "0x6": "0x44c90",
+            "0x7": "0x452e4",
+            "0x8": "0x44cea",
+            "0xa": "0x44c90",
+            "0xb": "0x44c94",
+            "0xc": "0x3f0e0"
+          }
+        },
+        {
+          "pc": "0xaf470",
+          "steps": 17122834247,
+          "ps": "0x1f0020",
+          "regs": {
+            "0x0": "0xb1",
+            "0x4": "0xae08a",
+            "0x5": "0x28f4",
+            "0x6": "0x44c90",
+            "0x7": "0x452e4",
+            "0x8": "0x44cea",
+            "0xa": "0x44c90",
+            "0xb": "0x44c94",
+            "0xc": "0x3f0e0"
+          }
+        }
+      ],
+      "stw_total": 59,
+      "stw_vals": [
+        "0x20",
+        "0x22",
+        "0x32",
+        "0x33"
+      ],
+      "stw_pcs": [
+        "0xa7fa8",
+        "0xa7fac",
+        "0xaf46e",
+        "0xaf470",
+        "0xaf472"
+      ],
+      "stw_sample": [
+        {
+          "addr": "0xb1",
+          "old": "0x0",
+          "new": "0x20",
+          "pc": "0xa7fa8",
+          "steps": 190810607
+        },
+        {
+          "addr": "0xb1",
+          "old": "0x20",
+          "new": "0x22",
+          "pc": "0xa7fac",
+          "steps": 190810609
+        },
+        {
+          "addr": "0xb1",
+          "old": "0x22",
+          "new": "0x22",
+          "pc": "0xaf46e",
+          "steps": 3772650651
+        },
+        {
+          "addr": "0xb1",
+          "old": "0x22",
+          "new": "0x32",
+          "pc": "0xaf470",
+          "steps": 3772650652
+        },
+        {
+          "addr": "0xb1",
+          "old": "0x32",
+          "new": "0x33",
+          "pc": "0xaf472",
+          "steps": 3772650653
+        },
+        {
+          "addr": "0xb1",
+          "old": "0x33",
+          "new": "0x33",
+          "pc": "0xaf46e",
+          "steps": 3869915084
+        },
+        {
+          "addr": "0xb1",
+          "old": "0x33",
+          "new": "0x33",
+          "pc": "0xaf470",
+          "steps": 3869915085
+        },
+        {
+          "addr": "0xb1",
+          "old": "0x33",
+          "new": "0x33",
+          "pc": "0xaf472",
+          "steps": 3869915086
+        },
+        {
+          "addr": "0xb1",
+          "old": "0x33",
+          "new": "0x33",
+          "pc": "0xaf46e",
+          "steps": 3956779740
+        },
+        {
+          "addr": "0xb1",
+          "old": "0x33",
+          "new": "0x33",
+          "pc": "0xaf470",
+          "steps": 3956779741
+        },
+        {
+          "addr": "0xb1",
+          "old": "0x33",
+          "new": "0x33",
+          "pc": "0xaf472",
+          "steps": 3956779742
+        },
+        {
+          "addr": "0xb1",
+          "old": "0x33",
+          "new": "0x33",
+          "pc": "0xaf46e",
+          "steps": 4124156199
+        }
+      ]
+    }
+  ],
+  "off": {
+    "label": "r211_off",
+    "phase": "spi",
+    "error": null,
+    "b_count": 175,
+    "frt_banner": [],
+    "frt_irq": [],
+    "frt_irq_n": 0,
+    "ser_banner": [],
+    "reg_pcs": [
+      "0x812b2",
+      "0x812cc",
+      "0xa92e8"
+    ],
+    "reg_counts": {
+      "0x812b2": 0,
+      "0x812cc": 0,
+      "0xa92e8": 0
+    },
+    "reg_sample": [],
+    "stw_total": 8,
+    "stw_vals": [
+      "0x20",
+      "0x22",
+      "0x32",
+      "0x33"
+    ],
+    "stw_pcs": [
+      "0xa7fa8",
+      "0xa7fac",
+      "0xaf46e",
+      "0xaf470",
+      "0xaf472"
+    ],
+    "stw_sample": [
+      {
+        "addr": "0xb1",
+        "old": "0x0",
+        "new": "0x20",
+        "pc": "0xa7fa8",
+        "steps": 226200771
+      },
+      {
+        "addr": "0xb1",
+        "old": "0x20",
+        "new": "0x22",
+        "pc": "0xa7fac",
+        "steps": 226200773
+      },
+      {
+        "addr": "0xb1",
+        "old": "0x22",
+        "new": "0x22",
+        "pc": "0xaf46e",
+        "steps": 4316174241
+      },
+      {
+        "addr": "0xb1",
+        "old": "0x22",
+        "new": "0x32",
+        "pc": "0xaf470",
+        "steps": 4316174242
+      },
+      {
+        "addr": "0xb1",
+        "old": "0x32",
+        "new": "0x33",
+        "pc": "0xaf472",
+        "steps": 4316174243
+      },
+      {
+        "addr": "0xb1",
+        "old": "0x33",
+        "new": "0x33",
+        "pc": "0xaf46e",
+        "steps": 4430728654
+      },
+      {
+        "addr": "0xb1",
+        "old": "0x33",
+        "new": "0x33",
+        "pc": "0xaf470",
+        "steps": 4430728655
+      },
+      {
+        "addr": "0xb1",
+        "old": "0x33",
+        "new": "0x33",
+        "pc": "0xaf472",
+        "steps": 4430728656
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "静态 S0：A 镜像线性解码 233072 条（与 R129/R203 同口径）",
+      "ok": true,
+      "detail": "{'n': 233072}"
+    },
+    {
+      "name": "静态 S1：vec 0x3E ISR `0x0812B2 btsth #0x4`（掩码 0x40=bit6）与 `0x0812BA btsth #0x1`（掩码 0x10=bit4）须同时为 1 才到 `0x0812CC call r0`；开机 `0x0A7F7A/7E/82` 向 RAM 槽 `[0x3F0E4]` 写 `0x0A92E8`",
+      "ok": true,
+      "detail": "{'slot_init': ['000a7f7a  9ba092e8       ldi:20   #0xa92e8, r0', '000a7f7e  9b3cf0e4       ldi:20   #0x3f0e4, r12', '000a7f82  14c0           st       r12, r0'], 'isr_gate': ['000812b2  8940           btsth    #0x4, r0', '000812b4  e20e           beq      cc=2, *28', '000812b6  9b0000b1       ldi:20   #0xb1, r0', '000812ba  8910           btsth    #0x1, r0', '000812bc  e20a           beq      cc=2, *20', '000812be  9b0000b1       ldi:20   #0xb1, r0', '000812c2  81b0           bandh    #0xb, r0', '000812c4  0440           ld       r4, r0', '000812c6  a800           cmp      #0x0, r0', '000812c8  e203           beq      cc=2, *6', '000812ca  0440           ld       r4, r0', '000812cc  9710           call     r0']}"
+    },
+    {
+      "name": "静态 S2：全镜像 `[0xB1]` 基本块地址寄存器闭包中置位掩码并集 = {0x01,0x02,0x10,0x20}，**bit6(0x40) 零固件置位点**；bit4(0x10) 仅 2 处置位 `0xAF470`/`0xE1BC8`",
+      "ok": true,
+      "detail": "{'set_masks': ['0x1', '0x2', '0x10', '0x20'], 'set_sites': [['0xa7fa8', 'borh', '0x20'], ['0xa7fac', 'borl', '0x2'], ['0xa8100', 'borh', '0x20'], ['0xa8106', 'borl', '0x2'], ['0xa8fa8', 'borh', '0x20'], ['0xa8fac', 'borl', '0x2'], ['0xa9330', 'borh', '0x20'], ['0xa9336', 'borl', '0x2'], ['0xa948a', 'borh', '0x20'], ['0xa948e', 'borl', '0x2'], ['0xaf470', 'borh', '0x10'], ['0xaf472', 'borl', '0x1'], ['0xe1bc6', 'borl', '0x1'], ['0xe1bc8', 'borh', '0x10'], ['0xf37da', 'borl', '0x2'], ['0xf87e6', 'borl', '0x2'], ['0xfb7da', 'borl', '0x2']], 'bit4_sets': [('0xaf470', 'borh', '0x10'), ('0xe1bc8', 'borh', '0x10')]}"
+    },
+    {
+      "name": "静态 S3：`[0xB1].bit6` 全镜像仅 1 处测试（`0x0812B2`）、仅 4 处清零（`bandh #0xb` 掩码 0xBF：`0x0812C2`/`0xAF46E`/`0xAF494`/`0xE1B9C`）、0 处置位，其余 46 处 band 操作均保留 bit6 —— 纯外部锁定位特征（不推定具体器件）",
+      "ok": true,
+      "detail": "{'bit6_tests': [('0x812b2', 'btsth', '0x40')], 'clr6': [('0x812c2', 'bandh', '0xbf'), ('0xaf46e', 'bandh', '0xbf'), ('0xaf494', 'bandh', '0xbf'), ('0xe1b9c', 'bandh', '0xbf')], 'preserve6_n': 46}"
+    },
+    {
+      "name": "静态 S4：两处 bit4 置位例程 `0xAF436..0xAF474` / `0xE1B94..0xE1BCA` 均先以 `bandh #0xb`（0xBF）清 bit6，再置 bit4+bit0，故不能产生 bit6；`0xE1B94` 有 6 处直接 `call:d` 调用者",
+      "ok": true,
+      "detail": "{'callers_e1b94': ['0xe1bd2', '0xe1be2', '0xe1c3c', '0xe1c46', '0xe1c7a', '0xe1caa'], 'callers_af436': []}"
+    },
+    {
+      "name": "静态 S5：无直接寻址 `dmov*` 写 `[0xB1]`；`0xAAA62 ldi:8 #0xb1,r0` 是数据常量（后续 `0xAAA64 stb` 以 rj 为地址写入 r4），非 `[0xB1]` 写者",
+      "ok": true,
+      "detail": "{'dmov_b1_writes': [], 'aaa62': ['000aaa62  cb10           ldi:8    #0xb1, r0', '000aaa64  1640           stb      r4, r0', '000aaa66  0660           ldub     r6, r0'], 'byte_write': [], 'word_write': []}"
+    },
+    {
+      "name": "静态 S6：`(bit6, bit4)` 门纯函数真值表非恒真，仅 (1,1) 放行 `0x0A92E8`",
+      "ok": true,
+      "detail": "{'table': {'(False, False)': False, '(False, True)': False, '(True, False)': False, '(True, True)': True}}"
+    },
+    {
+      "name": "动态 D1：2 次 40 s 纯底座全部 phase=spi/error=None，FRT_BE banner + 比较匹配 vec 0x3E 均自然发生；5 s 默认关对照 0 banner/0 IRQ",
+      "ok": true,
+      "detail": "[('r211_gate', 'spi', 331, 1), ('r211_set4', 'spi', 331, 1), ('r211_off', 'spi', 175, 0)]"
+    },
+    {
+      "name": "动态 D2：`[0xB1]` 纯底座自然 stw 值（两运行合并）恒不含 bit6(0x40)，含 bit5/bit1（开机 0x20/0x22）与 bit4（0xAF470 写 0x32）",
+      "ok": true,
+      "detail": "[('r211_gate', 59, ['0x20', '0x22', '0x32', '0x33'], ['0xa7fa8', '0xa7fac', '0xaf46e', '0xaf470', '0xaf472']), ('r211_set4', 59, ['0x20', '0x22', '0x32', '0x33'], ['0xa7fa8', '0xa7fac', '0xaf46e', '0xaf470', '0xaf472'])]"
+    },
+    {
+      "name": "动态 D3：vec 0x3E ISR bit6 测试点 `0x0812B2` 自然命中 >=1（r0=0xB1），而 `0x0812CC call [0x3F0E4]`、`0x0812C2` 与回调 `0x0A92E8` 均 0 命中",
+      "ok": true,
+      "detail": "{'gate': {'0x812b2': 1, '0x812cc': 0, '0x812c2': 0}, 'set4': {'0xaf470': 19, '0xe1bc8': 0, '0xa92e8': 0}, 'gate_sample': [{'pc': '0x812b2', 'steps': 1309002544, 'ps': '0x1a0004', 'regs': {'0x0': '0xb1', '0x4': '0x3f0e0', '0x5': '0x0', '0x6': '0x0', '0x7': '0x0', '0x8': '0x3f0e4', '0xa': '0x0', '0xb': '0x0', '0xc': '0x0'}}]}"
+    },
+    {
+      "name": "动态 D4：bit4 固件置位 `0xAF470` 发生时刻晚于唯一一次 vec 0x3E ISR （同底座跨运行步数对比，间隔 > 1e9 步），无法回头放行该次回调",
+      "ok": true,
+      "detail": "{'isr_step': 1309002544, 'set4_step': 3772650652, 'delta': 2463648108}"
+    },
+    {
+      "name": "动态 D5：默认关对照 0 FRT_BE/0 SER560 banner、0 IRQ、vec 0x3E 门 0 命中；`[0xB1]` 仅开机 8 笔固件写（0x20/0x22/0x32/0x33，恒不含 bit6）",
+      "ok": true,
+      "detail": "{'off': {'stw_total': 8, 'stw_vals': ['0x20', '0x22', '0x32', '0x33'], 'stw_pcs': ['0xa7fa8', '0xa7fac', '0xaf46e', '0xaf470', '0xaf472'], 'reg_counts': {'0x812b2': 0, '0x812cc': 0, '0xa92e8': 0}, 'frt_irq_n': 0}}"
+    }
+  ],
+  "pass": 12,
+  "total": 12,
+  "info": []
+}
