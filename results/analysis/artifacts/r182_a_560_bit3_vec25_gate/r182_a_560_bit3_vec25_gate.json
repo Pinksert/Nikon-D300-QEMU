@@ -1,0 +1,321 @@
+{
+  "round": 182,
+  "checks": [
+    {
+      "name": "静态 S1：A 固件全镜像 `#0x560` 立即数引用恰 5 处 0xA81A8/0xA8274/0xA92F4/0xA93B8/0xA9560",
+      "ok": true,
+      "detail": "['0xa81a8', '0xa8274', '0xa92f4', '0xa93b8', '0xa9560']"
+    },
+    {
+      "name": "静态 S2：vec 0x25 槽 0xA93AE 清 bit4(`&=0xEF`)、btstl #8(mask 0x08=bit3) 才置 bit7(`borh #8`=0x80) 并 set_flg(4,0x400)；bit3=0 → 0xA9402 队列消费路径",
+      "ok": true,
+      "detail": "0xA93AE 位语义解码不符"
+    },
+    {
+      "name": "静态 S3：0xA81A6 仅对 [0x562](r4+2) 等位操作、不含 [0x560] bit3/bit4 置位；0xA9A3C helper 仅返回 flag4 掩码 0x404/0x402",
+      "ok": true,
+      "detail": "初始化/helper 解码不符"
+    },
+    {
+      "name": "静态 S4：[0x560] 三处直接写掩码固定为 `0xA822E ← 0x80` / `0xA93E8 ← old & 0xEF` / `0xA93EE ← old | 0x80`，无 bit3(0x08)/bit4(0x10) 置位（属外部/硬件写入位）",
+      "ok": true,
+      "detail": "[0x560] 直接写站点解码不符"
+    },
+    {
+      "name": "动态 D1：两次 40 s 基线运行 vec 0x25 ISR 0x080DDA 均 0 命中",
+      "ok": true,
+      "detail": "[0, 0]"
+    },
+    {
+      "name": "动态 D2：[0x560] 写入仅 0xA822E 写 0x80（bit3/bit4 恒 0），与固件无 bit3/bit4 置位者一致",
+      "ok": true,
+      "detail": "[[{'steps': 145736622, 'pc': '0xa822e', 'addr': '0x560', 'old': 0, 'new': 128}, {'steps': 145736622, 'pc': '0xa822e', 'addr': '0x560', 'old': 0, 'new': 128}], [{'steps': 151178741, 'pc': '0xa822e', 'addr': '0x560', 'old': 0, 'new': 128}, {'steps': 151178741, 'pc': '0xa822e', 'addr': '0x560', 'old': 0, 'new': 128}]]"
+    },
+    {
+      "name": "动态 D3：全部 2 运行桥接保持 phase=spi/error=None",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "汇总：静态 4 + 动态 3 全通过",
+      "ok": true,
+      "detail": "存在未通过项"
+    }
+  ],
+  "runs": [
+    {
+      "label": "gate_a",
+      "phase": "spi",
+      "error": null,
+      "b_count": 408,
+      "vec25_hits": 0,
+      "stw560": [
+        {
+          "steps": 145736579,
+          "pc": "0xa81cc",
+          "addr": "0x562",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 145736582,
+          "pc": "0xa81d2",
+          "addr": "0x562",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 145736585,
+          "pc": "0xa81d8",
+          "addr": "0x562",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 145736588,
+          "pc": "0xa81de",
+          "addr": "0x562",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 145736591,
+          "pc": "0xa81e4",
+          "addr": "0x562",
+          "old": 0,
+          "new": 128
+        },
+        {
+          "steps": 145736599,
+          "pc": "0xa81f8",
+          "addr": "0x563",
+          "old": 0,
+          "new": 64
+        },
+        {
+          "steps": 145736599,
+          "pc": "0xa81f8",
+          "addr": "0x563",
+          "old": 0,
+          "new": 64
+        },
+        {
+          "steps": 145736602,
+          "pc": "0xa81fe",
+          "addr": "0x563",
+          "old": 64,
+          "new": 64
+        },
+        {
+          "steps": 145736605,
+          "pc": "0xa8204",
+          "addr": "0x563",
+          "old": 64,
+          "new": 64
+        },
+        {
+          "steps": 145736608,
+          "pc": "0xa820a",
+          "addr": "0x563",
+          "old": 64,
+          "new": 66
+        },
+        {
+          "steps": 145736611,
+          "pc": "0xa8210",
+          "addr": "0x563",
+          "old": 66,
+          "new": 67
+        },
+        {
+          "steps": 145736614,
+          "pc": "0xa8216",
+          "addr": "0x562",
+          "old": 128,
+          "new": 0
+        },
+        {
+          "steps": 145736614,
+          "pc": "0xa8216",
+          "addr": "0x562",
+          "old": 128,
+          "new": 0
+        },
+        {
+          "steps": 145736622,
+          "pc": "0xa822e",
+          "addr": "0x560",
+          "old": 0,
+          "new": 128
+        },
+        {
+          "steps": 145736622,
+          "pc": "0xa822e",
+          "addr": "0x560",
+          "old": 0,
+          "new": 128
+        },
+        {
+          "steps": 145736625,
+          "pc": "0xa8234",
+          "addr": "0x561",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 145736625,
+          "pc": "0xa8234",
+          "addr": "0x561",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 145736631,
+          "pc": "0xa8242",
+          "addr": "0x562",
+          "old": 0,
+          "new": 128
+        }
+      ]
+    },
+    {
+      "label": "gate_b",
+      "phase": "spi",
+      "error": null,
+      "b_count": 387,
+      "vec25_hits": 0,
+      "stw560": [
+        {
+          "steps": 151178400,
+          "pc": "0xa81cc",
+          "addr": "0x562",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 151178403,
+          "pc": "0xa81d2",
+          "addr": "0x562",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 151178406,
+          "pc": "0xa81d8",
+          "addr": "0x562",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 151178409,
+          "pc": "0xa81de",
+          "addr": "0x562",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 151178412,
+          "pc": "0xa81e4",
+          "addr": "0x562",
+          "old": 0,
+          "new": 128
+        },
+        {
+          "steps": 151178718,
+          "pc": "0xa81f8",
+          "addr": "0x563",
+          "old": 0,
+          "new": 64
+        },
+        {
+          "steps": 151178718,
+          "pc": "0xa81f8",
+          "addr": "0x563",
+          "old": 0,
+          "new": 64
+        },
+        {
+          "steps": 151178721,
+          "pc": "0xa81fe",
+          "addr": "0x563",
+          "old": 64,
+          "new": 64
+        },
+        {
+          "steps": 151178724,
+          "pc": "0xa8204",
+          "addr": "0x563",
+          "old": 64,
+          "new": 64
+        },
+        {
+          "steps": 151178727,
+          "pc": "0xa820a",
+          "addr": "0x563",
+          "old": 64,
+          "new": 66
+        },
+        {
+          "steps": 151178730,
+          "pc": "0xa8210",
+          "addr": "0x563",
+          "old": 66,
+          "new": 67
+        },
+        {
+          "steps": 151178733,
+          "pc": "0xa8216",
+          "addr": "0x562",
+          "old": 128,
+          "new": 0
+        },
+        {
+          "steps": 151178733,
+          "pc": "0xa8216",
+          "addr": "0x562",
+          "old": 128,
+          "new": 0
+        },
+        {
+          "steps": 151178741,
+          "pc": "0xa822e",
+          "addr": "0x560",
+          "old": 0,
+          "new": 128
+        },
+        {
+          "steps": 151178741,
+          "pc": "0xa822e",
+          "addr": "0x560",
+          "old": 0,
+          "new": 128
+        },
+        {
+          "steps": 151178744,
+          "pc": "0xa8234",
+          "addr": "0x561",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 151178744,
+          "pc": "0xa8234",
+          "addr": "0x561",
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 151178750,
+          "pc": "0xa8242",
+          "addr": "0x562",
+          "old": 0,
+          "new": 128
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "pass": 8,
+    "fail": 0
+  }
+}

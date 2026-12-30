@@ -1630,3 +1630,12 @@
 - **动态（60 s × 4，并发 4，全 `phase=spi`/`error=None`，`b_count≥700`）**：4/4 同日志同时见 `0xAC942`/`0xAA160` 各 1 次，`0xAC942` 均先于 `0xAA160`（Δ `[652010,1069214,133147,165071]`）；`0xAC942` 后 ≤1000 步 `0xFEDD6 0x1300→0x1300`、`0xFEEA4 0x1300→0x0`；`0xAA160` 后 ≤1000 步 `0xFED42 0x200→0x280`（bit7 重武装）→`0x280→0x1280`，运行末仍含 `0x80`。反事实仅挂 `reglog-on-pc=0xAC942` 时 `0xAC942` 1 次、`0xAA160` 0 次而 `stw` 仍记重武装；默认关 5 s `FR: REG`/`FR-STW` 0 条。
 - **结论/边界**：同运行清除→重武装顺序 4/4 稳定，`0xAC942`/`0xAA160` 命中值及内核写序列与 R177/R178 单运行 `stw` 互证；`reglog-on-pc2` 为后续双 PC 对照提供默认关诊断属性。底座含 g4b 诊断，非自然打通；安装后 UART1 RX 后续字节自然源与 `flag7 0x2000` 自然硬件源仍按 R178 开放。
 - **快速验证**：`wsl_build.sh`（`-Werror`）PASS；`--spi-selftest` 30/30 PASS；`--spi-duplex` PASS；`probe_acpu_uarts.py` 7/7 PASS；`audit_assertions.py` 346 探针文件 / 346 已提交 / 0 FAIL / 76 WARN；`audit_boundaries.py` env_total=643/device_vars=272/undocumented_device=33；`check_upload_rules.py --mode normal/head` PASS。
+
+## Round 182（2026-12-30，P1 §1）：A 侧 `[0x560]` bit3/bit4 位语义与 vec `0x25` 门静态收窄
+
+- **选点**：承接 R165/R166 的 Task6 `0xA7FC6` 唤醒缺口，精炼 `[0x560]` bit3 与 vec `0x25` 自然硬件源。
+- **静态取证**：A3000111.bin 全镜像 `#0x560` 立即数引用恰 5 处 `0xA81A8`/`0xA8274`/`0xA92F4`/`0xA93B8`/`0xA9560`；vec `0x25` 槽 `0xA93AE` 先 `&=0xEF` 清 bit4(`0x10`)，再 `btstl #8`（mask `0x08`=bit3）判定，仅 bit3=1 才 `borh #8`（mask `0x80`=bit7）+ `set_flg(4,0x400)`，否则 `0xA93EC beq→0xA9402` 走 `[0x4561D]&0x10` 队列消费；`[0x560]` 三处直接写掩码固定 `{0x80, old&0xEF, old|0x80}`，无 bit3/bit4 置位路径。
+- **探针/产物**：`qemu-fr/tools/probe_r182_a_560_bit3_vec25_gate.py` **8 PASS / 0 FAIL**（静态 4 + 动态 3 + 汇总 1），工件 `results/analysis/artifacts/r182_a_560_bit3_vec25_gate/r182_a_560_bit3_vec25_gate.json`，报告 [`r182_a_560_bit3_vec25_gate.md`](../results/analysis/r182_a_560_bit3_vec25_gate.md)。
+- **动态（40 s × 2，并发 2，全 `phase=spi`/`error=None`，`b_count=387–408`）**：vec `0x25` ISR `0x080DDA` 0 命中；`[0x560]` 仅开机 `0xA822E` 写 `0→0x80`（step 145,736,622 / 151,178,741），bit3/bit4 恒 0。
+- **结论/边界**：`[0x560]` bit3/bit4 属外部/硬件写入位，与 A vec `0x25` 自然硬件源缺口同一；排除“固件内部存在 bit3/bit4 置位路径”，并纠正 `btstl #8`=mask `0x08`(bit3)/`borh #8`=mask `0x80`(bit7) 位号读法。仍开放向 A 低页 `[0x560]` 置 bit3 的外部源及 vec `0x25` 自然中断线；底座含 g4b 诊断，非自然打通，未改 C/H/默认 env，未跑全量 `gate_all.sh`。
+- **快速验证**：`audit_assertions.py qemu-fr/tools` PASS（348 探针文件 / 347 已提交 / 76 WARN）；`audit_boundaries.py` env_total=643/device_vars=272/undocumented_device=33；`check_upload_rules.py --mode normal/head` PASS。
