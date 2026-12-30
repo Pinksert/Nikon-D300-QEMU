@@ -77,7 +77,7 @@
 | R219–R221 | `flag1 0x4000` 3 写者纯底座全 0（勘误 R170）；`0xAD430` 槽窗口；R221 证 vec `0x19` 来自诊断 RLT50 | [`r221_vec19_rlt50_diagnostic_source_erratum.md`](results/analysis/r221_vec19_rlt50_diagnostic_source_erratum.md) |
 | R216 / R217 | Task 4 `stacd` 早退门与两启动通道分流，确认 `/install` 链与 G6 合流 | [`r217_task4_two_start_channels_g6_closure.md`](results/analysis/r217_task4_two_start_channels_g6_closure.md) |
 
-**文档分工与每轮整理（README 不随轮次膨胀）**：README 只维护概览状态、使用说明与入口；活跃问题与勘误见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)（早期记录已归档至 `docs/archive/`，索引见 [`docs/README.md`](docs/README.md)），全部 **386 篇**专题报告索引见 [`results/analysis/README.md`](results/analysis/README.md)。定时任务每轮按 [`docs/DOCUMENTATION_GUIDE.md`](docs/DOCUMENTATION_GUIDE.md) 整理文档并运行 `audit_docs.py`（活跃文档 ≤100 KB、0 断链），**不跑全量 `gate_all.sh`**。
+**文档分工与每轮整理（README 不随轮次膨胀）**：README 只维护概览状态、使用说明与入口；活跃问题与勘误见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)（早期记录已归档至 `docs/archive/`，索引见 [`docs/README.md`](docs/README.md)），全部 **386 篇**专题报告索引见 [`results/analysis/README.md`](results/analysis/README.md)（逐轮索引为 `round-index-r28-r198.md` 与 `round-index-r199-r222.md`，主索引另留最近 11 轮速查）。定时任务每轮按 [`docs/DOCUMENTATION_GUIDE.md`](docs/DOCUMENTATION_GUIDE.md) 整理文档并运行 `audit_docs.py`（活跃文档 ≤100 KB、0 断链），**不跑全量 `gate_all.sh`**。
 
 ## 快速开始
 

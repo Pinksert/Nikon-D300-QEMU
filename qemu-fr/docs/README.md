@@ -2,12 +2,12 @@
 
 `qemu-fr/`（QEMU `fr-softmmu` 唯一运行时）的工程交接、设备验收与逆向专题。按主题报告见 [`../../results/analysis/README.md`](../../results/analysis/README.md)，阶段归档见 [`../../docs/README.md`](../../docs/README.md)。
 
-> **当前基线（2026-12-27，Round 73）**：默认关外设模型旋钮见 [`device-env-vars.md`](device-env-vars.md)，最新提交与总览见 [`../../README.md`](../../README.md)，上传硬性规定见 [`../../docs/UPLOAD_RULES.md`](../../docs/UPLOAD_RULES.md)。
+> **当前基线（2026-12-30，Round 233）**：默认关外设模型旋钮见 [`device-env-vars.md`](device-env-vars.md)，最新提交与总览见 [`../../README.md`](../../README.md)，上传硬性规定见 [`../../docs/UPLOAD_RULES.md`](../../docs/UPLOAD_RULES.md)。
 
 | 文档 | 内容 |
 | --- | --- |
-| [`code-review-handover.md`](code-review-handover.md) | **工程交接总文档**（2300 行）：代码审查范围、§9.1–§9.39 逐轮「新能力 + 默认开关 + 探针 + 证据」记录，新增功能先看这里 |
-| [`realos-dispatch.md`](realos-dispatch.md) | **RealOS 调度追踪长文**（9150 行）：自然启动、任务/事件/标志位、显示与升级链的逐节实测记录（§1–§158） |
+| [`code-review-handover.md`](code-review-handover.md) | **工程交接总文档**（2343 行）：代码审查范围、§9 系列逐轮「新能力 + 默认开关 + 探针 + 证据」记录（编号最高 §9.38，含早期重排/缺号），新增功能先看这里 |
+| [`realos-dispatch.md`](realos-dispatch.md) | **RealOS 调度追踪长文**（9177 行）：自然启动、任务/事件/标志位、显示与升级链的逐节实测记录（§1–§161） |
 | [`display-controller.md`](display-controller.md) | 显示控制器 `0x40040000` / DMA 块 `0x40020000` 实测档案；逐字节抓包见 [`display-init-capture.txt`](display-init-capture.txt) |
 | [`expeed-link.md`](expeed-link.md) | EXPEED / 显示链路：有代码证据的事实与下一步 |
 | [`insn-coverage.md`](insn-coverage.md) | 指令分布与执行覆盖度（168/168 覆盖总账的第二验收维度） |

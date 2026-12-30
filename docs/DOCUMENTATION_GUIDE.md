@@ -19,7 +19,7 @@
 活跃入口与活跃索引的软上限为 **100 KB**（`audit_docs.py --max-active-kb 100`）。超限按以下方式处理：
 
 1. `docs/progress-log.md`：把较早的 `## Round N` 连续段逐字迁往 `docs/archive/progress-log-r<from>-r<to>.md`；主文件头部留一行归档链接 + 维护约定，正文只保留最近轮次。迁出段中相对链接需从 `../` 调整为 `../../`，并补正同目录文档链接为 `../`。
-2. `results/analysis/README.md`：把「每轮新增」表迁往同目录 `results/analysis/round-index-r<from>-r<to>.md`（同目录链接无需改写）；主索引保留主题分组与最近 11 篇速查 + 完整索引指针。
+2. `results/analysis/README.md`：把「每轮新增」表迁往同目录 `results/analysis/round-index-r<from>-r<to>.md`（同目录链接无需改写）；**文件名区间须与实际收录轮次一致**，迁移时按报告去重、统一升/降序并同步改写主索引指针，不保留跨文件重复行；主索引保留独立小节的最近 11 轮速查与完整逐轮索引指针，不叠加多个仅改名未对齐的碎片索引。
 3. 新专题报告：在主索引只追加**一行**（报告、PASS 数、一句结论、链接），不复制正文。
 
 2026-12-30 首次整理结果：`docs/progress-log.md` 403 KB → 40 KB（R27–170 迁至 [`archive/progress-log-r27-r170.md`](archive/progress-log-r27-r170.md)）；`results/analysis/README.md` 130 KB → 38 KB（逐轮表迁至 [`../results/analysis/round-index-r28-r198.md`](../results/analysis/round-index-r28-r198.md)）；原文零丢失、全仓相对链接 0 断链。
@@ -32,4 +32,4 @@
 2. 检查本轮新增的探针/报告是否只在索引追加一行、是否在 `docs/progress-log.md` 与 `results/analysis/README.md` 最近速查中登记，是否导致活跃文件越过 100 KB；若越过，立即按 §2 逐字迁出旧段。
 3. 刷新过期计数与轮次上限（探针数、专题报告数、`env_total`/`undocumented_device`、`Round 2–N` 表述），以当次 `audit_assertions.py` / `audit_boundaries.py` 实测为准；已勘误口径（R180/R189/R192/R153 等）不得回潮。
 4. 检查中英 README 与 `KNOWN_ISSUES.md` 口径一致；发现断链、重复标题或自相矛盾的旧数字即修。
-5. 提交前执行 `check_upload_rules.py --mode head` 与 `--mode normal`，确认 0 处本地主机绝对路径且包含 `README.md`。
+5. 提交前执行 `python3 qemu-fr/tools/check_upload_rules.py`（默认 `pending` 模式）、提交后执行 `python3 qemu-fr/tools/check_upload_rules.py --mode head`，确认 0 处本地主机绝对路径且包含 `README.md`（`--mode` 仅接受 `pending`/`head`，缺参或非法值退出码为 2）。
