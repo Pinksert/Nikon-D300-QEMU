@@ -77,6 +77,8 @@ typedef struct D300Icr {
 } D300Icr;
 
 static D300Icr *d300_icr_active;
+static D300IcrDimLevelFn d300_icr_dim_level_cb;
+static void *d300_icr_dim_level_opaque;
 
 /* 纯函数：FR60 ICR 写入钳位 level = max(raw & 0x1F, 16)。
  * AN205263 Table 7：写 0x0F → 0x10；软件不可设 <16（系统保留 / NMI）。 */
@@ -209,10 +211,26 @@ static const MemoryRegionOps d300_icr_ops = {
 static unsigned d300_icr_level_for_vec(const D300Icr *s, unsigned vec,
                                        unsigned level)
 {
+    /* Round 172：默认关的 DIM IOS[0] 级别源交叉联动。vec 0x3F 在 DIM 活跃时
+     * 由 IOS[0] 选 ICR23/ICR47（AN205265 §2.2–2.3），否则回落到通用
+     * ICRnn=vec 16+nn（ICR47）映射。回调仅在 D300_A_DIM_ICR_LINK=1 时注册。 */
+    if (vec == 0x3FU && d300_icr_dim_level_cb != NULL) {
+        return d300_icr_dim_level_cb(d300_icr_dim_level_opaque) & 0x1Fu;
+    }
     if (vec >= ICR_VEC_FIRST && vec <= ICR_VEC_LAST) {
         return (unsigned)d300_icr_level(s->regs[vec - ICR_VEC_FIRST]);
     }
     return level & 0x1Fu;
+}
+
+bool d300_icr_set_dim_link(D300IcrDimLevelFn fn, void *opaque)
+{
+    if (d300_icr_active == NULL || !d300_icr_active->icu_levels_on) {
+        return false;
+    }
+    d300_icr_dim_level_cb = fn;
+    d300_icr_dim_level_opaque = opaque;
+    return true;
 }
 
 /* Round 75：fr_request_irq 动态级别联动回调（默认关，仅在

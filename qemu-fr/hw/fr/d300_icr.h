@@ -19,4 +19,9 @@ void d300_icr_set_cpu(CPUArchState *env);
 bool d300_icr_is_active(void);
 void d300_icr_sync_reg(unsigned idx, uint8_t raw);
 
+/* Round 172: default-off DIM IOS[0] level-source cross-link for vec 0x3F.
+ * Callback returns the effective level 16..31 for the delayed interrupt. */
+typedef unsigned (*D300IcrDimLevelFn)(void *opaque);
+bool d300_icr_set_dim_link(D300IcrDimLevelFn fn, void *opaque);
+
 #endif

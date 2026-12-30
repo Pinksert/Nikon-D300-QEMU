@@ -62,6 +62,7 @@ typedef struct D300Dim {
     uint8_t icr47;              /* REALOS 兼容级别源 */
     uint8_t ios0;               /* IOS[0] */
     bool alias38;               /* D300_A_DIM_ALIAS38=1: map MB91460 0x38 alias */
+    bool icr_link;              /* Round 172: ICR vec 0x3F source cross-link */
     uint32_t raises;
     uint32_t clears;
     uint32_t rejects;           /* 级别 31=禁用时未投递 */
@@ -96,9 +97,29 @@ static bool d300_dim_enabled(uint8_t level)
     return level != DIM_LEVEL_DISABLE;
 }
 
+/* 纯函数：Round 172 DIM 与 ICR 级别源交叉选择。vec 0x3F 按 IOS[0] 选
+ * ICR23(0)/ICR47(1) 并钳位；其它 vec 透传 ICR 通用 ICRnn 映射的 fallback。
+ * 一手依据 AN205265 §2.2–2.3 / MB91460 Ch.27。 */
+static uint8_t d300_dim_vec_level(unsigned vec, uint8_t icr23, uint8_t icr47,
+                                  uint8_t ios0, uint8_t fallback)
+{
+    if ((vec & 0xFFu) == D300_DIM_VEC) {
+        return d300_dim_level(icr23, icr47, ios0);
+    }
+    return fallback & 0x1Fu;
+}
+
 static uint8_t d300_dim_cur_level(D300Dim *s)
 {
     return d300_dim_level(s->icr23, s->icr47, s->ios0);
+}
+
+static unsigned d300_dim_icr_link_cb(void *opaque)
+{
+    D300Dim *s = opaque;
+
+    return (unsigned)d300_dim_vec_level(D300_DIM_VEC, s->icr23, s->icr47,
+                                        s->ios0, DIM_LEVEL_DISABLE);
 }
 
 /* 按当前 DLYI 与级别重算中断投递（IOS/ICR 变化时保持联动）。 */
@@ -445,16 +466,125 @@ static void d300_dim_alias_selftest(D300Dim *s)
     }
 }
 
+/* Round 172: default-off live self-test for the DIM IOS[0]↔ICR vec 0x3F
+ * cross-link (D300_A_DIM_ICR_LINK_SELFTEST=1, requires D300_A_DIM=1,
+ * D300_ICR=1, D300_ICU_ICR_LEVELS=1 and D300_A_DIM_ICR_LINK=1).  Drives the
+ * real d300_dim_dicr_write() → fr_request_irq() → ICR hook path for four
+ * manual cases (IOS0=0/ICR23=23, IOS0=1/ICR47=30, IOS0=0/ICR23=disabled,
+ * IOS0=0/ICR23 clamp 0x0F→16), then restores DIM/CPU/IRQ state. */
+typedef struct DimLinkCase {
+    const char *tag;
+    uint8_t ios0;
+    uint8_t icr23;
+    uint8_t icr47;
+    uint8_t expect_level;
+    bool expect_pend;
+} DimLinkCase;
+
+static const DimLinkCase dim_link_cases[] = {
+    { "ios0_icr23_level23",    0, 0x17, 0x1E, 23, true  },
+    { "ios1_icr47_level30",    1, 0x17, 0x1E, 30, true  },
+    { "ios0_icr23_disabled",   0, 0x1F, 0x1E, 31, false },
+    { "ios0_icr23_clamp16",    0, 0x0F, 0x1E, 16, true  },
+};
+
+static void d300_dim_icr_link_selftest(D300Dim *s)
+{
+    CPUArchState *env = s->env;
+    CPUState *cs;
+    size_t i;
+    uint8_t saved_dlyi = s->dlyi;
+    uint8_t saved_icr23 = s->icr23;
+    uint8_t saved_icr47 = s->icr47;
+    uint8_t saved_ios0 = s->ios0;
+    uint32_t saved_raises = s->raises;
+    uint32_t saved_clears = s->clears;
+    uint32_t saved_rejects = s->rejects;
+    uint8_t saved_pend;
+    uint8_t saved_lvl;
+    uint32_t saved_irq_pending;
+    int saved_irq_req;
+    bool saved_exit;
+    uint32_t saved_decr;
+
+    if (env == NULL || !s->icr_link) {
+        return;
+    }
+    cs = env_cpu(env);
+    saved_pend = env->irq_pend[D300_DIM_VEC];
+    saved_lvl = env->irq_lvl[D300_DIM_VEC];
+    saved_irq_pending = env->irq_pending;
+    saved_irq_req = cs->interrupt_request;
+    saved_exit = cs->exit_request;
+    saved_decr = cs->neg.icount_decr.u32;
+
+    for (i = 0; i < ARRAY_SIZE(dim_link_cases); i++) {
+        const DimLinkCase *v = &dim_link_cases[i];
+        unsigned got_lvl, got_pend;
+        bool ok;
+
+        fr_cancel_irq(env, D300_DIM_VEC);
+        env->irq_pend[D300_DIM_VEC] = 0;
+        env->irq_lvl[D300_DIM_VEC] = 0;
+        s->dlyi = 0;
+        s->ios0 = v->ios0;
+        s->icr23 = v->icr23;
+        s->icr47 = v->icr47;
+        d300_dim_dicr_write(s, 0, 1, 1);
+        got_lvl = env->irq_lvl[D300_DIM_VEC];
+        got_pend = env->irq_pend[D300_DIM_VEC];
+        ok = ((got_pend != 0) == v->expect_pend)
+             && (!v->expect_pend || got_lvl == v->expect_level);
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-DIM-ICR-LINK-TEST: %s ios0=%u icr23=0x%02x "
+                      "icr47=0x%02x expect_lvl=%u expect_pend=%u "
+                      "got_lvl=%u got_pend=%u %s\n",
+                      v->tag, (unsigned)v->ios0, v->icr23, v->icr47,
+                      (unsigned)v->expect_level, (unsigned)v->expect_pend,
+                      got_lvl, got_pend, ok ? "PASS" : "FAIL");
+    }
+
+    fr_cancel_irq(env, D300_DIM_VEC);
+    s->dlyi = saved_dlyi;
+    s->icr23 = saved_icr23;
+    s->icr47 = saved_icr47;
+    s->ios0 = saved_ios0;
+    s->raises = saved_raises;
+    s->clears = saved_clears;
+    s->rejects = saved_rejects;
+    env->irq_pend[D300_DIM_VEC] = saved_pend;
+    env->irq_lvl[D300_DIM_VEC] = saved_lvl;
+    env->irq_pending = saved_irq_pending;
+    cs->interrupt_request = saved_irq_req;
+    cs->exit_request = saved_exit;
+    cs->neg.icount_decr.u32 = saved_decr;
+}
+
 void d300_add_dim(MachineState *machine, CPUArchState *env)
 {
     D300Dim *s = g_new0(D300Dim, 1);
     const char *st = getenv("D300_A_DIM_SELFTEST");
     const char *al = getenv("D300_A_DIM_ALIAS38");
+    const char *lk = getenv("D300_A_DIM_ICR_LINK");
+    const char *lks = getenv("D300_A_DIM_ICR_LINK_SELFTEST");
 
     s->env = env;
     s->alias38 = (al && al[0] == '1');
     d300_dim_reset(s);
     qemu_register_reset(d300_dim_reset, s);
+    if (lk && lk[0] == '1') {
+        s->icr_link = d300_icr_set_dim_link(d300_dim_icr_link_cb, s);
+        if (s->icr_link) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-DIM-ICR-LINK: enabled IOS[0] selector for "
+                          "ICR vec=0x%02x (D300_A_DIM_ICR_LINK=1)\n",
+                          (unsigned)D300_DIM_VEC);
+        } else {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-DIM-ICR-LINK: unavailable (requires D300_ICR=1 "
+                          "+ D300_ICU_ICR_LEVELS=1)\n");
+        }
+    }
 
     memory_region_init_io(&s->dicr_iomem, NULL, &d300_dim_byte_ops, s,
                           "d300-a.dim.dicr", 1);
@@ -494,5 +624,8 @@ void d300_add_dim(MachineState *machine, CPUArchState *env)
     if (st && st[0] == '1') {
         d300_dim_selftest(s);
         d300_dim_alias_selftest(s);
+    }
+    if (lks && lks[0] == '1') {
+        d300_dim_icr_link_selftest(s);
     }
 }

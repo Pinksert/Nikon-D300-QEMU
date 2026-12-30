@@ -7,15 +7,15 @@
 
 > **The only runtime is QEMU 8.2+ `fr-softmmu` (`qemu-system-fr`)**, supporting both Nikon D300 A/B big-endian firmware sections (`-M d300-a` / `-M d300-b`). The early pure-Python implementation `emu/frbox` is kept only as a **read-only Oracle** for generating golden snapshots and verification baselines.
 
-| Area | Status (2026-12-30, Round 171) |
+| Area | Status (2026-12-30, Round 172) |
 | --- | --- |
 | Instructions & semantics | 168/168 encodings covered; A/B golden snapshots **35/35 bit-exact**; checkpoints **13/13**; zero difference in per-instruction PC sequences |
 | Firmware upgrade chain | Full chain runs without ROM substitutes (`0x17AC50` → record area written → main upgrade → image rewritten); fault/power-off/negative-path/timing profiles all covered by regression |
 | Display & operation | 180 real firmware contexts rendered as 640×480 8bpp screens; Web console + live-cmd menu mapping (71 states / 768 bindings); [screen gallery](results/analysis/ui_gallery.html) |
 | Dual-CPU IPC & protocol | A↔B confirmed as a **1-byte full-duplex SPI shift register**; `cmd 0x02` passes naturally on both firmwares (zero synthetic bytes, `D300_A_UART3_TX_ANY_RX=1`); integrated into `d300_ab_bridge.py` as `--spi-duplex` with continuous clocking, B-side TX poll/response and A-side length/check gates dynamically closed |
-| Full acceptance | `qemu-fr/tools/gate_all.sh` **71/71 dimensions pass, 0 SKIP, 0 FAIL** (`SPEC=37 PARITY=8 BASELINE=5 STUB=21`); `audit_assertions.py` audits **335 committed probes: 0 FAIL / 77 existing WARN** (336 on disk) |
+| Full acceptance | `qemu-fr/tools/gate_all.sh` **71/71 dimensions pass, 0 SKIP, 0 FAIL** (`SPEC=37 PARITY=8 BASELINE=5 STUB=21`); `audit_assertions.py` audits **336 committed probes: 0 FAIL / 76 existing WARN** (338 on disk) |
 | P1 progress | `D300_A_DMA208_DELAY_US` (default 200 us) falsifies "short `[0x3F3FE]` bit1 window alone blocks writer1"; natural G6 writer `0xAF6B6` and Task1 `0x81960→0x8C79C` confirmed dynamically; first natural gap narrows to `flag1 0x8000` ← Task4 `flag7 0x2000` ([`r170_dma208_delay_writer1_phase.md`](results/analysis/r170_dma208_delay_writer1_phase.md)) |
-| P2 peripherals | ICR pending-request re-arbitration is explicit as `d300_icr_rearb_action()` (`update`/`cancel`/`none`); new default-off `D300_ICU_ICR_REARB_LOG=1`/`D300_ICU_ICR_REARB_SELFTEST=1` replay a 5-row pure matrix plus 4 live samples through real `d300_icr_write` on d300-a/d300-b, all PASS; stale "no re-arbitration" boundary removed ([`r171_icr_pending_rearb.md`](results/analysis/r171_icr_pending_rearb.md)) |
+| P2 peripherals | Default-off DIM `IOS[0]`↔ICR vec `0x3F` level-source cross-link (`D300_A_DIM_ICR_LINK=1`/`D300_A_DIM_ICR_LINK_SELFTEST=1`, requires `D300_A_DIM=1`+`D300_ICR=1`+`D300_ICU_ICR_LEVELS=1`): 4 live samples (ICR23=23/ICR47=30/disabled/0x0F→16) plus natural-firmware IOS=1/0 and link-off counterfactuals all PASS ([`r172_dim_icr_link.md`](results/analysis/r172_dim_icr_link.md)) |
 
 ## Contents
 
@@ -153,7 +153,7 @@ Nikon-D300-QEMU/
 ├── emu/                     # legacy prototype / read-only Oracle (fr30.cpu, fr_emu.py, frbox/)
 ├── data/                    # firmware images and materials (firmware-archive/ holds D300 v1.02–v1.11)
 ├── docs/                    # stage docs, upgrade-chain archive and Round 2–50 progress log (progress-log.md)
-├── results/                 # 325 topic reports, screen gallery and probe artifacts (analysis/, ptp/, realos/, etc.)
+├── results/                 # 326 topic reports, screen gallery and probe artifacts (analysis/, ptp/, realos/, etc.)
 ├── start-d300.bat           # Windows one-click launcher
 ├── KNOWN_ISSUES.md          # known issues
 └── BUILD.md                 # current build entry + early Python-line history
@@ -221,7 +221,7 @@ See [results/ptp/ptp_probe_report.md](results/ptp/ptp_probe_report.md): the devi
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | Engineering handover and reverse-engineering topics (incl. [environment-variable tables](qemu-fr/docs/device-env-vars.en.md), [tool inventory](qemu-fr/docs/tools-inventory.en.md), display controller, device acceptance, RealOS scheduling long-form) | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 per-round handover · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
 | [`docs/`](docs/README.md) | Cross-stage topics, mandatory rules and [`progress-log.md`](docs/progress-log.md) (Round 2–154 per-round log) + historical archive (index in [`docs/README.md`](docs/README.md)) | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) (CF file I/O + firmware-update detection chain + Appendix A full `B3000112`/`B3000111` diff audit) · [`natural-boot-cf-trace.md`](docs/natural-boot-cf-trace.md) (natural boot to CF check/mount) · [`ghidra-reconstruction.md`](docs/ghidra-reconstruction.md) (Ghidra 11.3.2 reconstruction map in `<WORKSPACE>/gh\` outside the repo: FR base `0x80000`/`0x40000`, 11 persistent projects, function tables vs emulator anchors) · [`d300-open-source-references.md`](docs/d300-open-source-references.md) (external open-source references: three tiers, gap-to-project quick lookup, integrated/excluded list) · [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md) (**mandatory rules**: every upload must update README + no local host paths anywhere; verify with `check_upload_rules.py` before submitting; includes full local-path policy) |
-| [`results/analysis/`](results/analysis/README.md) | **325 topic reports** + [screen gallery](results/analysis/ui_gallery.html) (180 real firmware screens, trilingual) + `screens/` (243 PNG) + `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) topic index |
+| [`results/analysis/`](results/analysis/README.md) | **326 topic reports** + [screen gallery](results/analysis/ui_gallery.html) (180 real firmware screens, trilingual) + `screens/` (243 PNG) + `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) topic index |
 | [`results/`](results/README.md) | Real-device PTP probes, RealOS active stats, archived `frbox/` | [`results/README.md`](results/README.md) |
 | Repository root | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) open issues · [`BUILD.md`](BUILD.md) build entry + history · [`data/README.md`](data/README.md) firmware notes · [`emu/NOTICE.md`](emu/NOTICE.md) license | — |
 

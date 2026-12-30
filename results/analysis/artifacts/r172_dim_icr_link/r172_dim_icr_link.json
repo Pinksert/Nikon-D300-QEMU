@@ -1,0 +1,636 @@
+{
+  "round": 172,
+  "reference": "docs/d300-open-source-references.md §1 first tier: AN205265 §2.2-2.3 / MB91460 FR60 User Manual Ch.27 (Delayed Interrupt Module) + Round 74/75/171 ICR/DIM models",
+  "pass": 26,
+  "fail": 0,
+  "checks": [
+    {
+      "name": "静态:d300_dim.c 纯函数/回调/live 自检/默认关锚点齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_icr.c 提供 vec 0x3F 回调接入且仅 LINK 时生效",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:d300_icr.h 暴露默认关交叉联动 API",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:d300_dim.h 保留 DIM 四寄存器与 vec 0x3F",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:nikon_d300.c 中 ICR 先于 DIM 建立（回调注册前提）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_DIM_ICR_LINK=1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_DIM_ICR_LINK_SELFTEST=1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:独立纯函数重放 4 条 DIM IOS[0] 交叉源样例 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:非 vec0x3F 透传 fallback（ICRnn 通用映射不变）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:纯函数及旧钩子反事实证明非恒真（30≠23、30≠31、0x0F→0x10≠0x0F）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:LINK_SELFTEST 经真实 DICR→IRQ→ICR hook 输出 4 条样例",
+      "ok": true,
+      "detail": "got=4 expect=4"
+    },
+    {
+      "name": "动态:4 条 FR-DIM-ICR-LINK-TEST 全部 PASS 0 FAIL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:每条 tag/输入参数与独立 oracle 表一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:live 输出按独立纯函数重放 0 失配（非恒真 23/30/31/16）",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:FR-ICU vec 0x3F 实际覆盖 icr=23/30/16 且 enabled",
+      "ok": true,
+      "detail": "[16, 23, 30]"
+    },
+    {
+      "name": "动态:LINK 启用日志存在且 selftest 不含 FAIL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:IOS=1+LINK 客户机自然 DICR 以 ICR47=0x1E level=30 投递",
+      "ok": true,
+      "detail": "[{'addr': '044', 'raw': '01', 'dlyi': 1, 'level': '30', 'icr': '47', 'icraddr': '46f', 'icrval': '1e', 'ios0': '1', 'action': 'raise', 'prev': 0}, {'addr': '044', 'raw': '01', 'dlyi': 1, 'level': '30', 'icr': '47', 'icraddr': '46f', 'icrval': '1e', 'ios0': '1', 'action': 'raise', 'prev': 1}, {'addr': '044', 'raw': '01', 'dlyi': 1, 'level': '30', 'icr': '47', 'icraddr': '46f', 'icrval': '1e', 'ios0': '1', 'action': 'raise', 'prev': 1}]"
+    },
+    {
+      "name": "动态:IOS=1+LINK 自然 FR-ICU vec 0x3F sw=30 icr=30 enabled",
+      "ok": true,
+      "detail": "[{'sw': 30, 'icr': 30, 'state': 'enabled'}, {'sw': 30, 'icr': 30, 'state': 'enabled'}, {'sw': 30, 'icr': 30, 'state': 'enabled'}]"
+    },
+    {
+      "name": "动态:IOS=1+LINK 客户机自然 raise/clear 双向非恒真",
+      "ok": true,
+      "detail": "raises=3 clears=1"
+    },
+    {
+      "name": "动态:IOS=0+LINK 反事实——ICR23=0x1F 使 DICR 请求 disabled",
+      "ok": true,
+      "detail": "[{'addr': '044', 'raw': '01', 'dlyi': 1, 'level': '31', 'icr': '23', 'icraddr': '457', 'icrval': '1f', 'ios0': '0', 'action': 'disabled', 'prev': 0}, {'addr': '044', 'raw': '01', 'dlyi': 1, 'level': '31', 'icr': '23', 'icraddr': '457', 'icrval': '1f', 'ios0': '0', 'action': 'disabled', 'prev': 1}, {'addr': '044', 'raw': '01', 'dlyi': 1, 'level': '31', 'icr': '23', 'icraddr': '457', 'icrval': '1f', 'ios0': '0', 'action': 'disabled', 'prev': 1}]"
+    },
+    {
+      "name": "动态:IOS=0+LINK 反事实——0 条 FR-ICU vec 0x3F（未误取 ICR47=0x1E）",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:关闭 LINK 的 IOS=1 对照仍按旧路径 level=30（默认行为零改动）",
+      "ok": true,
+      "detail": "[{'addr': '044', 'raw': '01', 'dlyi': 1, 'level': '30', 'icr': '47', 'icraddr': '46f', 'icrval': '1e', 'ios0': '1', 'action': 'raise', 'prev': 0}, {'addr': '044', 'raw': '01', 'dlyi': 1, 'level': '30', 'icr': '47', 'icraddr': '46f', 'icrval': '1e', 'ios0': '1', 'action': 'raise', 'prev': 1}]"
+    },
+    {
+      "name": "动态:关闭 LINK 时 0 条 FR-DIM-ICR-LINK / LINK-TEST 行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:缺 D300_ICR/D300_ICU_ICR_LEVELS 时打印 unavailable 且不跑自检",
+      "ok": true,
+      "detail": "['FR-DIM-ICR-LINK: unavailable (requires D300_ICR=1 + D300_ICU_ICR_LEVELS=1)']"
+    },
+    {
+      "name": "动态:缺前置时 0 条 FR-ICU vec 0x3F（不误装旧钩子）",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:默认全关组 0 条 FR-DIM/FR-DIM-ICR-LINK/FR-ICU（零回归）",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "static": {
+    "anchors_checked": 10,
+    "cases": 4
+  },
+  "dynamic": {
+    "selftest": {
+      "tests": [
+        {
+          "tag": "ios0_icr23_level23",
+          "ios0": 0,
+          "icr23": "17",
+          "icr47": "1e",
+          "expect_lvl": 23,
+          "expect_pend": 1,
+          "got_lvl": 23,
+          "got_pend": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "ios1_icr47_level30",
+          "ios0": 1,
+          "icr23": "17",
+          "icr47": "1e",
+          "expect_lvl": 30,
+          "expect_pend": 1,
+          "got_lvl": 30,
+          "got_pend": 1,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "ios0_icr23_disabled",
+          "ios0": 0,
+          "icr23": "1f",
+          "icr47": "1e",
+          "expect_lvl": 31,
+          "expect_pend": 0,
+          "got_lvl": 0,
+          "got_pend": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "ios0_icr23_clamp16",
+          "ios0": 0,
+          "icr23": "0f",
+          "icr47": "1e",
+          "expect_lvl": 16,
+          "expect_pend": 1,
+          "got_lvl": 16,
+          "got_pend": 1,
+          "verdict": "PASS"
+        }
+      ],
+      "icu_vec3f": [
+        {
+          "sw": 23,
+          "icr": 23,
+          "state": "enabled"
+        },
+        {
+          "sw": 30,
+          "icr": 30,
+          "state": "enabled"
+        },
+        {
+          "sw": 16,
+          "icr": 16,
+          "state": "enabled"
+        }
+      ],
+      "dicr": [
+        {
+          "addr": "044",
+          "raw": "01",
+          "dlyi": 1,
+          "level": "23",
+          "icr": "23",
+          "icraddr": "457",
+          "icrval": "17",
+          "ios0": "0",
+          "action": "raise",
+          "prev": 0
+        },
+        {
+          "addr": "044",
+          "raw": "01",
+          "dlyi": 1,
+          "level": "30",
+          "icr": "47",
+          "icraddr": "46f",
+          "icrval": "1e",
+          "ios0": "1",
+          "action": "raise",
+          "prev": 0
+        },
+        {
+          "addr": "044",
+          "raw": "01",
+          "dlyi": 1,
+          "level": "31",
+          "icr": "23",
+          "icraddr": "457",
+          "icrval": "1f",
+          "ios0": "0",
+          "action": "disabled",
+          "prev": 0
+        },
+        {
+          "addr": "044",
+          "raw": "01",
+          "dlyi": 1,
+          "level": "16",
+          "icr": "23",
+          "icraddr": "457",
+          "icrval": "0f",
+          "ios0": "0",
+          "action": "raise",
+          "prev": 0
+        },
+        {
+          "addr": "044",
+          "raw": "01",
+          "dlyi": 1,
+          "level": "31",
+          "icr": "23",
+          "icraddr": "457",
+          "icrval": "1f",
+          "ios0": "0",
+          "action": "disabled",
+          "prev": 0
+        },
+        {
+          "addr": "044",
+          "raw": "01",
+          "dlyi": 1,
+          "level": "31",
+          "icr": "23",
+          "icraddr": "457",
+          "icrval": "1f",
+          "ios0": "0",
+          "action": "disabled",
+          "prev": 1
+        },
+        {
+          "addr": "044",
+          "raw": "01",
+          "dlyi": 1,
+          "level": "31",
+          "icr": "23",
+          "icraddr": "457",
+          "icrval": "1f",
+          "ios0": "0",
+          "action": "disabled",
+          "prev": 1
+        }
+      ],
+      "link_lines": [
+        "FR-DIM-ICR-LINK: enabled IOS[0] selector for ICR vec=0x3f (D300_A_DIM_ICR_LINK=1)",
+        "FR-DIM-ICR-LINK-TEST: ios0_icr23_level23 ios0=0 icr23=0x17 icr47=0x1e expect_lvl=23 expect_pend=1 got_lvl=23 got_pend=1 PASS",
+        "FR-DIM-ICR-LINK-TEST: ios1_icr47_level30 ios0=1 icr23=0x17 icr47=0x1e expect_lvl=30 expect_pend=1 got_lvl=30 got_pend=1 PASS",
+        "FR-DIM-ICR-LINK-TEST: ios0_icr23_disabled ios0=0 icr23=0x1f icr47=0x1e expect_lvl=31 expect_pend=0 got_lvl=0 got_pend=0 PASS",
+        "FR-DIM-ICR-LINK-TEST: ios0_icr23_clamp16 ios0=0 icr23=0x0f icr47=0x1e expect_lvl=16 expect_pend=1 got_lvl=16 got_pend=1 PASS"
+      ],
+      "link_test_lines": [
+        "FR-DIM-ICR-LINK-TEST: ios0_icr23_level23 ios0=0 icr23=0x17 icr47=0x1e expect_lvl=23 expect_pend=1 got_lvl=23 got_pend=1 PASS",
+        "FR-DIM-ICR-LINK-TEST: ios1_icr47_level30 ios0=1 icr23=0x17 icr47=0x1e expect_lvl=30 expect_pend=1 got_lvl=30 got_pend=1 PASS",
+        "FR-DIM-ICR-LINK-TEST: ios0_icr23_disabled ios0=0 icr23=0x1f icr47=0x1e expect_lvl=31 expect_pend=0 got_lvl=0 got_pend=0 PASS",
+        "FR-DIM-ICR-LINK-TEST: ios0_icr23_clamp16 ios0=0 icr23=0x0f icr47=0x1e expect_lvl=16 expect_pend=1 got_lvl=16 got_pend=1 PASS"
+      ],
+      "fre_icu_lines": [
+        "FR-ICU: ICR 动态级别联动已启用（vec 16..79，ICR=0x1F 禁用，默认关）",
+        "FR-ICU: vec=0x3f sw=23 icr=23 enabled",
+        "FR-ICU: vec=0x3f sw=30 icr=30 enabled",
+        "FR-ICU: vec=0x3f sw=16 icr=16 enabled"
+      ],
+      "dim_lines": [
+        "FR-DIM-ICR-LINK: enabled IOS[0] selector for ICR vec=0x3f (D300_A_DIM_ICR_LINK=1)",
+        "FR-DIM: 0x044(DICR)/0x457(ICR23)/0x46f(ICR47)/0xc03(IOS[0]) vec=0x3f（FR60 Delayed Interrupt Module，默认关）已建模",
+        "FR-DIM: DICR(0x044) <- 0x01 dlyi=1 level=23 icr=23(0x457)=0x17 ios0=0 raise prev=0",
+        "FR-DIM-ICR-LINK-TEST: ios0_icr23_level23 ios0=0 icr23=0x17 icr47=0x1e expect_lvl=23 expect_pend=1 got_lvl=23 got_pend=1 PASS",
+        "FR-DIM: DICR(0x044) <- 0x01 dlyi=1 level=30 icr=47(0x46f)=0x1e ios0=1 raise prev=0",
+        "FR-DIM-ICR-LINK-TEST: ios1_icr47_level30 ios0=1 icr23=0x17 icr47=0x1e expect_lvl=30 expect_pend=1 got_lvl=30 got_pend=1 PASS",
+        "FR-DIM: DICR(0x044) <- 0x01 dlyi=1 level=31 icr=23(0x457)=0x1f ios0=0 disabled prev=0",
+        "FR-DIM-ICR-LINK-TEST: ios0_icr23_disabled ios0=0 icr23=0x1f icr47=0x1e expect_lvl=31 expect_pend=0 got_lvl=0 got_pend=0 PASS",
+        "FR-DIM: DICR(0x044) <- 0x01 dlyi=1 level=16 icr=23(0x457)=0x0f ios0=0 raise prev=0",
+        "FR-DIM-ICR-LINK-TEST: ios0_icr23_clamp16 ios0=0 icr23=0x0f icr47=0x1e expect_lvl=16 expect_pend=1 got_lvl=16 got_pend=1 PASS",
+        "FR-DIM: ICR23(0x457) <- 0x1f => 0x1f ios0=0 level=31",
+        "FR-DIM: ICR47(0x46f) <- 0x1f => 0x1f ios0=0 level=31",
+        "FR-DIM: ICR47(0x46f) <- 0x1e => 0x1e ios0=0 level=31",
+        "FR-DIM: DICR(0x044) <- 0x01 dlyi=1 level=31 icr=23(0x457)=0x1f ios0=0 disabled prev=0",
+        "FR-DIM: DICR(0x044) <- 0x01 dlyi=1 level=31 icr=23(0x457)=0x1f ios0=0 disabled prev=1",
+        "FR-DIM: DICR(0x044) <- 0x01 dlyi=1 level=31 icr=23(0x457)=0x1f ios0=0 disabled prev=1"
+      ]
+    },
+    "natural_ios1": {
+      "tests": [],
+      "icu_vec3f": [
+        {
+          "sw": 30,
+          "icr": 30,
+          "state": "enabled"
+        },
+        {
+          "sw": 30,
+          "icr": 30,
+          "state": "enabled"
+        },
+        {
+          "sw": 30,
+          "icr": 30,
+          "state": "enabled"
+        }
+      ],
+      "dicr": [
+        {
+          "addr": "044",
+          "raw": "01",
+          "dlyi": 1,
+          "level": "30",
+          "icr": "47",
+          "icraddr": "46f",
+          "icrval": "1e",
+          "ios0": "1",
+          "action": "raise",
+          "prev": 0
+        },
+        {
+          "addr": "044",
+          "raw": "01",
+          "dlyi": 1,
+          "level": "30",
+          "icr": "47",
+          "icraddr": "46f",
+          "icrval": "1e",
+          "ios0": "1",
+          "action": "raise",
+          "prev": 1
+        },
+        {
+          "addr": "044",
+          "raw": "01",
+          "dlyi": 1,
+          "level": "30",
+          "icr": "47",
+          "icraddr": "46f",
+          "icrval": "1e",
+          "ios0": "1",
+          "action": "raise",
+          "prev": 1
+        },
+        {
+          "addr": "044",
+          "raw": "00",
+          "dlyi": 0,
+          "level": null,
+          "icr": null,
+          "icraddr": null,
+          "icrval": null,
+          "ios0": null,
+          "action": "clear",
+          "prev": 1
+        }
+      ],
+      "link_lines": [
+        "FR-DIM-ICR-LINK: enabled IOS[0] selector for ICR vec=0x3f (D300_A_DIM_ICR_LINK=1)"
+      ],
+      "link_test_lines": [],
+      "fre_icu_lines": [
+        "FR-ICU: ICR 动态级别联动已启用（vec 16..79，ICR=0x1F 禁用，默认关）",
+        "FR-ICU: vec=0x3f sw=30 icr=30 enabled",
+        "FR-ICU: vec=0x3f sw=30 icr=30 enabled",
+        "FR-ICU: vec=0x3f sw=30 icr=30 enabled"
+      ],
+      "dim_lines": [
+        "FR-DIM-ICR-LINK: enabled IOS[0] selector for ICR vec=0x3f (D300_A_DIM_ICR_LINK=1)",
+        "FR-DIM: 0x044(DICR)/0x457(ICR23)/0x46f(ICR47)/0xc03(IOS[0]) vec=0x3f（FR60 Delayed Interrupt Module，默认关）已建模",
+        "FR-DIM: ICR23(0x457) <- 0x1f => 0x1f ios0=1 level=31",
+        "FR-DIM: ICR47(0x46f) <- 0x1f => 0x1f ios0=1 level=31",
+        "FR-DIM: ICR47(0x46f) <- 0x1e => 0x1e ios0=1 level=30",
+        "FR-DIM: DICR(0x044) <- 0x01 dlyi=1 level=30 icr=47(0x46f)=0x1e ios0=1 raise prev=0",
+        "FR-DIM: DICR(0x044) <- 0x01 dlyi=1 level=30 icr=47(0x46f)=0x1e ios0=1 raise prev=1",
+        "FR-DIM: DICR(0x044) <- 0x01 dlyi=1 level=30 icr=47(0x46f)=0x1e ios0=1 raise prev=1",
+        "FR-DIM: DICR(0x044) <- 0x00 dlyi=0 clear prev=1"
+      ]
+    },
+    "natural_ios0": {
+      "tests": [],
+      "icu_vec3f": [],
+      "dicr": [
+        {
+          "addr": "044",
+          "raw": "01",
+          "dlyi": 1,
+          "level": "31",
+          "icr": "23",
+          "icraddr": "457",
+          "icrval": "1f",
+          "ios0": "0",
+          "action": "disabled",
+          "prev": 0
+        },
+        {
+          "addr": "044",
+          "raw": "01",
+          "dlyi": 1,
+          "level": "31",
+          "icr": "23",
+          "icraddr": "457",
+          "icrval": "1f",
+          "ios0": "0",
+          "action": "disabled",
+          "prev": 1
+        },
+        {
+          "addr": "044",
+          "raw": "01",
+          "dlyi": 1,
+          "level": "31",
+          "icr": "23",
+          "icraddr": "457",
+          "icrval": "1f",
+          "ios0": "0",
+          "action": "disabled",
+          "prev": 1
+        }
+      ],
+      "link_lines": [
+        "FR-DIM-ICR-LINK: enabled IOS[0] selector for ICR vec=0x3f (D300_A_DIM_ICR_LINK=1)"
+      ],
+      "link_test_lines": [],
+      "fre_icu_lines": [
+        "FR-ICU: ICR 动态级别联动已启用（vec 16..79，ICR=0x1F 禁用，默认关）"
+      ],
+      "dim_lines": [
+        "FR-DIM-ICR-LINK: enabled IOS[0] selector for ICR vec=0x3f (D300_A_DIM_ICR_LINK=1)",
+        "FR-DIM: 0x044(DICR)/0x457(ICR23)/0x46f(ICR47)/0xc03(IOS[0]) vec=0x3f（FR60 Delayed Interrupt Module，默认关）已建模",
+        "FR-DIM: ICR23(0x457) <- 0x1f => 0x1f ios0=0 level=31",
+        "FR-DIM: ICR47(0x46f) <- 0x1f => 0x1f ios0=0 level=31",
+        "FR-DIM: ICR47(0x46f) <- 0x1e => 0x1e ios0=0 level=31",
+        "FR-DIM: DICR(0x044) <- 0x01 dlyi=1 level=31 icr=23(0x457)=0x1f ios0=0 disabled prev=0",
+        "FR-DIM: DICR(0x044) <- 0x01 dlyi=1 level=31 icr=23(0x457)=0x1f ios0=0 disabled prev=1",
+        "FR-DIM: DICR(0x044) <- 0x01 dlyi=1 level=31 icr=23(0x457)=0x1f ios0=0 disabled prev=1"
+      ]
+    },
+    "link_off_ios1": {
+      "tests": [],
+      "icu_vec3f": [
+        {
+          "sw": 30,
+          "icr": 30,
+          "state": "enabled"
+        },
+        {
+          "sw": 30,
+          "icr": 30,
+          "state": "enabled"
+        },
+        {
+          "sw": 30,
+          "icr": 30,
+          "state": "enabled"
+        }
+      ],
+      "dicr": [
+        {
+          "addr": "044",
+          "raw": "01",
+          "dlyi": 1,
+          "level": "30",
+          "icr": "47",
+          "icraddr": "46f",
+          "icrval": "1e",
+          "ios0": "1",
+          "action": "raise",
+          "prev": 0
+        },
+        {
+          "addr": "044",
+          "raw": "01",
+          "dlyi": 1,
+          "level": "30",
+          "icr": "47",
+          "icraddr": "46f",
+          "icrval": "1e",
+          "ios0": "1",
+          "action": "raise",
+          "prev": 1
+        },
+        {
+          "addr": "044",
+          "raw": "01",
+          "dlyi": 1,
+          "level": "30",
+          "icr": "47",
+          "icraddr": "46f",
+          "icrval": "1e",
+          "ios0": "1",
+          "action": "raise",
+          "prev": 1
+        },
+        {
+          "addr": "044",
+          "raw": "00",
+          "dlyi": 0,
+          "level": null,
+          "icr": null,
+          "icraddr": null,
+          "icrval": null,
+          "ios0": null,
+          "action": "clear",
+          "prev": 1
+        }
+      ],
+      "link_lines": [],
+      "link_test_lines": [],
+      "fre_icu_lines": [
+        "FR-ICU: ICR 动态级别联动已启用（vec 16..79，ICR=0x1F 禁用，默认关）",
+        "FR-ICU: vec=0x3f sw=30 icr=30 enabled",
+        "FR-ICU: vec=0x3f sw=30 icr=30 enabled",
+        "FR-ICU: vec=0x3f sw=30 icr=30 enabled"
+      ],
+      "dim_lines": [
+        "FR-DIM: 0x044(DICR)/0x457(ICR23)/0x46f(ICR47)/0xc03(IOS[0]) vec=0x3f（FR60 Delayed Interrupt Module，默认关）已建模",
+        "FR-DIM: ICR23(0x457) <- 0x1f => 0x1f ios0=1 level=31",
+        "FR-DIM: ICR47(0x46f) <- 0x1f => 0x1f ios0=1 level=31",
+        "FR-DIM: ICR47(0x46f) <- 0x1e => 0x1e ios0=1 level=30",
+        "FR-DIM: DICR(0x044) <- 0x01 dlyi=1 level=30 icr=47(0x46f)=0x1e ios0=1 raise prev=0",
+        "FR-DIM: DICR(0x044) <- 0x01 dlyi=1 level=30 icr=47(0x46f)=0x1e ios0=1 raise prev=1",
+        "FR-DIM: DICR(0x044) <- 0x01 dlyi=1 level=30 icr=47(0x46f)=0x1e ios0=1 raise prev=1",
+        "FR-DIM: DICR(0x044) <- 0x00 dlyi=0 clear prev=1"
+      ]
+    },
+    "unavailable": {
+      "tests": [],
+      "icu_vec3f": [],
+      "dicr": [
+        {
+          "addr": "044",
+          "raw": "01",
+          "dlyi": 1,
+          "level": "31",
+          "icr": "23",
+          "icraddr": "457",
+          "icrval": "1f",
+          "ios0": "0",
+          "action": "disabled",
+          "prev": 0
+        },
+        {
+          "addr": "044",
+          "raw": "01",
+          "dlyi": 1,
+          "level": "31",
+          "icr": "23",
+          "icraddr": "457",
+          "icrval": "1f",
+          "ios0": "0",
+          "action": "disabled",
+          "prev": 1
+        },
+        {
+          "addr": "044",
+          "raw": "01",
+          "dlyi": 1,
+          "level": "31",
+          "icr": "23",
+          "icraddr": "457",
+          "icrval": "1f",
+          "ios0": "0",
+          "action": "disabled",
+          "prev": 1
+        }
+      ],
+      "link_lines": [
+        "FR-DIM-ICR-LINK: unavailable (requires D300_ICR=1 + D300_ICU_ICR_LEVELS=1)"
+      ],
+      "link_test_lines": [],
+      "fre_icu_lines": [],
+      "dim_lines": [
+        "FR-DIM-ICR-LINK: unavailable (requires D300_ICR=1 + D300_ICU_ICR_LEVELS=1)",
+        "FR-DIM: 0x044(DICR)/0x457(ICR23)/0x46f(ICR47)/0xc03(IOS[0]) vec=0x3f（FR60 Delayed Interrupt Module，默认关）已建模",
+        "FR-DIM: ICR23(0x457) <- 0x1f => 0x1f ios0=0 level=31",
+        "FR-DIM: ICR47(0x46f) <- 0x1f => 0x1f ios0=0 level=31",
+        "FR-DIM: ICR47(0x46f) <- 0x1e => 0x1e ios0=0 level=31",
+        "FR-DIM: DICR(0x044) <- 0x01 dlyi=1 level=31 icr=23(0x457)=0x1f ios0=0 disabled prev=0",
+        "FR-DIM: DICR(0x044) <- 0x01 dlyi=1 level=31 icr=23(0x457)=0x1f ios0=0 disabled prev=1",
+        "FR-DIM: DICR(0x044) <- 0x01 dlyi=1 level=31 icr=23(0x457)=0x1f ios0=0 disabled prev=1"
+      ]
+    },
+    "default_off": {
+      "tests": [],
+      "icu_vec3f": [],
+      "dicr": [],
+      "link_lines": [],
+      "link_test_lines": [],
+      "fre_icu_lines": [],
+      "dim_lines": []
+    }
+  }
+}

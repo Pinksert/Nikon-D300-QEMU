@@ -691,3 +691,4 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r169_flash_sst_id_6401b.md](r169_flash_sst_id_6401b.md) | 10 PASS / 0 FAIL | SST39VF6401B 官方 Device ID `0x236D` 默认关模型（`0x90`+CFI 镜像、默认关零回归，P2 §4） |
 | [r170_dma208_delay_writer1_phase.md](r170_dma208_delay_writer1_phase.md) | 11 PASS / 0 FAIL | `D300_A_DMA208_DELAY_US` 默认 200 us 旋钮证伪 writer1 相位假说；G6 自然写者 `0xAF6B6` 与 Task1 `0x81960→0x8C79C`（P1 §1） |
 | [r171_icr_pending_rearb.md](r171_icr_pending_rearb.md) | 16 PASS / 0 FAIL | ICR 挂起请求重仲裁纯函数化 + 默认关 `D300_ICU_ICR_REARB_LOG=1`/`D300_ICU_ICR_REARB_SELFTEST=1`（d300-a/d300-b 5 纯函数 + 4 live 实测）；修正陈旧“无重仲裁”边界（P2 §4） |
+| [r172_dim_icr_link.md](r172_dim_icr_link.md) | 26 PASS / 0 FAIL | DIM `IOS[0]`↔ICR vec `0x3F` 级别源交叉联动（默认关 `D300_A_DIM_ICR_LINK=1`/`D300_A_DIM_ICR_LINK_SELFTEST=1`，4 live 样例 + 自然固件 IOS=1/0 与关闭 LINK/缺前置反事实，P2 §4） |
