@@ -1679,3 +1679,10 @@
 - **拒绝 3 项**：恢复 `run_guard` 全局 `qemu-system-fr` 进程数串行（与 R169/R170 自身 PGID/cmdline 检查并回并行池及 R185 删死代码冲突）、`fw_full` 挂 `flock`（与移除固定 socket 冲突和 `flock` 冲突）、`GATE_BASE_HASH` 缩窄（与用户要求缓存键纳入探针脚本冲突）。
 - **定向验证**：WSL Bash 5.2.37 与 Git Bash `bash -n` PASS；BASELINE `GATE_JOBS=12 GATE_INNER_JOBS=2 GATE_LPT=1` **5/5 PASS / 0 SKIP**（`多上下文真实屏幕` 119.0 s 在并行池执行、180 张 md5 互不相同，与 4 个显示维度同轮无冲突）；PARITY `SKIP_SLOW=1 GATE_DIFF_FILTER=1 GATE_CACHE=1` 首次 6 通过 + 2 `SKIP_SLOW`（0 条 `DIFF_FILTER` SKIP）、同命令复跑 6/6 `CACHED PASS`；`OUTER_JOBS` 折算 5/5、回退判断 8/8 纯函数复核通过。
 - **边界与合规**：仅改 `qemu-fr/tools/gate_all.sh` + 文档，未改 C/H/固件、未改 12 核、未跑全量 71 维 `gate_all.sh`；P1 自然 A↔B IPC 与 KI#191 状态不变。详见 [`r186_gate_opt_bundle_selective_adoption.md`](../results/analysis/r186_gate_opt_bundle_selective_adoption.md)。
+
+## Round 188（2026-12-30，P1 §1 安装后 UART1 RX 自然源只读取证）
+
+- **选点**：承接 R178 第一自然阻塞（安装后 UART1 RX 后续字节）与 R159 延迟注入反事实，不再做注入，只读取证「A 是否自发 UART1 TX」及桥接对端契约。
+- **静态**：`d300_ab_bridge.py:serve_u1()` 固定发送 7 对 `55 57`（14 B，`t_acc+1.0..2.2 s`）、`recv` 0 处；`nikon_d300.c:3115` A UART1 `0x00080` 接 `D300_A_UART1_SOCK`、`:2422` TDR 写 `send()` 到对端，`d300_b_init` 无 UART 器件；`fr_dis` 解码 `0x080D8A` ISR 与 `0x8EC2A` 安装 `[0x3F074]<-0x8ED40`；`D300_A_UART_TX_LOG` 默认关且仅输出 `TX-SSR`。
+- **动态**：g4b + D582 + DMA208 + DELAY=20000 + B tick，60 s × 2（不开 `a_uart1_late_pairs`），`D300_A_UART_TX_LOG=1` + 三 PC reglog + `stw 0x3F074`；全 `phase=spi`/`b_count=856`。`vec 0x23` ISR 各 7 次全部早于 `0x8EC2A`（差 +475,533,851 / +488,965,047 步）；`0x8EC2A` 实测 `r0=0x8ED40`/`r12=0x3F074`，`0x8EB7A` 各 1 次；**A UART1 TDR `TX-SSR tdr` 全窗 0 笔**（5 s 默认关诊断对照同 0 笔，S5 源码锚点可命中排除恒真）。
+- **结论与边界**：排除「A 自发 TX→对端应答」闭环；安装后 RX 缺口须来自外部 UART1 对端设备，与 A 发送路径无关。纯只读取证，未改 C/H/默认 env、未写自然 RAM、未伪造 IRQ/flag，底座含 g4b 诊断，非自然打通；未跑全量 `gate_all.sh`。`probe_r188_uart1_natural_source_closure.py` **10 PASS / 0 FAIL**，见 [`r188_uart1_natural_source_closure.md`](../results/analysis/r188_uart1_natural_source_closure.md)。
