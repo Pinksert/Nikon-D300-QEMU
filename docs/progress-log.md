@@ -1686,3 +1686,10 @@
 - **静态**：`d300_ab_bridge.py:serve_u1()` 固定发送 7 对 `55 57`（14 B，`t_acc+1.0..2.2 s`）、`recv` 0 处；`nikon_d300.c:3115` A UART1 `0x00080` 接 `D300_A_UART1_SOCK`、`:2422` TDR 写 `send()` 到对端，`d300_b_init` 无 UART 器件；`fr_dis` 解码 `0x080D8A` ISR 与 `0x8EC2A` 安装 `[0x3F074]<-0x8ED40`；`D300_A_UART_TX_LOG` 默认关且仅输出 `TX-SSR`。
 - **动态**：g4b + D582 + DMA208 + DELAY=20000 + B tick，60 s × 2（不开 `a_uart1_late_pairs`），`D300_A_UART_TX_LOG=1` + 三 PC reglog + `stw 0x3F074`；全 `phase=spi`/`b_count=856`。`vec 0x23` ISR 各 7 次全部早于 `0x8EC2A`（差 +475,533,851 / +488,965,047 步）；`0x8EC2A` 实测 `r0=0x8ED40`/`r12=0x3F074`，`0x8EB7A` 各 1 次；**A UART1 TDR `TX-SSR tdr` 全窗 0 笔**（5 s 默认关诊断对照同 0 笔，S5 源码锚点可命中排除恒真）。
 - **结论与边界**：排除「A 自发 TX→对端应答」闭环；安装后 RX 缺口须来自外部 UART1 对端设备，与 A 发送路径无关。纯只读取证，未改 C/H/默认 env、未写自然 RAM、未伪造 IRQ/flag，底座含 g4b 诊断，非自然打通；未跑全量 `gate_all.sh`。`probe_r188_uart1_natural_source_closure.py` **10 PASS / 0 FAIL**，见 [`r188_uart1_natural_source_closure.md`](../results/analysis/r188_uart1_natural_source_closure.md)。
+
+## Round 189（2026-12-30，P1 §1 A vec `0x25`/`[0x560]` bit3 硬件源契约审计）
+
+- **选点**：承接 R182 `[0x560]` bit3 门，不凭猜测新增器件，先闭合硬件契约与现有 QEMU 器件覆盖。
+- **静态**：A 向量 `0x0FFF68=0x080DDA`，ISR 读槽 `0x3F07C` 并 `call r0`；`0xA93AE` 清 bit4/测 bit3(0x08)/置 bit7/`set_flg(4,0x400)`；`d300_icr.c:21` `0x455(vec 0x25)=0x17`；`d300_lcd.c` `dispdone` 默认 vec 0x25/lvl 0x17 仅接 B CPU（`nikon_d300.c:3778`）；A 低页 8 个 MMIO 窗口 `0xAF/0x174/0x208/0x3F4/0x524/0x534/0x580/0x590` 均不覆盖 `0x560`（普通 RAM）；纯函数写掩码闭包 bit3 恒 0。
+- **动态**：R182 底座 40 s × 2 + 5 s 默认关对照，三 PC reglog + `stw 0x560`；全 `phase=spi`/`b_count=670/672/187`，仅见开机 `0xA822E` 写 `0x80`、0 笔置 bit3、vec `0x25` ISR 0 命中。
+- **结论**：所需契约 = A-RAM `[0x560]|=0x08` + A-vec `0x25`(level `0x17`) 同时提供；现有模型无一覆盖。纯只读取证，未改 C/H/默认 env、未写自然 RAM、未伪造 IRQ/flag，底座含 g4b 诊断，非自然打通；未跑全量 `gate_all.sh`。`probe_r189_a_vec25_560_bit3_contract.py` **10 PASS / 0 FAIL**，见 [`r189_a_vec25_560_bit3_contract.md`](../results/analysis/r189_a_vec25_560_bit3_contract.md)。

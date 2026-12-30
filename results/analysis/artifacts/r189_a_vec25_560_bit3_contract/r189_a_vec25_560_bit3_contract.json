@@ -1,0 +1,134 @@
+{
+  "round": 189,
+  "checks": [
+    {
+      "name": "静态 S1：A vec 0x25 槽 0x0FFF68=0x080DDA，ISR 读槽 0x3F07C 并 call r0",
+      "ok": true,
+      "detail": "{'slot': '0x80dda', 'isr': ['00080DDA  8eff           stm0     {r0,r1,r2,r3,r4,r5,r6,r7}', '00080DDC  8f0c           stm1     {r10,r11}', '00080DDE  1784           st       dr4', '00080DE0  1785           st       dr5', '00080DE2  9b34f07c       ldi:20   #0x3F07C, r4', '00080DE6  1781           st       dr1', '00080DE8  0440           ld       r4, r0', '00080DEA  a800           cmp      #0x0, r0', '00080DEC  e203           beq      cc=2, *6']}"
+    },
+    {
+      "name": "静态 S2：0xA93AE 清 bit4(0xEF)/测 bit3(0x08)/置 bit7 并 set_flg(4,0x400)；开机 0xA822E 仅写 0x80",
+      "ok": true,
+      "detail": "{'callback': ['000A93E2  0250           ldub     r5, r0', '000A93E4  cef1           ldi:8    #0xEF, r1', '000A93E6  8210           and      r1, r0', '000A93E8  1250           stb      r5, r0', '000A93EA  8885           btstl    #0x8, r5', '000A93EC  e20a           beq      cc=2, *20', '000A93EE  9185           borh     #0x8, r5', '000A93F0  c044           ldi:8    #0x4, r4', '000A93F2  9b050400       ldi:20   #0x400, r5', '000A93F6  cd0c           ldi:8    #0xD0, r12', '000A93F8  978c           extsb    r12', '000A93FA  1f40           int      #0x40'], 'boot': ['000A822C  c800           ldi:8    #0x80, r0', '000A822E  1640           stb      r4, r0']}"
+    },
+    {
+      "name": "静态 S3：A d300_a_init 低页 MMIO 窗口均不覆盖 0x560（普通 RAM，非器件寄存器）",
+      "ok": true,
+      "detail": "{'regions': [('0xaf', '0xb0', 'd300-a.af00af'), ('0x174', '0x175', 'd300-a.adc174'), ('0x208', '0x210', 'd300-a.dma208'), ('0x3f4', '0x400', 'd300-a.clz3f4'), ('0x524', '0x525', 'd300-a.xfer524'), ('0x534', '0x535', 'd300-a.xfer534'), ('0x580', '0x590', 'd300-a.d582'), ('0x590', '0x5a0', 'd300-a.d592')], 'covers_560': []}"
+    },
+    {
+      "name": "静态 S4：vec 0x25 级别契约 0x17（ICR 0x455）；d300_lcd dispdone 默认 vec=0x25/lvl=0x17 仅接 B CPU（d300_b_init），A 无 vec 0x25 请求者",
+      "ok": true,
+      "detail": "{'icr_455': '0x17', 'dispdone_wired': 'B only'}"
+    },
+    {
+      "name": "纯函数 S5：固件三种写掩码从 0 出发 bit3 恒 0；反事实 old|0x08 才置位（非恒真）",
+      "ok": true,
+      "detail": "{'vals': ['0x80', '0x80', '0x80'], 'cf': '0x88'}"
+    },
+    {
+      "name": "静态 S6：A 侧器件无 fr_request_irq(env_a, 0x25, ...) 调用；缺口须同时提供 A-RAM [0x560]|=0x08 与 A-vec 0x25(level 0x17)",
+      "ok": true,
+      "detail": "{'a_vec25_requesters': 0, 'required': '[0x560]|=0x08 + fr_request_irq(env_a,0x25,0x17)'}"
+    },
+    {
+      "name": "动态 D1：40 s × 2 g4b 底座全部 phase=spi / error=None",
+      "ok": true,
+      "detail": "[{'label': 'r189_a', 'phase': 'spi', 'error': None, 'b_count': 672}, {'label': 'r189_b', 'phase': 'spi', 'error': None, 'b_count': 682}]"
+    },
+    {
+      "name": "动态 D2：STW 0x560 见开机 0xA822E 写 0x80（非恒真正对照），全窗 0 笔置 bit3(0x08)",
+      "ok": true,
+      "detail": "[{'label': 'r189_a', 'stw_n': 2, 'boot_80': 2, 'bit3': 0, 'distinct': ['0x80']}, {'label': 'r189_b', 'stw_n': 2, 'boot_80': 2, 'bit3': 0, 'distinct': ['0x80']}]"
+    },
+    {
+      "name": "动态 D3：vec 0x25 ISR 0x080DDA、槽回调 0xA93AE、后备调用 0x080DF4 全 0 命中",
+      "ok": true,
+      "detail": "[{'label': 'r189_a', 'reg_n': 0}, {'label': 'r189_b', 'reg_n': 0}]"
+    },
+    {
+      "name": "动态 D4：默认关 5 s 对照同样 0 命中、0 置 bit3，且见开机 0x80 写",
+      "ok": true,
+      "detail": "{'label': 'r189_off', 'reg_n': 0, 'stw_n': 2}"
+    }
+  ],
+  "pass": 10,
+  "total": 10,
+  "runs": [
+    {
+      "label": "r189_a",
+      "phase": "spi",
+      "error": null,
+      "b_count": 672,
+      "regs": [],
+      "stw": [
+        {
+          "pc": 688686,
+          "addr": 1376,
+          "size": 1,
+          "old": 0,
+          "new": 128,
+          "steps": 131286658
+        },
+        {
+          "pc": 688686,
+          "addr": 1376,
+          "size": 1,
+          "old": 0,
+          "new": 128,
+          "steps": 131286658
+        }
+      ]
+    },
+    {
+      "label": "r189_b",
+      "phase": "spi",
+      "error": null,
+      "b_count": 682,
+      "regs": [],
+      "stw": [
+        {
+          "pc": 688686,
+          "addr": 1376,
+          "size": 1,
+          "old": 0,
+          "new": 128,
+          "steps": 121063924
+        },
+        {
+          "pc": 688686,
+          "addr": 1376,
+          "size": 1,
+          "old": 0,
+          "new": 128,
+          "steps": 121063924
+        }
+      ]
+    },
+    {
+      "label": "r189_off",
+      "phase": "spi",
+      "error": null,
+      "b_count": 187,
+      "regs": [],
+      "stw": [
+        {
+          "pc": 688686,
+          "addr": 1376,
+          "size": 1,
+          "old": 0,
+          "new": 128,
+          "steps": 99272555
+        },
+        {
+          "pc": 688686,
+          "addr": 1376,
+          "size": 1,
+          "old": 0,
+          "new": 128,
+          "steps": 99272555
+        }
+      ]
+    }
+  ]
+}
