@@ -184,9 +184,17 @@ def main():
                                  if e["addr"] == GATE})})
 
     ART.mkdir(parents=True, exist_ok=True)
+    slim = []
+    for r in results:
+        c = dict(r)
+        c["stw_total"] = len(r["stw"])
+        c["stw_vals"] = sorted({hex(e["new"]) for e in r["stw"] if e["addr"] == GATE})
+        c["stw_pcs"] = sorted({hex(e["pc"]) for e in r["stw"] if e["addr"] == GATE})
+        c["stw"] = r["stw"][:100]  # 保留样本，避免工件膨胀
+        slim.append(c)
     out = {"round": 204, "checks": rep.checks,
            "pass": sum(1 for c in rep.checks if c["ok"]),
-           "total": len(rep.checks), "runs": results}
+           "total": len(rep.checks), "runs": slim}
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("SUMMARY %d/%d PASS -> %s" % (out["pass"], out["total"], OUT), flush=True)
     return 0 if out["pass"] == out["total"] else 1
