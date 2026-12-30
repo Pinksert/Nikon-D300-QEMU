@@ -1,0 +1,938 @@
+{
+  "round": "R250",
+  "probe": "probe_r250_pdr6_gpio_and_int3_external_irq_model_gap.py",
+  "pass": 14,
+  "total": 14,
+  "checks": [
+    {
+      "name": "静态 S1（`vec 0x10..0x17` = 外部中断 `INT0..INT7` 的 ISR 槽位与 `EIRR0=0x40` W0 清位对账）：ROM 向量表槽 `0xFFC00+(255-v)*4` 指向 8 个连续包装器 `0x809BE..0x80B1C`，每个包装器加载槽 `0x3F01C+4*k` 与 `EIRR0` 基址 `0x40`，并用 `bandl`/`bandh` 使目标字节只清 bit `k`（有效掩码 `(u4|0xF0)` 或 `((u4<<4)|0x0F)` 精确等于 `~(1<<k)&0xFF`），符合 FR60 手册 `EIRR0` 写 0 清位",
+      "ok": true,
+      "detail": [
+        {
+          "vec": "0x10",
+          "slot_va": "0xfffbc",
+          "tgt": "0x809be",
+          "exp_tgt": "0x809be",
+          "slot_load_ok": true,
+          "eirr0_load": true,
+          "clear_info": [
+            {
+              "pc": "0x809d0",
+              "ins": "bandl    #0xe, r0",
+              "mask": "0xfe",
+              "want": "0xfe"
+            }
+          ],
+          "mask_ok": true
+        },
+        {
+          "vec": "0x11",
+          "slot_va": "0xfffb8",
+          "tgt": "0x809f0",
+          "exp_tgt": "0x809f0",
+          "slot_load_ok": true,
+          "eirr0_load": true,
+          "clear_info": [
+            {
+              "pc": "0x80a02",
+              "ins": "bandl    #0xd, r0",
+              "mask": "0xfd",
+              "want": "0xfd"
+            }
+          ],
+          "mask_ok": true
+        },
+        {
+          "vec": "0x12",
+          "slot_va": "0xfffb4",
+          "tgt": "0x80a22",
+          "exp_tgt": "0x80a22",
+          "slot_load_ok": true,
+          "eirr0_load": true,
+          "clear_info": [
+            {
+              "pc": "0x80a34",
+              "ins": "bandl    #0xb, r0",
+              "mask": "0xfb",
+              "want": "0xfb"
+            }
+          ],
+          "mask_ok": true
+        },
+        {
+          "vec": "0x13",
+          "slot_va": "0xfffb0",
+          "tgt": "0x80a54",
+          "exp_tgt": "0x80a54",
+          "slot_load_ok": true,
+          "eirr0_load": true,
+          "clear_info": [
+            {
+              "pc": "0x80a66",
+              "ins": "bandl    #0x7, r0",
+              "mask": "0xf7",
+              "want": "0xf7"
+            }
+          ],
+          "mask_ok": true
+        },
+        {
+          "vec": "0x14",
+          "slot_va": "0xfffac",
+          "tgt": "0x80a86",
+          "exp_tgt": "0x80a86",
+          "slot_load_ok": true,
+          "eirr0_load": true,
+          "clear_info": [
+            {
+              "pc": "0x80a98",
+              "ins": "bandh    #0xe, r0",
+              "mask": "0xef",
+              "want": "0xef"
+            }
+          ],
+          "mask_ok": true
+        },
+        {
+          "vec": "0x15",
+          "slot_va": "0xfffa8",
+          "tgt": "0x80ab8",
+          "exp_tgt": "0x80ab8",
+          "slot_load_ok": true,
+          "eirr0_load": true,
+          "clear_info": [
+            {
+              "pc": "0x80aca",
+              "ins": "bandh    #0xd, r0",
+              "mask": "0xdf",
+              "want": "0xdf"
+            }
+          ],
+          "mask_ok": true
+        },
+        {
+          "vec": "0x16",
+          "slot_va": "0xfffa4",
+          "tgt": "0x80aea",
+          "exp_tgt": "0x80aea",
+          "slot_load_ok": true,
+          "eirr0_load": true,
+          "clear_info": [
+            {
+              "pc": "0x80afc",
+              "ins": "bandh    #0xb, r0",
+              "mask": "0xbf",
+              "want": "0xbf"
+            }
+          ],
+          "mask_ok": true
+        },
+        {
+          "vec": "0x17",
+          "slot_va": "0xfffa0",
+          "tgt": "0x80b1c",
+          "exp_tgt": "0x80b1c",
+          "slot_load_ok": true,
+          "eirr0_load": true,
+          "clear_info": [
+            {
+              "pc": "0x80b2e",
+              "ins": "bandh    #0x7, r0",
+              "mask": "0x7f",
+              "want": "0x7f"
+            }
+          ],
+          "mask_ok": true
+        }
+      ]
+    },
+    {
+      "name": "静态 S2（`0xAD58E` 是 `INT3`/`vec 0x13` 的外部中断通道配置器而非 UART TDR 寄存器函数）：它只写槽 `0x3F028`（`0xAD5A4`/`0xAD5DA`/`0xAD5E0`）、`ENIR0` 字节 `0x41`（清 bit3 `bandl #7` / 置 bit3 `borl #8`）和 `ELVR0` 高字节 `0x43` 的 bits[7:6]（`borh #0xc` 置 `LB3:LA3=11` 下降沿，或清为 `10` 上升沿），不触碰 UART3 的 `0x90..0x93` 寄存器；与手册 `ENIR0=0x41`、`ELVR0=0x42..0x43`、`vec 0x13=INT3` 精确一致",
+      "ok": true,
+      "detail": {
+        "pcs": {
+          "0xad5a4": "st       r7, r6   ; [r7] <- r6",
+          "0xad5aa": "bandl    #0x7, r0",
+          "0xad5ac": "ldi:20   #0x43, r0",
+          "0xad5b4": "borh     #0xc, r0",
+          "0xad5cc": "borl     #0x8, r0",
+          "0xad5d4": "bandl    #0x7, r0",
+          "0xad5da": "st       r7, r0   ; [r7] <- r0",
+          "0xad5e0": "st       r7, r6   ; [r7] <- r6",
+          "0xad5e6": "borl     #0x8, r0"
+        }
+      }
+    },
+    {
+      "name": "静态 S3（`[0x06]` 是 `PDR6` GPIO 口数据寄存器而非普通变量，`0x406`=`DDR6`、`0x606`=`PFR6`）：启动序列 `0x80100` 用 `dmovb` 存储指令（原始字 `0x1A06`，`r13=2`）写 `PDR6=0x02`，紧接 `stb` 写 `0x406`（`DDR6`）为 `0x92`、`0x606`（`PFR6`）为 `0x64`；`0xA9A3C` 对 `0x400+6=0x406`（`DDR6`）按 `r4==0` 置 bit1（输出）/ `r4!=0` 清 bit1（输入）做方向切换；`0xAD56C` 用 `dmovb` 装载指令（`0x0A06` 读入 `r13`）读 `PDR6` 并经 `lsl2 #0xc` / `lsr2 #0xf`（移位量 28/31）提取 bit3（`P63`）",
+      "ok": true,
+      "detail": {
+        "raw_80100": "0x1a06",
+        "raw_ad584": "0xa06"
+      }
+    },
+    {
+      "name": "静态 S4（QEMU 低 4K `d300-a.mmio` 整块 RAM 遮蔽 GPIO/外部中断寄存器，桥接默认向 `vec 0x13` 注入两个合成替身源）：`d300-a.mmio` 覆盖 `0x0..0xFFF`，`d300_a_init` 字面量子区域基址均不覆盖 `0x06` 或 `0x40..0x43`；`nikon_d300.c` 把 UART3 TX 替身向量默认设为 `0x13u`，桥接源码硬编码开 `D300_A_UART3_TX_IRQ=\"1\"` 与 `D300_A_TICK2=1, TIMER2_VEC=0x13, MAX=6`，之后才 `env_a.update(self.watch_a)`（允许探针反事实覆盖）",
+      "ok": true,
+      "detail": {
+        "mmio_base": "0x0",
+        "mmio_size": "0x1000",
+        "small_literal_bases": [
+          "0xaf"
+        ],
+        "non_literal_bases": [
+          "D300_A_FRT_BE_CMP",
+          "D300_A_FRT_BE_CNT",
+          "D300_A_FRT_BE_CMP_A",
+          "D300_A_FRT_BE_B1"
+        ]
+      }
+    },
+    {
+      "name": "静态 S5（`INT2`/`vec 0x12` 教科书式手册配置序列与 `vec 0x2B` 周期钩子的 `PDR6.bit1`/`sta_tsk(6,0)` 门）：`0x8E780` 严格按「清 `ENIR0` bit2 → 置 `ELVR0` `0x43` bits[5:4]=`11`（`LB2:LA2` 下降沿）→ W0 清 `EIRR0` bit2 → 装回调 `0x8E87E` 入槽 `0x3F024` → 置 `ENIR0` bit2」配置 `INT2`，其回调 `0x8E87E` 读 `PDR6` bit2（`P62`）与 `0x590` 串口；`vec 0x2B` ISR `0x80588` 在 `0x805FC` 周期调用 `0xA9656`，后者在 `0xA971E` 测 `PDR6` bit1（`P61`），`beq`（`0xA9720`）跳到 `0xA972E` 时跳过 `0xA9722`–`0xA972A` 的 `sta_tsk(6,0)`",
+      "ok": true,
+      "detail": {
+        "v2b_tgt": "0x80588",
+        "int2_slot": "0x3f024"
+      }
+    },
+    {
+      "name": "纯函数 G1（`ad58e_fsm`、`pdr_read_bit`/`a9a3c_ddr6`/`p63` 移位提取、`ELVR`/`EIRR` 契约真值表）：`0xAD58E` 纯函数在 162 组交叉输入上与独立期望零失配，含 `r4=1,r6=0` 保留旧槽、`r4=2` 无视 `r6` 清槽、`r4=3` 不改 `ELVR`、`r4=0/4` 无操作；PDR 规则在 `DDR=0` 输入时 256 种外部引脚值全随引脚走而不随 PDR 锁存、`DDR=1` 输出时随锁存走，`lsl2/lsr2` 提取 bit3 全 256 字节穷举通过；`EIRR` 写 1 无效、写 0 清除",
+      "ok": true,
+      "detail": {
+        "ad_cases": 162,
+        "ad_bad": [],
+        "ad_boundary": true,
+        "pdr_ok": true,
+        "elvr_ok": true
+      }
+    },
+    {
+      "name": "动态 D1（6 组底座全部有效；`INT0..INT7` 槽占用与 ICR 优先级配置对照——配置使能但事件源缺失）：除 `INT3` 槽 `0x3F028`（非零写者含 `0xAD5A4`/`0xAD5DA`，值含 `0xACBDA`/`0xAD212`）与 `INT1` 槽 `0x3F020`（早期装 `0xA9560` 后清 0）外，`INT0/2/4/5/6/7` 槽末值全为 `0`；`vec 0x11`/`0x12` ISR 包装器 0 命中。而固件在 ICR `0x440..0x443` 为 `INT0..INT3` 配置了优先级 `0x1A`（使能，非 `0x1F` 禁用；`INT4/INT7` 为 `0x1F`）",
+      "ok": true,
+      "detail": {
+        "b_counts": {
+          "int_slots": 605,
+          "eirr_enir": 605,
+          "pdr6_gate": 605,
+          "base_13": 508,
+          "cf_no_u3_tx_sub": 153,
+          "cf_default": 395
+        },
+        "word_map": {
+          "0x3f01c": "0x0",
+          "0x3f020": "0x0",
+          "0x3f024": "0x0",
+          "0x3f028": "0xacbda",
+          "0x3f02c": "0x0",
+          "0x3f030": "0x0",
+          "0x3f034": "0x0",
+          "0x3f038": "0x0",
+          "0x3f03c": "0x0",
+          "0x3f040": "0xacafe"
+        },
+        "icr_440_447": {
+          "0x440": "0x1a",
+          "0x441": "0x1a",
+          "0x442": "0x1a",
+          "0x443": "0x1a",
+          "0x444": "0x1f",
+          "0x445": "0x16",
+          "0x446": "0x1a",
+          "0x447": "0x1f"
+        },
+        "0x3f028_vals": [
+          "0x0",
+          "0xacbda",
+          "0xad212"
+        ],
+        "0x3f020_vals": [
+          "0x0",
+          "0xa9560"
+        ],
+        "isr_counts": {
+          "0x80a54": 485,
+          "0x809f0": 0,
+          "0x80a22": 0
+        }
+      }
+    },
+    {
+      "name": "动态 D2（`stw` 实证 `EIRR0`/`ENIR0`/`ELVR0` 在 QEMU 中退化为纯 RAM 影子且无硬件置位）：`0x40`（`EIRR0`）被 CPU 写了数百次（含 `INT3` ISR 的 `0x80A66` 写 0 清位）但所有写值**全为 `0x0`**、末值 `0x0`——中断控制器从未像真机 `EIRR0` 那样在引脚事件发生时把请求位锁存成 `1`；`0x43`（`ELVR0`）末次写为 `0xAD5B4` 且 `LB3:LA3` 位段保持 `11`（下降沿）；`0x41`（`ENIR0`）末次写 PC 落在 `0xAD58E` 内且所写 bit3 与该指令（清 `bandl` 或置 `borl`）语义一致",
+      "ok": true,
+      "detail": {
+        "ev40_n": 489,
+        "ev40_vals": [
+          0
+        ],
+        "ev40_pcs": [
+          "0x80354",
+          "0x80a66",
+          "0xa82a8",
+          "0xa9306"
+        ],
+        "last41_pc": "0xad5cc",
+        "last41_new": "0x8",
+        "last43_pc": "0xad5b4",
+        "last43_new": "0xff",
+        "ad58e_r4_sets": [
+          1,
+          2,
+          3
+        ],
+        "ratios": {
+          "0xad58e": 0.52957,
+          "0x80a54": 0.5183,
+          "0xad212": 0.50675
+        }
+      }
+    },
+    {
+      "name": "动态 D3（`PDR6`（字节 `0x06`）写端 `stw` 铁证：`P63` 输入脚从未被硬件置位，`P61` 清零后从未恢复）：按 `stw` 真实 `addr`/`size` 大端重叠折算到字节 `0x06`，全窗口写入从启动 `0x02` 开始，最后一次写在步比 <0.05（实测 0.0092 附近）把字节写成 `0x00`，此后再无写者触碰；byte `0x06` 的 bit3 被写 1 次数为 0、bit1 首次清零后被重新写 1 次数为 0，且 `stw` 未触发 50 万条上限截断",
+      "ok": true,
+      "detail": {
+        "ev06_n": 3,
+        "ev06": [
+          [
+            0.0,
+            "0x80100",
+            0,
+            2
+          ],
+          [
+            0.0,
+            "0x80100",
+            0,
+            2
+          ],
+          [
+            0.008304,
+            "0xa7f54",
+            2,
+            0
+          ]
+        ],
+        "max06_ratio": 0.008304,
+        "bit3_set_writes": 0,
+        "bit1_re_set_after_clr": 0,
+        "fr_stw_lines": 3
+      }
+    },
+    {
+      "name": "动态 D4（同运行对照：活到窗口末端的周期 `sta_tsk(6,0)` 门与早停的 TX 喂字节门）：`vec 0x2B` Tick 调用的 `0xA9656` 内 `0xA971A`（测 `PDR6` bit1）命中 ≥1000 次、最晚步比 >0.99，但因每次读到 `P61=0` 走 `beq` 跳走，`0xA9722`（`sta_tsk(6,0)` 首指令）命中严格为 **0**；同运行 `0xAD222`（`0xAD212` TX 喂字节调 `0xAD56C` 返回后判 `r4`）≥50 次且 `r4` 集合严格为 `{0}`（`P63=0` 才发字节），并早在步比 <0.85 处停摆",
+      "ok": true,
+      "detail": {
+        "a_counts": {
+          "0xa971a": 7221,
+          "0xa9722": 0,
+          "0xad222": 450
+        },
+        "a_ratios": {
+          "0xa971a": 1.0,
+          "0xa9722": null,
+          "0xad222": 0.50341
+        },
+        "r4_sets": {
+          "0xa971a": [
+            1
+          ],
+          "0xad222": [
+            0
+          ]
+        }
+      }
+    },
+    {
+      "name": "动态 D5（默认底座 `vec 0x13` 受理 1:1 无丢中断、全部来自替身源、线上字节守恒但提前停摆）：`vec 0x13` 受理数严格等于 `0x80A54` 包装器进入数（>150），其余外部中断 `vec 0x10/11/12/14/15/16/17` 受理**全为 0**；日志中 UART3 TX 定时器替身 `raise TX IRQ` 超 200 次、`FR-A-TICK: vec=0x13`（TICK2 替身）触发 1–6 次；A UART3 TDR 发送字节数与 B CTR5C 排干字节数严格 1:1（>100），但 `0x80A54` 最晚步比 <0.8",
+      "ok": true,
+      "detail": {
+        "v13_base": 371,
+        "irq_10_17": {
+          "0x10": 0,
+          "0x11": 0,
+          "0x12": 0,
+          "0x13": 371,
+          "0x14": 0,
+          "0x15": 0,
+          "0x16": 0,
+          "0x17": 0
+        },
+        "raise_tx_irq": 365,
+        "tick_0x13_fires": 6,
+        "a_u3_tx": 365,
+        "b_ctr_rx": 365,
+        "ratios": {
+          "0x80a54": 0.36467,
+          "0xad64e": 0.34387,
+          "0x81624": 0.12969
+        },
+        "b_count": 508
+      }
+    },
+    {
+      "name": "动态 D6（反事实关闭 `D300_A_UART3_TX_IRQ`：切断 UART3 TX 定时器替身后，`vec 0x13` 只剩 TICK2 定时器的 6 发脉冲）：该反事实组 `raise TX IRQ` 日志严格为 **0**；`vec 0x13` 受理数（1..8 之间，等于 TICK2 替身发出的脉冲）严格等于 `0x80A54` 进入数且不足默认底座的 1/10；回调喂帧函数 `0xAD212` 命中**严格为 0**，A UART3 TDR 发送 ≤20 字节且与 B CTR5C 排干数相等",
+      "ok": true,
+      "detail": {
+        "raise_tx_irq_cf": 0,
+        "v13_cf": 6,
+        "v13_base": 371,
+        "tick_0x13_cf": 6,
+        "a_counts": {
+          "0x80a54": 6,
+          "0xad212": 0,
+          "0xad64e": 6
+        },
+        "a_u3_tx_cf": 6,
+        "b_ctr_rx_cf": 6,
+        "b_count_cf": 153
+      }
+    },
+    {
+      "name": "动态 D7（反事实的跨机级联后果：失去 `INT3` 替身脉冲后 B 侧 IPC 循环吞吐大幅回退——只比计数不比跨运行步位置）：默认底座 40 s 的 B 侧执行计数 `b_count` >350，而关闭 `D300_A_UART3_TX_IRQ` 后 B 侧 `b_count` 降到不足前者的 50%（A 侧 UART3 字节链一停，B 的 CTR5C 接收与协议阶段同步降级）",
+      "ok": true,
+      "detail": {
+        "b_count_base": 508,
+        "b_count_cf": 153,
+        "ratio": 0.3012
+      }
+    },
+    {
+      "name": "动态 D8（自然边界反事实：不开 `FRT_BE_LATCH` 也不发外部晚期 UART1 字节时，P1 推进不发生）：`cf_default` 组正常进入 `spi` 阶段且 `error=None`，但 `0x81624`（Task 1 过 `wai_flg`）与 `0x89A26`（cmd `0x1F` 正常 `sta_tsk(2,0)` 通道）命中全为 **0**——本轮结论不冒称自然打通",
+      "ok": true,
+      "detail": {
+        "cf_default": {
+          "b_count": 395,
+          "phase": "spi",
+          "a_counts": {
+            "0x81624": 0,
+            "0x89a26": 0,
+            "0x80a54": 254
+          }
+        }
+      }
+    }
+  ],
+  "runs": [
+    {
+      "label": "int_slots",
+      "phase": "spi",
+      "error": null,
+      "b_count": 605,
+      "amax": 17694792518,
+      "a_counts": {
+        "0x80a54": 485,
+        "0x809f0": 0,
+        "0x80a22": 0
+      },
+      "a_ratios": {
+        "0x80a54": 0.51996,
+        "0x809f0": null,
+        "0x80a22": null
+      },
+      "a_last_step": {
+        "0x80a54": 9200649248,
+        "0x809f0": null,
+        "0x80a22": null
+      },
+      "r4_sets": {
+        "0x80a54": [
+          0,
+          14,
+          42,
+          90,
+          110,
+          124,
+          262025
+        ]
+      },
+      "r5_sets": {
+        "0x80a54": [
+          0,
+          4,
+          8,
+          261850,
+          4294967294
+        ]
+      },
+      "irq_accepts": {
+        "0x13": 485,
+        "0x19": 77,
+        "0x1d": 851,
+        "0x1e": 48,
+        "0x21": 2,
+        "0x23": 11,
+        "0x24": 485,
+        "0x25": 1,
+        "0x2b": 20815,
+        "0x3e": 854,
+        "0x3f": 3735
+      },
+      "stw_summary": {
+        "0x3f01c": {
+          "n_w4": 1,
+          "pcs": [
+            "0x80518"
+          ],
+          "new_vals": [
+            "0x0"
+          ]
+        },
+        "0x3f020": {
+          "n_w4": 4,
+          "pcs": [
+            "0x80518",
+            "0xa822a",
+            "0xa82b0",
+            "0xa9416"
+          ],
+          "new_vals": [
+            "0x0",
+            "0xa9560"
+          ]
+        },
+        "0x3f024": {
+          "n_w4": 1,
+          "pcs": [
+            "0x80518"
+          ],
+          "new_vals": [
+            "0x0"
+          ]
+        },
+        "0x3f028": {
+          "n_w4": 1024,
+          "pcs": [
+            "0x80518",
+            "0xad5a4",
+            "0xad5da",
+            "0xad5e0"
+          ],
+          "new_vals": [
+            "0x0",
+            "0xacbda",
+            "0xad212"
+          ]
+        },
+        "0x3f02c": {
+          "n_w4": 1,
+          "pcs": [
+            "0x80518"
+          ],
+          "new_vals": [
+            "0x0"
+          ]
+        },
+        "0x3f030": {
+          "n_w4": 1,
+          "pcs": [
+            "0x80518"
+          ],
+          "new_vals": [
+            "0x0"
+          ]
+        },
+        "0x3f034": {
+          "n_w4": 1,
+          "pcs": [
+            "0x80518"
+          ],
+          "new_vals": [
+            "0x0"
+          ]
+        },
+        "0x3f038": {
+          "n_w4": 1,
+          "pcs": [
+            "0x80518"
+          ],
+          "new_vals": [
+            "0x0"
+          ]
+        },
+        "0x3f03c": {
+          "n_w4": 1,
+          "pcs": [
+            "0x80518"
+          ],
+          "new_vals": [
+            "0x0"
+          ]
+        },
+        "0x3f040": {
+          "n_w4": 1043,
+          "pcs": [
+            "0x80518",
+            "0xad69c",
+            "0xad6ea"
+          ],
+          "new_vals": [
+            "0x0",
+            "0xacafe",
+            "0xad430",
+            "0xad4f4"
+          ]
+        }
+      },
+      "fr_stw_lines": 2078,
+      "stw_max_step": 17646517986,
+      "a_u3_tx": 479,
+      "b_ctr_rx": 479,
+      "raise_tx_irq": 479,
+      "tick_0x13_fires": 6
+    },
+    {
+      "label": "eirr_enir",
+      "phase": "spi",
+      "error": null,
+      "b_count": 605,
+      "amax": 17748235553,
+      "a_counts": {
+        "0xad58e": 1023,
+        "0x80a54": 485,
+        "0xad212": 450
+      },
+      "a_ratios": {
+        "0xad58e": 0.52957,
+        "0x80a54": 0.5183,
+        "0xad212": 0.50675
+      },
+      "a_last_step": {
+        "0xad58e": 9398906553,
+        "0x80a54": 9198984840,
+        "0xad212": 8993987228
+      },
+      "r4_sets": {
+        "0xad58e": [
+          1,
+          2,
+          3
+        ],
+        "0x80a54": [
+          0,
+          14,
+          42,
+          90,
+          110,
+          124
+        ],
+        "0xad212": [
+          258088
+        ]
+      },
+      "r5_sets": {
+        "0xad58e": [
+          0,
+          1
+        ],
+        "0x80a54": [
+          0,
+          2,
+          4,
+          4294967294
+        ],
+        "0xad212": [
+          0,
+          4,
+          4294967294
+        ]
+      },
+      "irq_accepts": {
+        "0x13": 485,
+        "0x19": 77,
+        "0x1d": 401,
+        "0x1e": 50,
+        "0x21": 3,
+        "0x23": 11,
+        "0x24": 485,
+        "0x25": 1,
+        "0x2b": 20808,
+        "0x3e": 404,
+        "0x3f": 1950
+      },
+      "stw_summary": {},
+      "fr_stw_lines": 1582,
+      "stw_max_step": 9398906567,
+      "a_u3_tx": 479,
+      "b_ctr_rx": 479,
+      "raise_tx_irq": 479,
+      "tick_0x13_fires": 6
+    },
+    {
+      "label": "pdr6_gate",
+      "phase": "spi",
+      "error": null,
+      "b_count": 605,
+      "amax": 17737245232,
+      "a_counts": {
+        "0xa971a": 7221,
+        "0xa9722": 0,
+        "0xad222": 450
+      },
+      "a_ratios": {
+        "0xa971a": 1.0,
+        "0xa9722": null,
+        "0xad222": 0.50341
+      },
+      "a_last_step": {
+        "0xa971a": 17737245658,
+        "0xa9722": null,
+        "0xad222": 8929156664
+      },
+      "r4_sets": {
+        "0xa971a": [
+          1
+        ],
+        "0xad222": [
+          0
+        ]
+      },
+      "r5_sets": {
+        "0xa971a": [
+          1030
+        ],
+        "0xad222": [
+          0,
+          4,
+          4294967294
+        ]
+      },
+      "irq_accepts": {
+        "0x13": 485,
+        "0x19": 77,
+        "0x1d": 16,
+        "0x1e": 49,
+        "0x21": 3,
+        "0x23": 11,
+        "0x24": 485,
+        "0x25": 1,
+        "0x2b": 20812,
+        "0x3e": 19,
+        "0x3f": 421
+      },
+      "stw_summary": {},
+      "fr_stw_lines": 3,
+      "stw_max_step": 147297492,
+      "a_u3_tx": 479,
+      "b_ctr_rx": 479,
+      "raise_tx_irq": 479,
+      "tick_0x13_fires": 6
+    },
+    {
+      "label": "base_13",
+      "phase": "spi",
+      "error": null,
+      "b_count": 508,
+      "amax": 22073496355,
+      "a_counts": {
+        "0x80a54": 371,
+        "0xad64e": 365,
+        "0x81624": 1
+      },
+      "a_ratios": {
+        "0x80a54": 0.36467,
+        "0xad64e": 0.34387,
+        "0x81624": 0.12969
+      },
+      "a_last_step": {
+        "0x80a54": 8049520282,
+        "0xad64e": 7590337584,
+        "0x81624": 2862711452
+      },
+      "r4_sets": {
+        "0x80a54": [
+          0,
+          1,
+          3,
+          14,
+          42,
+          90,
+          110,
+          124
+        ],
+        "0xad64e": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          6,
+          9,
+          11,
+          17,
+          20,
+          21,
+          22,
+          24,
+          26,
+          44,
+          71,
+          88,
+          160,
+          178,
+          200,
+          208,
+          224,
+          229,
+          230,
+          252,
+          255
+        ],
+        "0x81624": [
+          287500
+        ]
+      },
+      "r5_sets": {
+        "0x80a54": [
+          0,
+          1,
+          4
+        ],
+        "0xad64e": [
+          0,
+          8
+        ],
+        "0x81624": [
+          4
+        ]
+      },
+      "irq_accepts": {
+        "0x13": 371,
+        "0x19": 77,
+        "0x1d": 710,
+        "0x1e": 35,
+        "0x21": 1,
+        "0x23": 10,
+        "0x24": 371,
+        "0x25": 1,
+        "0x2b": 20838,
+        "0x3e": 713,
+        "0x3f": 3095
+      },
+      "stw_summary": {},
+      "fr_stw_lines": 0,
+      "stw_max_step": 0,
+      "a_u3_tx": 365,
+      "b_ctr_rx": 365,
+      "raise_tx_irq": 365,
+      "tick_0x13_fires": 6
+    },
+    {
+      "label": "cf_no_u3_tx_sub",
+      "phase": "spi",
+      "error": null,
+      "b_count": 153,
+      "amax": 40626763707,
+      "a_counts": {
+        "0x80a54": 6,
+        "0xad212": 0,
+        "0xad64e": 6
+      },
+      "a_ratios": {
+        "0x80a54": 0.19779,
+        "0xad212": null,
+        "0xad64e": 0.20774
+      },
+      "a_last_step": {
+        "0x80a54": 8035467100,
+        "0xad212": null,
+        "0xad64e": 8439762920
+      },
+      "r4_sets": {
+        "0x80a54": [
+          0,
+          14,
+          110,
+          124
+        ],
+        "0xad64e": [
+          0,
+          2
+        ]
+      },
+      "r5_sets": {
+        "0x80a54": [
+          0,
+          4
+        ],
+        "0xad64e": [
+          8
+        ]
+      },
+      "irq_accepts": {
+        "0x13": 6,
+        "0x19": 80,
+        "0x1d": 1,
+        "0x1e": 7,
+        "0x23": 7,
+        "0x24": 13,
+        "0x25": 1,
+        "0x2b": 20840,
+        "0x3e": 5,
+        "0x3f": 103
+      },
+      "stw_summary": {},
+      "fr_stw_lines": 0,
+      "stw_max_step": 0,
+      "a_u3_tx": 6,
+      "b_ctr_rx": 6,
+      "raise_tx_irq": 0,
+      "tick_0x13_fires": 6
+    },
+    {
+      "label": "cf_default",
+      "phase": "spi",
+      "error": null,
+      "b_count": 395,
+      "amax": 40799238334,
+      "a_counts": {
+        "0x81624": 0,
+        "0x89a26": 0,
+        "0x80a54": 254
+      },
+      "a_ratios": {
+        "0x81624": null,
+        "0x89a26": null,
+        "0x80a54": 0.20611
+      },
+      "a_last_step": {
+        "0x81624": null,
+        "0x89a26": null,
+        "0x80a54": 8409066511
+      },
+      "r4_sets": {
+        "0x80a54": [
+          0,
+          14,
+          42,
+          90,
+          110,
+          124
+        ]
+      },
+      "r5_sets": {
+        "0x80a54": [
+          0,
+          4
+        ]
+      },
+      "irq_accepts": {
+        "0x13": 254,
+        "0x19": 78,
+        "0x1e": 7,
+        "0x23": 7,
+        "0x24": 254,
+        "0x2b": 20853,
+        "0x3e": 1,
+        "0x3f": 183
+      },
+      "stw_summary": {},
+      "fr_stw_lines": 0,
+      "stw_max_step": 0,
+      "a_u3_tx": 248,
+      "b_ctr_rx": 248,
+      "raise_tx_irq": 248,
+      "tick_0x13_fires": 6
+    }
+  ],
+  "boundaries": "Diagnostic base D300_A_FRT_BE_LATCH=1 + external UART1 late bytes; cf counterfactuals explicitly labeled; no C/H edits; P1 OPEN"
+}
