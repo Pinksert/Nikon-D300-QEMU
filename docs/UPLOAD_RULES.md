@@ -11,7 +11,7 @@
 
 - 更新范围：`README.md`（及对应 `README.en.md`）的「当前状态 / Current status」段，写明最新轮次、核心改动与验证结论；同步维护文档索引中的报告/探针计数。
 - 遵循「README 不随轮次膨胀」约定：只改当前状态段与计数，不逐轮追加长段落；逐轮进展见 [`progress-log.md`](progress-log.md)。
-- 校验：`check_upload_rules.py` 检查待提交集合（或 `--mode head` 检查最近提交）是否包含 `README.md`，缺失即 `FAIL [规定1]` 并拦截（rc=1）。
+- 校验：`check_upload_rules.py` 检查待提交集合（或 `--mode head` 检查最近提交）是否包含 `README.md`，缺失即 `FAIL [规定1]` 并拦截（rc=1）。pending 模式下若待提交集合为空（无任何已跟踪改动或未跟踪文件，不发生上传），视为无上传动作直接放行；`--mode head` 始终严格检查最近提交。
 
 ## 规定 2：任何上传文件不得涉及本地路径（写死）
 

@@ -67,18 +67,32 @@ def local_path_hits(files):
     return hits
 
 
+def check_readme_rule(files, mode):
+    """规定 1 判定（纯函数）：返回 (消息, 是否通过)。
+
+    - head 模式：HEAD 提交必须包含 README.md；
+    - pending 模式：无待提交变更（files 为空，不发生上传）视为通过；
+      非空待提交集合仍须包含 README.md。
+    """
+    if mode == "pending" and not files:
+        return "PASS [规定1] pending 集合为空（无待提交变更，无需同步 README）", True
+    if REQUIRED_DOC not in files:
+        return (f"FAIL [规定1] {mode} 集合缺少 {REQUIRED_DOC}："
+                "每次上传必须同步更新 README"), False
+    return f"PASS [规定1] {mode} 集合包含 {REQUIRED_DOC}", True
+
+
 def main():
     mode = "head" if "--mode" in sys.argv[1:] and sys.argv[sys.argv.index("--mode") + 1] == "head" else "pending"
     os.chdir(repo_root())
     files = head_files() if mode == "head" else pending_files()
     ok = True
 
-    # 规定 1：本次变更（或最近提交）必须包含 README.md
-    if REQUIRED_DOC not in files:
-        print(f"FAIL [规定1] {mode} 集合缺少 {REQUIRED_DOC}：每次上传必须同步更新 README")
+    # 规定 1：本次变更（或最近提交）必须包含 README.md（空 pending 无上传动作，放行）
+    msg, ok_readme = check_readme_rule(files, mode)
+    print(msg)
+    if not ok_readme:
         ok = False
-    else:
-        print(f"PASS [规定1] {mode} 集合包含 {REQUIRED_DOC}")
 
     # 规定 2：涉及文件 0 处本地路径
     hits = local_path_hits(files)
