@@ -4,12 +4,12 @@
 
 ## 目录结构
 
-| 路径 | 内容 | 当前数量（2026-12-29） |
+| 路径 | 内容 | 当前数量（2026-12-30） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 312 篇（含本 README；专题报告 311 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 318 篇（含本 README；专题报告 317 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r162_*` 子目录） | 216 个目录 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r163_*` 子目录） | 217 个目录 |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -682,3 +682,4 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r160_task6_stacd1_blocks_g4b_case2.md](r160_task6_stacd1_blocks_g4b_case2.md) | 21 PASS / 0 FAIL | P1 §1 去掉 setflg-on-pc=0x81720 的 g4b+D582（90 s，12 运行，并发 6）：Task6 早期被 0x822A2 sta_tsk(6,1) 启动（0xA6A30 r4=1）并阻塞于 0xA7FC6 wai_flg(4,0x780,2)；Task1 0x816D2 sta_tsk(6,2) 返回 E_OBJ（0x816D4 r12=0xFFFFFFC1），0xA6CB2/0xA6CC4/0xA6CDC/0xA6D16 全 0 命中；Task1 停在 0x81720 wai_flg(4,0x800,2)，stw 0x45C70 无 0x800 置位 |
 | [r161_task1_boot_timer_chain_spawns_task6_stacd1.md](r161_task1_boot_timer_chain_spawns_task6_stacd1.md) | 22 PASS / 0 FAIL | P1 §1 去掉 setflg-on-pc=0x81720 配置：Task1 0x81360→0x81400→0x81744 调度 0x8225E 延迟回调链（0x8225E→0x82278→0x82298→0x822A2 sta_tsk(6,1)→0x822B6），0xA6A30 r4=1 阻塞 0xA7FC6；0x81744/0x8223A 定时分发；Task1 后期 0x816D2 sta_tsk(6,2) 返回 E_OBJ；stw 0x417EC/0x45CC0 闭环 |
 | [r162_task6_all_sta_tsk_sites_and_task2_ge_handler.md](r162_task6_all_sta_tsk_sites_and_task2_ge_handler.md) | 15 PASS / 0 FAIL | P1 §1 A 侧 Task6 全部 10 个 sta_tsk(6,*) 启动点审计（90 s，20 运行，并发 6）：stacd=1 仅 0x822A2/0x8A850，stacd=2 仅 0x816D2/0x81AB2/0x8A87E；Task1 Path B 0x816D8 置 [0x45571] bit7=0x80 使 0x81A2C 后备 0x81AB2 被 btsth #8 门跳过；Task2 表项 14 "GE" handler 0x8A838（0x8A850 sta_tsk(6,1)→0x8A87E sta_tsk(6,2)）因 Task2 入口 0x89632 0 命中未调度 |
+| [r163_d582_rearm_and_log_flood_evaluation.md](r163_d582_rearm_and_log_flood_evaluation.md) | 15 PASS / 0 FAIL | P2 `D300_A_D582` 重武装/日志洪泛只读评估（g4b 诊断 + `D300_A_D582=1`，10 s，11 运行 = 9 开 + 2 关对照，并发 4；未改 C/默认 env）：C 模型仅 `pending`、`timer_cb` 不调用 update/timer_mod；固件 vec `0x1D` ISR `0x080C24`→槽 `0x3F050` handler `0xAE08A` state2→`0xAF4A6` 逐事件写 `0x582/0x585=0x10` 并重装槽，`0xAF5E2` 清除块随后被重写；日志 2642–2850 条、`0x080C24` 2660 与日志 1:1、`0xAF568` 2723、`0xAF570` 2680、`0xAF600` 2691、`0xAF612` 2698、`0xAE0FE` 2678、`0xAE11E` 2649；关对照 0 日志/`0x080C24=0`/`0xAF570=4`；有限爆发由固件重武装环维持，非模型自环；诊断边界、非自然打通 |

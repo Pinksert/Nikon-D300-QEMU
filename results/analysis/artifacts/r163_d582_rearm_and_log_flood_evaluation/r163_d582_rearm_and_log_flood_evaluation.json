@@ -1,0 +1,453 @@
+{
+ "s1_model_pending_only": {
+  "ok": true
+ },
+ "s2_isr": {
+  "ok": true
+ },
+ "s3_handler_rearm": {
+  "ok": true
+ },
+ "s4_af4a6_writes": {
+  "ok": true
+ },
+ "s5_af5e2_clear": {
+  "ok": true
+ },
+ "s6_default_off_log": {
+  "ok": true
+ },
+ "runs": {
+  "on_80C24": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 396,
+   "nhits": 2660,
+   "d582_count": 2660,
+   "d582_first": "FR-A-D582: vec 0x1D raised regs[5]=0x11",
+   "hits": [
+    {
+     "steps": 2785976327,
+     "regs": {
+      "0": "0x3f9ed",
+      "4": "0x1",
+      "5": "0x4",
+      "6": "0x2000",
+      "9": "0x4630c",
+      "12": "0x9fb98"
+     }
+    },
+    {
+     "steps": 2785978388,
+     "regs": {
+      "0": "0x3f131",
+      "4": "0x1",
+      "5": "0x4",
+      "6": "0x2000",
+      "9": "0x4630c",
+      "12": "0x3fe90"
+     }
+    }
+   ]
+  },
+  "on_AE0A2": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 396,
+   "nhits": 5284,
+   "d582_count": 2642,
+   "d582_first": "FR-A-D582: vec 0x1D raised regs[5]=0x11",
+   "hits": [
+    {
+     "steps": 2773093567,
+     "regs": {
+      "0": "0x0",
+      "4": "0x0",
+      "5": "0x44c92",
+      "6": "0x44c90",
+      "9": "0x3f050",
+      "12": "0xaf5e2"
+     }
+    },
+    {
+     "steps": 2773094397,
+     "regs": {
+      "0": "0x44c92",
+      "4": "0x0",
+      "5": "0x44c90",
+      "6": "0x2000",
+      "9": "0x3f050",
+      "12": "0xaf5e2"
+     }
+    }
+   ]
+  },
+  "on_AE0FE": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 396,
+   "nhits": 2678,
+   "d582_count": 2678,
+   "d582_first": "FR-A-D582: vec 0x1D raised regs[5]=0x11",
+   "hits": [
+    {
+     "steps": 2765644190,
+     "regs": {
+      "0": "0xae08a",
+      "4": "0x0",
+      "5": "0x44c90",
+      "6": "0x44c90",
+      "9": "0x3f050",
+      "12": "0xaf4a6"
+     }
+    },
+    {
+     "steps": 2765645784,
+     "regs": {
+      "0": "0xae08a",
+      "4": "0x0",
+      "5": "0x44c90",
+      "6": "0x44c90",
+      "9": "0x3f050",
+      "12": "0xaf4a6"
+     }
+    }
+   ]
+  },
+  "on_AE11E": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 398,
+   "nhits": 2649,
+   "d582_count": 2650,
+   "d582_first": "FR-A-D582: vec 0x1D raised regs[5]=0x11",
+   "hits": [
+    {
+     "steps": 2774505432,
+     "regs": {
+      "0": "0x0",
+      "4": "0x0",
+      "5": "0x44c92",
+      "6": "0x2000",
+      "9": "0x3f050",
+      "12": "0x3f050"
+     }
+    },
+    {
+     "steps": 2774508319,
+     "regs": {
+      "0": "0x0",
+      "4": "0x0",
+      "5": "0x44c92",
+      "6": "0x0",
+      "9": "0x3f050",
+      "12": "0x3f050"
+     }
+    }
+   ]
+  },
+  "on_AF568": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 398,
+   "nhits": 2723,
+   "d582_count": 2723,
+   "d582_first": "FR-A-D582: vec 0x1D raised regs[5]=0x11",
+   "hits": [
+    {
+     "steps": 2822626615,
+     "regs": {
+      "0": "0x8026",
+      "4": "0x9026",
+      "5": "0x10",
+      "6": "0x44c90",
+      "9": "0x44cde",
+      "12": "0x582"
+     }
+    },
+    {
+     "steps": 2822628616,
+     "regs": {
+      "0": "0x8026",
+      "4": "0x9026",
+      "5": "0x10",
+      "6": "0x44c90",
+      "9": "0x44cde",
+      "12": "0x582"
+     }
+    }
+   ]
+  },
+  "on_AF570": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 398,
+   "nhits": 2680,
+   "d582_count": 2680,
+   "d582_first": "FR-A-D582: vec 0x1D raised regs[5]=0x11",
+   "hits": [
+    {
+     "steps": 2858742489,
+     "regs": {
+      "0": "0x10",
+      "4": "0x9026",
+      "5": "0x10",
+      "6": "0x44c90",
+      "9": "0x44cde",
+      "12": "0x585"
+     }
+    },
+    {
+     "steps": 2858744391,
+     "regs": {
+      "0": "0x10",
+      "4": "0x9026",
+      "5": "0x10",
+      "6": "0x44c90",
+      "9": "0x44cde",
+      "12": "0x585"
+     }
+    }
+   ]
+  },
+  "on_AF600": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 396,
+   "nhits": 2691,
+   "d582_count": 2691,
+   "d582_first": "FR-A-D582: vec 0x1D raised regs[5]=0x11",
+   "hits": [
+    {
+     "steps": 2827088654,
+     "regs": {
+      "0": "0x0",
+      "4": "0x0",
+      "5": "0x44c92",
+      "6": "0x2000",
+      "9": "0x3f050",
+      "12": "0x585"
+     }
+    },
+    {
+     "steps": 2827090405,
+     "regs": {
+      "0": "0x0",
+      "4": "0x0",
+      "5": "0x44c92",
+      "6": "0x2000",
+      "9": "0x3f050",
+      "12": "0x585"
+     }
+    }
+   ]
+  },
+  "on_AF612": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 398,
+   "nhits": 2698,
+   "d582_count": 2698,
+   "d582_first": "FR-A-D582: vec 0x1D raised regs[5]=0x11",
+   "hits": [
+    {
+     "steps": 2784496497,
+     "regs": {
+      "0": "0x0",
+      "4": "0x0",
+      "5": "0x44c92",
+      "6": "0x2000",
+      "9": "0x3f050",
+      "12": "0x3f050"
+     }
+    },
+    {
+     "steps": 2784498503,
+     "regs": {
+      "0": "0x0",
+      "4": "0x0",
+      "5": "0x44c92",
+      "6": "0x2000",
+      "9": "0x3f050",
+      "12": "0x3f050"
+     }
+    }
+   ]
+  },
+  "on_A7FC6": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 396,
+   "nhits": 1,
+   "d582_count": 2850,
+   "d582_first": "FR-A-D582: vec 0x1D raised regs[5]=0x11",
+   "hits": [
+    {
+     "steps": 146402271,
+     "regs": {
+      "0": "0xb1",
+      "4": "0x467bc",
+      "5": "0x4",
+      "6": "0x780",
+      "9": "0x6",
+      "12": "0xffffffd2"
+     }
+    }
+   ]
+  },
+  "off_80C24": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 398,
+   "nhits": 0,
+   "d582_count": 0,
+   "d582_first": null,
+   "hits": []
+  },
+  "off_AF570": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 396,
+   "nhits": 4,
+   "d582_count": 0,
+   "d582_first": null,
+   "hits": [
+    {
+     "steps": 2907245441,
+     "regs": {
+      "0": "0x10",
+      "4": "0x9026",
+      "5": "0x10",
+      "6": "0x44c90",
+      "9": "0x44cde",
+      "12": "0x585"
+     }
+    },
+    {
+     "steps": 2999030210,
+     "regs": {
+      "0": "0x10",
+      "4": "0x9026",
+      "5": "0x10",
+      "6": "0x44c90",
+      "9": "0x44cde",
+      "12": "0x585"
+     }
+    }
+   ]
+  }
+ },
+ "d0_phase": {
+  "ok": true,
+  "bad": []
+ },
+ "on_isr": {
+  "hits": 2660,
+  "d582": 2660
+ },
+ "handler_state2": {
+  "hits": 2678,
+  "d582": 2678
+ },
+ "rearm_writes": {
+  "AF568": 2723,
+  "AF570": 2680
+ },
+ "clear_block": {
+  "AF600": 2691,
+  "AF612": 2698
+ },
+ "handler_state3": {
+  "hits": 2649,
+  "d582": 2650
+ },
+ "task6_wait": {
+  "hits": 1,
+  "d582": 2850
+ },
+ "off_control": {
+  "80C24": 0,
+  "AF570": 4,
+  "d582_80C24": 0,
+  "d582_AF570": 0
+ },
+ "checks": [
+  {
+   "name": "静态 S1：C 模型 D300AD582 只有 pending、无 fired/armed 锁存；timer_cb 清 pending、置 regs[5] bit0、fr_request_irq(0x1D,0x10) 并打 LOG_UNIMP 'FR-A-D582'，不调用 update/timer_mod；update 仅在写寄存器时按 trig=(regs[3]&3==3 && regs[5]&0x10) 且 !pending 时单次 timer_mod(+200000ns)，!trig 时删 timer，且仅在 regs[5] bit0=0 时 cancel IRQ",
+   "pass": true,
+   "detail": "{\"cb\": \"static void d300_a_d582_timer_cb(void *opaque)\\n{\\n    D300AD582 *d = opaque;\\n    d->pending = 0;\\n    d->regs[5] |= 0x01u;\\n    if (d->env) {\\n        fr_request_irq(d->env, 0x1D, 0x10);\\n    }\\n    qemu_log_mask(LOG_UNIMP, \\\"FR-A-D582: vec 0x1D raised regs[5]=0x%02x\\\\n\\\", d->regs[5]);\\n}\", \"update\": \"static void d300_a_d582_update(D300AD582 *d)\\n{\\n    bool trig = ((d->regs[3] & 0x03u) == 0x03u) && (d->regs[5] & 0x10u);\\n    if (trig && !d->pending) {\\n        d->pending = 1;\\n        timer_mod(d->timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 200000LL);\\n    } else if (!trig) {\\n        if (d->pending) {\\n            timer_del(d->timer);\\n            d->pending = 0;\\n        }\\n        if (d->env && !(d->regs[5] & 0x01u)) {\\n            fr_cancel_irq(d->env, 0x1D);\\n        }\\n    }\\n}\"}"
+  },
+  {
+   "name": "静态 S2：vec 0x1D ISR 0x080C24 取槽地址 0x3F050，0x080C32/0x080C36 清 [0x585] bit0，槽非空时 0x080C40 call 槽、否则 0x080C3C beq 跳过到 0x080C44 call 0x081336(ret)",
+   "pass": true,
+   "detail": "{\"0x80c2e\": \"ldi:20\", \"0x80c32\": \"ldi:20\", \"0x80c36\": \"bandl\", \"0x80c3c\": \"beq\", \"0x80c40\": \"call\", \"0x80c44\": \"call\"}"
+  },
+  {
+   "name": "静态 S3：槽 handler 0x0AE08A 先 0xAE098 call 0xAF476、0xAE09E/0xAE0A2 call:d 0xAF5E2；读 [0x44C90] 高 nibble，==2 支路（0xAE0AE cmp #2、0xAE0B0 bne→0xAE104）在 0xAE0F6 装 0xAE08A 到 r0、0xAE0FA 调 0xAF4A6 后于 0xAE100 把 0xAE08A 写回槽 0x3F050",
+   "pass": true,
+   "detail": "{\"pcs\": {\"0xae08a\": \"stm1\", \"0xae098\": \"ldi:20\", \"0xae09e\": \"ldi:20\", \"0xae0a2\": \"call:d\", \"0xae0ae\": \"cmp\", \"0xae0f6\": \"ldi:20\", \"0xae0fa\": \"ldi:20\", \"0xae0fe\": \"call:d\", \"0xae100\": \"st\"}}"
+  },
+  {
+   "name": "静态 S4：0xAF4A6 入口 0xAF4B8..0xAF4C6 把 [0x44C90] 高 nibble 写 0x30（→2→3 路径）；0xAF558..0xAF570 写 [0x582]=16 位值、[0x585]=0x10；0xAF5CC/0xAF5D0 置 [0x583] bit0 并 0xAF5D8 call 0xAF372",
+   "pass": true,
+   "detail": "{\"pcs\": {\"0xaf4a8\": \"ldi:20\", \"0xaf4b8\": \"ldub\", \"0xaf4c2\": \"ldi:8\", \"0xaf558\": \"ldi:20\", \"0xaf564\": \"ldi:20\", \"0xaf568\": \"sth\", \"0xaf56c\": \"ldi:20\", \"0xaf570\": \"stb\", \"0xaf5cc\": \"ldi:20\", \"0xaf5d0\": \"borl\"}}"
+  },
+  {
+   "name": "静态 S5：0xAF5E2 对 [0x44C92] 做 btstl #1（0xAF5F0），0xAF5F2 beq 跳过清除到 0xAF614；成立时走 0xAF5FA/0xAF5FE 清 0x582=0、0xAF600/0xAF604 清 0x585=0、0xAF60E/0xAF612 清槽 0x3F050=0；该清除块并不终止 handler 的 state2 重装支路",
+   "pass": true,
+   "detail": "{\"pcs\": {\"0xaf5e2\": \"ldi:20\", \"0xaf5f0\": \"btstl\", \"0xaf5f2\": \"beq\", \"0xaf5fa\": \"ldi:20\", \"0xaf600\": \"ldi:20\", \"0xaf60e\": \"ldi:20\", \"0xaf612\": \"st\", \"0xaf614\": \"cmp\"}}"
+  },
+  {
+   "name": "静态 S6：器件仅在 d300_env_on(\"D300_A_D582\") 时实例化（默认关），bridge 中无 D300_A_D582 注入；FR-A-D582 日志仅来自 timer_cb 的逐事件 LOG_UNIMP，无速率限制",
+   "pass": true,
+   "detail": "{\"source\": \"qemu-fr/hw/fr/nikon_d300.c\"}"
+  },
+  {
+   "name": "动态 D0：11 个 10 s 运行（9 个 D582 开 + 2 个 D582 关对照，并发 4）全部 phase=spi、error=None",
+   "pass": true,
+   "detail": "{\"bad\": []}"
+  },
+  {
+   "name": "动态 D1：D582 开时 vec 0x1D ISR 0x080C24 命中数与 FR-A-D582 日志数均在 500–6000 且 1:1 一致（±2%）→ 每次 timer 回调恰好一次 vec 0x1D ISR，日志洪泛即逐 timer 回调打印",
+   "pass": true,
+   "detail": "{\"80C24\": 2660, \"d582\": 2660}"
+  },
+  {
+   "name": "动态 D2：D582 开时 handler state2 支路 0xAE0FE（call:d 0xAF4A6）命中数与日志数同量级（±15%）→ 每次 ISR 期间固件都进入重武装调用支路",
+   "pass": true,
+   "detail": "{\"hits\": 2678, \"d582\": 2678}"
+  },
+  {
+   "name": "动态 D3：0xAF4A6 内重武装写点 0xAF568（[0x582] sth）与 0xAF570（[0x585]←0x10）各 ≥500 且与日志数 ±15% → 固件在每个事件周期重新写入 D582 触发寄存器",
+   "pass": true,
+   "detail": "{\"AF568\": 2723, \"AF568_d582\": 2723, \"AF570\": 2680, \"AF570_d582\": 2680}"
+  },
+  {
+   "name": "动态 D4：0xAF5E2 清除块 0xAF600（[0x585]←0）与 0xAF612（槽 [0x3F050]←0）各 ≥500 且与日志数 ±15% → 清除块几乎每个事件都执行，但随后被 state2 支路重新写回，未终止本轮循环",
+   "pass": true,
+   "detail": "{\"AF600\": 2691, \"AF600_d582\": 2691, \"AF612\": 2698, \"AF612_d582\": 2698}"
+  },
+  {
+   "name": "动态 D5：state3 支路 0xAE11E（0xAE10C..0xAE11A 置 [0x44C90] 高 nibble 后清槽）也 ≥500 且与日志数 ±15% → 高 nibble 3 支路与 state2 重装支路在事件流中并存，单看槽清除点不能作为洪泛终止条件",
+   "pass": true,
+   "detail": "{\"AE11E\": 2649, \"d582\": 2650}"
+  },
+  {
+   "name": "动态 D6：同一 D582 开配置下 Task6 case1 等待点 0xA7FC6 恰 1 次，而日志 ≥500 → D582 洪泛发生在 Task6 单次等待期间的主线/中断活动内，不是 Task6 循环造成的",
+   "pass": true,
+   "detail": "{\"A7FC6\": 1, \"d582\": 2850}"
+  },
+  {
+   "name": "动态 D7：D582 关对照（其余 g4b/env 不变）0x80C24=0、日志=0、0xAF570 只有 ≤16 次基线写入（远小于开启时的数千次）→ 器件默认关零中断影响；D582 器件把 0xAF4A6 的少量基线写放大为自持重武装环",
+   "pass": true,
+   "detail": "{\"80C24\": 0, \"AF570\": 4, \"d582_80C24\": 0, \"d582_AF570\": 0}"
+  },
+  {
+   "name": "汇总：Round 163 静态 6 + 动态 8（D0..D7）= 14 项检查全部执行，且 0 FAIL",
+   "pass": true,
+   "detail": "{\"passed\": 14, \"failed\": 0}"
+  }
+ ],
+ "passed": 15,
+ "failed": 0
+}
