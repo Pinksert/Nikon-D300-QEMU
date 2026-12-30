@@ -52,6 +52,7 @@
 
 typedef struct D300Dim {
     MemoryRegion dicr_iomem;    /* 0x44   DICR */
+    MemoryRegion dicr38_iomem;  /* 0x38   DICR alias (default off) */
     MemoryRegion icr23_iomem;   /* 0x457  ICR23 */
     MemoryRegion icr47_iomem;   /* 0x46F  ICR47 */
     MemoryRegion ios_iomem;     /* 0xC03  IOS[0] */
@@ -60,6 +61,7 @@ typedef struct D300Dim {
     uint8_t icr23;              /* 默认级别源 */
     uint8_t icr47;              /* REALOS 兼容级别源 */
     uint8_t ios0;               /* IOS[0] */
+    bool alias38;               /* D300_A_DIM_ALIAS38=1: map MB91460 0x38 alias */
     uint32_t raises;
     uint32_t clears;
     uint32_t rejects;           /* 级别 31=禁用时未投递 */
@@ -396,12 +398,61 @@ static void d300_dim_selftest(D300Dim *s)
     d300_dim_reset(s);
 }
 
+/* Round 167: real-MMIO self-test for the optional MB91460 0x38 DICR alias.
+ * Requires both D300_A_DIM=1 and D300_A_DIM_ALIAS38=1.  Writes 1 through
+ * 0x38 and reads it back through 0x44, then clears through 0x44 and reads
+ * through 0x38: proves both directions reach the same DICR state. */
+static void d300_dim_alias_selftest(D300Dim *s)
+{
+    uint8_t one = 1, zero = 0, r44 = 0xEE, r38 = 0xEE;
+    MemTxResult w0, w1, rd0, rd1;
+
+    if (!s->alias38) {
+        return;
+    }
+    w0 = address_space_write(&address_space_memory, D300_DIM_DICR,
+                             MEMTXATTRS_UNSPECIFIED, &zero, 1);
+    w1 = address_space_write(&address_space_memory, D300_DIM_DICR38,
+                             MEMTXATTRS_UNSPECIFIED, &one, 1);
+    rd0 = address_space_read(&address_space_memory, D300_DIM_DICR,
+                             MEMTXATTRS_UNSPECIFIED, &r44, 1);
+    rd1 = address_space_read(&address_space_memory, D300_DIM_DICR38,
+                             MEMTXATTRS_UNSPECIFIED, &r38, 1);
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-DIM-ALIAS: ALIAS38-ON write38=0x01 read44=0x%02x "
+                  "read38=0x%02x tx=%d/%d/%d/%d %s\n",
+                  r44, r38,
+                  w0 == MEMTX_OK, w1 == MEMTX_OK,
+                  rd0 == MEMTX_OK, rd1 == MEMTX_OK,
+                  (r44 == 1 && r38 == 1) ? "PASS" : "FAIL");
+
+    w0 = address_space_write(&address_space_memory, D300_DIM_DICR,
+                             MEMTXATTRS_UNSPECIFIED, &zero, 1);
+    r44 = r38 = 0xEE;
+    rd0 = address_space_read(&address_space_memory, D300_DIM_DICR,
+                             MEMTXATTRS_UNSPECIFIED, &r44, 1);
+    rd1 = address_space_read(&address_space_memory, D300_DIM_DICR38,
+                             MEMTXATTRS_UNSPECIFIED, &r38, 1);
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-DIM-ALIAS: ALIAS38-ON write44=0x00 read44=0x%02x "
+                  "read38=0x%02x tx=%d/%d/%d %s\n",
+                  r44, r38,
+                  w0 == MEMTX_OK, rd0 == MEMTX_OK, rd1 == MEMTX_OK,
+                  (r44 == 0 && r38 == 0) ? "PASS" : "FAIL");
+    s->dlyi = 0;
+    if (s->env) {
+        fr_cancel_irq(s->env, D300_DIM_VEC);
+    }
+}
+
 void d300_add_dim(MachineState *machine, CPUArchState *env)
 {
     D300Dim *s = g_new0(D300Dim, 1);
     const char *st = getenv("D300_A_DIM_SELFTEST");
+    const char *al = getenv("D300_A_DIM_ALIAS38");
 
     s->env = env;
+    s->alias38 = (al && al[0] == '1');
     d300_dim_reset(s);
     qemu_register_reset(d300_dim_reset, s);
 
@@ -409,6 +460,12 @@ void d300_add_dim(MachineState *machine, CPUArchState *env)
                           "d300-a.dim.dicr", 1);
     memory_region_add_subregion_overlap(get_system_memory(), D300_DIM_DICR,
                                         &s->dicr_iomem, 2);
+    if (s->alias38) {
+        memory_region_init_io(&s->dicr38_iomem, NULL, &d300_dim_byte_ops, s,
+                              "d300-a.dim.dicr38", 1);
+        memory_region_add_subregion_overlap(get_system_memory(), D300_DIM_DICR38,
+                                            &s->dicr38_iomem, 2);
+    }
     memory_region_init_io(&s->icr23_iomem, NULL, &d300_dim_icr23_ops, s,
                           "d300-a.dim.icr23", 1);
     memory_region_add_subregion_overlap(get_system_memory(), D300_DIM_ICR23,
@@ -428,7 +485,14 @@ void d300_add_dim(MachineState *machine, CPUArchState *env)
                   "Module，默认关）已建模\n",
                   D300_DIM_DICR, D300_DIM_ICR23, D300_DIM_ICR47,
                   D300_DIM_IOS, (unsigned)D300_DIM_VEC);
+    if (s->alias38) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-DIM: alias DICR38(0x%03x) mapped "
+                      "(D300_A_DIM_ALIAS38=1, MB91460 Ch.27 address alias)\n",
+                      D300_DIM_DICR38);
+    }
     if (st && st[0] == '1') {
         d300_dim_selftest(s);
+        d300_dim_alias_selftest(s);
     }
 }

@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-30） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 321 篇（含本 README；专题报告 320 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 322 篇（含本 README；专题报告 321 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r166_*` 子目录） | 220 个目录 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r167_*` 子目录） | 221 个目录 |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -686,3 +686,4 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r164_d582_log_quiet_observability.md](r164_d582_log_quiet_observability.md) | 8 PASS / 0 FAIL | P2 可观测性 `D300_A_D582` 日志降噪开关（默认关 `D300_A_D582_LOG_QUIET=1`，须配 `D300_A_D582=1`）：`D300AD582` 新增 `bool log_quiet`，仅 `timer_cb` 的 `FR-A-D582` `LOG_UNIMP` 被 `if (!d->log_quiet)` 包裹，触发/定时器/IRQ/寄存器语义零改动；10 s 三组对照（`D300_A_D582=1`+g4b+reglog `0x080C24` cap=8000，并发 3，全部 `phase=spi`/`error=None`）：默认日志 3118/ISR 3118、`QUIET=1` 日志 0/ISR 3180、`QUIET=0` 日志 3127/ISR 3127；仅精确值 1 生效，只抑制日志不改语义；中英文 env 文档已同步；R163 回归 15 PASS / 0 FAIL；边界：仅降噪日志、不改变 P1 结论、非自然打通 |
 | [r165_task6_case1_vec25_vec11_wake_sources.md](r165_task6_case1_vec25_vec11_wake_sources.md) | 15 PASS / 0 FAIL | P1 Task6 case1 `0xA7FC6 wai_flg(4,0x780,2)` 唤醒候选只读取证（无 C/H 改动、无新增默认开关）：Task6 `0xA7F52 call 0xA81A6` 注册 vec `0x25` 槽 `[0x3F07C]=0xA93AE`（`set_flg(4,0x400)`@`0xA9444`）与 vec `0x11` 槽 `[0x3F020]=0xA9560`（无 `set_flg`）；90 s baseline 两向量与槽回调全 0，`stw` 证实槽唯一非零写者 `0xA8220`/`0xA822A`；既有默认关 `D300_TIMER2_VEC=0x25` 单次诊断反事实下 `0x80DDA→0xA93AE→0xA9444` 并唤醒 `0xA7FC8`（`r5=4/r6=0x780/r7=2`），`D300_TIMER2_VEC=0x11` 下 `0xA9560` 不置位、`0xA7FC8=0`；17 个 90 s 运行（并发 6，全部 `phase=spi`/`error=None`）；边界：定时器诊断注入非自然事件源、`0x11`/`0x25` 真实硬件源未定位、非自然打通 |
 | [r166_a_vec25_source_identity.md](r166_a_vec25_source_identity.md) | 14 PASS / 0 FAIL | P1 A 侧 vec `0x25` 来源收敛只读取证（无 C/H 改动、无新增默认开关）：A 固件仅初始化 48 个 ICR（0x440..0x46F），ICR21(`0x455`, vec`0x25`)=`0x1A`（与 UART1/3 同级）；A 槽 `[0xFFF68]=0x80DDA` 与 B3000111 同号 `[0xEFF68]=0x042AD2` 不同源；`0xA93AE` 无外设 MMIO 立即数，只访问低页 `[0x560]`（全镜像 5 处 `ldi:20` 引用）与 Task6 队列 `0x4561C..0x45658`；`d300_add_dispdone` 仅接在 `d300_b_init`，A 侧 `D300_DISP_DONE_IRQ=1` 90 s 仍 0 vec25；5 个 90 s 运行（并发 5，全部 `phase=spi`/`error=None`）：baseline `0x80DDA=0`，`stw [0x560]` 仅 `0xA822E→0x80`/`0xA8234→0`，`D300_TIMER2_VEC=0x25` 注入下 `0x80DDA=1`、队列新增 3 条消费写；边界：定时器诊断注入非自然硬件源、A vec`0x25` 真实源未定位、非自然打通 |
+| [r167_dim_alias38.md](r167_dim_alias38.md) | 12 PASS / 0 FAIL | FR60 DIM DICR `0x38` 默认关别名（`D300_A_DIM_ALIAS38=1`）真实 MMIO 两向回环、自然路径与反事实 | P2 §4 |

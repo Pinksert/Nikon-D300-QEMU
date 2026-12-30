@@ -23,6 +23,8 @@
  * 默认不建，逐字节零改动。
  */
 #define D300_DIM_DICR  0x00000044
+/* Round 167: MB91460 Ch.27 alternate DICR address, default-off alias. */
+#define D300_DIM_DICR38 0x00000038U
 #define D300_DIM_ICR23 0x00000457
 #define D300_DIM_ICR47 0x0000046F
 #define D300_DIM_IOS   0x00000C03

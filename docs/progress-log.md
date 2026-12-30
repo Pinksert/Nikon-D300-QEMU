@@ -1497,3 +1497,13 @@
 - **探针/产物**：`qemu-fr/tools/probe_r166_a_vec25_source_identity.py` **14 PASS / 0 FAIL**（静态 7 + 动态 6 + 汇总 1）；工件 `results/analysis/artifacts/r166_a_vec25_source_identity/r166_a_vec25_source_identity.json`；报告 `results/analysis/r166_a_vec25_source_identity.md`。
 - **文档同步**：六份文档更新至 Round 166（330 探针 / 320 报告 / 220 产物目录 / `r3_*`–`r166_*` / progress-log 2–166）。
 - **快速验证**：构建 PASS（未改 C）；`--spi-selftest` 30/30；`--spi-duplex` PASS；`probe_acpu_uarts` 7/7；`audit_assertions` PASS（工具实测 331 个探针文件 / 330 已纳入提交 / 77 WARN）；`audit_boundaries` 596/264/87；上传规则 normal/head PASS。未跑全量 `gate_all.sh`。
+
+## Round 167（2026-12-30，P2）FR60 DIM DICR 0x38 默认关别名（`D300_A_DIM_ALIAS38=1`）真实 MMIO 双向一致性
+
+- **选点**：承接 Round 74 遗留边界——MB91460 Ch.27 将 DICR 列在 `0x38`，而 FR60 Hardware Manual Ch.11 与 D300 固件实测为 `0x44`；本轮把 `0x38` 别名落成默认关模型选项。
+- **代码改动**：`qemu-fr/hw/fr/d300_dim.h` 新增 `D300_DIM_DICR38 0x00000038U`；`d300_dim.c` 的 `D300Dim` 增加 `dicr38_iomem`/`alias38`，仅 `D300_A_DIM_ALIAS38=1` 且 `D300_A_DIM=1` 时把同一 `d300_dim_byte_ops` 挂到 `0x38`，与 `0x44` 共享状态/级别/IRQ；新增 `d300_dim_alias_selftest` 经真实 `address_space_write/read` 两向回环输出 `FR-DIM-ALIAS`。同步 `qemu-fr/docs/device-env-vars.md`/`.en.md`。
+- **探针/产物**：`qemu-fr/tools/probe_r167_dim_alias38.py` **12 PASS / 0 FAIL**（静态 7 + 动态 5）；工件 `results/analysis/artifacts/r167_dim_alias38/r167_dim_alias38.json`；报告 `results/analysis/r167_dim_alias38.md`。
+- **动态**：别名开自检：`write38=0x01→read44=0x01/read38=0x01` 与 `write44=0x00→read44=0x00/read38=0x00` 两行 PASS，启动日志 `alias DICR38(0x038) mapped`，原 12 条 `FR-DIM-TEST` 全 PASS；别名未设反事实 0 条 `FR-DIM-ALIAS` 且原 12 条仍 PASS；自然固件 `D300_A_DIM=1+IOS=1+ALIAS38=1` 仍只写 `0x44`（raise level=30/ICR47=0x1E，随后 clear）；仅开 `ALIAS38=1` 不开 `D300_A_DIM` 时 0 条 `FR-DIM` 行。
+- **结论/边界**：`0x38` 别名默认可选、与 `0x44` 同状态；未设时逐字节零改动，`probe_r74_dim.py` 23 PASS / 0 FAIL 回归不变。属 P2 §4 外设细节模型项；不改变 D300 固件自然走 `0x44` 的事实，不代表 P1 自然双固件联动打通。
+- **文档同步**：六份文档更新至 Round 167（331 探针 / 321 报告 / 221 产物目录 / `r3_*`–`r167_*` / progress-log 2–167）。
+- **快速验证**：`bash qemu-fr/tools/wsl_build.sh` 构建 PASS（-Werror）；`probe_r74_dim.py` 23/23；`--spi-selftest` 30/30；`--spi-duplex` PASS；`probe_acpu_uarts` 7/7；`audit_assertions` PASS（工具实测 332 探针文件 / 331 已纳入提交 / 77 WARN）；`audit_boundaries` 597/265/87；文档相对链接 0 broken；`check_upload_rules.py` normal/head PASS。未跑全量 `gate_all.sh`。
