@@ -1,6 +1,6 @@
 # 进展日志（Round 223 起）
 
-> 当前活跃逐轮进展日志，只保留最近约 11 轮。历史归档（原文逐字保留、仅调整相对链接前缀）见 [`docs/README.md`](README.md) 归档表：
+> 当前活跃逐轮进展日志，只保留最近约 11–12 轮。历史归档（原文逐字保留、仅调整相对链接前缀）见 [`docs/README.md`](README.md) 归档表：
 > - Round 2–170：[`archive/progress-log-r27-r170.md`](archive/progress-log-r27-r170.md)
 > - Round 171–180：[`archive/progress-log-r171-r180.md`](archive/progress-log-r171-r180.md)
 > - Round 181–222（含构建基线锁定与 CI 里程碑）：[`archive/progress-log-r181-r222.md`](archive/progress-log-r181-r222.md)
@@ -88,3 +88,10 @@
 - **活跃日志分层**：`docs/progress-log.md` 91.6 KB / 52 个 Round 段 → 仅保留 R223–R233（11 轮）及尾部工程整理记录，R181–R222（含 CI 锁定段）逐字迁至 [`archive/progress-log-r181-r222.md`](archive/progress-log-r181-r222.md) 并同步标题与归档指针；`docs/README.md` 补齐 R171–R180、R181–R222 归档条目。
 - **逐轮报告索引去重归位**：合并原 `round-index-r199-r209`/`r210-r222`/`r214-r219` 三个区间错位、互有重复的碎片文件与主索引尾部散置行为单一 `results/analysis/round-index-r199-r222.md`（R199–R222 共 24 行升序、行文本保留），主索引新增独立「逐轮报告索引与最近速查」小节并修复 R232/R224 两行粘连成一行（`||`）的表格错误，补齐 R213/R229 孤儿索引链接，实现主索引+逐轮索引对全部 386 篇报告的 100% 覆盖。
 - **规范与计数同步**：`DOCUMENTATION_GUIDE.md` 与 `KNOWN_ISSUES.md` §六中过时的 `check_upload_rules.py --mode normal` 更正为默认 `pending`（`argparse` 仅接受 `pending`/`head`）；同步 `results/README.md`（386 篇报告、`r3_*`–`r233_*`）、`qemu-fr/docs/README.md`（基线日期/Round 233、2343/9177 行与章节范围）与中英 README。
+
+## Round 234（2026-12-31，P1 §1 Task 1 `0x81490` 邮箱唤醒返回勘误与 `0x81622` 新卡点）
+- **选点**：承接用户 R225 遗留静态闭包（`flag3.0x2000` 唯一经 Task 5 邮箱转发）与两组 40 s `reglog` 实测（`0x0A63E2` 晚步执行后回邮箱），在标准底座多点采样 `0x0A63E2` 之后到 `0x81366`/`0x8199A` 的精确断点。
+- **静态核验**：全镜像 213 处 `set_flg`（`0xD0`）0 处字面量 `(3,0x2000)`，`r4=3` 仅 `0xA63AC`/`0xA63E2`（`lduh [0x3FE48+0xE]`），`r4=2` 恰 6 处；15 处 `0xC1` 仅 `0x8179C` 带 `0x2000`。补充 `0x81760` 直接 `call` 调用点有 **2 处**（`0x8147C` 与 `0x81DAC`），共用唯一 `0x8179C`。`0x81400` 内部共 **10 处 `wai_flg`**，第 5 处 `0x81622` 为 `wai_flg(4,0x2000,2)`（非 flag9）。
+- **动态**：`probe_r234_task5_mailbox1_flag3_wakeup_downstream.py` **14 PASS / 0 FAIL**（静态 6 + 动态 8，7 组运行全 `phase=spi`/`error=None`）。同运行 `0x8179C`（步 `45,241`）→ `0x0A63E2`（步 `4,132,206,063`，`r4=3,r5=0x2000`）→ 返回后 `0x81492`（步 `4,132,206,444`，+381 步，`r0=0x2000`）；`t5gate40` 复现 `0xA63AC=0`/`0xA6358=1`/`0xA6324=2`；`mid40` `0x8149C`/`0x81516`/`0x8157E` 各 1 次递增。
+- **新卡点**：`pin_block40` 同运行 `0x81622` 入口=1（`r5=4,r6=0x2000,r7=2`）而返回 `0x81624`=0、汇合后继 `0x81680`=0；`down40`/`ext60down`（60 s）`0x8173C`/`0x81362`/`0x8199A` 全 0；`short5s`（5 s 标准旋钮）证 `0x81490`→`0x81492` 阻塞 >3.9e9 步后唤醒而同运行 `0x81624`=0。
+- **结论/边界**：勘误 R225「`0x81490` 40 s 未返回」（其挂 `int` PC 只测进入）；阻塞下移到 `0x81622 wai_flg(4,0x2000,2)`，`flag4.0x2000` 7 处字面量写者（`0xA6AFC` 等）上游待证；纯只读未伪造 flag/IRQ/stacd，P1 仍 OPEN，未跑全量 `gate_all.sh`。见 [`r234_task5_mailbox1_flag3_wakeup_downstream.md`](../results/analysis/r234_task5_mailbox1_flag3_wakeup_downstream.md)。
