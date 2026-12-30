@@ -456,6 +456,9 @@ static void fr_tr_translate_insn(DisasContextBase *dcbase, CPUState *cs)
     if (unlikely(ctx->env->reglog_on_pc2 != 0 && pc == ctx->env->reglog_on_pc2)) {
         gen_helper_fr_reglog(tcg_env, tcg_constant_i32(pc));
     }
+    if (unlikely(ctx->env->reglog_on_pc3 != 0 && pc == ctx->env->reglog_on_pc3)) {
+        gen_helper_fr_reglog(tcg_env, tcg_constant_i32(pc));
+    }
     if (unlikely(ctx->env->poke_on_pc != 0 && pc == ctx->env->poke_on_pc)) {
         gen_helper_fr_poke(tcg_env, tcg_constant_i32(pc));
     }

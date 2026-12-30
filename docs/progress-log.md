@@ -1649,6 +1649,16 @@
 - **结论/边界**：纠正 R153「三个投递分支」为五个并列 `wai_flg` 等待者，排除 AND 共现假设；flag10 OR 等待由 `0xAF648` 3/3 自然满足而 writer1 `0xADEE8` 仍 0，故自然阻塞收敛为 `[0x44C92]` bit7 / `[0x3F3FE]` bit1 与 `0xADEDA` 检查点时序重合及下游 bit6/bit1 自然写者。未改 C/H/默认 env、无 poke 或合成 flag/IRQ，底座含 g4b 诊断，非自然打通，未跑全量 `gate_all.sh`。
 - **快速验证**：`audit_assertions.py qemu-fr/tools` PASS（348 探针文件 / 348 已提交 / 0 FAIL / 76 WARN）；`audit_boundaries.py` env_total=643/device_vars=272/undocumented_device=33；`check_upload_rules.py --mode normal/head` PASS。
 
+## Round 184（2026-12-30，P1 §1）：writer1 门字节 `[0x44C90]` bit1 无自然写者与三门并行采样
+
+- **选点**：承接 R183 遗留的 writer1 下游门字节 `[0x44C92]` bit6 / `[0x44C90]` bit1 / `[0x3F0EA]` bit1 与 `0xAF648` 长窗内门时序，逐级解码 writer1 完整门链并分别监视三个门字节。
+- **代码/文档（默认关）**：新增第三寄存器采样属性 `fr-cpu.reglog-on-pc3`：`qemu-fr/target/fr/cpu.h` 增 `reglog_on_pc3`，`cpu.c` 增默认 0 属性，`translate.c` 增第三同形钩子（默认 0 不生成额外 TCG），`helper.c` 注释同步；`qemu-fr/docs/realos-dispatch.md` §52.1/§100 与 `qemu-fr/docs/code-review-handover.md` 同步 Round 184。
+- **探针/产物**：`qemu-fr/tools/probe_r184_writer1_gate_bit1_44c90_audit.py` **14 PASS / 0 FAIL**（静态 7 + 动态 6 + 汇总 1），工件 `results/analysis/artifacts/r184_writer1_gate_bit1_44c90_audit/r184_writer1_gate_bit1_44c90_audit.json`，报告 [`r184_writer1_gate_bit1_44c90_audit.md`](../results/analysis/r184_writer1_gate_bit1_44c90_audit.md)。
+- **静态取证**：门链解码 `0xADED0 btsth u4=8`（`[0x44C92]` bit7）→ `0xADEDA/0xADEDE btstl u4=2`（`[0x3F3FE]` bit1）→ `0xADEE8/0xADEF6 wai_flg(10,0x4400,2)` → `0xADEFE btsth u4=4`（`[0x44C92]` bit6）→ `0xADF36 btstl u4=2`（`[0x44C90]` bit1）→ `0xADF80 btstl u4=2`（`[0x3F0EA]` bit1）。`[0x44C90]` 两类 `stb` 与直接 RMW 闭包均不置 bit1（`0xAF43E borl 2` 经 `0xAF43C add 2` 实作用于 `0x44C92`）；`[0x3F3FE]` bit1 静态 setter `0xAF376`/`0xAF76A` 存在；纯函数闭包与反事实证 bit1 恒 0 且非恒真。
+- **动态（60 s × 3，并发 3，g4b + D582/DMA208 延迟底座，全 `phase=spi`/`error=None`，`b_count=856–858`）**：Run A 监视 `0x44C90` 16,170 笔写入全部 bit1=0（检查点 `0x60`）；Run B `0x44C92` bit7 置位 2,499 次、检查点 `0xC0`；Run C `0x3F3FE` 3,832 笔写入但 bit1 置位 0、检查点 bit1=0；3/3 命中 `0xADEDA`/`0xADEDE`、`0xADEE8` 0 命中。默认关 5 s `FR: REG=0`/`FR-STW=0`；仅挂 `reglog-on-pc3=0x80518` 输出 8 条 `pc=0x00080518`。
+- **结论/边界**：writer1 自然阻塞分两层——（1）`0xADEDA` 处 `[0x3F3FE]` bit1 为 0（本次 3/3 未置位）无法到达 `0xADEE8`；（2）下游 `[0x44C90]` bit1 静态无置位写者、运行期恒 0，`0xADF36` 不可通过、`0xADFC2` 不可达。底座含 g4b 诊断与 B 合成 tick，非自然双固件打通，未伪造 RAM/IRQ/flag，未跑全量 `gate_all.sh`。
+- **快速验证**：`wsl_build.sh` `-Werror` PASS；`--spi-selftest` 30/30 PASS；`--spi-duplex` PASS；`probe_acpu_uarts.py` 7/7 PASS；`probe_r183_writer1_flag10_4400_or_wait.py` 9 PASS / 0 FAIL；`audit_assertions.py` PASS（350 探针 / 0 FAIL / 76 WARN）；`audit_boundaries.py` env_total=648/device_vars=277/undocumented_device=32；`check_upload_rules.py` 两条规定 PASS。
+
 ## Round 185（2026-12-30，P1 §1 + 全代码审查）：B 侧 `0x48/0x4E` → `vec 0x18` 默认关模型落地与全仓代码审查修复
 
 - **选点与勘误**：用户要求「接着把 R180 的 B 侧 vec 0x18 补上」与「审查所有代码」。复核发现 R180 把 ISR `0x040478 ldi:8 #0x1A` / `0x04047A dmovh dir9=0x27` 误称「无 MMIO 应答」（`dir9*2=0x4E`，实为写 `[0x4E]=0x1A` 清 bit0 应答），且漏引 V54 `emu/frbox/dev_tick18.py` 与 `-global fr-cpu.tick-every` 既有周期 `vec 0x18` 设施；已在 R180 报告头部加勘误并同步文档。
@@ -1660,4 +1670,4 @@
   - `gate_all.sh`：`GATE_CACHE` 基哈希补 `emu/*.py`（如 `fr_emu.py`）并改 `$cache_file.$$`+`mv -f` 原子写缓存（同命令二次调用实测命中 `CACHED PASS`）；`GATE_INNER_JOBS` shell 默认 `0`→`1` 对齐文档与 `gate_inner_pool.py`；删除 0 调用且注释过时的 `run_guard`；
   - `ui_gallery_pages.py:768` JS 正则 `\{`/`\w` 改为 Python 双反斜杠转义，消除全仓唯一 `SyntaxWarning` 且输出 JS 逐字符不变；
   - 本地工作树 `scripts/verify-remote.sh`、`dump_queues.sh`、`poke_run.sh` 的 CRLF 遗留恢复为 LF（HEAD blob 本就 LF，git blob 零 diff），全仓 130/130 `.sh` WSL `bash -n` 通过。
-- **边界与合规**：494 个非归档 `.py` `py_compile` 全过；C 危险函数扫描 0 命中；`audit_assertions.py` 0 FAIL / 76 既有 WARN（349 已提交探针，磁盘 350 含并发未提交 R184）；KI#191 真机时机器件身份/频率与 P1 自然 A↔B IPC 仍 OPEN；底座含 g4b 诊断注入，不宣称自然打通；未跑全量 `gate_all.sh`。并发 R184 的 `target/fr` C/H 与探针等未提交文件未纳入本轮提交。
+- **边界与合规**：494 个非归档 `.py` `py_compile` 全过；C 危险函数扫描 0 命中；`audit_assertions.py` 350 个已提交探针 0 FAIL / 76 既有 WARN；KI#191 真机时机器件身份/频率与 P1 自然 A↔B IPC 仍 OPEN；底座含 g4b 诊断注入，不宣称自然打通；未跑全量 `gate_all.sh`。并发 R184 的 `target/fr` C/H 与探针由后续 Round 184 提交归档。

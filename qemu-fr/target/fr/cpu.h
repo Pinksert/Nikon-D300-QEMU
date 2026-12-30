@@ -326,6 +326,9 @@ typedef struct CPUArchState {
     /* Round 181：第二个寄存器采样 PC（默认 0 关）：支持同一次运行内同时采样
      * 两个关键 PC（如 clr_flg 调用点与 set_flg 重武装点）的先后顺序。 */
     uint32_t reglog_on_pc2;
+    /* Round 184：第三个寄存器采样 PC（默认 0 关）：支持同一次运行内同时采样
+     * 三个关键 PC（如 bit7 门 / bit1 门 / flag10 等待入口）。 */
+    uint32_t reglog_on_pc3;
     uint32_t reglog_max;
     /*
      * 写监视（`stw-addr` / `stw-len` / `stw-max`，默认关：stw_len == 0）。

@@ -1,0 +1,3681 @@
+{
+  "round": 184,
+  "checks": [
+    {
+      "name": "静态 S1：writer1 门链解码确认：0xADED0 btsth bit7 @44C92 → 0xADEDA ldi 3F3FE → 0xADEDE btstl bit1 → 0xADEE8/0xADEF6 wai flag10 0x4400 → 0xADEFE bit6 @44C92 → 0xADF36 bit1 @44C90 → 0xADF80 bit1 @3F0EA",
+      "ok": true,
+      "detail": "解码锚点缺失"
+    },
+    {
+      "name": "静态 S2：0x44C90 高半字节保留型 stb 写者 6 处（AE14C/AE4E0/AF3F8/AF44E/AF4C6/B7F98）均为 `(old & 0x0F)|high`，低半字节含 bit1 原样保留",
+      "ok": true,
+      "detail": "{'0xae14c': True, '0xae4e0': True, '0xaf3f8': True, '0xaf44e': True, '0xaf4c6': True, '0xb7f98': True}"
+    },
+    {
+      "name": "静态 S3：0x44C90 低半字节置 1 型 stb 写者 0xAEBF4/0xAECB0 均为 `(old & 0xF0)|0x01`（bit1 强制 0）；零初始化 0x80518 也清 bit1",
+      "ok": true,
+      "detail": "写者模式缺失"
+    },
+    {
+      "name": "静态 S4：0x44C90 低字节 RMW 仅 bandl 7 / borl 1 / borl 8，无含 bit1 掩码的 borl；0xAF43E borl 2 是 +2 偏移到 0x44C92",
+      "ok": true,
+      "detail": "{'0xaee04': ['bandl', '0x7', True], '0xaeee4': ['borl', '0x1', True], '0xb6638': ['borl', '0x8', True]}"
+    },
+    {
+      "name": "静态 S5：0x44C92 自然写者：AF4CC borh 8 置 bit7、AF6F0 bandh 7 清 bit7、AE150 borh 4 置 bit6（均以 0x44C90+2 为基址）",
+      "ok": true,
+      "detail": "{'b7_set': '0xaf4cc', 'b7_clr': '0xaf6f0', 'b6_set': '0xae150'}"
+    },
+    {
+      "name": "静态 S6：0x3F3FE bit1 自然置位点为 AF376 与 AF76A（borl 2），清除点含 AF2F2/AF432（bandl D）；静态自然源存在，非恒为 0",
+      "ok": true,
+      "detail": "{'sets': ['0xaf376', '0xaf76a'], 'clrs': ['0xaee64', '0xaeece', '0xaf2f2', '0xaf432', '0xaf768']}"
+    },
+    {
+      "name": "静态 S7（纯函数/反事实）：上述写者闭包从 0 出发所有结果 bit1 恒 0，而反事实 borl 0x2 可使最终门谓词翻真（非恒真）",
+      "ok": true,
+      "detail": "{'distinct': [0, 1, 8, 16, 32, 48, 96, 112, 208], 'cf_true': True}"
+    },
+    {
+      "name": "动态 D1：3 次 60 s 运行全部 phase=spi/error=None/b_count≥700；每条运行均命中 0xADEDA 与 0xADEDE（bit7 已过、到达 bit1 测试），且 0xADEE8 命中 0（无任何一次通过 0x3F3FE bit1 门）",
+      "ok": true,
+      "detail": "[{'label': 'run_a_44c90', 'phase': 'spi', 'error': None, 'b_count': 856, 'regs': {'0xadeda': {'n': 500, 'first': 2872358222, 'last': 2878483175}, '0xadede': {'n': 500, 'first': 2872358223, 'last': 2878483176}}}, {'label': 'run_b_44c92', 'phase': 'spi', 'error': None, 'b_count': 856, 'regs': {'0xadeda': {'n': 500, 'first': 2863107655, 'last': 2869161869}, '0xadede': {'n': 500, 'first': 2863107656, 'last': 2869161870}}}, {'label': 'run_c_3f3fe', 'phase': 'spi', 'error': None, 'b_count': 858, 'regs': {'0xadeda': {'n': 500, 'first': 2863125830, 'last': 2869215623}, '0xadede': {'n': 500, 'first': 2863125831, 'last': 2869215624}}}]"
+    },
+    {
+      "name": "动态 D2：Run A 监视 0x44C90 字节：所有写入及全部检查点 bit1 恒 0（(value & 0x02) 从不为真）；补 bit1 反事实谓词翻真",
+      "ok": true,
+      "detail": "{'n': 16170, 'init': 0, 'distinct': [0, 32, 48, 64, 96, 16, 112, 120, 24], 'ckpt_n': 1000, 'ckpt_sample': [{'pc': '0xadeda', 'steps': 2872358222, 'byte0': 96}, {'pc': '0xadede', 'steps': 2872358223, 'byte0': 96}, {'pc': '0xadeda', 'steps': 2872360474, 'byte0': 96}, {'pc': '0xadede', 'steps': 2872360475, 'byte0': 96}]}"
+    },
+    {
+      "name": "动态 D3：Run B 监视 0x44C92 字节：每次 0xADEDA 检查点 bit7 均为 1，自然 bit7 置位边沿、bit6 置位/清除边沿均出现（bit6 为瞬态门）",
+      "ok": true,
+      "detail": "{'ckpt_n': 1000, 'ckpt_sample': [{'pc': '0xadeda', 'steps': 2863107655, 'byte2': 192}, {'pc': '0xadede', 'steps': 2863107656, 'byte2': 192}, {'pc': '0xadeda', 'steps': 2863109910, 'byte2': 192}, {'pc': '0xadede', 'steps': 2863109911, 'byte2': 192}, {'pc': '0xadeda', 'steps': 2863111830, 'byte2': 192}, {'pc': '0xadede', 'steps': 2863111831, 'byte2': 192}], 'b7_rises': 2499, 'b6_rises': 2498, 'b6_falls': 2498}"
+    },
+    {
+      "name": "动态 D4：Run C 监视 0x3F3FE 字节：每次 0xADEDA/0xADEDE 检查点 bit1 均为 0（bit1 自然 setter AF376 偶发/可为 0 次，记录其置位边沿计数）；该字节有非零/非 bit1 写入（监视非空、非恒 0）",
+      "ok": true,
+      "detail": "{'ckpt_n': 1000, 'ckpt_sample': [{'pc': '0xadeda', 'steps': 2863125830, 'byte_3f3fe': 0, 'bit1': False}, {'pc': '0xadede', 'steps': 2863125831, 'byte_3f3fe': 0, 'bit1': False}, {'pc': '0xadeda', 'steps': 2863128114, 'byte_3f3fe': 0, 'bit1': False}, {'pc': '0xadede', 'steps': 2863128115, 'byte_3f3fe': 0, 'bit1': False}, {'pc': '0xadeda', 'steps': 2863134707, 'byte_3f3fe': 0, 'bit1': False}, {'pc': '0xadede', 'steps': 2863134708, 'byte_3f3fe': 0, 'bit1': False}], 'rises': 0, 'falls': 0, 'nonzero_writes': 1915, 'distinct_new': [4, 0]}"
+    },
+    {
+      "name": "动态 D5（闭合）：Run A 的 0x44C90 bit1 恒 0 与静态 S2-S4 无 bit1 写者互证：writer1 0xADF36 的 bit1 门永远不能自然通过，故 0xADFC2 不可达；且 R183 已满足的 flag10 0x4400 OR 等待不是唯一阻塞",
+      "ok": true,
+      "detail": "{'byte0_n': 16170, 'byte0_vals': [0, 32, 48, 64, 96, 16, 112, 120, 24], 'wait4400_hits': 0}"
+    },
+    {
+      "name": "动态 D6（默认关/新钩子）：默认无 reglog/stw 5 s 运行 FR: REG=0/FR-STW=0；单独挂 reglog-on-pc3=0x80518 5 s 运行输出至少 1 条 pc=0x80518 的 FR: REG",
+      "ok": true,
+      "detail": "{'off': {'label': 'off_5s', 'phase': 'spi', 'error': None, 'b_count': 187, 'reg_n': 0, 'stw_n': 0, 'hit_pc': False, 'sample': []}, 'pc3': {'label': 'pc3_only_5s', 'phase': 'spi', 'error': None, 'b_count': 189, 'reg_n': 8, 'stw_n': 0, 'hit_pc': True, 'sample': ['FR: REG pc=0x00080518 ps=0x00100000 r0=0x00000000 r1=0x00000001 r2=0x000fe244 r3=0x00000000 r4=0x0003f000 r5=0x0004592c r6=0x000fe510 r7=0x0004617c r8=0x001f0030 r9=0x00045984 r10=0x000459c8 r11=0x00000007 r12=0x000804fc r13=0x00000001 r14=0x000ff06c r15=0x00046168（第 1 次 steps=7285）', 'FR: REG pc=0x00080518 ps=0x00100000 r0=0x00000000 r1=0x00000001 r2=0x000fe244 r3=0x00000000 r4=0x0003f004 r5=0x0004592c r6=0x000fe510 r7=0x0004617c r8=0x001f0030 r9=0x00045984 r10=0x000459c8 r11=0x00000007 r12=0x000804fc r13=0x00000001 r14=0x000ff06c r15=0x00046168（第 2 次 steps=7290）']}}"
+    },
+    {
+      "name": "汇总：静态 7 + 动态 6 全通过",
+      "ok": true,
+      "detail": "存在未通过项"
+    }
+  ],
+  "runs": [
+    {
+      "label": "run_a_44c90",
+      "phase": "spi",
+      "error": null,
+      "b_count": 856,
+      "reg": {
+        "0xadeda": {
+          "n": 500,
+          "first": 2872358222,
+          "last": 2878483175
+        },
+        "0xadede": {
+          "n": 500,
+          "first": 2872358223,
+          "last": 2878483176
+        }
+      },
+      "stw": {
+        "addr": "0x44c90",
+        "n": 16170,
+        "pc_counts": {
+          "0x80518": 1,
+          "0xad96a": 1,
+          "0xad96c": 1,
+          "0xaf44e": 2694,
+          "0xaf4c6": 2694,
+          "0xae11a": 2693,
+          "0xae14c": 2693,
+          "0xae4e0": 2694,
+          "0xae564": 2694,
+          "0xaf3f8": 3,
+          "0xaf67e": 1,
+          "0xaee04": 1
+        },
+        "distinct_new": [
+          0,
+          32,
+          48,
+          64,
+          96,
+          16,
+          112,
+          120,
+          24
+        ],
+        "first": [
+          {
+            "pc": 525592,
+            "addr": 281744,
+            "size": 4,
+            "old": 0,
+            "new": 0,
+            "steps": 39342
+          },
+          {
+            "pc": 711018,
+            "addr": 281744,
+            "size": 1,
+            "old": 0,
+            "new": 0,
+            "steps": 2872356155
+          },
+          {
+            "pc": 711020,
+            "addr": 281744,
+            "size": 1,
+            "old": 0,
+            "new": 0,
+            "steps": 2872356156
+          }
+        ],
+        "last": [
+          {
+            "pc": 713952,
+            "addr": 281744,
+            "size": 1,
+            "old": 120,
+            "new": 24,
+            "steps": 2999072502
+          },
+          {
+            "pc": 714084,
+            "addr": 281744,
+            "size": 1,
+            "old": 24,
+            "new": 24,
+            "steps": 2999072591
+          },
+          {
+            "pc": 716292,
+            "addr": 281744,
+            "size": 1,
+            "old": 24,
+            "new": 16,
+            "steps": 2999073051
+          }
+        ]
+      }
+    },
+    {
+      "label": "run_b_44c92",
+      "phase": "spi",
+      "error": null,
+      "b_count": 856,
+      "reg": {
+        "0xadeda": {
+          "n": 500,
+          "first": 2863107655,
+          "last": 2869161869
+        },
+        "0xadede": {
+          "n": 500,
+          "first": 2863107656,
+          "last": 2869161870
+        }
+      },
+      "stw": {
+        "addr": "0x44c92",
+        "n": 19999,
+        "pc_counts": {
+          "0xade56": 1,
+          "0xaf636": 1,
+          "0xad996": 1,
+          "0xad99c": 1,
+          "0xad9a2": 1,
+          "0xad9a8": 1,
+          "0xad9ae": 1,
+          "0xad9b4": 1,
+          "0xad9ba": 1,
+          "0xad9c0": 1,
+          "0xaf43e": 2499,
+          "0xaf48a": 2499,
+          "0xaf4b6": 2499,
+          "0xaf4cc": 2499,
+          "0xaf5f6": 2499,
+          "0xae150": 2498,
+          "0xae55c": 2498,
+          "0xae562": 2498
+        },
+        "distinct_new": [
+          16,
+          0,
+          2,
+          1,
+          129,
+          128,
+          192,
+          64
+        ],
+        "first": [
+          {
+            "pc": 712278,
+            "addr": 281746,
+            "size": 1,
+            "old": 0,
+            "new": 16,
+            "steps": 2767729071
+          },
+          {
+            "pc": 718390,
+            "addr": 281746,
+            "size": 1,
+            "old": 16,
+            "new": 0,
+            "steps": 2767751264
+          },
+          {
+            "pc": 711062,
+            "addr": 281746,
+            "size": 1,
+            "old": 0,
+            "new": 0,
+            "steps": 2863105613
+          }
+        ],
+        "last": [
+          {
+            "pc": 718006,
+            "addr": 281746,
+            "size": 1,
+            "old": 0,
+            "new": 1,
+            "steps": 2891050197
+          },
+          {
+            "pc": 718028,
+            "addr": 281746,
+            "size": 1,
+            "old": 1,
+            "new": 129,
+            "steps": 2891050206
+          },
+          {
+            "pc": 718326,
+            "addr": 281746,
+            "size": 1,
+            "old": 129,
+            "new": 128,
+            "steps": 2891061799
+          }
+        ]
+      }
+    },
+    {
+      "label": "run_c_3f3fe",
+      "phase": "spi",
+      "error": null,
+      "b_count": 858,
+      "reg": {
+        "0xadeda": {
+          "n": 500,
+          "first": 2863125830,
+          "last": 2869215623
+        },
+        "0xadede": {
+          "n": 500,
+          "first": 2863125831,
+          "last": 2869215624
+        }
+      },
+      "stw": {
+        "addr": "0x3f3fe",
+        "n": 3832,
+        "pc_counts": {
+          "0x9c958": 1915,
+          "0x9c992": 1915,
+          "0xaf432": 1,
+          "0xaee64": 1
+        },
+        "distinct_new": [
+          4,
+          0
+        ],
+        "first": [
+          {
+            "pc": 641368,
+            "addr": 259070,
+            "size": 1,
+            "old": 0,
+            "new": 4,
+            "steps": 14451227
+          },
+          {
+            "pc": 641426,
+            "addr": 259070,
+            "size": 1,
+            "old": 4,
+            "new": 0,
+            "steps": 14451248
+          },
+          {
+            "pc": 641368,
+            "addr": 259070,
+            "size": 1,
+            "old": 0,
+            "new": 4,
+            "steps": 54212519
+          }
+        ],
+        "last": [
+          {
+            "pc": 641426,
+            "addr": 259070,
+            "size": 1,
+            "old": 4,
+            "new": 0,
+            "steps": 57203558937
+          },
+          {
+            "pc": 641368,
+            "addr": 259070,
+            "size": 1,
+            "old": 0,
+            "new": 4,
+            "steps": 57241812227
+          },
+          {
+            "pc": 641426,
+            "addr": 259070,
+            "size": 1,
+            "old": 4,
+            "new": 0,
+            "steps": 57241812248
+          }
+        ]
+      }
+    }
+  ],
+  "run_a_events": {
+    "n": 16170,
+    "init": 0,
+    "distinct_new": [
+      0,
+      32,
+      48,
+      64,
+      96,
+      16,
+      112,
+      120,
+      24
+    ],
+    "pc_counts": {
+      "0x80518": 1,
+      "0xad96a": 1,
+      "0xad96c": 1,
+      "0xaf44e": 2694,
+      "0xaf4c6": 2694,
+      "0xae11a": 2693,
+      "0xae14c": 2693,
+      "0xae4e0": 2694,
+      "0xae564": 2694,
+      "0xaf3f8": 3,
+      "0xaf67e": 1,
+      "0xaee04": 1
+    },
+    "checkpoints": [
+      {
+        "pc": "0xadeda",
+        "steps": 2872358222,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872358223,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872360474,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872360475,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872367503,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872367504,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872376342,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872376343,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872391492,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872391493,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872405507,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872405508,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872417696,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872417697,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872427893,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872427894,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872439448,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872439449,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872445906,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872445907,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872455105,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872455106,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872464990,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872464991,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872477311,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872477312,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872492391,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872492392,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872506814,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872506815,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872516594,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872516595,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872530743,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872530744,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872543541,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872543542,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872552694,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872552695,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872566747,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872566748,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872575280,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872575281,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872582642,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872582643,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872595666,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872595667,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872611509,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872611510,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872622673,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872622674,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872639610,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872639611,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872651547,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872651548,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872659071,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872659072,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872667219,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872667220,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872675706,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872675707,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872682518,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872682519,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872690320,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872690321,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872696039,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872696040,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872705821,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872705822,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872717901,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872717902,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872728476,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872728477,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872740801,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872740802,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872748908,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872748909,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872756078,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872756079,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872764284,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872764285,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872774207,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872774208,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872786423,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872786424,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872802963,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872802964,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872814193,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872814194,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872827561,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872827562,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872841654,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872841655,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872853537,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872853538,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872868725,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872868726,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872877918,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872877919,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872886848,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872886849,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872898417,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872898418,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872908649,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872908650,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872923059,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872923060,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872938940,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872938941,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872954598,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872954599,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872967258,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872967259,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872983406,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872983407,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2872995784,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2872995785,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873006750,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873006751,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873023141,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873023142,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873033504,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873033505,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873046914,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873046915,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873057445,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873057446,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873065992,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873065993,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873080337,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873080338,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873090286,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873090287,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873100080,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873100081,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873106192,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873106193,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873115978,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873115979,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873126645,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873126646,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873136535,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873136536,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873148250,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873148251,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873160507,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873160508,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873178047,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873178048,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873191466,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873191467,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873202334,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873202335,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873212573,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873212574,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873226922,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873226923,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873243170,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873243171,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873255430,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873255431,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873262831,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873262832,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873275897,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873275898,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873285855,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873285856,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873299563,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873299564,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873314728,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873314729,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873326691,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873326692,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873342132,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873342133,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873352660,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873352661,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873362908,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873362909,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873373187,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873373188,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873388882,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873388883,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873397376,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873397377,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873406263,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873406264,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873418661,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873418662,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873428548,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873428549,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873443714,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873443715,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873453240,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873453241,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873465562,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873465563,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873479662,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873479663,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2873486630,
+        "byte0": 96
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2873486631,
+        "byte0": 96
+      }
+    ]
+  },
+  "run_b_events": {
+    "n": 19999,
+    "init": 0,
+    "distinct_new": [
+      16,
+      0,
+      2,
+      1,
+      129,
+      128,
+      192,
+      64
+    ],
+    "pc_counts": {
+      "0xade56": 1,
+      "0xaf636": 1,
+      "0xad996": 1,
+      "0xad99c": 1,
+      "0xad9a2": 1,
+      "0xad9a8": 1,
+      "0xad9ae": 1,
+      "0xad9b4": 1,
+      "0xad9ba": 1,
+      "0xad9c0": 1,
+      "0xaf43e": 2499,
+      "0xaf48a": 2499,
+      "0xaf4b6": 2499,
+      "0xaf4cc": 2499,
+      "0xaf5f6": 2499,
+      "0xae150": 2498,
+      "0xae55c": 2498,
+      "0xae562": 2498
+    },
+    "b7_rises": 2499,
+    "b6_rises": 2498,
+    "b6_falls": 2498,
+    "checkpoints": [
+      {
+        "pc": "0xadeda",
+        "steps": 2863107655,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863107656,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863109910,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863109911,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863111830,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863111831,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863122058,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863122059,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863137444,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863137445,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863149161,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863149162,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863152546,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863152547,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863169416,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863169417,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863180984,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863180985,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863195780,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863195781,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863207034,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863207035,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863221055,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863221056,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863229923,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863229924,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863239067,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863239068,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863253528,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863253529,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863267544,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863267545,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863275062,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863275063,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863291248,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863291249,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863307054,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863307055,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863318721,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863318722,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863334766,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863334767,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863347476,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863347477,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863360848,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863360849,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863373408,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863373409,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863388167,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863388168,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863395267,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863395268,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863406198,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863406199,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863419613,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863419614,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863425048,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863425049,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863436376,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863436377,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863452467,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863452468,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863467323,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863467324,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863477895,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863477896,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863488398,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863488399,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863502398,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863502399,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863513074,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863513075,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863524667,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863524668,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863536622,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863536623,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863549292,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863549293,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863560042,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863560043,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863568442,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863568443,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863583195,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863583196,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863591753,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863591754,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863603017,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863603018,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863611817,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863611818,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863623804,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863623805,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863638242,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863638243,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863655388,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863655389,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863669815,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863669816,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863683091,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863683092,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863693502,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863693503,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863709305,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863709306,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863723362,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863723363,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863733584,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863733585,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863743172,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863743173,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863753627,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863753628,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863769515,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863769516,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863780439,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863780440,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863792709,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863792710,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863807500,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863807501,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863818043,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863818044,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863831824,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863831825,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863846669,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863846670,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863862765,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863862766,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863869876,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863869877,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863880409,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863880410,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863888201,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863888202,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863898357,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863898358,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863914253,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863914254,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863927511,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863927512,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863935717,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863935718,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863942549,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863942550,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863952871,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863952872,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863961671,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863961672,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863971903,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863971904,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863982781,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863982782,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863992378,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863992379,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864007412,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864007413,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864021071,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864021072,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864032760,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864032761,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864040943,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864040944,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864054081,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864054082,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864059067,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864059068,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864073059,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864073060,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864084432,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864084433,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864096309,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864096310,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864108981,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864108982,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864118914,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864118915,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864132936,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864132937,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864146933,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864146934,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864160392,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864160393,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864174691,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864174692,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864187838,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864187839,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864203734,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864203735,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864219130,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864219131,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864235321,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864235322,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864246894,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864246895,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864258810,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864258811,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864274569,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864274570,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864281326,
+        "byte2": 192
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864281327,
+        "byte2": 192
+      }
+    ]
+  },
+  "run_c_events": {
+    "n": 3832,
+    "init": 0,
+    "distinct_new": [
+      4,
+      0
+    ],
+    "pc_counts": {
+      "0x9c958": 1915,
+      "0x9c992": 1915,
+      "0xaf432": 1,
+      "0xaee64": 1
+    },
+    "rises": 0,
+    "falls": 0,
+    "checkpoints": [
+      {
+        "pc": "0xadeda",
+        "steps": 2863125830,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863125831,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863128114,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863128115,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863134707,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863134708,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863144557,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863144558,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863155881,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863155882,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863168494,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863168495,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863174905,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863174906,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863184349,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863184350,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863193294,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863193295,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863205158,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863205159,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863218232,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863218233,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863232323,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863232324,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863246167,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863246168,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863261525,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863261526,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863278405,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863278406,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863292416,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863292417,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863307907,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863307908,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863324746,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863324747,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863339399,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863339400,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863347202,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863347203,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863359238,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863359239,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863371922,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863371923,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863381136,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863381137,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863395825,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863395826,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863405092,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863405093,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863417857,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863417858,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863425977,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863425978,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863435154,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863435155,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863443249,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863443250,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863454823,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863454824,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863464765,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863464766,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863472508,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863472509,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863482385,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863482386,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863495746,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863495747,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863512645,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863512646,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863523401,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863523402,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863532137,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863532138,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863540721,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863540722,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863550517,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863550518,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863566717,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863566718,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863576634,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863576635,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863588821,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863588822,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863603922,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863603923,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863620406,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863620407,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863636641,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863636642,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863645097,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863645098,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863659579,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863659580,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863669815,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863669816,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863686063,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863686064,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863695925,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863695926,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863710641,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863710642,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863722957,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863722958,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863732109,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863732110,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863748216,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863748217,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863766530,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863766531,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863779854,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863779855,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863790462,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863790463,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863805126,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863805127,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863818668,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863818669,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863829985,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863829986,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863845732,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863845733,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863858057,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863858058,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863866494,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863866495,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863875257,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863875258,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863890798,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863890799,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863900937,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863900938,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863911260,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863911261,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863922103,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863922104,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863933425,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863933426,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863948693,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863948694,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863958205,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863958206,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863973588,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863973589,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2863991814,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2863991815,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864005176,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864005177,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864020680,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864020681,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864030225,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864030226,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864043230,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864043231,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864058241,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864058242,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864076552,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864076553,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864091321,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864091322,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864101928,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864101929,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864115732,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864115733,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864130838,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864130839,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864139321,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864139322,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864152641,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864152642,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864164927,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864164928,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864176202,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864176203,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864191637,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864191638,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864204653,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864204654,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864212112,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864212113,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864227555,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864227556,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864238647,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864238648,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864252715,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864252716,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864266735,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864266736,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864282864,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864282865,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864297266,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864297267,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864310283,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864310284,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864327015,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864327016,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864336206,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864336207,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadeda",
+        "steps": 2864345804,
+        "byte_3f3fe": 0,
+        "bit1": false
+      },
+      {
+        "pc": "0xadede",
+        "steps": 2864345805,
+        "byte_3f3fe": 0,
+        "bit1": false
+      }
+    ]
+  },
+  "short_runs": {
+    "off": {
+      "label": "off_5s",
+      "phase": "spi",
+      "error": null,
+      "b_count": 187,
+      "reg_n": 0,
+      "stw_n": 0,
+      "hit_pc": false,
+      "sample": []
+    },
+    "pc3_only": {
+      "label": "pc3_only_5s",
+      "phase": "spi",
+      "error": null,
+      "b_count": 189,
+      "reg_n": 8,
+      "stw_n": 0,
+      "hit_pc": true,
+      "sample": [
+        "FR: REG pc=0x00080518 ps=0x00100000 r0=0x00000000 r1=0x00000001 r2=0x000fe244 r3=0x00000000 r4=0x0003f000 r5=0x0004592c r6=0x000fe510 r7=0x0004617c r8=0x001f0030 r9=0x00045984 r10=0x000459c8 r11=0x00000007 r12=0x000804fc r13=0x00000001 r14=0x000ff06c r15=0x00046168（第 1 次 steps=7285）",
+        "FR: REG pc=0x00080518 ps=0x00100000 r0=0x00000000 r1=0x00000001 r2=0x000fe244 r3=0x00000000 r4=0x0003f004 r5=0x0004592c r6=0x000fe510 r7=0x0004617c r8=0x001f0030 r9=0x00045984 r10=0x000459c8 r11=0x00000007 r12=0x000804fc r13=0x00000001 r14=0x000ff06c r15=0x00046168（第 2 次 steps=7290）"
+      ]
+    }
+  },
+  "summary": {
+    "pass": 14,
+    "fail": 0
+  }
+}

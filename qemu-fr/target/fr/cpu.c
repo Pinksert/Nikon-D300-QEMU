@@ -283,6 +283,7 @@ static Property fr_cpu_props[] = {
     DEFINE_PROP_UINT32("splog-max", FRCPU, env.splog_max, 32),
     DEFINE_PROP_UINT32("reglog-on-pc", FRCPU, env.reglog_on_pc, 0),
     DEFINE_PROP_UINT32("reglog-on-pc2", FRCPU, env.reglog_on_pc2, 0),
+    DEFINE_PROP_UINT32("reglog-on-pc3", FRCPU, env.reglog_on_pc3, 0),
     DEFINE_PROP_UINT32("reglog-max", FRCPU, env.reglog_max, 16),
     /* Round 122：非扰动写监视（默认关：stw-len 0；见 cpu.h） */
     DEFINE_PROP_UINT32("stw-addr", FRCPU, env.stw_addr, 0),
