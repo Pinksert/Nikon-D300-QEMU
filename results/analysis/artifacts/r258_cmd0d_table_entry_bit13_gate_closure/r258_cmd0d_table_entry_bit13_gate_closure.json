@@ -1,0 +1,353 @@
+{
+  "round": 258,
+  "probe": "probe_r258_cmd0d_table_entry_bit13_gate_closure.py",
+  "pass": 13,
+  "fail": 0,
+  "total": 13,
+  "checks": [
+    {
+      "name": "静态 S1：命令表 0xE6908 80 项解析且 entry13(cmd0x0D) 为 fixed_len=0/payload_len=1/k=7/src=0x3F9A2/dst=0x41B0E，entry14(cmd0x0E) 为 3B 固定拷贝到 0x41B0F，entry17(cmd0x11) 为 9B 固定拷贝到 0x41B13，entry11(cmd0x0B) 为 5B payload 拷贝",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "静态 S2：全 80 项中 dst=0x41B0E 唯一 entry13（原始字节扫描亦仅 idx=13），相邻槽 0x41B00..0x41B1F 由 entry9/11/12/13/14/16/17/18 拼接覆盖且 0x0E..0x0E 缺口归 entry13、0x0F..0x11 缺口归 entry14",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "静态 S3：按 fixed_len/payload_len 字节区间覆盖 0x41B0E 的表项唯一为 entry13",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "静态 S4：0xAD030 分派器锚点齐全——r8=[0x41A5E]/r5=0xE6908/步长12，0xAD0A8 延迟槽 ldub 取命令字节，0xAD0B0 以 0x3F8D0 为基址 asr#3+and7+lsl+orb 置位",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "静态 S5：0xA1C40 门控消费 0x3F8D1 bit5 -> [0x41B0E] 拷入 [0x3F9A2] 并置 [0x3F8ED] bit5，随后清 0x3F8D1 bit13；锚点与 R257 语义一致",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "静态 S6：全镜像 0x80000..0x128000 对立即数 0x41B0E 的静态引用仅 1 处 0xA1C48 读点，无直接 stb/st/bor 写者，故 0x41B0E 只能由命令表 entry13 的 payload 拷贝写入",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "静态 S7：纯函数 parse_entry/setbit_base_d0/cmd_dispatch_plan 对 80 项×6 个 payload_count 及 0..255 全部索引与独立参考 0 失配，且 setbit_base_d0(13)=(0x3F8D1,0x20) 非恒真",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "静态 S8：纯函数门链真值表 8 例与独立参考 0 失配；非恒真——cmd0x0D+payload=0x80/0x40 置 0x41B0E 并经 A1C40 触发 Path A 置 bit14，而 payload=0/0x3F、payload_count=0、cmd0x01/0x0E 均不置 bit14，已有 bit14 不再重复置位",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "动态 D1：真实 QEMU late12 自然运行完成（runtime_b=90.0，b_count=881），0xAD0B0 观测 30 次、0xAD0CA 30 次、0xA1C40 14 次，足够样本非空转",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "动态 D2：0xAD0B0 的 r4（=[0x41A5E] 命令字节）集合不含 13/14/31，且所有索引 <80、至少 5 个不同命令；命令 0x0D 从未进入分派器",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "动态 D3：0xAD0CA 的 (r0,r5) 写入对与 r4 推导 30 对完全一致，且 (0x3F8D1,0x20) 出现 0 次——bit13 未置位",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "动态 D4：0x41B00..0x41B1F 宽 stw 见 0xAD716 写入 28 个邻近槽字节（含 0x41B0B..0D 与 0x41B12/13），但 0x41B0E 非启动写入 0 次、其他非启动写者 []",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "动态 D5：终态回灌纯函数——自然态缺 cmd0x0D（r4 无13、bit13 写 0、0x41B0E 写 0）不触发 A1C40；反事实喂入 cmd0x0D+payload=0x80 后 bit13 置位、0x41B0E=0x80、A1C40 拷贝并置 0x3F8ED bit5、0x9EAF2 Path A 置 bit14（非恒真）",
+      "ok": true,
+      "detail": null
+    }
+  ],
+  "static": {
+    "table": {
+      "n": 80,
+      "entry13": {
+        "fixed_len": 0,
+        "payload_len": 1,
+        "priority": 30,
+        "callback_k": 7,
+        "reserved": 0,
+        "fixed_src": 260514,
+        "flag8": 0,
+        "dst": 269070
+      },
+      "entry14": {
+        "fixed_len": 3,
+        "payload_len": 0,
+        "priority": 20,
+        "callback_k": 8,
+        "reserved": 0,
+        "fixed_src": 260515,
+        "flag8": 0,
+        "dst": 269071
+      },
+      "entry17": {
+        "fixed_len": 9,
+        "payload_len": 0,
+        "priority": 30,
+        "callback_k": 0,
+        "reserved": 0,
+        "fixed_src": 260519,
+        "flag8": 0,
+        "dst": 269075
+      },
+      "entry11": {
+        "fixed_len": 0,
+        "payload_len": 5,
+        "priority": 30,
+        "callback_k": 18,
+        "reserved": 0,
+        "fixed_src": 260506,
+        "flag8": 0,
+        "dst": 269062
+      },
+      "dst_41b0e_indices": [
+        13
+      ],
+      "raw_dst_41b0e_indices": [
+        13
+      ]
+    },
+    "cover_41b0e_entries": [
+      13
+    ],
+    "anchors_dispatch": {
+      "0xad032": "ldi:20   #0x41a5e, r8",
+      "0xad036": "ldi:20   #0xe6908, r5",
+      "0xad040": "lduh     r6, r0   ; r0 <- [r6]",
+      "0xad04c": "ldi:8    #0xc, r1",
+      "0xad04e": "mul      r1, r0",
+      "0xad058": "ldub     r4, r0   ; r0 <- [r13+r4]",
+      "0xad0a6": "call:d   op5=1, *8   ; -> 0x0ad0b0",
+      "0xad0a8": "ldub     r8, r4   ; r4 <- [r8]",
+      "0xad0b0": "ldi:20   #0x3f8d0, r5",
+      "0xad0ba": "asr      #0x3, r0",
+      "0xad0be": "ldi:8    #0x7, r1",
+      "0xad0c4": "ldi:8    #0x1, r5",
+      "0xad0c6": "lsl      r4, r5",
+      "0xad0ca": "orb      r5, r0",
+      "0xad0cc": "ret      "
+    },
+    "anchors_a1c40": {
+      "0xa1c40": "ldi:20   #0x3f8d1, r0",
+      "0xa1c44": "btsth    #0x2, r0",
+      "0xa1c48": "ldi:20   #0x41b0e, r12",
+      "0xa1c4c": "ldub     r12, r0   ; r0 <- [r12]",
+      "0xa1c4e": "ldi:20   #0x3f9a2, r12",
+      "0xa1c52": "stb      r12, r0   ; [r12] <- r0",
+      "0xa1c5e": "borh     #0x2, r0",
+      "0xa1c60": "ldi:20   #0x3f8d1, r0",
+      "0xa1c64": "bandh    #0xd, r0"
+    },
+    "static_refs_41b0e": [
+      [
+        "0xa1c48",
+        "ldi:20   #0x41b0e, r12"
+      ]
+    ],
+    "pure_table": {
+      "bad_parse": 0,
+      "bad_plan": 0,
+      "bad_setbit": 0
+    },
+    "pure_chain": {
+      "cases": [
+        {
+          "name": "cmd0d_80",
+          "bit_set": true,
+          "v41b0e": "0x80",
+          "a1c40": true,
+          "path": "A_set_bit14",
+          "bit14": true
+        },
+        {
+          "name": "cmd0d_40",
+          "bit_set": true,
+          "v41b0e": "0x40",
+          "a1c40": true,
+          "path": "A_set_bit14",
+          "bit14": true
+        },
+        {
+          "name": "cmd0d_00",
+          "bit_set": true,
+          "v41b0e": "0x0",
+          "a1c40": true,
+          "path": "none",
+          "bit14": false
+        },
+        {
+          "name": "cmd0d_3f",
+          "bit_set": true,
+          "v41b0e": "0x3f",
+          "a1c40": true,
+          "path": "B_skip_fa4_r4_0",
+          "bit14": false
+        },
+        {
+          "name": "cmd0d_cnt0",
+          "bit_set": true,
+          "v41b0e": "0x0",
+          "a1c40": true,
+          "path": "none",
+          "bit14": false
+        },
+        {
+          "name": "cmd01_80",
+          "bit_set": false,
+          "v41b0e": "0x0",
+          "a1c40": false,
+          "path": "none",
+          "bit14": false
+        },
+        {
+          "name": "cmd0e_80",
+          "bit_set": false,
+          "v41b0e": "0x0",
+          "a1c40": false,
+          "path": "none",
+          "bit14": false
+        },
+        {
+          "name": "cmd0d_already",
+          "bit_set": true,
+          "v41b0e": "0x80",
+          "a1c40": true,
+          "path": "A_already_bit14",
+          "bit14": false
+        }
+      ],
+      "bad_chain": 0
+    }
+  },
+  "dynamic": {
+    "run": {
+      "label": "late12_r258",
+      "phase": "spi",
+      "error": null,
+      "runtime_b": 90.0,
+      "b_count": 881,
+      "counts": {
+        "0xad0b0": 30,
+        "0xad0ca": 30,
+        "0xa1c40": 14
+      },
+      "r4_seen": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        11,
+        12,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22,
+        24,
+        36,
+        41,
+        42,
+        44,
+        69
+      ],
+      "r4_seen_hex": [
+        "0x1",
+        "0x2",
+        "0x3",
+        "0x4",
+        "0x5",
+        "0x6",
+        "0x7",
+        "0x8",
+        "0x9",
+        "0xb",
+        "0xc",
+        "0x10",
+        "0x11",
+        "0x12",
+        "0x14",
+        "0x15",
+        "0x16",
+        "0x18",
+        "0x24",
+        "0x29",
+        "0x2a",
+        "0x2c",
+        "0x45"
+      ],
+      "pred_pairs_ok": true,
+      "pred_pairs_n": 30,
+      "obs_pairs_n": 30,
+      "bit13_obs": [],
+      "ad716_bytes": [
+        "0x41b00",
+        "0x41b01",
+        "0x41b02",
+        "0x41b03",
+        "0x41b04",
+        "0x41b05",
+        "0x41b06",
+        "0x41b07",
+        "0x41b08",
+        "0x41b09",
+        "0x41b0a",
+        "0x41b0b",
+        "0x41b0c",
+        "0x41b0d",
+        "0x41b12",
+        "0x41b13",
+        "0x41b14",
+        "0x41b15",
+        "0x41b16",
+        "0x41b17",
+        "0x41b18",
+        "0x41b19",
+        "0x41b1a",
+        "0x41b1b",
+        "0x41b1c",
+        "0x41b1d",
+        "0x41b1e",
+        "0x41b1f"
+      ],
+      "ad716_written_n": 28,
+      "nonboot_41b0e_rows": 0,
+      "neighbor_written": true,
+      "stw_other_pcs": [],
+      "stw_rows_total": 39
+    },
+    "replay": {
+      "natural_cmd13_seen": false,
+      "natural_bit13_writes": 0,
+      "natural_41b0e_nonboot_writes": 0,
+      "counterfactual_cmd0d_80": {
+        "bit_set": true,
+        "v41b0e": 128,
+        "a1c40_fired": true,
+        "v9a2": 128,
+        "v8ed": 32,
+        "path": "A_set_bit14",
+        "set_bit14": true
+      }
+    }
+  }
+}
