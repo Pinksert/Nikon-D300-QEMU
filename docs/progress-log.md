@@ -242,3 +242,9 @@
 - **输入**：`r200_a_ser560_min_model.patch`（用户附加）；`qemu-fr/hw/fr/nikon_d300.c` 新增 `D300ASer560`（`0x560..0x567` 8B overlap RAM、大端 1/2 字节、写 `[0x566]`/`[0x567]` 后虚拟时钟延时请求 A `vec 0x25`/`lvl 0x17`、`_NACK` 决定 bit3/bit4、自带 `qemu_register_reset`、默认关）。
 - **验证**：`git apply --check` CLEAN，`ninja -C "$HOME/qemu/build-fr" -j12 qemu-system-fr`（`-Werror`）rc=0；`probe_r200_a_ser560_min_model.py` **9 PASS / 0 FAIL**（30 s × 3 + 5 s 默认关对照，全部 `phase=spi`/`error=None`）。中英 `device-env-vars` 登记 4 个新旋钮。
 - **结论/边界**：默认关 0 banner / 0 vec 0x25；echo/nack 开模型仅见 banner 且无自发 IRQ；四组全窗 0 笔 `[0x566]` TX 写、固件仅执行开机 `0xA81CC..0xA8242`，上游 vec `0x11` 状态机 `0xA9560` 未到达，故 **P1 未打通**，不宣称真机对端身份已证。未跑全量 `gate_all.sh`。见 [`r200_a_ser560_min_model.md`](../results/analysis/r200_a_ser560_min_model.md)。
+
+## Round 201（2026-12-30，P1 §1 R200 上游 vec `0x11` / `0xA9560` 可达性）
+- **选点**：承接 R200「30 s 自然链 0 笔 `[0x566]` TX 写」，纯只读取证定位上游 vec `0x11` 与 `0xA9560` 状态机是否可达。
+- **静态**：vec `0x11` 槽 `0x0FFFB8=0x0809F0` 读 `[0x3F020]` 并 `call r0`；开机 `0xA8222/0xA8226` 装 `0xA9560`；`0xA9560` TX 门 `[0x45625]<[0x45622]` 成立才 `sth` 写 `[0x566]`；`ICR01=0x442`，C 模型无 `fr_request_irq(env_a,0x11,...)`。
+- **动态**：`probe_r201_ser560_upstream_vec11_gate.py` **9 PASS / 0 FAIL**（30 s × 2 + 5 s 对照，全 `phase=spi`）：`[0x45622]=1`、`[0x45625]=0`、`[0x45623]=7`、`[0x4562C]=0x40` 三组一致自然就绪，而 `0x0809F0`/`0xA9560`/`0xA93AE` 三 PC 全 0 命中。
+- **结论/边界**：TX 门 `(0,1)` 已自然满足，R200 缺口精确收敛为 **vec `0x11` 中断事件本身**，非缓冲未填充；不凭猜测新增 vec `0x11` 器件，P1 仍 OPEN。未跑全量 `gate_all.sh`。见 [`r201_ser560_upstream_vec11_gate.md`](../results/analysis/r201_ser560_upstream_vec11_gate.md)。
