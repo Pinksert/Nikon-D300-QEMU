@@ -310,3 +310,4 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r205_writer1_b57f8_indirect_gate_activation.md](r205_writer1_b57f8_indirect_gate_activation.md) | 12 PASS / 0 FAIL | R205 P1 `0xB57F8` 三重门非阻塞、两调用者位于 `0xADEE8` 下游，且 `0xAF750` 稀疏自然可达 |
 | [r207_writer1_flag10_4400_unlock_chain.md](r207_writer1_flag10_4400_unlock_chain.md) | 11 PASS / 0 FAIL | R207 P1 writer1 flag10 `0x4400` 双窗上游派发链闭合与 `0xADEE8` 未到达核验 |
 | [r208_frtbe_ser560_chain.md](r208_frtbe_ser560_chain.md) | 10 PASS / 0 FAIL | R208 默认关 `D300_A_FRT_BE` 落地与 vec 0x3E→0x0A92E8 门控核验（`[0xB1]` 未置 0x50，P1 仍 OPEN） |
+| [r209_b1_bit6_external_latch_audit.md](r209_b1_bit6_external_latch_audit.md) | 9 PASS / 0 FAIL | R209 P1 `[0xB1]` bit4 固件自然置位与 bit6 外部锁存位全镜像闭包 |

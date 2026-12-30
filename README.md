@@ -25,6 +25,7 @@
 | writer1 间接写者门控 | R205 证 `0xB57F8` 三重门 `[0x44C93]`/`[0x458F0]`/`[0x458F1]` 自然写均不置 bit7（非阻塞），`0xADF34`/`0xAE014→0xB5846→0xB6984` 休眠唯一原因是两处调用者位于 `0xADEE8 wai_flg(10,0x4400,2)` 下游；`0xAF750` 两次 75 s 稀疏自然命中 1 次，为 `[0x3F3FE].bit1` 脉冲给出自然上游（12 PASS，[`r205_writer1_b57f8_indirect_gate_activation.md`](results/analysis/r205_writer1_b57f8_indirect_gate_activation.md)） |
 | writer1 flag10 双窗 | R207 闭合 `wai_flg(10,0x4400,2)` 两窗上游派发链并在 `D300_B_TICK48=1` 下均自然命中（`0xAF648`/`0xAF7B6` 各 1，时间分离），而等待点 `0xADEE8` 0 命中，排除 flag10 等待本身（11 PASS，[`r207_writer1_flag10_4400_unlock_chain.md`](results/analysis/r207_writer1_flag10_4400_unlock_chain.md)） |
 | A 侧 FRT_BE 最小模型 | R208 紧邻 `D300_A_SER560` 落地默认关 `D300_A_FRT_BE`（5 旋钮，`[0xAA]` 比较+`[0xBE]` 自由计数→A vec `0x3E`）；纯底座 40 s 实测比较匹配 `#1 cnt=0x0271` 且 ISR `0x08129C` 自然命中，但 `[0xB1]` 未置 `0x50` 门、`0x0A92E8` 未调用（10 PASS，P1 仍 OPEN，[`r208_frtbe_ser560_chain.md`](results/analysis/r208_frtbe_ser560_chain.md)） |
+| `[0xB1]` bit6 门控 | R209 闭合 `[0xB1]` 全镜像写者：bit4 由 `0xAF470`/`0xE1BC8` 自然置位（40 s 19 次），bit6 0 固件置位点、0 直接写、31 处 `bandh` 保留或清零 → 归入外部锁存位，精确定位 R208 `vec 0x3E→0x0A92E8` 阻塞（9 PASS，[`r209_b1_bit6_external_latch_audit.md`](results/analysis/r209_b1_bit6_external_latch_audit.md)） |
 | 持续维护 | 无限次定时任务（每 1 小时）按 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) §六 定向推进 P1 单缺口取证、文档/基线同步与闸门优化静态核验（**不跑全量 `gate_all.sh`**），通过 `audit_assertions.py`/`audit_boundaries.py`/`check_upload_rules.py` 后同步 README 并提交推送至 GitHub |
 
 ## 目录

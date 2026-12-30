@@ -291,3 +291,9 @@
 - **模型**：`qemu-fr/hw/fr/nikon_d300.c` 紧邻 `D300ASer560` 新增默认关 `D300AFrtBe`：`[0xAA..0xAB]` 比较与 `[0xBE..0xBF]` 自由运行计数双 2B 大端窗口，`[0xAB].bit5(0x20)` 武装虚拟时钟（1000 us），`(cnt&0x1FFF)==(cmp&0x1FFF)` 请求 A `vec 0x3E`/`lvl 0x1A`；5 旋钮登记中英文 env 文档；`-Werror` 构建 0 告警。
 - **动态**：`probe_r208_frtbe_ser560_chain.py` **10 PASS / 0 FAIL**（40 s × 4 + 5 s 默认关）：三组开模型均 `#1 cnt=0x0271 cmp=0x0271`，纯底座 `0x08129C` vec `0x3E` ISR 自然命中 1 次；但 `[0xB1]` 自然写仅 `{0x0,0x20,0x22,0x32,0x33}`，未满足 `0x0812B2/0x0812BA` 的 `0x40|0x10=0x50` 门，`0x0A92E8` 与 `0x0A93AE` 全 0，P1 仍 OPEN。
 - **边界**：非自然打通、周期为模型参数、真机 FRT 输入时钟未证；下一步定位 `[0xB1].bit4/bit6` 自然写者。未跑全量 `gate_all.sh`。见 [`r208_frtbe_ser560_chain.md`](../results/analysis/r208_frtbe_ser560_chain.md)。
+
+## Round 209（2026-12-30，P1 §1 `[0xB1].bit4/bit6` 门控写者闭包）
+- **选点**：承接 R208，全镜像闭合 `[0xB1]` 写者以区分 bit4/bit6 的固件与外部归属。
+- **静态**：FR30 位掩码口径地址寄存器前向跟踪：17 处 `bor*` 中置 bit4(`0x10`) 仅 `0xAF470`/`0xE1BC8`（均属 FRT `[0xBE]`/`[0xA8]` 尾块），置 bit6(`0x40`) 0 处；`stb/sth/st` 直接写 0 处；31 处 `bandh` 掩码∈`{0x70,0xB0,0xD0,0xE0}` 仅保留或清 bit6；`[0x3F0E4]` 14 处写；门真值表仅 `0x50` 放行。
+- **动态**：`probe_r209_b1_bit6_external_latch_audit.py` **9 PASS / 0 FAIL**（纯底座 40 s × 2 + 5 s 默认关）：`0xAF470` 19 次（5 s 对照 2 次）、`0xE1BC8` 0，`[0xB1]∈{0x20,0x22,0x32,0x33}` 无 bit6；`0x08129C`=1 而 `0x0812CC`/`0x0A92E8`=0，`[0x3F0E4]∈{0x0,0x0A92E8}` 保住开机回调。
+- **结论/边界**：bit4 固件自然置位，bit6 归入外部锁存位（同 R151 bit7/R193 `[0x6].bit2`）；R208 链精确阻塞于 `[0xB1].bit6`，不凭猜强置。纯只读取证、非自然打通、未跑全量 `gate_all.sh`。见 [`r209_b1_bit6_external_latch_audit.md`](../results/analysis/r209_b1_bit6_external_latch_audit.md)。
