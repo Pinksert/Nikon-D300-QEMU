@@ -1,0 +1,828 @@
+{
+  "round": 203,
+  "source": "probe_r203_writer1_af342_gate_closure.py",
+  "s1_gate_seq": [
+    [
+      "0xaf342",
+      "ld",
+      {
+        "op1": 0,
+        "op2": 7,
+        "op3": 0,
+        "ri": 8
+      }
+    ],
+    [
+      "0xaf344",
+      "ldi:20",
+      {
+        "op1": 9,
+        "i20": 281744,
+        "op2": 11,
+        "ri": 4
+      }
+    ],
+    [
+      "0xaf348",
+      "ldi:20",
+      {
+        "op1": 9,
+        "i20": 284894,
+        "op2": 11,
+        "ri": 5
+      }
+    ],
+    [
+      "0xaf34c",
+      "btstl",
+      {
+        "op1": 8,
+        "op2": 8,
+        "u4": 8,
+        "ri": 4
+      }
+    ],
+    [
+      "0xaf34e",
+      "bne",
+      {
+        "op1": 14,
+        "cc": 3,
+        "rel9": 9
+      }
+    ],
+    [
+      "0xaf350",
+      "btstl",
+      {
+        "op1": 8,
+        "op2": 8,
+        "u4": 1,
+        "ri": 4
+      }
+    ],
+    [
+      "0xaf352",
+      "bne",
+      {
+        "op1": 14,
+        "cc": 3,
+        "rel9": 7
+      }
+    ],
+    [
+      "0xaf354",
+      "btsth",
+      {
+        "op1": 8,
+        "op2": 9,
+        "u4": 8,
+        "ri": 5
+      }
+    ],
+    [
+      "0xaf356",
+      "beq",
+      {
+        "op1": 14,
+        "cc": 2,
+        "rel9": 12
+      }
+    ],
+    [
+      "0xaf358",
+      "ldi:20",
+      {
+        "op1": 9,
+        "i20": 259943,
+        "op2": 11,
+        "ri": 12
+      }
+    ],
+    [
+      "0xaf35c",
+      "ldub",
+      {
+        "op1": 0,
+        "op2": 6,
+        "rj": 12,
+        "ri": 0
+      }
+    ],
+    [
+      "0xaf35e",
+      "cmp",
+      {
+        "op1": 10,
+        "op2": 8,
+        "u4": 0,
+        "ri": 0
+      }
+    ],
+    [
+      "0xaf360",
+      "bne",
+      {
+        "op1": 14,
+        "cc": 3,
+        "rel9": 7
+      }
+    ],
+    [
+      "0xaf362",
+      "bandh",
+      {
+        "op1": 8,
+        "op2": 1,
+        "u4": 7,
+        "ri": 5
+      }
+    ],
+    [
+      "0xaf364",
+      "ldi:8",
+      {
+        "op1": 12,
+        "i8": 10,
+        "ri": 4
+      }
+    ],
+    [
+      "0xaf366",
+      "ldi:20",
+      {
+        "op1": 9,
+        "i20": 8192,
+        "op2": 11,
+        "ri": 5
+      }
+    ],
+    [
+      "0xaf36a",
+      "ldi:8",
+      {
+        "op1": 12,
+        "i8": 208,
+        "ri": 12
+      }
+    ],
+    [
+      "0xaf36c",
+      "extsb",
+      {
+        "op1": 9,
+        "op2": 7,
+        "op3": 8,
+        "ri": 12
+      }
+    ],
+    [
+      "0xaf36e",
+      "int",
+      {
+        "op1": 1,
+        "op2": 15,
+        "u8": 64
+      }
+    ],
+    [
+      "0xaf370",
+      "ret",
+      {
+        "op1": 9,
+        "op2": 7,
+        "op3": 2,
+        "op4": 0
+      }
+    ]
+  ],
+  "s1_branches": {
+    "0xaf34e": [
+      "bne",
+      "0xaf362"
+    ],
+    "0xaf352": [
+      "bne",
+      "0xaf362"
+    ],
+    "0xaf356": [
+      "beq",
+      "0xaf370"
+    ],
+    "0xaf360": [
+      "bne",
+      "0xaf370"
+    ]
+  },
+  "s2_truth": {
+    "all_zero": false,
+    "bit3": true,
+    "bit0": true,
+    "de7_67zero": true,
+    "de7_67nonzero": false,
+    "de7_only": true
+  },
+  "s3_closures": {
+    "44C90": {
+      "set": [
+        "0xaeee4",
+        "0xaef50",
+        "0xaf0c0",
+        "0xaf2c0",
+        "0xaf67e",
+        "0xb6638",
+        "0xb6a4c",
+        "0xb6a5a",
+        "0xb6a72",
+        "0xb6aa8"
+      ],
+      "clr": [
+        "0xad96a",
+        "0xad96c",
+        "0xae564",
+        "0xaee04",
+        "0xaefe4",
+        "0xb6a2a",
+        "0xb6a50"
+      ],
+      "test": [
+        "0xadf36",
+        "0xae078",
+        "0xae0b2",
+        "0xae0b6",
+        "0xae1d2",
+        "0xae1dc",
+        "0xae30a",
+        "0xae310",
+        "0xae376",
+        "0xae504",
+        "0xaeae8",
+        "0xaeb58",
+        "0xaefdc",
+        "0xaefe0",
+        "0xaf2b2",
+        "0xaf34c",
+        "0xaf350",
+        "0xaf850",
+        "0xb5848",
+        "0xb6848",
+        "0xb6ac2",
+        "0xb6cec",
+        "0xb6cf6",
+        "0xbf3a4"
+      ],
+      "byte_read": [
+        "0xae0a6",
+        "0xae13e",
+        "0xae4d2",
+        "0xaec12",
+        "0xaecba",
+        "0xaed86",
+        "0xaf01c",
+        "0xaf0c4",
+        "0xaf0cc",
+        "0xaf322",
+        "0xaf3ea",
+        "0xaf440",
+        "0xaf4b8",
+        "0xb7f88",
+        "0xb804e"
+      ],
+      "byte_write": [
+        "0xae14c",
+        "0xae4e0",
+        "0xaec20",
+        "0xaecc8",
+        "0xaed94",
+        "0xaf3f8",
+        "0xaf44e",
+        "0xaf4c6",
+        "0xb7f98",
+        "0xb805c"
+      ]
+    },
+    "458DE": {
+      "set": [
+        "0xaf320"
+      ],
+      "clr": [
+        "0xaf362"
+      ],
+      "test": [
+        "0xae0be",
+        "0xae4e6",
+        "0xaf010",
+        "0xaf31c",
+        "0xaf354"
+      ],
+      "byte_read": [],
+      "byte_write": []
+    },
+    "3F767": {
+      "set": [
+        "0x8f456",
+        "0x96c42",
+        "0x96e54",
+        "0x97320",
+        "0xaa4e0"
+      ],
+      "clr": [
+        "0x8c6e2",
+        "0x8f48c",
+        "0x8f4b0",
+        "0x8f4e4",
+        "0x8f548",
+        "0x96e0e",
+        "0x97376",
+        "0x974b2",
+        "0x9b2fc",
+        "0xaa04a",
+        "0xaa544",
+        "0xac300"
+      ],
+      "test": [
+        "0x96c4e"
+      ],
+      "byte_read": [
+        "0xaf35c"
+      ],
+      "byte_write": [
+        "0x8cd14"
+      ]
+    }
+  },
+  "s3_bit_ops": {
+    "44C90.bit3": {
+      "set": [
+        "0xaef50",
+        "0xaf2c0",
+        "0xaf67e",
+        "0xb6638"
+      ],
+      "clr": [
+        "0xaee04"
+      ],
+      "test": [
+        "0xae078",
+        "0xae0b2",
+        "0xae1dc",
+        "0xaeae8",
+        "0xaeb58",
+        "0xaefdc",
+        "0xaf34c"
+      ]
+    },
+    "44C90.bit0": {
+      "set": [
+        "0xaeee4"
+      ],
+      "clr": [
+        "0xad96a",
+        "0xaefe4"
+      ],
+      "test": [
+        "0xae0b6",
+        "0xae504",
+        "0xaefe0",
+        "0xaf2b2",
+        "0xaf350",
+        "0xb6cec",
+        "0xb6cf6"
+      ]
+    },
+    "44C90.bit1": {
+      "set": [
+        "0xb6a4c",
+        "0xb6a5a",
+        "0xb6a72",
+        "0xb6aa8"
+      ],
+      "clr": [
+        "0xad96a",
+        "0xae564",
+        "0xb6a2a",
+        "0xb6a50"
+      ],
+      "test": [
+        "0xadf36",
+        "0xb5848",
+        "0xb6ac2"
+      ]
+    },
+    "458DE.bit7": {
+      "set": [
+        "0xaf320"
+      ],
+      "clr": [
+        "0xaf362"
+      ],
+      "test": [
+        "0xae0be",
+        "0xae4e6",
+        "0xaf010",
+        "0xaf31c",
+        "0xaf354"
+      ]
+    }
+  },
+  "s4_af342_refs": {
+    "direct_callers": [],
+    "ldi_refs": [],
+    "raw_ptr_refs": [],
+    "af30a_ldi_refs": [
+      "0x8d38e"
+    ]
+  },
+  "s5_bit1_closure": {
+    "set": [
+      "0xb6a4c",
+      "0xb6a5a",
+      "0xb6a72",
+      "0xb6aa8"
+    ],
+    "clr": [
+      "0xad96a",
+      "0xae564",
+      "0xb6a2a",
+      "0xb6a50"
+    ],
+    "test": [
+      "0xadf36",
+      "0xb5848",
+      "0xb6ac2"
+    ]
+  },
+  "runs": [
+    {
+      "label": "r203_90_b1",
+      "tick48": true,
+      "stw_addr": "0x44c90",
+      "reg_pcs": [
+        "0xb6a4c",
+        "0xb5848",
+        "0xaf376"
+      ],
+      "phase": "spi",
+      "error": null,
+      "b_count": 572,
+      "b_cmd09": 0,
+      "stw_n": 14850,
+      "nonzero_writes": 14847,
+      "bit_sets": 0,
+      "bit_clrs": 0,
+      "set_pcs": [],
+      "clr_pcs": [],
+      "nonzero_pcs": [
+        [
+          "0xaf44e",
+          2474
+        ],
+        [
+          "0xaf4c6",
+          2474
+        ],
+        [
+          "0xae11a",
+          2474
+        ],
+        [
+          "0xae14c",
+          2474
+        ],
+        [
+          "0xae4e0",
+          2474
+        ],
+        [
+          "0xae564",
+          2474
+        ],
+        [
+          "0xaf3f8",
+          1
+        ],
+        [
+          "0xaf67e",
+          1
+        ],
+        [
+          "0xaee04",
+          1
+        ]
+      ],
+      "new_values": [
+        [
+          16,
+          4947
+        ],
+        [
+          32,
+          2474
+        ],
+        [
+          48,
+          2474
+        ],
+        [
+          64,
+          2474
+        ],
+        [
+          96,
+          2474
+        ],
+        [
+          24,
+          2
+        ],
+        [
+          112,
+          1
+        ],
+        [
+          120,
+          1
+        ]
+      ],
+      "reg_counts": {},
+      "reg_samples": []
+    },
+    {
+      "label": "r203_de_b7",
+      "tick48": true,
+      "stw_addr": "0x458de",
+      "reg_pcs": [
+        "0xaf34c",
+        "0xaf354",
+        "0xaf35c"
+      ],
+      "phase": "spi",
+      "error": null,
+      "b_count": 572,
+      "b_cmd09": 0,
+      "stw_n": 0,
+      "nonzero_writes": 0,
+      "bit_sets": 0,
+      "bit_clrs": 0,
+      "set_pcs": [],
+      "clr_pcs": [],
+      "nonzero_pcs": [],
+      "new_values": [],
+      "reg_counts": {},
+      "reg_samples": []
+    },
+    {
+      "label": "r203_3f_b1",
+      "tick48": true,
+      "stw_addr": "0x3f3fe",
+      "reg_pcs": [
+        "0xaf376",
+        "0xaf432",
+        "0xadeda"
+      ],
+      "phase": "spi",
+      "error": null,
+      "b_count": 636,
+      "b_cmd09": 0,
+      "stw_n": 4725,
+      "nonzero_writes": 2361,
+      "bit_sets": 1,
+      "bit_clrs": 1,
+      "set_pcs": [
+        "0xaf376"
+      ],
+      "clr_pcs": [
+        "0xaf432"
+      ],
+      "nonzero_pcs": [
+        [
+          "0x9c958",
+          2360
+        ],
+        [
+          "0xaf376",
+          1
+        ]
+      ],
+      "new_values": [
+        [
+          4,
+          2360
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "reg_counts": {
+        "0xadeda": 2556,
+        "0xaf376": 1,
+        "0xaf432": 3
+      },
+      "reg_samples": [
+        {
+          "pc": "0xadeda",
+          "steps": 3774080676,
+          "regs": {
+            "0": 259070,
+            "4": 289660,
+            "5": 10,
+            "6": 10240,
+            "7": 2,
+            "8": 281744,
+            "12": 0
+          }
+        },
+        {
+          "pc": "0xadeda",
+          "steps": 3774082905,
+          "regs": {
+            "0": 259070,
+            "4": 289660,
+            "5": 10,
+            "6": 10240,
+            "7": 2,
+            "8": 281744,
+            "12": 0
+          }
+        },
+        {
+          "pc": "0xadeda",
+          "steps": 3774084473,
+          "regs": {
+            "0": 259070,
+            "4": 289660,
+            "5": 10,
+            "6": 10240,
+            "7": 2,
+            "8": 281744,
+            "12": 0
+          }
+        },
+        {
+          "pc": "0xadeda",
+          "steps": 3774086648,
+          "regs": {
+            "0": 259070,
+            "4": 289660,
+            "5": 10,
+            "6": 10240,
+            "7": 2,
+            "8": 281744,
+            "12": 0
+          }
+        }
+      ]
+    },
+    {
+      "label": "r203_67_z",
+      "tick48": true,
+      "stw_addr": "0x3f767",
+      "reg_pcs": [
+        "0xaf376",
+        "0xaf432",
+        "0xadeda"
+      ],
+      "phase": "spi",
+      "error": null,
+      "b_count": 572,
+      "b_cmd09": 0,
+      "stw_n": 1,
+      "nonzero_writes": 0,
+      "bit_sets": 0,
+      "bit_clrs": 0,
+      "set_pcs": [],
+      "clr_pcs": [],
+      "nonzero_pcs": [],
+      "new_values": [],
+      "reg_counts": {
+        "0xadeda": 2542,
+        "0xaf432": 1
+      },
+      "reg_samples": [
+        {
+          "pc": "0xadeda",
+          "steps": 3773779450,
+          "regs": {
+            "0": 259070,
+            "4": 289660,
+            "5": 10,
+            "6": 10240,
+            "7": 2,
+            "8": 281744,
+            "12": 0
+          }
+        },
+        {
+          "pc": "0xadeda",
+          "steps": 3773781787,
+          "regs": {
+            "0": 259070,
+            "4": 289660,
+            "5": 10,
+            "6": 10240,
+            "7": 2,
+            "8": 281744,
+            "12": 0
+          }
+        },
+        {
+          "pc": "0xadeda",
+          "steps": 3773786127,
+          "regs": {
+            "0": 259070,
+            "4": 289660,
+            "5": 10,
+            "6": 10240,
+            "7": 2,
+            "8": 281744,
+            "12": 0
+          }
+        },
+        {
+          "pc": "0xadeda",
+          "steps": 3773795216,
+          "regs": {
+            "0": 259070,
+            "4": 289660,
+            "5": 10,
+            "6": 10240,
+            "7": 2,
+            "8": 281744,
+            "12": 0
+          }
+        }
+      ]
+    }
+  ],
+  "off": {
+    "label": "r203_off",
+    "phase": "spi",
+    "error": null,
+    "b_count": 155,
+    "reg_n": 0,
+    "stw_n": 0
+  },
+  "summary": {
+    "passed": 11,
+    "failed": 0
+  },
+  "checks": [
+    {
+      "name": "静态 S1：0xAF342 门控块（ld @r8 / [0x44C90] bit3|bit0 / [0x458DE] bit7 / [0x3F767]==0 → 0xAF362 放行并 bandh #7 清 [0x458DE].bit7；否则 0xAF370 ret）逐条与分支目标一致；0xAF342 无直接 call 站点、0xAF372 恰 3 个直接调用点",
+      "ok": true,
+      "detail": "{'branches': {'0xaf34e': ('bne', '0xaf362'), '0xaf352': ('bne', '0xaf362'), '0xaf356': ('beq', '0xaf370'), '0xaf360': ('bne', '0xaf370')}, 'af372_callers': ['0xaf0be', '0xaf5d8', '0xaf750'], 'af342_direct_callers': []}"
+    },
+    {
+      "name": "静态 S2：QEMU 掩码口径 borl/bandl/btstl/borh/bandh/btsth 与 insns-impl.c 一致；纯函数四门谓词 (bit3|bit0)|(DE.bit7 & [3F767]==0) 非恒真（全 0 阻断、单独三路各可放行、3F767!=0 阻断）且 bandh #7 清 DE.bit7",
+      "ok": true,
+      "detail": "{'mask_ok': True, 'clear_de7': True, 'truth': {'all_zero': False, 'bit3': True, 'bit0': True, 'de7_67zero': True, 'de7_67nonzero': False, 'de7_only': True}}"
+    },
+    {
+      "name": "静态 S3：全镜像基本块地址寄存器跟踪闭合 [0x44C90] bit3/bit0/bit1、[0x458DE] bit7 的置位/清零/测试站点，以及 #0x3F767 字节引用集合",
+      "ok": true,
+      "detail": "{'44C90.bit3': {'set': ['0xaef50', '0xaf2c0', '0xaf67e', '0xb6638'], 'clr': ['0xaee04'], 'test': ['0xae078', '0xae0b2', '0xae1dc', '0xaeae8', '0xaeb58', '0xaefdc', '0xaf34c']}, '44C90.bit0': {'set': ['0xaeee4'], 'clr': ['0xad96a', '0xaefe4'], 'test': ['0xae0b6', '0xae504', '0xaefe0', '0xaf2b2', '0xaf350', '0xb6cec', '0xb6cf6']}, '44C90.bit1': {'set': ['0xb6a4c', '0xb6a5a', '0xb6a72', '0xb6aa8'], 'clr': ['0xad96a', '0xae564', '0xb6a2a', '0xb6a50'], 'test': ['0xadf36', '0xb5848', '0xb6ac2']}, '458DE.bit7': {'set': ['0xaf320'], 'clr': ['0xaf362'], 'test': ['0xae0be', '0xae4e6', '0xaf010', '0xaf31c', '0xaf354']}, '3F767_refs': {'set': ['0x8f456', '0x96c42', '0x96e54', '0x97320', '0xaa4e0'], 'clr': ['0x8c6e2', '0x8f48c', '0x8f4b0', '0x8f4e4', '0x8f548', '0x96e0e', '0x97376', '0x974b2', '0x9b2fc', '0xaa04a', '0xaa544', '0xac300'], 'test': ['0x96c4e'], 'byte_read': ['0xaf35c'], 'byte_write': ['0x8cd14']}}"
+    },
+    {
+      "name": "静态 S4（勘误 R191）：0xAF342 全镜像 0 直接 call/分支/立即数/函数指针引用，属 0x8D392 call @r12→0xAF30A 路径尾块并 0xAF370 ret 返回；0xAF36E int #0x40 以 r4=10/r5=0x2000 调 sys_set_flg(10,0x2000)，与 0xAF372 三调用点（0xAF0BE/0xAF5D8/0xAF750）之间无直接控制流，故四门字节不应再表述为「0xAF372 上游门」",
+      "ok": true,
+      "detail": "{'af342_direct_callers': [], 'ldi_refs': [], 'raw_ptr_refs': [], 'af30a_ldi_refs': ['0x8d38e'], 'set_flg': 'set_flg(10,0x2000)'}"
+    },
+    {
+      "name": "静态 S5（勘误 R184/R195）：[0x44C90].bit1 存在 4 处真实固件置位点 0xB6A4C/0xB6A5A/0xB6A72/0xB6AA8（borl #2 @r5，r5=0x44C90），位于 0xB5846 call @r12→0xB6984 间接调用目标内；调用者 0xB57F8 以 r9=0x44C90 在 0xB5848 btstl #2 消费该位；R195 +0x60 字节窗口漏扫间接 callee 致假阴性",
+      "ok": true,
+      "detail": "{'bit1_set': ['0xb6a4c', '0xb6a5a', '0xb6a72', '0xb6aa8'], 'bit1_clr': ['0xad96a', '0xae564', '0xb6a2a', '0xb6a50'], 'bit1_test': ['0xadf36', '0xb5848', '0xb6ac2'], 'indirect_call': '0xB5846 -> 0xB6984'}"
+    },
+    {
+      "name": "动态 D1：4 次 75 s 同运行全部 phase=spi/error=None/b_count>=500（D300_B_TICK48 底座，无 D300_TIMER_TICK/D300_CF）",
+      "ok": true,
+      "detail": "[('r203_90_b1', 'spi', 572, 0), ('r203_de_b7', 'spi', 572, 0), ('r203_3f_b1', 'spi', 636, 0), ('r203_67_z', 'spi', 572, 0)]"
+    },
+    {
+      "name": "动态 D2（R184/R195 运行期口径成立、静态口径已勘误）：75 s 下 0xB6A4C 静态 bit1 置位点与 0xB5848 消费者均 0 命中、[0x44C90].bit1 置位 0 次，而活跃清零者 0xAE564 bandl #D 持续执行 → bit1 恒 0 系间接调用路径未激活而非全镜像无固件写者",
+      "ok": true,
+      "detail": "{'reg_counts': {}, 'bit_sets': 0, 'stw_n': 14850, 'nonzero_pcs': [('0xaf44e', 2474), ('0xaf4c6', 2474), ('0xae11a', 2474), ('0xae14c', 2474), ('0xae4e0', 2474), ('0xae564', 2474), ('0xaf3f8', 1), ('0xaf67e', 1)]}"
+    },
+    {
+      "name": "动态 D3：0xAF30A/0xAF342 路径在 g4b+tick48 底座休眠（[0x458DE] 0 写、0xAF34C/0xAF354/0xAF35C 0 命中），与静态 S4「0xAF342 非 0xAF372 直接上游」一致",
+      "ok": true,
+      "detail": "{'stw_n': 0, 'reg_counts': {}}"
+    },
+    {
+      "name": "动态 D4：0xADEDA 检查点充足（c/d 均>=100）、[0x3F767] 无非零写且 0xAF376 自然 bit1 脉冲在双运行中共现（稀疏、不保证单次必现）",
+      "ok": true,
+      "detail": "{'pulses': 1, 'chk': [2556, 2542], '67_new_values': [], '3f_reg_counts': {'0xadeda': 2556, '0xaf376': 1, '0xaf432': 3}, '67_reg_counts': {'0xadeda': 2542, '0xaf432': 1}}"
+    },
+    {
+      "name": "动态 D5（默认关）：5 s 无 stw/reglog 时 FR-STW=0 / FR: REG=0",
+      "ok": true,
+      "detail": "{'reg_n': 0, 'stw_n': 0}"
+    },
+    {
+      "name": "汇总：静态 5 + 动态 5 全通过",
+      "ok": true,
+      "detail": "{'passed': 10, 'failed': 0}"
+    }
+  ],
+  "info": []
+}

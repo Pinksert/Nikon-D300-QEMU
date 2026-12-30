@@ -7,16 +7,16 @@
 
 > **唯一运行时为 QEMU 8.2+ `fr-softmmu`（`qemu-system-fr`）**，支持 Nikon D300 A/B 两段大端序固件（`-M d300-a` / `-M d300-b`）。早期纯 Python 实现 `emu/frbox` 仅保留为**只读 Oracle**，用于生成黄金快照与校验基准。
 
-| 维度 | 现状（2026-12-30，Round 199） |
+| 维度 | 现状（2026-12-30，Round 203） |
 | --- | --- |
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
 | 双机 IPC 与协议 | A↔B 确认为 **1 字节全双工 SPI 移位寄存器**；`cmd 0x02` 双固件自然通过（零合成字节，`D300_A_UART3_TX_ANY_RX=1`）；已作为 `--spi-duplex` 合入 `d300_ab_bridge.py` 并持续供时钟，B 侧 TX poll/响应与 A 侧长度门/校验门均动态闭环 |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **362 个已提交探针 0 FAIL / 76 条既有 WARN** |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **366 个已提交探针 0 FAIL / 76 条既有 WARN** |
 | 复位与兼容性 | A 侧 `D300_A_D592` / `D300_A_D582` / `D300_A_DMA208` 补齐 `qemu_register_reset`（取消定时器/挂起 IRQ 并清 `regs`/`pending`/`fired`）；`probe_r147` 修复 Python 3.11 f-string 语法（全仓 0 处 PEP 701 嵌套） |
 | 代码审查与 B tick 模型 | R185 完成全代码静态/定向审查（494 `.py` 编译 0 失败、130/130 `.sh` `bash -n` 通过、C 危险函数 0 命中、`-Werror` 构建通过、`probe_reset_devices.py` 26/26 PASS），修复 `audit_boundaries.py` 跨盘 `--json` 崩溃、补 `D300_GDB_TIMEOUT` 等文档、加固 `GATE_CACHE`（`emu/*.py` 哈希 + 原子 `mv`）并清理死代码，见 [`code_review_r185_all.md`](results/analysis/code_review_r185_all.md)。新增默认关 B 侧低页 `0x48..0x4F` 周期事件源 `D300_B_TICK48`（固件 `[0x4E]=0x1B` 武装、ISR `0x1A` 应答不拆周期、`0x00` 停表、自带复位；9 PASS），R196 将器件身份锁定为 FR 16-bit Reload Timer ch.0（`0x48`=TMRLR0=`0x80E8`/33000、`0x4E`=TMCSR0）；**真机输入时钟/周期仍未证，默认 5000 us 仅为模型参数**，见 [`r185_b_tick48_vec18_model.md`](results/analysis/r185_b_tick48_vec18_model.md)、[`r196_ki191_reload_timer_ch0_identity.md`](results/analysis/r196_ki191_reload_timer_ch0_identity.md) |
-| P1 联动前沿 | 已自然闭环：`flag9 0x1000`（cmd07/05）、`0x800`（cmd09）、`0x100`（`0x82F12` 中间出口，R194），G6 自然写者 `0xAF6B6`（R170），Task4 `flag6 0x80` 清除（`0xAC942` 保留掩码）→`0xAA160` 重武装（R173–R181）；`[0x41A66..68]=0x31×3` 为 B 真实 C01 版本 `"111"`，走 `0x825C6` 属预期、非阻塞（R192 + 勘误）。**当前 4 项开放缺口**：① `0x8EC2A` 后自然 UART1 vec `0x23` 事件（R188/R195 证 `0x8ED40` 无字节状态机、`0x55 0x57` 非协议帧）；② A 侧 `[0x560].bit3` 与 A-vec `0x25` 来源（`0x560..0x567` 为字节级串行主控窗口，R189）；③ writer1 `[0x44C90].bit1` 无固件写者且 `[0x3F3FE].bit1` 稀疏脉冲与检查窗错开（R184/R191/R197；`[0x44C92].bit7` 外门已由 R198 排除，2,750/2,750 检查点自然满足）；④ KI#191 真机 0x68000110 递增频率。详见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) §一.1 |
+| P1 联动前沿 | 已自然闭环：`flag9 0x1000`（cmd07/05）、`0x800`（cmd09）、`0x100`（`0x82F12` 中间出口，R194），G6 自然写者 `0xAF6B6`（R170），Task4 `flag6 0x80` 清除（`0xAC942` 保留掩码）→`0xAA160` 重武装（R173–R181）；`[0x41A66..68]=0x31×3` 为 B 真实 C01 版本 `"111"`，走 `0x825C6` 属预期、非阻塞（R192 + 勘误）。**当前 4 项开放缺口**：① `0x8EC2A` 后自然 UART1 vec `0x23` 事件（R188/R195 证 `0x8ED40` 无字节状态机、`0x55 0x57` 非协议帧）；② A 侧 `[0x560].bit3` 与 A-vec `0x25` 来源（`0x560..0x567` 为字节级串行主控窗口，R189）；③ writer1 `[0x44C90].bit1` 运行期恒 0 且 `[0x3F3FE].bit1` 稀疏脉冲与检查窗错开（R184/R191/R197；`[0x44C92].bit7` 外门已由 R198 排除，2,750/2,750 检查点自然满足；**R203 勘误**：`[0x44C90].bit1` 实有 4 处间接调用静态写者 `0xB6A4C/…`，运行期该路径休眠 + `0xAE564` 活跃清零；`0xAF342` 四门字节属 `0xAF30A` 尾块而非 `0xAF372` 上游）；④ KI#191 真机 0x68000110 递增频率。详见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) §一.1 |
 | P2 外设边界 | DIM `IOS[0]`↔ICR vec `0x3F` 默认关联动（`D300_A_DIM_ICR_LINK=1`/`_LINK_SELFTEST=1`，26 PASS，[`r172_dim_icr_link.md`](results/analysis/r172_dim_icr_link.md)）；R190 默认关 `D300_A_UART_WAVE_TIMING=1` TX 虚拟时钟定时引擎（27 PASS），R199 默认关 `D300_A_UART_RX_TIMING=1` RX 逐位中点采样定时引擎（23 PASS，[`r199_uart_rx_timing.md`](results/analysis/r199_uart_rx_timing.md)）；FR60/FR80 手册锚定的 UART/ICR/DIM/TBR/BSM 等默认关规格层见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) §一.4 |
 | 验收提速 | `gate_all.sh` 保持 `GATE_JOBS=1`/`GATE_INNER_JOBS=1` 兼容，支持 `SKIP_SLOW`、`GATE_TIER_FILTER`、LPT、`GATE_FAIL_FAST`/`GATE_CACHE`/`GATE_DIFF_FILTER`（`GATE_CACHE` 键含 QEMU+固件+全部 `tools` 脚本+`emu/*.py`+`D300_*`+命令行，缓存原子 `mv` 写入）；消除 `fw_full`/`fw_faults` socket 冲突与全局进程断言，按键三探针接 `GATE_INNER_JOBS` 内层池。12 核实测 `GATE_JOBS=12` **328 s**、`GATE_JOBS=12 GATE_INNER_JOBS=2` **304 s** 均 71/71 全绿（较 396 s 提速 23%、较串行 ~1642 s 约 5.4×；`GATE_INNER_JOBS=3` 过订阅 flaky）。R186 从 `a0d5531` 优化包选择性采纳 5 项（并行 `多上下文真实屏幕`、`OUTER_JOBS` 折算、`wait -n`、`GATE_DIFF_FILTER` 底层回退全量、LPT 补 `固件升级负路径`）并拒绝 3 项回退，见 [`r186_gate_opt_bundle_selective_adoption.md`](results/analysis/r186_gate_opt_bundle_selective_adoption.md) |
 | 构建基线与 CI | QEMU 上游锁定 `v8.2.9`（commit `327f76f`），`wsl_build.sh --clone` 校验 commit、`--headless` 支持无桌面/容器构建（追加 `--disable-user --disable-dbus-display`）；新增 [`.github/workflows/qemu-fr-build.yml`](.github/workflows/qemu-fr-build.yml) 在 push/PR 时缓存源码、装 `fr-softmmu` overlay 并以 `--headless --enable-werror` 编译 `qemu-system-fr`（v8.2.9 configure 与 `-Werror` 增量构建实测通过；已修正 `runner.temp` 上下文作用域（`Set QEMU source directory` 步骤写入 `$GITHUB_ENV`，并恢复多行 `\` 续行符）） | [`wsl_build.sh`](qemu-fr/tools/wsl_build.sh)、[`qemu-fr/README.md`](qemu-fr/README.md) |
@@ -55,7 +55,9 @@
 
 ## 当前状态
 
-**最新提交**：Round 199（P2 §4 FR80 UART1 自主逐位 RX 虚拟时钟采样定时引擎）——依据 Cypress/Infineon MB91610 FR80 Hardware Manual Ch.24 §24.5.1 Fig.24-13、Table 24-6/7/8、§24.4.8 BGR，新增默认关 `D300_A_UART_RX_TIMING=1`（需 `D300_A_UART_BGR_TIMING=1`，仅 A-CPU UART1）：按 `bit_ns=round(1e9/bps)` 生成逐位电平与每位中点采样偏移 `floor((2*pos+1)*bit_ns/2)`，由独立 `QEMUTimer(QEMU_CLOCK_VIRTUAL)` 在采样点/帧末边界推进并记录 `RX-TIMING PLAN/SAMPLE/END`（含 `due/now`、解码数据与 PE/FRE 误码）；10 条自检向量（8 干净 + 2 误码反事实）全 PASS；16 MHz 自然 RX 注入 4 帧逐采样点 0 失配，8 MHz 反事实位周期 2×，默认关同刺激 0 条 RX-TIMING 行。`probe_r199_uart_rx_timing.py` **23 PASS / 0 FAIL**，见 [`r199_uart_rx_timing.md`](results/analysis/r199_uart_rx_timing.md)。
+**最新提交**：Round 203（P1 §1 writer1 门控闭包全镜像静态写者与运行期门态取证，检出并勘误两项历史静态口径）——全镜像基本块地址寄存器跟踪闭合 `0xAF342` 四门字节与 `[0x44C90].bit1` 写者：① 勘误 R191，`0xAF342` 无直接 call/分支/立即数/函数指针引用，属 `0x8D392 call @r12→0xAF30A` 路径尾块（`0xAF36E int #0x40` 调 `sys_set_flg(10,0x2000)`，`0xAF370 ret` 与 `0xAF372` 隔开），并非 `0xAF372` 的上游门；② 勘误 R184/R195，`[0x44C90].bit1` 存在 4 处真实固件置位点 `0xB6A4C/0xB6A5A/0xB6A72/0xB6AA8`（`0xB5846 call @r12→0xB6984` 间接调用体内，`0xB5848` 消费），原「全镜像无写者」系 R195 `+0x60` 字节窗口漏扫 callee 的假阴性；③ `[0x3F767]` 有固件位写/清零与 `0x8CD14 stb`，非纯外部锁存位。75 s × 4 `D300_B_TICK48=1` 底座下静态 setter 与 `0xAF342` 路径均 0 命中、`[0x44C90].bit1` 置位 0 次而 `0xAE564` 活跃清零 2,474 次，2,556+2,542 次 `0xADEDA` 检查点与 1 次 `0xAF376` 自然脉冲仍错开；`probe_r203_writer1_af342_gate_closure.py` **11 PASS / 0 FAIL**，见 [`r203_writer1_gate_closure_errata.md`](results/analysis/r203_writer1_gate_closure_errata.md)。
+
+**前序提交（R199）**：Round 199（P2 §4 FR80 UART1 自主逐位 RX 虚拟时钟采样定时引擎）——依据 Cypress/Infineon MB91610 FR80 Hardware Manual Ch.24 §24.5.1 Fig.24-13、Table 24-6/7/8、§24.4.8 BGR，新增默认关 `D300_A_UART_RX_TIMING=1`（需 `D300_A_UART_BGR_TIMING=1`，仅 A-CPU UART1）：按 `bit_ns=round(1e9/bps)` 生成逐位电平与每位中点采样偏移 `floor((2*pos+1)*bit_ns/2)`，由独立 `QEMUTimer(QEMU_CLOCK_VIRTUAL)` 在采样点/帧末边界推进并记录 `RX-TIMING PLAN/SAMPLE/END`（含 `due/now`、解码数据与 PE/FRE 误码）；10 条自检向量（8 干净 + 2 误码反事实）全 PASS；16 MHz 自然 RX 注入 4 帧逐采样点 0 失配，8 MHz 反事实位周期 2×，默认关同刺激 0 条 RX-TIMING 行。`probe_r199_uart_rx_timing.py` **23 PASS / 0 FAIL**，见 [`r199_uart_rx_timing.md`](results/analysis/r199_uart_rx_timing.md)。
 
 **前序提交**：Round 198（P1 §1 writer1 外门 `[0x44C92].bit7` 全镜像闭包与同运行门时序取证）——全镜像基本块地址寄存器跟踪闭合 bit7：置位 2 处（`0xAF4CC`/`0xB81BA`）、清零 6 处（含动态活跃 `0xAE55C`）、测试 5 处，与 R183 的 5 处 `wai_flg(10,0x4400,2)` 并列等待者 1:1；90 s `D300_B_TICK48=1` 底座下 `0xAF4CC` 置位 2,499 次、`0xAE55C` 清零 2,498 次，2,750/2,750 次 `0xADEDA` 检查点 bit7=1，**外门自然满足、非 writer1 阻塞**。`probe_r198_writer1_44c92_bit7_gate_closure.py` **12 PASS / 0 FAIL**，见 [`r198_writer1_44c92_bit7_gate_closure.md`](results/analysis/r198_writer1_44c92_bit7_gate_closure.md)。
 
@@ -63,6 +65,10 @@
 
 | 轮次 | 结论 | 专题报告 |
 | --- | --- | --- |
+| R203 | writer1 门控闭包全镜像静态写者与运行期门态取证：勘误 R191（`0xAF342` 属 `0xAF30A` 尾块，非 `0xAF372` 上游）与 R184/R195（`[0x44C90].bit1` 存在 4 处间接调用静态写者；运行期路径休眠 + `0xAE564` 清零致恒 0），11 PASS | [`r203_writer1_gate_closure_errata.md`](results/analysis/r203_writer1_gate_closure_errata.md) |
+| R202 | `ICR01=[0x442]=0x1A` 自然使能核验，排除 vec `0x11`「ICR 未使能」假设，缺口唯一收敛为 vec `0x11` 请求线（7 PASS） | [`r202_a_vec11_icr01_enable_audit.md`](results/analysis/r202_a_vec11_icr01_enable_audit.md) |
+| R201 | R200 上游 vec `0x11`/`0xA9560` 可达性：TX 缓冲自然就绪而 vec `0x11` 三 PC 全 0（9 PASS） | [`r201_ser560_upstream_vec11_gate.md`](results/analysis/r201_ser560_upstream_vec11_gate.md) |
+| R200 | 默认关 `D300_A_SER560` 最小回显模型与上游可达性核验（30 s 自然链 0 笔 `[0x566]` TX 写，9 PASS） | [`r200_a_ser560_min_model.md`](results/analysis/r200_a_ser560_min_model.md) |
 | R199 | 默认关 `D300_A_UART_RX_TIMING=1` RX 自主逐位采样定时引擎（8+2 自检、16 MHz 4 帧 0 失配、8 MHz 2× 反事实、默认关 0 行，23 PASS） | [`r199_uart_rx_timing.md`](results/analysis/r199_uart_rx_timing.md) |
 | R198 | `[0x44C92].bit7` 外门闭包（2 置位/6 清零/5 测试，与五等待者 1:1），2,750/2,750 检查点 bit7=1 自然满足；活跃写者 `0xAF4CC`/`0xAE55C`（12 PASS） | [`r198_writer1_44c92_bit7_gate_closure.md`](results/analysis/r198_writer1_44c92_bit7_gate_closure.md) |
 | R197 | `D300_B_TICK48=1` 下 11,413 次 `0xADEDA` 检查点与 `[0x3F3FE].bit1` 脉冲窗重合恒 0（7 PASS） | [`r197_writer1_btick48_pulse_window.md`](results/analysis/r197_writer1_btick48_pulse_window.md) |
@@ -150,7 +156,7 @@ Nikon-D300-QEMU/
 ├── emu/                     # 历史原型 / 只读 Oracle（fr30.cpu, fr_emu.py, frbox/）
 ├── data/                    # 固件镜像与资料（firmware-archive/ 收藏 D300 v1.02–v1.11 全版本固件）
 ├── docs/                    # 阶段文档、升级链归档与 Round 2–50 进展日志（progress-log.md）
-├── results/                 # 351 篇专题报告、屏幕画廊与探测产物（analysis/、ptp/、realos/ 等）
+├── results/                 # 357 篇专题报告、屏幕画廊与探测产物（analysis/、ptp/、realos/ 等）
 ├── start-d300.bat           # Windows 一键启动脚本
 ├── KNOWN_ISSUES.md          # 已知问题清单
 └── BUILD.md                 # 当前构建入口 + 早期 Python 线历史说明
@@ -217,8 +223,8 @@ qemu-system-fr -M d300-b -bios data/B3000111.bin \
 | 位置 | 放什么 | 从哪里开始看 |
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | 工程交接与逆向专题（含 [环境变量全表](qemu-fr/docs/device-env-vars.md)、[工具清单](qemu-fr/docs/tools-inventory.md)、显示控制器、设备验收、RealOS 调度长文） | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 逐轮交接 · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
-| [`docs/`](docs/README.md) | 跨阶段专题、规范与 [`progress-log.md`](docs/progress-log.md)（Round 2–197 逐轮进展日志）+ 历史归档（索引见 [`docs/README.md`](docs/README.md)） | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md)（CF 文件 I/O + 固件升级检测链 + 附录 A `B3000112`/`B3000111` 全量 diff 审计） · [`natural-boot-cf-trace.md`](docs/natural-boot-cf-trace.md)（自然启动到 CF 卡检/挂载） · [`ghidra-reconstruction.md`](docs/ghidra-reconstruction.md)（仓库外 `<WORKSPACE>/gh\` 的 Ghidra 11.3.2 重建映射：FR 基址 `0x80000`/`0x40000`、11 个持久项目、函数表与模拟器锚点对照） · [`d300-open-source-references.md`](docs/d300-open-source-references.md)（外部开源参考：三梯队、按缺口速查、已集成/明确排除项） · [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md)（**强制规定**：每次上传必须同步更新 README + 全仓禁止本地路径，提交前跑 `check_upload_rules.py` 校验；含完整本地路径口径） |
-| [`results/analysis/`](results/analysis/README.md) | **351 篇专题报告** + [屏幕画廊](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
+| [`docs/`](docs/README.md) | 跨阶段专题、规范与 [`progress-log.md`](docs/progress-log.md)（Round 2–203 逐轮进展日志）+ 历史归档（索引见 [`docs/README.md`](docs/README.md)） | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md)（CF 文件 I/O + 固件升级检测链 + 附录 A `B3000112`/`B3000111` 全量 diff 审计） · [`natural-boot-cf-trace.md`](docs/natural-boot-cf-trace.md)（自然启动到 CF 卡检/挂载） · [`ghidra-reconstruction.md`](docs/ghidra-reconstruction.md)（仓库外 `<WORKSPACE>/gh\` 的 Ghidra 11.3.2 重建映射：FR 基址 `0x80000`/`0x40000`、11 个持久项目、函数表与模拟器锚点对照） · [`d300-open-source-references.md`](docs/d300-open-source-references.md)（外部开源参考：三梯队、按缺口速查、已集成/明确排除项） · [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md)（**强制规定**：每次上传必须同步更新 README + 全仓禁止本地路径，提交前跑 `check_upload_rules.py` 校验；含完整本地路径口径） |
+| [`results/analysis/`](results/analysis/README.md) | **357 篇专题报告** + [屏幕画廊](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
 | [`results/`](results/README.md) | 真机 PTP 探测、RealOS 活跃统计、历史 `frbox/` 存档 | [`results/README.md`](results/README.md) |
 | 根目录 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 已知问题 · [`BUILD.md`](BUILD.md) 构建入口与历史 · [`data/README.md`](data/README.md) 固件说明 · [`emu/NOTICE.md`](emu/NOTICE.md) 许可证 | — |
 

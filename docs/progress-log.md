@@ -249,6 +249,13 @@
 - **动态**：`probe_r201_ser560_upstream_vec11_gate.py` **9 PASS / 0 FAIL**（30 s × 2 + 5 s 对照，全 `phase=spi`）：`[0x45622]=1`、`[0x45625]=0`、`[0x45623]=7`、`[0x4562C]=0x40` 三组一致自然就绪，而 `0x0809F0`/`0xA9560`/`0xA93AE` 三 PC 全 0 命中。
 - **结论/边界**：TX 门 `(0,1)` 已自然满足，R200 缺口精确收敛为 **vec `0x11` 中断事件本身**，非缓冲未填充；不凭猜测新增 vec `0x11` 器件，P1 仍 OPEN。未跑全量 `gate_all.sh`。见 [`r201_ser560_upstream_vec11_gate.md`](../results/analysis/r201_ser560_upstream_vec11_gate.md)。
 
+## Round 203（2026-12-30，P1 §1 writer1 门控闭包全镜像静态写者与 R191 / R184 / R195 两项勘误）
+
+- **选点**：按 `KNOWN_ISSUES.md` §一.1「下一动作」对 `0xAF342` 四门字节与 `[0x44C90].bit1` 做全镜像静态闭包 + 同运行定向动态门态核验；仅用 `emu/fr_emu.py` 派生解码（`probe_r129.load_sites`）、`insns-impl.c` 掩码口径与既有只读 `stw`/`reglog-on-pc`，不改 C/H/默认 env、不写自然 RAM、不伪造 IRQ/flag/poke。
+- **静态（S1–S5）**：① `0xAF342` 门控块（`[0x44C90]` bit3/bit0、`[0x458DE]` bit7、`[0x3F767]==0`）纯函数谓词非恒真，放行路径 `0xAF362 bandh #7` + `0xAF36E int #0x40` 调 `sys_set_flg(10,0x2000)`；② **勘误 R191**：`0xAF342` 全镜像 0 直接 call/分支/立即数/函数指针引用，属 `0x8D38E ldi #0xAF30A` + `0x8D392 call @r12` 路径尾块并以 `0xAF370 ret` 与 `0xAF372` 三调用点 `0xAF0BE/0xAF5D8/0xAF750` 隔开；③ **勘误 R184/R195**：`[0x44C90].bit1` 存在 4 处真实置位写者 `0xB6A4C/0xB6A5A/0xB6A72/0xB6AA8`（`0xB5842 ldi #0xB6984` + `0xB5846 call @r12` 间接 callee，`0xB57F8` 以 r9=`0x44C90` 在 `0xB5848 btstl #2` 消费），R195 `+0x60` 窗口漏扫 0x1C2 字节外的 callee 致假阴性；④ `[0x44C90]` bit3/bit0/bit1 与 `[0x458DE].bit7` 置位/清零/测试全闭包，`[0x3F767]` 存在固件位写/清零与 `0x8CD14 stb`，非纯外部锁存位。
+- **动态（D1–D5）**：`probe_r203_writer1_af342_gate_closure.py` **11 PASS / 0 FAIL**；75 s × 4 + 5 s 默认关，全 `phase=spi`/`error=None`（g4b + `D300_A_D582=1` + `D300_A_DMA208=1` + `D300_B_TICK48=1`，无 `D300_TIMER_TICK`/`D300_CF`）。`stw 0x44C90` 14,850 写、bit1 置位 0 次，`0xB6A4C`/`0xB5848` 0 命中而 `0xAE564 bandl #D` 执行 2,474 次；`stw 0x458DE` 0 写且 `0xAF34C`/`0xAF354`/`0xAF35C` 0 命中；`stw 0x3F3FE` 4,725 写见 1 次 `0xAF376 0→2`（`0x9C958` bit2 切换 2,360）与 2,556 次 `0xADEDA` 检查点错开；`stw 0x3F767` 1 写值 0、2,542 次检查点；默认关 5 s `FR-STW=0`/`FR: REG=0`。本轮未启用 B 侧 `0x19EAA6` 采样，不对 cmd09 计数作断言。
+- **排除假设与下一动作**：排除「`0xAF342` 为 `0xAF372` 直接上游门」「`[0x44C90].bit1` 全镜像无固件写者」「`[0x3F767]` 为纯外部锁存」「运行期 bit1 恒 0 归因于静态缺失」。下一动作：追 `0xAF372` 三调用者函数本地门控、追 `0xB57F8` 调用者闭包与 `0xB6984` 激活条件；并继续跟进 R202 的 A-vec `0x11` 外设请求线与 R188/R195 的安装后 UART1 vec `0x23` 外部信号。纯只读取证、底座含 g4b 诊断、非自然打通，未跑全量 `gate_all.sh`。见 [`r203_writer1_gate_closure_errata.md`](../results/analysis/r203_writer1_gate_closure_errata.md)。
+
 ## Round 202（2026-12-30，P1 §1 vec `0x11` ICR01 使能核验）
 - **选点**：承接 R201「缺 vec `0x11` 事件」，先排除「固件未使能 ICR01」假设。
 - **静态**：`#0x442` 全镜像仅 `0x8020A`/`0xF8220` 两处引用，均在 `ldi:8 #0x1A,r0` 初始化块内写 `0x1A`（level 26，非 `0x1F` 禁用）；`d300_icr.c` `ICRnn=vec 16+nn`、`max(raw & 0x1F, 16)`；`0xA81E4 borh #0x8` 置 `[0x562].bit7`。

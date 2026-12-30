@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-30） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 354 篇（含本 README；专题报告 353 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 358 篇（含本 README；专题报告 357 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r199_*` 子目录） | 250 个目录（磁盘口径，含少量未跟踪本地目录；修正前轮 244 过期计数） |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r203_*` 子目录） | 255 个目录（磁盘口径，含少量未跟踪本地目录；修正前轮 250 过期计数） |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 353 篇专题报告，另含本 README）
+## 主题索引（全部 357 篇专题报告，另含本 README）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -295,11 +295,6 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | 报告 | 计数 | 结论摘要 |
 | --- | --- | --- |
 | [r199_uart_rx_timing.md](r199_uart_rx_timing.md) | 23 PASS / 0 FAIL | P2 §4 FR80 UART1 自主逐位 RX 虚拟时钟采样定时引擎（默认关 `D300_A_UART_RX_TIMING=1`，需 BGR timing）：`bit_ns=round(1e9/bps)`、中点采样 `floor((2*pos+1)*bit_ns/2)`，独立 `QEMUTimer(QEMU_CLOCK_VIRTUAL)` 推进 `PLAN/SAMPLE/END`（含 `due/now`、解码数据、PE/FRE）；10 条自检（8 干净 + 2 误码反事实）、16 MHz 注入 4 帧逐采样点 0 失配、8 MHz 位周期 2× 反事实、默认关同刺激 0 条 RX-TIMING 行 |
-| [r188_uart1_natural_source_closure.md](r188_uart1_natural_source_closure.md) | 10 PASS / 0 FAIL | P1 §1 安装后 UART1 RX 自然源只读取证：`serve_u1()` 固定 7 对 `55 57`（14 B）且从不 `recv()`；A UART1 `D300_A_UART_TX_LOG=1` 60 s × 2 TDR 写 0 笔，排除 A 自发 TX 闭环；`vec 0x23` ISR 7 次全早于 `0x8EC2A` 安装（+475.5M/+489.0M 步），缺口收敛为外部 UART1 对端设备安装后新 RX 字节自然源（非自然打通） |
-| [r189_a_vec25_560_bit3_contract.md](r189_a_vec25_560_bit3_contract.md) | 10 PASS / 0 FAIL | P1 §1 A 侧 vec `0x25`/`[0x560]` bit3 硬件源契约与现有器件覆盖审计：`0x0FFF68=0x080DDA`→槽 `0x3F07C`→`0xA93AE` 以 `[0x560]&0x08` 为门；ICR `0x455=0x17`，唯一 vec `0x25` 请求者 `dispdone` 仅接 B CPU，A 低页 8 个 MMIO 窗口不覆盖 `0x560`（普通 RAM）；动态仅开机写 `0x80`、0 笔 bit3、vec `0x25` ISR 0 命中；契约=A-RAM `[0x560]|=0x08` + A-vec `0x25`(lvl `0x17`)（非自然打通） |
-| [r190_uart_wave_timing.md](r190_uart_wave_timing.md) | 27 PASS / 0 FAIL | P2 §4 FR80 UART1 自主逐位 TX 虚拟时钟定时引擎（默认关 `D300_A_UART_WAVE_TIMING=1`，需 BGR timing）：按 `bit_ns=round(1e9/bps)` 合并连续电平段并由独立 `QEMUTimer(QEMU_CLOCK_VIRTUAL)` 在段边界推进（`PLAN/SEG/END` 含停止位时长与 `due/now`）；8 条样例自检、16 MHz 自然 UART1 TDR 2/2 帧完成 0 失配、8 MHz `bit_ns=2000` 2× 反事实、默认关 `WAVE-STATE=9` 但 0 条定时日志 |
-| [r191_writer1_3f3fe_bit1_pulse_window.md](r191_writer1_3f3fe_bit1_pulse_window.md) | 11 PASS / 0 FAIL | P1 §1 writer1 前门 `[0x3F3FE]` bit1 脉冲与检查点时序窗口收敛（裁决 R153/R184）：全镜像 11 处引用、2 处 bit1 置位点 `0xAF376`/`0xAF76A`、`0x9C958`/`0x9C992` 仅切换 bit2 保留 bit1；60 s×3 g4b 底座 1/3 自然出现 `0xAF376 0→2`→`0xAF432 2→0` 脉冲，8,094 次 `0xADEDA` 检查点 bit1 全 0 且 3/3 `0xAF648 flag10 0x4000` 早于脉冲；R153 13 次脉冲为强诊断底座产物（`0xADED0` 0 命中）；前门阻塞性质修正为稀疏脉冲与检查窗错开（非自然打通） |
-| [r192_41a66_aa_handshake_branch.md](r192_41a66_aa_handshake_branch.md) | 8 PASS / 0 FAIL | P1 §1 `[0x41A66..68]` 0xAA 握手三字节与 slot1 双分支动态核验：全镜像 4 处引用全为读取/转存、0 处直接写 0xAA；60 s×2 + 5 s 对照证三字节自然写 `0x31 0x31 0x31`（ASCII '1'），随后 +243 步 `0x82572`、+23 步 `0x825C6` 全走假支（flag9 0x4000），真支 `0x825AC`（flag9 0x2000）0 命中；**勘误（R194）：`0x31×3` 是 B 真实 C01 版本载荷 `"111"`（Ver.1.11），假支属预期行为、非 P1 阻塞；原外部 0xAA AA AA 归因作废** |
 | [r193_6_bit2_3f7c9_gate.md](r193_6_bit2_3f7c9_gate.md) | 8 PASS / 0 FAIL | P1 §1 `[0x6]` bit2 / `[0x3F7C9]` bit7 双门与 `[0x3FDF6]` 源块拷贝可达性：全镜像 `ldi:20 #0x6` 25 处中 24 处只读 `btst*`、1 处纯函数参数、0 处置 bit2；动态 `[0x6]` 仅 `0x0`/`0x2`、门求值 3/3/2 次、拷贝块 0 命中；`[0x6].bit2` 归入外部/硬件写入位（非自然打通） |
 | [r194_82e2a_flag9_100_exits.md](r194_82e2a_flag9_100_exits.md) | 7 PASS / 0 FAIL | P1 §1 `0x82E2A` 三出口与 `flag9 0x100` 自然写者闭合：全镜像 10 处写者，`0x82F1A bra cc=0` 使 `0x82F1C..0x82F26` 成死码；动态自然链走中间出口 `0x82F08→0x82F12`（+662/+216/+216 步）、早退 `0x82E46` 0 命中、`[0x455EE]` 402 笔功能写；并登记 R192 勘误（非自然打通） |
 | [r195_uart1_rx_callback_protocol.md](r195_uart1_rx_callback_protocol.md) | 7 PASS / 0 FAIL | P1 §1 `0x8ED40` 回调协议定性与 R188/R191/R189 补充核验：无字节状态机/不读 RDR，`0x55 0x57` 仅诊断触发字节；追加同一对即走完 `0x080D8A→0x8ED40→0x8ECFE→flag7 0x2000`；`#0x44C90` 33 处引用审计、`0x560..0x567` 修正为字节级串行主控外设窗口（非自然打通） |
@@ -309,3 +304,4 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r200_a_ser560_min_model.md](r200_a_ser560_min_model.md) | 9 PASS / 0 FAIL | R200 P1 A 侧默认关 `D300_A_SER560` 最小回显模型与上游可达性核验（30 s 自然链 0 笔 `[0x566]` TX 写，P1 仍 OPEN） |
 | [r201_ser560_upstream_vec11_gate.md](r201_ser560_upstream_vec11_gate.md) | 9 PASS / 0 FAIL | R201 P1 vec `0x11`/`0xA9560` 上游可达性：TX 缓冲自然就绪而 vec 0x11 三 PC 全 0，缺口收敛为 vec `0x11` 事件（非自然打通） |
 | [r202_a_vec11_icr01_enable_audit.md](r202_a_vec11_icr01_enable_audit.md) | 7 PASS / 0 FAIL | R202 P1 `ICR01=[0x442]=0x1A` 自然使能核验（双份初始化、0 笔禁用写），排除 ICR 禁用假设，缺口收敛为 vec `0x11` 请求线 |
+| [r203_writer1_gate_closure_errata.md](r203_writer1_gate_closure_errata.md) | 11 PASS / 0 FAIL | R203 P1 writer1 门控全镜像闭包与两项勘误：R191「`0xAF342` 门控 `0xAF372`」实为 `0xAF30A` 尾块（`set_flg(10,0x2000)`）；R184/R195「`[0x44C90].bit1` 无固件写者」实有 4 处 `0xB5846 call @r12→0xB6984` 间接写者，运行期路径休眠 + `0xAE564` 活跃清零致 bit1 恒 0（非自然打通） |
