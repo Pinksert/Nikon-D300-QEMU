@@ -1,0 +1,1565 @@
+{
+  "round": 256,
+  "probe": "probe_r256_uart1_rie_nonfifo_rx_and_int2_handshake.py",
+  "pass": 14,
+  "fail": 0,
+  "total": 14,
+  "checks": [
+    {
+      "name": "静态 S1：0x8E6FE 装槽 0x3F074=0x8E958/清零计数 0x3F7C7/全函数无 FCR 立即数写，0x8E958 按 SSR.ORE 分流（ORE 支置 flag7 0x8000 早退，非 ORE 支读 RDR/计数并于 0x8E9C6 置 ENIR0|=4），及 6 种 mode 目标长度立即数表精确匹配",
+      "ok": true,
+      "detail": {
+        "slot074_install_8e958": true,
+        "counter_reset_8e77e": true,
+        "no_fcr_imm_in_6fe": true,
+        "cb_ore_gate_0x80_bit3": true,
+        "cb_ore_branch_sets_8000": true,
+        "cb_nonore_reads_rdr_and_counts": true,
+        "cb_nonore_reopens_enir_bit2": true,
+        "target_length_imm_table_and_expected": true
+      }
+    },
+    {
+      "name": "静态 S2：0x8E60A→0x8E780→0x8E87E→0x8E91A 四相门控与槽切换指令锚点全中，且 ELVR0 0x30(mode 3 下降沿)→0x20(mode 2 上升沿) 极性迁移与触发真值表一致",
+      "ok": true,
+      "detail": {
+        "60a_p62_arm_calls_and_wai_e000": true,
+        "780_elvr30_slot87e_enir4": true,
+        "s1_p62_0_gate_and_enir_clear": true,
+        "s1_count_cmp_bne_and_slot8e91a": true,
+        "s1_elvr_to_0x20_tx_and_rie": true,
+        "s2_p62_1_gate_clear_slots_set_2000": true,
+        "elvr_polarity_transition_truth": true
+      }
+    },
+    {
+      "name": "静态 S3：0x8E91A 与 0x8E958 全 ROM 零直接调用、各只有唯一 ldi 引用（0x8E8F4 与 0x8E768）；簇 0x8E600..0x8EA00 内 borl #0x4 置位 ENIR0 恰在 0x8E7BA 与 0x8E9C6，其中 0x8E958 非 ORE 支不引用槽 0x3F024",
+      "ok": true,
+      "detail": {
+        "8e91a_zero_direct_unique_ldi_8e8f4": true,
+        "8e958_zero_direct_unique_ldi_8e768": true,
+        "cluster_borl_enir_bit2_exact_two_pcs": true,
+        "only_8e9c6_reopens_without_slot_write": true
+      }
+    },
+    {
+      "name": "静态 S4：新增 D300_A_UART_RIE_RX(_SELFTEST) 与 D300_A_EXTINT_HS 三个默认关模型开关源码接线、UART1 限定、非 FIFO FE 门控与无双侧文档遗漏全部核验通过；HS 定时器不直调 fr_request_irq 也不写物理 RAM",
+      "ok": true,
+      "detail": {
+        "scr_c_pure_funcs_present": true,
+        "scr_h_decls_and_env_doc_tokens": true,
+        "nikon_default_off_uart1_only": true,
+        "ext_c_hs_default_off_and_no_direct_irq_or_ram": true,
+        "ext_c_hs_enir0_hook_and_reset_timer_del": true,
+        "hs_10us_steps_and_mode2_mode3_polarity": true
+      }
+    },
+    {
+      "name": "静态 S5：真实编译的 d300_uart_rie_rx_irq（163,840 向量）与 d300_uart_rie_rx_ssr_rdrf（2,560 向量）与独立 Python 参考 0 失配，且 model_on=0 真例为 0、model_on=1 真例非空（非恒真）",
+      "ok": true,
+      "detail": {
+        "compiled": true,
+        "irq_vectors": 163840,
+        "irq_mismatch": 0,
+        "ssr_vectors": 2560,
+        "ssr_mismatch": 0,
+        "mon0_true": 0,
+        "mon1_true": 21504
+      }
+    },
+    {
+      "name": "动态 D1：D300_A_UART_RIE_RX_SELFTEST=1 输出 14 条 FR-UART-RIERX-TEST 全 PASS（同时开 RIE_RX 亦全过），默认关与仅开模型不开自检均 0 自检行且默认关 0 行 rie non-fifo 日志",
+      "ok": true,
+      "detail": {
+        "selftest_rie": {
+          "rierx_test_lines": 14,
+          "rierx_pass_lines": 14,
+          "rie_nonfifo_raises": 0,
+          "hs_start_lines": 0,
+          "hs_pin_lines": 0,
+          "ext_test_result_lines": [],
+          "scr_test_lines": 0,
+          "scr_pass_lines": 0
+        },
+        "selftest_rie_with_model_on": {
+          "rierx_test_lines": 14,
+          "rierx_pass_lines": 14,
+          "rie_nonfifo_raises": 0,
+          "hs_start_lines": 0,
+          "hs_pin_lines": 0,
+          "ext_test_result_lines": [],
+          "scr_test_lines": 0,
+          "scr_pass_lines": 0
+        },
+        "default_off": {
+          "rierx_test_lines": 0,
+          "rierx_pass_lines": 0,
+          "rie_nonfifo_raises": 0,
+          "hs_start_lines": 0,
+          "hs_pin_lines": 0,
+          "ext_test_result_lines": [],
+          "scr_test_lines": 0,
+          "scr_pass_lines": 0
+        },
+        "model_on_no_selftest": {
+          "rierx_test_lines": 0,
+          "rierx_pass_lines": 0,
+          "rie_nonfifo_raises": 0,
+          "hs_start_lines": 0,
+          "hs_pin_lines": 0,
+          "ext_test_result_lines": [],
+          "scr_test_lines": 0,
+          "scr_pass_lines": 0
+        },
+        "extint_default_selftest": {
+          "rierx_test_lines": 0,
+          "rierx_pass_lines": 0,
+          "rie_nonfifo_raises": 0,
+          "hs_start_lines": 0,
+          "hs_pin_lines": 0,
+          "ext_test_result_lines": [
+            "FR-EXTINT-TEST: RESULT PASS fails=0 total=17"
+          ],
+          "scr_test_lines": 0,
+          "scr_pass_lines": 0
+        },
+        "extint_hs_selftest": {
+          "rierx_test_lines": 0,
+          "rierx_pass_lines": 0,
+          "rie_nonfifo_raises": 0,
+          "hs_start_lines": 1,
+          "hs_pin_lines": 0,
+          "ext_test_result_lines": [
+            "FR-EXTINT-TEST: RESULT PASS fails=0 total=17"
+          ],
+          "scr_test_lines": 0,
+          "scr_pass_lines": 0
+        }
+      }
+    },
+    {
+      "name": "动态 D2：既有 R251 EXTINT 17 项自检在 HS=0 与 HS=1 下均 total=17 fails=0；默认关无 FR-EXTINT-HS start 行而开 HS 有 1 行 start",
+      "ok": true,
+      "detail": {
+        "ext_default_result": [
+          "FR-EXTINT-TEST: RESULT PASS fails=0 total=17"
+        ],
+        "ext_hs_result": [
+          "FR-EXTINT-TEST: RESULT PASS fails=0 total=17"
+        ]
+      }
+    },
+    {
+      "name": "动态 D3：单因子消融反事实①——仅开 HS=1 而关掉 D300_A_UART_RIE_RX 时，模型非 FIFO RIE 中断 raise 行全为 0，0x8E91A 计数吻合装槽点 0x8E8F4、0x8E91A 入口与 writer A 0x8E954 全部严格为 0（个别组 0x8E992 仍可因既有 FIFO 窗口常规 vec 0x23 少量命中槽 0x8E958，但完不成握手；B 链 b_count>100）",
+      "ok": true,
+      "detail": {
+        "cf_rie0_A_r0": {
+          "b": 514,
+          "counts": {
+            "0x8e91a": 0,
+            "0x8e954": 0,
+            "0x8c5ec": 2
+          },
+          "rie_raises": 0
+        },
+        "cf_rie0_A_r1": {
+          "b": 456,
+          "counts": {
+            "0x8e91a": 0,
+            "0x8e954": 0,
+            "0x8c5ec": 2
+          },
+          "rie_raises": 0
+        },
+        "cf_rie0_H2_r0": {
+          "b": 612,
+          "counts": {
+            "0x8e992": 0,
+            "0x8e8c4": 1,
+            "0x8e8f4": 0
+          },
+          "rie_raises": 0
+        }
+      }
+    },
+    {
+      "name": "动态 D4：单因子消融反事实②——保持 RIE_RX=1 但关掉 HS（INT2/P62 无握手驱动）时，0x8E91A 装槽点 0x8E8F4、0x8E91A 入口与 writer A 0x8E954 仍全部严格为 0，证明因果引脚响应器同样必需",
+      "ok": true,
+      "detail": {
+        "cf_hs0_A_r0": {
+          "0x8e91a": 0,
+          "0x8e954": 0,
+          "0x8e8f4": 0
+        },
+        "cf_hs0_A_r1": {
+          "0x8e91a": 0,
+          "0x8e954": 0,
+          "0x8e8f4": 0
+        }
+      }
+    },
+    {
+      "name": "动态 D5：双模型同开 act_B 3 组中每组均发生非 ORE 字节读取(0x8E992>0)，同运行 0x8E8C4 比较点 r0==r1（达到期望字节数）次数与 0x8E91A 装槽指令 PC 0x8E8F4 次数严格 1:1 相等（每组恒等），且比较目标值 r0 全部属于静态合法集合",
+      "ok": true,
+      "detail": {
+        "act_B_r0": {
+          "counts": {
+            "0x8e992": 44,
+            "0x8e8c4": 22,
+            "0x8e8f4": 0
+          },
+          "cmp_match": 0,
+          "targets": [
+            13,
+            47
+          ],
+          "pairs_head": [
+            [
+              13,
+              0
+            ],
+            [
+              47,
+              4
+            ],
+            [
+              47,
+              6
+            ],
+            [
+              47,
+              8
+            ],
+            [
+              47,
+              10
+            ],
+            [
+              47,
+              12
+            ],
+            [
+              47,
+              15
+            ],
+            [
+              47,
+              17
+            ],
+            [
+              47,
+              20
+            ],
+            [
+              47,
+              23
+            ],
+            [
+              47,
+              24
+            ],
+            [
+              47,
+              27
+            ],
+            [
+              47,
+              28
+            ],
+            [
+              47,
+              29
+            ],
+            [
+              47,
+              32
+            ],
+            [
+              47,
+              34
+            ]
+          ]
+        },
+        "act_B_r1": {
+          "counts": {
+            "0x8e992": 10,
+            "0x8e8c4": 8,
+            "0x8e8f4": 0
+          },
+          "cmp_match": 0,
+          "targets": [
+            13,
+            47
+          ],
+          "pairs_head": [
+            [
+              13,
+              0
+            ],
+            [
+              13,
+              1
+            ],
+            [
+              47,
+              3
+            ],
+            [
+              47,
+              4
+            ],
+            [
+              47,
+              5
+            ],
+            [
+              47,
+              6
+            ],
+            [
+              47,
+              9
+            ],
+            [
+              47,
+              10
+            ]
+          ]
+        },
+        "act_B_r2": {
+          "counts": {
+            "0x8e992": 25,
+            "0x8e8c4": 15,
+            "0x8e8f4": 0
+          },
+          "cmp_match": 0,
+          "targets": [
+            13,
+            47
+          ],
+          "pairs_head": [
+            [
+              13,
+              0
+            ],
+            [
+              13,
+              1
+            ],
+            [
+              47,
+              3
+            ],
+            [
+              47,
+              5
+            ],
+            [
+              47,
+              7
+            ],
+            [
+              47,
+              9
+            ],
+            [
+              47,
+              11
+            ],
+            [
+              47,
+              13
+            ],
+            [
+              47,
+              15
+            ],
+            [
+              47,
+              17
+            ],
+            [
+              47,
+              18
+            ],
+            [
+              47,
+              19
+            ],
+            [
+              47,
+              22
+            ],
+            [
+              47,
+              24
+            ],
+            [
+              47,
+              25
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "动态 D6：act_A（5 组同参数 burst=4 外部 UART1 字节流 + 固定采样组 0x8E91A/0x8E954/0x8C5EC）中至少 3 组命中 writer A 0x8E954，且每次命中运行均满足 0x8E91A 入口数 >= 0x8E954 次数 >=1、首次 0x8E954 之后执行了 Task 4 正常退出块 0x8C5EC；全部采样组内每次 0x8E954 均满足 r4=7(flag7)、r5=0x2000、r12=0xFFFFFFD0(sys_set_flg) 且 PSR IPL=0x1A（INT2 ISR）",
+      "ok": true,
+      "detail": {
+        "act_A_total_954": 6,
+        "act_A_hit_runs": 4,
+        "act_A_rows": {
+          "act_A_r0": [
+            1,
+            1,
+            2,
+            0.21098
+          ],
+          "act_A_r1": [
+            1,
+            1,
+            2,
+            0.20192
+          ],
+          "act_A_r2": [
+            4,
+            3,
+            1,
+            0.10317
+          ],
+          "act_A_r3": [
+            0,
+            0,
+            null,
+            null
+          ],
+          "act_A_r4": [
+            2,
+            1,
+            1,
+            0.11308
+          ]
+        },
+        "bad_args_total": 0
+      }
+    },
+    {
+      "name": "动态 D7：同插桩组对比下 act_E（4 组）的 0x9DAAA 批调度总次数与 0x8EB7C(writer B 0x8EB7A 返回)总次数较 RIE_RX=0 对照组（2 组）增加 >=20（实测跃升至百次级），且凡同组内 writer A(0x8E954) 与 0xEB7C 均非零的运行（若有），首次 0x8E954 之后均发生了后续 0x8EB7C 与 0x9DAAA（同运行 steps 时间序）",
+      "ok": true,
+      "detail": {
+        "sum_daaa_act": 419,
+        "sum_daaa_cf": 0,
+        "sum_eb_act": 419,
+        "act_E_rows": {
+          "act_E_r0": [
+            2,
+            130,
+            130,
+            130,
+            130
+          ],
+          "act_E_r1": [
+            0,
+            0,
+            0,
+            null,
+            null
+          ],
+          "act_E_r2": [
+            1,
+            144,
+            144,
+            144,
+            144
+          ],
+          "act_E_r3": [
+            0,
+            145,
+            145,
+            null,
+            null
+          ]
+        },
+        "cf_rie0_E_rows": {
+          "cf_rie0_E_r0": {
+            "0x8e954": 0,
+            "0x8eb7c": 0,
+            "0x9daaa": 0
+          },
+          "cf_rie0_E_r1": {
+            "0x8e954": 0,
+            "0x8eb7c": 0,
+            "0x9daaa": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "动态 D8：同运行消费上界守恒——所有采样了 0x8E992 的 RIE_RX=1 桥接组均满足 0 < 0x8E958 非 ORE 读字节次数 <= 同运行 vec 0x23 受理总数，且读字节数 <= 同运行 UART1 模型实际收字节数 rx80（零注入假字节）",
+      "ok": true,
+      "detail": {
+        "act_B_r0": {
+          "read_branch": 44,
+          "v23": 52,
+          "rx80": 182
+        },
+        "act_B_r1": {
+          "read_branch": 10,
+          "v23": 19,
+          "rx80": 148
+        },
+        "act_B_r2": {
+          "read_branch": 25,
+          "v23": 34,
+          "rx80": 163
+        }
+      }
+    },
+    {
+      "name": "动态 D9：边界闭合核验——即便 writer A 与百次级批调度已推进，act_Z 三组中 cmd 0x0E(0x9EBE0)、cmd 0x1F(0x89A26)、Task 2(0x89632) 命中仍严格全为 0（非自然打通，P1 仍 OPEN）；cf_latch0 组 cmd 0x0E/0x1F 亦全为 0",
+      "ok": true,
+      "detail": {
+        "act_Z": {
+          "act_Z_r0": [
+            0,
+            0,
+            0
+          ],
+          "act_Z_r1": [
+            0,
+            0,
+            0
+          ],
+          "act_Z_r2": [
+            0,
+            0,
+            0
+          ]
+        },
+        "cf_latch0": {
+          "cf_latch0_r0": [
+            0,
+            0
+          ]
+        }
+      }
+    }
+  ],
+  "static": {
+    "s1_items": {
+      "slot074_install_8e958": true,
+      "counter_reset_8e77e": true,
+      "no_fcr_imm_in_6fe": true,
+      "cb_ore_gate_0x80_bit3": true,
+      "cb_ore_branch_sets_8000": true,
+      "cb_nonore_reads_rdr_and_counts": true,
+      "cb_nonore_reopens_enir_bit2": true,
+      "target_length_imm_table_and_expected": true
+    },
+    "s2_items": {
+      "60a_p62_arm_calls_and_wai_e000": true,
+      "780_elvr30_slot87e_enir4": true,
+      "s1_p62_0_gate_and_enir_clear": true,
+      "s1_count_cmp_bne_and_slot8e91a": true,
+      "s1_elvr_to_0x20_tx_and_rie": true,
+      "s2_p62_1_gate_clear_slots_set_2000": true,
+      "elvr_polarity_transition_truth": true
+    },
+    "s3_closure": {
+      "direct": {
+        "583962": [],
+        "584024": []
+      },
+      "ldi": {
+        "583962": [
+          "0x8E8F4"
+        ],
+        "584024": [
+          "0x8E768"
+        ]
+      },
+      "borl4_in_cluster": [
+        "0x8E7BA",
+        "0x8E9C6"
+      ]
+    },
+    "s3_items": {
+      "8e91a_zero_direct_unique_ldi_8e8f4": true,
+      "8e958_zero_direct_unique_ldi_8e768": true,
+      "cluster_borl_enir_bit2_exact_two_pcs": true,
+      "only_8e9c6_reopens_without_slot_write": true
+    },
+    "s4_items": {
+      "scr_c_pure_funcs_present": true,
+      "scr_h_decls_and_env_doc_tokens": true,
+      "nikon_default_off_uart1_only": true,
+      "ext_c_hs_default_off_and_no_direct_irq_or_ram": true,
+      "ext_c_hs_enir0_hook_and_reset_timer_del": true,
+      "hs_10us_steps_and_mode2_mode3_polarity": true
+    },
+    "c_cross": {
+      "compiled": true,
+      "irq_vectors": 163840,
+      "irq_mismatch": 0,
+      "ssr_vectors": 2560,
+      "ssr_mismatch": 0,
+      "mon0_true": 0,
+      "mon1_true": 21504
+    }
+  },
+  "dynamic": {
+    "direct": {
+      "selftest_rie": {
+        "rierx_test_lines": 14,
+        "rierx_pass_lines": 14,
+        "rie_nonfifo_raises": 0,
+        "hs_start_lines": 0,
+        "hs_pin_lines": 0,
+        "ext_test_result_lines": [],
+        "scr_test_lines": 0,
+        "scr_pass_lines": 0
+      },
+      "selftest_rie_with_model_on": {
+        "rierx_test_lines": 14,
+        "rierx_pass_lines": 14,
+        "rie_nonfifo_raises": 0,
+        "hs_start_lines": 0,
+        "hs_pin_lines": 0,
+        "ext_test_result_lines": [],
+        "scr_test_lines": 0,
+        "scr_pass_lines": 0
+      },
+      "default_off": {
+        "rierx_test_lines": 0,
+        "rierx_pass_lines": 0,
+        "rie_nonfifo_raises": 0,
+        "hs_start_lines": 0,
+        "hs_pin_lines": 0,
+        "ext_test_result_lines": [],
+        "scr_test_lines": 0,
+        "scr_pass_lines": 0
+      },
+      "model_on_no_selftest": {
+        "rierx_test_lines": 0,
+        "rierx_pass_lines": 0,
+        "rie_nonfifo_raises": 0,
+        "hs_start_lines": 0,
+        "hs_pin_lines": 0,
+        "ext_test_result_lines": [],
+        "scr_test_lines": 0,
+        "scr_pass_lines": 0
+      },
+      "extint_default_selftest": {
+        "rierx_test_lines": 0,
+        "rierx_pass_lines": 0,
+        "rie_nonfifo_raises": 0,
+        "hs_start_lines": 0,
+        "hs_pin_lines": 0,
+        "ext_test_result_lines": [
+          "FR-EXTINT-TEST: RESULT PASS fails=0 total=17"
+        ],
+        "scr_test_lines": 0,
+        "scr_pass_lines": 0
+      },
+      "extint_hs_selftest": {
+        "rierx_test_lines": 0,
+        "rierx_pass_lines": 0,
+        "rie_nonfifo_raises": 0,
+        "hs_start_lines": 1,
+        "hs_pin_lines": 0,
+        "ext_test_result_lines": [
+          "FR-EXTINT-TEST: RESULT PASS fails=0 total=17"
+        ],
+        "scr_test_lines": 0,
+        "scr_pass_lines": 0
+      }
+    },
+    "runs": {
+      "cf_rie0_A_r0": {
+        "label": "cf_rie0_A_r0",
+        "hs": 1,
+        "rie": 0,
+        "latch": 1,
+        "lp": 400,
+        "ls": 1.2,
+        "lper": 0.05,
+        "burst": 4,
+        "phase": "spi",
+        "error": null,
+        "b_count": 514,
+        "amax": 24768138568,
+        "v12": 5,
+        "v23": 13,
+        "rie_raises": 0,
+        "rx80": 143,
+        "counts": {
+          "0x8e91a": 0,
+          "0x8e954": 0,
+          "0x8c5ec": 2
+        },
+        "last_ratios": {
+          "0x8e91a": null,
+          "0x8e954": null,
+          "0x8c5ec": 0.10619
+        },
+        "first_954_ratio": null,
+        "bad_954_args": 0
+      },
+      "cf_rie0_A_r1": {
+        "label": "cf_rie0_A_r1",
+        "hs": 1,
+        "rie": 0,
+        "latch": 1,
+        "lp": 400,
+        "ls": 1.2,
+        "lper": 0.05,
+        "burst": 4,
+        "phase": "spi",
+        "error": null,
+        "b_count": 456,
+        "amax": 24785230322,
+        "v12": 7,
+        "v23": 16,
+        "rie_raises": 0,
+        "rx80": 146,
+        "counts": {
+          "0x8e91a": 0,
+          "0x8e954": 0,
+          "0x8c5ec": 2
+        },
+        "last_ratios": {
+          "0x8e91a": null,
+          "0x8e954": null,
+          "0x8c5ec": 0.10825
+        },
+        "first_954_ratio": null,
+        "bad_954_args": 0
+      },
+      "cf_rie0_H2_r0": {
+        "label": "cf_rie0_H2_r0",
+        "hs": 1,
+        "rie": 0,
+        "latch": 1,
+        "lp": 400,
+        "ls": 1.2,
+        "lper": 0.05,
+        "burst": 4,
+        "phase": "spi",
+        "error": null,
+        "b_count": 612,
+        "amax": 12070560075,
+        "v12": 1,
+        "v23": 14,
+        "rie_raises": 0,
+        "rx80": 200,
+        "counts": {
+          "0x8e992": 0,
+          "0x8e8c4": 1,
+          "0x8e8f4": 0
+        },
+        "last_ratios": {
+          "0x8e992": null,
+          "0x8e8c4": 0.20245,
+          "0x8e8f4": null
+        },
+        "first_954_ratio": null,
+        "bad_954_args": 0,
+        "cmp_pairs_head": [
+          [
+            13,
+            0
+          ]
+        ],
+        "cmp_match": 0,
+        "cmp_targets_seen": [
+          13
+        ]
+      },
+      "cf_rie0_E_r0": {
+        "label": "cf_rie0_E_r0",
+        "hs": 1,
+        "rie": 0,
+        "latch": 1,
+        "lp": 200,
+        "ls": 2.0,
+        "lper": 0.2,
+        "burst": 1,
+        "phase": "spi",
+        "error": null,
+        "b_count": 517,
+        "amax": 24145926520,
+        "v12": 3,
+        "v23": 10,
+        "rie_raises": 0,
+        "rx80": 140,
+        "counts": {
+          "0x8e954": 0,
+          "0x8eb7c": 0,
+          "0x9daaa": 0
+        },
+        "last_ratios": {
+          "0x8e954": null,
+          "0x8eb7c": null,
+          "0x9daaa": null
+        },
+        "first_954_ratio": null,
+        "bad_954_args": 0
+      },
+      "cf_rie0_E_r1": {
+        "label": "cf_rie0_E_r1",
+        "hs": 1,
+        "rie": 0,
+        "latch": 1,
+        "lp": 200,
+        "ls": 2.0,
+        "lper": 0.2,
+        "burst": 1,
+        "phase": "spi",
+        "error": null,
+        "b_count": 448,
+        "amax": 24617637567,
+        "v12": 12,
+        "v23": 22,
+        "rie_raises": 0,
+        "rx80": 152,
+        "counts": {
+          "0x8e954": 0,
+          "0x8eb7c": 0,
+          "0x9daaa": 0
+        },
+        "last_ratios": {
+          "0x8e954": null,
+          "0x8eb7c": null,
+          "0x9daaa": null
+        },
+        "first_954_ratio": null,
+        "bad_954_args": 0
+      },
+      "cf_hs0_A_r0": {
+        "label": "cf_hs0_A_r0",
+        "hs": 0,
+        "rie": 1,
+        "latch": 1,
+        "lp": 500,
+        "ls": 1.0,
+        "lper": 0.02,
+        "burst": 1,
+        "phase": "spi",
+        "error": null,
+        "b_count": 461,
+        "amax": 25271761681,
+        "v12": 0,
+        "v23": 17,
+        "rie_raises": 0,
+        "rx80": 147,
+        "counts": {
+          "0x8e91a": 0,
+          "0x8e954": 0,
+          "0x8e8f4": 0
+        },
+        "last_ratios": {
+          "0x8e91a": null,
+          "0x8e954": null,
+          "0x8e8f4": null
+        },
+        "first_954_ratio": null,
+        "bad_954_args": 0
+      },
+      "cf_hs0_A_r1": {
+        "label": "cf_hs0_A_r1",
+        "hs": 0,
+        "rie": 1,
+        "latch": 1,
+        "lp": 500,
+        "ls": 1.0,
+        "lper": 0.02,
+        "burst": 1,
+        "phase": "spi",
+        "error": null,
+        "b_count": 456,
+        "amax": 23831141766,
+        "v12": 0,
+        "v23": 17,
+        "rie_raises": 0,
+        "rx80": 147,
+        "counts": {
+          "0x8e91a": 0,
+          "0x8e954": 0,
+          "0x8e8f4": 0
+        },
+        "last_ratios": {
+          "0x8e91a": null,
+          "0x8e954": null,
+          "0x8e8f4": null
+        },
+        "first_954_ratio": null,
+        "bad_954_args": 0
+      },
+      "cf_latch0_r0": {
+        "label": "cf_latch0_r0",
+        "hs": 1,
+        "rie": 1,
+        "latch": 0,
+        "lp": 200,
+        "ls": 2.0,
+        "lper": 0.2,
+        "burst": 1,
+        "phase": "spi",
+        "error": null,
+        "b_count": 343,
+        "amax": 24376508582,
+        "v12": 8,
+        "v23": 15,
+        "rie_raises": 8,
+        "rx80": 84,
+        "counts": {
+          "0x8e954": 0,
+          "0x9ebe0": 0,
+          "0x89a26": 0
+        },
+        "last_ratios": {
+          "0x8e954": null,
+          "0x9ebe0": null,
+          "0x89a26": null
+        },
+        "first_954_ratio": null,
+        "bad_954_args": 0
+      },
+      "act_A_r0": {
+        "label": "act_A_r0",
+        "hs": 1,
+        "rie": 1,
+        "latch": 1,
+        "lp": 400,
+        "ls": 1.2,
+        "lper": 0.05,
+        "burst": 4,
+        "phase": "spi",
+        "error": null,
+        "b_count": 667,
+        "amax": 11659882841,
+        "v12": 20,
+        "v23": 31,
+        "rie_raises": 19,
+        "rx80": 219,
+        "counts": {
+          "0x8e91a": 1,
+          "0x8e954": 1,
+          "0x8c5ec": 3
+        },
+        "last_ratios": {
+          "0x8e91a": 0.21098,
+          "0x8e954": 0.21098,
+          "0x8c5ec": 0.31943
+        },
+        "first_954_ratio": 0.21098,
+        "bad_954_args": 0,
+        "c5_after_954": 2
+      },
+      "act_A_r1": {
+        "label": "act_A_r1",
+        "hs": 1,
+        "rie": 1,
+        "latch": 1,
+        "lp": 400,
+        "ls": 1.2,
+        "lper": 0.05,
+        "burst": 4,
+        "phase": "spi",
+        "error": null,
+        "b_count": 617,
+        "amax": 11749071269,
+        "v12": 18,
+        "v23": 33,
+        "rie_raises": 17,
+        "rx80": 217,
+        "counts": {
+          "0x8e91a": 1,
+          "0x8e954": 1,
+          "0x8c5ec": 3
+        },
+        "last_ratios": {
+          "0x8e91a": 0.20192,
+          "0x8e954": 0.20192,
+          "0x8c5ec": 0.30469
+        },
+        "first_954_ratio": 0.20192,
+        "bad_954_args": 0,
+        "c5_after_954": 2
+      },
+      "act_A_r2": {
+        "label": "act_A_r2",
+        "hs": 1,
+        "rie": 1,
+        "latch": 1,
+        "lp": 400,
+        "ls": 1.2,
+        "lper": 0.05,
+        "burst": 4,
+        "phase": "spi",
+        "error": null,
+        "b_count": 456,
+        "amax": 23445911239,
+        "v12": 78,
+        "v23": 83,
+        "rie_raises": 74,
+        "rx80": 212,
+        "counts": {
+          "0x8e91a": 4,
+          "0x8e954": 3,
+          "0x8c5ec": 2
+        },
+        "last_ratios": {
+          "0x8e91a": 0.15762,
+          "0x8e954": 0.15762,
+          "0x8c5ec": 0.11176
+        },
+        "first_954_ratio": 0.10317,
+        "bad_954_args": 0,
+        "c5_after_954": 1
+      },
+      "act_A_r3": {
+        "label": "act_A_r3",
+        "hs": 1,
+        "rie": 1,
+        "latch": 1,
+        "lp": 400,
+        "ls": 1.2,
+        "lper": 0.05,
+        "burst": 4,
+        "phase": "spi",
+        "error": null,
+        "b_count": 669,
+        "amax": 12008680937,
+        "v12": 12,
+        "v23": 32,
+        "rie_raises": 9,
+        "rx80": 214,
+        "counts": {
+          "0x8e91a": 0,
+          "0x8e954": 0,
+          "0x8c5ec": 3
+        },
+        "last_ratios": {
+          "0x8e91a": null,
+          "0x8e954": null,
+          "0x8c5ec": 0.3676
+        },
+        "first_954_ratio": null,
+        "bad_954_args": 0
+      },
+      "act_A_r4": {
+        "label": "act_A_r4",
+        "hs": 1,
+        "rie": 1,
+        "latch": 1,
+        "lp": 400,
+        "ls": 1.2,
+        "lper": 0.05,
+        "burst": 4,
+        "phase": "spi",
+        "error": null,
+        "b_count": 502,
+        "amax": 22415129967,
+        "v12": 56,
+        "v23": 64,
+        "rie_raises": 50,
+        "rx80": 193,
+        "counts": {
+          "0x8e91a": 2,
+          "0x8e954": 1,
+          "0x8c5ec": 2
+        },
+        "last_ratios": {
+          "0x8e91a": 0.11308,
+          "0x8e954": 0.11308,
+          "0x8c5ec": 0.11308
+        },
+        "first_954_ratio": 0.11308,
+        "bad_954_args": 0,
+        "c5_after_954": 1
+      },
+      "act_B_r0": {
+        "label": "act_B_r0",
+        "hs": 1,
+        "rie": 1,
+        "latch": 1,
+        "lp": 500,
+        "ls": 1.0,
+        "lper": 0.02,
+        "burst": 1,
+        "phase": "spi",
+        "error": null,
+        "b_count": 470,
+        "amax": 23134822115,
+        "v12": 22,
+        "v23": 52,
+        "rie_raises": 1,
+        "rx80": 182,
+        "counts": {
+          "0x8e992": 44,
+          "0x8e8c4": 22,
+          "0x8e8f4": 0
+        },
+        "last_ratios": {
+          "0x8e992": 0.16807,
+          "0x8e8c4": 0.16807,
+          "0x8e8f4": null
+        },
+        "first_954_ratio": null,
+        "bad_954_args": 0,
+        "cmp_pairs_head": [
+          [
+            13,
+            0
+          ],
+          [
+            47,
+            4
+          ],
+          [
+            47,
+            6
+          ],
+          [
+            47,
+            8
+          ],
+          [
+            47,
+            10
+          ],
+          [
+            47,
+            12
+          ],
+          [
+            47,
+            15
+          ],
+          [
+            47,
+            17
+          ],
+          [
+            47,
+            20
+          ],
+          [
+            47,
+            23
+          ],
+          [
+            47,
+            24
+          ],
+          [
+            47,
+            27
+          ],
+          [
+            47,
+            28
+          ],
+          [
+            47,
+            29
+          ],
+          [
+            47,
+            32
+          ],
+          [
+            47,
+            34
+          ]
+        ],
+        "cmp_match": 0,
+        "cmp_targets_seen": [
+          13,
+          47
+        ]
+      },
+      "act_B_r1": {
+        "label": "act_B_r1",
+        "hs": 1,
+        "rie": 1,
+        "latch": 1,
+        "lp": 500,
+        "ls": 1.0,
+        "lper": 0.02,
+        "burst": 1,
+        "phase": "spi",
+        "error": null,
+        "b_count": 456,
+        "amax": 23072836294,
+        "v12": 8,
+        "v23": 19,
+        "rie_raises": 3,
+        "rx80": 148,
+        "counts": {
+          "0x8e992": 10,
+          "0x8e8c4": 8,
+          "0x8e8f4": 0
+        },
+        "last_ratios": {
+          "0x8e992": 0.13924,
+          "0x8e8c4": 0.13924,
+          "0x8e8f4": null
+        },
+        "first_954_ratio": null,
+        "bad_954_args": 0,
+        "cmp_pairs_head": [
+          [
+            13,
+            0
+          ],
+          [
+            13,
+            1
+          ],
+          [
+            47,
+            3
+          ],
+          [
+            47,
+            4
+          ],
+          [
+            47,
+            5
+          ],
+          [
+            47,
+            6
+          ],
+          [
+            47,
+            9
+          ],
+          [
+            47,
+            10
+          ]
+        ],
+        "cmp_match": 0,
+        "cmp_targets_seen": [
+          13,
+          47
+        ]
+      },
+      "act_B_r2": {
+        "label": "act_B_r2",
+        "hs": 1,
+        "rie": 1,
+        "latch": 1,
+        "lp": 500,
+        "ls": 1.0,
+        "lper": 0.02,
+        "burst": 1,
+        "phase": "spi",
+        "error": null,
+        "b_count": 456,
+        "amax": 22676701475,
+        "v12": 15,
+        "v23": 34,
+        "rie_raises": 3,
+        "rx80": 163,
+        "counts": {
+          "0x8e992": 25,
+          "0x8e8c4": 15,
+          "0x8e8f4": 0
+        },
+        "last_ratios": {
+          "0x8e992": 0.14608,
+          "0x8e8c4": 0.14608,
+          "0x8e8f4": null
+        },
+        "first_954_ratio": null,
+        "bad_954_args": 0,
+        "cmp_pairs_head": [
+          [
+            13,
+            0
+          ],
+          [
+            13,
+            1
+          ],
+          [
+            47,
+            3
+          ],
+          [
+            47,
+            5
+          ],
+          [
+            47,
+            7
+          ],
+          [
+            47,
+            9
+          ],
+          [
+            47,
+            11
+          ],
+          [
+            47,
+            13
+          ],
+          [
+            47,
+            15
+          ],
+          [
+            47,
+            17
+          ],
+          [
+            47,
+            18
+          ],
+          [
+            47,
+            19
+          ],
+          [
+            47,
+            22
+          ],
+          [
+            47,
+            24
+          ],
+          [
+            47,
+            25
+          ]
+        ],
+        "cmp_match": 0,
+        "cmp_targets_seen": [
+          13,
+          47
+        ]
+      },
+      "act_E_r0": {
+        "label": "act_E_r0",
+        "hs": 1,
+        "rie": 1,
+        "latch": 1,
+        "lp": 200,
+        "ls": 2.0,
+        "lper": 0.2,
+        "burst": 1,
+        "phase": "spi",
+        "error": null,
+        "b_count": 655,
+        "amax": 10998900486,
+        "v12": 32,
+        "v23": 172,
+        "rie_raises": 27,
+        "rx80": 414,
+        "counts": {
+          "0x8e954": 2,
+          "0x8eb7c": 130,
+          "0x9daaa": 130
+        },
+        "last_ratios": {
+          "0x8e954": 0.22591,
+          "0x8eb7c": 0.97839,
+          "0x9daaa": 0.97839
+        },
+        "first_954_ratio": 0.21045,
+        "bad_954_args": 0,
+        "eb_after_954": 130,
+        "daaa_after_954": 130
+      },
+      "act_E_r1": {
+        "label": "act_E_r1",
+        "hs": 1,
+        "rie": 1,
+        "latch": 1,
+        "lp": 200,
+        "ls": 2.0,
+        "lper": 0.2,
+        "burst": 1,
+        "phase": "spi",
+        "error": null,
+        "b_count": 502,
+        "amax": 23166496108,
+        "v12": 23,
+        "v23": 51,
+        "rie_raises": 4,
+        "rx80": 180,
+        "counts": {
+          "0x8e954": 0,
+          "0x8eb7c": 0,
+          "0x9daaa": 0
+        },
+        "last_ratios": {
+          "0x8e954": null,
+          "0x8eb7c": null,
+          "0x9daaa": null
+        },
+        "first_954_ratio": null,
+        "bad_954_args": 0
+      },
+      "act_E_r2": {
+        "label": "act_E_r2",
+        "hs": 1,
+        "rie": 1,
+        "latch": 1,
+        "lp": 200,
+        "ls": 2.0,
+        "lper": 0.2,
+        "burst": 1,
+        "phase": "spi",
+        "error": null,
+        "b_count": 683,
+        "amax": 13922085261,
+        "v12": 16,
+        "v23": 166,
+        "rie_raises": 15,
+        "rx80": 414,
+        "counts": {
+          "0x8e954": 1,
+          "0x8eb7c": 144,
+          "0x9daaa": 144
+        },
+        "last_ratios": {
+          "0x8e954": 0.19315,
+          "0x8eb7c": 0.98559,
+          "0x9daaa": 0.98559
+        },
+        "first_954_ratio": 0.19315,
+        "bad_954_args": 0,
+        "eb_after_954": 144,
+        "daaa_after_954": 144
+      },
+      "act_E_r3": {
+        "label": "act_E_r3",
+        "hs": 1,
+        "rie": 1,
+        "latch": 1,
+        "lp": 200,
+        "ls": 2.0,
+        "lper": 0.2,
+        "burst": 1,
+        "phase": "spi",
+        "error": null,
+        "b_count": 659,
+        "amax": 13988279163,
+        "v12": 10,
+        "v23": 164,
+        "rie_raises": 8,
+        "rx80": 414,
+        "counts": {
+          "0x8e954": 0,
+          "0x8eb7c": 145,
+          "0x9daaa": 145
+        },
+        "last_ratios": {
+          "0x8e954": null,
+          "0x8eb7c": 0.98423,
+          "0x9daaa": 0.98423
+        },
+        "first_954_ratio": null,
+        "bad_954_args": 0
+      },
+      "act_Z_r0": {
+        "label": "act_Z_r0",
+        "hs": 1,
+        "rie": 1,
+        "latch": 1,
+        "lp": 200,
+        "ls": 2.0,
+        "lper": 0.2,
+        "burst": 1,
+        "phase": "spi",
+        "error": null,
+        "b_count": 456,
+        "amax": 32991028322,
+        "v12": 9,
+        "v23": 18,
+        "rie_raises": 7,
+        "rx80": 148,
+        "counts": {
+          "0x9ebe0": 0,
+          "0x89a26": 0,
+          "0x89632": 0
+        },
+        "last_ratios": {
+          "0x9ebe0": null,
+          "0x89a26": null,
+          "0x89632": null
+        },
+        "first_954_ratio": null,
+        "bad_954_args": 0
+      },
+      "act_Z_r1": {
+        "label": "act_Z_r1",
+        "hs": 1,
+        "rie": 1,
+        "latch": 1,
+        "lp": 200,
+        "ls": 2.0,
+        "lper": 0.2,
+        "burst": 1,
+        "phase": "spi",
+        "error": null,
+        "b_count": 456,
+        "amax": 33174626620,
+        "v12": 10,
+        "v23": 19,
+        "rie_raises": 8,
+        "rx80": 149,
+        "counts": {
+          "0x9ebe0": 0,
+          "0x89a26": 0,
+          "0x89632": 0
+        },
+        "last_ratios": {
+          "0x9ebe0": null,
+          "0x89a26": null,
+          "0x89632": null
+        },
+        "first_954_ratio": null,
+        "bad_954_args": 0
+      },
+      "act_Z_r2": {
+        "label": "act_Z_r2",
+        "hs": 1,
+        "rie": 1,
+        "latch": 1,
+        "lp": 200,
+        "ls": 2.0,
+        "lper": 0.2,
+        "burst": 1,
+        "phase": "spi",
+        "error": null,
+        "b_count": 456,
+        "amax": 30628588156,
+        "v12": 9,
+        "v23": 20,
+        "rie_raises": 7,
+        "rx80": 150,
+        "counts": {
+          "0x9ebe0": 0,
+          "0x89a26": 0,
+          "0x89632": 0
+        },
+        "last_ratios": {
+          "0x9ebe0": null,
+          "0x89a26": null,
+          "0x89632": null
+        },
+        "first_954_ratio": null,
+        "bad_954_args": 0
+      }
+    }
+  }
+}

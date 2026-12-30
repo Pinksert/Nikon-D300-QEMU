@@ -47,4 +47,16 @@ bool d300_uart_scr_tx_irq(uint8_t scr, uint8_t ssr);
 bool d300_uart_scr_idle_irq(uint8_t scr, uint8_t ssr);
 void d300_uart_scr_selftest(void);
 
+/* Round 256：UART1 非 FIFO SCR.RIE 接收中断默认关模型
+ *（开关 D300_A_UART_RIE_RX=1，自检 D300_A_UART_RIE_RX_SELFTEST=1）。
+ * 依据 FR80 MB91610 Ch.24 Table 24-12：仅当选中 RX FIFO 未使能
+ *（按 FCR1:FSEL 对应的 FCR0.FE 位为 0）时，非 FIFO 路径按
+ * RIE && (RDRF|PE|FRE|ORE) 判接收中断；FIFO 使能时恒 false，
+ * 不改变既有 FBYTE/阈值 FIFO 中断行为。model_on=0 恒 false/原样返回。 */
+bool d300_uart_rie_rx_irq(uint8_t fcr0, uint8_t fcr1, uint8_t scr,
+                          uint8_t ssr, uint8_t model_on);
+uint8_t d300_uart_rie_rx_ssr_rdrf(uint8_t ssr, int remaining_cnt,
+                                  uint8_t model_on);
+void d300_uart_rie_rx_selftest(void);
+
 #endif

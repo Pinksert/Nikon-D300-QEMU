@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-31） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 409 篇（不含本 README 与 `round-index-*.md`） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 410 篇（不含本 README 与 `round-index-*.md`） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r257_*` 子目录） | 308 个子目录（含 `r257_bitmap_bit14_bit31_producer_gate_audit`） |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r257_*` 子目录） | 309 个子目录（含 `r256_uart1_rie_nonfifo_rx_and_int2_handshake` 与 `r257_bitmap_bit14_bit31_producer_gate_audit`） |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -22,10 +22,11 @@
 ## 逐轮报告索引与最近速查
 
 - **完整逐轮索引**：[`round-index-r28-r198.md`](round-index-r28-r198.md)（Round 28–198 逐轮新增表）与 [`round-index-r199-r222.md`](round-index-r199-r222.md)（Round 199–222 逐轮报告，已合并原分散索引并去重升序排列）。
-- **收录口径**：本页主题分组收录常用专题报告行，未在主题表单列的较早报告全部收录于上述两份逐轮索引；二者与最近速查表合计链接全部 **409 篇**专题报告。下方按最近轮次保留速查行（旧轮次定期迁入上方逐轮索引），新增轮次按规范追加并定期迁出旧行，不再无限膨胀。
+- **收录口径**：本页主题分组收录常用专题报告行，未在主题表单列的较早报告全部收录于上述两份逐轮索引；二者与最近速查表合计链接全部 **410 篇**专题报告。下方按最近轮次保留速查行（旧轮次定期迁入上方逐轮索引），新增轮次按规范追加并定期迁出旧行，不再无限膨胀。
 
 | 报告 | 计数 | 结论摘要 |
 | --- | --- | --- |
+| [r256_uart1_rie_nonfifo_rx_and_int2_handshake.md](r256_uart1_rie_nonfifo_rx_and_int2_handshake.md) | 14 PASS / 0 FAIL | R256 新增默认关 `D300_A_UART_RIE_RX`（UART1 非 FIFO `SCR.RIE` RX，纯函数 C 实编译 166,400 向量与 Python 参考 0 失配，14 项自检全 PASS）与 `D300_A_EXTINT_HS`（`ENIR0` bit2 `0→1` 触发 `+10/+20 µs` 两步引脚响应，只驱 `P62`/`INT2` 经既有 `EIRR0/ELVR0/ENIR0` 中断，零 RAM/槽写），桥接加默认 1 零改动 `a_uart1_late_burst`。静态闭环 `0x8E6FE`→`0x8E87E`→`0x8E91A`→`0x8E954` 四相状态机（仅 `0x8E9C6` 不改槽/极性重开 `ENIR0` bit2）及 200 µs D592 抢跑根因。双因子消融（仅 HS 或仅 RIE_RX）`0x8E91A/0x8E954` 严格全 0；开启后 `act_A` 5 组中 4 组命中 writer A（`0x8E91A` 7、`0x8E954` 6 次，参数 `r4=7/r5=0x2000/r12=0xFFFFFFD0`、IPL `0x1A` 零例外，每次命中后均有 `0x8C5EC` 退出块执行）；同插桩 `act_E` 4 组 `0xEB7C`/`0x9DAAA` 合计各 419（对照 `cf_rie0_E` 为 0），命中 writer A 组有 130/144 次在其后；但 `cmd 0x0E`/`0x1F`/Task 2 仍全 0，P1 仍 OPEN |
 | [r257_bitmap_bit14_bit31_producer_gate_audit.md](r257_bitmap_bit14_bit31_producer_gate_audit.md) | 10 PASS / 0 FAIL | R257 纯只读、零模型改动审计位图 bit14（cmd `0x0E`）与 bit31（cmd `0x1F`）生产者门：`0x9DAAA` 顺序 18 条件 producer 后尾调 `0x9EAF2`（19 call；`[0x3F8EA]` bit5 分支会跳过 `ldi #0,r4`），自然 60 s 运行 11 批中 `0x9DAAA`==`0x9EAF2`=11、步差 2671–5146、`r4` 恒 0、`0xA1C4E=0`。`0x9EAF2` 两条 bit14 路径均卡死：Path A 需 `[0x3F9A2]` bit7/6 + `[0x3F8ED]` bit5，Path B 需 `[0x3F9A2]` bit4 + `[0x3F8FA]` bit4；宽 `stw` 证 `0x3F9A2`/`0x3F8FA` 非启动写 0、`0x3F8ED` bit5 恒 0、`0x3F8C7` bit14 写者行 0。唯一来源 `0xA1C40` 需 `[0x3F8D1]` bit5，而该位需 `0xAD0B0` 位索引 13；自然运行 `0xAD0CA` 只写索引 `{8,9,11,12}` 非空子集且不含 13，锁定死锁根因。线性反汇编 `0x3F8C9` 直接 `bor*` 写者恰 6 个（bit24–29 掩码 `{0x01,0x02,0x04,0x08,0x10,0x20}`），无 bit30/31 直接置位者，`0x3F8C7` bit14 直接写者仅 `0x888A2`/`0x9EB62`/`0x9EBD6`；自然运行位图 bit7 零写。纯函数 256 位映射 + 128 组 `eval_9eaf2_gate` 0 失配且真假均非零，反事实补 `0x3F8D1` bit5+`0x41B0E=0x80` 才置 bit14 |
 | [r255_uart1_fcr0_window_late_rx_loss.md](r255_uart1_fcr0_window_late_rx_loss.md) | 14 PASS / 0 FAIL | R255 纯只读、零模型改动闭环纯 INT3 引脚驱动下晚期外部 UART1 字节到 `vec 0x23` 的 FCR0 窗口损耗：11 组运行中 socket 字节全部到达模型（`rx80 == 14+2*late_pairs`）、`raise RX IRQ == CPU 受理 vec 0x23`、每次 `vec 0x23` 到达时 `FCR0.FE1=1`。早期槽回调 `0xA6938` 在 `0xA6958` 写 `FCR0=0` 关窗，桥接默认前 2 对晚期字节（`rx_fe_off=4` 字节）撞进关闭间隙后被唯一武装函数 `0x8EBA0` 的 `0x8EBBE` 写 `FCR0=0x0C` FCL 冲刷，仅 4 对在开 `0x01` 窗口触发 `vec 0x23`→`0x8ED40`（自关 FCR0）→`0x8ECCC`（自清两槽）→`0x8ECFE` 唤醒 Task 4 4 次，第 5 次 `0x8EB7A` 在 FCR0/槽均已重装就绪下因外部字节耗尽而永久阻塞（5 进 4 出）。推迟起始至 13s 的 8 对组实现 0 字节撞关窗、8/8 对触发 IRQ（`vec 0x23` 总 15 次、FCR0 分布 `{0x0F:7,0x01:8}`）、Task 4 醒 8 次、`0x9DAAA` 8 次（独立链组 8:8:8）；12 对加密组把有效晚期 IRQ/唤醒/`0x9DAAA` 推至 11 次（独立链组 11:11:11），但 `cmd 0x0E`/`0x1F`/Task 2 仍全 0，位图 10 字节末值全 0、生产者末写 0.58344 ≤ 清位末写 0.59088 而 picker 空转到 0.99883。另记录 `dmov` MMIO 写 `FR-STW` 双发口径及相邻去重方法 |
 | [r254_extint_p6_gate_and_int2_callback_phase.md](r254_extint_p6_gate_and_int2_callback_phase.md) | 11 PASS / 0 FAIL | R254 落地默认关独立 P6 定时器 `D300_A_EXTINT_DRV_P6_HALF_US`（仅改 `d300_extint.c` 双语开关文档，不改 `nikon_d300.c`）：须 `EXTINT=1`+`DRV=1`+`P6_MASK!=0`，`>0` 时按钳位 `1..1000000` us 半周期只翻 `ext_pins6`（不触 `int_pins`/PDR 锁存/IRQ、同步路径 NULL 守卫、复位双停、17 项自检先于 timer、默认 0 逐字节不变）。闭包 `0x8E60A`/`0x8E780`/`0x8E87E`/`0x8E91A` 的 `PDR6` bit2（`P62`）相反相位门控：`P62=1` 才配 `0x8E780`，`0x8E87E` 在 `P62=1` 早返回、`P62=0` 才清 ENIR0/装 `[0x3F024]=0x8E91A`，`0x8E91A` 需 `P62=1` 才经 `0x8E954` 置 `flag7 0x2000`；`0x8E60A` 等的 `0xE000` 另由 `0x8E9CA`（`0x4000`）与 `0x8E958`（`0x8000`，重开 ENIR0 bit2）产生。纯函数 55,296 `drv_next`/110,080 `pdr` 向量 0 失配、256 PDR6 两签名；四组 40 s bridge：`P6_MASK=0` 反事实 `0x8E60A=7` 但 `0x8E780/0x8E87E/vec0x12` 全 0，`P6_MASK=0x04`+初始 `P6=0x04`+`P6_HALF_US=1e6` 使 `0x8E780=4`、`0x8E87E=1`、`vec0x12=1`，分支组 `0x8E88C==0x8E916=3`、`0x8E8A8=0`（`early_p62_1_only`），后段组 `0x8E91A/0x8E954/0x8E958` 仍全 0（`vec0x12=1`），未到二次换槽/置 flag |

@@ -595,7 +595,8 @@ class SpiDuplexBridge:
                  a_globals=None, b_globals=None, miso_fifo=False,
                  b_tx_irq_spi_gate=False,
                  a_uart1_late_pairs=0, a_uart1_late_start_s=40.0,
-                 a_uart1_late_period_s=2.0, a_debug=None, a_dfilter=None):
+                 a_uart1_late_period_s=2.0, a_debug=None, a_dfilter=None,
+                 a_uart1_late_burst=1):
         self.qemu = qemu
         self.fwa = fwa
         self.fwb = fwb
@@ -636,6 +637,9 @@ class SpiDuplexBridge:
         self.a_uart1_late_pairs = int(a_uart1_late_pairs or 0)
         self.a_uart1_late_start_s = float(a_uart1_late_start_s)
         self.a_uart1_late_period_s = float(a_uart1_late_period_s)
+        # Round 256 可选：每次晚期发送 tick 连续发送 burst 对 "\x55\x57"（默认 1 逐字节零改动），
+        # 用于在 50 ms sleep 粒度下提供持续外部 UART1 字节流而不改变字节内容与先后顺序。
+        self.a_uart1_late_burst = max(1, int(a_uart1_late_burst or 1))
         # Round 168 只读观测（默认 None = 原 -d unimp 零改动）：允许探针增强 A
         # 侧日志项/地址过滤（例如 -d unimp,exec + -dfilter 取函数内 TB 序列）。
         self.a_debug = a_debug
@@ -685,7 +689,7 @@ class SpiDuplexBridge:
                     if stop.is_set():
                         break
                     try:
-                        c.sendall(b"\x55\x57")
+                        c.sendall(b"\x55\x57" * self.a_uart1_late_burst)
                     except OSError:
                         break
                 while not stop.is_set():

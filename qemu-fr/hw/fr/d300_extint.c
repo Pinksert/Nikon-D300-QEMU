@@ -107,6 +107,15 @@ struct D300ExtInt {
     uint64_t drv_max;
     uint64_t drv_edges;
     uint64_t drv_p6_toggles;
+
+    /* Round 256: default-off event-paced P62/INT2 handshake pin responder
+     * (D300_A_EXTINT_HS=1). Drives only external pin levels via the same
+     * ext_pins6 / d300_extint_set_int_pins path as DRV; never writes guest
+     * RAM/flags/slots and never calls fr_request_irq directly. */
+    bool hs_on;
+    QEMUTimer *hs_timer;
+    int hs_step;       /* 1 = prep A pending, 2 = trigger B pending */
+    uint64_t hs_pulses;
 };
 
 /* Pure function: PDR read view, bitwise mux of PDR output latch vs external pin. */
@@ -295,6 +304,102 @@ static void d300_extint_drv_schedule_initial(D300ExtInt *s)
     }
 }
 
+/* Pure decision for handshake step pins (mode = ELVR0 ch2 2-bit mode, step 1 or 2).
+ * step 1 prepares the pin level needed for a clean edge; step 2 produces it with
+ * the P62 level required by the matching firmware callback. Returns 0 if no action. */
+static int d300_extint_hs_step_pins(unsigned mode, int step, int *p6_hi, int *int2_hi)
+{
+    if (step == 1) {
+        if (mode == 3u) {
+            *p6_hi = 0;
+            *int2_hi = 1;
+            return 1;
+        }
+        if (mode == 2u) {
+            *p6_hi = 0;
+            *int2_hi = 0;
+            return 1;
+        }
+        return 0;
+    }
+    if (step == 2) {
+        if (mode == 3u) {
+            *p6_hi = 0;
+            *int2_hi = 0;
+            return 1;
+        }
+        if (mode == 2u) {
+            *p6_hi = 1;
+            *int2_hi = 1;
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+/* Virtual-clock two-step pin responder callback. 10 us + 10 us stays well inside
+ * the 200 us D592 window, and re-checks ENIR0 bit2 so a disarmed line never pulses. */
+static void d300_extint_hs_tick_cb(void *opaque)
+{
+    D300ExtInt *s = opaque;
+    unsigned mode;
+    int p6_hi = 0, int2_hi = 0;
+    int step = s->hs_step;
+
+    s->hs_step = 0;
+    if (!s->hs_on || s->hs_timer == NULL) {
+        return;
+    }
+    if ((s->enir0 & 0x04u) == 0u) {
+        return;
+    }
+    mode = d300_extint_elvr_mode(s->elvr0, 2u);
+    if (!d300_extint_hs_step_pins(mode, step, &p6_hi, &int2_hi)) {
+        return;
+    }
+    if (p6_hi) {
+        s->ext_pins6 |= 0x04u;
+    } else {
+        s->ext_pins6 &= (uint8_t)~0x04u;
+    }
+    d300_extint_set_int_pins(s, (uint8_t)(int2_hi
+                                         ? (s->int_pins | 0x04u)
+                                         : (s->int_pins & (uint8_t)~0x04u)));
+    s->hs_pulses++;
+    if (s->log_on && (s->hs_pulses <= 20u || (s->hs_pulses % 100u) == 0u)) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-EXTINT-HS: step=%d mode=%u enir=0x%02x elvr0=0x%04x "
+                      "p6_hi=%d int2_hi=%d pulses=%llu\n",
+                      step, mode, s->enir0, s->elvr0, p6_hi, int2_hi,
+                      (unsigned long long)s->hs_pulses);
+    }
+    if (step == 1) {
+        s->hs_step = 2;
+        timer_mod(s->hs_timer,
+                  qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 10000ULL);
+    }
+}
+
+/* Called after ENIR0 write: 0->1 on bit2 schedules next handshake edge; 1->0 cancels pending. */
+static void d300_extint_hs_on_enir(D300ExtInt *s, uint8_t prev_enir, uint8_t next_enir)
+{
+    if (!s->hs_on || s->hs_timer == NULL) {
+        return;
+    }
+    if (!(prev_enir & 0x04u) && (next_enir & 0x04u)) {
+        if (s->hs_step != 0) {
+            timer_del(s->hs_timer);
+        }
+        s->hs_step = 1;
+        timer_mod(s->hs_timer,
+                  qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 10000ULL);
+    } else if (!(next_enir & 0x04u) && s->hs_step != 0) {
+        timer_del(s->hs_timer);
+        s->hs_step = 0;
+    }
+}
+
 static void d300_extint_reset_regs(D300ExtInt *s)
 {
     if (s->irq_asserted != 0u && s->env != NULL) {
@@ -330,6 +435,10 @@ static void d300_extint_reset(void *opaque)
     if (s->drv_p6_timer != NULL) {
         timer_del(s->drv_p6_timer);
     }
+    if (s->hs_timer != NULL) {
+        timer_del(s->hs_timer);
+    }
+    s->hs_step = 0;
     d300_extint_reset_regs(s);
     d300_extint_drv_schedule_initial(s);
 }
@@ -383,10 +492,13 @@ static void d300_extint_int_write(void *opaque, hwaddr off, uint64_t val,
             s->eirr0 &= b;
             d300_extint_irq_sync(s);
             break;
-        case 1u: /* ENIR0 */
+        case 1u: { /* ENIR0 */
+            uint8_t prev_enir = s->enir0;
             s->enir0 = b;
             d300_extint_irq_sync(s);
+            d300_extint_hs_on_enir(s, prev_enir, s->enir0);
             break;
+        }
         case 2u: /* ELVR0 high byte: INT4..INT7 pairs */
             s->elvr0 = (uint16_t)((s->elvr0 & 0x00FFu) |
                                   ((uint16_t)b << 8));
@@ -787,5 +899,20 @@ void d300_add_extint(MachineState *machine, CPUArchState *env)
                           "FR-EXTINT-DRV: p6_half_us=%llu independent=1\n",
                           (unsigned long long)p6_half_us);
         }
+    }
+
+    s->hs_on = d300_env_on("D300_A_EXTINT_HS");
+    if (s->hs_on) {
+        s->hs_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL,
+                                   d300_extint_hs_tick_cb, s);
+        s->hs_step = 0;
+        s->hs_pulses = 0;
+        /* Idle levels P62=1, INT2=1 (unmasked bit2 high for optional INT3-only DRV). */
+        s->init_pins6 |= 0x04u;
+        s->init_int_pins |= 0x04u;
+        s->ext_pins6 |= 0x04u;
+        d300_extint_set_int_pins(s, (uint8_t)(s->int_pins | 0x04u));
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-EXTINT-HS: start enabled=1 idle_p62=1 idle_int2=1\n");
     }
 }

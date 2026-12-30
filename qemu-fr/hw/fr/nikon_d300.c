@@ -1549,6 +1549,7 @@ typedef struct D300AUart {
      * D300_A_UART_SCR=1）。仅 UART1(reg_size>=16) 在 SCR(+2) 写路径输出
      * SCR-STATE 诊断；不接管既有中断仲裁；默认 scr==0 逐字节零改动。 */
     int scr;
+    int rie_rx;  /* Round 256: 非 FIFO SCR.RIE RX 模型（默认关 D300_A_UART_RIE_RX） */
     /* Round 102: FR80 时钟同步 mode 2 位串行移位编解码与 SCKE/SOE/BDS 门控
      * （默认关 D300_A_UART_SYNC=1）。仅 UART1(reg_size>=16) 在 TDR 写路径输出
      * SYNC-STATE 诊断；默认 sync==0 逐字节零改动、无新定时器/IRQ。 */
@@ -1684,6 +1685,16 @@ static int d300_a_uart_rx_count(D300AUart *u)
         return d300_uart_df_count(&u->df, d300_uart_df_rx_id(u->regs[0x0e]));
     }
     return (u->rx_tail - u->rx_head + (int)sizeof(u->rx_buf)) % (int)sizeof(u->rx_buf);
+}
+
+/* Round 256：非 FIFO RIE RX 开启时同步 SSR.RDRF 为当前 RX 非空状态（不写其他位、不写 RAM）。 */
+static void d300_a_uart_rie_rx_refresh_rdrf(D300AUart *u)
+{
+    if (!u->rie_rx || u->reg_size < 16) {
+        return;
+    }
+    u->regs[0] = d300_uart_rie_rx_ssr_rdrf(u->regs[0],
+                                          d300_a_uart_rx_count(u), 1);
 }
 
 /* FR80 MB91610 Ch.24：FCR1(+0x0e):FSEL 选 RX FIFO 与 FBYTE 寄存器；
@@ -2449,6 +2460,7 @@ static void d300_a_uart_rx_poll(D300AUart *u)
             u->rx_buf[u->rx_tail] = b;
             u->rx_tail = (u->rx_tail + 1) % (int)sizeof(u->rx_buf);
         }
+        d300_a_uart_rie_rx_refresh_rdrf(u);
         if (u->frii) {
             u->frii_last_ns = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
         }
@@ -2476,6 +2488,7 @@ static void d300_a_uart_rx_cb(void *opaque)
 {
     D300AUart *u = opaque;
     d300_a_uart_rx_poll(u);
+    d300_a_uart_rie_rx_refresh_rdrf(u);
     if (u->env && u->reg_size >= 16 && !u->rx_pending_irq) {
         int cnt = d300_a_uart_rx_count(u);
         if (u->fifo_fbyte) {
@@ -2496,6 +2509,17 @@ static void d300_a_uart_rx_cb(void *opaque)
                 u->rx_pending_irq = 1;
                 qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: raise RX IRQ vec=0x%02x lvl=%u (cnt=%d thresh=%d)\n",
                               (unsigned long long)u->base, u->rx_vec, u->rx_lvl, cnt, thresh);
+                fr_request_irq(u->env, u->rx_vec, u->rx_lvl);
+            }
+        } else if (u->rie_rx) {
+            if (d300_uart_rie_rx_irq(u->regs[0x0f], u->regs[0x0e],
+                                     u->regs[0x02], u->regs[0x00], u->rie_rx)) {
+                u->rx_pending_irq = 1;
+                qemu_log_mask(LOG_UNIMP,
+                              "FR-A-UART[0x%05llx]: raise RX IRQ vec=0x%02x lvl=%u "
+                              "(rie non-fifo cnt=%d ssr=0x%02x scr=0x%02x)\n",
+                              (unsigned long long)u->base, u->rx_vec, u->rx_lvl,
+                              d300_a_uart_rx_count(u), u->regs[0], u->regs[2]);
                 fr_request_irq(u->env, u->rx_vec, u->rx_lvl);
             }
         }
@@ -2732,6 +2756,11 @@ static uint64_t d300_a_uart_read(void *opaque, hwaddr off, unsigned size)
                             u->regs[0] &= (uint8_t)~0x04u;
                         }
                     }
+                }
+                if (u->rie_rx && u->reg_size >= 16) {
+                    u->regs[0] = d300_uart_rie_rx_ssr_rdrf(
+                        u->regs[0], d300_a_uart_rx_count(u), 1);
+                    u->rx_pending_irq = 0;
                 }
                 if (u->frii_timeline && a == u->dr_off) {
                     d300_a_uart_frii_tl_on_rdr(u);
@@ -3294,6 +3323,8 @@ static D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
     u->rxwave = d300_env_on("D300_A_UART_RXWAVE");
     /* Round 86：FR80 SCR 控制位解码与中断使能聚合，默认关 D300_A_UART_SCR=1。 */
     u->scr = d300_env_on("D300_A_UART_SCR");
+    /* Round 256：FR80 UART1 非 FIFO SCR.RIE 接收中断模型，默认关 D300_A_UART_RIE_RX=1（仅 UART1 reg_size>=16 生效）。 */
+    u->rie_rx = d300_env_on("D300_A_UART_RIE_RX") && reg_size >= 16;
     /* Round 102：FR80 时钟同步 mode 2 位串行移位编解码，默认关 D300_A_UART_SYNC=1。 */
     u->sync = d300_env_on("D300_A_UART_SYNC");
     /* Round 245：FR80 CSIO/FBYTE 帧预算与 SCK 脉冲诊断，默认关 D300_A_UART_SYNC_SCK=1。 */
@@ -4270,6 +4301,10 @@ static void d300_a_init(MachineState *machine)
     if (d300_env_on("D300_A_UART_SCR")
         && d300_env_on("D300_A_UART_SCR_SELFTEST")) {
         d300_uart_scr_selftest();
+    }
+    /* Round 256：设备级一次性自检（D300_A_UART_RIE_RX_SELFTEST=1，纯函数，不注 IRQ）。 */
+    if (d300_env_on("D300_A_UART_RIE_RX_SELFTEST")) {
+        d300_uart_rie_rx_selftest();
     }
     /* Round 92：双 FIFO 独立物理缓冲一次性自检。 */
     if (d300_env_on("D300_A_UART_DUALFIFO")
