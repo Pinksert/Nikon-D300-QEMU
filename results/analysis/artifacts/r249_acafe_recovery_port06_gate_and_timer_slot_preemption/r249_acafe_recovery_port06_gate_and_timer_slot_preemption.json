@@ -1,0 +1,927 @@
+{
+  "round": 249,
+  "pass": 14,
+  "total": 14,
+  "checks": [
+    {
+      "name": "静态 S1（监督定时器 `0xACAFE` 的 bit7==0 分支先判 5 个挂起半字/`[0x41A5F]`，再进 `0xACB72` 恢复分支并把 `port[0x06].bit3 == 1` 作为第一内门）：`0xACB08 btsth #0x8`（掩码 `0x80`）在 bit7 为 0 时跳 `0xACB3E`；`0xACB3E` 起 依次对 `[0x3F8C6+0/2/4/6/8]` 五处 `lduh` 做 `cmp #0 / bne -> 0xACB72` 再查 `[0x41A5F]`，全 0 才直接跳 `0xACBC6`；`0xACB72` 首调 `0xAD56C`（`0xACB76 call:d`），`0xACB7A` 比较 `r4` 与 **`#0x1`** 并在 `0xACB7C bne` 直接退到 `0xACBC6` 自重装出口；通过所有内门后才在 `0xACBB4` 以 `borh #0x4`（掩码 `0x40`）置 `[0x41A56]` bit6，而 `0xACBC6`–`0xACBD0` 只把 `r4=0xACAFE, r5=2` 传给 `0xAD67C` 自重启后返回",
+      "ok": true,
+      "detail": {
+        "gate_lines": [
+          "000acb0a  e219           beq      cc=2, *50   ; -> 0x0acb3e",
+          "000acb3e  9b34f8c6       ldi:20   #0x3f8c6, r4",
+          "000acb46  e315           bne      cc=3, *42   ; -> 0x0acb72",
+          "000acb4e  e311           bne      cc=3, *34   ; -> 0x0acb72",
+          "000acb56  e30d           bne      cc=3, *26   ; -> 0x0acb72",
+          "000acb5e  e309           bne      cc=3, *18   ; -> 0x0acb72",
+          "000acb66  e305           bne      cc=3, *10   ; -> 0x0acb72",
+          "000acb70  e22a           beq      cc=2, *84   ; -> 0x0acbc6",
+          "000acb72  9bacd56c       ldi:20   #0xad56c, r12",
+          "000acb7a  a814           cmp      #0x1, r4",
+          "000acb7c  e324           bne      cc=3, *72   ; -> 0x0acbc6",
+          "000acb80  e322           bne      cc=3, *68   ; -> 0x0acbc6",
+          "000acb88  e31e           bne      cc=3, *60   ; -> 0x0acbc6",
+          "000acb8c  e31c           bne      cc=3, *56   ; -> 0x0acbc6",
+          "000acbb4  9148           borh     #0x4, r8",
+          "000acbc6  9ba4cafe       ldi:20   #0xacafe, r4"
+        ]
+      }
+    },
+    {
+      "name": "静态 S2（`0xAD56C(r4)` 读取地址 `0x06` 字节 bit3 并维护伴生字节 `0x0B` bit3）：`r4==2` 分支 `0xAD57A` 以 `bandl #0x7`（掩码 `0xF7`）清地址 `0x0B` 的 bit3；`r4==3` 分支 `0xAD582` 以 `borl #0x8` 置 `0x0B` 的 bit3；随后 `0xAD584` 为 `0a06`（`dmovb #6` 装入 `r13` 方向，区别于 `0x80100` 的 `1a06` 存储方向）经 `mov`/`lsl2`/`lsr2` 提取 `r13` 的 bit3 到 `r4` 返回",
+      "ok": true,
+      "detail": {
+        "getter_lines": [
+          "000ad56c  a824           cmp      #0x2, r4",
+          "000ad56e  e203           beq      cc=2, *6   ; -> 0x0ad576",
+          "000ad570  a834           cmp      #0x3, r4",
+          "000ad572  e205           beq      cc=2, *10   ; -> 0x0ad57e",
+          "000ad574  e007           bra      cc=0, *14   ; -> 0x0ad584",
+          "000ad576  9b00000b       ldi:20   #0xb, r0",
+          "000ad57a  8070           bandl    #0x7, r0",
+          "000ad57c  e003           bra      cc=0, *6   ; -> 0x0ad584",
+          "000ad57e  9b00000b       ldi:20   #0xb, r0",
+          "000ad582  9080           borl     #0x8, r0",
+          "000ad584  0a06           dmovb    #6",
+          "000ad586  8bd4           mov      r13, r4",
+          "000ad588  b5c4           lsl2     #0xc, r4",
+          "000ad58a  9f20           ret:d    "
+        ]
+      }
+    },
+    {
+      "name": "静态 S3（`0xAD67C` 是单一共享硬件定时器的装填/取消 API，回调槽唯一为 `[0x3F040]`）：`0xAD67C` 装载 `r6=0x3F040` 并复位 `0x56`/`0x57` 定时器控制位；`r5==0` 走 `0xAD6E8` 把 `0` 写入 `[0x3F040]`（`0xAD6EA`）后直接返回（取消）；`r5!=0` 在 `r4!=0` 时于 `0xAD69C` 存 `r4` 到槽，并按 `r5=1/2/3/4` 选比较常数 `0x4E1`/`0x1869`/`0x61A7`/`0xC34F` 经 `dmovh #80` 写比较口，最后置 `0x57` 的 `0x08|0x02|0x01` 启动定时器",
+      "ok": true,
+      "detail": {
+        "period_lines": [
+          "000ad67c  9b36f040       ldi:20   #0x3f040, r6",
+          "000ad680  9b000057       ldi:20   #0x57, r0",
+          "000ad688  9b000056       ldi:20   #0x56, r0",
+          "000ad68e  9b000057       ldi:20   #0x57, r0",
+          "000ad69e  9b000057       ldi:20   #0x57, r0",
+          "000ad6b6  9b0004e1       ldi:20   #0x4e1, r0",
+          "000ad6bc  1928           dmovh    #80",
+          "000ad6c0  9b001869       ldi:20   #0x1869, r0",
+          "000ad6c6  1928           dmovh    #80",
+          "000ad6ca  9b0061a7       ldi:20   #0x61a7, r0",
+          "000ad6d0  1928           dmovh    #80",
+          "000ad6d4  9b00c34f       ldi:20   #0xc34f, r0",
+          "000ad6da  1928           dmovh    #80",
+          "000ad6dc  9b000057       ldi:20   #0x57, r0"
+        ]
+      }
+    },
+    {
+      "name": "静态 S4（`vec 0x19` 向量槽 `0xFFF98` 指向 ISR 包装器 `0x80B78`，包装器唯一分发目标为 `[0x3F040]`，取消路径占位回调 `0xAD74C` 是裸 `ret` 空操作）：ROM 向量槽 `0xFFF98` 的字为 **`0x00080B78`**；`0x80B78` 装载 `0x3F040` 到 `r4`、对 `0x57` 做中断应答 `bandl`、非零时 `call r0`（`0x80B94`）调回调、为 0 时调 `0x81336`；`0xAD74C` 处唯一一条 2 字节指令为 `9720 ret`（无函数体）",
+      "ok": true,
+      "detail": {
+        "vec19_slot": "0xfff98",
+        "vec19_tgt": "0x80b78",
+        "ad74c_disasm": [
+          "000ad74c  9720           ret      "
+        ]
+      }
+    },
+    {
+      "name": "静态 S5（`0xAD4CC` 的极性：`r4!=2` 注册看门狗 `0xAD4F4` 且周期码透传 `r5`；`r4=2` 才取消定时器；全镜像直接调用 `0xAD4CC` 仅 3 处且取消只由看门狗自身调用）：`0xAD4CC` `r4!=2` 分支（`0xAD4E6` 置 `0x41A56` bit3、`0xAD4E8` 装载 `0xAD4F4` 调 `0xAD67C`）透传调用者 `r5`；`r4==2` 分支（`0xAD4DC` 装载 `0xAD74C`、延迟槽 `0xAD4E2` 置 `r5=0`）调 `0xAD67C` 取消。直接调用点精确为 `{0xACD70, 0xAD470, 0xAD4F8}`，前两处 `r4=1, r5=4`（最长周期 4 装看门狗），仅 `0xAD4F8`（位于 `0xAD4F4` 内部）用 `r4=2` 取消",
+      "ok": true,
+      "detail": {
+        "ad4cc_direct_calls": [
+          "0xacd70",
+          "0xad470",
+          "0xad4f8"
+        ]
+      }
+    },
+    {
+      "name": "静态 S6（地址 `[0x06]` 位于普通 RAM 而非任何外设 MMIO 模型窗口内，硬件设备从不驱动其 bit3）：`d300-a.mmio` 由 `d300_map_ram`（内部用 `memory_region_init_ram_nomigrate` 纯 RAM）从 `FR_MMIO_BASE` 映射；`d300_a_init` 内全部 `memory_region_add_subregion`/`_overlap` 基址（含 `D300_A_FRT_BE_*` 宏解析后）均 >= `0x60`，最小字面/宏基址均严格大于 `0x06`；故 `0x06` 没有任何设备模型读写回调接管，只是 RAM 字节",
+      "ok": true,
+      "detail": {
+        "mmio_base_min": "0xa8",
+        "resolved_bases_sorted": [
+          "0xa8",
+          "0xaa",
+          "0xaf",
+          "0xb1",
+          "0xbe",
+          "0x174",
+          "0x208",
+          "0x3f4",
+          "0x524",
+          "0x534",
+          "0x560",
+          "0x580",
+          "0x590"
+        ]
+      }
+    },
+    {
+      "name": "门控真值表 G1（三组纯函数正反边界真值表与周期比例断言全部实跑通过）：① `timer_period_const` 覆盖取消 `r5=0`、四个标准周期 1..4（并验证 `(周期值+1)` 比例精确为 `1:5:20:40`）与表外 `r5=5/7`（跳写比较值但启动定时器）分支；② `ad56c_bit3_extract` 验证从 `0x06` 字节提取的精确是 bit3（`0x08`/`0xF8`→1，`0x01`/`0x07`/`0xF7`→0）；③ `acafe_jobb_gate_chain` 逐一隔离 `port`/`bit5`/`0x41A57 bit3`/`bit6`/`DORMANT` 五道门各一个独立失败样例加全过正例",
+      "ok": true,
+      "detail": {
+        "per_results": [
+          [
+            "cancel_stop",
+            0
+          ],
+          [
+            "set_cmp_and_start",
+            1249
+          ],
+          [
+            "set_cmp_and_start",
+            6249
+          ],
+          [
+            "set_cmp_and_start",
+            24999
+          ],
+          [
+            "set_cmp_and_start",
+            49999
+          ],
+          [
+            "start_keep_prev_cmp",
+            null
+          ],
+          [
+            "start_keep_prev_cmp",
+            null
+          ]
+        ],
+        "bit3_results": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1
+        ],
+        "jb_results": [
+          "reject_port6_not_1",
+          "reject_41a56_bit5",
+          "reject_41a57_bit3",
+          "reject_41a56_bit6",
+          "rearm_acafe_task8_not_dormant",
+          "set_bit6_and_start_timer",
+          "reject_port6_not_1"
+        ]
+      }
+    },
+    {
+      "name": "动态 D1（7 组 40 s 运行全部有效进入 `spi` 且非 LATCH 反事实基线被阻断）：全部运行 `phase='spi'`、`error is None` 且 `b_count > 100`；不开 `LATCH` 且不发晚期 UART1 字节的 `cf_default` 中 `0x81624`、`0x89A26`、`0x9EBE0` 命中均为 **0**",
+      "ok": true,
+      "detail": {
+        "phase": {
+          "tmr_dispatch": "spi",
+          "tmr_account": "spi",
+          "ad430_starve": "spi",
+          "jobb_counts": "spi",
+          "jobb_port_gate": "spi",
+          "port06_stw": "spi",
+          "cf_default": "spi"
+        },
+        "cf_default_a": {
+          "0x81624": 0,
+          "0x89a26": 0,
+          "0x9ebe0": 0
+        }
+      }
+    },
+    {
+      "name": "动态 D2（`vec 0x19` 定时中断到 ISR 包装器再到回调槽的分发链零丢失，闭环计数对账 1:1:1）：`tmr_dispatch` 中 `vec 0x19` 受理次数 `v19_n` == 包装器 `0x80B78` 进入次数 == `0xACAFE` 与 `0xAD4F4` 两个定时回调进入次数之和（三者在同一次运行内精确相等，且次数 >=20），三者最晚执行步比均 >0.90（定时中断系统一直活到窗口末端，从未落入哑处理或其他未记账回调）",
+      "ok": true,
+      "detail": {
+        "v19_n": 77,
+        "80b78_n": 77,
+        "acafe_n": 75,
+        "ad4f4_n": 2,
+        "v19_last_ratio": 0.9975151897069111
+      }
+    },
+    {
+      "name": "动态 D3（`0xAD67C` 装填参数与 `[0x3F040]` 槽内实际写入逐笔 1:1 对账，证明槽位单一且无未记账写者）：`tmr_account` 中 `stw` 抓到的 `[0x3F040]` 写者 PC 集合精确为 `{0x80518, 0xad69c, 0xad6ea}` 的子集且非空；`r5==0` 取消装填次数严格等于 PC `0xAD6EA` 写入 `0` 的笔数（且 >=100）；非取消装填中 `r4==0` 的次数为 **0**，非零回调装填笔数（PC `0xAD69C`）严格等于 `r5!=0` 装填次数；`r5==4`（最长周期 `0xC34F`）装填总次数 == `0xAD67C` 内周期 4 常量分支 `0xAD6D4` 执行次数 == 看门狗 `(0xAD4F4, 4)` 参数对次数且 >=1；末态槽值为 `0xacafe`",
+      "ok": true,
+      "detail": {
+        "stw_3f040_total": 816,
+        "stw_pcs": [
+          "0x80518",
+          "0xad69c",
+          "0xad6ea"
+        ],
+        "cancel_reg_vs_stw": [
+          385,
+          385
+        ],
+        "install_stw": 430,
+        "ad67c_pairs": {
+          "000ad74c_00000000": 385,
+          "000ad430_00000003": 352,
+          "000acafe_00000002": 70,
+          "000acafe_00000001": 6,
+          "000ad4f4_00000004": 2
+        },
+        "last_stw_3f040": {
+          "addr": "0x3f040",
+          "new": "0xacafe",
+          "pc": "0xad69c",
+          "step": 16852035566
+        }
+      }
+    },
+    {
+      "name": "动态 D4（周期 3 定时回调 `0xAD430` 被反复装进槽 `[0x3F040]` 却从未获得执行——单定时器资源被抢占/取消的实证）：`ad430_starve` 中 `0xAD67C` 以 `r4==0xAD430` 调用的装填次数 >=200，且这些装填的 `r5` 周期码集合精确为 `{3}`；同运行 `stw` 确认 `[0x3F040]` 实际被写入值 `0xad430` 的笔数与上述装填次数 **严格相等且 >=200**；但函数 `0xAD430` 本身的进入次数（`reglog`）在全窗口内精确为 **0**",
+      "ok": true,
+      "detail": {
+        "ad430_reg_count": 352,
+        "r5_for_ad430": [
+          3
+        ],
+        "stw_ad430_installs": 352,
+        "ad430_exec_n": 0
+      }
+    },
+    {
+      "name": "动态 D5（监督器 `0xACAFE` 的 bit7==0 轮询并非因「无挂起工作」空转：绝大多数轮询进入 `0xACB72` 恢复分支，但置 bit6 动作 `0xACBB4` 全程为 0）：`jobb_counts` 中 bit7==0 分支入口 `0xACB3E` 命中 >=30 且最晚步比 >0.90；恢复分支入口 `0xACB72` 命中 >=30、占 `0xACB3E` 的至少一半且 <= `0xACB3E`，最晚步比也 >0.90（直到窗口末端仍在 尝试恢复）；置 `[0x41A56]` bit6 的目标点 `0xACBB4` 命中精确为 **0**",
+      "ok": true,
+      "detail": {
+        "acb3e": 46,
+        "acb72": 46,
+        "acbb4": 0,
+        "acb72_last_ratio": 0.9968096995582278,
+        "r0_at_acb72_hist": {
+          "0x6000": 43,
+          "0x4011": 3
+        }
+      }
+    },
+    {
+      "name": "动态 D6（恢复尝试 100% 卡在第一内门 `0xACB7A`：`0xAD56C(0)` 返回值 `r4` 集合严格只有 `{0}`，下游内门从未到达）：`jobb_port_gate` 中 `0xACB7A`（`cmp #0x1, r4`）命中 >=30 且最晚步比 >0.90；该点 `reglog` 记录的 `r4` 值集合 精确为 **`[0]`**（52/52 这类采样全为 0，无一次为 1）；通过后续位门才能到达的 `0xACB8A` 与 `ref_tsk` 后比较点 `0xACB9E` 命中均为 **0**",
+      "ok": true,
+      "detail": {
+        "acb7a_n": 46,
+        "acb7a_r4_hist": {
+          "0x0": 46
+        },
+        "acb8a_n": 0,
+        "acb9e_n": 0
+      }
+    },
+    {
+      "name": "动态 D7（`[0x06]` 的 bit3 从启动早期至窗口结束一直是 0，无任何写者写过 bit3=1，而固件读取器持续读到末尾）：`port06_stw` 中 `stw` 未触发条数上限截断；重叠覆盖字节 `0x06` 的全部 CPU 写操作（按 `size` 与 big-endian 偏移 精确折算到 `0x06` 字节）总笔数在 1..20 之间，最后一次写入发生在 A 时钟步比 **<0.05** 的早期；这些写入写入 `0x06` 的值**无一含 bit3（`0x08`）**（`bit3=1` 写入次数为 **0**），末值字节为 `0x00`；同运行 `dmovb` 读 `0x06` 指令 `0xAD584` 执行 >=100 次且最晚执行步比 >0.90（读端一直在活跃轮询这个卡 0 的位）",
+      "ok": true,
+      "detail": {
+        "p06_overlap_events_n": 3,
+        "p06_events_tail": [
+          {
+            "pc": "0x80100",
+            "base_addr": "0x6",
+            "size": 1,
+            "byte_new_at_6": 2,
+            "byte_old_at_6": 0,
+            "step": 2101
+          },
+          {
+            "pc": "0x80100",
+            "base_addr": "0x6",
+            "size": 1,
+            "byte_new_at_6": 2,
+            "byte_old_at_6": 0,
+            "step": 2101
+          },
+          {
+            "pc": "0xa7f54",
+            "base_addr": "0x6",
+            "size": 1,
+            "byte_new_at_6": 0,
+            "byte_old_at_6": 2,
+            "step": 146282682
+          }
+        ],
+        "p06_last_write_ratio": 0.009221662706414967,
+        "p06_final_byte": 0,
+        "ad584_reads_n": 584,
+        "ad584_last_ratio": 0.9961587616741696
+      }
+    }
+  ],
+  "runs": [
+    {
+      "label": "tmr_dispatch",
+      "phase": "spi",
+      "error": null,
+      "b_count": 605,
+      "a_tick_max_step": 14373746398,
+      "v19_n": 77,
+      "v19_last_ratio": 0.9975151897069111,
+      "a_counts": {
+        "0x80b78": 77,
+        "0xacafe": 75,
+        "0xad4f4": 2
+      },
+      "a_steps_max": {
+        "0x80b78": 14338030366,
+        "0xacafe": 14338030379,
+        "0xad4f4": 7911323266
+      },
+      "a_r4_sets": {
+        "0x80b78": [
+          0,
+          9,
+          14,
+          42,
+          90,
+          110,
+          124
+        ],
+        "0xacafe": [
+          258112
+        ],
+        "0xad4f4": [
+          258112
+        ]
+      },
+      "a_r4_hist": {
+        "0x80b78": {
+          "0x0": 66,
+          "0xe": 3,
+          "0x5a": 3,
+          "0x2a": 2,
+          "0x7c": 1,
+          "0x6e": 1,
+          "0x9": 1
+        },
+        "0xacafe": {
+          "0x3f040": 75
+        },
+        "0xad4f4": {
+          "0x3f040": 2
+        }
+      },
+      "a_r0_hist": {
+        "0x80b78": {
+          "0x0": 62,
+          "0x46d7e": 5,
+          "0x1e": 4,
+          "0xfff": 4,
+          "0xc": 1,
+          "0x3f402": 1
+        },
+        "0xacafe": {
+          "0xacafe": 75
+        },
+        "0xad4f4": {
+          "0xad4f4": 2
+        }
+      },
+      "ad67c_cancel_n": 0,
+      "ad67c_install_n": 0,
+      "ad67c_nonzero_r5_but_r4zero": 0,
+      "ad67c_pairs": {},
+      "r5_values_for_ad430": [],
+      "ad430_reg_count": 0,
+      "ad4f4_period4_count": 0,
+      "r5_eq_4_total": 0,
+      "stw_3f040_total": 1043,
+      "stw_cancel_by_ad6ea": 508,
+      "stw_install_by_ad69c": 534,
+      "stw_val_hist_3f040": {
+        "0x0": 509,
+        "0xad430": 456,
+        "0xacafe": 76,
+        "0xad4f4": 2
+      },
+      "stw_pcs_3f040": [
+        "0x80518",
+        "0xad69c",
+        "0xad6ea"
+      ],
+      "last_stw_3f040": {
+        "addr": "0x3f040",
+        "new": "0xacafe",
+        "pc": "0xad69c",
+        "step": 14338030423
+      },
+      "stw_truncated": false,
+      "p06_overlap_events_n": 0,
+      "p06_overlap_events": [],
+      "p06_final_byte": null,
+      "p06_bit3_set_write_count": 0,
+      "p06_last_write_ratio": null
+    },
+    {
+      "label": "tmr_account",
+      "phase": "spi",
+      "error": null,
+      "b_count": 506,
+      "a_tick_max_step": 16952818538,
+      "v19_n": 77,
+      "v19_last_ratio": 0.9940550873134109,
+      "a_counts": {
+        "0xad67c": 815,
+        "0xad6d4": 2,
+        "0xacbc6": 56
+      },
+      "a_steps_max": {
+        "0xad67c": 16852035555,
+        "0xad6d4": 6577200831,
+        "0xacbc6": 16852035551
+      },
+      "a_r4_sets": {
+        "0xad67c": [
+          707326,
+          709680,
+          709876,
+          710476
+        ],
+        "0xad6d4": [
+          709876
+        ],
+        "0xacbc6": [
+          707326
+        ]
+      },
+      "a_r4_hist": {
+        "0xad67c": {
+          "0xad74c": 385,
+          "0xad430": 352,
+          "0xacafe": 76,
+          "0xad4f4": 2
+        },
+        "0xad6d4": {
+          "0xad4f4": 2
+        },
+        "0xacbc6": {
+          "0xacafe": 56
+        }
+      },
+      "a_r0_hist": {
+        "0xad67c": {
+          "0xad212": 346,
+          "0x3f402": 334,
+          "0x0": 54,
+          "0x4001": 51,
+          "0x4": 10,
+          "0x1000": 3,
+          "0xa": 2,
+          "0xb": 2,
+          "0xad4f4": 2,
+          "0x41a57": 1
+        },
+        "0xad6d4": {
+          "0xc34f": 2
+        },
+        "0xacbc6": {
+          "0x4001": 51,
+          "0x0": 4,
+          "0x1000": 1
+        }
+      },
+      "ad67c_cancel_n": 385,
+      "ad67c_install_n": 430,
+      "ad67c_nonzero_r5_but_r4zero": 0,
+      "ad67c_pairs": {
+        "000ad74c_00000000": 385,
+        "000ad430_00000003": 352,
+        "000acafe_00000002": 70,
+        "000acafe_00000001": 6,
+        "000ad4f4_00000004": 2
+      },
+      "r5_values_for_ad430": [
+        3
+      ],
+      "ad430_reg_count": 352,
+      "ad4f4_period4_count": 2,
+      "r5_eq_4_total": 2,
+      "stw_3f040_total": 816,
+      "stw_cancel_by_ad6ea": 385,
+      "stw_install_by_ad69c": 430,
+      "stw_val_hist_3f040": {
+        "0x0": 386,
+        "0xad430": 352,
+        "0xacafe": 76,
+        "0xad4f4": 2
+      },
+      "stw_pcs_3f040": [
+        "0x80518",
+        "0xad69c",
+        "0xad6ea"
+      ],
+      "last_stw_3f040": {
+        "addr": "0x3f040",
+        "new": "0xacafe",
+        "pc": "0xad69c",
+        "step": 16852035566
+      },
+      "stw_truncated": false,
+      "p06_overlap_events_n": 0,
+      "p06_overlap_events": [],
+      "p06_final_byte": null,
+      "p06_bit3_set_write_count": 0,
+      "p06_last_write_ratio": null
+    },
+    {
+      "label": "ad430_starve",
+      "phase": "spi",
+      "error": null,
+      "b_count": 506,
+      "a_tick_max_step": 17054240086,
+      "v19_n": 77,
+      "v19_last_ratio": 0.9936675014861169,
+      "a_counts": {
+        "0xad430": 0,
+        "0xad67c": 815,
+        "0xad4f4": 2
+      },
+      "a_steps_max": {
+        "0xad430": null,
+        "0xad67c": 16946244179,
+        "0xad4f4": 7100571441
+      },
+      "a_r4_sets": {
+        "0xad430": [],
+        "0xad67c": [
+          707326,
+          709680,
+          709876,
+          710476
+        ],
+        "0xad4f4": [
+          258112
+        ]
+      },
+      "a_r4_hist": {
+        "0xad430": {},
+        "0xad67c": {
+          "0xad74c": 385,
+          "0xad430": 352,
+          "0xacafe": 76,
+          "0xad4f4": 2
+        },
+        "0xad4f4": {
+          "0x3f040": 2
+        }
+      },
+      "a_r0_hist": {
+        "0xad430": {},
+        "0xad67c": {
+          "0xad212": 346,
+          "0x3f402": 334,
+          "0x0": 54,
+          "0x4001": 51,
+          "0x4": 10,
+          "0x1000": 3,
+          "0xa": 2,
+          "0xb": 2,
+          "0xad4f4": 2,
+          "0x41a57": 1
+        },
+        "0xad4f4": {
+          "0xad4f4": 2
+        }
+      },
+      "ad67c_cancel_n": 385,
+      "ad67c_install_n": 430,
+      "ad67c_nonzero_r5_but_r4zero": 0,
+      "ad67c_pairs": {
+        "000ad74c_00000000": 385,
+        "000ad430_00000003": 352,
+        "000acafe_00000002": 70,
+        "000acafe_00000001": 6,
+        "000ad4f4_00000004": 2
+      },
+      "r5_values_for_ad430": [
+        3
+      ],
+      "ad430_reg_count": 352,
+      "ad4f4_period4_count": 2,
+      "r5_eq_4_total": 2,
+      "stw_3f040_total": 816,
+      "stw_cancel_by_ad6ea": 385,
+      "stw_install_by_ad69c": 430,
+      "stw_val_hist_3f040": {
+        "0x0": 386,
+        "0xad430": 352,
+        "0xacafe": 76,
+        "0xad4f4": 2
+      },
+      "stw_pcs_3f040": [
+        "0x80518",
+        "0xad69c",
+        "0xad6ea"
+      ],
+      "last_stw_3f040": {
+        "addr": "0x3f040",
+        "new": "0xacafe",
+        "pc": "0xad69c",
+        "step": 16946244190
+      },
+      "stw_truncated": false,
+      "p06_overlap_events_n": 0,
+      "p06_overlap_events": [],
+      "p06_final_byte": null,
+      "p06_bit3_set_write_count": 0,
+      "p06_last_write_ratio": null
+    },
+    {
+      "label": "jobb_counts",
+      "phase": "spi",
+      "error": null,
+      "b_count": 605,
+      "a_tick_max_step": 15713271184,
+      "v19_n": 77,
+      "v19_last_ratio": 0.9968096982854184,
+      "a_counts": {
+        "0xacb3e": 46,
+        "0xacb72": 46,
+        "0xacbb4": 0
+      },
+      "a_steps_max": {
+        "0xacb3e": 15663141120,
+        "0xacb72": 15663141128,
+        "0xacbb4": null
+      },
+      "a_r4_sets": {
+        "0xacb3e": [
+          260294
+        ],
+        "0xacb72": [
+          260294
+        ],
+        "0xacbb4": []
+      },
+      "a_r4_hist": {
+        "0xacb3e": {
+          "0x3f8c6": 46
+        },
+        "0xacb72": {
+          "0x3f8c6": 46
+        },
+        "0xacbb4": {}
+      },
+      "a_r0_hist": {
+        "0xacb3e": {
+          "0xacafe": 46
+        },
+        "0xacb72": {
+          "0x6000": 43,
+          "0x4011": 3
+        },
+        "0xacbb4": {}
+      },
+      "ad67c_cancel_n": 0,
+      "ad67c_install_n": 0,
+      "ad67c_nonzero_r5_but_r4zero": 0,
+      "ad67c_pairs": {},
+      "r5_values_for_ad430": [],
+      "ad430_reg_count": 0,
+      "ad4f4_period4_count": 0,
+      "r5_eq_4_total": 0,
+      "stw_3f040_total": 0,
+      "stw_cancel_by_ad6ea": 0,
+      "stw_install_by_ad69c": 0,
+      "stw_val_hist_3f040": {},
+      "stw_pcs_3f040": [],
+      "last_stw_3f040": null,
+      "stw_truncated": false,
+      "p06_overlap_events_n": 0,
+      "p06_overlap_events": [],
+      "p06_final_byte": null,
+      "p06_bit3_set_write_count": 0,
+      "p06_last_write_ratio": null
+    },
+    {
+      "label": "jobb_port_gate",
+      "phase": "spi",
+      "error": null,
+      "b_count": 605,
+      "a_tick_max_step": 17325026583,
+      "v19_n": 77,
+      "v19_last_ratio": 0.9962631886485227,
+      "a_counts": {
+        "0xacb7a": 46,
+        "0xacb8a": 0,
+        "0xacb9e": 0
+      },
+      "a_steps_max": {
+        "0xacb7a": 17260286258,
+        "0xacb8a": null,
+        "0xacb9e": null
+      },
+      "a_r4_sets": {
+        "0xacb7a": [
+          0
+        ],
+        "0xacb8a": [],
+        "0xacb9e": []
+      },
+      "a_r4_hist": {
+        "0xacb7a": {
+          "0x0": 46
+        },
+        "0xacb8a": {},
+        "0xacb9e": {}
+      },
+      "a_r0_hist": {
+        "0xacb7a": {
+          "0x6000": 43,
+          "0x4011": 3
+        },
+        "0xacb8a": {},
+        "0xacb9e": {}
+      },
+      "ad67c_cancel_n": 0,
+      "ad67c_install_n": 0,
+      "ad67c_nonzero_r5_but_r4zero": 0,
+      "ad67c_pairs": {},
+      "r5_values_for_ad430": [],
+      "ad430_reg_count": 0,
+      "ad4f4_period4_count": 0,
+      "r5_eq_4_total": 0,
+      "stw_3f040_total": 0,
+      "stw_cancel_by_ad6ea": 0,
+      "stw_install_by_ad69c": 0,
+      "stw_val_hist_3f040": {},
+      "stw_pcs_3f040": [],
+      "last_stw_3f040": null,
+      "stw_truncated": false,
+      "p06_overlap_events_n": 0,
+      "p06_overlap_events": [],
+      "p06_final_byte": null,
+      "p06_bit3_set_write_count": 0,
+      "p06_last_write_ratio": null
+    },
+    {
+      "label": "port06_stw",
+      "phase": "spi",
+      "error": null,
+      "b_count": 605,
+      "a_tick_max_step": 15862939977,
+      "v19_n": 77,
+      "v19_last_ratio": 0.996158759404729,
+      "a_counts": {
+        "0xad584": 584,
+        "0xad56c": 584,
+        "0xacb7a": 46
+      },
+      "a_steps_max": {
+        "0xad584": 15802006644,
+        "0xad56c": 15802006639,
+        "0xacb7a": 15802006649
+      },
+      "a_r4_sets": {
+        "0xad584": [
+          0,
+          2,
+          3
+        ],
+        "0xad56c": [
+          0,
+          2,
+          3
+        ],
+        "0xacb7a": [
+          0
+        ]
+      },
+      "a_r4_hist": {
+        "0xad584": {
+          "0x0": 525,
+          "0x2": 30,
+          "0x3": 29
+        },
+        "0xad56c": {
+          "0x0": 525,
+          "0x2": 30,
+          "0x3": 29
+        },
+        "0xacb7a": {
+          "0x0": 46
+        }
+      },
+      "a_r0_hist": {
+        "0xad584": {
+          "0xad212": 450,
+          "0xb": 59,
+          "0x6000": 43,
+          "0xacbda": 29,
+          "0x4011": 3
+        },
+        "0xad56c": {
+          "0xad212": 450,
+          "0x6000": 43,
+          "0xacbda": 29,
+          "0x3f5d4": 29,
+          "0x41": 28,
+          "0x4011": 3,
+          "0x0": 2
+        },
+        "0xacb7a": {
+          "0x6000": 43,
+          "0x4011": 3
+        }
+      },
+      "ad67c_cancel_n": 0,
+      "ad67c_install_n": 0,
+      "ad67c_nonzero_r5_but_r4zero": 0,
+      "ad67c_pairs": {},
+      "r5_values_for_ad430": [],
+      "ad430_reg_count": 0,
+      "ad4f4_period4_count": 0,
+      "r5_eq_4_total": 0,
+      "stw_3f040_total": 0,
+      "stw_cancel_by_ad6ea": 0,
+      "stw_install_by_ad69c": 0,
+      "stw_val_hist_3f040": {},
+      "stw_pcs_3f040": [],
+      "last_stw_3f040": null,
+      "stw_truncated": false,
+      "p06_overlap_events_n": 3,
+      "p06_overlap_events": [
+        {
+          "pc": "0x80100",
+          "base_addr": "0x6",
+          "size": 1,
+          "byte_new_at_6": 2,
+          "byte_old_at_6": 0,
+          "step": 2101
+        },
+        {
+          "pc": "0x80100",
+          "base_addr": "0x6",
+          "size": 1,
+          "byte_new_at_6": 2,
+          "byte_old_at_6": 0,
+          "step": 2101
+        },
+        {
+          "pc": "0xa7f54",
+          "base_addr": "0x6",
+          "size": 1,
+          "byte_new_at_6": 0,
+          "byte_old_at_6": 2,
+          "step": 146282682
+        }
+      ],
+      "p06_final_byte": 0,
+      "p06_bit3_set_write_count": 0,
+      "p06_last_write_ratio": 0.009221662706414967
+    },
+    {
+      "label": "cf_default",
+      "phase": "spi",
+      "error": null,
+      "b_count": 395,
+      "a_tick_max_step": 36994912458,
+      "v19_n": 78,
+      "v19_last_ratio": 0.9943590127362263,
+      "a_counts": {
+        "0x81624": 0,
+        "0x89a26": 0,
+        "0x9ebe0": 0
+      },
+      "a_steps_max": {
+        "0x81624": null,
+        "0x89a26": null,
+        "0x9ebe0": null
+      },
+      "a_r4_sets": {
+        "0x81624": [],
+        "0x89a26": [],
+        "0x9ebe0": []
+      },
+      "a_r4_hist": {
+        "0x81624": {},
+        "0x89a26": {},
+        "0x9ebe0": {}
+      },
+      "a_r0_hist": {
+        "0x81624": {},
+        "0x89a26": {},
+        "0x9ebe0": {}
+      },
+      "ad67c_cancel_n": 0,
+      "ad67c_install_n": 0,
+      "ad67c_nonzero_r5_but_r4zero": 0,
+      "ad67c_pairs": {},
+      "r5_values_for_ad430": [],
+      "ad430_reg_count": 0,
+      "ad4f4_period4_count": 0,
+      "r5_eq_4_total": 0,
+      "stw_3f040_total": 0,
+      "stw_cancel_by_ad6ea": 0,
+      "stw_install_by_ad69c": 0,
+      "stw_val_hist_3f040": {},
+      "stw_pcs_3f040": [],
+      "last_stw_3f040": null,
+      "stw_truncated": false,
+      "p06_overlap_events_n": 0,
+      "p06_overlap_events": [],
+      "p06_final_byte": null,
+      "p06_bit3_set_write_count": 0,
+      "p06_last_write_ratio": null
+    }
+  ]
+}
