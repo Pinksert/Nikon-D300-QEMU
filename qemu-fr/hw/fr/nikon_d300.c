@@ -43,6 +43,7 @@
 #include "d300_uart_fmt.h"
 #include "d300_uart_fcr.h"
 #include "d300_uart_dualfifo.h"
+#include "d300_uart_rxovf.h"
 #include "d300_uart_txfifo_bind.h"
 #include "d300_uart_smr.h"
 #include "d300_uart_frii.h"
@@ -1568,6 +1569,11 @@ typedef struct D300AUart {
      * TXFIFO-BIND，不改变 FIFO 弹出结果/IRQ/RAM/字节流；默认零改动。 */
     int txfifo_bind;
     int64_t txb_clock_ns;
+    /* Round 233: FR80 UART 接收 FIFO 多字节排队与满溢出模型（默认关
+     * D300_A_UART_RXFIFO_OVF=1，仅 UART1 reg_size>=16）；满 64B 后新字节
+     * 丢弃并置 SSR.ORE，SSR 写 REC(bit7)=1 清 ORE；默认零改动。 */
+    int rxfifo_ovf;
+    D300UartRxOvf rxfifo_st;
 } D300AUart;
 
 /* 零延迟单字节映射，结果写 out[0]，恒返回 1。
@@ -1661,6 +1667,9 @@ static int64_t d300_a_uart_frame_ns(D300AUart *u)
 
 static int d300_a_uart_rx_count(D300AUart *u)
 {
+    if (u->rxfifo_ovf && u->reg_size >= 16) {
+        return d300_uart_rxovf_count(&u->rxfifo_st);
+    }
     if (u->dualfifo && u->reg_size >= 16) {
         return d300_uart_df_count(&u->df, d300_uart_df_rx_id(u->regs[0x0e]));
     }
@@ -2260,7 +2269,8 @@ static void d300_a_uart3_rxgate_diag(D300AUart *u, uint8_t b)
 static void d300_a_uart_rx_poll(D300AUart *u)
 {
     uint8_t rx;
-    while (u->sock_fd >= 0 && d300_a_uart_rx_count(u) < (int)sizeof(u->rx_buf) - 2) {
+    while (u->sock_fd >= 0 && (u->rxfifo_ovf
+                              || d300_a_uart_rx_count(u) < (int)sizeof(u->rx_buf) - 2)) {
         ssize_t n = recv(u->sock_fd, &rx, 1, MSG_DONTWAIT);
         if (n != 1) {
             break;
@@ -2309,7 +2319,21 @@ static void d300_a_uart_rx_poll(D300AUart *u)
                               (unsigned)((u->regs[0] & D300_UART_SSR_ORE) != 0));
             }
         }
-        if (u->dualfifo && u->reg_size >= 16) {
+        if (u->rxfifo_ovf && u->reg_size >= 16) {
+            /* Round 233：多字节排队与满溢出（默认关）。满 64B 丢弃新字节
+             * 并置 SSR.ORE；不清既有队列、不接管 IRQ 仲裁。 */
+            bool stored = d300_uart_rxovf_push(&u->rxfifo_st, b);
+            if (!stored) {
+                u->regs[0] |= 0x08u; /* SSR.ORE (Table 24-7 bit3) */
+            }
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-A-UART[0x%05llx]: RXFIFO-OVF op=push "
+                          "byte=0x%02x stored=%d cnt=%d ore=%d ssr=0x%02x\n",
+                          (unsigned long long)u->base, b, stored ? 1 : 0,
+                          d300_uart_rxovf_count(&u->rxfifo_st),
+                          d300_uart_rxovf_ore(&u->rxfifo_st) ? 1 : 0,
+                          u->regs[0]);
+        } else if (u->dualfifo && u->reg_size >= 16) {
             int rx_id = d300_uart_df_rx_id(u->regs[0x0e]);
             (void)d300_uart_df_push(&u->df, rx_id, b);
             if (d300_env_on("D300_A_UART_DUALFIFO_LOG")) {
@@ -2541,7 +2565,18 @@ static uint64_t d300_a_uart_read(void *opaque, hwaddr off, unsigned size)
             if (u->rx_timer) {
                 d300_a_uart_rx_poll(u);
                 if (d300_a_uart_rx_count(u) > 0) {
-                    if (u->dualfifo && u->reg_size >= 16) {
+                    if (u->rxfifo_ovf && u->reg_size >= 16) {
+                        uint8_t popb = 0;
+                        if (d300_uart_rxovf_pop(&u->rxfifo_st, &popb)) {
+                            u->regs[a] = popb;
+                        }
+                        qemu_log_mask(LOG_UNIMP,
+                                      "FR-A-UART[0x%05llx]: RXFIFO-OVF op=pop "
+                                      "byte=0x%02x cnt=%d ore=%d\n",
+                                      (unsigned long long)u->base, u->regs[a],
+                                      d300_uart_rxovf_count(&u->rxfifo_st),
+                                      d300_uart_rxovf_ore(&u->rxfifo_st) ? 1 : 0);
+                    } else if (u->dualfifo && u->reg_size >= 16) {
                         uint8_t popb = 0;
                         int rx_id = d300_uart_df_rx_id(u->regs[0x0e]);
                         if (d300_uart_df_pop(&u->df, rx_id, &popb)) {
@@ -2644,6 +2679,21 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
             }
             if (u->tdre_ready && !u->ssr_ore) {
                 u->regs[0] |= 0x02u;
+            }
+            if (u->rxfifo_ovf && u->reg_size >= 16) {
+                /* Round 233：SSR.REC(bit7)=1 清 RX FIFO 溢出 ORE；写 0 保留。 */
+                bool ore_before = d300_uart_rxovf_ore(&u->rxfifo_st);
+                d300_uart_rxovf_rec_write(&u->rxfifo_st, b);
+                if (b & 0x80u) {
+                    u->regs[0] &= (uint8_t)~0x08u;
+                }
+                qemu_log_mask(LOG_UNIMP,
+                              "FR-A-UART[0x%05llx]: RXFIFO-OVF op=rec "
+                              "wr=0x%02x ore=%d->%d ssr=0x%02x\n",
+                              (unsigned long long)u->base, b,
+                              ore_before ? 1 : 0,
+                              d300_uart_rxovf_ore(&u->rxfifo_st) ? 1 : 0,
+                              u->regs[0]);
             }
             if (u->ssr_tx && d300_env_on("D300_A_UART_TX_LOG")) {
                 /* Round 78：SSR 写路径也纳入日志，便于逐行时序重放。 */
@@ -3113,6 +3163,10 @@ static D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
     /* Round 92：FR80 双 FIFO 独立物理缓冲，默认关 D300_A_UART_DUALFIFO=1。 */
     u->dualfifo = d300_env_on("D300_A_UART_DUALFIFO");
     d300_uart_df_reset_all(&u->df);
+    /* Round 233：FR80 接收 FIFO 多字节排队与满溢出，默认关
+     * D300_A_UART_RXFIFO_OVF=1，仅 UART1(reg_size>=16) 生效。 */
+    u->rxfifo_ovf = d300_env_on("D300_A_UART_RXFIFO_OVF") && reg_size >= 16;
+    d300_uart_rxovf_reset(&u->rxfifo_st);
     /* Round 212：TX FIFO 逐字节与移位寄存器电平绑定（默认关
      * D300_A_UART_TXFIFO_BIND=1，需 DUALFIFO=1 且 UART1）。 */
     u->txfifo_bind = d300_env_on("D300_A_UART_TXFIFO_BIND")
@@ -3187,6 +3241,7 @@ static void d300_a_uart_reset(D300AUart *u)
     memset(u->regs, 0, sizeof(u->regs));
     memset(u->rx_buf, 0, sizeof(u->rx_buf));
     d300_uart_df_reset_all(&u->df);
+    d300_uart_rxovf_reset(&u->rxfifo_st);
     u->txb_clock_ns = 0;
     u->rx_head = 0;
     u->rx_tail = 0;
@@ -3967,6 +4022,11 @@ static void d300_a_init(MachineState *machine)
     if (d300_env_on("D300_A_UART_DUALFIFO")
         && d300_env_on("D300_A_UART_DUALFIFO_SELFTEST")) {
         d300_uart_df_selftest();
+    }
+    /* Round 233：接收 FIFO 多字节排队/满溢出/ORE/REC 一次性自检。 */
+    if (d300_env_on("D300_A_UART_RXFIFO_OVF")
+        && d300_env_on("D300_A_UART_RXFIFO_OVF_SELFTEST")) {
+        d300_uart_rxovf_selftest();
     }
     /* Round 212：TX FIFO 逐字节与移位寄存器电平绑定一次性自检。 */
     if (d300_env_on("D300_A_UART_TXFIFO_BIND")

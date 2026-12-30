@@ -1,0 +1,103 @@
+{
+  "round": 233,
+  "topic": "uart_rxfifo_overflow",
+  "check": "D300_A_UART_RXFIFO_OVF",
+  "pass": 14,
+  "total": 14,
+  "checks": [
+    {
+      "name": "静态:d300_uart_rxovf.h 容量/纯函数声明齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_uart_rxovf.c Table 24-7 ORE/REC 与自检锚点齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:nikon_d300.c UART1 默认关 RXFIFO_OVF 接线齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:hw/fr/meson.build 已纳入 d300_uart_rxovf.c",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_RXFIFO_OVF",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_RXFIFO_OVF_SELFTEST",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:独立 Python 规格重放 9 组排队/溢出/REC/回绕/清缓冲样例 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:容量边界反事实（64 字节不溢出、第 65 字节才置 ORE，非恒真）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:自检输出 1 条 FR-UART-RXFIFO-OVF-TEST RESULT 且 PASS/fails=0/cases=9",
+      "ok": true,
+      "detail": "([('PASS', 0, 9)], [])"
+    },
+    {
+      "name": "动态:开启+80 字节注入逐行重放 RXFIFO-OVF push/pop/rec 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:前 64 字节按序入队且第 65 字节起 stored=0/ORE=1/cnt=64（非恒真）",
+      "ok": true,
+      "detail": "(65, 64, 1)"
+    },
+    {
+      "name": "动态:注入结束后模型至少发生一次溢出行且 ORE 粘滞为 1",
+      "ok": true,
+      "detail": "(80, 64, True)"
+    },
+    {
+      "name": "动态:默认关+同刺激 0 条 RXFIFO-OVF 诊断行（默认路径零改动反事实）",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:默认关仍沿用原 RX 日志路径（出现 legacy rx 行且无新功能行）",
+      "ok": true,
+      "detail": "62"
+    }
+  ],
+  "static": {
+    "cap": 64,
+    "inject_len": 80
+  },
+  "dynamic": {
+    "on": {
+      "ops": 80,
+      "pushes": 80,
+      "pops": 0,
+      "recs": 0,
+      "first_overflow": [
+        65,
+        64,
+        1
+      ],
+      "mismatches": [],
+      "final_count": 64,
+      "final_ore": true
+    },
+    "off": {
+      "rxovf_lines": 0,
+      "legacy_rx_lines": 62
+    }
+  }
+}

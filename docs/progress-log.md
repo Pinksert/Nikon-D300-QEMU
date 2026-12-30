@@ -354,3 +354,9 @@
 - **静态**：全镜像 7 处引用 = ISR 读 `0x080BDC` + 6 处装载（`0x88A8A→0x88A96`、`0x883BC`/`0x897AC→0x89CF2`、`0x88430→0x885A6`、`0x89858→0x89BEA`、`0x89A12→0x89B60`）；`0x88A96` 读 `[0x66]` 写 `[0x3F110]`，错误路 `0x88AD2` 清 `[0x3FE68]`/置 `[0x3F405].bit3`，正常路 `0x88AF0` 仅推进 `[0x3F110]`/`[0x3FE6C]`/`[0x3FE83]`/`[0x3FE84]`，均不写槽/不置 bit5。
 - **动态**：`probe_r232_uart0_boot_cb_88a96_slot_writer_enum.py` **5 PASS / 0 FAIL**（40 s×2+20 s 外部 `"SS"`）：纯底座仅 `0x88A8A` 装 `0x88A96`、3 处替代写点全 0；注入下 `0x88A96`=2/`0x88AF0`=2/`0x88AE0`=0，槽仍 `{0,0x88A96}`。
 - **结论/边界**：R231 三节点自锁完整成立，真机首个 `0x89B60`/`0x89BEA` 装入条件仍未证，不伪造槽值/flag/IRQ，P1 仍 OPEN，未跑全量 `gate_all.sh`。见 [`r232_uart0_boot_cb_88a96_slot_writer_enum.md`](../results/analysis/r232_uart0_boot_cb_88a96_slot_writer_enum.md)。
+
+## Round 233（2026-12-30，P2 §4 FR80 UART1 接收 FIFO 多字节排队与满溢出默认关模型）
+- **选点**：承接 `KNOWN_ISSUES.md` §4 P2 遗留「FIFO 多字节排队溢出回传仍开放」，依据 FR80 MB91610 Ch.24 Table 24-7 SSR:ORE/REC、§24.4.7 FCR1、§24.4.8 FCR0、§24.5 Table 24-12 落地默认关设备规格层模型。
+- **实现**：新增 `qemu-fr/hw/fr/d300_uart_rxovf.c/.h` 并接入 `nikon_d300.c`/`meson.build`；开关 `D300_A_UART_RXFIFO_OVF=1`（仅 A-CPU UART1 `reg_size>=16`）与 `_SELFTEST=1`，同步 `qemu-fr/docs/device-env-vars.md(.en.md)`。64B 按序排队；满 64B 后新字节丢弃、既有队列不变、置粘滞 `SSR.ORE(bit3)=1`；SSR 写 REC(bit7)=1 清 ORE（0/0x7F 不清）；RDR 按序弹出；FCL 只清缓冲不清 ORE。不接管 IRQ 仲裁、默认路径逐字节零改动。
+- **验证**：`probe_r233_uart_rxfifo_overflow.py` **14 PASS / 0 FAIL**：9 组真实纯函数自检 PASS；80B 一次性 AF_UNIX 注入逐行重放 push/pop/rec 0 失配（前 64 条 stored=1、第 65 条起 stored=0/cnt=64/ore=1/ssr bit3=1，final_count=64/final_ore=true）；默认关同刺激 0 条 RXFIFO-OVF 行而 legacy RX 62 行。快速回归：`--spi-selftest` 30/30 PASS、`--spi-duplex` PASS、`probe_acpu_uarts.py` 7/7、`probe_r77_uart_ssr_ore.py` 22 PASS、`probe_r212_uart_txfifo_bind.py` 34 PASS。
+- **边界**：仅规格层模型，不改变默认路径、不接管 IRQ 仲裁、不声称真机逐周期溢出延迟或固件错误恢复闭合；KNOWN_ISSUES §4 保留 `[OPEN]` 并追加上轮进展；未跑全量 `gate_all.sh`。见 [`r233_uart_rxfifo_overflow.md`](../results/analysis/r233_uart_rxfifo_overflow.md)。
