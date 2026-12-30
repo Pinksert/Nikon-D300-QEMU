@@ -2266,11 +2266,16 @@ static void d300_a_uart3_rxgate_diag(D300AUart *u, uint8_t b)
                   eval, last_add ? 1 : 0);
 }
 
+/* Round 233: cap non-blocking drain per poll when rxfifo_ovf bypasses rx_buf limit. */
+#define D300_A_UART_RXOVF_POLL_BUDGET 256
+
 static void d300_a_uart_rx_poll(D300AUart *u)
 {
     uint8_t rx;
+    int rxovf_budget = D300_A_UART_RXOVF_POLL_BUDGET;
     while (u->sock_fd >= 0 && (u->rxfifo_ovf
-                              || d300_a_uart_rx_count(u) < (int)sizeof(u->rx_buf) - 2)) {
+                              ? (rxovf_budget-- > 0)
+                              : (d300_a_uart_rx_count(u) < (int)sizeof(u->rx_buf) - 2))) {
         ssize_t n = recv(u->sock_fd, &rx, 1, MSG_DONTWAIT);
         if (n != 1) {
             break;
@@ -2647,6 +2652,26 @@ static uint64_t d300_a_uart_read(void *opaque, hwaddr off, unsigned size)
     return v;
 }
 
+static void d300_a_uart_rxfifo_ovf_on_ssr_write(D300AUart *u, uint8_t b)
+{
+    /* Round 233：SSR.REC(bit7)=1 清 RX FIFO 溢出 ORE；写 0 保留，
+     * 并始终以内部粘滞 ORE 回写 u->regs[0].bit3，避免与 legacy 分支失步。 */
+    bool ore_before = d300_uart_rxovf_ore(&u->rxfifo_st);
+    d300_uart_rxovf_rec_write(&u->rxfifo_st, b);
+    if (d300_uart_rxovf_ore(&u->rxfifo_st)) {
+        u->regs[0] |= 0x08u;
+    } else {
+        u->regs[0] &= (uint8_t)~0x08u;
+    }
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-A-UART[0x%05llx]: RXFIFO-OVF op=rec "
+                  "wr=0x%02x ore=%d->%d ssr=0x%02x\n",
+                  (unsigned long long)u->base, b,
+                  ore_before ? 1 : 0,
+                  d300_uart_rxovf_ore(&u->rxfifo_st) ? 1 : 0,
+                  u->regs[0]);
+}
+
 static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
                               unsigned size)
 {
@@ -2681,19 +2706,7 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
                 u->regs[0] |= 0x02u;
             }
             if (u->rxfifo_ovf && u->reg_size >= 16) {
-                /* Round 233：SSR.REC(bit7)=1 清 RX FIFO 溢出 ORE；写 0 保留。 */
-                bool ore_before = d300_uart_rxovf_ore(&u->rxfifo_st);
-                d300_uart_rxovf_rec_write(&u->rxfifo_st, b);
-                if (b & 0x80u) {
-                    u->regs[0] &= (uint8_t)~0x08u;
-                }
-                qemu_log_mask(LOG_UNIMP,
-                              "FR-A-UART[0x%05llx]: RXFIFO-OVF op=rec "
-                              "wr=0x%02x ore=%d->%d ssr=0x%02x\n",
-                              (unsigned long long)u->base, b,
-                              ore_before ? 1 : 0,
-                              d300_uart_rxovf_ore(&u->rxfifo_st) ? 1 : 0,
-                              u->regs[0]);
+                d300_a_uart_rxfifo_ovf_on_ssr_write(u, b);
             }
             if (u->ssr_tx && d300_env_on("D300_A_UART_TX_LOG")) {
                 /* Round 78：SSR 写路径也纳入日志，便于逐行时序重放。 */

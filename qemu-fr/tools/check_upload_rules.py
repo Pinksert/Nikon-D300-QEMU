@@ -13,6 +13,7 @@
 
 退出码：0 两条都满足；1 违反任一条（逐行打印原因）。
 """
+import argparse
 import os
 import subprocess
 import sys
@@ -83,7 +84,9 @@ def check_readme_rule(files, mode):
 
 
 def main():
-    mode = "head" if "--mode" in sys.argv[1:] and sys.argv[sys.argv.index("--mode") + 1] == "head" else "pending"
+    parser = argparse.ArgumentParser(description="Upload rules gate")
+    parser.add_argument("--mode", choices=("pending", "head"), default="pending")
+    mode = parser.parse_args().mode
     os.chdir(repo_root())
     files = head_files() if mode == "head" else pending_files()
     ok = True

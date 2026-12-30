@@ -61,7 +61,7 @@
 
 ### 近期要点与里程碑
 
-- **代码与工具质量修复（最新提交）**：修复 R233 `rxfifo_ovf` 模型 FCLx/FE 复位未清空 `rxfifo_st` 的集成遗漏（补两处复位调用与接线断言，探针 **15 PASS**，见 [`r233_uart_rxfifo_overflow.md`](results/analysis/r233_uart_rxfifo_overflow.md)）；修复 `check_upload_rules.py` 在工作树干净（pending 为空）时误报缺 README 的缺陷（空 pending 放行，非空仍严格检查）。
+- **代码与工具质量修复（最新提交）**：修复 R233 `rxfifo_ovf` 模型 FCLx/FE 复位未清空 `rxfifo_st`（探针 **15 PASS**，见 [`r233_uart_rxfifo_overflow.md`](results/analysis/r233_uart_rxfifo_overflow.md)），并进一步加固该诊断模型：单次非阻塞轮询排空上限 256 字节（防绕过 `rx_buf` 上限后独占主循环）、抽出 `d300_a_uart_rxfifo_ovf_on_ssr_write` 双向同步 `regs[0].bit3` 与内部粘滞 ORE；`check_upload_rules.py` 修复空 pending 误报缺 README，并改用 `argparse` 严格校验 `--mode`（缺参/非法值返回退出码 2 而非抛 `IndexError` 或静默回退）。
 - **默认关模型规格化（P2）**：R185 `D300_B_TICK48`、R190/R199/R206/R212 UART TX/RX 虚拟时钟与 FIFO 绑定、R233 `D300_A_UART_RXFIFO_OVF` 均带 `_SELFTEST` 与默认关零改动反事实，详情见 [`results/analysis/README.md`](results/analysis/README.md)。
 - **历史勘误集中说明**：`0x31×3` 为 B 真实 C01 版本 `"111"`（R192 勘误，非阻塞）；A UART1 vec `0x23` 纯底座自然 7 次，真正休眠的是 `/install` 链（R214 勘误 R188/R195）；R220 的 vec `0x19` 78 次来自桥接默认 RLT50 合成周期而非自然源（R221 勘误）。
 
