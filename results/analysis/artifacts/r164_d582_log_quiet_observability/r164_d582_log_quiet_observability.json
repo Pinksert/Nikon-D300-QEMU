@@ -1,0 +1,127 @@
+{
+ "s1_source_guard": {
+  "ok": true
+ },
+ "s2_docs": {
+  "ok": true
+ },
+ "runs": {
+  "default": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 398,
+   "isr_hits": 3118,
+   "d582_count": 3118,
+   "d582_first": "FR-A-D582: vec 0x1D raised regs[5]=0x11",
+   "isr_first": [
+    {
+     "steps": 2969257409,
+     "regs": {
+      "4": "0x1",
+      "5": "0x4",
+      "12": "0x3fe90"
+     }
+    }
+   ]
+  },
+  "quiet1": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 398,
+   "isr_hits": 3180,
+   "d582_count": 0,
+   "d582_first": null,
+   "isr_first": [
+    {
+     "steps": 2965038632,
+     "regs": {
+      "4": "0x1",
+      "5": "0x4",
+      "12": "0x4002c"
+     }
+    }
+   ]
+  },
+  "quiet0": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 396,
+   "isr_hits": 3127,
+   "d582_count": 3127,
+   "d582_first": "FR-A-D582: vec 0x1D raised regs[5]=0x11",
+   "isr_first": [
+    {
+     "steps": 2961525406,
+     "regs": {
+      "4": "0x1",
+      "5": "0x4",
+      "12": "0x4002c"
+     }
+    }
+   ]
+  }
+ },
+ "d0_phase": {
+  "ok": true,
+  "bad": []
+ },
+ "default": {
+  "d582": 3118,
+  "isr": 3118
+ },
+ "quiet1": {
+  "d582": 0,
+  "isr": 3180
+ },
+ "quiet0": {
+  "d582": 3127,
+  "isr": 3127
+ },
+ "nonvacuous": {
+  "ok": true
+ },
+ "checks": [
+  {
+   "name": "静态 S1：D300AD582 新增默认 false 的 log_quiet 字段；init 仅在 D300_A_D582=1 时读取 D300_A_D582_LOG_QUIET；timer_cb 仍执行 pending=0/regs[5]|=1/fr_request_irq(0x1D,0x10)，仅 qemu_log_mask(LOG_UNIMP, \"FR-A-D582...\") 被 if(!d->log_quiet) 包裹；未改 update/timer_mod",
+   "pass": true,
+   "detail": "{\"struct\": \"typedef struct D300AD582 {\\n    MemoryRegion iomem;\\n    uint8_t regs[16];\\n    CPUArchState *env;\\n    QEMUTimer *timer;\\n    int pending;\\n    bool log_quiet; /* R164: D300_A_D582_LOG_QUIET=1 suppresses per-event FR-A-D582 LOG_UNIMP (default off) */\", \"init\": \"if (d300_env_on(\\\"D300_A_D582\\\")) {\\n        D300AD582 *d = g_new0(D300AD582, 1);\\n        d->env = cpu ? &cpu->env : NULL;\\n        d->log_quiet = d300_env_on(\\\"D300_A_D582_LOG_QUIET\\\");\\n        d->timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, d300_a_d582_timer_cb, d);\\n        memory_region_init_io(&d->iomem, NULL, &d300_a_d582_ops, d,\\n                              \\\"d300-a.d582\\\", 16);\\n        memory_region_a\", \"cb\": \"static void d300_a_d582_timer_cb(void *opaque)\\n{\\n    D300AD582 *d = opaque;\\n    d->pending = 0;\\n    d->regs[5] |= 0x01u;\\n    if (d->env) {\\n        fr_request_irq(d->env, 0x1D, 0x10);\\n    }\\n    if (!d->log_quiet) {\\n        qemu_log_mask(LOG_UNIMP, \\\"FR-A-D582: vec 0x1D raised regs[5]=0x%02x\\\\n\\\", d->regs[5]);\\n    }\\n}\"}"
+  },
+  {
+   "name": "静态 S2：device-env-vars.md 与 device-env-vars.en.md 均记录 D300_A_D582_LOG_QUIET=1（默认关，仅抑制 FR-A-D582 LOG_UNIMP、不改触发/IRQ/定时语义）并链接 R164 报告",
+   "pass": true,
+   "detail": "{\"cn\": true, \"en\": true}"
+  },
+  {
+   "name": "动态 D0：3 个 10 s 运行（默认不设 / QUIET=1 / QUIET=0，并发 3；D300_A_D582=1 + g4b + reglog 0x080C24 cap=8000）全部 phase=spi、error=None",
+   "pass": true,
+   "detail": "{\"bad\": []}"
+  },
+  {
+   "name": "动态 D1：默认路径（QUIET 未设置）日志 ≥500 且 vec 0x1D ISR 0x080C24 命中 ≥500，ISR:日志 1:1（±2%）→ 默认行为保持与 R163 相同，逐事件 FR-A-D582 日志仍打印",
+   "pass": true,
+   "detail": "{\"d582\": 3118, \"isr\": 3118}"
+  },
+  {
+   "name": "动态 D2：QUIET=1 时 FR-A-D582 日志恰为 0，但 vec 0x1D ISR 0x080C24 仍 ≥500 且与默认运行 ±15% → 开关只抑制 LOG_UNIMP，不改变 timer 触发、IRQ 请求与 ISR 执行",
+   "pass": true,
+   "detail": "{\"quiet_d582\": 0, \"quiet_isr\": 3180, \"default_isr\": 3118}"
+  },
+  {
+   "name": "动态 D3：QUIET=0 反事实（显式设为 0）日志 ≥500 且 ISR:日志 1:1（±2%）、与默认 ISR 命中 ±15% → 仅精确值 1 生效，不是“变量存在即生效”",
+   "pass": true,
+   "detail": "{\"quiet0_d582\": 3127, \"quiet0_isr\": 3127, \"default_isr\": 3118}"
+  },
+  {
+   "name": "动态 D4 非恒真/反事实对照：默认与 QUIET=0 日志为正且 ≥500，而 QUIET=1 日志严格 0，同时三组 ISR 命中均非零 → 观测差异确由开关产生，不是日志截断/无事件",
+   "pass": true,
+   "detail": "{\"default_d582\": 3118, \"quiet1_d582\": 0, \"quiet0_d582\": 3127, \"isrs\": [3118, 3180, 3127]}"
+  },
+  {
+   "name": "汇总：Round 164 静态 2 + 动态 5（D0..D4）= 7 项检查全部执行，且 0 FAIL",
+   "pass": true,
+   "detail": "{\"passed\": 7, \"failed\": 0}"
+  }
+ ],
+ "passed": 8,
+ "failed": 0
+}

@@ -7,13 +7,13 @@
 
 > **唯一运行时为 QEMU 8.2+ `fr-softmmu`（`qemu-system-fr`）**，支持 Nikon D300 A/B 两段大端序固件（`-M d300-a` / `-M d300-b`）。早期纯 Python 实现 `emu/frbox` 仅保留为**只读 Oracle**，用于生成黄金快照与校验基准。
 
-| 维度 | 现状（2026-12-30，Round 163） |
+| 维度 | 现状（2026-12-30，Round 164） |
 | --- | --- |
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
 | 双机 IPC 与协议 | A↔B 确认为 **1 字节全双工 SPI 移位寄存器**；`cmd 0x02` 双固件自然通过（零合成字节，`D300_A_UART3_TX_ANY_RX=1`）；已作为 `--spi-duplex` 合入 `d300_ab_bridge.py` 并持续供时钟，B 侧 TX poll/响应与 A 侧长度门/校验门均动态闭环 |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **327 个探针 0 FAIL / 77 条既有 WARN** |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **328 个探针 0 FAIL / 77 条既有 WARN** |
 
 ## 目录
 
@@ -47,7 +47,9 @@
 
 ## 当前状态
 
-**最新提交**：Round 163（2026-12-30）——`D300_A_D582` 重武装/日志洪泛只读评估：C 模型 `D300AD582` 仅 `pending`、无 `fired/armed` 锁存，`timer_cb` 只清 pending/置 `regs[5]` bit0/请求 vec `0x1D` 并打 `FR-A-D582` `LOG_UNIMP`，不调用 `update/timer_mod`；固件 vec `0x1D` ISR `0x080C24`→槽 `0x3F050` handler `0x0AE08A`（state2）→`0xAE0FE call 0xAF4A6`→`0xAE100` 把 `0xAE08A` 写回槽，`0xAF558..0xAF570` 逐事件写 `[0x582]`/`[0x585]=0x10` 重武装，`0xAF5E2` 清除块（`0xAF600/0xAF612` 清 `0x585`/槽）随后又被 state2 重写；10 s、11 运行（9 开 + 2 关对照，并发 4）日志 2642–2850 条、`0x080C24` 2660 与日志 1:1、`0xAF568` 2723、`0xAF570` 2680、`0xAF600` 2691、`0xAF612` 2698、`0xAE0FE` 2678、`0xAE11E` 2649，D582 关对照 `0x080C24=0`/日志 0/`0xAF570=4`；结论为固件重武装环形成的有限爆发（非模型 pending 自环），不可当作自然双固件联动打通。静态 6 + 动态 8 + 汇总 1，`probe_r163_d582_rearm_and_log_flood_evaluation.py` **15 PASS / 0 FAIL**。详见 [`r163_d582_rearm_and_log_flood_evaluation.md`](results/analysis/r163_d582_rearm_and_log_flood_evaluation.md)。
+**最新提交**：Round 164（2026-12-30）——`D300_A_D582` 日志降噪可观测性开关（默认关）：`nikon_d300.c` 的 `D300AD582` 新增 `bool log_quiet`，仅在 `D300_A_D582=1` 且 `D300_A_D582_LOG_QUIET=1` 时跳过 `timer_cb` 的 `FR-A-D582` `LOG_UNIMP`，触发/定时器/IRQ/寄存器语义零改动；默认与 `QUIET=0` 仍逐事件打印。探针 `probe_r164_d582_log_quiet_observability.py` **8 PASS / 0 FAIL**（静态 2 + 动态 5 + 汇总 1）：10 s 三组对照默认日志 3118/ISR 3118、`QUIET=1` 日志 0/ISR 3180、`QUIET=0` 日志 3127/ISR 3127（均 `phase=spi`/`error=None`）；中英文 env 文档已同步。R163 **15 PASS / 0 FAIL** 回归通过。详见 [`r164_d582_log_quiet_observability.md`](results/analysis/r164_d582_log_quiet_observability.md)。
+
+**更早 Round 163（2026-12-30）**：`D300_A_D582` 重武装/日志洪泛只读评估：C 模型 `D300AD582` 仅 `pending`、无 `fired/armed` 锁存，`timer_cb` 只清 pending/置 `regs[5]` bit0/请求 vec `0x1D` 并打 `FR-A-D582` `LOG_UNIMP`，不调用 `update/timer_mod`；固件 vec `0x1D` ISR `0x080C24`→槽 `0x3F050` handler `0x0AE08A`（state2）→`0xAE0FE call 0xAF4A6`→`0xAE100` 把 `0xAE08A` 写回槽，`0xAF558..0xAF570` 逐事件写 `[0x582]`/`[0x585]=0x10` 重武装，`0xAF5E2` 清除块（`0xAF600/0xAF612` 清 `0x585`/槽）随后又被 state2 重写；10 s、11 运行（9 开 + 2 关对照，并发 4）日志 2642–2850 条、`0x080C24` 2660 与日志 1:1、`0xAF568` 2723、`0xAF570` 2680、`0xAF600` 2691、`0xAF612` 2698、`0xAE0FE` 2678、`0xAE11E` 2649，D582 关对照 `0x080C24=0`/日志 0/`0xAF570=4`；结论为固件重武装环形成的有限爆发（非模型 pending 自环），不可当作自然双固件联动打通。静态 6 + 动态 8 + 汇总 1，`probe_r163_d582_rearm_and_log_flood_evaluation.py` **15 PASS / 0 FAIL**。详见 [`r163_d582_rearm_and_log_flood_evaluation.md`](results/analysis/r163_d582_rearm_and_log_flood_evaluation.md)。
 
 **更早 Round 162（2026-12-30）**：A 侧 Task6 全部 10 个 `sys_sta_tsk(6,*)` 启动点审计（stacd=0/1/2/3/4；stacd=1 仅 `0x822A2/0x8A850`，stacd=2 仅 `0x816D2/0x81AB2/0x8A87E`）：Task1 `0x81400` Path B 在 `0x816D2` 发 `sta_tsk(6,2)` 并在 `0x816D8` 置 `[0x45571]` bit7=`0x80`，使 `0x81A2C` 内受 `btsth #8` 门控的后备 `0x81AB2` 恒被 `bne→0x81AC8` 跳过；Task2 命令表 index 14 `"GE"`（`0xE3D04→0x8A838`）是 `clr_flg(4,~0x2000)→0x8A850 sta_tsk(6,1)→wai_flg(4,0x2000,2)→clr_flg→0x8A87E sta_tsk(6,2)→wai_flg(4,0x2000,2)` 顺序启动器，但 Task2 入口 `0x89632` 在 90 s 内 0 命中。90 s、20 运行（13 baseline reglog + 1 stw + 6 诊断 reglog，并发 6；全部 `phase=spi`/`error=None`，`b_count=1124–1184`）；静态 7 + 动态 7 + 汇总 1，`probe_r162_task6_all_sta_tsk_sites_and_task2_ge_handler.py` **15 PASS / 0 FAIL**。详见 [`r162_task6_all_sta_tsk_sites_and_task2_ge_handler.md`](results/analysis/r162_task6_all_sta_tsk_sites_and_task2_ge_handler.md)。
 

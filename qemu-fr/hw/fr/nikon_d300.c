@@ -2711,6 +2711,7 @@ typedef struct D300AD582 {
     CPUArchState *env;
     QEMUTimer *timer;
     int pending;
+    bool log_quiet; /* R164: D300_A_D582_LOG_QUIET=1 suppresses per-event FR-A-D582 LOG_UNIMP (default off) */
 } D300AD582;
 
 static void d300_a_d582_timer_cb(void *opaque)
@@ -2721,7 +2722,9 @@ static void d300_a_d582_timer_cb(void *opaque)
     if (d->env) {
         fr_request_irq(d->env, 0x1D, 0x10);
     }
-    qemu_log_mask(LOG_UNIMP, "FR-A-D582: vec 0x1D raised regs[5]=0x%02x\n", d->regs[5]);
+    if (!d->log_quiet) {
+        qemu_log_mask(LOG_UNIMP, "FR-A-D582: vec 0x1D raised regs[5]=0x%02x\n", d->regs[5]);
+    }
 }
 
 static void d300_a_d582_update(D300AD582 *d)
@@ -3047,6 +3050,7 @@ static void d300_a_init(MachineState *machine)
     if (d300_env_on("D300_A_D582")) {
         D300AD582 *d = g_new0(D300AD582, 1);
         d->env = cpu ? &cpu->env : NULL;
+        d->log_quiet = d300_env_on("D300_A_D582_LOG_QUIET");
         d->timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, d300_a_d582_timer_cb, d);
         memory_region_init_io(&d->iomem, NULL, &d300_a_d582_ops, d,
                               "d300-a.d582", 16);

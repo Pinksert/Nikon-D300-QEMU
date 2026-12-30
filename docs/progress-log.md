@@ -1465,3 +1465,13 @@
 - **结论/边界**：日志洪泛不是 C 模型 `pending` 失效/自动重武装，也不是单纯触发位保留；是固件 vec `0x1D` handler 内 `0xAE08A` state2→`0xAF4A6` 重写 `0x582/0x585=0x10` 与 `0xAE100` 重装槽，与 `0xAF5E2` 清除块交替执行形成的固件重武装环；数量在单个 guest 阶段约 2.6k–3.0k 条后饱和，与 R154 50 s 口径一致，非 50 s 线性速率，也不应把日志洪泛当模型缺陷直接改 C 行为。边界：g4b 依赖 `setflg-on-pc=0x81720` 等诊断注入，不代表自然双固件联动打通；每事件两次 handler 入口的二次调度来源与有限爆发精确终止点未定位；未跑全量 `gate_all.sh`。
 - **文档同步**：六份文档更新至 Round 163（327 探针 / 317 报告 / 217 产物目录 / `r3_*`–`r163_*` / progress-log 2–163）。
 - **快速验证**：构建 PASS（未改 C）；`--spi-selftest` 30/30；`--spi-duplex` PASS；`probe_acpu_uarts` 7/7；`probe_r111_tx_irq_spi_gate` 11 PASS/0 FAIL；`audit_assertions` PASS（工具实测 328 个探针文件 / 327 已纳入提交 / 77 WARN）；`audit_boundaries` 595/263/87；上传规则 normal/head PASS。未跑全量 `gate_all.sh`。
+
+## Round 164（2026-12-30，P2 可观测性）`D300_A_D582` 日志降噪开关 `D300_A_D582_LOG_QUIET=1`（默认关）
+
+- **选点**：承接 R163 结论——`D300_A_D582=1` 时固件 ISR 内 `0xAF4A6` 重武装环每次 timer 回调打印 `FR-A-D582`，单 guest 阶段约 2.6k–3.0k 行；R163 明确“仅抑制日志可另评估”，本轮只做可观测性降噪，不改触发/定时器/IRQ/寄存器语义。
+- **代码改动**：`qemu-fr/hw/fr/nikon_d300.c` 的 `D300AD582` 新增 `bool log_quiet`；仅在 `d300_env_on("D300_A_D582")` 实例化分支设 `d->log_quiet = d300_env_on("D300_A_D582_LOG_QUIET")`；`d300_a_d582_timer_cb` 保持 `pending=0`/`regs[5]|=0x01`/`fr_request_irq(0x1D,0x10)`，仅 `qemu_log_mask(LOG_UNIMP, "FR-A-D582...")` 被 `if (!d->log_quiet)` 包裹；`update` 零改动；默认 `log_quiet=false` 原样逐事件打印。中英文 `qemu-fr/docs/device-env-vars.md(.en.md)` 同步新 env 与 R164 链接。
+- **探针**：`qemu-fr/tools/probe_r164_d582_log_quiet_observability.py` **8 PASS / 0 FAIL**（静态 2 + 动态 5 + 汇总 1）；工件 `results/analysis/artifacts/r164_d582_log_quiet_observability/r164_d582_log_quiet_observability.json`（4,648 bytes）；报告 `results/analysis/r164_d582_log_quiet_observability.md`。
+- **动态（`D300_A_D582=1` + g4b + reglog `0x080C24` cap=8000；3 个 10 s 运行，并发 3；全部 `phase=spi`/`error=None`）**：默认（QUIET 未设）日志 3118/ISR 3118（1:1）；`QUIET=1` 日志 **0**/ISR 3180（与默认 ±15%）；`QUIET=0` 日志 3127/ISR 3127（1:1，与默认 ±15%）；仅精确值 1 生效，只抑制日志不改变触发/IRQ/ISR。
+- **结论/边界**：默认关纯可观测性开关消除约 3.1k 行/10 s 的 `FR-A-D582` 日志洪泛，默认路径零回归；不改变 R163 对重武装环的结论，也不代表 P1 自然双固件联动打通；仍受 g4b 诊断组合（`setflg-on-pc=0x81720` 等）约束；未跑全量 `gate_all.sh`。
+- **文档同步**：六份文档更新至 Round 164（328 探针 / 318 报告 / 218 产物目录 / `r3_*`–`r164_*` / progress-log 2–164）。
+- **快速验证**：`bash qemu-fr/tools/wsl_build.sh` 构建 PASS（-Werror）；`--spi-selftest` 30/30；`--spi-duplex` PASS；`probe_acpu_uarts` 7/7；R163 回归 15 PASS / 0 FAIL；`audit_assertions` PASS（工具实测 329 个探针文件 / 328 已纳入提交 / 77 WARN）；`audit_boundaries` 595/263/87；上传规则 normal/head PASS。未跑全量 `gate_all.sh`。
