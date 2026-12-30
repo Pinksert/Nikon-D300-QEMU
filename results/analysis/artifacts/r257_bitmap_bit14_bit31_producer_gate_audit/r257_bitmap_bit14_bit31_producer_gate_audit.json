@@ -1,0 +1,660 @@
+{
+  "round": 257,
+  "probe": "probe_r257_bitmap_bit14_bit31_producer_gate_audit.py",
+  "pass": 10,
+  "fail": 0,
+  "total": 10,
+  "checks": [
+    {
+      "name": "静态 S1：线性反汇编 `0x9DAAA` 在 `0x9DAB0` 以 `btsth #2` 测 `[0x3F8EA]` bit5，命中跳 `0x9DB3C` 会跳过 `0x9DB3A ldi #0,r4`；未跳过路径共 19 次 call，18 个条件生产函数入口全部出现，尾部 `0x9DB3C` 装载并调用 `0x9EAF2`",
+      "ok": true,
+      "detail": {
+        "gate_3f8ea_bit5": true,
+        "branch_target_9db3c": true,
+        "branch_skips_r4_zero_ldi": true,
+        "call_count_19": true,
+        "producers_18_present": true,
+        "tail_call_at_9db40": true
+      }
+    },
+    {
+      "name": "静态 S2：`0x9EAF2` 逐指令核验两条 bit14 置位路径——Path A（`[0x3F9A2]` bit7/6）需 `[0x3F8ED]` bit5 或 r4!=0、未已置位后 `0x9EB62 borh #4` 置 `0x3F8C7` bit6；Path B（`[0x3F9A2]` bit4）需 `[0x3F8FA]` bit4 或 r4!=0、清 `0x3F9A4/5` 与 `0x3F8FA` bit4 后 `0x9EBD6 borh #4` 置位；且两条路径均先检查 bit14 已置则返回",
+      "ok": true,
+      "detail": {
+        "entry_3f9a2_bit7_bit6": true,
+        "path_a_ed5_r4_gate": true,
+        "path_a_already_and_set": true,
+        "path_b_3f9a2_bit4": true,
+        "path_b_3f8fa_r4_gate": true,
+        "path_b_clear_and_set": true
+      }
+    },
+    {
+      "name": "静态 S3：`0xA1C40` 仅在 `[0x3F8D1]` bit5（`btsth #2`）为 1 时把 `[0x41B0E]` 经 `0xA1C4C/0xA1C52` 拷入 `0x3F9A2` 并置 `[0x3F8ED]` bit5（`0xA1C5E borh #2`）；`0xAD0B0` 以 `0x3F8D0` 为基址、r4 位索引经 `>>3` 选字节与 `1<<(r4&7)` 选掩码后 `orb` 写回",
+      "ok": true,
+      "detail": {
+        "a1c40_checks_3f8d1_bit5": true,
+        "a1c40_copies_41b0e_to_3f9a2": true,
+        "a1c40_sets_3f8ed_bit5": true,
+        "ad0b0_base_d0_and_index_math": true
+      }
+    },
+    {
+      "name": "静态 S4：线性反汇编（0x80000–0x128000）回溯 `ldi ... r0` 判定所有 `borl/borh` 直接写入者：`0x3F8C9` 仅 6 个置位掩码 `{0x01,0x02,0x04,0x08,0x10,0x20}`（bit24..29，对应 0x90AF8/0x9FCEA/0x9FDB2/0xA22FE/0xA25D8/0xA3AEC），无 bit30/bit31（0x40/0x80）置位者；`0x3F8C7` 的 bit14（0x40）置位者恰为 0x888A2/0x9EB62/0x9EBD6",
+      "ok": true,
+      "detail": {
+        "3f8c9_masks_exact_24_to_29": true,
+        "3f8c9_no_bit31_0x80": true,
+        "3f8c9_setter_count_6": true,
+        "3f8c9_pcs": true,
+        "bit14_only_888a2_9eb62_9ebd6": true,
+        "bit14_mask_0x40_present": true
+      }
+    },
+    {
+      "name": "静态 S5：纯函数 `bitmap_byte_mask` 256 向量 0 失配；`setbit_base_d0(13)` 得 `(1,0x20)` 而自然观测索引 8/9/11/12 掩码 `{0x01,0x02,0x08,0x10}` 均无 bit5；`eval_9eaf2_gate` 对 128 组相关位组合与独立布尔参考 0 失配且 True/False 均出现；反事实链自然态（`0x3F8D1` bit5=0）不拷贝不置位、补上 bit5=1+`0x41B0E=0x80` 才走 Path A 置位、仅 bit5=1 而 `0x41B0E=0` 仍不置位、`r4=1` 单独也不置位",
+      "ok": true,
+      "detail": {
+        "bitmap_map_256_zero_mismatch": true,
+        "setbit_idx13_is_byte1_0x20": true,
+        "observed_idx_8_9_11_12_no_bit5": true,
+        "gate_truth_table_zero_mismatch": true,
+        "truth_table_nonconstant": true,
+        "flow_natural_no_copy_false": true,
+        "flow_cf_bit5_and_0x80_sets_bit14": true,
+        "flow_cf_bit5_zero_byte_still_false": true,
+        "flow_cf_r4_alone_still_false": true
+      }
+    },
+    {
+      "name": "动态 D1：真实 QEMU late12 宽 stw 运行中 `0x9DAAA` 与 `0x9EAF2` 执行次数严格相等且 >=1（同批成对）、每对步数差 0<delta<20000、每次 `0x9EAF2` 入口 r4 严格为 0、`0xA1C4E` 0 次进入；UART1 rx80 严格 38 且 vec 0x23 受理==raise RX IRQ 且 >=1",
+      "ok": true,
+      "detail": {
+        "counts": {
+          "0x9daaa": 11,
+          "0x9eaf2": 11,
+          "0xa1c4e": 0
+        },
+        "deltas": [
+          5146,
+          2671,
+          3347,
+          3656,
+          3771,
+          3748,
+          3725,
+          3748,
+          3771,
+          3771,
+          3771
+        ],
+        "r4_at_9eaf2": [
+          0
+        ],
+        "v23": 18,
+        "raise23": 18,
+        "rx80": 38
+      }
+    },
+    {
+      "name": "动态 D2：同运行宽 stw 证明 `0x3F9A2`/`0x3F8FA` 除启动初始化外 0 次非启动写入且全程 0；`0x3F8D1`、`0x3F8ED`、`0x3F8EA` 的时间线所有写入后值 bit5（0x20）均为 0；`0x3F8C7` 的时间线所有写入后值 bit14（0x40）均为 0——`0x9EAF2` Path A（需 0x3F9A2 bit7/6）与 Path B（需 0x3F9A2 bit4）均缺必要前置位",
+      "ok": true,
+      "detail": {
+        "nonboot_writes": {
+          "3F8C6": 13,
+          "3F8C7": 8,
+          "3F8C9": 4,
+          "3F8D1": 7,
+          "3F8EA": 22,
+          "3F8ED": 21,
+          "3F8FA": 0,
+          "3F9A2": 0,
+          "3F9A3": 0
+        },
+        "final_hex": {
+          "3F8D1": "0x11",
+          "3F8EA": "0x0",
+          "3F8ED": "0x0",
+          "3F8FA": "0x0",
+          "3F9A2": "0x0",
+          "3F8C7": "0x0"
+        },
+        "tl_3f8d1": [
+          [
+            "0x80518",
+            "0x0",
+            "0x0"
+          ],
+          [
+            "0xad0ca",
+            "0x0",
+            "0x8"
+          ],
+          [
+            "0xad0ca",
+            "0x8",
+            "0xa"
+          ],
+          [
+            "0xa1bca",
+            "0xa",
+            "0x8"
+          ],
+          [
+            "0xa1c3c",
+            "0x8",
+            "0x0"
+          ],
+          [
+            "0xad0ca",
+            "0x0",
+            "0x1"
+          ],
+          [
+            "0xad0ca",
+            "0x1",
+            "0x11"
+          ],
+          [
+            "0xad0ca",
+            "0x11",
+            "0x11"
+          ]
+        ],
+        "tl_3f8ed": [
+          [
+            "0x80518",
+            "0x0",
+            "0x0"
+          ],
+          [
+            "0xa157e",
+            "0x0",
+            "0x0"
+          ],
+          [
+            "0xa157e",
+            "0x0",
+            "0x0"
+          ],
+          [
+            "0xa178e",
+            "0x0",
+            "0x1"
+          ],
+          [
+            "0xa1940",
+            "0x1",
+            "0x3"
+          ],
+          [
+            "0xa1b1c",
+            "0x3",
+            "0x7"
+          ],
+          [
+            "0xa157e",
+            "0x7",
+            "0x0"
+          ],
+          [
+            "0xa1bc4",
+            "0x0",
+            "0x8"
+          ],
+          [
+            "0xa1c36",
+            "0x8",
+            "0x18"
+          ],
+          [
+            "0xa1c86",
+            "0x18",
+            "0x58"
+          ],
+          [
+            "0xa1d02",
+            "0x58",
+            "0xd8"
+          ],
+          [
+            "0xa157e",
+            "0xd8",
+            "0x0"
+          ],
+          [
+            "0xa157e",
+            "0x0",
+            "0x0"
+          ],
+          [
+            "0xa157e",
+            "0x0",
+            "0x0"
+          ],
+          [
+            "0xa157e",
+            "0x0",
+            "0x0"
+          ],
+          [
+            "0xa157e",
+            "0x0",
+            "0x0"
+          ],
+          [
+            "0xa157e",
+            "0x0",
+            "0x0"
+          ],
+          [
+            "0xa157e",
+            "0x0",
+            "0x0"
+          ],
+          [
+            "0xa157e",
+            "0x0",
+            "0x0"
+          ],
+          [
+            "0xa157e",
+            "0x0",
+            "0x0"
+          ],
+          [
+            "0xa157e",
+            "0x0",
+            "0x0"
+          ],
+          [
+            "0xa157e",
+            "0x0",
+            "0x0"
+          ]
+        ],
+        "tl_3f8c7": [
+          [
+            "0x80518",
+            "0x0",
+            "0x0"
+          ],
+          [
+            "0xacfe6",
+            "0x0",
+            "0x0"
+          ],
+          [
+            "0xacfe6",
+            "0x0",
+            "0x0"
+          ],
+          [
+            "0x9e88e",
+            "0x0",
+            "0x1"
+          ],
+          [
+            "0x9eae8",
+            "0x1",
+            "0x11"
+          ],
+          [
+            "0xacfe6",
+            "0x11",
+            "0x10"
+          ],
+          [
+            "0xacfe6",
+            "0x10",
+            "0x0"
+          ],
+          [
+            "0x9eae8",
+            "0x0",
+            "0x10"
+          ],
+          [
+            "0xacfe6",
+            "0x10",
+            "0x0"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "动态 D3：同运行位图 `0x3F8C7` 的写者 PC 仅限 `0x9E88E`/`0x9EAE8`/`0xACFE6`（bit8/bit12 置位与清位），bit14 三个静态写者 `0x9EB62`/`0x9EBD6`/`0x888A2` 的行数为 0 且 bit14 恒 0；位图 `0x3F8C9` 的写者 PC 仅限 `0x9FCEA`/`0xACFE6`（bit24 置位与清位），所有写入后值 bit7（0x80，bit31）恒 0 且置 bit7 写事件为 0",
+      "ok": true,
+      "detail": {
+        "bit14_writer_rows": 0,
+        "bit31_set_rows": 0,
+        "writer_pcs_3f8c7": [
+          "0x9e88e",
+          "0x9eae8",
+          "0xacfe6"
+        ],
+        "writer_pcs_3f8c9": [
+          "0x9fcea",
+          "0xacfe6"
+        ]
+      }
+    },
+    {
+      "name": "动态 D4：`0x3F8D1` 写入时间线仅来自 `0xAD0CA`（置位助手）与 `0xA1BCA`/`0xA1C3C`（清位），`0xAD0CA` 通过 old→new 新增位反推的位索引集合是 `{8,9,11,12}` 的非空子集且不含 bit5 所需的索引 13；结合 `0xA1C4E` 0 次进入，证明上游 `0x3F8D1` bit5 事件源缺失是 `0x3F9A2`/`0x3F8ED` bit5 与 bit14 的死锁根因",
+      "ok": true,
+      "detail": {
+        "ad0ca_idx_seen": [
+          8,
+          9,
+          11,
+          12
+        ],
+        "writer_pcs_3f8d1": [
+          "0xa1bca",
+          "0xa1c3c",
+          "0xad0ca"
+        ],
+        "a1c4e_count": 0
+      }
+    },
+    {
+      "name": "动态 D5：把同运行实测终态门控字节（`0x3F9A2=0`、`0x3F8FA=0`、`0x3F8ED` 无 bit5、`0x3F8C7` 无 bit14、r4=0）回灌纯函数得 `B_skip_9a2_bit4` 不置位；同一实测状态仅补 `0x3F8D1` bit5=1 与 `0x41B0E=0x80` 经 `apply_a1c40` 后即转 `A_set_bit14`——证明判定逻辑与动态零位图结论非同义反复且锁定了缺失上游事件",
+      "ok": true,
+      "detail": {
+        "natural": [
+          0,
+          0,
+          0,
+          0,
+          "B_skip_9a2_bit4_0",
+          false
+        ],
+        "counterfactual": [
+          "0x20",
+          "0x80",
+          "A_set_bit14",
+          true
+        ]
+      }
+    }
+  ],
+  "static": {
+    "s1_batch": {
+      "items": {
+        "gate_3f8ea_bit5": true,
+        "branch_target_9db3c": true,
+        "branch_skips_r4_zero_ldi": true,
+        "call_count_19": true,
+        "producers_18_present": true,
+        "tail_call_at_9db40": true
+      },
+      "call_count": 19,
+      "producers_present": {
+        "0x9dc94": true,
+        "0x9dfa0": true,
+        "0x9e418": true,
+        "0x9e898": true,
+        "0x9ec5e": true,
+        "0x9ef92": true,
+        "0x9f250": true,
+        "0x9f974": true,
+        "0x9fb98": true,
+        "0x9fcf4": true,
+        "0x9fdbc": true,
+        "0xa012a": true,
+        "0xa0708": true,
+        "0xa0b7c": true,
+        "0xa0e20": true,
+        "0xa0e8e": true,
+        "0xa1108": true,
+        "0xa14d6": true
+      }
+    },
+    "s2_9eaf2": {
+      "entry_3f9a2_bit7_bit6": true,
+      "path_a_ed5_r4_gate": true,
+      "path_a_already_and_set": true,
+      "path_b_3f9a2_bit4": true,
+      "path_b_3f8fa_r4_gate": true,
+      "path_b_clear_and_set": true
+    },
+    "s3_upstream": {
+      "a1c40_checks_3f8d1_bit5": true,
+      "a1c40_copies_41b0e_to_3f9a2": true,
+      "a1c40_sets_3f8ed_bit5": true,
+      "ad0b0_base_d0_and_index_math": true
+    },
+    "s4_direct_bitmap": {
+      "items": {
+        "3f8c9_masks_exact_24_to_29": true,
+        "3f8c9_no_bit31_0x80": true,
+        "3f8c9_setter_count_6": true,
+        "3f8c9_pcs": true,
+        "bit14_only_888a2_9eb62_9ebd6": true,
+        "bit14_mask_0x40_present": true
+      },
+      "set_3f8c9": [
+        {
+          "pc": "0x90af8",
+          "mask": "0x20",
+          "mnem": "borh",
+          "body": "borh     #0x2, r0"
+        },
+        {
+          "pc": "0x9fcea",
+          "mask": "0x1",
+          "mnem": "borl",
+          "body": "borl     #0x1, r0"
+        },
+        {
+          "pc": "0x9fdb2",
+          "mask": "0x2",
+          "mnem": "borl",
+          "body": "borl     #0x2, r0"
+        },
+        {
+          "pc": "0xa22fe",
+          "mask": "0x4",
+          "mnem": "borl",
+          "body": "borl     #0x4, r0"
+        },
+        {
+          "pc": "0xa25d8",
+          "mask": "0x8",
+          "mnem": "borl",
+          "body": "borl     #0x8, r0"
+        },
+        {
+          "pc": "0xa3aec",
+          "mask": "0x10",
+          "mnem": "borh",
+          "body": "borh     #0x1, r0"
+        }
+      ],
+      "set_3f8c7_count": 5,
+      "bit14_pcs": [
+        "0x888a2",
+        "0x9eb62",
+        "0x9ebd6"
+      ],
+      "masks_3f8c9": [
+        "0x1",
+        "0x2",
+        "0x4",
+        "0x8",
+        "0x10",
+        "0x20"
+      ]
+    },
+    "s5_pure": {
+      "items": {
+        "bitmap_map_256_zero_mismatch": true,
+        "setbit_idx13_is_byte1_0x20": true,
+        "observed_idx_8_9_11_12_no_bit5": true,
+        "gate_truth_table_zero_mismatch": true,
+        "truth_table_nonconstant": true,
+        "flow_natural_no_copy_false": true,
+        "flow_cf_bit5_and_0x80_sets_bit14": true,
+        "flow_cf_bit5_zero_byte_still_false": true,
+        "flow_cf_r4_alone_still_false": true
+      },
+      "total_vectors": 128,
+      "true_cases": 42,
+      "false_cases": 86,
+      "gate_mismatches": 0,
+      "idx13": [
+        1,
+        32
+      ],
+      "observed_masks": [
+        "0x1",
+        "0x2",
+        "0x8",
+        "0x10"
+      ],
+      "cf_path": "A_set_bit14",
+      "cf2_path": "B_skip_9a2_bit4_0",
+      "cf3_path": "B_skip_9a2_bit4_0"
+    }
+  },
+  "dynamic": {
+    "run": {
+      "label": "late12_broad",
+      "phase": "spi",
+      "error": null,
+      "runtime_b": 60.0,
+      "b_count": 763,
+      "counts": {
+        "0x9daaa": 11,
+        "0x9eaf2": 11,
+        "0xa1c4e": 0
+      },
+      "steps_9daaa": [
+        3064563925,
+        3466057927,
+        3881395243,
+        4324847616,
+        4740065196,
+        5049760310,
+        5462870555,
+        6089157312,
+        6566176031,
+        6995473882,
+        7416416135
+      ],
+      "steps_9eaf2": [
+        3064569071,
+        3466060598,
+        3881398590,
+        4324851272,
+        4740068967,
+        5049764058,
+        5462874280,
+        6089161060,
+        6566179802,
+        6995477653,
+        7416419906
+      ],
+      "step_deltas": [
+        5146,
+        2671,
+        3347,
+        3656,
+        3771,
+        3748,
+        3725,
+        3748,
+        3771,
+        3771,
+        3771
+      ],
+      "r4_at_9eaf2": [
+        0
+      ],
+      "v23": 18,
+      "raise23": 18,
+      "rx80": 38,
+      "final_hex": {
+        "3F8C6": "0x0",
+        "3F8C7": "0x0",
+        "3F8C9": "0x0",
+        "3F8D1": "0x11",
+        "3F8EA": "0x0",
+        "3F8ED": "0x0",
+        "3F8FA": "0x0",
+        "3F9A2": "0x0",
+        "3F9A3": "0x0"
+      },
+      "nonboot_writes": {
+        "3F8C6": 13,
+        "3F8C7": 8,
+        "3F8C9": 4,
+        "3F8D1": 7,
+        "3F8EA": 22,
+        "3F8ED": 21,
+        "3F8FA": 0,
+        "3F9A2": 0,
+        "3F9A3": 0
+      },
+      "writer_pcs": {
+        "3F8C6": [
+          "0x9db90",
+          "0x9dc8a",
+          "0x9df96",
+          "0x9e3ea",
+          "0xacfe6"
+        ],
+        "3F8C7": [
+          "0x9e88e",
+          "0x9eae8",
+          "0xacfe6"
+        ],
+        "3F8C9": [
+          "0x9fcea",
+          "0xacfe6"
+        ],
+        "3F8D1": [
+          "0xa1bca",
+          "0xa1c3c",
+          "0xad0ca"
+        ],
+        "3F8EA": [
+          "0x9ea98",
+          "0x9fd98"
+        ],
+        "3F8ED": [
+          "0xa157e",
+          "0xa178e",
+          "0xa1940",
+          "0xa1b1c",
+          "0xa1bc4",
+          "0xa1c36",
+          "0xa1c86",
+          "0xa1d02"
+        ],
+        "3F8FA": [],
+        "3F9A2": [],
+        "3F9A3": []
+      },
+      "ad0ca_idx_seen": [
+        8,
+        9,
+        11,
+        12
+      ],
+      "bit14_writer_rows": 0,
+      "bit31_set_rows": 0,
+      "tl_counts": {
+        "3F8C6": 14,
+        "3F8C7": 9,
+        "3F8C9": 5,
+        "3F8D1": 8,
+        "3F8EA": 23,
+        "3F8ED": 22,
+        "3F8FA": 1,
+        "3F9A2": 1,
+        "3F9A3": 1
+      }
+    }
+  }
+}
