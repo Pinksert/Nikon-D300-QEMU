@@ -7,7 +7,7 @@
 
 > **The only runtime is QEMU 8.2+ `fr-softmmu` (`qemu-system-fr`)**, supporting both Nikon D300 A/B big-endian firmware sections (`-M d300-a` / `-M d300-b`). The early pure-Python implementation `emu/frbox` is kept only as a **read-only Oracle** for generating golden snapshots and verification baselines.
 
-| Area | Status (2026-12-30, Round 195, following R194/R193/R192/R191/R190/R189/R188/R186/R184/R185) |
+| Area | Status (2026-12-30, Round 196, following R195/R194/R193/R192/R191/R190/R189/R188/R186/R184/R185) |
 | --- | --- |
 | Instructions & semantics | 168/168 encodings covered; A/B golden snapshots **35/35 bit-exact**; checkpoints **13/13**; zero difference in per-instruction PC sequences |
 | Firmware upgrade chain | Full chain runs without ROM substitutes (`0x17AC50` → record area written → main upgrade → image rewritten); fault/power-off/negative-path/timing profiles all covered by regression |
@@ -51,7 +51,9 @@ Three hard rules (effective since 2026-12-06):
 
 ## Current status
 
-**Latest commit**: Round 195 (2026-12-30, P1 §1 `0x8ED40` callback protocol qualification plus R188/R191/R189 supplementary verification) — probe **7 PASS / 0 FAIL** proves `0x8ED40` has no byte-level state machine, never reads RDR, and `0x55 0x57` is only a diagnostic trigger; adding one identical pair after `0x8EC2A` completes `0x080D8A→0x8ED40→0x8ECFE→flag7 0x2000`. R188 narrows to the post-install natural vec `0x23` event; R191 33-ref audit confirms no `[0x44C90].bit1` firmware setter; R189 corrects `0x560..0x567` as a byte-serial master peripheral window (no speculative C model). See [`r195_uart1_rx_callback_protocol.md`](results/analysis/r195_uart1_rx_callback_protocol.md).
+**Latest commit**: Round 196 (KI#191 / P1 static identification) — B-side `0x48/0x4E` identified as FR-series 16-bit Reload Timer ch.0 (`0x48`=TMRLR0=`0x80E8`/33000, `0x4E`=TMCSR0, `0x1B` arm / `0x1A` ISR ack / `0x00` stop; consistent with vec `0x18`, ICR08 `0x448=0x12`, vector offset `0x39C`). All 6 `dmovh dir9=0x24/0x27` sites in boot region `0x40000..0x1B0000` independently confirmed. **Real input clock/period remains unproven; `D300_B_TICK48` stays default-off + explicit `_PERIOD_US=5000` model parameter.** See [`r196_ki191_reload_timer_ch0_identity.md`](results/analysis/r196_ki191_reload_timer_ch0_identity.md).
+
+**Prior commit**: Round 195 (2026-12-30, P1 §1 `0x8ED40` callback protocol qualification plus R188/R191/R189 supplementary verification) — probe **7 PASS / 0 FAIL** proves `0x8ED40` has no byte-level state machine, never reads RDR, and `0x55 0x57` is only a diagnostic trigger; adding one identical pair after `0x8EC2A` completes `0x080D8A→0x8ED40→0x8ECFE→flag7 0x2000`. R188 narrows to the post-install natural vec `0x23` event; R191 33-ref audit confirms no `[0x44C90].bit1` firmware setter; R189 corrects `0x560..0x567` as a byte-serial master peripheral window (no speculative C model). See [`r195_uart1_rx_callback_protocol.md`](results/analysis/r195_uart1_rx_callback_protocol.md).
 
 **Prior commit**: Round 194 (2026-12-30, P1 §1 `0x82E2A` callback exits and natural `flag9 0x100` writer, plus R192 erratum) — full-image `set_flg(9,0x100)` has exactly 10 sites; `0x82F1A bra cc=0,*12` unconditionally skips `0x82F1C..0x82F26` (two unreachable dead-code setters). 60 s × 2 + 5 s control show the natural chain reaches the middle exit `0x82F08→0x82F12` (+662/+216/+216 steps), early exit `0x82E46` 0 hits, `[0x455EE]` 402 functional writes. `probe_r194_82e2a_flag9_100_exits.py` **7 PASS / 0 FAIL**. See [`r194_82e2a_flag9_100_exits.md`](results/analysis/r194_82e2a_flag9_100_exits.md). Erratum R192: `0x31×3` is B's real C01 version reply `"111"` (Ver.1.11), not a P1 blocker.
 
@@ -177,7 +179,7 @@ Nikon-D300-QEMU/
 ├── emu/                     # legacy prototype / read-only Oracle (fr30.cpu, fr_emu.py, frbox/)
 ├── data/                    # firmware images and materials (firmware-archive/ holds D300 v1.02–v1.11)
 ├── docs/                    # stage docs, upgrade-chain archive and Round 2–50 progress log (progress-log.md)
-├── results/                 # 349 topic reports, screen gallery and probe artifacts (analysis/, ptp/, realos/, etc.)
+├── results/                 # 350 topic reports, screen gallery and probe artifacts (analysis/, ptp/, realos/, etc.)
 ├── start-d300.bat           # Windows one-click launcher
 ├── KNOWN_ISSUES.md          # known issues
 └── BUILD.md                 # current build entry + early Python-line history
@@ -245,7 +247,7 @@ See [results/ptp/ptp_probe_report.md](results/ptp/ptp_probe_report.md): the devi
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | Engineering handover and reverse-engineering topics (incl. [environment-variable tables](qemu-fr/docs/device-env-vars.en.md), [tool inventory](qemu-fr/docs/tools-inventory.en.md), display controller, device acceptance, RealOS scheduling long-form) | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 per-round handover · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
 | [`docs/`](docs/README.md) | Cross-stage topics, mandatory rules and [`progress-log.md`](docs/progress-log.md) (Round 2–191 per-round log) + historical archive (index in [`docs/README.md`](docs/README.md)) | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) (CF file I/O + firmware-update detection chain + Appendix A full `B3000112`/`B3000111` diff audit) · [`natural-boot-cf-trace.md`](docs/natural-boot-cf-trace.md) (natural boot to CF check/mount) · [`ghidra-reconstruction.md`](docs/ghidra-reconstruction.md) (Ghidra 11.3.2 reconstruction map in `<WORKSPACE>/gh\` outside the repo: FR base `0x80000`/`0x40000`, 11 persistent projects, function tables vs emulator anchors) · [`d300-open-source-references.md`](docs/d300-open-source-references.md) (external open-source references: three tiers, gap-to-project quick lookup, integrated/excluded list) · [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md) (**mandatory rules**: every upload must update README + no local host paths anywhere; verify with `check_upload_rules.py` before submitting; includes full local-path policy) |
-| [`results/analysis/`](results/analysis/README.md) | **349 topic reports** + [screen gallery](results/analysis/ui_gallery.html) (180 real firmware screens, trilingual) + `screens/` (243 PNG) + `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) topic index |
+| [`results/analysis/`](results/analysis/README.md) | **350 topic reports** + [screen gallery](results/analysis/ui_gallery.html) (180 real firmware screens, trilingual) + `screens/` (243 PNG) + `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) topic index |
 | [`results/`](results/README.md) | Real-device PTP probes, RealOS active stats, archived `frbox/` | [`results/README.md`](results/README.md) |
 | Repository root | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) open issues · [`BUILD.md`](BUILD.md) build entry + history · [`data/README.md`](data/README.md) firmware notes · [`emu/NOTICE.md`](emu/NOTICE.md) license | — |
 

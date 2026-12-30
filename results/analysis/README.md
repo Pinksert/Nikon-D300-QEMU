@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-30） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 350 篇（含本 README；专题报告 349 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 351 篇（含本 README；专题报告 350 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r195_*` 子目录） | 244 个目录（磁盘口径，含少量未跟踪本地目录） |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r196_*` 子目录） | 244 个目录（磁盘口径，含少量未跟踪本地目录） |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 349 篇专题报告，另含本 README）
+## 主题索引（全部 350 篇专题报告，另含本 README）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -714,3 +714,4 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r193_6_bit2_3f7c9_gate.md](r193_6_bit2_3f7c9_gate.md) | 8 PASS / 0 FAIL | P1 §1 `[0x6]` bit2 / `[0x3F7C9]` bit7 双门与 `[0x3FDF6]` 源块拷贝可达性：全镜像 `ldi:20 #0x6` 25 处中 24 处只读 `btst*`、1 处纯函数参数、0 处置 bit2；动态 `[0x6]` 仅 `0x0`/`0x2`、门求值 3/3/2 次、拷贝块 0 命中；`[0x6].bit2` 归入外部/硬件写入位（非自然打通） |
 | [r194_82e2a_flag9_100_exits.md](r194_82e2a_flag9_100_exits.md) | 7 PASS / 0 FAIL | P1 §1 `0x82E2A` 三出口与 `flag9 0x100` 自然写者闭合：全镜像 10 处写者，`0x82F1A bra cc=0` 使 `0x82F1C..0x82F26` 成死码；动态自然链走中间出口 `0x82F08→0x82F12`（+662/+216/+216 步）、早退 `0x82E46` 0 命中、`[0x455EE]` 402 笔功能写；并登记 R192 勘误（非自然打通） |
 | [r195_uart1_rx_callback_protocol.md](r195_uart1_rx_callback_protocol.md) | 7 PASS / 0 FAIL | P1 §1 `0x8ED40` 回调协议定性与 R188/R191/R189 补充核验：无字节状态机/不读 RDR，`0x55 0x57` 仅诊断触发字节；追加同一对即走完 `0x080D8A→0x8ED40→0x8ECFE→flag7 0x2000`；`#0x44C90` 33 处引用审计、`0x560..0x567` 修正为字节级串行主控外设窗口（非自然打通） |
+| [r196_ki191_reload_timer_ch0_identity.md](r196_ki191_reload_timer_ch0_identity.md) | 静态定性 | KI#191：B 侧 `0x48/0x4E` 锁定为 FR 16-bit Reload Timer ch.0（TMRLR0=`0x80E8`/33000、TMCSR0 `0x1B`/`0x1A`/`0x00` 与 vec 0x18、ICR08 `0x448=0x12` 吻合）；真机输入时钟/周期仍须实测，保持 `D300_B_TICK48` 默认关 + 显式 `_PERIOD_US=5000` |

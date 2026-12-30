@@ -7,7 +7,7 @@
 
 > **唯一运行时为 QEMU 8.2+ `fr-softmmu`（`qemu-system-fr`）**，支持 Nikon D300 A/B 两段大端序固件（`-M d300-a` / `-M d300-b`）。早期纯 Python 实现 `emu/frbox` 仅保留为**只读 Oracle**，用于生成黄金快照与校验基准。
 
-| 维度 | 现状（2026-12-30，Round 195，接续 R194/R193/R192/R191/R190/R189/R188/R186/R184/R185） |
+| 维度 | 现状（2026-12-30，Round 196，接续 R195/R194/R193/R192/R191/R190/R189/R188/R186/R184/R185） |
 | --- | --- |
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
@@ -53,7 +53,9 @@
 
 ## 当前状态
 
-**最新提交**：Round 195（2026-12-30，P1 §1 `0x8ED40` 回调协议定性与 R188/R191/R189 补充核验）——探针 **7 PASS / 0 FAIL** 证 `0x8ED40` 无字节级状态机、不读 RDR、`0x55 0x57` 仅诊断触发字节；安装 `0x8EC2A` 后追加同一对 `55 57` 即走完 `0x080D8A→0x8ED40→0x8ECFE→flag7 0x2000`。R188 缺口收敛为「安装后自然 vec `0x23` 事件」，R191 `[0x44C90]` 33 处引用审计确认 bit1 无固件写者，R189 `0x560..0x567` 修正为字节级串行主控外设窗口（不新增猜测性 C 模型）。见 [`r195_uart1_rx_callback_protocol.md`](results/analysis/r195_uart1_rx_callback_protocol.md)。
+**最新提交**：Round 196（KI#191 / P1 静态定性）——B 侧 `0x48/0x4E` 器件身份锁定为 FR 系列 16-bit Reload Timer ch.0（`0x48`=TMRLR0=`0x80E8`/33000、`0x4E`=TMCSR0，`0x1B` 启动/`0x1A` ISR 应答/`0x00` 停表，与 vec 0x18、ICR08 `0x448=0x12`、向量偏移 `0x39C` 一致）；启动代码区 6 处 `dmovh dir9=0x24/0x27` 一手复核一致。**真机输入时钟/周期仍未证，保持 `D300_B_TICK48` 默认关 + 显式 `_PERIOD_US=5000` 模型参数**。见 [`r196_ki191_reload_timer_ch0_identity.md`](results/analysis/r196_ki191_reload_timer_ch0_identity.md)。
+
+**前序提交**：Round 195（2026-12-30，P1 §1 `0x8ED40` 回调协议定性与 R188/R191/R189 补充核验）——探针 **7 PASS / 0 FAIL** 证 `0x8ED40` 无字节级状态机、不读 RDR、`0x55 0x57` 仅诊断触发字节；安装 `0x8EC2A` 后追加同一对 `55 57` 即走完 `0x080D8A→0x8ED40→0x8ECFE→flag7 0x2000`。R188 缺口收敛为「安装后自然 vec `0x23` 事件」，R191 `[0x44C90]` 33 处引用审计确认 bit1 无固件写者，R189 `0x560..0x567` 修正为字节级串行主控外设窗口（不新增猜测性 C 模型）。见 [`r195_uart1_rx_callback_protocol.md`](results/analysis/r195_uart1_rx_callback_protocol.md)。
 
 **前序提交**：Round 194（2026-12-30，P1 §1 `0x82E2A` 回调三出口与 `flag9 0x100` 自然写者核验，并登记 R192 勘误）——全镜像 `set_flg(9,0x100)` 恰 10 处；`0x82F1A bra cc=0,*12` 无条件跳过 `0x82F1C..0x82F26`，该两处写点为不可达死码；60 s × 2 + 5 s 对照证自然链经中间出口 `0x82F08→0x82F12` 写 `flag9 0x100`（+662/+216/+216 步），早退 `0x82E46` 0 命中，`[0x455EE]` 402 笔功能写。`probe_r194_82e2a_flag9_100_exits.py` **7 PASS / 0 FAIL**，见 [`r194_82e2a_flag9_100_exits.md`](results/analysis/r194_82e2a_flag9_100_exits.md)。同轮勘误 R192：`0x31×3` 为 B 真实 C01 版本回复 `"111"`（Ver.1.11），非 P1 阻塞。
 
@@ -180,7 +182,7 @@ Nikon-D300-QEMU/
 ├── emu/                     # 历史原型 / 只读 Oracle（fr30.cpu, fr_emu.py, frbox/）
 ├── data/                    # 固件镜像与资料（firmware-archive/ 收藏 D300 v1.02–v1.11 全版本固件）
 ├── docs/                    # 阶段文档、升级链归档与 Round 2–50 进展日志（progress-log.md）
-├── results/                 # 349 篇专题报告、屏幕画廊与探测产物（analysis/、ptp/、realos/ 等）
+├── results/                 # 350 篇专题报告、屏幕画廊与探测产物（analysis/、ptp/、realos/ 等）
 ├── start-d300.bat           # Windows 一键启动脚本
 ├── KNOWN_ISSUES.md          # 已知问题清单
 └── BUILD.md                 # 当前构建入口 + 早期 Python 线历史说明
@@ -248,7 +250,7 @@ qemu-system-fr -M d300-b -bios data/B3000111.bin \
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | 工程交接与逆向专题（含 [环境变量全表](qemu-fr/docs/device-env-vars.md)、[工具清单](qemu-fr/docs/tools-inventory.md)、显示控制器、设备验收、RealOS 调度长文） | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 逐轮交接 · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
 | [`docs/`](docs/README.md) | 跨阶段专题、规范与 [`progress-log.md`](docs/progress-log.md)（Round 2–191 逐轮进展日志）+ 历史归档（索引见 [`docs/README.md`](docs/README.md)） | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md)（CF 文件 I/O + 固件升级检测链 + 附录 A `B3000112`/`B3000111` 全量 diff 审计） · [`natural-boot-cf-trace.md`](docs/natural-boot-cf-trace.md)（自然启动到 CF 卡检/挂载） · [`ghidra-reconstruction.md`](docs/ghidra-reconstruction.md)（仓库外 `<WORKSPACE>/gh\` 的 Ghidra 11.3.2 重建映射：FR 基址 `0x80000`/`0x40000`、11 个持久项目、函数表与模拟器锚点对照） · [`d300-open-source-references.md`](docs/d300-open-source-references.md)（外部开源参考：三梯队、按缺口速查、已集成/明确排除项） · [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md)（**强制规定**：每次上传必须同步更新 README + 全仓禁止本地路径，提交前跑 `check_upload_rules.py` 校验；含完整本地路径口径） |
-| [`results/analysis/`](results/analysis/README.md) | **349 篇专题报告** + [屏幕画廊](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
+| [`results/analysis/`](results/analysis/README.md) | **350 篇专题报告** + [屏幕画廊](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
 | [`results/`](results/README.md) | 真机 PTP 探测、RealOS 活跃统计、历史 `frbox/` 存档 | [`results/README.md`](results/README.md) |
 | 根目录 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 已知问题 · [`BUILD.md`](BUILD.md) 构建入口与历史 · [`data/README.md`](data/README.md) 固件说明 · [`emu/NOTICE.md`](emu/NOTICE.md) 许可证 | — |
 

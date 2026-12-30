@@ -1733,6 +1733,12 @@
 ## Round 195（2026-12-30，P1 §1 `0x8ED40` 回调协议定性与补充基线）
 
 - **选点**：按用户 R188 路线第 1 步与「Round 194 补充取证」先核验 `0x8ED40` 协议定性，再统一修正 R188/R191/R189 口径。
-- **动态**：`probe_r195_uart1_rx_callback_protocol.py` **7 PASS / 0 FAIL**。纯底座 60 s × 2 仅启动期 7 次 vec `0x23`、`0x8ED40`/`0x8ECFE` 0 命中、flag7 `0x2000` 0 写；以既有 `a_uart1_late_pairs=1` 在安装 `0x8EC2A` 后追加同一对 `UW` 即触发完整 `0x080D8A→0x8ED40→0x8ECFE→set_flg(7,0x2000)` 链；默认关 5 s 对照 0 回调。
+- **动态**：`probe_r195_uart1_rx_callback_protocol.py` **7 PASS / 0 FAIL**。纯底座 60 s × 2 仅启动期 7 次 vec `0x23`、`0x8ED40`/`0x8ECFE` 0 命中、flag7 `0x2000` 0 写；以既有 `a_uart1_late_pairs=1` 在安装 `0x8EC2A` 后追加同一对 `\x55\x57` 即触发完整 `0x080D8A→0x8ED40→0x8ECFE→set_flg(7,0x2000)` 链；默认关 5 s 对照 0 回调。
 - **静态**：`0x8ED40` 清 `[0x82]/[0x83]/[0x8F]` 并 `call 0x8EC34(0x12,0x8ECCC)` 武装 0x590 消抖，不读 RDR、无帧校验；`0x8E000..0x8F000`/`0xA6000..0xA6C00` 无 `#0x55/#0x57`；`0x8EBA0`←`0x8EB52`、`0x8EC6C`←`0x8EB8A`（`[0x3FF5F]==8` 门控）、`0x8EC34` 5 处调用；`#0x44C90` 33 处引用中 5 处 `bor* u4=2` 均不写 `[0x44C90].bit1`；`0x560..0x567` 为字节级串行主控外设窗口（`0x0A9560` vec `0x11` + `0x0A93AE` vec `0x25`），非普通软件 RAM，但当前 QEMU 未建该窗口。
 - **边界**：纯只读取证 + 既有 R159 开关对照，未改 C/H/默认 env/桥接器默认行为、未写自然 RAM、未伪造 IRQ/flag，底座含 g4b 诊断，非自然打通；未跑全量 `gate_all.sh`。见 [`r195_uart1_rx_callback_protocol.md`](../results/analysis/r195_uart1_rx_callback_protocol.md)。
+
+## Round 196（2026-12-30，KI#191 器件身份静态锁定）
+
+- **选点**：承接用户 Round 194 §5 与 R180/R185，核验 B 侧 `0x48/0x4E` 真实硬件身份与 TMCSR 位序。
+- **静态核实**：启动代码区 `0x40000..0x1B0000` 内 `dmovh dir9=0x24/0x27` 恰 6 处（`0x04045C/0x040460/0x04047A/0x0404A8/0x0404AE/0x051CA8`）；全 7.3 MB 宽扫共 60 处（多为更高 ROM 区其它寻址形式，不改变启动期唯一性）。`0x48`=TMRLR0=0x80E8(33000) 唯一写者无读取；`0x4E`=TMCSR0 低字节在 `0x4F`，bit4 RELD/bit3 INTE/bit2 UF/bit1 CNTE/bit0 TRG，`0x1B` 启动/`0x1A` ISR 应答/`0x00` 停表，`0x04049E btstl #0x2,[0x4F]` 测 CNTE，`0x0404AC` 0 直接调用者。与 FR50/FR60 Reload Timer ch.0 中断 24/ICR08 `0x448=0x12`/向量偏移 `0x39C` 一致。
+- **边界**：真机输入时钟/周期仍未证（33 MHz→1 ms 仅假设，需真机测 `0x68000110` 递增频率）；保持 `D300_B_TICK48` 默认关 + 显式 `_PERIOD_US=5000`，不校准为 1 ms、不新增 `0x48` 联动猜测逻辑。纯静态/文档，未改 C/H/默认 env，未跑全量 `gate_all.sh`。见 [`r196_ki191_reload_timer_ch0_identity.md`](../results/analysis/r196_ki191_reload_timer_ch0_identity.md)。
