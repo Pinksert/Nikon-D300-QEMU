@@ -1742,3 +1742,10 @@
 - **选点**：承接用户 Round 194 §5 与 R180/R185，核验 B 侧 `0x48/0x4E` 真实硬件身份与 TMCSR 位序。
 - **静态核实**：启动代码区 `0x40000..0x1B0000` 内 `dmovh dir9=0x24/0x27` 恰 6 处（`0x04045C/0x040460/0x04047A/0x0404A8/0x0404AE/0x051CA8`）；全 7.3 MB 宽扫共 60 处（多为更高 ROM 区其它寻址形式，不改变启动期唯一性）。`0x48`=TMRLR0=0x80E8(33000) 唯一写者无读取；`0x4E`=TMCSR0 低字节在 `0x4F`，bit4 RELD/bit3 INTE/bit2 UF/bit1 CNTE/bit0 TRG，`0x1B` 启动/`0x1A` ISR 应答/`0x00` 停表，`0x04049E btstl #0x2,[0x4F]` 测 CNTE，`0x0404AC` 0 直接调用者。与 FR50/FR60 Reload Timer ch.0 中断 24/ICR08 `0x448=0x12`/向量偏移 `0x39C` 一致。
 - **边界**：真机输入时钟/周期仍未证（33 MHz→1 ms 仅假设，需真机测 `0x68000110` 递增频率）；保持 `D300_B_TICK48` 默认关 + 显式 `_PERIOD_US=5000`，不校准为 1 ms、不新增 `0x48` 联动猜测逻辑。纯静态/文档，未改 C/H/默认 env，未跑全量 `gate_all.sh`。见 [`r196_ki191_reload_timer_ch0_identity.md`](../results/analysis/r196_ki191_reload_timer_ch0_identity.md)。
+
+## Round 197（2026-12-30，P1 §1 `D300_B_TICK48=1` writer1 脉冲窗口对照）
+
+- **选点**：按用户 R191 路线第 1 层，在真实 B tick 模型 `D300_B_TICK48=1`（移除合成 `D300_TIMER_TICK`/`D300_CF`）下验证 `0xAF376` 脉冲频率是否随 B 侧节拍前移与 `0xADEDA` 检查点重合。
+- **静态**：`D300_B_TICK48` 钩子独立于 `D300_CF`/`D300_TIMER_TICK`；`call 0xAF372` 恰 3 处 `0xAF0BE/0xAF5D8/0xAF750`；半开脉冲窗重合判定纯函数非恒真。
+- **动态**：`probe_r197_writer1_btick48_pulse_window.py` **7 PASS / 0 FAIL**，90 s × 4 + 5 s 默认关全 `phase=spi`/`error=None`。tick48 `b_count=681/624`、检查点 2,481/2,959；legacy `b_count=1108/1123`、检查点 3,048/2,925；四组合计 11,413 检查点，bit1 脉冲窗 0/0/0/1（legacy `r197_leg_b` `[2,510,092,126,2,510,889,019)`，末检查点早于脉冲起点 552,232 步），**窗内重合恒 0**；5 s 默认关 `chk_n=0`、g4b 诊断可单独驱动 bit1。
+- **结论**：B 侧 tick 节拍未使脉冲前移对齐，R191 错开结论在真实 B tick 模型下保持。纯只读取证、未改 C/H/默认 env、底座含 g4b 诊断、非自然打通，未跑全量 `gate_all.sh`。见 [`r197_writer1_btick48_pulse_window.md`](../results/analysis/r197_writer1_btick48_pulse_window.md)。

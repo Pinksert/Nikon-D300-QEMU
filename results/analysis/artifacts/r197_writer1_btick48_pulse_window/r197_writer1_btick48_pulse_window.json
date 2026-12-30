@@ -1,0 +1,128 @@
+{
+  "round": 197,
+  "checks": [
+    {
+      "name": "静态 S1：D300_B_TICK48 独立于 D300_CF/D300_TIMER_TICK；0xAF372 三个固件调用点不变（0xAF0BE/0xAF5D8/0xAF750）",
+      "ok": true,
+      "detail": "{'callers': ['0xaf0be', '0xaf5d8', '0xaf750'], 'tick48_independent': True}"
+    },
+    {
+      "name": "纯函数 S2：脉冲窗重合判定非恒真（窗内/窗外/边界各异）",
+      "ok": true,
+      "detail": "{'inside': True, 'outside': False, 'end_open': False, 'start_closed': True}"
+    },
+    {
+      "name": "动态 D1：90 s × 4 全部 phase=spi / error=None",
+      "ok": true,
+      "detail": "[{'label': 'r197_t48_a', 'phase': 'spi', 'error': None, 'b_count': 681}, {'label': 'r197_t48_b', 'phase': 'spi', 'error': None, 'b_count': 624}, {'label': 'r197_leg_a', 'phase': 'spi', 'error': None, 'b_count': 1108}, {'label': 'r197_leg_b', 'phase': 'spi', 'error': None, 'b_count': 1123}]"
+    },
+    {
+      "name": "动态 D2：`0xADEDA` 检查点在 90 s × 4 均充足（>1000），非恒真负对照",
+      "ok": true,
+      "detail": "[{'label': 'r197_t48_a', 'chk_n': 2481, 'range': (2472903914, 2496462666)}, {'label': 'r197_t48_b', 'chk_n': 2959, 'range': (2499861613, 2533363218)}, {'label': 'r197_leg_a', 'chk_n': 3048, 'range': (2495073885, 2529187338)}, {'label': 'r197_leg_b', 'chk_n': 2925, 'range': (2477230369, 2509539894)}]"
+    },
+    {
+      "name": "动态 D3：D300_B_TICK48=1（无合成 tick）与 legacy 底座下，0xADEDA 检查点落在 [0x3F3FE].bit1=1 脉冲窗内的重合数均为 0",
+      "ok": true,
+      "detail": "[{'label': 'r197_t48_a', 'windows': [], 'overlap_n': 0, 'chk_last': 2496462666, 'b_count': 681}, {'label': 'r197_t48_b', 'windows': [], 'overlap_n': 0, 'chk_last': 2533363218, 'b_count': 624}, {'label': 'r197_leg_a', 'windows': [], 'overlap_n': 0, 'chk_last': 2529187338, 'b_count': 1108}, {'label': 'r197_leg_b', 'windows': [(2510092126, 2510889019)], 'overlap_n': 0, 'chk_last': 2509539894, 'b_count': 1123}]"
+    },
+    {
+      "name": "动态 D4：90 s × 4 共现自然 0xAF376 0→2 脉冲（稀疏、不保证每档必现），且所有脉冲窗与 0xADEDA 检查点仍完全错开（B 侧节拍未带来时序重合）",
+      "ok": true,
+      "detail": "{'tick48_windows': [[], []], 'legacy_windows': [[], [(2510092126, 2510889019)]]}"
+    },
+    {
+      "name": "动态 D5：5 s 默认关对照 0xADEDA 检查点为 0（脉冲可仅由 g4b 诊断驱动，不构成 writer1 检查点）",
+      "ok": true,
+      "detail": "{'label': 'r197_off', 'chk_n': 0, 'windows': [(2503188082, 2567266771), (2567700630, None)], 'overlap_n': 0, 'b_count': 29}"
+    }
+  ],
+  "pass": 7,
+  "total": 7,
+  "runs": [
+    {
+      "label": "r197_t48_a",
+      "tick48": true,
+      "phase": "spi",
+      "error": null,
+      "b_count": 681,
+      "stw_n": 5074,
+      "windows": [],
+      "chk_n": 2481,
+      "chk_first": 2472903914,
+      "chk_last": 2496462666,
+      "overlap_n": 0,
+      "overlap_samples": []
+    },
+    {
+      "label": "r197_t48_b",
+      "tick48": true,
+      "phase": "spi",
+      "error": null,
+      "b_count": 624,
+      "stw_n": 5176,
+      "windows": [],
+      "chk_n": 2959,
+      "chk_first": 2499861613,
+      "chk_last": 2533363218,
+      "overlap_n": 0,
+      "overlap_samples": []
+    },
+    {
+      "label": "r197_leg_a",
+      "tick48": false,
+      "phase": "spi",
+      "error": null,
+      "b_count": 1108,
+      "stw_n": 5152,
+      "windows": [],
+      "chk_n": 3048,
+      "chk_first": 2495073885,
+      "chk_last": 2529187338,
+      "overlap_n": 0,
+      "overlap_samples": []
+    },
+    {
+      "label": "r197_leg_b",
+      "tick48": false,
+      "phase": "spi",
+      "error": null,
+      "b_count": 1123,
+      "stw_n": 4977,
+      "windows": [
+        [
+          2510092126,
+          2510889019
+        ]
+      ],
+      "chk_n": 2925,
+      "chk_first": 2477230369,
+      "chk_last": 2509539894,
+      "overlap_n": 0,
+      "overlap_samples": []
+    },
+    {
+      "label": "r197_off",
+      "tick48": true,
+      "phase": "spi",
+      "error": null,
+      "b_count": 29,
+      "stw_n": 265,
+      "windows": [
+        [
+          2503188082,
+          2567266771
+        ],
+        [
+          2567700630,
+          null
+        ]
+      ],
+      "chk_n": 0,
+      "chk_first": null,
+      "chk_last": null,
+      "overlap_n": 0,
+      "overlap_samples": []
+    }
+  ]
+}
