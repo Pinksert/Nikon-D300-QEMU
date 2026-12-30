@@ -3491,6 +3491,166 @@ static void d300_a_ser560_reset(void *opaque)
     d->irq_count = 0;
 }
 
+/* ---- R208: A-side FRT ch.BE free-run + compare-match timer (default off: D300_A_FRT_BE=1) ----
+ * Verified contract from A3000111.bin (user boot-order trace + disassembly):
+ *   0x0A7F98..0x0A7FB4: [0xAA] = [0xBE] + [0x41834] (0x28/0x112/0x271);
+ *     0x0A7FA8 borh #0x2 @[0xAB] sets the start bit, [0xB0].bit1 armed.
+ *   0x0A7FC6: Task6 enters wai_flg(4, 0x780, 2).
+ *   0x0A92E8: vec 0x3E ch1 callback installed at [0x3F0E4]; reads [0xBE],
+ *     rearms [0xAA] = [0xBE] + 0x7A2, writes TX byte, set_flg(4, 0x100).
+ *   ICR for vec 0x3E is [0x46E] = 0x1A (level 26, enabled).
+ * Minimal model: [0xBE..0xBF] 16-bit big-endian free-running counter,
+ * [0xAA..0xAB] 16-bit compare register; writing the start bit [0xAB].bit5
+ * (mask 0x20 from `borh #0x2`) arms a virtual-clock periodic counter, and
+ * (cnt & 0x1FFF) == (cmp & 0x1FFF) requests A vec 0x3E (level 0x1A).
+ * No guest RAM writes except the two registed windows; no self-issued IRQ;
+ * reset does not call fr_cancel_irq (shared vector safety).
+ */
+#define D300_A_FRT_BE_CMP  0x0000AA
+#define D300_A_FRT_BE_CNT  0x0000BE
+#define D300_A_FRT_BE_MASK 0x1FFFu
+#define D300_A_FRT_BE_ARM  0x20u   /* [0xAB].bit5 set by borh #0x2 */
+
+typedef struct D300AFrtBe {
+    MemoryRegion iomem_cmp;
+    MemoryRegion iomem_cnt;
+    CPUArchState *env;
+    QEMUTimer *timer;
+    uint8_t cmp[2];
+    uint8_t cnt[2];
+    uint8_t vec;
+    uint8_t level;
+    bool armed;
+    bool log_on;
+    int64_t period_ns;
+    uint64_t ticks;
+    uint32_t irq_count;
+} D300AFrtBe;
+
+static uint16_t d300_a_frtbe_be16(const uint8_t b[2])
+{
+    return (uint16_t)(((uint16_t)b[0] << 8) | b[1]);
+}
+
+static void d300_a_frtbe_put16(uint8_t b[2], uint16_t v)
+{
+    b[0] = (uint8_t)(v >> 8);
+    b[1] = (uint8_t)(v & 0xFFu);
+}
+
+static void d300_a_frtbe_timer_cb(void *opaque)
+{
+    D300AFrtBe *d = opaque;
+    uint16_t cnt;
+    uint16_t cmp;
+
+    d->ticks++;
+    cnt = (uint16_t)(d300_a_frtbe_be16(d->cnt) + 1u);
+    d300_a_frtbe_put16(d->cnt, cnt);
+    cmp = d300_a_frtbe_be16(d->cmp);
+    if (d->armed && (cnt & D300_A_FRT_BE_MASK) == (cmp & D300_A_FRT_BE_MASK)) {
+        d->armed = false;
+        d->irq_count++;
+        if (d->env) {
+            fr_request_irq(d->env, d->vec, d->level);
+        }
+        if (d->log_on && d->irq_count <= 32) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-A-FRTBE: vec 0x%02x #%u cnt=0x%04x cmp=0x%04x\n",
+                          d->vec, d->irq_count, cnt, cmp);
+        }
+    }
+    timer_mod(d->timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + d->period_ns);
+}
+
+static uint64_t d300_a_frtbe_read(void *opaque, hwaddr off, unsigned size, bool is_cnt)
+{
+    D300AFrtBe *d = opaque;
+    const uint8_t *p = is_cnt ? d->cnt : d->cmp;
+    uint64_t v = 0;
+    unsigned i;
+    for (i = 0; i < size; i++) {
+        v = (v << 8) | ((off + i < 2) ? p[off + i] : 0);
+    }
+    return v;
+}
+
+static void d300_a_frtbe_write(void *opaque, hwaddr off, uint64_t val,
+                               unsigned size, bool is_cnt)
+{
+    D300AFrtBe *d = opaque;
+    unsigned i;
+    if (is_cnt) {
+        return; /* free-running counter: firmware reads only */
+    }
+    for (i = 0; i < size; i++) {
+        if (off + i < 2) {
+            d->cmp[off + i] = (uint8_t)(val >> (8 * (size - 1 - i)));
+        }
+    }
+    if (d->cmp[1] & D300_A_FRT_BE_ARM) {
+        if (!d->armed) {
+            d->armed = true;
+            if (d->timer) {
+                timer_mod(d->timer,
+                          qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + d->period_ns);
+            }
+        }
+    } else if (d->armed) {
+        d->armed = false;
+        if (d->timer) {
+            timer_del(d->timer);
+        }
+    }
+}
+
+static uint64_t d300_a_frtbe_cmp_read(void *opaque, hwaddr off, unsigned size)
+{
+    return d300_a_frtbe_read(opaque, off, size, false);
+}
+
+static void d300_a_frtbe_cmp_write(void *opaque, hwaddr off, uint64_t val, unsigned size)
+{
+    d300_a_frtbe_write(opaque, off, val, size, false);
+}
+
+static uint64_t d300_a_frtbe_cnt_read(void *opaque, hwaddr off, unsigned size)
+{
+    return d300_a_frtbe_read(opaque, off, size, true);
+}
+
+static void d300_a_frtbe_cnt_write(void *opaque, hwaddr off, uint64_t val, unsigned size)
+{
+    d300_a_frtbe_write(opaque, off, val, size, true);
+}
+
+static const MemoryRegionOps d300_a_frtbe_cmp_ops = {
+    .read = d300_a_frtbe_cmp_read,
+    .write = d300_a_frtbe_cmp_write,
+    .endianness = DEVICE_BIG_ENDIAN,
+    .valid = { .min_access_size = 1, .max_access_size = 2 },
+};
+
+static const MemoryRegionOps d300_a_frtbe_cnt_ops = {
+    .read = d300_a_frtbe_cnt_read,
+    .write = d300_a_frtbe_cnt_write,
+    .endianness = DEVICE_BIG_ENDIAN,
+    .valid = { .min_access_size = 1, .max_access_size = 2 },
+};
+
+static void d300_a_frtbe_reset(void *opaque)
+{
+    D300AFrtBe *d = opaque;
+    if (d->timer) {
+        timer_del(d->timer);
+    }
+    memset(d->cmp, 0, sizeof(d->cmp));
+    memset(d->cnt, 0, sizeof(d->cnt));
+    d->armed = false;
+    d->ticks = 0;
+    d->irq_count = 0;
+}
+
 /* ---- R157：A 侧低页 0x208-0x20F DMA 启动/完成模型（默认关，D300_A_DMA208=1）----
  * 固件 0xAF372 写 0x208.bit7（控制）与 0x20C=0x04180002（命令）启动 DMA，
  * 并注册 [0x3F064]=0xAF79C 回调；真实硬件完成时把 0x20D 低 3 位写成 3、
@@ -3835,6 +3995,40 @@ static void d300_a_init(MachineState *machine)
             qemu_log_mask(LOG_UNIMP,
                           "FR-A-SER560: enabled delay_us=%" PRId64 " nack=%d\n",
                           us, d->nack_mode ? 1 : 0);
+        }
+    }
+    if (d300_env_on("D300_A_FRT_BE")) {
+        D300AFrtBe *d = g_new0(D300AFrtBe, 1);
+        const char *ds = getenv("D300_A_FRT_BE_PERIOD_US");
+        const char *vs = getenv("D300_A_FRT_BE_VEC");
+        const char *ls = getenv("D300_A_FRT_BE_LVL");
+        int64_t us = (ds && ds[0]) ? strtoll(ds, NULL, 0) : 1000;
+        if (us < 1) {
+            us = 1;
+        }
+        if (us > 1000000) {
+            us = 1000000;
+        }
+        d->env = cpu ? &cpu->env : NULL;
+        d->period_ns = us * 1000LL;
+        d->vec = (vs && vs[0]) ? (uint8_t)(strtoul(vs, NULL, 0) & 0xFFu) : 0x3Eu;
+        d->level = (ls && ls[0]) ? (uint8_t)(strtoul(ls, NULL, 0) & 0x1Fu) : 0x1Au;
+        d->log_on = d300_env_on("D300_A_FRT_BE_LOG");
+        d->timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, d300_a_frtbe_timer_cb, d);
+        memory_region_init_io(&d->iomem_cmp, NULL, &d300_a_frtbe_cmp_ops, d,
+                              "d300-a.frtbe-cmp", 2);
+        memory_region_init_io(&d->iomem_cnt, NULL, &d300_a_frtbe_cnt_ops, d,
+                              "d300-a.frtbe-cnt", 2);
+        memory_region_add_subregion_overlap(get_system_memory(),
+                                            D300_A_FRT_BE_CMP, &d->iomem_cmp, 3);
+        memory_region_add_subregion_overlap(get_system_memory(),
+                                            D300_A_FRT_BE_CNT, &d->iomem_cnt, 3);
+        qemu_register_reset(d300_a_frtbe_reset, d);
+        if (d->log_on) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-A-FRTBE: enabled period_us=%" PRId64
+                          " vec=0x%02x lvl=0x%02x\n",
+                          (int64_t)(d->period_ns / 1000), d->vec, d->level);
         }
     }
     if (d300_env_on("D300_A_DMA208")) {

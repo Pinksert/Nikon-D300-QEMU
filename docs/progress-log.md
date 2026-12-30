@@ -285,3 +285,9 @@
 - **静态**：窗口 A `0x805D2→0x805D6/0x805DA→0xAF61C→[0x458FE]4→0→0xAF648 set_flg(10,0x4000)`；窗口 B `0xAF3D2` 装 `[0x3F064]=0xAF79C`、vec `0x21` ISR `0x080CCC` 派发、`[0x20D]&7==3` → `0xAF7B6 set_flg(10,0x0400)`；窗口 C `0x80980→0xAF756` 置 `0x200/0x100` 非 0x4400 位。
 - **动态**：`probe_r207_writer1_flag10_4400_unlock_chain.py` **11 PASS / 0 FAIL**（75 s × 4 + 5 s 默认关，全 `phase=spi`）；`0xAF648`/`0xAF7B6` 各 1（step 3,698,289,174 / 3,805,643,070，`r0=3` 证 `[0x20D]&7==3`），`r207_b_chain` 同运行闭合 `0xAF3D2`→`0x080CCC`→`0xAF7B6`，而 `0xADEE8`/`0xADEF6` 全 0、`0xADEDA` 200 次。
 - **结论/边界**：独立复现 R183（去掉合成 B tick）：OR 条件满足两次，writer1 仍阻塞在上游检查门而非 flag10 等待；窗口 B 完成码由默认关 `D300_A_DMA208` 诊断模型写入。纯只读取证、非自然打通、未跑全量 `gate_all.sh`。见 [`r207_writer1_flag10_4400_unlock_chain.md`](../results/analysis/r207_writer1_flag10_4400_unlock_chain.md)。
+
+## Round 208（2026-12-30，P1 §1 A 侧默认关 FRT_BE 最小模型与 SER560 串联验证）
+- **输入**：用户给出的启动先后顺序（`0x0A7F7A` 装 `[0x3F0E4]=0x0A92E8`、`0x0A7F98..0x0A7FB4` 武装 `[0xAA]=[0xBE]+[0x41834]`、`0x0A7FC6 wai_flg(4,0x780,2)`）。
+- **模型**：`qemu-fr/hw/fr/nikon_d300.c` 紧邻 `D300ASer560` 新增默认关 `D300AFrtBe`：`[0xAA..0xAB]` 比较与 `[0xBE..0xBF]` 自由运行计数双 2B 大端窗口，`[0xAB].bit5(0x20)` 武装虚拟时钟（1000 us），`(cnt&0x1FFF)==(cmp&0x1FFF)` 请求 A `vec 0x3E`/`lvl 0x1A`；5 旋钮登记中英文 env 文档；`-Werror` 构建 0 告警。
+- **动态**：`probe_r208_frtbe_ser560_chain.py` **10 PASS / 0 FAIL**（40 s × 4 + 5 s 默认关）：三组开模型均 `#1 cnt=0x0271 cmp=0x0271`，纯底座 `0x08129C` vec `0x3E` ISR 自然命中 1 次；但 `[0xB1]` 自然写仅 `{0x0,0x20,0x22,0x32,0x33}`，未满足 `0x0812B2/0x0812BA` 的 `0x40|0x10=0x50` 门，`0x0A92E8` 与 `0x0A93AE` 全 0，P1 仍 OPEN。
+- **边界**：非自然打通、周期为模型参数、真机 FRT 输入时钟未证；下一步定位 `[0xB1].bit4/bit6` 自然写者。未跑全量 `gate_all.sh`。见 [`r208_frtbe_ser560_chain.md`](../results/analysis/r208_frtbe_ser560_chain.md)。
