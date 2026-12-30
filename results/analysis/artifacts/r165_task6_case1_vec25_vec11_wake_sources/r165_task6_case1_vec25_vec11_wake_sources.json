@@ -1,0 +1,448 @@
+{
+ "s1_registration": {
+  "ok": true,
+  "callsite": "0xA7F52",
+  "vec25_slot": "0x3F07C",
+  "vec25_handler": "0xA93AE",
+  "vec11_slot": "0x3F020",
+  "vec11_handler": "0xA9560"
+ },
+ "s2_vector_dispatch": {
+  "vec11": "0x809F0",
+  "vec25": "0x80DDA"
+ },
+ "s3_callback_writers": [
+  "0xA93FA:0x400",
+  "0xA9444:0x400",
+  "0xA9474:0x80",
+  "0xA953E:0x80"
+ ],
+ "s4_vec11_contrast": {
+  "0xA9560": "no_set_flg",
+  "0xA963A": "set_flg(4,0x200)@0xA9652"
+ },
+ "s5_80_branch_handlers": {
+  "slot_3F0E4": "0xA9616",
+  "slot_3F020": "0xA963A"
+ },
+ "s6_default_vectors": {
+  "tick": true,
+  "tick2": true,
+  "rlt50": true,
+  "uart1": true,
+  "uart3_rx": true,
+  "d582": true,
+  "d592": true,
+  "dma208": true
+ },
+ "s7_refs": {
+  "0xA93AE": [
+   "0xA8218"
+  ],
+  "0xA9560": [
+   "0xA8222",
+   "0xA940E"
+  ]
+ },
+ "runs": {
+  "b_A7F52": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1128,
+   "nhits": 1,
+   "hits": [
+    {
+     "steps": 138819092,
+     "regs": {
+      "4": "0x1",
+      "5": "0x406",
+      "6": "0x3f81c",
+      "7": "0x45669",
+      "8": "0x4561c",
+      "12": "0x45623"
+     }
+    }
+   ],
+   "stw": []
+  },
+  "b_A7FC6": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1126,
+   "nhits": 1,
+   "hits": [
+    {
+     "steps": 144111420,
+     "regs": {
+      "4": "0x467bc",
+      "5": "0x4",
+      "6": "0x780",
+      "7": "0x2",
+      "8": "0x4561c",
+      "12": "0xffffffd2"
+     }
+    }
+   ],
+   "stw": []
+  },
+  "b_A7FC8": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1124,
+   "nhits": 0,
+   "hits": [],
+   "stw": []
+  },
+  "b_80DDA": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1121,
+   "nhits": 0,
+   "hits": [],
+   "stw": []
+  },
+  "b_809F0": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1178,
+   "nhits": 0,
+   "hits": [],
+   "stw": []
+  },
+  "b_A93AE": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1126,
+   "nhits": 0,
+   "hits": [],
+   "stw": []
+  },
+  "b_A9560": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1143,
+   "nhits": 0,
+   "hits": [],
+   "stw": []
+  },
+  "b_stw3F07C": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1130,
+   "nhits": 0,
+   "hits": [],
+   "stw": [
+    {
+     "pc": "0xa8220",
+     "addr": "0x3f07c",
+     "size": 4,
+     "old": "0x0",
+     "new": "0xa93ae",
+     "steps": 128180251
+    }
+   ]
+  },
+  "b_stw3F020": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1128,
+   "nhits": 0,
+   "hits": [],
+   "stw": [
+    {
+     "pc": "0xa822a",
+     "addr": "0x3f020",
+     "size": 4,
+     "old": "0x0",
+     "new": "0xa9560",
+     "steps": 124528412
+    }
+   ]
+  },
+  "x25_80DDA": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 22,
+   "nhits": 1,
+   "hits": [
+    {
+     "steps": 2586128922,
+     "regs": {
+      "4": "0xe",
+      "5": "0x4",
+      "6": "0x0",
+      "7": "0x0",
+      "8": "0x3",
+      "12": "0x538"
+     }
+    }
+   ],
+   "stw": []
+  },
+  "x25_A93AE": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 22,
+   "nhits": 1,
+   "hits": [
+    {
+     "steps": 2597055154,
+     "regs": {
+      "4": "0x3f07c",
+      "5": "0x4",
+      "6": "0x0",
+      "7": "0x0",
+      "8": "0x0",
+      "12": "0x538"
+     }
+    }
+   ],
+   "stw": []
+  },
+  "x25_A9444": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 22,
+   "nhits": 1,
+   "hits": [
+    {
+     "steps": 2618703630,
+     "regs": {
+      "4": "0x4",
+      "5": "0x400",
+      "6": "0xb0",
+      "7": "0x0",
+      "8": "0x0",
+      "12": "0xffffffd0"
+     }
+    }
+   ],
+   "stw": []
+  },
+  "x25_A9474": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 22,
+   "nhits": 0,
+   "hits": [],
+   "stw": []
+  },
+  "x25_A7FC8": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 22,
+   "nhits": 1,
+   "hits": [
+    {
+     "steps": 2621871940,
+     "regs": {
+      "4": "0x467bc",
+      "5": "0x4",
+      "6": "0x780",
+      "7": "0x2",
+      "8": "0x4561c",
+      "12": "0x0"
+     }
+    }
+   ],
+   "stw": []
+  },
+  "x11_809F0": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 22,
+   "nhits": 1,
+   "hits": [
+    {
+     "steps": 2584189040,
+     "regs": {
+      "4": "0x5a",
+      "5": "0x4",
+      "6": "0x0",
+      "7": "0x0",
+      "8": "0x2",
+      "12": "0x538"
+     }
+    }
+   ],
+   "stw": []
+  },
+  "x11_A9560": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 22,
+   "nhits": 1,
+   "hits": [
+    {
+     "steps": 2586764907,
+     "regs": {
+      "4": "0x560",
+      "5": "0x4",
+      "6": "0x0",
+      "7": "0x0",
+      "8": "0x3",
+      "12": "0x538"
+     }
+    }
+   ],
+   "stw": []
+  },
+  "x11_A7FC8": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 22,
+   "nhits": 0,
+   "hits": [],
+   "stw": []
+  }
+ },
+ "run_phases": {
+  "b_A7F52": "spi",
+  "b_A7FC6": "spi",
+  "b_A7FC8": "spi",
+  "b_80DDA": "spi",
+  "b_809F0": "spi",
+  "b_A93AE": "spi",
+  "b_A9560": "spi",
+  "b_stw3F07C": "spi",
+  "b_stw3F020": "spi",
+  "x25_80DDA": "spi",
+  "x25_A93AE": "spi",
+  "x25_A9444": "spi",
+  "x25_A9474": "spi",
+  "x25_A7FC8": "spi",
+  "x11_809F0": "spi",
+  "x11_A9560": "spi",
+  "x11_A7FC8": "spi"
+ },
+ "baseline_counts": {
+  "b_A7F52": 1,
+  "b_A7FC6": 1,
+  "b_A7FC8": 0,
+  "b_80DDA": 0,
+  "b_809F0": 0,
+  "b_A93AE": 0,
+  "b_A9560": 0
+ },
+ "stw_slot_events": {
+  "3F07C": [
+   {
+    "pc": "0x80518",
+    "old": "0x0",
+    "new": "0x0",
+    "steps": 9877
+   },
+   {
+    "pc": "0xa8220",
+    "old": "0x0",
+    "new": "0xa93ae",
+    "steps": 128180251
+   }
+  ],
+  "3F020": [
+   {
+    "pc": "0x80518",
+    "old": "0x0",
+    "new": "0x0",
+    "steps": 9762
+   },
+   {
+    "pc": "0xa822a",
+    "old": "0x0",
+    "new": "0xa9560",
+    "steps": 124528412
+   }
+  ]
+ },
+ "inject_vec25": {
+  "80DDA": 1,
+  "A93AE": 1,
+  "A9444": 1,
+  "A9474": 0,
+  "A7FC8": 1
+ },
+ "inject_vec11": {
+  "809F0": 1,
+  "A9560": 1,
+  "A7FC8": 0
+ },
+ "checks": [
+  {
+   "name": "静态 S1：Task6 0xA7F52 call 0xA81A6；0xA81A6 在 0xA8218/1C/20 写 [0x3F07C]=0xA93AE（vec 0x25 槽），在 0xA8222/26/2A 写 [0x3F020]=0xA9560（vec 0x11 槽）",
+   "pass": true,
+   "detail": "{\"A7F52_t\": \"0xa81a6\"}"
+  },
+  {
+   "name": "静态 S2：向量表 [0xFFFB8]=0x809F0（vec 0x11）与 [0xFFF68]=0x80DDA（vec 0x25）；两 ISR 分别从 [0x3F020]@0x809FA、[0x3F07C]@0x80DE2 取回调并在 0x80A0C/0x80DF0 call",
+   "pass": true,
+   "detail": "{\"vec11\": \"0x809f0\", \"vec25\": \"0x80dda\"}"
+  },
+  {
+   "name": "静态 S3：0xA93AE 内含 4 个 flag4 写者——set_flg(4,0x400)@0xA93FA/0xA9444、set_flg(4,0x80)@0xA9474/0xA953E（均为 r4=4、r12=0xD0、int #0x40）",
+   "pass": true,
+   "detail": "{\"writers\": [\"0xA93FA=0x400\", \"0xA9444=0x400\", \"0xA9474=0x80\", \"0xA953E=0x80\"]}"
+  },
+  {
+   "name": "静态 S4：vec 0x11 初始 handler 0xA9560 全程无 set_flg（仅清 [0x3F0E4]/[0x3F020]）；0xA963A 清 [0x3F020] 后 set_flg(4,0x200)@0xA9652",
+   "pass": true,
+   "detail": "{\"0xA9560_no_setflg\": true}"
+  },
+  {
+   "name": "静态 S5：Task6 0x80 分支（0xA8022）装 [0x3F0E4]=0xA9616（0xA80E8..0xA80F0）与 [0x3F020]=0xA963A（0xA8108..0xA810C）；0xA9616 清槽后 set_flg(4,0x200)@0xA9636",
+   "pass": true,
+   "detail": "{\"A9616\": \"0xA9636\", \"A963A\": \"0xA9652\"}"
+  },
+  {
+   "name": "静态 S6：QEMU/bridge 默认 A 侧 IRQ 源清单为 tick=0x2B、tick2=0x13、RLT=0x19、UART1=0x23、UART3_RX=0x24、D582=0x1D、D592=0x1E、DMA208=0x21，均非 0x11/0x25",
+   "pass": true,
+   "detail": "{\"tick\": true, \"tick2\": true, \"rlt50\": true, \"uart1\": true, \"uart3_rx\": true, \"d582\": true, \"d592\": true, \"dma208\": true}"
+  },
+  {
+   "name": "静态 S7：0xA93AE 全镜像唯一立即数引用=0xA8218（Task6 注册）；0xA9560 引用=0xA8222（Task6 注册）与 0xA940E（0xA93AE 内恢复 [0x3F020]）",
+   "pass": true,
+   "detail": "{\"refs_93ae\": [\"0xa8218\"], \"refs_9560\": [\"0xa8222\", \"0xa940e\"]}"
+  },
+  {
+   "name": "动态 D0：17 个 90 s 运行（7 baseline reglog + 2 stw + 5 反事实 vec0x25 + 3 反事实 vec0x11，并发 6）全部 phase=spi、error=None",
+   "pass": true,
+   "detail": "{\"bad\": []}"
+  },
+  {
+   "name": "动态 D1：baseline 中 0xA7F52（call 0xA81A6 注册）≥1、0xA7FC6（wai_flg(4,0x780,2)）≥1、0xA7FC8（等待返回）0 → Task6 case1 确实完成槽注册并阻塞在 0x780 等待",
+   "pass": true,
+   "detail": "{\"counts\": {\"b_A7F52\": 1, \"b_A7FC6\": 1, \"b_A7FC8\": 0, \"b_80DDA\": 0, \"b_809F0\": 0, \"b_A93AE\": 0, \"b_A9560\": 0}}"
+  },
+  {
+   "name": "动态 D2：baseline 90 s 内 0x80DDA=0、0x809F0=0、0xA93AE=0、0xA9560=0 → 自然运行无 vec 0x25/vec 0x11 受理，也无对应回调执行",
+   "pass": true,
+   "detail": "{\"counts\": {\"b_80DDA\": 0, \"b_809F0\": 0, \"b_A93AE\": 0, \"b_A9560\": 0}}"
+  },
+  {
+   "name": "动态 D3：stw [0x3F07C] 唯一置位写者=0xA8220（0→0xA93AE）、stw [0x3F020] 唯一置位写者=0xA822A（0→0xA9560），且 baseline 此后无清除写者",
+   "pass": true,
+   "detail": "{\"slot25\": [{\"pc\": 525592, \"addr\": 258172, \"size\": 4, \"old\": 0, \"new\": 0, \"steps\": 9877}, {\"pc\": 688672, \"addr\": 258172, \"size\": 4, \"old\": 0, \"new\": 693166, \"steps\": 128180251}], \"slot11\": [{\"pc\": 525592, \"addr\": 258080, \"size\": 4, \"old\": 0, \"new\": 0, \"steps\": 9762}, {\"pc\": 688682, \"addr\": 258080, \"size\": 4, \"old\": 0, \"new\": 693600, \"steps\": 124528412}], \"after1\": [], \"after2\": []}"
+  },
+  {
+   "name": "动态 D4：反事实 vec 0x25 单次注入下 0x80DDA=1、0xA93AE=1、0xA9444=1，且 0xA9444 寄存器 r4=4、r5=0x400 → ISR 槽调用进入 0xA93AE 的 set_flg(4,0x400) 分支",
+   "pass": true,
+   "detail": "{\"counts\": {\"80DDA\": 1, \"A93AE\": 1, \"A9444\": 1}, \"regs\": {\"0\": \"0x4\", \"1\": \"0x40\", \"2\": \"0x45626\", \"3\": \"0x3f0e4\", \"4\": \"0x4\", \"5\": \"0x400\", \"6\": \"0xb0\", \"7\": \"0x0\", \"8\": \"0x0\", \"9\": \"0x534\", \"10\": \"0x4561c\", \"11\": \"0x400\", \"12\": \"0xffffffd0\", \"13\": \"0xffffffff\", \"14\": \"0x46d9c\", \"15\": \"0x46120\"}}"
+  },
+  {
+   "name": "动态 D5：vec 0x25 注入下 0xA9474=0（未走 0x80 分支），0xA7FC8=1 且寄存器 r5=4/r6=0x780/r7=2（wai_flg 返回现场）→ flag4 0x400 唤醒 0xA7FC6，Task6 离开 0x780 等待；baseline 同 PC 为 0",
+   "pass": true,
+   "detail": "{\"A9474\": 0, \"A7FC8\": 1, \"regs_A7FC8\": {\"0\": \"0xb1\", \"1\": \"0x271\", \"2\": \"0x40\", \"3\": \"0x0\", \"4\": \"0x467bc\", \"5\": \"0x4\", \"6\": \"0x780\", \"7\": \"0x2\", \"8\": \"0x4561c\", \"9\": \"0x6\", \"10\": \"0x3f81c\", \"11\": \"0xb1\", \"12\": \"0x0\", \"13\": \"0x2400\", \"14\": \"0x467c4\", \"15\": \"0x467bc\"}}"
+  },
+  {
+   "name": "动态 D6：反事实 vec 0x11 单次注入下 0x809F0=1、0xA9560=1、0xA7FC8=0 → vec 0x11 初始 handler 0xA9560 被执行但不置 flag4 0x200，Task6 仍不离开等待",
+   "pass": true,
+   "detail": "{\"counts\": {\"809F0\": 1, \"A9560\": 1, \"A7FC8\": 0}}"
+  },
+  {
+   "name": "汇总：Round 165 静态 7 + 动态 7（D0..D6）= 14 项检查全部执行，且 0 FAIL",
+   "pass": true,
+   "detail": "{\"passed\": 14, \"failed\": 0}"
+  }
+ ],
+ "passed": 15,
+ "failed": 0
+}

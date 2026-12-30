@@ -1475,3 +1475,14 @@
 - **结论/边界**：默认关纯可观测性开关消除约 3.1k 行/10 s 的 `FR-A-D582` 日志洪泛，默认路径零回归；不改变 R163 对重武装环的结论，也不代表 P1 自然双固件联动打通；仍受 g4b 诊断组合（`setflg-on-pc=0x81720` 等）约束；未跑全量 `gate_all.sh`。
 - **文档同步**：六份文档更新至 Round 164（328 探针 / 318 报告 / 218 产物目录 / `r3_*`–`r164_*` / progress-log 2–164）。
 - **快速验证**：`bash qemu-fr/tools/wsl_build.sh` 构建 PASS（-Werror）；`--spi-selftest` 30/30；`--spi-duplex` PASS；`probe_acpu_uarts` 7/7；R163 回归 15 PASS / 0 FAIL；`audit_assertions` PASS（工具实测 329 个探针文件 / 328 已纳入提交 / 77 WARN）；`audit_boundaries` 595/263/87；上传规则 normal/head PASS。未跑全量 `gate_all.sh`。
+
+
+## Round 165（2026-12-30，P1）Task6 case1 `0xA7FC6 wai_flg(4,0x780,2)` 唤醒候选 vec `0x25` / vec `0x11` 只读取证
+
+- **选点**：R160/161 已确认 Task6 由 Task1 启动定时链以 `stacd=1` 启动并阻塞在 `0xA7FC6 wai_flg(4,0x780,2)`；本轮沿 R142/R143 的 flag4 `0x780` 槽回调清单，验证两个候选 `vec 0x25` 槽 `[0x3F07C]` 与 `vec 0x11` 槽 `[0x3F020]` 的注册、写者、默认事件源与反事实唤醒能力。
+- **静态**：Task6 `0xA7F52 call 0xA81A6`；`0xA81A6` 在 `0xA8218/1C/20` 写 `[0x3F07C]=0xA93AE`、在 `0xA8222/26/2A` 写 `[0x3F020]=0xA9560`。向量表 `[0xFFF68]=0x80DDA`（vec `0x25` ISR 读 `[0x3F07C]` 后 call）、`[0xFFFB8]=0x809F0`（vec `0x11` ISR 读 `[0x3F020]` 后 call）。`0xA93AE` 含 `set_flg(4,0x400)`@`0xA93FA`/`0xA9444`、`set_flg(4,0x80)`@`0xA9474`/`0xA953E`；`0xA9560` 无 `set_flg`（仅清 `[0x3F0E4]`/`[0x3F020]`，`0xA963A` 才 `set_flg(4,0x200)`@`0xA9652`）。QEMU/bridge 默认 A 侧 IRQ 源（`0x2B`/`0x13`/`0x19`/`0x23`/`0x24`/`0x1D`/`0x1E`/`0x21`）均非 `0x11`/`0x25`。
+- **动态**：17 个 90 s 运行（7 baseline reglog + 2 stw + 5 反事实 vec `0x25` + 3 反事实 vec `0x11`，并发 6；g4b + `D300_A_D582=1` 且剔除 `setflg-on-pc/id/bits`；全部 `phase=spi`/`error=None`）。baseline `0xA7F52=1`/`0xA7FC6=1`/`0xA7FC8=0`，`0x80DDA`/`0x809F0`/`0xA93AE`/`0xA9560` 全 0；`stw` 证实 `[0x3F07C]` 唯一非零写者 `0xA8220`（`0→0xA93AE`）、`[0x3F020]` 唯一非零写者 `0xA822A`（`0→0xA9560`）且此后无清除。既有默认关 `D300_TIMER2_VEC=0x25`（`MS=6000/MAX=1/LVL=0x10`）单次注入下 `0x80DDA=1`、`0xA93AE=1`、`0xA9444=1`（`r4=4/r5=0x400/r12=0xFFFFFFD0`）、`0xA9474=0`、`0xA7FC8=1`（`r5=4/r6=0x780/r7=2`）；`D300_TIMER2_VEC=0x11` 下 `0x809F0=1`、`0xA9560=1`、`0xA7FC8=0`。
+- **结论/边界**：vec `0x25` 事件可使 `0xA9444 set_flg(4,0x400)` 唤醒 Task6 case1 `0xA7FC6`；vec `0x11` 初始 handler 不置位、不能唤醒。`D300_TIMER2_VEC` 为显式诊断注入，非自然器件事件源；`0x11`/`0x25` 真实硬件来源仍未定位；未改 C/H/默认 env，未写自然 RAM，非自然双固件打通；未跑全量 `gate_all.sh`。
+- **探针/产物**：`qemu-fr/tools/probe_r165_task6_case1_vec25_vec11_wake_sources.py` **15 PASS / 0 FAIL**（静态 7 + 动态 7 + 汇总 1）；工件 `results/analysis/artifacts/r165_task6_case1_vec25_vec11_wake_sources/r165_task6_case1_vec25_vec11_wake_sources.json`；报告 `results/analysis/r165_task6_case1_vec25_vec11_wake_sources.md`。
+- **文档同步**：六份文档更新至 Round 165（329 探针 / 319 报告 / 219 产物目录 / `r3_*`–`r165_*` / progress-log 2–165）。
+- **快速验证**：构建 PASS（未改 C）；`--spi-selftest` 30/30；`--spi-duplex` PASS；`probe_acpu_uarts` 7/7；`audit_assertions` PASS（工具实测 330 个探针文件 / 329 已纳入提交 / 77 WARN）；`audit_boundaries` 596/264/87；上传规则 normal/head PASS。未跑全量 `gate_all.sh`。
