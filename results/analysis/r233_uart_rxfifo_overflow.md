@@ -6,7 +6,7 @@
 - **产物**：
   - 实现：`qemu-fr/hw/fr/d300_uart_rxovf.c`、`qemu-fr/hw/fr/d300_uart_rxovf.h`，接入 `qemu-fr/hw/fr/nikon_d300.c` 并加入 `qemu-fr/hw/fr/meson.build`。
   - 开关：默认关 `D300_A_UART_RXFIFO_OVF=1`（仅 A-CPU UART1，`reg_size>=16`）与自检 `D300_A_UART_RXFIFO_OVF_SELFTEST=1`；`qemu-fr/docs/device-env-vars.md(.en.md)` 已同步。
-  - 探针：`qemu-fr/tools/probe_r233_uart_rxfifo_overflow.py` **14 PASS / 0 FAIL**；artifact：`results/analysis/artifacts/r233_uart_rxfifo_overflow/r233_uart_rxfifo_overflow.json`。
+  - 探针：`qemu-fr/tools/probe_r233_uart_rxfifo_overflow.py` **15 PASS / 0 FAIL**；artifact：`results/analysis/artifacts/r233_uart_rxfifo_overflow/r233_uart_rxfifo_overflow.json`。
   - 快速回归：`--spi-selftest` 30/30 PASS、`--spi-duplex` 默认 PASS、`probe_acpu_uarts.py` 7/7 PASS、`probe_r77_uart_ssr_ore.py` 22 PASS / 0 FAIL、`probe_r212_uart_txfifo_bind.py` 34 PASS / 0 FAIL。
 
 ## 模型语义（默认关）

@@ -360,3 +360,8 @@
 - **实现**：新增 `qemu-fr/hw/fr/d300_uart_rxovf.c/.h` 并接入 `nikon_d300.c`/`meson.build`；开关 `D300_A_UART_RXFIFO_OVF=1`（仅 A-CPU UART1 `reg_size>=16`）与 `_SELFTEST=1`，同步 `qemu-fr/docs/device-env-vars.md(.en.md)`。64B 按序排队；满 64B 后新字节丢弃、既有队列不变、置粘滞 `SSR.ORE(bit3)=1`；SSR 写 REC(bit7)=1 清 ORE（0/0x7F 不清）；RDR 按序弹出；FCL 只清缓冲不清 ORE。不接管 IRQ 仲裁、默认路径逐字节零改动。
 - **验证**：`probe_r233_uart_rxfifo_overflow.py` **14 PASS / 0 FAIL**：9 组真实纯函数自检 PASS；80B 一次性 AF_UNIX 注入逐行重放 push/pop/rec 0 失配（前 64 条 stored=1、第 65 条起 stored=0/cnt=64/ore=1/ssr bit3=1，final_count=64/final_ore=true）；默认关同刺激 0 条 RXFIFO-OVF 行而 legacy RX 62 行。快速回归：`--spi-selftest` 30/30 PASS、`--spi-duplex` PASS、`probe_acpu_uarts.py` 7/7、`probe_r77_uart_ssr_ore.py` 22 PASS、`probe_r212_uart_txfifo_bind.py` 34 PASS。
 - **边界**：仅规格层模型，不改变默认路径、不接管 IRQ 仲裁、不声称真机逐周期溢出延迟或固件错误恢复闭合；KNOWN_ISSUES §4 保留 `[OPEN]` 并追加上轮进展；未跑全量 `gate_all.sh`。见 [`r233_uart_rxfifo_overflow.md`](../results/analysis/r233_uart_rxfifo_overflow.md)。
+
+## 代码审查修复（2026-12-30，R233 `rxfifo_ovf` FCLx/FE 清队列接线补强）
+- **发现**：代码审查确认 `d300_uart_rxovf_clear` 在 `nikon_d300.c` 零调用，FCLx/清 FE 复位仅清旧 `rx_buf`，导致默认关 `D300_A_UART_RXFIFO_OVF=1` 模型复位后 `cnt` 不归零。
+- **修复**：`a == 0x0f` 两处清 RX 分支补 `d300_uart_rxovf_clear`（保留 ORE 粘滞），`probe_r233_uart_rxfifo_overflow.py` 增加接线计数断言，`device-env-vars.md`/`.en.md` 补 FCLx 与 `DUALFIFO` 优先级说明。
+- **验证**：`ninja` 0 警告编译通过，探针 **15 PASS / 0 FAIL**；纯底座 12 s 内固件未自然写 FCR0（`0x0008f` 0 行），故以 C 自检 clear 语义 + 接线断言 + 全量回归验证。未跑全量 `gate_all.sh`。

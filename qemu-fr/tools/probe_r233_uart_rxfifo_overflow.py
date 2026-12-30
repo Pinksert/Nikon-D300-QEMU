@@ -364,6 +364,9 @@ def static_checks():
     ]
     miss = [s for s in anchors_n if s not in n]
     rep.check("静态:nikon_d300.c UART1 默认关 RXFIFO_OVF 接线齐全", not miss, miss)
+    rep.check("静态:nikon_d300.c FCLx/FE 清 RX 两分支均接入 rxfifo_ovf clear（ORE 粘滞保留）",
+              n.count("d300_uart_rxovf_clear(&u->rxfifo_st);") == 2,
+              n.count("d300_uart_rxovf_clear(&u->rxfifo_st);"))
     rep.check("静态:hw/fr/meson.build 已纳入 d300_uart_rxovf.c",
               "'d300_uart_rxovf.c'" in m)
     de = open(DEVENV, encoding="utf-8").read()

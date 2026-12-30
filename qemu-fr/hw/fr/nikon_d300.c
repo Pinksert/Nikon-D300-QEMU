@@ -2786,6 +2786,9 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
                     u->rx_tail = 0;
                     u->rx_pending_irq = 0;
                     u->tx_since_fcr = 0;
+                    if (u->rxfifo_ovf) {
+                        d300_uart_rxovf_clear(&u->rxfifo_st);
+                    }
                 }
                 if (d300_env_on("D300_A_UART_FCR_CTRL_LOG")) {
                     qemu_log_mask(LOG_UNIMP,
@@ -2809,6 +2812,9 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
                     u->rx_tail = 0;
                     u->rx_pending_irq = 0;
                     u->tx_since_fcr = 0;
+                    if (u->rxfifo_ovf) {
+                        d300_uart_rxovf_clear(&u->rxfifo_st);
+                    }
                 }
             }
             if (a == 0x0c || (u->fifo_fbyte && a == 0x0d)) {

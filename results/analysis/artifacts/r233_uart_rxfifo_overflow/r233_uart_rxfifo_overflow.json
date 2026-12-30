@@ -2,8 +2,8 @@
   "round": 233,
   "topic": "uart_rxfifo_overflow",
   "check": "D300_A_UART_RXFIFO_OVF",
-  "pass": 14,
-  "total": 14,
+  "pass": 15,
+  "total": 15,
   "checks": [
     {
       "name": "静态:d300_uart_rxovf.h 容量/纯函数声明齐全",
@@ -19,6 +19,11 @@
       "name": "静态:nikon_d300.c UART1 默认关 RXFIFO_OVF 接线齐全",
       "ok": true,
       "detail": "[]"
+    },
+    {
+      "name": "静态:nikon_d300.c FCLx/FE 清 RX 两分支均接入 rxfifo_ovf clear（ORE 粘滞保留）",
+      "ok": true,
+      "detail": "2"
     },
     {
       "name": "静态:hw/fr/meson.build 已纳入 d300_uart_rxovf.c",
