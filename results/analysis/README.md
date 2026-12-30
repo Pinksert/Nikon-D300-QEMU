@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-30） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 369 篇（含本 README；专题报告 368 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 370 篇（含本 README；专题报告 369 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r213_*` 子目录） | 286 个目录（磁盘口径，含少量未跟踪本地目录；已提交 281 个） |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r214_*` 子目录） | 286 个目录（磁盘口径，含少量未跟踪本地目录；已提交 281 个） |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 368 篇专题报告，另含本 README）
+## 主题索引（全部 369 篇专题报告，另含本 README）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -307,3 +307,4 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r211_b1_bit4_bit6_gate_mask_timing.md](r211_b1_bit4_bit6_gate_mask_timing.md) | 12 PASS / 0 FAIL | R211 P1 `[0xB1]` 精确掩码闭包（17 `bor*` 无 bit6、50 `band*` 4 清/46 保留、0 直接写）与一次性 vec `0x3E` IRQ 时序错配：bit4 自然置位 `0xAF470` 晚于唯一 ISR ≈2.46e9 步，无法回头放行 `0x0A92E8` |
 | [r210_flag10_mode_dispatch_3f4ca.md](r210_flag10_mode_dispatch_3f4ca.md) | 8 PASS / 0 FAIL | R210 P1 flag10 五等待者共享 `0xE6CC8` 模式分派表与外部模式字节 `[0x3F4CA]` 闭包 |
 | [r213_task9_458d9_gate_and_mode_byte_consumers.md](r213_task9_458d9_gate_and_mode_byte_consumers.md) | 12 PASS / 0 FAIL | R213 P1 RealOS Task 9 入口 `0xAD74E`（`0xFE100`）`[0x458D9]` 五路门控 `sel==3` 与 `[0x3F4CA]` 6 处消费者闭包；纯底座 `sel` 恒 0、`0xAEBAA` 0 命中 |
+| [r214_uart1_vec23_install_gate_closure.md](r214_uart1_vec23_install_gate_closure.md) | 10 PASS / 0 FAIL | R214 P1 勘误 R188/R195：vec `0x23` 纯底座自然触发 7 次（含 5 s 全默认关），槽 `[0x3F074]` 常驻 `0xA6938`；真正休眠的是 `/install` 改写链 `0x8C50C→0x8EB2C→0x8EBA0→0x8EC2A→0x8ED40`；附勘误 R202 ICR 地址 |
