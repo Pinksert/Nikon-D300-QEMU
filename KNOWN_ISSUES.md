@@ -272,12 +272,13 @@
 
 ## 六、持续维护约定（定时任务）
 
-定时任务无限次、每 1 小时执行，工作目录为本仓库，内容覆盖以下四项：
+定时任务无限次、每 1 小时执行，工作目录为本仓库，**每轮固定完成以下五项**（详见 [`docs/DOCUMENTATION_GUIDE.md`](docs/DOCUMENTATION_GUIDE.md)）：
 
-1. **P1 定向取证**：每轮只针对**一个**已定位的开放子缺口做静态/定向动态取证（禁止臆断硬件寄存器或无一手依据的新器件，不把合成 flag/IRQ/poke 反事实当作自然打通，不应用旧 `D300_A_D582_EDGE` / `D300_A_D041`）。当前前沿：B 侧 vec `0x18` 的 MMIO 契约模型缺口已由默认关 `D300_B_TICK48` 补齐（R185，9 PASS；周期为模型参数，KI#191 器件身份已由 R196 一手 FR50/FR60 手册与固件交叉锁定为 16-bit Reload Timer ch.0（`0x48`=TMRLR0/`0x4E`=TMCSR0），但真机输入时钟/周期与 `0x4E` 共享硬件语义仍须真机实测，不得把 `PERIOD_US=5000` 或 1 ms 宣称为实测周期）；Task1 `0x8C79C ← 0x8C600 ← Task4 0x8C562 wai_flg(6,0x80,2) ← Task7 0x0AC9AA sta_tsk(7,0x24)` / `[0x456D7]=stacd & 0x0F == 4` / `0xAA160 set_flg(6,0x80)` 与 `flag7 0x2000` 时序窗口；R174 上游 `flag6 0x1000` 生产者 `0x08144E`/`0x0AA1EA` 与 Task4 `0xAC930` 清除 bit7 保留 bit12 的再武装门（R176 纠正）；R175 纠正 `btsth` 掩码为 `0x10/0x20/0x80` 并证三处门字节在底座下恒 0（非硬件锁存）；R176 纠正 `clr_flg` 为保留掩码（`flg & clrptn`），R177 以 flag6 模式字 `0x45C90` 单运行 stw 闭合清除→重武装脉冲并证 bit7 置位后长窗持续为 1（TA_CLR 亦可整体清零）；R178 并列量化 `flag6 0x80` 与 `flag7 0x2000` 并收敛第一自然阻塞为安装后 UART1 RX 后续字节自然源；writer1 `0xADEE8`/`0xADFC2` 与 `[0x44C92]` bit7 / `[0x3F3FE]` bit1（R183 纠正 `wai_flg(10,0x4400,2)` 为 RealOS OR 等待、全镜像 5 处并列等待者，并证 `0xAF648 0x4000` 与 `0xAF7B6 0x0400` 为互斥双窗自然满足、非 AND 共现，缺口收敛至上游门位与检查点时序重合；R184 三 PC 同运行证 `[0x44C90]` bit1 无置位写者恒 0、`[0x3F3FE]` bit1 本次 3/3 未触发使 `0xADEDE` 门失败、`0xADEE8` 全 0，writer1 自然阻塞分两层；R198 闭合 `[0x44C92].bit7` 外门静态闭包（2 置位/6 清零/5 测试，5 处测试与五 `wai_flg(10,0x4400,2)` 等待者 1:1），证 2,750/2,750 `0xADEDA` 检查点 bit7=1 自然满足、动态活跃写者 `0xAF4CC`/`0xAE55C`，排除 bit7 门阻塞）；Task6 `0xA7FC6` ← vec `0x25`/`[0x560]` bit3 与队列 `0x4561C..`（R182 证 `0xA93AE` 须 `[0x560]&0x08`=1 才置 `flag4 0x400`，全镜像仅 5 处 `#0x560` 引用且无 bit3/bit4 置位者，缺口收敛为外部/硬件置位源）。
-2. **文档与基线同步**：成功后更新本文件对应小节与「断点总览」，同步 `README.md`、`README.en.md`、`results/analysis/README.md`、`docs/progress-log.md`（新报告按 `rNNN` 命名并登记索引）；顺带修正过期计数、重复轮次与断裂链接，计数以当次实测为准。
-3. **闸门优化维护（静态/定向）**：核对 `gate_all.sh` 默认 `GATE_JOBS=1`/`GATE_INNER_JOBS=1` 兼容性、`GATE_CACHE` 键完整性（QEMU + 固件 + 全部 `tools` 脚本 + Oracle + `D300_*` 环境变量 + 命令行）、新探针是否已纳入闸门与断言审计；只跑相关子集（如 `GATE_TIER_FILTER=PARITY`），不跑全量。
-4. **闸门合规与推送**：每轮必跑 `audit_assertions.py`、`audit_boundaries.py`、`check_upload_rules.py --mode normal/head`；全部 PASS 且同步 README 后提交并推送到 `Pinksert/Nikon-D300-QEMU`（直连与代理双路尝试，`scripts/verify-remote.sh` 核对 `pushed_at`）。
+1. **P1 定向取证**：每轮只针对**一个**已定位的开放子缺口做静态/定向动态取证，前沿以本文件 §一.1「断点总览」为准；禁止臆断硬件寄存器或无一手依据的新器件，不把合成 flag/IRQ/poke 反事实当作自然打通，不应用旧 `D300_A_D582_EDGE` / `D300_A_D041`。
+2. **文档整理与精简（每轮必做）**：取得证据后更新本文件 §一.1，同步中英 README、`results/analysis/README.md` 与 `docs/progress-log.md` 最近速查；**每轮运行 `python3 qemu-fr/tools/audit_docs.py`**，按 [`docs/DOCUMENTATION_GUIDE.md`](docs/DOCUMENTATION_GUIDE.md) 保持活跃入口/索引 ≤100 KB，超出即把旧段逐字迁往 `docs/archive/` 或 `round-index-*.md` 并留指针；顺带刷新过期计数与轮次上限、修复断链与重复标题；即便本轮无新证据也至少修正一处文档瑕疵，并写明已排除假设与下一动作。
+3. **闸门优化维护（静态/定向）**：核对 `gate_all.sh` 默认 `GATE_JOBS=1`/`GATE_INNER_JOBS=1` 兼容性、`GATE_CACHE` 键完整性（QEMU + 固件 + 全部 `tools` 脚本 + Oracle + `D300_*` + 命令行）、新探针是否已纳入闸门与断言审计；只跑相关子集（如 `GATE_TIER_FILTER=PARITY`），不跑全量。
+4. **合规验证**：每轮必跑 `audit_assertions.py`、`audit_boundaries.py`、`audit_docs.py`、`check_upload_rules.py --mode normal/head`。
+5. **提交推送**：全部 PASS 且同步 README 后按两条上传硬性规定提交推送至 `Pinksert/Nikon-D300-QEMU`（直连与代理双路尝试，`scripts/verify-remote.sh` 核对 `pushed_at`）。
 
-- **不跑全量 `gate_all.sh`**：每轮仅跑相关定向探针与必要回归（例如 `probe_reset_devices.py`、单探针复现），避免长时间占用与产物抖动。
-- 所有新增文件与文档须遵守两条上传硬性规定（见 `docs/UPLOAD_RULES.md`）：同步 README、禁止本地主机路径；`.workbuddy/` 为本地会话元数据、不入库。若本轮未取得新证据，至少修正一处过期计数、重复条目或断裂链接，并写明已排除假设与下一动作。
+- **不跑全量 `gate_all.sh`**：仅跑相关定向探针与必要回归（如 `probe_reset_devices.py`），避免长时间占用与产物抖动。
+- 历史归档（`docs/archive/`、`round-index-*.md`）与原始证据（`results/ser/*.txt` 等）逐字保留，不因体积大而删除；`.workbuddy/` 为本地会话元数据、不入库。

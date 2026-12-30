@@ -1,0 +1,35 @@
+# 文档整理与精简规范
+
+> 适用范围：本仓库全部 Markdown 文档（`README.md`、`README.en.md`、`KNOWN_ISSUES.md`、`docs/`、`qemu-fr/docs/`、`results/analysis/`）。定时任务**每一轮**均须按本规范整理，详见 [`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md) §六。
+
+## 1. 分层原则
+
+| 层级 | 路径 | 维护方式与约束 |
+| --- | --- | --- |
+| 当前入口 | `README.md`、`README.en.md`、`KNOWN_ISSUES.md` | 只写当前状态、开放问题与入口；**禁止逐轮追加长段落**，历史以链接指向专题报告与日志 |
+| 活跃日志与索引 | `docs/progress-log.md`、`results/analysis/README.md` | 只保留**最近轮次**（约 10–11 条）；超出即把旧段**逐字迁出**并留指针 |
+| 工程与规范 | `docs/*.md`、`qemu-fr/docs/*.md` | 按主题维护；专题正文只写结论与一手依据，原始大段日志/转储放 `results/analysis/artifacts/` |
+| 历史归档 | `docs/archive/`、`results/analysis/round-index-*.md` | **原文逐字保留**，仅调整相对链接前缀并加归档头，不删改历史结论；引用旧编号时指向归档 |
+| 原始证据 | `results/ser/*.txt`、`results/frbox/*.txt`、`results/analysis/artifacts/`、`data/*.bin` | 探针原始输出与固件镜像，**不因体积大而删除**；精简只针对重复叙述与索引冗余 |
+
+**禁止事项**：不删除 `docs/archive/` 历史快照与原始证据；不把已勘误的旧口径重新引入活跃文档；不修改 `docs/03-frbox.md` 等明确标注为历史参考的手册；不引入本地主机绝对路径（见 [`UPLOAD_RULES.md`](UPLOAD_RULES.md)）。
+
+## 2. 体积上限与迁移手法
+
+活跃入口与活跃索引的软上限为 **100 KB**（`audit_docs.py --max-active-kb 100`）。超限按以下方式处理：
+
+1. `docs/progress-log.md`：把较早的 `## Round N` 连续段逐字迁往 `docs/archive/progress-log-r<from>-r<to>.md`；主文件头部留一行归档链接 + 维护约定，正文只保留最近轮次。迁出段中相对链接需从 `../` 调整为 `../../`，并补正同目录文档链接为 `../`。
+2. `results/analysis/README.md`：把「每轮新增」表迁往同目录 `results/analysis/round-index-r<from>-r<to>.md`（同目录链接无需改写）；主索引保留主题分组与最近 11 篇速查 + 完整索引指针。
+3. 新专题报告：在主索引只追加**一行**（报告、PASS 数、一句结论、链接），不复制正文。
+
+2026-12-30 首次整理结果：`docs/progress-log.md` 403 KB → 40 KB（R27–170 迁至 [`archive/progress-log-r27-r170.md`](archive/progress-log-r27-r170.md)）；`results/analysis/README.md` 130 KB → 38 KB（逐轮表迁至 [`../results/analysis/round-index-r28-r198.md`](../results/analysis/round-index-r28-r198.md)）；原文零丢失、全仓相对链接 0 断链。
+
+## 3. 每一轮定时任务的文档整理清单
+
+每轮（无论是否取得新 P1 证据）均须执行并汇报：
+
+1. 运行 `python3 qemu-fr/tools/audit_docs.py`，确认 `0 broken links`、`0 oversized active docs`、`0 duplicate headings`。
+2. 检查本轮新增的探针/报告是否只在索引追加一行、是否在 `docs/progress-log.md` 与 `results/analysis/README.md` 最近速查中登记，是否导致活跃文件越过 100 KB；若越过，立即按 §2 逐字迁出旧段。
+3. 刷新过期计数与轮次上限（探针数、专题报告数、`env_total`/`undocumented_device`、`Round 2–N` 表述），以当次 `audit_assertions.py` / `audit_boundaries.py` 实测为准；已勘误口径（R180/R189/R192/R153 等）不得回潮。
+4. 检查中英 README 与 `KNOWN_ISSUES.md` 口径一致；发现断链、重复标题或自相矛盾的旧数字即修。
+5. 提交前执行 `check_upload_rules.py --mode head` 与 `--mode normal`，确认 0 处本地主机绝对路径且包含 `README.md`。

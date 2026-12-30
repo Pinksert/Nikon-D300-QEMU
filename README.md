@@ -75,7 +75,7 @@
 | R182 / R181 / R180 | `[0x560].bit3` 门；`reglog-on-pc2` 双 PC 同运行；B vec `0x18` 审计（含 ISR `0x1A` 应答勘误） | [`r182_a_560_bit3_vec25_gate.md`](results/analysis/r182_a_560_bit3_vec25_gate.md)、[`r181_flag6_80_same_run_rearm.md`](results/analysis/r181_flag6_80_same_run_rearm.md)、[`r180_b_vec18_icr08_source_audit.md`](results/analysis/r180_b_vec18_icr08_source_audit.md) |
 | R172–R157 | DIM↔ICR 联动、Task6 启动链、`D300_A_D582`/`D300_A_DMA208` 默认关模型、延迟 UART1 诊断注入 | [`docs/progress-log.md`](docs/progress-log.md)、[`results/analysis/README.md`](results/analysis/README.md) |
 
-**文档分工（README 不随轮次膨胀）**：本文件只维护当前状态与入口，不逐轮追加长段落；活跃问题与验证边界见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，Round 2–197 逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)，逐轮取证明细见 [`results/analysis/README.md`](results/analysis/README.md) 与 [`docs/archive/known-issues-open-issue-details-r48-r136.md`](docs/archive/known-issues-open-issue-details-r48-r136.md)。
+**文档分工与每轮整理（README 不随轮次膨胀）**：本文件只维护当前状态与入口；活跃问题见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，`Round 171+` 进展见 [`docs/progress-log.md`](docs/progress-log.md)（R27–170 归档于 [`docs/archive/progress-log-r27-r170.md`](docs/archive/progress-log-r27-r170.md)），专题报告见 [`results/analysis/README.md`](results/analysis/README.md)（完整逐轮表见 [`round-index-r28-r198.md`](results/analysis/round-index-r28-r198.md)）。**定时任务每轮**按 [`docs/DOCUMENTATION_GUIDE.md`](docs/DOCUMENTATION_GUIDE.md) 整理精简并运行 `qemu-fr/tools/audit_docs.py`，保持活跃文档 ≤100 KB、0 断链。
 ## 快速开始
 
 ### 1. 构建（WSL2 / Linux，建议在 ext4 文件系统上编译）
