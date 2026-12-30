@@ -137,8 +137,10 @@ sudo apt update
 sudo apt install -y build-essential ninja-build pkg-config git \
                     libglib2.0-dev libpixman-1-dev python3-venv
 
-# 装入 + configure + ninja（--clone 会在 <QEMU_SRC> 不存在时浅克隆 v8.2.9）
+# 装入 + configure + ninja（--clone 会在 <QEMU_SRC> 不存在时浅克隆 v8.2.9，基线 commit 327f76f）
 bash tools/wsl_build.sh --clone
+# 无桌面环境/容器构建可加 --headless（追加 --disable-user --disable-dbus-display）
+bash tools/wsl_build.sh --clone --headless
 
 # 烟雾测试：跑 A 段，看是否停在第一条 48 位 ldi:32
 bash tools/wsl_smoke.sh
@@ -150,11 +152,14 @@ bash tools/wsl_smoke.sh
 |---|---|
 | 环境 | 缺 `gcc/ninja/pkg-config` 或 glib/pixman 就**只打印 apt 命令**，不自动 sudo（避免卡密码） |
 | 装目标 | `python3 tools/install_into_qemu.py $QEMU_SRC`（幂等，含 `QEMU_ARCH_FR` 与 `target/Kconfig` 注册） |
-| configure | `--target-list=fr-softmmu --disable-docs`；默认**保留 -Werror**，`--no-werror` 才降级 |
+| configure | `--target-list=fr-softmmu --disable-docs`（无桌面/容器加 `--headless`，即 `--disable-user --disable-dbus-display`）；默认**保留 -Werror**，`--no-werror` 才降级 |
 | 编译 | `ninja -C $QEMU_SRC/build-fr -j$(nproc) qemu-system-fr` |
 
+> **基线版本**：QEMU **`v8.2.9`**（commit `327f76f` / `327f76fbb40e0d5147a161679f44fc5fb0b32752`），按需浅克隆，不提交上游源码进主仓。
+>
 > **已实测（2026-12-06）**：Debian 13 trixie / gcc 14.2.0 / ninja 1.12.1 /
 > glib 2.84.4 / pixman 0.44.0 / QEMU v8.2.0，`-Werror` 全绿，
+> **已实测（2026-12-30，无桌面容器）**：Debian 12 / gcc 12.2.0 / ninja 1.11.1 / glib 2.74.6 / pixman 0.42.2 / QEMU `v8.2.9`（`327f76f`）+ `--disable-docs --disable-user --disable-dbus-display`，`--enable-werror` 全绿（`[1246/1246]`）。
 > `qemu-system-fr -M d300-a` 启动 → 装固件 → 停在第一条 48 位 `ldi:32 @0x000fc000`。
 
 从 Windows 侧调用 `wsl.exe` 时，Git Bash 会改写以 `/` 开头的参数

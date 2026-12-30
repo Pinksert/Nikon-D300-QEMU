@@ -2,8 +2,9 @@
 #
 # 在 WSL 里把 fr-softmmu 装进 QEMU 并编译出 qemu-system-fr。
 #
-#   bash tools/wsl_build.sh                 # 默认 <QEMU_SRC> + v8.2.9，保持 -Werror
-#   bash tools/wsl_build.sh --clone         # <QEMU_SRC> 不存在就浅克隆 v8.2.9
+#   bash tools/wsl_build.sh                 # 默认 <QEMU_SRC> + v8.2.9 (327f76f)，保持 -Werror
+#   bash tools/wsl_build.sh --clone         # <QEMU_SRC> 不存在就浅克隆 v8.2.9 (327f76f)
+#   bash tools/wsl_build.sh --headless      # 无桌面/容器构建：追加 --disable-user --disable-dbus-display
 #   bash tools/wsl_build.sh --no-werror     # 编译期降级（仅排错用）
 #   QEMU_SRC=/opt/qemu bash tools/wsl_build.sh
 #
@@ -20,14 +21,17 @@ if printf '%s' "${PATH:-}" | grep -q '/mnt/'; then
 fi
 
 QEMU_VER="${QEMU_VER:-v8.2.9}"
+QEMU_COMMIT="${QEMU_COMMIT:-327f76fbb40e0d5147a161679f44fc5fb0b32752}"
 QEMU_SRC="${QEMU_SRC:-$HOME/qemu}"
 JOBS="${JOBS:-$(nproc)}"
 DO_CLONE=0
+HEADLESS=0
 WERROR=1
 
 while [ $# -gt 0 ]; do
     case "$1" in
         --clone)    DO_CLONE=1; shift ;;
+        --headless) HEADLESS=1; shift ;;
         --no-werror) WERROR=0; shift ;;
         -j)         JOBS="$2"; shift 2 ;;
         -h|--help)  sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
@@ -64,6 +68,10 @@ if [ ! -f "$QEMU_SRC/scripts/decodetree.py" ]; then
     if [ "$DO_CLONE" = 1 ]; then
         git clone --depth 1 -b "$QEMU_VER" \
             https://github.com/qemu/qemu.git "$QEMU_SRC"
+        ACTUAL="$(git -C "$QEMU_SRC" rev-parse HEAD)"
+        if [ "$QEMU_VER" = "v8.2.9" ] && [ "$ACTUAL" != "$QEMU_COMMIT" ]; then
+            echo "警告：QEMU commit 不匹配，期望 $QEMU_COMMIT，实际 $ACTUAL" >&2
+        fi
     else
         echo "找不到 $QEMU_SRC/scripts/decodetree.py"
         echo "先克隆，或加 --clone 让本脚本代劳："
@@ -77,6 +85,9 @@ python3 "$SRC/tools/install_into_qemu.py" "$QEMU_SRC"
 
 say "configure（target-list=fr-softmmu）"
 CFG=(--target-list=fr-softmmu --disable-docs)
+if [ "$HEADLESS" = 1 ]; then
+    CFG+=(--disable-user --disable-dbus-display)
+fi
 if [ "$WERROR" = 0 ]; then
     CFG+=(--disable-werror)
     echo "注意：已显式关闭 -Werror，只用于排错，交付前请去掉 --no-werror 重编"

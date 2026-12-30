@@ -230,3 +230,9 @@
 - **探针/产物**：`qemu-fr/tools/probe_r199_uart_rx_timing.py` **23 PASS / 0 FAIL**（静态 11 + 动态 12），工件 `results/analysis/artifacts/r199_uart_rx_timing/r199_uart_rx_timing.json`，报告 `results/analysis/r199_uart_rx_timing.md`。
 - **动态**：自检 10/10 PASS；16 MHz 注入 `0x55,0xAA,0x0F,0xF0` 产生 4 完整帧（`bgr=0x000f`、`clk=16000000`、`bps=1000000`、`bit_ns=1000`、`frame_ns=10000`、`sample0=500`、`last=9500`），逐采样点 `idx/off/due/now/lvl` 0 失配且 END 解码与注入一致、`err=0`；8 MHz 反事实 4 帧 `bit_ns=2000`/`frame_ns=20000`（2×）；默认关同刺激仍有 4 条 `rx 0x..` 但 0 条 `RX-TIMING` 行。
 - **结论/边界**：接收侧逐位中点采样定时进入默认关规格层，默认路径零改动；连续异步 RX 线路/起始边沿检测、噪声/时钟容差、TX FIFO 逐字节与移位寄存器绑定、真机 Φ/硅级实测仍开放，条目保持 `[OPEN]`。未跑全量 `gate_all.sh`。见 [`r199_uart_rx_timing.md`](../results/analysis/r199_uart_rx_timing.md)。
+
+## 构建基线锁定与 CI（2026-12-30，补丁 `r194_pin_qemu_v829_and_ci`）
+
+- **改动**：`qemu-fr/tools/wsl_build.sh` 锁定 `QEMU_VER=v8.2.9` / `QEMU_COMMIT=327f76fbb40e0d5147a161679f44fc5fb0b32752`（`--clone` 后校验实际 HEAD 并警告偏差），新增 `--headless`（configure 追加 `--disable-user --disable-dbus-display`）；`qemu-fr/README.md` 同步基线版本、headless 用法与 2026-12-30 无桌面容器 `-Werror` 全绿实测；新增 `.github/workflows/qemu-fr-build.yml`（push/PR/workflow_dispatch，缓存上游源码、校验 commit、装 overlay、`--headless --enable-werror` 构建并输出版本）。
+- **验证**：`git apply --check` 干净；`bash -n` 与 `--help` 输出正确；本地 `$HOME/qemu` HEAD 即 `327f76f`（v8.2.9），`./configure --target-list=fr-softmmu --enable-werror --disable-docs --disable-user --disable-dbus-display` rc=0（`werror=true`、`dbus_display=disabled`）；`ninja -C "$HOME/qemu/build-fr" -j12 qemu-system-fr` rc=0；根 README 中英状态表同步。
+- **边界**：未自动修改 `.wslconfig` 或 WSL 线程数，未跑全量 `gate_all.sh`；CI 由 GitHub Actions 在 push/PR 时执行。
