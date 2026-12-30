@@ -37,6 +37,7 @@
 #include "d300_dev5c.h"
 #include "d300_disp.h"
 #include "d300_icr.h"
+#include "d300_extint.h"
 #include "d300_tbr.h"
 #include "d300_uart_ore.h"
 #include "d300_uart_tx.h"
@@ -4533,6 +4534,9 @@ static void d300_a_init(MachineState *machine)
     }
     if (d300_env_on("D300_A_BSM") && cpu != NULL) {
         d300_add_bsm(machine);
+    }
+    if (d300_env_on("D300_A_EXTINT") && cpu != NULL) {
+        d300_add_extint(machine, &cpu->env);
     }
     if (d300_env_on("D300_A_DISPATCH") && cpu != NULL
         && !d300_env_on("D300_A_DIM")) {

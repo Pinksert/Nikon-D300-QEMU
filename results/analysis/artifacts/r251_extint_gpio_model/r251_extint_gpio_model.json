@@ -1,0 +1,301 @@
+{
+  "round": 251,
+  "reference": "docs/d300-open-source-references.md §1 first tier: FR60 MB91301 Ch.5 Fig.5.2-1/I/O Map Table A-1, MB91260B p.119-120, AN205262 Table 2-3, AN205264 Table 1",
+  "pass": 23,
+  "fail": 0,
+  "checks": [
+    {
+      "name": "name",
+      "ok": "ok",
+      "detail": "detail"
+    },
+    {
+      "name": "name",
+      "ok": "ok",
+      "detail": "detail"
+    },
+    {
+      "name": "name",
+      "ok": "ok",
+      "detail": "detail"
+    },
+    {
+      "name": "name",
+      "ok": "ok",
+      "detail": "detail"
+    },
+    {
+      "name": "name",
+      "ok": "ok",
+      "detail": "detail"
+    },
+    {
+      "name": "name",
+      "ok": "ok",
+      "detail": "detail"
+    },
+    {
+      "name": "name",
+      "ok": "ok",
+      "detail": "detail"
+    },
+    {
+      "name": "name",
+      "ok": "ok",
+      "detail": "detail"
+    },
+    {
+      "name": "name",
+      "ok": "ok",
+      "detail": "detail"
+    },
+    {
+      "name": "name",
+      "ok": "ok",
+      "detail": "detail"
+    },
+    {
+      "name": "name",
+      "ok": "ok",
+      "detail": "detail"
+    },
+    {
+      "name": "name",
+      "ok": "ok",
+      "detail": "detail"
+    },
+    {
+      "name": "name",
+      "ok": "ok",
+      "detail": "detail"
+    },
+    {
+      "name": "name",
+      "ok": "ok",
+      "detail": "detail"
+    },
+    {
+      "name": "name",
+      "ok": "ok",
+      "detail": "detail"
+    },
+    {
+      "name": "name",
+      "ok": "ok",
+      "detail": "detail"
+    },
+    {
+      "name": "name",
+      "ok": "ok",
+      "detail": "detail"
+    },
+    {
+      "name": "name",
+      "ok": "ok",
+      "detail": "detail"
+    },
+    {
+      "name": "name",
+      "ok": "ok",
+      "detail": "detail"
+    },
+    {
+      "name": "name",
+      "ok": "ok",
+      "detail": "detail"
+    },
+    {
+      "name": "name",
+      "ok": "ok",
+      "detail": "detail"
+    },
+    {
+      "name": "name",
+      "ok": "ok",
+      "detail": "detail"
+    },
+    {
+      "name": "name",
+      "ok": "ok",
+      "detail": "detail"
+    }
+  ],
+  "static": {
+    "pdr_view": {
+      "vectors": 327680,
+      "mismatch": 0
+    },
+    "elvr_layout": {
+      "vectors": 524288,
+      "mismatch": 0
+    },
+    "eirr_w0c": {
+      "vectors": 65536,
+      "mismatch": 0
+    },
+    "enir_gate": {
+      "vectors": 65536,
+      "mismatch": 0
+    }
+  },
+  "dynamic": {
+    "selftest": {
+      "tests": [
+        [
+          "reset_zero",
+          "00",
+          "00",
+          "PASS"
+        ],
+        [
+          "pdr_output_latch",
+          "02",
+          "02",
+          "PASS"
+        ],
+        [
+          "pdr_input_pins",
+          "a5",
+          "a5",
+          "PASS"
+        ],
+        [
+          "pfr_readback",
+          "64",
+          "64",
+          "PASS"
+        ],
+        [
+          "pdr_mixed_ddr92",
+          "0a",
+          "0a",
+          "PASS"
+        ],
+        [
+          "pdr_mixed_ddr90",
+          "08",
+          "08",
+          "PASS"
+        ],
+        [
+          "pdrb_mixed",
+          "0b",
+          "0b",
+          "PASS"
+        ],
+        [
+          "eirr_write1_no_set",
+          "00",
+          "00",
+          "PASS"
+        ],
+        [
+          "elvr_int3_falling_arm",
+          "00",
+          "00",
+          "PASS"
+        ],
+        [
+          "int3_falling_latch",
+          "08",
+          "08",
+          "PASS"
+        ],
+        [
+          "enir_gate_off",
+          "00",
+          "00",
+          "PASS"
+        ],
+        [
+          "enir_gate_on",
+          "08",
+          "08",
+          "PASS"
+        ],
+        [
+          "level_low_all",
+          "ff",
+          "ff",
+          "PASS"
+        ],
+        [
+          "eirr_w0c_selective",
+          "f7",
+          "f7",
+          "PASS"
+        ],
+        [
+          "int2_falling_latch",
+          "04",
+          "04",
+          "PASS"
+        ],
+        [
+          "int1_rising_latch",
+          "02",
+          "02",
+          "PASS"
+        ]
+      ],
+      "result": [
+        [
+          "PASS",
+          "0",
+          "17"
+        ]
+      ],
+      "startup": [
+        "FR-EXTINT: PDR6(0x006)/DDR6(0x406)/PFR6(0x606), PDRB(0x00b)/DDRB(0x40b)/PFRB(0x60b), EIRR0(0x040)/ENIR0(0x041)/ELVR0(0x042) modeled (default off), pins6=0x00 pinsb=0x00 int=0x00"
+      ]
+    },
+    "model_log": {
+      "reg_lines": [
+        [
+          "0",
+          "02"
+        ],
+        [
+          "1",
+          "92"
+        ],
+        [
+          "2",
+          "64"
+        ],
+        [
+          "3",
+          "08"
+        ],
+        [
+          "4",
+          "08"
+        ],
+        [
+          "5",
+          "02"
+        ]
+      ],
+      "startup": [
+        "FR-EXTINT: PDR6(0x006)/DDR6(0x406)/PFR6(0x606), PDRB(0x00b)/DDRB(0x40b)/PFRB(0x60b), EIRR0(0x040)/ENIR0(0x041)/ELVR0(0x042) modeled (default off), pins6=0x00 pinsb=0x00 int=0x00"
+      ],
+      "test_lines": []
+    },
+    "p6_high": {
+      "startup": [
+        [
+          "08",
+          "00",
+          "00"
+        ]
+      ]
+    },
+    "selftest_no_master": {
+      "lines": []
+    },
+    "off": {
+      "lines": []
+    }
+  },
+  "infos": {}
+}

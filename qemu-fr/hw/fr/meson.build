@@ -8,6 +8,7 @@ fr_ss.add(when: 'CONFIG_FR_D300', if_true: files(
     'd300_evt.c',
     'd300_disp.c',
     'd300_icr.c',
+    'd300_extint.c',
     'd300_tbr.c',
     'd300_uart_ore.c',
     'd300_uart_tx.c',
