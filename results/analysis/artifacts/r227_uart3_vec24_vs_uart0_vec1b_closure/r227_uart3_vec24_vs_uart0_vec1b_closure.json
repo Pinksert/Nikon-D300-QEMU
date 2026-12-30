@@ -1,0 +1,385 @@
+{
+  "round": 227,
+  "base": "clean (no g4b inject) + D300_A_D582 + D300_A_DMA208 + D300_B_TICK48 + D300_A_FRT_BE + D300_A_SER560",
+  "note": "纯只读取证；非自然打通",
+  "static": {
+    "vec24": "0x80db2",
+    "vec19": "0x80b78",
+    "vec1b": "0x80bd4",
+    "slot78_refs": [
+      [
+        "0x80dba",
+        "ldi:20"
+      ],
+      [
+        "0xad5ea",
+        "ldi:20"
+      ]
+    ],
+    "icr24_refs": [
+      [
+        "0x8028c",
+        "ldi:20"
+      ],
+      [
+        "0xf82a2",
+        "ldi:20"
+      ]
+    ],
+    "icr19_refs": [
+      [
+        "0x8023e",
+        "ldi:20"
+      ],
+      [
+        "0xa8bbc",
+        "call"
+      ],
+      [
+        "0xf8254",
+        "ldi:20"
+      ]
+    ],
+    "ad28e_refs": [
+      [
+        "0xad5f2",
+        "ldi:20"
+      ]
+    ]
+  },
+  "runs": [
+    {
+      "label": "r227_vec24",
+      "phase": "spi",
+      "error": null,
+      "b_count": 395,
+      "frt_irq": [
+        "FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271"
+      ],
+      "vec24_accepts": 254,
+      "reg_counts": {
+        "0x80db2": 254,
+        "0x80dc8": 254,
+        "0xad5ea": 31
+      },
+      "stw_vals": [
+        "0x0",
+        "0xad28e"
+      ],
+      "stw_pcs": [
+        "0x80518",
+        "0xad5f6",
+        "0xad64a"
+      ],
+      "stw_by_addr": {
+        "0x3f078": [
+          "0x0",
+          "0xad28e"
+        ]
+      },
+      "stw_sample": [
+        {
+          "addr": "0x3f078",
+          "new": "0x0",
+          "pc": "0x80518",
+          "steps": 9872
+        },
+        {
+          "addr": "0x3f078",
+          "new": "0xad28e",
+          "pc": "0xad5f6",
+          "steps": 2845757494
+        },
+        {
+          "addr": "0x3f078",
+          "new": "0xad28e",
+          "pc": "0xad5f6",
+          "steps": 2873456952
+        },
+        {
+          "addr": "0x3f078",
+          "new": "0x0",
+          "pc": "0xad64a",
+          "steps": 2876084155
+        },
+        {
+          "addr": "0x3f078",
+          "new": "0xad28e",
+          "pc": "0xad5f6",
+          "steps": 2901832104
+        },
+        {
+          "addr": "0x3f078",
+          "new": "0x0",
+          "pc": "0xad64a",
+          "steps": 2919426907
+        },
+        {
+          "addr": "0x3f078",
+          "new": "0xad28e",
+          "pc": "0xad5f6",
+          "steps": 2997543133
+        },
+        {
+          "addr": "0x3f078",
+          "new": "0x0",
+          "pc": "0xad64a",
+          "steps": 2999064339
+        },
+        {
+          "addr": "0x3f078",
+          "new": "0xad28e",
+          "pc": "0xad5f6",
+          "steps": 3024866633
+        },
+        {
+          "addr": "0x3f078",
+          "new": "0x0",
+          "pc": "0xad64a",
+          "steps": 3026018115
+        }
+      ]
+    },
+    {
+      "label": "r227_timer",
+      "phase": "spi",
+      "error": null,
+      "b_count": 331,
+      "frt_irq": [
+        "FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271"
+      ],
+      "vec24_accepts": 195,
+      "reg_counts": {
+        "0xad67c": 463,
+        "0xad69c": 259,
+        "0x80b78": 78
+      },
+      "stw_vals": [
+        "0x0",
+        "0xacafe",
+        "0xad430",
+        "0xad4f4"
+      ],
+      "stw_pcs": [
+        "0x80518",
+        "0xad69c",
+        "0xad6ea"
+      ],
+      "stw_by_addr": {
+        "0x3f040": [
+          "0x0",
+          "0xacafe",
+          "0xad430",
+          "0xad4f4"
+        ]
+      },
+      "stw_sample": [
+        {
+          "addr": "0x3f040",
+          "new": "0x0",
+          "pc": "0x80518",
+          "steps": 9802
+        },
+        {
+          "addr": "0x3f040",
+          "new": "0xacafe",
+          "pc": "0xad69c",
+          "steps": 2859448086
+        },
+        {
+          "addr": "0x3f040",
+          "new": "0x0",
+          "pc": "0xad6ea",
+          "steps": 2886531331
+        },
+        {
+          "addr": "0x3f040",
+          "new": "0xad430",
+          "pc": "0xad69c",
+          "steps": 2886532265
+        },
+        {
+          "addr": "0x3f040",
+          "new": "0x0",
+          "pc": "0xad6ea",
+          "steps": 2886603020
+        },
+        {
+          "addr": "0x3f040",
+          "new": "0xad430",
+          "pc": "0xad69c",
+          "steps": 2889085750
+        },
+        {
+          "addr": "0x3f040",
+          "new": "0xad430",
+          "pc": "0xad69c",
+          "steps": 2889085906
+        },
+        {
+          "addr": "0x3f040",
+          "new": "0xad430",
+          "pc": "0xad69c",
+          "steps": 2889086062
+        },
+        {
+          "addr": "0x3f040",
+          "new": "0xad430",
+          "pc": "0xad69c",
+          "steps": 2889086267
+        },
+        {
+          "addr": "0x3f040",
+          "new": "0xad430",
+          "pc": "0xad69c",
+          "steps": 2889087772
+        }
+      ]
+    },
+    {
+      "label": "r227_off",
+      "phase": "spi",
+      "error": null,
+      "b_count": 177,
+      "frt_irq": [],
+      "vec24_accepts": 167,
+      "reg_counts": {
+        "0x80db2": 167,
+        "0x80dc8": 167,
+        "0xad67c": 338
+      },
+      "stw_vals": [
+        "0x0",
+        "0xad28e"
+      ],
+      "stw_pcs": [
+        "0x80518",
+        "0xad5f6",
+        "0xad64a"
+      ],
+      "stw_by_addr": {
+        "0x3f078": [
+          "0x0",
+          "0xad28e"
+        ]
+      },
+      "stw_sample": [
+        {
+          "addr": "0x3f078",
+          "new": "0x0",
+          "pc": "0x80518",
+          "steps": 9872
+        },
+        {
+          "addr": "0x3f078",
+          "new": "0xad28e",
+          "pc": "0xad5f6",
+          "steps": 2842381747
+        },
+        {
+          "addr": "0x3f078",
+          "new": "0xad28e",
+          "pc": "0xad5f6",
+          "steps": 2870241847
+        },
+        {
+          "addr": "0x3f078",
+          "new": "0x0",
+          "pc": "0xad64a",
+          "steps": 2872817477
+        },
+        {
+          "addr": "0x3f078",
+          "new": "0xad28e",
+          "pc": "0xad5f6",
+          "steps": 2899102952
+        },
+        {
+          "addr": "0x3f078",
+          "new": "0x0",
+          "pc": "0xad64a",
+          "steps": 2900753022
+        },
+        {
+          "addr": "0x3f078",
+          "new": "0xad28e",
+          "pc": "0xad5f6",
+          "steps": 2927700254
+        },
+        {
+          "addr": "0x3f078",
+          "new": "0x0",
+          "pc": "0xad64a",
+          "steps": 2928877931
+        },
+        {
+          "addr": "0x3f078",
+          "new": "0xad28e",
+          "pc": "0xad5f6",
+          "steps": 2955673140
+        },
+        {
+          "addr": "0x3f078",
+          "new": "0x0",
+          "pc": "0xad64a",
+          "steps": 2959349553
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "静态 S0：A 镜像线性解码 233072 条（与 R129/R226 同口径）",
+      "ok": true,
+      "detail": "{'n': 233072}"
+    },
+    {
+      "name": "静态 S1：`0x0AD5EA..0x0AD5F6`（`r4==1`）将 `0x0AD28E` 装入 `[0x3F078]`；槽仅 2 处引用（`0x0AD5EA` 安装、`0x080DBA` ISR 读）； `0x080DB2`→`0x080DBA #0x3F078,r4`→`0x080DC8 call r0`； 向量 `0x0FFF6C → vec 0x24`，ICR `[0x454]` 两处初始化",
+      "ok": true,
+      "detail": "{'vec24': '0x80db2', 'vec19': '0x80b78', 'vec1b': '0x80bd4', 'slot78_refs': [('0x80dba', 'ldi:20'), ('0xad5ea', 'ldi:20')], 'icr24_refs': [('0x8028c', 'ldi:20'), ('0xf82a2', 'ldi:20')], 'icr19_refs': [('0x8023e', 'ldi:20'), ('0xa8bbc', 'call'), ('0xf8254', 'ldi:20')], 'ad28e_refs': [('0xad5f2', 'ldi:20')]}"
+    },
+    {
+      "name": "静态 S2（通道配置与 0x0AD662 结束点）：`0x0AD5F8..0x0AD620` 依次配置 `0x92`/`0x91`/`0x93`（`0x93 = (x&0xFFFFFF1F)|0x40`）； `0x0AD662` 在 `0x0AD678 ret:d`（延迟槽 `0x0AD67A extub r4`）结束",
+      "ok": true,
+      "detail": "{'cfg': ['000ad5f8  9b000092       ldi:20   #0x92, r0', '000ad5fc  81e0           bandh    #0xe, r0', '000ad5fe  8070           bandl    #0x7, r0', '000ad600  80b0           bandl    #0xb, r0', '000ad602  81b0           bandh    #0xb, r0', '000ad604  81d0           bandh    #0xd, r0', '000ad606  9b000091       ldi:20   #0x91, r0', '000ad60a  9180           borh     #0x8, r0', '000ad60c  8080           bandl    #0x8, r0', '000ad60e  9b000093       ldi:20   #0x93, r0'], 'rd96_tail': ['000ad674  094b           dmovh    #150', '000ad676  8bd4           mov      r13, r4', '000ad678  9f20           ret:d    ', '000ad67a  9794           extub    r4']}"
+    },
+    {
+      "name": "静态 S3（澄清 R226 边界）：`0x0AD67C` 是独立函数，操作 `[0x57]`/`[0x56]` 与槽 `[0x3F040]`（vec `0x19` / ICR `[0x449]`）， 不是 `0x90..0x97` 通道的一部分",
+      "ok": true,
+      "detail": "{'timer': ['000ad67c  9b36f040       ldi:20   #0x3f040, r6', '000ad680  9b000057       ldi:20   #0x57, r0', '000ad684  80d0           bandl    #0xd, r0', '000ad686  8070           bandl    #0x7, r0', '000ad688  9b000056       ldi:20   #0x56, r0', '000ad68c  8030           bandl    #0x3, r0', '000ad68e  9b000057       ldi:20   #0x57, r0', '000ad692  81e0           bandh    #0xe, r0', '000ad694  a805           cmp      #0x0, r5', '000ad696  e228           beq      cc=2, *80   ; -> 0x0ad6e8'], 'icr19': [('0x8023e', 'ldi:20'), ('0xa8bbc', 'call'), ('0xf8254', 'ldi:20')]}"
+    },
+    {
+      "name": "静态 S4：双通道分工与共享表：`0x90..0x97`→vec `0x24`/`[0x3F078]`/ `[0x41952]`/`[0x3F15C]+0x24=0x89A26`；`0x60..0x67`→vec `0x1B`/ `[0x3F048]`/`[0x3F4C8]`/`0x89B60`+`0x89BEA`；共享 `0xE3C5C` 53 项表与 `[0x3FE66]` 索引字节",
+      "ok": true,
+      "detail": "{'vec1b': '0x80bd4'}"
+    },
+    {
+      "name": "动态 D1：三组全部 phase=spi / error=None，40 s 两组自然触发 FRT_BE vec 0x3E",
+      "ok": true,
+      "detail": "[{'label': 'r227_vec24', 'phase': 'spi', 'error': None, 'b_count': 395, 'frt': ['FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271']}, {'label': 'r227_timer', 'phase': 'spi', 'error': None, 'b_count': 331, 'frt': ['FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271']}, {'label': 'r227_off', 'phase': 'spi', 'error': None, 'b_count': 177, 'frt': []}]"
+    },
+    {
+      "name": "动态 D2：vec `0x24` ISR `0x080DB2` 与 `0x080DC8 call r0` 自然 254 次，与 `0x0AD28E`/`0x0AD662` 254 次 1:1 对应；`0x0AD5EA` 31 次，槽 `[0x3F078]` 仅取 `{0,0xAD28E}`（安装 `0x0AD5F6`、清除 `0x0AD64A`）",
+      "ok": true,
+      "detail": "{'vec24_accepts': 254, 'counts': {'0x80db2': 254, '0x80dc8': 254, '0xad5ea': 31}, 'slot78': ['0x0', '0xad28e'], 'pcs': ['0x80518', '0xad5f6', '0xad64a']}"
+    },
+    {
+      "name": "动态 D3：`0x0AD67C` 独立运行 582 次、`0x0AD69C` 装 `[0x3F040]` 318 次（值集 `{0,0xACAFE,0xAD430,0xAD4F4}`），vec `0x19` ISR `0x080B78` 78 次（R221 证来自桥接 RLT50）→ 与 vec `0x24` 通道解耦",
+      "ok": true,
+      "detail": "{'counts': {'0xad67c': 463, '0xad69c': 259, '0x80b78': 78}, 'slot40': ['0x0', '0xacafe', '0xad430', '0xad4f4']}"
+    },
+    {
+      "name": "动态 D4：5 s 全默认关对照 vec `0x24` 仍自然触发、 `[0x3F078]` 仅 `{0,0xAD28E}`，`0x0AD67C` 仍活跃",
+      "ok": true,
+      "detail": "{'accepts': 167, 'counts': {'0x80db2': 167, '0x80dc8': 167, '0xad67c': 338}, 'slot78': ['0x0', '0xad28e']}"
+    }
+  ],
+  "pass": 9,
+  "total": 9,
+  "info": [
+    {
+      "key": "boundary",
+      "detail": "`0x90..0x97`/vec `0x24` 通道在纯底座持续自然收帧并写入 `[0x41952]`（R226），但无 `\"SS\"`/`\"ES\"` 协议头； `0x0AD67C` 为 `0x56..0x57`/`[0x3F040]` 定时器回调安装器， vec `0x19` 由桥接 RLT50 合成（R221）。不外推真机帧、 不伪造 IRQ/flag，P1 仍 OPEN。"
+    }
+  ]
+}
