@@ -15,7 +15,7 @@
 | 门控链 | `0xAC930` 入口 `0xAC942 clr_flg(6,0xFFFFFF7F)` 清 flag6 除 bit7 外全部位（含 bit12，唯一站点）；按 `[0x3FF5F]==0x32` 走 `0xAC960 wai_flg(6,0x1000,3)`，否则按 `btsth` 高半字节掩码检查 `[0x3FAF1]&0x10`/`[0x3FAF0]&0x20`/`[0x3F7A1]&0x80` 并汇入 `0xAC996 pol_flg(6,0x1000,3)`（**R175 纠正本处旧位号解读与放行方向**：`[0x3F7A1]&0x80==0` 才进入 `pol_flg`） → `0xAC99E cmp #0,r4` → `0xAC9A0 bne:d` → `0xAC9A2/0xAC9AA sta_tsk(7,0x24)` |
 
 **核心结论**：`flag6 0x1000` 的自然置位源为 Task1 宿主开机点 `0x08144E` 与 Task7 侧
-`0x0AA1EA`；Task4 两次调用 `0xAC930` 清掉 bit12（保留 bit7=`0x80`，故不破坏
+`0x0AA1EA`；Task4 两次调用 `0xAC930` 按保留掩码清除 bit7=`0x80`（保留 bit12；R176 纠正此处语义，会清除
 R173 已置的 `flag6 0x80`）后再经 `0xAC996 pol_flg` 判定是否重新武装 Task7。
 实测 `[0x3FF5F]=0x02≠0x32`，`0xAC960 wai_flg` 分支 0 命中，实际走 `0xAC996 pol_flg`
 分支；`0xAC9AA` 自然命中 `r4=7/r5=0x24`。第一自然阻塞仍下移在 Task4
@@ -66,7 +66,7 @@ R173 已置的 `flag6 0x80`）后再经 `0xAC996 pol_flg` 判定是否重新武�
 - **性质**：静态全镜像解码为独立一手取证；动态链在 R170/R173 诊断底座下自然发生，
   但底座含 `setflg-on-pc=0x81720` 与 `inject-on-pc=0x0ADEB6`，**不是自然双固件打通**。
 - **仍开放**：`flag6 0x80` 在 ~3.16e9→~2.94e10 步长窗的持久性/再武装（本轮确认
-  `0xAC942 clr_flg(6,0xFFFFFF7F)` 保留 bit7，但尚无 stw 逐次追踪）；
+  `0xAC942 clr_flg(6,0xFFFFFF7F)` 清除 bit7（R176 纠正），但尚无 stw 逐次追踪）；
   `[0x3FAF1]/[0x3FAF0]/[0x3F7A1]` 三个门控字节（R175 已证在底座下恒 0、非硬件锁存）；
   Task4 `0x8C562` 所需 `flag7 0x2000` 的自然硬件等价源（当前仅 R159 延迟 UART1 注入可达）；
   B 侧 vec `0x18` 自然 tick 源、writer1 `0xADEE8`/`0xADFC2`、Task6 `0xA7FC6` 唤醒源。

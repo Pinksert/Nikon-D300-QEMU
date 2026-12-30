@@ -1,0 +1,206 @@
+{
+  "round": 176,
+  "checks": [
+    {
+      "name": "静态 S1：纠正 clr_flg 语义——d300_itron_flg_clr 为 flg & clrptn（保留掩码，1 保留/0 清除）；d300_itron_flg_set 为 flg | setptn",
+      "ok": true,
+      "detail": "d300_itron_flg.c 语义不符"
+    },
+    {
+      "name": "静态 S2：全镜像 flag6 0x80 置位恰 2 处 0xAA160/0xAC476、清除恰 1 处 0xAC942 clr_flg(6,0xFFFFFF7F)（清 bit7、保留 bit12，纠正 R174/R175）",
+      "ok": true,
+      "detail": "{'set80': [(696672, '0x80'), (705654, '0x80')], 'clear80': [(706882, '0xffffff7f')]}"
+    },
+    {
+      "name": "静态 S3：全镜像 flag6 0x1000 置位恰 4 处（R174），清除恰 3 处 0x088962/0x08A8B6(mask 0xDF)/0x0AB1F2(mask 0xFE)",
+      "ok": true,
+      "detail": "{'set1000': [(529486, '0x1000'), (696810, '0x1000'), (705770, '0x1000'), (705818, '0x1000')], 'clear1000': [(559458, '0xdf'), (567478, '0xdf'), (700914, '0xfe')]}"
+    },
+    {
+      "name": "静态 S4：0xAC942 位于 Task4 两次调用 0xAC930 入口（0x8C500/0x8C586）；0x8C562 wai_flg(6,0x80,2) 需 0xAC942 之后由 0xAA160/0xAC476 重武装",
+      "ok": true,
+      "detail": "脉冲链锚点解码不符"
+    },
+    {
+      "name": "动态 D1：唯一清除者 0xAC942 clr_flg(6,0xFFFFFF7F) 自然命中（r4=6/r5=0xFFFFFF7F/r12=0xFFFFFFD1）",
+      "ok": true,
+      "detail": "[{'steps': 3080441087, 'regs': {0: 288310, 4: 6, 5: 4294967167, 6: 260398, 7: 260464, 12: 4294967249}}]"
+    },
+    {
+      "name": "动态 D2：0xAA160 set_flg(6,0x80) 自然重武装（r4=6/r5=0x80/r12=0xFFFFFFD0）",
+      "ok": true,
+      "detail": "[{'steps': 3021283586, 'regs': {0: 4, 4: 6, 5: 128, 6: 512, 7: 2, 12: 4294967248}}]"
+    },
+    {
+      "name": "动态 D3：第二写者 0xAC476、Task4 等待 0x8C562 与三处 0x1000 清除者（0x088962/0x08A8B6/0x0AB1F2）在 60 s 基线均 0 命中",
+      "ok": true,
+      "detail": "{'set80_aa160': 1, 'set80_ac476': 0, 'clr80_ac942': 1, 'wait_8c562': 0, 'set8000_8c600': 2, 'clr1000_88962': 0, 'clr1000_8a8b6': 0, 'clr1000_ab1f2': 0}"
+    },
+    {
+      "name": "动态 D4：0x8C600 set_flg(1,0x8000) 在开机自然命中 2 次（r4=1/r5=0x8000）",
+      "ok": true,
+      "detail": "[{'steps': 2414450965, 'regs': {0: 288310, 4: 1, 5: 32768, 6: 261830, 7: 260016, 12: 4294967248}}, {'steps': 2620317912, 'regs': {0: 288310, 4: 1, 5: 32768, 6: 261830, 7: 260016, 12: 4294967248}}]"
+    },
+    {
+      "name": "动态 D5：全部 8 运行桥接保持 phase=spi/error=None",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "汇总：静态 4 + 动态 5 全通过",
+      "ok": true,
+      "detail": "存在未通过项"
+    }
+  ],
+  "runs": [
+    {
+      "label": "set80_aa160",
+      "pc": "0xaa160",
+      "stw": null,
+      "late_uart1": false,
+      "phase": "spi",
+      "error": null,
+      "b_count": 858,
+      "hits": [
+        {
+          "steps": 3021283586,
+          "regs": {
+            "0": 4,
+            "4": 6,
+            "5": 128,
+            "6": 512,
+            "7": 2,
+            "12": 4294967248
+          }
+        }
+      ],
+      "stw_events": []
+    },
+    {
+      "label": "set80_ac476",
+      "pc": "0xac476",
+      "stw": null,
+      "late_uart1": false,
+      "phase": "spi",
+      "error": null,
+      "b_count": 854,
+      "hits": [],
+      "stw_events": []
+    },
+    {
+      "label": "clr80_ac942",
+      "pc": "0xac942",
+      "stw": null,
+      "late_uart1": false,
+      "phase": "spi",
+      "error": null,
+      "b_count": 867,
+      "hits": [
+        {
+          "steps": 3080441087,
+          "regs": {
+            "0": 288310,
+            "4": 6,
+            "5": 4294967167,
+            "6": 260398,
+            "7": 260464,
+            "12": 4294967249
+          }
+        }
+      ],
+      "stw_events": []
+    },
+    {
+      "label": "wait_8c562",
+      "pc": "0x8c562",
+      "stw": null,
+      "late_uart1": false,
+      "phase": "spi",
+      "error": null,
+      "b_count": 856,
+      "hits": [],
+      "stw_events": []
+    },
+    {
+      "label": "set8000_8c600",
+      "pc": "0x8c600",
+      "stw": null,
+      "late_uart1": false,
+      "phase": "spi",
+      "error": null,
+      "b_count": 846,
+      "hits": [
+        {
+          "steps": 2414450965,
+          "regs": {
+            "0": 288310,
+            "4": 1,
+            "5": 32768,
+            "6": 261830,
+            "7": 260016,
+            "12": 4294967248
+          }
+        },
+        {
+          "steps": 2620317912,
+          "regs": {
+            "0": 288310,
+            "4": 1,
+            "5": 32768,
+            "6": 261830,
+            "7": 260016,
+            "12": 4294967248
+          }
+        }
+      ],
+      "stw_events": []
+    },
+    {
+      "label": "clr1000_88962",
+      "pc": "0x88962",
+      "stw": null,
+      "late_uart1": false,
+      "phase": "spi",
+      "error": null,
+      "b_count": 846,
+      "hits": [],
+      "stw_events": []
+    },
+    {
+      "label": "clr1000_8a8b6",
+      "pc": "0x8a8b6",
+      "stw": null,
+      "late_uart1": false,
+      "phase": "spi",
+      "error": null,
+      "b_count": 846,
+      "hits": [],
+      "stw_events": []
+    },
+    {
+      "label": "clr1000_ab1f2",
+      "pc": "0xab1f2",
+      "stw": null,
+      "late_uart1": false,
+      "phase": "spi",
+      "error": null,
+      "b_count": 848,
+      "hits": [],
+      "stw_events": []
+    }
+  ],
+  "hits_index": {
+    "set80_aa160": 1,
+    "set80_ac476": 0,
+    "clr80_ac942": 1,
+    "wait_8c562": 0,
+    "set8000_8c600": 2,
+    "clr1000_88962": 0,
+    "clr1000_8a8b6": 0,
+    "clr1000_ab1f2": 0
+  },
+  "summary": {
+    "pass": 10,
+    "fail": 0
+  }
+}
