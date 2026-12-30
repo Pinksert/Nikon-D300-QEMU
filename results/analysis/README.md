@@ -306,4 +306,4 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r208_frtbe_ser560_chain.md](r208_frtbe_ser560_chain.md) | 10 PASS / 0 FAIL | R208 默认关 `D300_A_FRT_BE` 落地与 vec 0x3E→0x0A92E8 门控核验（`[0xB1]` 未置 0x50，P1 仍 OPEN） |
 | [r209_b1_bit6_external_latch_audit.md](r209_b1_bit6_external_latch_audit.md) | 9 PASS / 0 FAIL | R209 P1 `[0xB1]` bit4 固件自然置位与 bit6 外部锁存位全镜像闭包 |
 | [r211_b1_bit4_bit6_gate_mask_timing.md](r211_b1_bit4_bit6_gate_mask_timing.md) | 12 PASS / 0 FAIL | R211 P1 `[0xB1]` 精确掩码闭包（17 `bor*` 无 bit6、50 `band*` 4 清/46 保留、0 直接写）与一次性 vec `0x3E` IRQ 时序错配：bit4 自然置位 `0xAF470` 晚于唯一 ISR ≈2.46e9 步，无法回头放行 `0x0A92E8` |
-
+| [r210_flag10_mode_dispatch_3f4ca.md](r210_flag10_mode_dispatch_3f4ca.md) | 8 PASS / 0 FAIL | R210 P1 flag10 五等待者共享 `0xE6CC8` 模式分派表与外部模式字节 `[0x3F4CA]` 闭包 |

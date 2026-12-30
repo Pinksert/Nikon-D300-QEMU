@@ -303,3 +303,9 @@
 - **静态**：`emu/fr_emu.py` 派生 TABLE 线性解码 233,072 条；17 处 `bor*` 置位掩码并集 `{0x01,0x02,0x10,0x20}`（bit6 0 置位，bit4 仅 `0xAF470`/`0xE1BC8`）；50 处 `band*` 中仅 4 处 `bandh #0xb`（掩码 0xBF：`0x0812C2`/`0xAF46E`/`0xAF494`/`0xE1B9C`）清零 bit6、46 处保留；19 处 `btst*` 仅 `0x0812B2` 测 bit6；无 `dmov*`/字节/字直接写（`0xAAA62 ldi:8 #0xb1,r0` 是数据常量）；`0x0A7F7A/7E/82` 装 `[0x3F0E4]=0x0A92E8`。
 - **动态**：`probe_r211_b1_bit4_bit6_gate_mask_timing.py` **12 PASS / 0 FAIL**（纯底座 40 s × 2 + 5 s 默认关，全 `phase=spi`/`error=None`）：`[0xB1]∈{0x20,0x22,0x32,0x33}` 恒无 bit6；唯一 FRT 匹配 `#1 cnt=0x0271 cmp=0x0271` 触发 vec `0x3E` ISR `0x0812B2` 于 step `1,309,002,544`（`r0=0xB1`，`[0xB1]=0x22`），`0x0812CC`/`0x0A92E8` 全 0；`0xAF470` 19 次且首次 bit4 置位在 step `3,772,650,652`，晚 **2,463,648,108 步（≈2.46e9）**，一次性 IRQ 无法回头放行回调；默认关对照 0 banner/0 IRQ/0 门命中。
 - **结论/边界**：R209 的「31 处 bandh」按精确掩码细化为「50 处 band*（4 清/46 保留）」并修正 `borl` 掩码口径；排除「仅补 bit6 或仅等 bit4 即可打通」假设，下一动作须同时考虑 `[0xB1].bit6` 真机源与 FRT 一次性 IRQ 重装。纯只读取证、非自然打通、未跑全量 `gate_all.sh`。见 [`r211_b1_bit4_bit6_gate_mask_timing.md`](../results/analysis/r211_b1_bit4_bit6_gate_mask_timing.md)。
+
+## Round 210（2026-12-30，P1 §1 flag10 五等待者模式分派表 `0xE6CC8`）
+- **选点**：承接 R207/R209，追 5 处 `wai_flg(10,0x4400,2)` 等待者的入口分派与 R205 `0xB57F8` 调用者休眠的更上游原因。
+- **静态**：`0xAEBAA` 分派器 `idx=0x20-[0x3F4CA]` 查 32 项表 `0xE6CC8`，表项 0/1/2/6 为 `0xAEBC4`/`0xAEC84`/`0xB57F8`/`0xAED1E`（覆盖 3 个等待者与间接 bit1 写者链）；`[0x3F4CA]` 全镜像 10 处 `ldub` 读取、0 处固件写入 → 外部模式字节；`0` 时 idx32 越界读 `0x22A30000`，仅 `1..0x20` 有效。
+- **动态**：`probe_r210_flag10_mode_dispatch_3f4ca.py` **8 PASS / 0 FAIL**（纯底座 40 s × 2 + 5 s 默认关）：`[0x3F4C8..0x3F4CB]` 仅开机 `0x80518` 写 0，`0xAEBBE`/`0xAEBC4`/`0xB57F8`/`0xAEC6A`/`0xAED10`/`0xAEDE6`/`0xADEF6` 全 0 命中。
+- **结论/边界**：3 个 flag10 等待者与 R205 间接写者链共享外部模式选择，纯底座模式字节恒 0 使分派器不可达；下一步定位 `[0x3F4CA]` 真机模式源。纯只读取证、非自然打通、未跑全量 `gate_all.sh`。见 [`r210_flag10_mode_dispatch_3f4ca.md`](../results/analysis/r210_flag10_mode_dispatch_3f4ca.md)。

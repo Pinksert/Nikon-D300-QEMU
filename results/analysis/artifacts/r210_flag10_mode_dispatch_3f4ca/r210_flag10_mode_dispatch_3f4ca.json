@@ -1,0 +1,158 @@
+{
+  "round": 210,
+  "base": "clean (no g4b inject) + D300_A_D582 + D300_A_DMA208 + D300_B_TICK48 + D300_A_FRT_BE + D300_A_SER560",
+  "note": "纯只读取证；非自然打通",
+  "runs": [
+    {
+      "label": "r210_disp",
+      "phase": "spi",
+      "error": null,
+      "b_count": 395,
+      "frt_irq": [
+        "FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271"
+      ],
+      "reg_pcs": [
+        "0xaebbe",
+        "0xaebc4",
+        "0xb57f8"
+      ],
+      "reg_counts": {
+        "0xaebbe": 0,
+        "0xaebc4": 0,
+        "0xb57f8": 0
+      },
+      "reg_total": 0,
+      "reg_sample": [],
+      "stw_addr": "0x3f4c8",
+      "stw_len": 4,
+      "stw_total": 1,
+      "stw_vals": [
+        "0x0"
+      ],
+      "stw_sample": [
+        {
+          "addr": "0x3f4c8",
+          "old": "0x0",
+          "new": "0x0",
+          "pc": "0x80518",
+          "steps": 11252
+        }
+      ]
+    },
+    {
+      "label": "r210_waits",
+      "phase": "spi",
+      "error": null,
+      "b_count": 331,
+      "frt_irq": [
+        "FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271"
+      ],
+      "reg_pcs": [
+        "0xaec6a",
+        "0xaed10",
+        "0xaede6"
+      ],
+      "reg_counts": {
+        "0xaec6a": 0,
+        "0xaed10": 0,
+        "0xaede6": 0
+      },
+      "reg_total": 0,
+      "reg_sample": [],
+      "stw_addr": "0x3f4c8",
+      "stw_len": 4,
+      "stw_total": 1,
+      "stw_vals": [
+        "0x0"
+      ],
+      "stw_sample": [
+        {
+          "addr": "0x3f4c8",
+          "old": "0x0",
+          "new": "0x0",
+          "pc": "0x80518",
+          "steps": 11252
+        }
+      ]
+    }
+  ],
+  "off": {
+    "label": "r210_off",
+    "phase": "spi",
+    "error": null,
+    "b_count": 175,
+    "frt_irq": [],
+    "reg_pcs": [
+      "0xaebbe",
+      "0xaebc4",
+      "0xadef6"
+    ],
+    "reg_counts": {
+      "0xaebbe": 0,
+      "0xaebc4": 0,
+      "0xadef6": 0
+    },
+    "reg_total": 0,
+    "reg_sample": [],
+    "stw_addr": "0x3f4c8",
+    "stw_len": 4,
+    "stw_total": 1,
+    "stw_vals": [
+      "0x0"
+    ],
+    "stw_sample": [
+      {
+        "addr": "0x3f4c8",
+        "old": "0x0",
+        "new": "0x0",
+        "pc": "0x80518",
+        "steps": 11252
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "静态 S1：全镜像 `wai_flg(10,0x4400,2)` 恰 5 处（R183 口径）",
+      "ok": true,
+      "detail": "{'wait_sites': ['0xadef6', '0xaec6a', '0xaed10', '0xaede6', '0xb8010']}"
+    },
+    {
+      "name": "静态 S2：`0xAEBAA` 模式分派器以 `idx=0x20-[0x3F4CA]` 查 32 项表 `0xE6CC8`；表项 0/1/2/6 分别为 `0xAEBC4`/`0xAEC84`/`0xB57F8`/`0xAED1E`（覆盖 3 个 flag10 等待者与 R205 间接 bit1 写者链）",
+      "ok": true,
+      "detail": "{'disp': ['000aebaa  9b3cf4ca       ldi:20   #0x3f4ca, r12', '000aebae  1781           st       dr1', '000aebb0  06c0           ldub     r12, r0', '000aebb2  c201           ldi:8    #0x20, r1', '000aebb4  ac10           sub      r1, r0', '000aebb6  9bed6cc8       ldi:20   #0xe6cc8, r13', '000aebba  b420           lsl      #0x2, r0', '000aebbc  0000           ld       r0, r0', '000aebbe  9710           call     r0', '000aebc0  0781           ld       dr1', '000aebc2  9720           ret      ', '000aebc4  8fe0           stm1     {r13,r14,r15}', '000aebc6  1781           st       dr1', '000aebc8  0f02           enter    #8', '000aebca  9b4658f4       ldi:20   #0x458f4, r6'], 'table_0_6': ['0xaebc4', '0xaec84', '0xb57f8', '0xb5f2c', '0xb6b4c', '0xb6d66', '0xaed1e']}"
+    },
+    {
+      "name": "静态 S3：模式字节 `[0x3F4CA]` 全镜像 10 处 `ldub` 读取（7 处地址装载）、0 处固件写入 → 外部模式字节",
+      "ok": true,
+      "detail": "{'reads': ['0x8a8a2', '0x8a8ac', '0x8afe8', '0x8aff2', '0x8b042', '0x8b0b0', '0x8b0b2', '0x8b1a4', '0x8b1ac', '0xaebb0'], 'writes': []}"
+    },
+    {
+      "name": "静态 S4：模式映射真值表（[0x3F4CA] -> 表项）仅 1..0x20 有效；0 → idx32 越界读到 0x22A30000（非固件区），0x20→0xAEBC4、0x1F→0xAEC84、0x1E→0xB57F8、0x1A→0xAED1E（非恒真）",
+      "ok": true,
+      "detail": "{'mode_0_oob': '0x22a30000', 'mode_0x20': '0xaebc4', 'mode_0x1f': '0xaec84', 'mode_0x1e': '0xb57f8', 'mode_0x1a': '0xaed1e'}"
+    },
+    {
+      "name": "动态 D1：两次 40 s 全部 phase=spi/error=None，FRT_BE 比较匹配自然触发",
+      "ok": true,
+      "detail": "[('r210_disp', 'spi', 395, ['FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271']), ('r210_waits', 'spi', 331, ['FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271'])]"
+    },
+    {
+      "name": "动态 D2：`[0x3F4C8..0x3F4CB]` 仅开机 `0x80518` 写 0，模式字节 `[0x3F4CA]` 恒 0 → `idx=0x20` 指向非固件表项 0x22A30000",
+      "ok": true,
+      "detail": "{'a_vals': ['0x0'], 'b_vals': ['0x0'], 'a_sample': [{'addr': '0x3f4c8', 'old': '0x0', 'new': '0x0', 'pc': '0x80518', 'steps': 11252}]}"
+    },
+    {
+      "name": "动态 D3：模式分派器 `0xAEBBE` 与 3 个表项等待者 `0xAEC6A`/`0xAED10`/`0xAEDE6`、间接 bit1 写者链 `0xB57F8` 全部 0 命中",
+      "ok": true,
+      "detail": "{'disp': {'0xaebbe': 0, '0xaebc4': 0, '0xb57f8': 0}, 'waiters': {'0xaec6a': 0, '0xaed10': 0, '0xaede6': 0}}"
+    },
+    {
+      "name": "动态 D4：5 s 默认关对照分派器、表项 0 与 writer1 `0xADEF6` 全 0",
+      "ok": true,
+      "detail": "{'label': 'r210_off', 'reg_counts': {'0xaebbe': 0, '0xaebc4': 0, '0xadef6': 0}}"
+    }
+  ],
+  "pass": 8,
+  "total": 8,
+  "info": []
+}

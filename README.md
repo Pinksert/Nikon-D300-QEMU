@@ -28,6 +28,7 @@
 | `[0xB1]` bit6 门控 | R209 闭合 `[0xB1]` 全镜像写者：bit4 由 `0xAF470`/`0xE1BC8` 自然置位（40 s 19 次），bit6 0 固件置位点、0 直接写、31 处 `bandh` 保留或清零 → 归入外部锁存位，精确定位 R208 `vec 0x3E→0x0A92E8` 阻塞（9 PASS，[`r209_b1_bit6_external_latch_audit.md`](results/analysis/r209_b1_bit6_external_latch_audit.md)） |
 | `[0xB1]` 精确掩码与一次性 IRQ 时序 | R211 按 `insns-impl.c` 精确掩码补强 R209：全镜像 `[0xB1]` 17 处 `bor*` 无 bit6，50 处 `band*` 中 4 处 `bandh #0xb` 清零 bit6、46 处保留，无直接 `dmov*`/字节/字写；纯底座 40 s × 2 证唯一 vec `0x3E` ISR `0x0812B2` 在 step `1,309,002,544` 见 `[0xB1]=0x22`，而 bit4 自然置位 `0xAF470` 首次在 step `3,772,650,652`（晚 ≈2.46e9 步），一次性 FRT IRQ 无法回头放行 `0x0A92E8`（12 PASS，[`r211_b1_bit4_bit6_gate_mask_timing.md`](results/analysis/r211_b1_bit4_bit6_gate_mask_timing.md)） |
 | 持续维护 | 无限次定时任务（每 1 小时）按 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) §六 定向推进 P1 单缺口取证、文档/基线同步与闸门优化静态核验（**不跑全量 `gate_all.sh`**），通过 `audit_assertions.py`/`audit_boundaries.py`/`check_upload_rules.py` 后同步 README 并提交推送至 GitHub |
+| flag10 模式分派表 | R210 证 3 个 flag10 `0x4400` 等待者与 `0xB57F8` 同由 `0xAEBAA` 按 `idx=0x20-[0x3F4CA]` 查 32 项表 `0xE6CC8`；模式字节 0 处固件写、纯底座恒 0 → idx32 越界且分派器 0 命中（8 PASS，[`r210_flag10_mode_dispatch_3f4ca.md`](results/analysis/r210_flag10_mode_dispatch_3f4ca.md)） |
 
 ## 目录
 
