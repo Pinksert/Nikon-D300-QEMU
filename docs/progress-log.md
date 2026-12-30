@@ -358,3 +358,9 @@
 - **静态**：全镜像仅 3 处 `sys_set_flg(1,0x4000)`（`0xADFC2`/`0xAF6B6`/`0xB6664`）与 2 处 `wai_flg(1,0x4000,2)`（`0x8195E`/`0x820C4`）；`0xAF6B6` 所在 `0xAF64C` 唯一引用 `0x8062E`，被 `0x80588` 的 `0x8062A btsth #0x8,r10`（掩码 `0x80`）门控，而 `r10` 由 `0x80596` 装入常量 `0x3F404`（`&0x80=0`）→ 不可达；另两处受 `0xADFB4 wai_flg(4,0x4,2)` 与 `0xB65F8 btsth #0x8,[0x458F0]` 门控。
 - **动态**：`probe_r219_flag1_4000_writer_closure_and_af6b6_erratum.py` **8 PASS / 0 FAIL**（纯底座 40 s × 2 + 5 s 全默认关）：3 处写者全 0；`0x80588`=20,846、`0x805DC` 全量 `r10` 恒 `0x3F404`（20,920 次）、`0x8062E`=0。
 - **结论/边界**：勘误 R170，`flag1 0x4000` 纯底座无自然写者，G6 与 `/install` 链同陷饥饿；不外推真机源、不伪造 flag，P1 仍 OPEN；未跑全量 `gate_all.sh`。见 [`r219_flag1_4000_writer_closure_and_af6b6_erratum.md`](../results/analysis/r219_flag1_4000_writer_closure_and_af6b6_erratum.md)。
+
+## Round 220（2026-12-30，P1 §1 `0xADFC2` 回调 `0xAD430` 的 vec `0x19` 共享槽窗口闭包）
+- **选点**：承接 R219，追 `0xADFC2 sys_set_flg(1,0x4000)` 回调的注册与派发门，精确化「`wai_flg(4,0x4,2)` 门控」口径。
+- **静态**：回调 `0xAD430` 由 `0xAD016→0xAD408(r4=1)→0xAD67C` 装入 vec `0x19` ISR `0x080B78`（ICR `[0x449]=0x1A`，冷热两份 `0x80236`/`0xF824C`）的共享槽 `[0x3F040]`；`0xAD430` 内 `0xADF72 btsth #0xE,r0`（掩码 `0xE0`）判 `[0x458D9].bits5..7`，`sel==0` 后 `0xADF7C` 常量 `r0=0x3F0EA` 使 `0xADF80 btstl #0x2,r0` 恒真并 `0xADF82 bne` 跳过 `0xADFB4 wai_flg(4,0x4,2)` 直达 `0xADFC2`。
+- **动态**：`probe_r220_ad430_vec19_slot_window_closure.py` **10 PASS / 0 FAIL**（纯底座 40 s × 2 + 5 s 全默认关）：vec `0x19` 自然 78 次，派发目标仅 `{0xACAFE,0xAD4F4}`；`[0x3F040]` 全量写仅取 `{0,0xACAFE,0xAD430,0xAD4F4}`，窗口交叉统计证 `0xAD430` 175 窗口 0 次 ISR，`0xACAFE` 16 窗口 74 次、`0xAD4F4` 4 窗口 4 次；`0xAD016` 自然 11 次、`[0x458D9]=0x4`（`sel=0`），`0xAD430`/`0xADFC2` 仍 0。
+- **结论/边界**：R219 等待门归因精确化，真实阻塞为 `0xAD430` 槽窗口与 vec `0x19` 触发互斥；vec `0x19` 真机源与窗口调度条件未证，不外推、不伪造 flag/IRQ，P1 仍 OPEN；未跑全量 `gate_all.sh`。见 [`r220_ad430_vec19_slot_window_closure.md`](../results/analysis/r220_ad430_vec19_slot_window_closure.md)。

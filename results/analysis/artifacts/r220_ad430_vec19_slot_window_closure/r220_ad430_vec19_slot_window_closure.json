@@ -1,0 +1,463 @@
+{
+  "round": 220,
+  "base": "clean (no g4b inject) + D300_A_D582 + D300_A_DMA208 + D300_B_TICK48 + D300_A_FRT_BE + D300_A_SER560",
+  "note": "纯只读取证；非自然打通",
+  "static": {
+    "vec19": "0x80b78",
+    "icr19": [
+      "00080236  c1a0           ldi:8    #0x1a, r0",
+      "00080238  9b0c0448       ldi:20   #0x448, r12",
+      "0008023c  16c0           stb      r12, r0   ; [r12] <- r0",
+      "0008023e  9b0c0449       ldi:20   #0x449, r12",
+      "00080242  16c0           stb      r12, r0   ; [r12] <- r0",
+      "00080244  c120           ldi:8    #0x12, r0",
+      "000f824c  c1a0           ldi:8    #0x1a, r0",
+      "000f824e  9b0c0448       ldi:20   #0x448, r12",
+      "000f8252  16c0           stb      r12, r0   ; [r12] <- r0",
+      "000f8254  9b0c0449       ldi:20   #0x449, r12",
+      "000f8258  16c0           stb      r12, r0   ; [r12] <- r0",
+      "000f825a  c120           ldi:8    #0x12, r0"
+    ],
+    "isr": [
+      "00080b78  8eff           stm0     {r0,r1,r2,r3,r4,r5,r6,r7}",
+      "00080b7a  8f0c           stm1     {r10,r11}",
+      "00080b7c  1784           st       dr4",
+      "00080b7e  1785           st       dr5",
+      "00080b80  1781           st       dr1",
+      "00080b82  9b34f040       ldi:20   #0x3f040, r4",
+      "00080b86  9b000057       ldi:20   #0x57, r0",
+      "00080b8a  80b0           bandl    #0xb, r0",
+      "00080b8c  0440           ld       r4, r0   ; r0 <- [r4]",
+      "00080b8e  a800           cmp      #0x0, r0",
+      "00080b90  e203           beq      cc=2, *6   ; -> 0x080b98",
+      "00080b92  0440           ld       r4, r0   ; r0 <- [r4]",
+      "00080b94  9710           call     r0",
+      "00080b96  e001           bra      cc=0, *2   ; -> 0x080b9a",
+      "00080b98  d3ce           call     op5=0, *1948   ; -> 0x081336"
+    ],
+    "register": [
+      "000ad408  1781           st       dr1",
+      "000ad40a  0f01           enter    #4",
+      "000ad40c  9b461a56       ldi:20   #0x41a56, r6",
+      "000ad410  a824           cmp      #0x2, r4",
+      "000ad412  f307           bne:d    cc=3, *14   ; -> 0x0ad422",
+      "000ad414  a416           add      #0x1, r6",
+      "000ad416  81e6           bandh    #0xe, r6",
+      "000ad418  9ba4d74c       ldi:20   #0xad74c, r4",
+      "000ad41c  d92f           call:d   op5=1, *606   ; -> 0x0ad67c",
+      "000ad41e  c005           ldi:8    #0x0, r5",
+      "000ad420  e004           bra      cc=0, *8   ; -> 0x0ad42a",
+      "000ad422  9116           borh     #0x1, r6",
+      "000ad424  9ba4d430       ldi:20   #0xad430, r4",
+      "000ad428  d129           call     op5=0, *594   ; -> 0x0ad67c"
+    ],
+    "call_ad016": [
+      "000ad010  1f40           int      #0x40",
+      "000ad012  144d           st       r4, r13   ; [r4] <- r13",
+      "000ad014  c014           ldi:8    #0x1, r4",
+      "000ad016  d9f8           call:d   op5=1, *1008   ; -> 0x0ad408",
+      "000ad018  c035           ldi:8    #0x3, r5",
+      "000ad01a  9ba6d212       ldi:20   #0xad212, r6",
+      "000ad01e  c034           ldi:8    #0x3, r4",
+      "000ad020  dab6           call:d   op5=1, *1388   ; -> 0x0ad58e"
+    ],
+    "install": [
+      "000ad67c  9b36f040       ldi:20   #0x3f040, r6",
+      "000ad680  9b000057       ldi:20   #0x57, r0",
+      "000ad684  80d0           bandl    #0xd, r0",
+      "000ad686  8070           bandl    #0x7, r0",
+      "000ad688  9b000056       ldi:20   #0x56, r0",
+      "000ad68c  8030           bandl    #0x3, r0",
+      "000ad68e  9b000057       ldi:20   #0x57, r0",
+      "000ad692  81e0           bandh    #0xe, r0",
+      "000ad694  a805           cmp      #0x0, r5",
+      "000ad696  e228           beq      cc=2, *80   ; -> 0x0ad6e8",
+      "000ad698  a804           cmp      #0x0, r4",
+      "000ad69a  e201           beq      cc=2, *2   ; -> 0x0ad69e",
+      "000ad69c  1464           st       r6, r4   ; [r6] <- r4",
+      "000ad69e  9b000057       ldi:20   #0x57, r0",
+      "000ad6a2  80b0           bandl    #0xb, r0",
+      "000ad6a4  a815           cmp      #0x1, r5",
+      "000ad6a6  e207           beq      cc=2, *14   ; -> 0x0ad6b6",
+      "000ad6a8  a825           cmp      #0x2, r5",
+      "000ad6aa  e20a           beq      cc=2, *20   ; -> 0x0ad6c0",
+      "000ad6ac  a835           cmp      #0x3, r5",
+      "000ad6ae  e20d           beq      cc=2, *26   ; -> 0x0ad6ca",
+      "000ad6b0  a845           cmp      #0x4, r5",
+      "000ad6b2  e210           beq      cc=2, *32   ; -> 0x0ad6d4",
+      "000ad6b4  e013           bra      cc=0, *38   ; -> 0x0ad6dc",
+      "000ad6b6  9b0004e1       ldi:20   #0x4e1, r0",
+      "000ad6ba  8b0d           mov      r0, r13",
+      "000ad6bc  1928           dmovh    #80",
+      "000ad6be  e00e           bra      cc=0, *28   ; -> 0x0ad6dc",
+      "000ad6c0  9b001869       ldi:20   #0x1869, r0",
+      "000ad6c4  8b0d           mov      r0, r13",
+      "000ad6c6  1928           dmovh    #80",
+      "000ad6c8  e009           bra      cc=0, *18   ; -> 0x0ad6dc",
+      "000ad6ca  9b0061a7       ldi:20   #0x61a7, r0",
+      "000ad6ce  8b0d           mov      r0, r13",
+      "000ad6d0  1928           dmovh    #80",
+      "000ad6d2  e004           bra      cc=0, *8   ; -> 0x0ad6dc",
+      "000ad6d4  9b00c34f       ldi:20   #0xc34f, r0",
+      "000ad6d8  8b0d           mov      r0, r13",
+      "000ad6da  1928           dmovh    #80",
+      "000ad6dc  9b000057       ldi:20   #0x57, r0",
+      "000ad6e0  9080           borl     #0x8, r0",
+      "000ad6e2  9020           borl     #0x2, r0",
+      "000ad6e4  9010           borl     #0x1, r0",
+      "000ad6e6  e002           bra      cc=0, *4   ; -> 0x0ad6ec",
+      "000ad6e8  c000           ldi:8    #0x0, r0",
+      "000ad6ea  1460           st       r6, r0   ; [r6] <- r0",
+      "000ad6ec  9720           ret      ",
+      "000ad6ee  9b000057       ldi:20   #0x57, r0",
+      "000ad6f2  80d0           bandl    #0xd, r0",
+      "000ad6f4  8070           bandl    #0x7, r0",
+      "000ad6f6  c000           ldi:8    #0x0, r0",
+      "000ad6f8  9b3cf040       ldi:20   #0x3f040, r12"
+    ],
+    "callback": [
+      "000adf6e  9b4058d9       ldi:20   #0x458d9, r0",
+      "000adf72  89e0           btsth    #0xe, r0",
+      "000adf74  e328           bne      cc=3, *80   ; -> 0x0adfc6",
+      "000adf76  9b30f2bc       ldi:20   #0x3f2bc, r0",
+      "000adf7a  9120           borh     #0x2, r0",
+      "000adf7c  9b30f0ea       ldi:20   #0x3f0ea, r0",
+      "000adf80  8820           btstl    #0x2, r0",
+      "000adf82  f31b           bne:d    cc=3, *54   ; -> 0x0adfba",
+      "000adf84  c014           ldi:8    #0x1, r4",
+      "000adf86  cfb5           ldi:8    #0xfb, r5",
+      "000adf88  9785           extsb    r5",
+      "000adf8a  cd1c           ldi:8    #0xd1, r12",
+      "000adf8c  978c           extsb    r12",
+      "000adf8e  1f40           int      #0x40",
+      "000adf90  9bbc4940       ldi:20   #0xb4940, r12",
+      "000adf94  971c           call     r12",
+      "000adf96  9ba0459e       ldi:20   #0xa459e, r0",
+      "000adf9a  9b3cf1ac       ldi:20   #0x3f1ac, r12",
+      "000adf9e  14c0           st       r12, r0   ; [r12] <- r0",
+      "000adfa0  9bac4564       ldi:20   #0xa4564, r12",
+      "000adfa4  971c           call     r12",
+      "000adfa6  8be4           mov      r14, r4",
+      "000adfa8  a5c4           add2     #-4, r4",
+      "000adfaa  c015           ldi:8    #0x1, r5",
+      "000adfac  c046           ldi:8    #0x4, r6",
+      "000adfae  c027           ldi:8    #0x2, r7",
+      "000adfb0  cd2c           ldi:8    #0xd2, r12",
+      "000adfb2  978c           extsb    r12",
+      "000adfb4  1f40           int      #0x40",
+      "000adfb6  144d           st       r4, r13   ; [r4] <- r13",
+      "000adfb8  c014           ldi:8    #0x1, r4",
+      "000adfba  9b054000       ldi:20   #0x4000, r5",
+      "000adfbe  cd0c           ldi:8    #0xd0, r12",
+      "000adfc0  978c           extsb    r12",
+      "000adfc2  1f40           int      #0x40",
+      "000adfc4  e05e           bra      cc=0, *188   ; -> 0x0ae082"
+    ],
+    "slot_value_refs": {
+      "0xacafe": 9,
+      "0xad430": 1,
+      "0xad4f4": 1,
+      "0xad74c": 10
+    }
+  },
+  "runs": [
+    {
+      "label": "r220_window",
+      "phase": "spi",
+      "error": null,
+      "b_count": 395,
+      "frt_irq": [
+        "FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271"
+      ],
+      "reg_counts": {
+        "0x80b78": 78,
+        "0x80b92": 78,
+        "0xad430": 0
+      },
+      "stw_vals": [
+        "0x0",
+        "0xacafe",
+        "0xad430",
+        "0xad4f4"
+      ],
+      "stw_total": 583,
+      "stw_sample": [
+        {
+          "addr": "0x3f040",
+          "new": "0x0",
+          "pc": "0x80518",
+          "steps": 9802
+        },
+        {
+          "addr": "0x3f040",
+          "new": "0xacafe",
+          "pc": "0xad69c",
+          "steps": 2826507259
+        },
+        {
+          "addr": "0x3f040",
+          "new": "0x0",
+          "pc": "0xad6ea",
+          "steps": 2853640437
+        },
+        {
+          "addr": "0x3f040",
+          "new": "0xad430",
+          "pc": "0xad69c",
+          "steps": 2853640925
+        },
+        {
+          "addr": "0x3f040",
+          "new": "0x0",
+          "pc": "0xad6ea",
+          "steps": 2853678872
+        },
+        {
+          "addr": "0x3f040",
+          "new": "0xad430",
+          "pc": "0xad69c",
+          "steps": 2855967805
+        },
+        {
+          "addr": "0x3f040",
+          "new": "0xad430",
+          "pc": "0xad69c",
+          "steps": 2855967961
+        },
+        {
+          "addr": "0x3f040",
+          "new": "0xad430",
+          "pc": "0xad69c",
+          "steps": 2855968117
+        }
+      ],
+      "windows": {
+        "0x0": {
+          "windows": 254,
+          "isr_inside": 0
+        },
+        "0xacafe": {
+          "windows": 16,
+          "isr_inside": 74
+        },
+        "0xad430": {
+          "windows": 234,
+          "isr_inside": 0
+        },
+        "0xad4f4": {
+          "windows": 4,
+          "isr_inside": 4
+        }
+      },
+      "isr_targets": [
+        "0xacafe",
+        "0xad4f4"
+      ]
+    },
+    {
+      "label": "r220_reg",
+      "phase": "spi",
+      "error": null,
+      "b_count": 395,
+      "frt_irq": [
+        "FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271"
+      ],
+      "reg_counts": {
+        "0xad016": 12,
+        "0xadf72": 0,
+        "0xadfc2": 0
+      },
+      "stw_vals": [
+        "0x0",
+        "0x1",
+        "0x10",
+        "0x11",
+        "0x4"
+      ],
+      "stw_total": 252,
+      "stw_sample": [
+        {
+          "addr": "0x458d8",
+          "new": "0x0",
+          "pc": "0x80518",
+          "steps": 43272
+        },
+        {
+          "addr": "0x458dc",
+          "new": "0x0",
+          "pc": "0x80518",
+          "steps": 43277
+        },
+        {
+          "addr": "0x458d9",
+          "new": "0x0",
+          "pc": "0xad772",
+          "steps": 2825557864
+        },
+        {
+          "addr": "0x458d9",
+          "new": "0x4",
+          "pc": "0xad78a",
+          "steps": 2825557876
+        },
+        {
+          "addr": "0x458d9",
+          "new": "0x4",
+          "pc": "0xad862",
+          "steps": 2929547108
+        },
+        {
+          "addr": "0x458dc",
+          "new": "0x0",
+          "pc": "0xadab6",
+          "steps": 2929547328
+        },
+        {
+          "addr": "0x458dc",
+          "new": "0x0",
+          "pc": "0xadab8",
+          "steps": 2929547329
+        },
+        {
+          "addr": "0x458db",
+          "new": "0x10",
+          "pc": "0xadae8",
+          "steps": 2929547338
+        }
+      ],
+      "windows": {},
+      "isr_targets": []
+    },
+    {
+      "label": "r220_off",
+      "phase": "spi",
+      "error": null,
+      "b_count": 175,
+      "frt_irq": [],
+      "reg_counts": {
+        "0x80b92": 9,
+        "0xad430": 0,
+        "0xadfc2": 0
+      },
+      "stw_vals": [
+        "0x0",
+        "0xacafe",
+        "0xad430",
+        "0xad4f4"
+      ],
+      "stw_total": 318,
+      "stw_sample": [
+        {
+          "addr": "0x3f040",
+          "new": "0x0",
+          "pc": "0x80518",
+          "steps": 9802
+        },
+        {
+          "addr": "0x3f040",
+          "new": "0xacafe",
+          "pc": "0xad69c",
+          "steps": 2831356589
+        },
+        {
+          "addr": "0x3f040",
+          "new": "0x0",
+          "pc": "0xad6ea",
+          "steps": 2858763169
+        },
+        {
+          "addr": "0x3f040",
+          "new": "0xad430",
+          "pc": "0xad69c",
+          "steps": 2858763970
+        },
+        {
+          "addr": "0x3f040",
+          "new": "0x0",
+          "pc": "0xad6ea",
+          "steps": 2858798576
+        },
+        {
+          "addr": "0x3f040",
+          "new": "0xad430",
+          "pc": "0xad69c",
+          "steps": 2861202743
+        },
+        {
+          "addr": "0x3f040",
+          "new": "0xad430",
+          "pc": "0xad69c",
+          "steps": 2861202899
+        },
+        {
+          "addr": "0x3f040",
+          "new": "0xad430",
+          "pc": "0xad69c",
+          "steps": 2861203055
+        }
+      ],
+      "windows": {},
+      "isr_targets": []
+    }
+  ],
+  "checks": [
+    {
+      "name": "静态 S0：A 镜像线性解码 233072 条（与 R129/R209/R216/R217/R219 同口径）",
+      "ok": true,
+      "detail": "{'n': 233072}"
+    },
+    {
+      "name": "静态 S1：A 向量 `0x19 → 0x080B78`，ICR `[0x449]=0x1A` 使能（冷/热两份初始化）；ISR 经共享槽 `[0x3F040]` 双重间接派发 `call r0`",
+      "ok": true,
+      "detail": "{'vec19': '0x80b78', 'icr19': ['00080236  c1a0           ldi:8    #0x1a, r0', '00080238  9b0c0448       ldi:20   #0x448, r12', '0008023c  16c0           stb      r12, r0   ; [r12] <- r0', '0008023e  9b0c0449       ldi:20   #0x449, r12', '00080242  16c0           stb      r12, r0   ; [r12] <- r0', '00080244  c120           ldi:8    #0x12, r0', '000f824c  c1a0           ldi:8    #0x1a, r0', '000f824e  9b0c0448       ldi:20   #0x448, r12', '000f8252  16c0           stb      r12, r0   ; [r12] <- r0', '000f8254  9b0c0449       ldi:20   #0x449, r12', '000f8258  16c0           stb      r12, r0   ; [r12] <- r0', '000f825a  c120           ldi:8    #0x12, r0'], 'isr': ['00080b78  8eff           stm0     {r0,r1,r2,r3,r4,r5,r6,r7}', '00080b7a  8f0c           stm1     {r10,r11}', '00080b7c  1784           st       dr4', '00080b7e  1785           st       dr5', '00080b80  1781           st       dr1', '00080b82  9b34f040       ldi:20   #0x3f040, r4', '00080b86  9b000057       ldi:20   #0x57, r0', '00080b8a  80b0           bandl    #0xb, r0', '00080b8c  0440           ld       r4, r0   ; r0 <- [r4]', '00080b8e  a800           cmp      #0x0, r0', '00080b90  e203           beq      cc=2, *6   ; -> 0x080b98', '00080b92  0440           ld       r4, r0   ; r0 <- [r4]', '00080b94  9710           call     r0', '00080b96  e001           bra      cc=0, *2   ; -> 0x080b9a', '00080b98  d3ce           call     op5=0, *1948   ; -> 0x081336']}"
+    },
+    {
+      "name": "静态 S2：`0xADFC2` 位于回调 `0xAD430`；`0xAD016` 以 `r4=1` 调 `0xAD408`（r4≠2 → `0xAD430`，r4==2 → 空桩 `0xAD74C`）， `0xAD67C` 将 r4 写入 `[0x3F040]`，r5=0 时 `0xAD6EA` 清槽",
+      "ok": true,
+      "detail": "{'call_ad016': ['000ad010  1f40           int      #0x40', '000ad012  144d           st       r4, r13   ; [r4] <- r13', '000ad014  c014           ldi:8    #0x1, r4', '000ad016  d9f8           call:d   op5=1, *1008   ; -> 0x0ad408', '000ad018  c035           ldi:8    #0x3, r5', '000ad01a  9ba6d212       ldi:20   #0xad212, r6', '000ad01e  c034           ldi:8    #0x3, r4', '000ad020  dab6           call:d   op5=1, *1388   ; -> 0x0ad58e'], 'reg': ['000ad418  9ba4d74c       ldi:20   #0xad74c, r4', '000ad424  9ba4d430       ldi:20   #0xad430, r4'], 'install': ['000ad67c  9b36f040       ldi:20   #0x3f040, r6', '000ad69c  1464           st       r6, r4   ; [r6] <- r4', '000ad6ea  1460           st       r6, r0   ; [r6] <- r0', '000ad6f8  9b3cf040       ldi:20   #0x3f040, r12']}"
+    },
+    {
+      "name": "静态 S3（精确化 R219）：`0xAD430` 内 `0xADF72 btsth #0xE,r0`（掩码 `0xE0`）判 `[0x458D9].bits5..7`；`sel==0` 后 `0xADF7C` 以常量 `r0=0x3F0EA` 覆盖，`0xADF80 btstl #0x2,r0` 恒真并 `0xADF82 bne:d → 0xADFBA`，**跳过** `0xADFB4 wai_flg(4,0x4,2)` 直达 `0xADFC2 set_flg(1,0x4000)`（r4=1、r5=0x4000、r12=0xD0）",
+      "ok": true,
+      "detail": "{'cb': ['000adf6e  9b4058d9       ldi:20   #0x458d9, r0', '000adf72  89e0           btsth    #0xe, r0', '000adf74  e328           bne      cc=3, *80   ; -> 0x0adfc6', '000adf76  9b30f2bc       ldi:20   #0x3f2bc, r0', '000adf7a  9120           borh     #0x2, r0', '000adf7c  9b30f0ea       ldi:20   #0x3f0ea, r0', '000adf80  8820           btstl    #0x2, r0', '000adf82  f31b           bne:d    cc=3, *54   ; -> 0x0adfba', '000adf84  c014           ldi:8    #0x1, r4', '000adf86  cfb5           ldi:8    #0xfb, r5', '000adf88  9785           extsb    r5', '000adf8a  cd1c           ldi:8    #0xd1, r12', '000adf8c  978c           extsb    r12', '000adf8e  1f40           int      #0x40', '000adf90  9bbc4940       ldi:20   #0xb4940, r12', '000adf94  971c           call     r12', '000adf96  9ba0459e       ldi:20   #0xa459e, r0', '000adf9a  9b3cf1ac       ldi:20   #0x3f1ac, r12', '000adf9e  14c0           st       r12, r0   ; [r12] <- r0', '000adfa0  9bac4564       ldi:20   #0xa4564, r12', '000adfa4  971c           call     r12', '000adfa6  8be4           mov      r14, r4', '000adfa8  a5c4           add2     #-4, r4', '000adfaa  c015           ldi:8    #0x1, r5', '000adfac  c046           ldi:8    #0x4, r6', '000adfae  c027           ldi:8    #0x2, r7', '000adfb0  cd2c           ldi:8    #0xd2, r12', '000adfb2  978c           extsb    r12', '000adfb4  1f40           int      #0x40', '000adfb6  144d           st       r4, r13   ; [r4] <- r13', '000adfb8  c014           ldi:8    #0x1, r4', '000adfba  9b054000       ldi:20   #0x4000, r5', '000adfbe  cd0c           ldi:8    #0xd0, r12', '000adfc0  978c           extsb    r12', '000adfc2  1f40           int      #0x40', '000adfc4  e05e           bra      cc=0, *188   ; -> 0x0ae082'], 'sel_gate': [False, True, True], 'const_gate': [True, False]}"
+    },
+    {
+      "name": "静态 S4：`[0x3F040]` 候选回调全镜像立即数引用分布 `0xACAFE`=9、`0xAD4F4`=1、`0xAD430`=1、`0xAD74C`=10（空桩）",
+      "ok": true,
+      "detail": "{'0xacafe': 9, '0xad430': 1, '0xad4f4': 1, '0xad74c': 10}"
+    },
+    {
+      "name": "动态 D1：三组全部 phase=spi / error=None，40 s 两组自然触发 FRT_BE vec 0x3E",
+      "ok": true,
+      "detail": "[{'label': 'r220_window', 'phase': 'spi', 'error': None, 'b_count': 395, 'frt': ['FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271']}, {'label': 'r220_reg', 'phase': 'spi', 'error': None, 'b_count': 395, 'frt': ['FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271']}, {'label': 'r220_off', 'phase': 'spi', 'error': None, 'b_count': 175, 'frt': []}]"
+    },
+    {
+      "name": "动态 D2：vec `0x19` ISR `0x080B78` 与 `0x080B92 call r0` 自然命中 78 次，目标 r0 仅 `{0xACAFE,0xAD4F4}`；`0xAD430` 恒 0 命中",
+      "ok": true,
+      "detail": "{'counts': {'0x80b78': 78, '0x80b92': 78, '0xad430': 0}, 'targets': ['0xacafe', '0xad4f4']}"
+    },
+    {
+      "name": "动态 D3：`[0x3F040]` 全量槽写仅取 `{0,0xACAFE,0xAD430,0xAD4F4}`；窗口交叉统计证 `0xAD430` 安装窗口内 vec `0x19` 命中恒 0，全部 78 次ISR 落在 `0xACAFE`(74)/`0xAD4F4`(4) 窗口",
+      "ok": true,
+      "detail": "{'windows': {'0x0': {'windows': 254, 'isr_inside': 0}, '0xacafe': {'windows': 16, 'isr_inside': 74}, '0xad430': {'windows': 234, 'isr_inside': 0}, '0xad4f4': {'windows': 4, 'isr_inside': 4}}, 'stw_total': 583, 'total_isr': 78}"
+    },
+    {
+      "name": "动态 D4：回调安装点 `0xAD016` 自然运行 >0 次，`[0x458D9]` 取 `0x4`（R213 `sel=0`，`0xADF72` 门自然放行且常量地址跳过 wai_flg），但 `0xADFC2` 仍 0 命中",
+      "ok": true,
+      "detail": "{'counts': {'0xad016': 12, '0xadf72': 0, '0xadfc2': 0}, '458d8_vals': ['0x0', '0x1', '0x10', '0x11', '0x4']}"
+    },
+    {
+      "name": "动态 D5：5 s 全默认关对照 vec `0x19` 自然触发、`0xAD430` 与 `0xADFC2` 仍全 0（与诊断模型无关）",
+      "ok": true,
+      "detail": "{'off_counts': {'0x80b92': 9, '0xad430': 0, '0xadfc2': 0}, 'slot_vals': ['0x0', '0xacafe', '0xad430', '0xad4f4']}"
+    }
+  ],
+  "pass": 10,
+  "total": 10,
+  "info": [
+    {
+      "key": "boundary",
+      "detail": "0xADFC2 阻塞不在 `0xADFB4 wai_flg(4,0x4,2)`（常量地址 `0x3F0EA` 恒跳过），而在回调 `0xAD430` 从未于 vec `0x19` 共享槽 `[0x3F040]` 的触发窗口内安装；vec `0x19` 真机源 与 `0xAD430` 窗口调度条件仍未定，P1 仍 OPEN。"
+    }
+  ]
+}
