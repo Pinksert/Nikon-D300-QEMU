@@ -331,3 +331,13 @@ qemu-system-fr -M d300-b -bios data/B3000111.bin \
 # boot stub 验收
 bash tools/parity_boot.sh
 ```
+
+## 附：并行闸门调参变量补充（R170–R171 并行池优化后补登）
+
+以下环境变量均被 `qemu-fr/tools/gate_all.sh` 读取，`audit_boundaries.py` 将其归入 tooling（非设备模型）：
+
+| 变量 | 默认值 | 作用 |
+| --- | --- | --- |
+| `GATE_LPT` | `1` | 并行池（`GATE_JOBS > 1`）下按 `GATE_LPT_ORDER` 将已知慢维度提前优先派发（LPT 启发式，减少尾部拖尾）；`GATE_LPT=0` 恢复原 `JOBS` 列表顺序 |
+| `GATE_LPT_ORDER` | 内置 10 个慢维度逗号分隔名 | 自定义 LPT 优先派发顺序（逗号分隔的维度名称子串），未列出的维度排在后面按原顺序运行 |
+| `GATE_BASE_HASH` | 空（脚本内部自动计算） | `GATE_CACHE=1` 时的共享基础哈希种子：正常由脚本根据 QEMU 二进制、`data/*.bin`、全部 `tools/*.py`/`*.sh`、`emu/frbox/*.py` 与排序后的 `D300_*` 环境变量计算；仅在外部预计算缓存键时显式覆盖（覆盖后脚本内自动哈希逻辑不执行，属高级调试入口） |

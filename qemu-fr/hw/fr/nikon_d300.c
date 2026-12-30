@@ -939,6 +939,188 @@ static void d300_add_dev700(MachineState *machine, CPUArchState *env)
 }
 
 /*
+ * R185：B 侧低页 0x48..0x4F 最小事件源替身（默认关 D300_B_TICK48=1）。
+ *
+ * 固件一手实证锚点（B3000111.bin，详见 results/analysis/r185_b_tick48_vec18_model.md）：
+ *   - 内核早期初始化 0x040450..0x040460：
+ *       [0x448] = 0x12（vec 0x18 的 ICR08 级别）；
+ *       [0x48]  = 0x80E8（0x04045C dmovh dir9=0x24，半字直接页 0x48）；
+ *       [0x4E]  = 0x1B  （0x040460 dmovh dir9=0x27，半字直接页 0x4E）。
+ *   - vec 0x18 ISR 0x04046E..0x04048E：
+ *       0x040478 ldi:8 #0x1A,r13 + 0x04047A dmovh dir9=0x27 → 写 [0x4E]=0x1A
+ *       （清 bit0、保留 bit1/bit3/bit4）后 call 0x040A44（tick 计数与延时队列）。
+ *       ⚠️ R180 报告曾把该条 dmovh 写成“无 MMIO 应答”，dir9*2=0x4E 实为 MMIO 写。
+ *   - 共享 helper：0x4049E 测字节 [0x4F]（0x4E 半字的低字节）的 0x02 掩码；
+ *     0x404AC 写 [0x4E]=0 后配置 0x40070000 块（与 R23-B dev700 链共享低字节）。
+ *
+ * 模型口径（最小替身，非真机器件定性）：
+ *   - 0x48..0x4F 共 8 字节半字/字节影子寄存器，大端，写入可读回（保证 0x4F bit1 回读）；
+ *   - 写 [0x4E] 低字节使 bit0（0x01）置位（如固件 0x1B）→ 武装/重装载周期定时器；
+ *   - ISR 应答写 0x1A 仅清 bit0、bit1/3/4 仍在 → 不拆周期定时器（由下一次周期继续投递）；
+ *   - 写 0x00 使低字节 0x1B 掩码全清（如 0x404AC）→ 停表 timer_del；
+ *   - 到期只调 fr_request_irq(vec, lvl)（默认 vec=0x18 / lvl=0x12，与 ICR08 一致；
+ *     若同时开 D300_ICU_ICR_LEVELS=1 则由 ICR 钩子动态覆盖级别），不写客户机 RAM。
+ *
+ * 明确边界（KI#191 仍 OPEN）：
+ *   - 周期由 D300_B_TICK48_PERIOD_US 显式指定（默认 5000 us，钳位 100..10000000 us），
+ *     不拿 0x80E8=33000 当已证实的频率/分频值；
+ *   - 0x48/0x4E 的真实硅器件身份、0x4049E/0x404AC 共享路径硬件关系未证，本模型不猜；
+ *   - 默认关时不建窗口，0x48..0x4F 仍是 d300-b.mmio 普通 RAM，行为逐字节不变。
+ */
+#define D300_B_TICK48_BASE  0x000048
+#define D300_B_TICK48_SIZE  0x08
+#define D300_B_TICK48_CTRL  0x06    /* 0x4E 在窗口内的偏移（0x4E-0x48=6，低字节在 +7 即 0x4F） */
+#define D300_B_TICK48_MASK  0x1Bu   /* bit0 武装位 + bit1/3/4 保持位 */
+
+typedef struct D300BTick48State {
+    MemoryRegion iomem;
+    CPUArchState *env;
+    uint8_t regs[D300_B_TICK48_SIZE];
+    uint8_t vec;
+    uint8_t level;
+    bool armed;
+    bool log_all;
+    int64_t period_ns;
+    QEMUTimer *timer;
+    uint64_t ticks;
+    uint32_t writes;
+} D300BTick48State;
+
+static void b_tick48_timer_cb(void *opaque)
+{
+    D300BTick48State *s = opaque;
+
+    if (!s->armed || !s->env) {
+        return;
+    }
+    s->ticks++;
+    fr_request_irq(s->env, s->vec, s->level);
+    timer_mod(s->timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + s->period_ns);
+    if (s->log_all && (s->ticks <= 5 || (s->ticks % 500) == 0)) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-B-TICK48: tick #%llu → vec=0x%02X lvl=0x%02X\n",
+                      (unsigned long long)s->ticks, s->vec, s->level);
+    }
+}
+
+static uint64_t b_tick48_read(void *opaque, hwaddr off, unsigned size)
+{
+    D300BTick48State *s = opaque;
+    uint64_t v = 0;
+    unsigned i;
+
+    if (off + size > D300_B_TICK48_SIZE) {
+        return 0;
+    }
+    for (i = 0; i < size; i++) {
+        v = (v << 8) | s->regs[off + i];
+    }
+    if (s->log_all && s->ticks <= 5) {
+        qemu_log_mask(LOG_UNIMP, "FR-B-TICK48: read off=0x%X size=%u -> 0x%llx\n",
+                      (unsigned)off, size, (unsigned long long)v);
+    }
+    return v;
+}
+
+static void b_tick48_write(void *opaque, hwaddr off, uint64_t val, unsigned size)
+{
+    D300BTick48State *s = opaque;
+    uint8_t lo;
+    unsigned i;
+
+    if (off + size > D300_B_TICK48_SIZE) {
+        return;
+    }
+    s->writes++;
+    for (i = 0; i < size; i++) {
+        s->regs[off + i] = (uint8_t)((val >> (8 * (size - 1 - i))) & 0xFF);
+    }
+    if (off > D300_B_TICK48_CTRL + 1 || off + size <= D300_B_TICK48_CTRL + 1) {
+        return;
+    }
+    lo = s->regs[D300_B_TICK48_CTRL + 1];
+    if (lo & 0x01u) {
+        s->armed = true;
+        timer_mod(s->timer,
+                  qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + s->period_ns);
+        if (s->log_all) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-B-TICK48: arm ctrl_lo=0x%02X period=%" PRId64 "us\n",
+                          lo, (int64_t)(s->period_ns / 1000));
+        }
+    } else if ((lo & D300_B_TICK48_MASK) == 0 && s->armed) {
+        s->armed = false;
+        timer_del(s->timer);
+        if (s->log_all) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-B-TICK48: stop ctrl_lo=0x%02X ticks=%llu\n",
+                          lo, (unsigned long long)s->ticks);
+        }
+    }
+}
+
+static const MemoryRegionOps d300_b_tick48_ops = {
+    .read = b_tick48_read,
+    .write = b_tick48_write,
+    .endianness = DEVICE_BIG_ENDIAN,
+    .valid = { .min_access_size = 1, .max_access_size = 2 },
+    .impl = { .min_access_size = 1, .max_access_size = 2 },
+};
+
+static void d300_b_tick48_reset(void *opaque)
+{
+    D300BTick48State *s = opaque;
+
+    timer_del(s->timer);
+    memset(s->regs, 0, sizeof(s->regs));
+    s->armed = false;
+    s->ticks = 0;
+    s->writes = 0;
+}
+
+static void d300_add_b_tick48(MachineState *machine, CPUArchState *env)
+{
+    D300BTick48State *s = g_new0(D300BTick48State, 1);
+    const char *v;
+    int64_t us = 5000;
+
+    s->env = env;
+    s->vec = 0x18;
+    s->level = 0x12;
+    v = getenv("D300_B_TICK48_VEC");
+    if (v && *v) {
+        s->vec = (uint8_t)strtoul(v, NULL, 0);
+    }
+    v = getenv("D300_B_TICK48_LVL");
+    if (v && *v) {
+        s->level = (uint8_t)strtoul(v, NULL, 0);
+    }
+    v = getenv("D300_B_TICK48_PERIOD_US");
+    if (v && *v) {
+        us = strtoll(v, NULL, 0);
+    }
+    if (us < 100) {
+        us = 100;
+    }
+    if (us > 10000000) {
+        us = 10000000;
+    }
+    s->period_ns = us * 1000LL;
+    s->log_all = d300_env_on("D300_B_TICK48_LOG");
+    s->timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, b_tick48_timer_cb, s);
+
+    memory_region_init_io(&s->iomem, NULL, &d300_b_tick48_ops, s,
+                          "d300-b.tick48", D300_B_TICK48_SIZE);
+    memory_region_add_subregion_overlap(get_system_memory(), D300_B_TICK48_BASE,
+                                        &s->iomem, 3);
+    qemu_register_reset(d300_b_tick48_reset, s);
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-B-TICK48: 0x48..0x4F 最小替身已建模（vec=0x%02X lvl=0x%02X "
+                  "period=%" PRId64 "us，周期为模型参数非真机标定）\n",
+                  s->vec, s->level, (int64_t)(s->period_ns / 1000));
+}
+
+/*
  * 只读 ROM 区。memory_region_init_rom() 建的是"只读 RAM"：
  *   - is_ram 为真 → address_space_write_rom() 可以 memcpy 进去（灌固件用）
  *   - 客户机写入 → 落到 unassigned，-d guest_errors 会报出来
@@ -3508,6 +3690,13 @@ static void d300_b_init(MachineState *machine)
          */
         if (d300_env_on("D300_B_DEV700") && cpu != NULL) {
             d300_add_dev700(machine, &cpu->env);
+        }
+        /*
+         * R185：B 侧低页 0x48..0x4F / vec 0x18 最小事件源替身，默认关。
+         * 不开时不建窗口，既有 RAM 行为不变；证据与边界见 d300_add_b_tick48 注释。
+         */
+        if (d300_env_on("D300_B_TICK48") && cpu != NULL) {
+            d300_add_b_tick48(machine, &cpu->env);
         }
         /*
          * 0x70000000 端口组（docs §63 + results/analysis/expeed_7000.md）：

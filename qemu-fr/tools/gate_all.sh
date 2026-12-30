@@ -37,7 +37,7 @@ GATE_JOBS="${GATE_JOBS:-1}"
 SKIP_SLOW="${SKIP_SLOW:-0}"
 GATE_TIER_FILTER="${GATE_TIER_FILTER:-}"
 GATE_LPT="${GATE_LPT:-1}"
-GATE_INNER_JOBS="${GATE_INNER_JOBS:-0}"
+GATE_INNER_JOBS="${GATE_INNER_JOBS:-1}"
 GATE_FAIL_FAST="${GATE_FAIL_FAST:-0}"
 GATE_CACHE="${GATE_CACHE:-0}"
 GATE_DIFF_FILTER="${GATE_DIFF_FILTER:-0}"
@@ -58,6 +58,8 @@ if [ "$GATE_CACHE" = "1" ]; then
             (
                 sha256sum "$QEMU" "$REPO_ROOT"/data/*.bin 2>/dev/null || true
                 find "$PWD/tools" -type f \( -name '*.py' -o -name '*.sh' \) -print0 2>/dev/null \
+                    | sort -z | xargs -0 -r sha256sum 2>/dev/null || true
+                find "$REPO_ROOT/emu" -maxdepth 1 -type f -name '*.py' -print0 2>/dev/null \
                     | sort -z | xargs -0 -r sha256sum 2>/dev/null || true
                 find "$REPO_ROOT/emu/frbox" -maxdepth 1 -type f -name '*.py' -print0 2>/dev/null \
                     | sort -z | xargs -0 -r sha256sum 2>/dev/null || true
@@ -140,7 +142,10 @@ _exec_job() {
         : > "$RESULT_DIR/fail_fast"
     fi
     if [ "$status" = "PASS" ] && [ -n "$key" ]; then
-        printf '%s\n' "$name" > "$cache_file"
+        # 原子写入：避免并发实例共享 CACHE_DIR 时读者看到半个文件
+        if printf '%s\n' "$name" > "$cache_file.$$" 2>/dev/null; then
+            mv -f "$cache_file.$$" "$cache_file"
+        fi
     fi
     printf '%s\t%s\t%s\t%d\t%d\n' "$status" "$tier" "$name" "$rc" "$elapsed" > "$meta_file"
     printf '%s' "$last" > "$out_file"
@@ -309,16 +314,6 @@ flush_jobs() {
 run() { run_spec 0 "$1" 0 "${@:2}"; }
 run_slow() { run_spec 0 "$1" 1 "${@:2}"; }
 run_serial() { run_spec 1 "$1" 0 "${@:2}"; }
-# 全局 qemu-system-fr 进程数敏感维度：GATE_JOBS=1 时与原脚本逐行同序执行；
-# 并行时改走串行尾组，避免其它 gate 维度的 QEMU 子进程触发假失败。
-# 因为 flush_jobs 按 JOB_IDX 顺序打印，总账输出顺序与串行基线完全一致。
-run_guard() {
-    if [ "$GATE_JOBS" -le 1 ]; then
-        run "$@"
-    else
-        run_spec 2 "$1" 0 "${@:2}"
-    fi
-}
 
 skip() {
     TOTAL=$((TOTAL+1))

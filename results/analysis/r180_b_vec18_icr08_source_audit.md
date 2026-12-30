@@ -1,5 +1,15 @@
 # Round 180（P1 §1）：B 侧 vec `0x18` / ICR08 自然硬件源静态审计与 tick 开关对照
 
+> **勘误（R185，2026-12-30）**：本报告原稿两处表述有误，以 R185 复核为准——
+> ① §1/§2/S2 称 ISR `0x04047A dmovh dir9=0x27`「无 MMIO 应答」不成立：`dmovh` 直接页地址
+> 为 `dir9*2 = 0x4E`，前一条 `0x040478` 置 `r13=0x1A`，即 ISR 写 `[0x4E]=0x1A` 做 MMIO 中断应答
+> （`docs/03-frbox.md` V54 §2/§6 早已实证）；S2 条件表达式本身只检查指令字段故仍成立，但文字结论有误。
+> ② 本轮漏引既有周期 `vec 0x18` 设施：Python Oracle 侧 V54 已有 `emu/frbox/dev_tick18.py`
+> （`enable_auto_tick18`），QEMU `target/fr` 另有按指令数门控的 `-global fr-cpu.tick-every=N`
+> （`HELPER(fr_tick)`，默认关）；QEMU B 侧真正缺的是由固件 MMIO 写 `0x48/0x4E` 驱动、默认关且不依赖
+> CF/SER50 的外设窗口模型。该缺口已由 R185 默认关模型 `D300_B_TICK48` 补齐（9 PASS / 0 FAIL），
+> 详见 [`r185_b_tick48_vec18_model.md`](r185_b_tick48_vec18_model.md)；KI#191 真机器件身份/频率仍 OPEN。
+
 ## 1. 选点与结论摘要
 
 承接 P1 断点总览首行 `B 内核 tick → cmd 0x09`（R148 诊断底座）。本轮回答

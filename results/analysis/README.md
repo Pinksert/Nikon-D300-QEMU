@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-30） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 337 篇（含本 README；专题报告 336 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 339 篇（含本 README；专题报告 338 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r183_*` 子目录） | 238 个目录 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r185_*` 子目录） | 239 个目录（磁盘口径，含少量未跟踪本地目录） |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 337 篇报告，含本 README）
+## 主题索引（全部 339 篇报告，含本 README）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -698,7 +698,9 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r176_flag6_80_clear_rearm_pulse.md](r176_flag6_80_clear_rearm_pulse.md) | 10 PASS / 0 FAIL | P1 §1 纠正 `clr_flg` 保留掩码语义（`flg & clrptn`），`0xAC942 clr_flg(6,0xFFFFFF7F)` 清 `flag6 0x80` 保留 bit12 且为唯一清除者；全镜像 `0x80` 置位 2 处/清除 1 处，`0x1000` 置位 4 处/清除 3 处；动态证 `0xAC942`/`0xAA160` 清除→重武装脉冲顺序随调度波动，三处 `0x1000` 清除者 0 命中（P1 §1） |
 | [r177_flag6_mode_word_pulse.md](r177_flag6_mode_word_pulse.md) | 8 PASS / 0 FAIL | P1 §1 用 RealOS flag6 控制块模式字 `0x45C90` 单运行非扰动 stw + reglog 闭合脉冲时序：内核写点 `0xFED42`(OR 置位)/`0xFEDD6`(clr_flg 保留掩码)/`0xFEE48`&`0xFEEA4`(TA_CLR 整体清零)，bit7 置位 `0x200→0x280` 晚于全部清零写且长窗无清除；补充 R176「唯一清除者」口径（P1 §1） |
 | [r178_flag6_80_vs_flag7_2000_task4_gate.md](r178_flag6_80_vs_flag7_2000_task4_gate.md) | 9 PASS / 0 FAIL | P1 §1 `stw 0x45C90 len=0x28` 单运行覆盖 flag6/7/8 模式字：纯底座 `flag6 0x80` 长窗为 1 而 `flag7 0x2000` 全窗 0，`0x8EB7A` 阻塞、`0x8C562` 0 命中；R159 注入下 `flag7 0x2000` 8 次连带 `flag6 0x80` 重武装与 `0x8C562` 8 次 → 第一自然阻塞收敛为安装后 UART1 RX 后续字节自然源（P1 §1） |
-| [r180_b_vec18_icr08_source_audit.md](r180_b_vec18_icr08_source_audit.md) | 9 PASS / 0 FAIL | P1 §1 B 侧 vec `0x18`/ICR08 自然源审计：全镜像 `[0x448]=0x12` 唯一写者 `0x040456`，ISR `0x04046E→0x040A44` 无 MMIO 应答且为软件 tick 计数器；QEMU B 模型仅默认关 `D300_TIMER_TICK` 合成，缺口属模型缺口（需一手 FR60 低页定时器依据）（P1 §1） |
+| [r180_b_vec18_icr08_source_audit.md](r180_b_vec18_icr08_source_audit.md) | 9 PASS / 0 FAIL | P1 §1 B 侧 vec `0x18`/ICR08 自然源审计：全镜像 `[0x448]=0x12` 唯一写者 `0x040456`，ISR 含写 `[0x4E]=0x1A` 应答（R185 勘误）并调软件 tick `0x040A44`；QEMU B 模型原仅默认关 `D300_TIMER_TICK` 合成，缺口属模型缺口（R185 已补 `D300_B_TICK48` 默认关窗口模型；真机身份/频率 KI#191 仍 OPEN）（P1 §1） |
 | [`r181_flag6_80_same_run_rearm.md`](r181_flag6_80_same_run_rearm.md) | 11 PASS / 0 FAIL | P1 §1 新增默认关 `fr-cpu.reglog-on-pc2` 双 PC 同运行采样：4/4 运行 `0xAC942` 先于 `0xAA160`（Δ 0.13–1.07M 步），内核 `0xFEDD6/0xFEEA4` 保留掩码清位与 `0xFED42 0x200→0x280→0x1280` 重武装写序列与 R177/R178 互证；反事实仅单 PC 时 `0xAA160` 0 命中，默认关 5 s 零输出（P1 §1） |
 | [r182_a_560_bit3_vec25_gate.md](r182_a_560_bit3_vec25_gate.md) | 8 PASS / 0 FAIL | P1 §1 `[0x560]` 位语义与 vec `0x25` 门收窄：全镜像 `#0x560` 仅 5 处引用，`0xA93AE` 先清 bit4 再以 `btstl #8`(mask `0x08`=bit3) 为门才置 bit7 与 `flag4 0x400`；三处直接写无 bit3/bit4 置位，动态仅开机 `0xA822E` 写 `0x80`、vec25 0 命中 → 缺口收敛为外部/硬件置位源（P1 §1） |
 | [r183_writer1_flag10_4400_or_wait.md](r183_writer1_flag10_4400_or_wait.md) | 9 PASS / 0 FAIL | P1 §1 纠正 R153「三个 flag10 `0x4400` 投递分支」误判：全镜像 5 处并列 `wai_flg(10,0x4400,2)` 等待者，RealOS `mode=2` 为 OR 等待；双 PC 采样 + `0x45CD0` stw 证 `0xAF648 0x4000` 3/3 自然满足（~97M 步）、`0xAF7B6 0x0400` 为清零后互斥第二窗，从无两 bit 共现，writer1 缺口收敛至 `[0x44C92]` bit7 / `[0x3F3FE]` bit1（P1 §1） |
+| [r185_b_tick48_vec18_model.md](r185_b_tick48_vec18_model.md) | 9 PASS / 0 FAIL | P1 §1 B 侧低页 `0x48..0x4F` 默认关周期事件源模型 `D300_B_TICK48`（固件写 `0x1B` 武装、ISR `0x1A` 应答不拆周期、写 `0` 停表、带复位）；勘误 R180 MMIO 应答与既有 `dev_tick18`/`tick-every` 遗漏；不开 `D300_TIMER_TICK`/`D300_CF` 即驱动 ISR/64 位 tick 计数/`cmd09`（周期为模型参数，KI#191 仍 OPEN，P1 §1） |
+| [code_review_r185_all.md](code_review_r185_all.md) | 审查报告（0 FAIL 基线保持） | Round 185 全代码静态与针对性审查：494 `.py` 编译 0 失败、130/130 `.sh` `bash -n`、C 危险函数 0 命中、`-Werror` 构建、`probe_reset_devices.py` 26/26 PASS；修复 `audit_boundaries.py` 跨盘 `--json` 崩溃、补登 `D300_GDB_TIMEOUT`/GATE 旋钮文档、加固 `GATE_CACHE`（`emu/*.py` 哈希+原子写入）等 |

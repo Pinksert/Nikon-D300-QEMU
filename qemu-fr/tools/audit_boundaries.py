@@ -100,7 +100,11 @@ def _iter_files(root, exts):
 
 
 def _rel(path):
-    return os.path.relpath(path, REPO).replace(os.sep, "/")
+    try:
+        return os.path.relpath(path, REPO).replace(os.sep, "/")
+    except ValueError:
+        # Windows 跨盘符路径（仓库与 --json 不在同一盘符）无法 relpath
+        return os.path.abspath(path).replace(os.sep, "/")
 
 
 def _scope_of(name):

@@ -765,7 +765,7 @@ def build_html(entries, pages_doc):
   var lang = detectLang();
 
   function fmt(s, params) {
-    return String(s).replace(/\{(\w+)\}/g, function (m, k) {
+    return String(s).replace(/\\{(\\w+)\\}/g, function (m, k) {
       return Object.prototype.hasOwnProperty.call(params, k) ? String(params[k]) : m;
     });
   }
