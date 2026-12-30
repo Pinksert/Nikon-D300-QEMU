@@ -336,3 +336,15 @@
 - **静态**：`nikon_d300.c` 保存 `uart0` 指针，`uart0 && d300_env_on("D300_A_UART0_IRQ")` 绑定 `rx_vec=0x1Bu`/`rx_lvl=1u`/500000 ns `rx_timer`；`d300_a_uart_ops` `.valid={1,2}` + `DEVICE_BIG_ENDIAN`，BGR 合并与 `dr_off=7` RDR 弹出兼容 `dmovh #100`/`#102`；vec `0x1B`→`0x080BD4` 按 `[0x3F048]` 派发，当前开机回调 `0x88A96` 读 `[0x66]` 写 `[0x3F110]`，握手 ISR `0x89B60` 需 `0x899A0` 装入。
 - **动态**：`probe_r229_uart0_irq_vec1b_external_ss_closure.py` **8 PASS / 0 FAIL**（3 组 20 s）：无注入零影响；外部 `"SS"` 注入触发 `raise RX IRQ vec=0x1b lvl=1`（cnt=2/1）与 `受理中断 vec=0x1B`→`0x080BD4` 各 2 次，但 `[0x3F048]` 仅 `{0,0x88A96}`、`0x899A0`/`0x89B60` 全 0。
 - **结论/边界**：IRQ 接线已补齐，握手未打通的根因是 `0x899A0` 装配链未自然到达、槽未被 `0x89B60` 占据；不外推上游、不伪造槽值/flag/IRQ，P1 仍 OPEN，未跑全量 `gate_all.sh`。见 [`r229_uart0_irq_vec1b_external_ss_closure.md`](../results/analysis/r229_uart0_irq_vec1b_external_ss_closure.md)。
+
+## Round 230（2026-12-30，P1 §1 `0xAD112` 分派索引 `[0x41A5E]` 写者闭包与 UART3 RX 帧直连）
+- **选点**：承接 R223 明确留下的「追 `[0x41A5E]` 自然写者与 `0xACC9C` 上游请求来源」，与 R226/R229 UART3 收帧链联立；不改 C/H、不新增器件模型或环境变量。
+- **静态**：`emu/fr_emu.py` 全镜像 233,072 条解码 + 基本块常量回溯，`[0x41A5E]` 恰 4 处 `stb` 写者 `0xACC4E`(0)/`0xACED8`(0)/`0xACEE6`(`[0x41A5D]`)/`0xACEEE`(`[0x41A5C]`)，无 `dmov*`/位操作；`[0x41A5D]` 唯一写者 `0xACE90` 经 `0xACE86 ldi:20 #0x41952,r12`+`0xACE8A ldub` 直取 UART3 RX 缓冲 byte0（R226 `0x0AD2A8`/`0xAD2B0`）；`0xE6908` 表 k=7/8/9 的 12 个 idx 集合与 R223 一致。
+- **动态**：`probe_r230_41a5e_idx_writer_closure.py` **14 PASS / 0 FAIL**（40 s × 4 + 5 s 全默认关）：`stw 0x41A5B..0x41A64` 见 `[0x41A5E]` 自然写入 27 笔全部来自静态 4 写者（活跃 3 处），非零值 `{1,2,5,7,9,11,16,18,41,69}` 与 `stw 0x41952` 帧首字节集合逐项一致；`0xAD112` 11 次分派 `(idx,k,fn)` 与 `0xE6908`/同运行最近 stw 写入逐次一致，`k∈{0,1,2,3,4,18,19}`，`k=7/8/9` 0 次；`0x819D2`/`0x880FA`/`0x89A5C` 全 0，5 s 全默认关对照一致。
+- **结论/边界**：排除「索引字节无固件写者/与 UART3 RX 帧脱钩」与 R25 旧口径「写者仅 `0x0ACC4E/0x0ACED8`」；自然帧命令字节当前不含 k=7/8/9 对应索引，Task2 开机回调与 4 处 `sta_tsk(2,0)` 仍未自然到达，P1 仍 OPEN；未伪造 idx/IRQ/flag/parser 输入，未跑全量 `gate_all.sh`。见 [`r230_41a5e_idx_writer_closure.md`](../results/analysis/r230_41a5e_idx_writer_closure.md)。
+
+## Round 231（2026-12-30，P1 §1 A UART0 槽 `[0x3F048]` 三节点自锁闭环）
+- **选点**：承接 R229，闭合 `0x899A0`/`0x8982C` 两条槽装配链为何从未自然运行。
+- **静态**：`[0x3FE6A].bit5` 唯一置位 `0x89BCA`（∈`0x89B60`）→ `0x89836` 门控 `0x89858` 装 `0x89BEA`；`0x89BEA` 含 `[0x3FE6A].bit3` 唯一置位 `0x89DB8` 与 `[0x3F5CC]='G'` 唯一写者 `0x89732`（∈callee `0x89724`），经 `0x89E20`/`0x89E2E` 放行 `0x899A0` 装 `0x89B60`；`0x89DC8` 0 处直接引用。
+- **动态**：`probe_r231_uart0_slot_selflock_3fe6a_closure.py` **6 PASS / 0 FAIL**（40 s×2+5 s 默认关+20 s 外部 `"SS"`）：三 PC 组全 0，`[0x3F5CC]` 仅开机 0、`[0x3FE6A]` 恒 0，正对照 `[0x3F5D0]` 由 `0x89E5E` 0→0x11；外部 `"SS"` 触发 vec `0x1B` 2 次但 `0x89BCA`/`0x89DB8` 仍 0、`[0x3F048]` 仍 `{0,0x88a96}`。
+- **结论/边界**：`[0x88A96]` 占槽与 `[0x3FE6A]` 清零态构成三节点自锁；真机如何率先打破该环未证，不伪造槽值/flag/IRQ，P1 仍 OPEN，未跑全量 `gate_all.sh`。见 [`r231_uart0_slot_selflock_3fe6a_closure.md`](../results/analysis/r231_uart0_slot_selflock_3fe6a_closure.md)。

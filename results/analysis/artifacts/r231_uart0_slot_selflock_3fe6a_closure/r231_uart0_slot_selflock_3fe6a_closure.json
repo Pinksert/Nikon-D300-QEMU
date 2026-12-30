@@ -1,0 +1,413 @@
+{
+  "round": 231,
+  "checks": [
+    {
+      "name": "静态 S0：`0x899A0`（装 `0x89B60` 入 `[0x3F048]`）全镜像唯一调用 `0x89E2E`（∈`0x89DC8`）；`0x89DC8` 0 处直接分支/立即数/任务表引用；双门为 `[0x3F5CC]=='G'` 与 `[0x3FE6A].bit3`",
+      "ok": true,
+      "detail": "{'refs_899a0': [('0x89e2e', 'call', 'rel')], 'refs_89dc8': []}"
+    },
+    {
+      "name": "静态 S1：`[0x3FE6A].bit5` 唯一置位 `0x89BCA borh #0x2`（∈`0x89B60`）→ `0x89836 btsth #0x2,r8` 门控 `0x89858` 装 `0x89BEA`；`[0x3FE6A].bit3` 唯一置位 `0x89DB8 borl #0x8` 与 `[0x3F5CC]='G'` 唯一写者 `0x89732` 均在 `0x89BEA` 内",
+      "ok": true,
+      "detail": "{'bit3_set': [{'addr_ld': '0x89db4', 'op_pc': '0x89db8', 'op': 'borl', 'mask': '0x8'}], 'bit5_set': [{'addr_ld': '0x89bc6', 'op_pc': '0x89bca', 'op': 'borh', 'mask': '0x20'}]}"
+    },
+    {
+      "name": "静态 S2：`_selflock_gate` 非恒真真值表，仅 `(bit5=1, bit3=1, [0x3F5CC]=0x47)` 放行 `0x899A0`/`0x89B60`",
+      "ok": true,
+      "detail": "[('自锁（全 0）', {'install_89bea': False, 'call_899a0': False, 'install_89b60': False}), ('仅 bit5', {'install_89bea': True, 'call_899a0': False, 'install_89b60': False}), (\"bit5+bit3+非'G'\", {'install_89bea': True, 'call_899a0': False, 'install_89b60': False}), (\"bit5+bit3+'G'\", {'install_89bea': True, 'call_899a0': True, 'install_89b60': True})]"
+    },
+    {
+      "name": "动态 D1：三组均 `phase=spi`/`error=None`；`0x89DC8`/`0x89E2E`/`0x899A0` 与 `0x89B60`/`0x89BEA`/`0x8982C` 全 0；`[0x3F5CC]` 仅开机写 0、`[0x3FE6A]` 全窗口仅 `{0x0}`",
+      "ok": true,
+      "detail": "{'chain': {'0x89dc8': 0, '0x89e2e': 0, '0x899a0': 0}, 'flags': {'0x89b60': 0, '0x89bea': 0, '0x8982c': 0}, 'cc': {'vals': ['0x0'], 'pcs': {'0x80518': 1}}, 'fe68': {'vals': ['0x0'], 'pcs': {'0x80518': 1}}}"
+    },
+    {
+      "name": "动态 D2：正对照 `[0x3F5D0]` 自然递增 0→0x11（`0x89E5E` 17 次），证采样窗口有效而 `[0x3F5CC]` 确无 `'G'` 写入",
+      "ok": true,
+      "detail": "{'d0': {'vals': ['0x0', '0x1', '0x10', '0x11', '0x2', '0x3', '0x4', '0x5', '0x6', '0x7', '0x8', '0x9', '0xa', '0xb', '0xc', '0xd', '0xe', '0xf'], 'pcs': {'0x80518': 1, '0x89e5e': 17, '0x89e6a': 1}}, 'cc': {'vals': ['0x0'], 'pcs': {'0x80518': 1}}}"
+    },
+    {
+      "name": "动态 D3：R229 外部 `\"SS\"` 注入对照下 vec `0x1B` 受理 2 次，但 bit5/bit3 唯一置位点 `0x89BCA`/`0x89DB8` 仍 0、`[0x3F048]` 仍 `{0,0x88A96}` → 自锁闭环未被外部 `\"SS\"` 打破",
+      "ok": true,
+      "detail": "{'ss': {'label': 'r231_ss', 'phase': 'spi', 'error': None, 'b_count': 321, 'vec1b_accepts': 2, 'reg_counts': {'0x80bd4': 2, '0x89bca': 0, '0x89db8': 0}, 'slot_vals': ['0x0', '0x88a96']}}"
+    }
+  ],
+  "info": [
+    {
+      "key": "boundary",
+      "detail": "`[0x3F048]` 由 `0x88A96` 开机回调占据，与 `[0x3FE6A]` 的 bit5/bit3 唯一置位点构成三节点自锁；真机如何率先打破该环（首个 `0x89B60` 或 `0x89BEA` 装入条件）仍未证，P1 仍 OPEN。"
+    }
+  ],
+  "static": {
+    "refs": {
+      "0x899a0": [
+        [
+          "0x89e2e",
+          "call",
+          "rel"
+        ]
+      ],
+      "0x89dc8": [],
+      "0x89bea": [
+        [
+          "0x89850",
+          "ldi:20",
+          "i20"
+        ]
+      ],
+      "0x89b60": [
+        [
+          "0x89a0a",
+          "ldi:20",
+          "i20"
+        ]
+      ],
+      "0x3f048": [
+        [
+          "0x80bdc",
+          "ldi:20",
+          "i20"
+        ],
+        [
+          "0x883b8",
+          "ldi:20",
+          "i20"
+        ],
+        [
+          "0x8842c",
+          "ldi:20",
+          "i20"
+        ],
+        [
+          "0x88a86",
+          "ldi:20",
+          "i20"
+        ],
+        [
+          "0x897a8",
+          "ldi:20",
+          "i20"
+        ],
+        [
+          "0x89854",
+          "ldi:20",
+          "i20"
+        ],
+        [
+          "0x89a0e",
+          "ldi:20",
+          "i20"
+        ]
+      ]
+    },
+    "flags_bit_ops": [
+      {
+        "addr_ld": "0x88418",
+        "op_pc": "0x8841c",
+        "op": "bandh",
+        "mask": "0x30"
+      },
+      {
+        "addr_ld": "0x89832",
+        "op_pc": "0x89836",
+        "op": "btsth",
+        "mask": "0x20"
+      },
+      {
+        "addr_ld": "0x898ce",
+        "op_pc": "0x898d2",
+        "op": "btsth",
+        "mask": "0x20"
+      },
+      {
+        "addr_ld": "0x89bc6",
+        "op_pc": "0x89bca",
+        "op": "borh",
+        "mask": "0x20"
+      },
+      {
+        "addr_ld": "0x89db4",
+        "op_pc": "0x89db8",
+        "op": "borl",
+        "mask": "0x8"
+      },
+      {
+        "addr_ld": "0x89f02",
+        "op_pc": "0x89f06",
+        "op": "borl",
+        "mask": "0x1"
+      },
+      {
+        "addr_ld": "0x8a5c4",
+        "op_pc": "0x8a5c8",
+        "op": "borl",
+        "mask": "0x1"
+      },
+      {
+        "addr_ld": "0x8a5d0",
+        "op_pc": "0x8a5d4",
+        "op": "borl",
+        "mask": "0x1"
+      },
+      {
+        "addr_ld": "0x8a794",
+        "op_pc": "0x8a798",
+        "op": "borl",
+        "mask": "0x1"
+      },
+      {
+        "addr_ld": "0x8a82e",
+        "op_pc": "0x8a832",
+        "op": "borl",
+        "mask": "0x1"
+      },
+      {
+        "addr_ld": "0x8a892",
+        "op_pc": "0x8a896",
+        "op": "borl",
+        "mask": "0x1"
+      },
+      {
+        "addr_ld": "0x8ac72",
+        "op_pc": "0x8ac76",
+        "op": "borl",
+        "mask": "0x1"
+      },
+      {
+        "addr_ld": "0x8ad96",
+        "op_pc": "0x8ad9a",
+        "op": "borl",
+        "mask": "0x1"
+      },
+      {
+        "addr_ld": "0x8adc4",
+        "op_pc": "0x8adc8",
+        "op": "borl",
+        "mask": "0x1"
+      },
+      {
+        "addr_ld": "0x8ae20",
+        "op_pc": "0x8ae24",
+        "op": "borl",
+        "mask": "0x1"
+      },
+      {
+        "addr_ld": "0x8afba",
+        "op_pc": "0x8afbe",
+        "op": "borl",
+        "mask": "0x1"
+      },
+      {
+        "addr_ld": "0x8b02e",
+        "op_pc": "0x8b032",
+        "op": "borl",
+        "mask": "0x1"
+      },
+      {
+        "addr_ld": "0x8b036",
+        "op_pc": "0x8b03a",
+        "op": "borl",
+        "mask": "0x1"
+      },
+      {
+        "addr_ld": "0x8b082",
+        "op_pc": "0x8b086",
+        "op": "borl",
+        "mask": "0x1"
+      },
+      {
+        "addr_ld": "0x8b0ba",
+        "op_pc": "0x8b0be",
+        "op": "borl",
+        "mask": "0x1"
+      },
+      {
+        "addr_ld": "0x8b120",
+        "op_pc": "0x8b124",
+        "op": "btsth",
+        "mask": "0x20"
+      },
+      {
+        "addr_ld": "0x8b180",
+        "op_pc": "0x8b184",
+        "op": "borl",
+        "mask": "0x1"
+      },
+      {
+        "addr_ld": "0x8b190",
+        "op_pc": "0x8b194",
+        "op": "btsth",
+        "mask": "0x20"
+      },
+      {
+        "addr_ld": "0x8b20c",
+        "op_pc": "0x8b210",
+        "op": "borl",
+        "mask": "0x1"
+      }
+    ],
+    "bit3_set": [
+      {
+        "addr_ld": "0x89db4",
+        "op_pc": "0x89db8",
+        "op": "borl",
+        "mask": "0x8"
+      }
+    ],
+    "bit5_set": [
+      {
+        "addr_ld": "0x89bc6",
+        "op_pc": "0x89bca",
+        "op": "borh",
+        "mask": "0x20"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "label": "r231_chain",
+      "phase": "spi",
+      "error": null,
+      "b_count": 331,
+      "reg_counts": {
+        "0x89dc8": 0,
+        "0x89e2e": 0,
+        "0x899a0": 0
+      },
+      "by_addr": {
+        "0x3f5cc": {
+          "vals": [
+            "0x0"
+          ],
+          "pcs": {
+            "0x80518": 1
+          }
+        },
+        "0x3f5d0": {
+          "vals": [
+            "0x0",
+            "0x1",
+            "0x10",
+            "0x11",
+            "0x2",
+            "0x3",
+            "0x4",
+            "0x5",
+            "0x6",
+            "0x7",
+            "0x8",
+            "0x9",
+            "0xa",
+            "0xb",
+            "0xc",
+            "0xd",
+            "0xe",
+            "0xf"
+          ],
+          "pcs": {
+            "0x80518": 1,
+            "0x89e5e": 17,
+            "0x89e6a": 1
+          }
+        },
+        "0x3f5d3": {
+          "vals": [
+            "0x8"
+          ],
+          "pcs": {
+            "0x89e66": 1
+          }
+        }
+      }
+    },
+    {
+      "label": "r231_flags",
+      "phase": "spi",
+      "error": null,
+      "b_count": 395,
+      "reg_counts": {
+        "0x89b60": 0,
+        "0x89bea": 0,
+        "0x8982c": 0
+      },
+      "by_addr": {
+        "0x3fe68": {
+          "vals": [
+            "0x0"
+          ],
+          "pcs": {
+            "0x80518": 1
+          }
+        },
+        "0x3fe6c": {
+          "vals": [
+            "0x0"
+          ],
+          "pcs": {
+            "0x80518": 1
+          }
+        }
+      }
+    },
+    {
+      "label": "r231_off",
+      "phase": "spi",
+      "error": null,
+      "b_count": 128,
+      "reg_counts": {
+        "0x89dc8": 0,
+        "0x89e2e": 0,
+        "0x899a0": 0
+      },
+      "by_addr": {
+        "0x3f5cc": {
+          "vals": [
+            "0x0"
+          ],
+          "pcs": {
+            "0x80518": 1
+          }
+        },
+        "0x3f5d0": {
+          "vals": [
+            "0x0",
+            "0x1",
+            "0x2",
+            "0x3",
+            "0x4",
+            "0x5",
+            "0x6",
+            "0x7",
+            "0x8",
+            "0x9",
+            "0xa",
+            "0xb",
+            "0xc",
+            "0xd",
+            "0xe"
+          ],
+          "pcs": {
+            "0x80518": 1,
+            "0x89e5e": 14
+          }
+        }
+      }
+    }
+  ],
+  "ss": {
+    "label": "r231_ss",
+    "phase": "spi",
+    "error": null,
+    "b_count": 321,
+    "vec1b_accepts": 2,
+    "reg_counts": {
+      "0x80bd4": 2,
+      "0x89bca": 0,
+      "0x89db8": 0
+    },
+    "slot_vals": [
+      "0x0",
+      "0x88a96"
+    ]
+  }
+}
