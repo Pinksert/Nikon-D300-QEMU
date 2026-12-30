@@ -20,11 +20,22 @@
  * 默认 0。本模型不伪造板级信号源：运行期没有引脚跳变时不会触发任何中断，只提供
  * 未来接入真实外设/板级引脚驱动的寄存器语义底座；selftest 内通过 pin-set 接口验证逻辑。
  *
- * D300_A_EXTINT_SELFTEST=1：设备级自检，经真实 MMIO 读写函数重放 12 条手册/固件样例，
+ * D300_A_EXTINT_SELFTEST=1：设备级自检，经真实 MMIO 读写函数重放 17 条手册/固件样例，
  * 输出 FR-EXTINT-TEST 行后复位，不影响客户机。
+ *
+ * D300_A_EXTINT_DRV=1（默认关，须配 D300_A_EXTINT=1）：显式外部 INT 引脚方波驱动器。
+ * 由虚拟时钟 QEMUTimer 按半周期 D300_A_EXTINT_DRV_HALF_US（默认 1000us，钳位 1..1000000）
+ * 对 D300_A_EXTINT_DRV_MASK（默认 0x08=INT3）指定的 int_pins 位做电平翻转，每次翻转只
+ * 调用设备内 d300_extint_set_int_pins() 走真实 ELVR0 边沿/电平检测、EIRR0 锁存、ENIR0
+ * 使能门控与 fr_request_irq/fr_cancel_irq 同步——不直接调用 fr_request_irq 注入中断，
+ * 因此固件关闭 ENIR0 或切换边沿极性时行为与物理引脚一致。START_MS（默认 0）为首沿延迟
+ * （首沿发生在 START_MS + HALF_US 处），MAX（默认 0 不限）为最大半周期边沿数；
+ * D300_A_EXTINT_DRV_P6_MASK（默认 0）可选同步翻转 ext_pins6 外部采样位（不影响 PDR 输出锁存）。
+ * 仅诊断激励，未设置时不创建定时器、路径逐字节零改动。
  */
 #include "qemu/osdep.h"
 #include "qemu/log.h"
+#include "qemu/timer.h"
 #include "qemu/module.h"
 #include "exec/address-spaces.h"
 #include "sysemu/reset.h"
@@ -80,6 +91,16 @@ struct D300ExtInt {
     uint8_t init_int_pins;
     uint8_t irq_asserted;  /* EIRR0 & ENIR0 currently delivered to CPU */
     bool log_on;
+
+    /* Default-off external INT pin square-wave driver (D300_A_EXTINT_DRV) */
+    QEMUTimer *drv_timer;
+    bool drv_on;
+    uint8_t drv_mask;
+    uint8_t drv_p6_mask;
+    uint64_t drv_half_ns;
+    uint64_t drv_start_ns;
+    uint64_t drv_max;
+    uint64_t drv_edges;
 };
 
 /* Pure function: PDR read view, bitwise mux of PDR output latch vs external pin. */
@@ -185,6 +206,54 @@ static void d300_extint_set_int_pins(D300ExtInt *s, uint8_t pins)
     }
 }
 
+/* Pure function: next driven pin byte (toggle masked bits, hold unmasked at init level). */
+static uint8_t d300_extint_drv_next_pins(uint8_t cur, uint8_t init, uint8_t mask)
+{
+    return (uint8_t)(((cur ^ mask) & mask) | (init & (uint8_t)~mask));
+}
+
+static void d300_extint_drv_tick_cb(void *opaque)
+{
+    D300ExtInt *s = opaque;
+    uint8_t next;
+
+    if (!s->drv_on || s->drv_timer == NULL) {
+        return;
+    }
+    if (s->drv_max != 0 && s->drv_edges >= s->drv_max) {
+        return;
+    }
+    next = d300_extint_drv_next_pins(s->int_pins, s->init_int_pins, s->drv_mask);
+    s->drv_edges++;
+    if (s->drv_p6_mask != 0u) {
+        s->ext_pins6 = d300_extint_drv_next_pins(s->ext_pins6, s->init_pins6,
+                                                 s->drv_p6_mask);
+    }
+    /* Route every edge through the real EIRR0/ELVR0/ENIR0 state machine only. */
+    d300_extint_set_int_pins(s, next);
+    if (s->log_on && (s->drv_edges <= 5u || (s->drv_edges % 500u) == 0u)) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-EXTINT-DRV: edge=%llu int_pins=0x%02x eirr=0x%02x "
+                      "enir=0x%02x ext_pins6=0x%02x\n",
+                      (unsigned long long)s->drv_edges, s->int_pins, s->eirr0,
+                      s->enir0, s->ext_pins6);
+    }
+    if (s->drv_max == 0 || s->drv_edges < s->drv_max) {
+        timer_mod(s->drv_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) +
+                  s->drv_half_ns);
+    }
+}
+
+static void d300_extint_drv_schedule_initial(D300ExtInt *s)
+{
+    if (!s->drv_on || s->drv_timer == NULL) {
+        return;
+    }
+    s->drv_edges = 0;
+    timer_mod(s->drv_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) +
+              s->drv_start_ns + s->drv_half_ns);
+}
+
 static void d300_extint_reset_regs(D300ExtInt *s)
 {
     if (s->irq_asserted != 0u && s->env != NULL) {
@@ -214,7 +283,11 @@ static void d300_extint_reset(void *opaque)
 {
     D300ExtInt *s = opaque;
 
+    if (s->drv_timer != NULL) {
+        timer_del(s->drv_timer);
+    }
     d300_extint_reset_regs(s);
+    d300_extint_drv_schedule_initial(s);
 }
 
 static uint64_t d300_extint_int_read(void *opaque, hwaddr off, unsigned size)
@@ -532,6 +605,14 @@ void d300_add_extint(MachineState *machine, CPUArchState *env)
     const char *p6s = getenv("D300_A_EXTINT_P6");
     const char *ints = getenv("D300_A_EXTINT_INT");
     const char *pbs = getenv("D300_A_EXTINT_PB");
+    const char *mstr = getenv("D300_A_EXTINT_DRV_MASK");
+    const char *p6m = getenv("D300_A_EXTINT_DRV_P6_MASK");
+    const char *hus = getenv("D300_A_EXTINT_DRV_HALF_US");
+    const char *sms = getenv("D300_A_EXTINT_DRV_START_MS");
+    const char *dmax = getenv("D300_A_EXTINT_DRV_MAX");
+    unsigned long long half_us = 1000ULL;
+    unsigned long long start_ms = 0ULL;
+    unsigned long long max_edges = 0ULL;
     int i;
 
     s->env = env;
@@ -603,5 +684,45 @@ void d300_add_extint(MachineState *machine, CPUArchState *env)
 
     if (d300_env_on("D300_A_EXTINT_SELFTEST")) {
         d300_extint_selftest(s);
+    }
+
+    /* Optional default-off pin square-wave driver: created only after selftest. */
+    s->drv_on = d300_env_on("D300_A_EXTINT_DRV");
+    if (s->drv_on) {
+        s->drv_mask = (mstr && mstr[0]) ?
+            (uint8_t)(strtoul(mstr, NULL, 0) & 0xFFu) : 0x08u;
+        s->drv_p6_mask = (p6m && p6m[0]) ?
+            (uint8_t)(strtoul(p6m, NULL, 0) & 0xFFu) : 0u;
+        if (hus && hus[0]) {
+            half_us = strtoull(hus, NULL, 10);
+        }
+        if (half_us < 1ULL) {
+            half_us = 1ULL;
+        } else if (half_us > 1000000ULL) {
+            half_us = 1000000ULL;
+        }
+        if (sms && sms[0]) {
+            start_ms = strtoull(sms, NULL, 10);
+        }
+        if (start_ms > 600000ULL) {
+            start_ms = 600000ULL;
+        }
+        if (dmax && dmax[0]) {
+            max_edges = strtoull(dmax, NULL, 10);
+        }
+        s->drv_half_ns = (uint64_t)half_us * 1000ULL;
+        s->drv_start_ns = (uint64_t)start_ms * 1000000ULL;
+        s->drv_max = (uint64_t)max_edges;
+        s->drv_edges = 0;
+        s->drv_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL,
+                                    d300_extint_drv_tick_cb, s);
+        d300_extint_drv_schedule_initial(s);
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-EXTINT-DRV: start mask=0x%02x p6_mask=0x%02x "
+                      "half_us=%llu start_ms=%llu max=%llu\n",
+                      s->drv_mask, s->drv_p6_mask,
+                      (unsigned long long)half_us,
+                      (unsigned long long)start_ms,
+                      (unsigned long long)max_edges);
     }
 }

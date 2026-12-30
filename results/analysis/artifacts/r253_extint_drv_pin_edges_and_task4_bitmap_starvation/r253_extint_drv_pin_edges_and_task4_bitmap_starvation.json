@@ -1,0 +1,1210 @@
+{
+  "round": 253,
+  "probe": "probe_r253_extint_drv_pin_edges_and_task4_bitmap_starvation.py",
+  "pass": 14,
+  "fail": 0,
+  "total": 14,
+  "checks": [
+    {
+      "name": "静态 S1：C 驱动回调只经 set_int_pins 走 EIRR0/ENIR0/ELVR0（无直接 fr_request_irq），复位先停表重调度，定时器在 SELFTEST 之后创建且 DRV 关闭不建",
+      "ok": true,
+      "detail": {
+        "tick_calls_set_pins": true,
+        "tick_has_fr_request_irq": false,
+        "drv_created_after_selftest": true
+      }
+    },
+    {
+      "name": "静态 S2：device-env-vars.md 与 .en.md 均已登记 D300_A_EXTINT_DRV 系列开关与 R253 报告链接",
+      "ok": true,
+      "detail": {
+        "zh_has": true,
+        "en_has": true
+      }
+    },
+    {
+      "name": "静态 S3：A 固件 picker 0xACDC0、selector 0xACEAC、清位 0xACFE6、18 调用批调度器 0x9DAAA、Task 4 调用点 0x8C542 与 wai_flg(7,0x2000) 0x8EB7A 及 INT2/INT3 向量目标全部精确匹配",
+      "ok": true,
+      "detail": {
+        "scheduler_total_calls": 18,
+        "scheduler_r12_calls": 16,
+        "vec12_tgt": "0x80a22",
+        "vec13_tgt": "0x80a54"
+      }
+    },
+    {
+      "name": "静态 S4：drv_next_pins 真值表、ELVR 四模式触发签名、picker 9 组边界/同分真值表及 cmd 选择器 65536 全输入穷举全部 0 失配且非恒真",
+      "ok": true,
+      "detail": {
+        "drv_next_vectors": 85248,
+        "drv_next_bad": 0,
+        "elvr_trigger_table": {
+          "0,0,0": 1,
+          "0,0,1": 0,
+          "0,1,0": 1,
+          "0,1,1": 0,
+          "1,0,0": 0,
+          "1,0,1": 1,
+          "1,1,0": 0,
+          "1,1,1": 1,
+          "2,0,0": 0,
+          "2,0,1": 1,
+          "2,1,0": 0,
+          "2,1,1": 0,
+          "3,0,0": 0,
+          "3,0,1": 0,
+          "3,1,0": 1,
+          "3,1,1": 0
+        },
+        "picker_tt_cases": 9,
+        "picker_tt_bad": 0,
+        "cmd_select_65536_branch_counts": {
+          "0": 177,
+          "2": 79,
+          "1": 65280
+        },
+        "cmd_select_bad": 0,
+        "rom_e6908_entry_count": 46,
+        "rom_b2_cmd0e": 20,
+        "rom_b2_cmd1f": 30
+      }
+    },
+    {
+      "name": "动态 D1：11 组 40 s bridge 运行全部 phase=spi/error=None（10 组 b_count>100，无引脚边沿且无替身的 cf_no_drv_no_standins 负对照停于 b_count<=20）；两种自检均 17/17 PASS，开 DRV 时自检行仍在驱动定时器启动行之前且自检零驱动行",
+      "ok": true,
+      "detail": {
+        "all_bridge_valid": true,
+        "t_off_n": 17,
+        "t_on_n": 17,
+        "res_on": [
+          "FR-EXTINT-TEST: RESULT PASS fails=0 total=17"
+        ],
+        "res_idx": 19,
+        "drv_line_indices_head": [
+          20
+        ]
+      }
+    },
+    {
+      "name": "动态 D2：DRV 关闭组 0 条驱动行且无 start 行；不开 LATCH/晚期字节负对照 cf_default 三目标全 0；同时关两个 vec 0x13 定时器替身且不开 DRV 时 INT3 中断 <=2 次",
+      "ok": true,
+      "detail": {
+        "cf_default": {
+          "0x81624": 0,
+          "0x89a26": 0,
+          "0x9ebe0": 0
+        },
+        "no_drv_irq13": 0,
+        "no_drv_a70": 0
+      }
+    },
+    {
+      "name": "动态 D3：关全部 vec 0x13 定时器替身后，纯 INT3 引脚方波经 EIRR0/ENIR0 模型使 vec 0x13 受理==0x80A6A 分发==0x80A70 真回调（>=400 次）且 0x80A74 空槽落哑严格 0，最晚步比 >0.95",
+      "ok": true,
+      "detail": {
+        "hu1000": {
+          "irq13": 657,
+          "a_counts": {
+            "0x80a6a": 657,
+            "0x80a70": 657,
+            "0x80a74": 0
+          },
+          "ratios": {
+            "0x80a6a": 0.99383,
+            "0x80a70": 0.99383,
+            "0x80a74": null
+          },
+          "a_tx": 656
+        },
+        "hu5000": {
+          "irq13": 1327,
+          "a_counts": {
+            "0x80a6a": 1327,
+            "0x80a70": 1327,
+            "0x80a74": 0
+          },
+          "ratios": {
+            "0x80a6a": 0.98936,
+            "0x80a70": 0.98936,
+            "0x80a74": null
+          },
+          "a_tx": 1327
+        }
+      }
+    },
+    {
+      "name": "动态 D4：同底座对照下，纯引脚驱动相比无驱动无替身组将 INT3 真回调执行数提升 >=50 倍并将 A UART3 TX 字节数从 <=10 提升到 >=400（链路复活由引脚边沿驱动，非定时器替身）",
+      "ok": true,
+      "detail": {
+        "no_drv_a70": 0,
+        "drv_a70": 1327,
+        "no_drv_atx": 0,
+        "drv_atx": 1327
+      }
+    },
+    {
+      "name": "动态 D5：驱动日志前 5 沿与逐沿 drv_next_pins 迭代一致、抽样沿严格符合奇偶闭式与非掩码位恒 0；所有 INT3 assert 行均满足 eirr&0x08 且 enir&0x08（零 ENIR 旁路）",
+      "ok": true,
+      "detail": {
+        "edges_n": 86,
+        "expected_ok": true,
+        "assert_lines_n": 552,
+        "enir_violations": 0
+      }
+    },
+    {
+      "name": "动态 D6：DRV_MASK=0x0C 下日志证明 INT2 外部引脚确实发生 0↔1 电平翻转，但固件未开 ENIR0 bit2 时 vec 0x12 受理数、INT2 包装器 0x80A22 与 flag7 写者 0x8E954 严格全 0（ENIR 通道级门控有效）",
+      "ok": true,
+      "detail": {
+        "pin2_vals_observed": [
+          0,
+          1
+        ],
+        "irq12": 0,
+        "a_counts": {
+          "0x80a22": 0,
+          "0x8e954": 0,
+          "0x80a70": 552
+        }
+      }
+    },
+    {
+      "name": "动态 D7：纯驱动高活性组同运行 A 的 UART3 TDR 写与 B CTR5C RX 排干字节 1:1（>=400 且相等），B 的 R 字节写点 0x12F77A 与 slot_idx 选定写 0x12E242 均活到 >0.95 步比（>=30 次），但 cmd 0x0E handler 0x9EBE0、cmd 0x1F handler 0x89A26 与 Task 2 入口 0x89632 仍严格为 0",
+      "ok": true,
+      "detail": {
+        "a_u3_tx": 1324,
+        "b_ctr_rx_feed": 1324,
+        "b_counts": {
+          "0x12f77a": 141,
+          "0x12e242": 140,
+          "0x12dffe": 11
+        },
+        "b_ratios": {
+          "0x12f77a": 0.97772,
+          "0x12e242": 0.97772,
+          "0x12dffe": 0.8155
+        },
+        "a_counts": {
+          "0x9ebe0": 0,
+          "0x89a26": 0,
+          "0x89632": 0
+        }
+      }
+    },
+    {
+      "name": "动态 D8：stw 证明位图 [0x3F8C6..0x3F8CF] 生产者 PC 非空但其最晚写全部早于 0.70 步比、消费清位写者含 0xACFE6、全部 10 字节末值均为 0x00，而同运行 picker 0xACDC0 活到 >0.95 步比且命中分支 0xACE1C >=5 次",
+      "ok": true,
+      "detail": {
+        "prod_pcs": [
+          "0x9db90",
+          "0x9dc8a",
+          "0x9df96",
+          "0x9e3ea",
+          "0x9e88e",
+          "0x9eae8",
+          "0x9ef88",
+          "0x9f246",
+          "0x9f96a",
+          "0x9fb8e",
+          "0x9fcea",
+          "0xa0120",
+          "0xa0e84",
+          "0xa10fe"
+        ],
+        "prod_last_max": 0.62136,
+        "consumer_last": 0.63103,
+        "all_final_zero": true,
+        "all_last_ratio_max": 0.63103,
+        "picker_ratio": 0.99984,
+        "ace1c_n": 21,
+        "t4_exit_0x8c5ec": {
+          "n": 3,
+          "last_ratio": 0.36056
+        }
+      }
+    },
+    {
+      "name": "动态 D9：生产者批调度器 0x9DAAA 每次进入均执行到首个生产者调用点 0x9DAB4（计数严格相等，入口 [0x3F8EA] 门未跳过），但 0x9DAAA 与 Task 4 调用点 0x8C542 均早停（最晚步比 <0.75）。",
+      "ok": true,
+      "detail": {
+        "counts": {
+          "0x9daaa": 4,
+          "0x9dab4": 4,
+          "0x8c542": 4
+        },
+        "ratios": {
+          "0x9daaa": 0.60795,
+          "0x9dab4": 0.60795,
+          "0x8c542": 0.60795
+        }
+      }
+    },
+    {
+      "name": "动态 D10：同一次运行内 Task 4 末代在 0x8EB7A wai_flg(7,0x2000,2) 的 syscall int 进入数比其后返回指令 0x8EB7C 执行数恰多 1（存在 1 次未返回阻塞），且 Task 4 主循环头 0x8C4A2 最晚执行步比 <0.75",
+      "ok": true,
+      "detail": {
+        "counts": {
+          "0x8eb7a": 5,
+          "0x8eb7c": 4,
+          "0x8c4a2": 5
+        },
+        "unreturned_wai_flg_7_2000": 1,
+        "ratios": {
+          "0x8eb7a": 0.60357,
+          "0x8eb7c": 0.60357,
+          "0x8c4a2": 0.60357
+        }
+      }
+    }
+  ],
+  "static": {
+    "truth_tables": {
+      "drv_next_vectors": 85248,
+      "drv_next_bad": 0,
+      "elvr_trigger_table": {
+        "0,0,0": 1,
+        "0,0,1": 0,
+        "0,1,0": 1,
+        "0,1,1": 0,
+        "1,0,0": 0,
+        "1,0,1": 1,
+        "1,1,0": 0,
+        "1,1,1": 1,
+        "2,0,0": 0,
+        "2,0,1": 1,
+        "2,1,0": 0,
+        "2,1,1": 0,
+        "3,0,0": 0,
+        "3,0,1": 0,
+        "3,1,0": 1,
+        "3,1,1": 0
+      },
+      "picker_tt_cases": 9,
+      "picker_tt_bad": 0,
+      "cmd_select_65536_branch_counts": {
+        "0": 177,
+        "2": 79,
+        "1": 65280
+      },
+      "cmd_select_bad": 0,
+      "rom_e6908_entry_count": 46,
+      "rom_b2_cmd0e": 20,
+      "rom_b2_cmd1f": 30
+    }
+  },
+  "dynamic": {
+    "selftest_off": {
+      "n_lines": 20
+    },
+    "selftest_on": {
+      "n_lines": 21
+    },
+    "runs": {
+      "cf_default": {
+        "label": "cf_default",
+        "phase": "spi",
+        "error": null,
+        "b_count": 327,
+        "amax": 4000849406,
+        "a_counts": {
+          "0x81624": 0,
+          "0x89a26": 0,
+          "0x9ebe0": 0
+        },
+        "a_ratios_max": {
+          "0x81624": null,
+          "0x89a26": null,
+          "0x9ebe0": null
+        },
+        "b_counts": {},
+        "b_ratios_max": {},
+        "a_r0_sets": {
+          "0x81624": [],
+          "0x89a26": [],
+          "0x9ebe0": []
+        },
+        "a_r4_sets": {
+          "0x81624": [],
+          "0x89a26": [],
+          "0x9ebe0": []
+        },
+        "irq13": 192,
+        "irq12": 0,
+        "irq24": 194,
+        "a_u3_tx": 187,
+        "a_u3_rx": 194,
+        "b_ctr_rx_feed": 187,
+        "drv_start_lines": [],
+        "drv_edge_lines": []
+      },
+      "drv_off_base": {
+        "label": "drv_off_base",
+        "phase": "spi",
+        "error": null,
+        "b_count": 650,
+        "amax": 13548993878,
+        "a_counts": {
+          "0xacdc0": 20,
+          "0x80a70": 496,
+          "0x80a74": 6
+        },
+        "a_ratios_max": {
+          "0xacdc0": 0.44511,
+          "0x80a70": 0.41843,
+          "0x80a74": 0.44621
+        },
+        "b_counts": {},
+        "b_ratios_max": {},
+        "a_r0_sets": {
+          "0xacdc0": [
+            0
+          ],
+          "0x80a70": [
+            707546,
+            709138
+          ],
+          "0x80a74": [
+            0
+          ]
+        },
+        "a_r4_sets": {
+          "0xacdc0": [
+            0
+          ],
+          "0x80a70": [
+            258088
+          ],
+          "0x80a74": [
+            258088
+          ]
+        },
+        "irq13": 502,
+        "irq12": 0,
+        "irq24": 502,
+        "a_u3_tx": 496,
+        "a_u3_rx": 502,
+        "b_ctr_rx_feed": 496,
+        "drv_start_lines": [],
+        "drv_edge_lines": []
+      },
+      "cf_no_drv_no_standins": {
+        "label": "cf_no_drv_no_standins",
+        "phase": "spi",
+        "error": null,
+        "b_count": 9,
+        "amax": 11234899776,
+        "a_counts": {
+          "0x80a6a": 0,
+          "0x80a70": 0,
+          "0x80a74": 0
+        },
+        "a_ratios_max": {
+          "0x80a6a": null,
+          "0x80a70": null,
+          "0x80a74": null
+        },
+        "b_counts": {},
+        "b_ratios_max": {},
+        "a_r0_sets": {
+          "0x80a6a": [],
+          "0x80a70": [],
+          "0x80a74": []
+        },
+        "a_r4_sets": {
+          "0x80a6a": [],
+          "0x80a70": [],
+          "0x80a74": []
+        },
+        "irq13": 0,
+        "irq12": 0,
+        "irq24": 8,
+        "a_u3_tx": 0,
+        "a_u3_rx": 8,
+        "b_ctr_rx_feed": 0,
+        "drv_start_lines": [],
+        "drv_edge_lines": []
+      },
+      "pure_drv_hu1000": {
+        "label": "pure_drv_hu1000",
+        "phase": "spi",
+        "error": null,
+        "b_count": 777,
+        "amax": 13784928539,
+        "a_counts": {
+          "0x80a6a": 657,
+          "0x80a70": 657,
+          "0x80a74": 0
+        },
+        "a_ratios_max": {
+          "0x80a6a": 0.99383,
+          "0x80a70": 0.99383,
+          "0x80a74": null
+        },
+        "b_counts": {},
+        "b_ratios_max": {},
+        "a_r0_sets": {
+          "0x80a6a": [
+            707546,
+            709138
+          ],
+          "0x80a70": [
+            707546,
+            709138
+          ],
+          "0x80a74": []
+        },
+        "a_r4_sets": {
+          "0x80a6a": [
+            258088
+          ],
+          "0x80a70": [
+            258088
+          ],
+          "0x80a74": []
+        },
+        "irq13": 657,
+        "irq12": 0,
+        "irq24": 662,
+        "a_u3_tx": 656,
+        "a_u3_rx": 662,
+        "b_ctr_rx_feed": 656,
+        "drv_start_lines": [
+          "FR-EXTINT-DRV: start mask=0x08 p6_mask=0x00 half_us=1000 start_ms=0 max=0"
+        ],
+        "drv_edge_lines": []
+      },
+      "pure_drv_hu5000": {
+        "label": "pure_drv_hu5000",
+        "phase": "spi",
+        "error": null,
+        "b_count": 1408,
+        "amax": 23912459024,
+        "a_counts": {
+          "0x80a6a": 1327,
+          "0x80a70": 1327,
+          "0x80a74": 0
+        },
+        "a_ratios_max": {
+          "0x80a6a": 0.98936,
+          "0x80a70": 0.98936,
+          "0x80a74": null
+        },
+        "b_counts": {},
+        "b_ratios_max": {},
+        "a_r0_sets": {
+          "0x80a6a": [
+            707546,
+            709138
+          ],
+          "0x80a70": [
+            707546,
+            709138
+          ],
+          "0x80a74": []
+        },
+        "a_r4_sets": {
+          "0x80a6a": [
+            258088
+          ],
+          "0x80a70": [
+            258088
+          ],
+          "0x80a74": []
+        },
+        "irq13": 1327,
+        "irq12": 0,
+        "irq24": 1333,
+        "a_u3_tx": 1327,
+        "a_u3_rx": 1333,
+        "b_ctr_rx_feed": 1327,
+        "drv_start_lines": [
+          "FR-EXTINT-DRV: start mask=0x08 p6_mask=0x00 half_us=5000 start_ms=0 max=0"
+        ],
+        "drv_edge_lines": []
+      },
+      "pure_drv_targets": {
+        "label": "pure_drv_targets",
+        "phase": "spi",
+        "error": null,
+        "b_count": 1505,
+        "amax": 24892495567,
+        "a_counts": {
+          "0x9ebe0": 0,
+          "0x89a26": 0,
+          "0x89632": 0
+        },
+        "a_ratios_max": {
+          "0x9ebe0": null,
+          "0x89a26": null,
+          "0x89632": null
+        },
+        "b_counts": {
+          "0x12f77a": 141,
+          "0x12e242": 140,
+          "0x12dffe": 11
+        },
+        "b_ratios_max": {
+          "0x12f77a": 0.97772,
+          "0x12e242": 0.97772,
+          "0x12dffe": 0.8155
+        },
+        "a_r0_sets": {
+          "0x9ebe0": [],
+          "0x89a26": [],
+          "0x89632": []
+        },
+        "a_r4_sets": {
+          "0x9ebe0": [],
+          "0x89a26": [],
+          "0x89632": []
+        },
+        "irq13": 1325,
+        "irq12": 0,
+        "irq24": 1330,
+        "a_u3_tx": 1324,
+        "a_u3_rx": 1330,
+        "b_ctr_rx_feed": 1324,
+        "drv_start_lines": [
+          "FR-EXTINT-DRV: start mask=0x08 p6_mask=0x00 half_us=5000 start_ms=0 max=0"
+        ],
+        "drv_edge_lines": []
+      },
+      "drv_log_verify": {
+        "label": "drv_log_verify",
+        "phase": "spi",
+        "error": null,
+        "b_count": 657,
+        "amax": 15221257031,
+        "a_counts": {
+          "0x80a6a": 552,
+          "0x80a70": 552,
+          "0x80a74": 0
+        },
+        "a_ratios_max": {
+          "0x80a6a": 0.99842,
+          "0x80a70": 0.99842,
+          "0x80a74": null
+        },
+        "b_counts": {},
+        "b_ratios_max": {},
+        "a_r0_sets": {
+          "0x80a6a": [
+            707546,
+            709138
+          ],
+          "0x80a70": [
+            707546,
+            709138
+          ],
+          "0x80a74": []
+        },
+        "a_r4_sets": {
+          "0x80a6a": [
+            258088
+          ],
+          "0x80a70": [
+            258088
+          ],
+          "0x80a74": []
+        },
+        "irq13": 552,
+        "irq12": 0,
+        "irq24": 557,
+        "a_u3_tx": 551,
+        "a_u3_rx": 557,
+        "b_ctr_rx_feed": 551,
+        "drv_start_lines": [
+          "FR-EXTINT-DRV: start mask=0x08 p6_mask=0x00 half_us=1000 start_ms=0 max=0"
+        ],
+        "drv_edge_lines": [
+          "FR-EXTINT-DRV: edge=1 int_pins=0x08 eirr=0xf7 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=2 int_pins=0x00 eirr=0xff enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=3 int_pins=0x08 eirr=0xff enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=4 int_pins=0x00 eirr=0xff enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=5 int_pins=0x08 eirr=0xff enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=1000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=1500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=2000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=2500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=3000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=3500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=4000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=4500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=5000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=5500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=6000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=6500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=7000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=7500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=8000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=8500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=9000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=9500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=10000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=10500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=11000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=11500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=12000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=12500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=13000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=13500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=14000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=14500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=15000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=15500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=16000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=16500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=17000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=17500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=18000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=18500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=19000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=19500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=20000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=20500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=21000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=21500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=22000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=22500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=23000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=23500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=24000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=24500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=25000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=25500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=26000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=26500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=27000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=27500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=28000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=28500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=29000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=29500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=30000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=30500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=31000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=31500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=32000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=32500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=33000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=33500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=34000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=34500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=35000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=35500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=36000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=36500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=37000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=37500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=38000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=38500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=39000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=39500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=40000 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=40500 int_pins=0x00 eirr=0x08 enir=0x00 ext_pins6=0x00"
+        ]
+      },
+      "drv_int2_masked": {
+        "label": "drv_int2_masked",
+        "phase": "spi",
+        "error": null,
+        "b_count": 657,
+        "amax": 14929472224,
+        "a_counts": {
+          "0x80a22": 0,
+          "0x8e954": 0,
+          "0x80a70": 552
+        },
+        "a_ratios_max": {
+          "0x80a22": null,
+          "0x8e954": null,
+          "0x80a70": 0.999
+        },
+        "b_counts": {},
+        "b_ratios_max": {},
+        "a_r0_sets": {
+          "0x80a22": [],
+          "0x8e954": [],
+          "0x80a70": [
+            707546,
+            709138
+          ]
+        },
+        "a_r4_sets": {
+          "0x80a22": [],
+          "0x8e954": [],
+          "0x80a70": [
+            258088
+          ]
+        },
+        "irq13": 552,
+        "irq12": 0,
+        "irq24": 557,
+        "a_u3_tx": 551,
+        "a_u3_rx": 557,
+        "b_ctr_rx_feed": 551,
+        "drv_start_lines": [
+          "FR-EXTINT-DRV: start mask=0x0c p6_mask=0x00 half_us=1000 start_ms=0 max=0"
+        ],
+        "drv_edge_lines": [
+          "FR-EXTINT-DRV: edge=1 int_pins=0x0c eirr=0xf3 enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=2 int_pins=0x00 eirr=0xff enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=3 int_pins=0x0c eirr=0xff enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=4 int_pins=0x00 eirr=0xff enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=5 int_pins=0x0c eirr=0xff enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=1000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=1500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=2000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=2500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=3000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=3500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=4000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=4500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=5000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=5500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=6000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=6500 int_pins=0x00 eirr=0x0c enir=0x08 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=7000 int_pins=0x00 eirr=0x0c enir=0x08 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=7500 int_pins=0x00 eirr=0x0c enir=0x08 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=8000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=8500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=9000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=9500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=10000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=10500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=11000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=11500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=12000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=12500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=13000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=13500 int_pins=0x00 eirr=0x0c enir=0x08 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=14000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=14500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=15000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=15500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=16000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=16500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=17000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=17500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=18000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=18500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=19000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=19500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=20000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=20500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=21000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=21500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=22000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=22500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=23000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=23500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=24000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=24500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=25000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=25500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=26000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=26500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=27000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=27500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=28000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=28500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=29000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=29500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=30000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=30500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=31000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=31500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=32000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=32500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=33000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=33500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=34000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=34500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=35000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=35500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=36000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=36500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=37000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=37500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=38000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=38500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=39000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=39500 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00",
+          "FR-EXTINT-DRV: edge=40000 int_pins=0x00 eirr=0x0c enir=0x00 ext_pins6=0x00"
+        ]
+      },
+      "bitmap_stw": {
+        "label": "bitmap_stw",
+        "phase": "spi",
+        "error": null,
+        "b_count": 687,
+        "amax": 13537701183,
+        "a_counts": {
+          "0xacdc0": 54,
+          "0xace1c": 21,
+          "0x8c5ec": 3
+        },
+        "a_ratios_max": {
+          "0xacdc0": 0.99984,
+          "0xace1c": 0.63102,
+          "0x8c5ec": 0.36056
+        },
+        "b_counts": {},
+        "b_ratios_max": {},
+        "a_r0_sets": {
+          "0xacdc0": [
+            0
+          ],
+          "0xace1c": [
+            10,
+            20,
+            30
+          ],
+          "0x8c5ec": [
+            288310
+          ]
+        },
+        "a_r4_sets": {
+          "0xacdc0": [
+            0
+          ],
+          "0xace1c": [
+            2,
+            3,
+            4,
+            6,
+            8,
+            12,
+            17,
+            20,
+            21,
+            22,
+            24,
+            36,
+            42,
+            44
+          ],
+          "0x8c5ec": [
+            0,
+            2,
+            288312
+          ]
+        },
+        "irq13": 583,
+        "irq12": 0,
+        "irq24": 588,
+        "a_u3_tx": 583,
+        "a_u3_rx": 588,
+        "b_ctr_rx_feed": 582,
+        "drv_start_lines": [
+          "FR-EXTINT-DRV: start mask=0x08 p6_mask=0x00 half_us=1000 start_ms=0 max=0"
+        ],
+        "drv_edge_lines": [],
+        "stw_byte_summary": {
+          "0x3f8c6": {
+            "n": 14,
+            "last_val": 0,
+            "last_ratio_overall": 0.3912,
+            "last_ratio_by_pc": {
+              "0x80518": 0.0,
+              "0xacfe6": 0.3912,
+              "0x9db90": 0.18145,
+              "0x9dc8a": 0.18145,
+              "0x9df96": 0.19509,
+              "0x9e3ea": 0.36056
+            },
+            "pcs": [
+              "0x80518",
+              "0x9db90",
+              "0x9dc8a",
+              "0x9df96",
+              "0x9e3ea",
+              "0xacfe6"
+            ]
+          },
+          "0x3f8c7": {
+            "n": 9,
+            "last_val": 0,
+            "last_ratio_overall": 0.45077,
+            "last_ratio_by_pc": {
+              "0x80518": 0.0,
+              "0xacfe6": 0.45077,
+              "0x9e88e": 0.36056,
+              "0x9eae8": 0.44745
+            },
+            "pcs": [
+              "0x80518",
+              "0x9e88e",
+              "0x9eae8",
+              "0xacfe6"
+            ]
+          },
+          "0x3f8c8": {
+            "n": 19,
+            "last_val": 0,
+            "last_ratio_overall": 0.63103,
+            "last_ratio_by_pc": {
+              "0x80518": 0.0,
+              "0x9f96a": 0.62136,
+              "0x9ef88": 0.19509,
+              "0xacfe6": 0.63103,
+              "0x9f246": 0.36056,
+              "0x9fb8e": 0.53427
+            },
+            "pcs": [
+              "0x80518",
+              "0x9ef88",
+              "0x9f246",
+              "0x9f96a",
+              "0x9fb8e",
+              "0xacfe6"
+            ]
+          },
+          "0x3f8c9": {
+            "n": 5,
+            "last_val": 0,
+            "last_ratio_overall": 0.37985,
+            "last_ratio_by_pc": {
+              "0x80518": 0.0,
+              "0x9fcea": 0.36056,
+              "0xacfe6": 0.37985
+            },
+            "pcs": [
+              "0x80518",
+              "0x9fcea",
+              "0xacfe6"
+            ]
+          },
+          "0x3f8ca": {
+            "n": 3,
+            "last_val": 0,
+            "last_ratio_overall": 0.48469,
+            "last_ratio_by_pc": {
+              "0x80518": 0.0,
+              "0xa0120": 0.36056,
+              "0xacfe6": 0.48469
+            },
+            "pcs": [
+              "0x80518",
+              "0xa0120",
+              "0xacfe6"
+            ]
+          },
+          "0x3f8cb": {
+            "n": 6,
+            "last_val": 0,
+            "last_ratio_overall": 0.49636,
+            "last_ratio_by_pc": {
+              "0x80518": 0.0,
+              "0xa10fe": 0.18145,
+              "0xacfe6": 0.49636,
+              "0xa0e84": 0.36056
+            },
+            "pcs": [
+              "0x80518",
+              "0xa0e84",
+              "0xa10fe",
+              "0xacfe6"
+            ]
+          },
+          "0x3f8cc": {
+            "n": 1,
+            "last_val": 0,
+            "last_ratio_overall": 0.0,
+            "last_ratio_by_pc": {
+              "0x80518": 0.0
+            },
+            "pcs": [
+              "0x80518"
+            ]
+          },
+          "0x3f8cd": {
+            "n": 1,
+            "last_val": 0,
+            "last_ratio_overall": 0.0,
+            "last_ratio_by_pc": {
+              "0x80518": 0.0
+            },
+            "pcs": [
+              "0x80518"
+            ]
+          },
+          "0x3f8ce": {
+            "n": 2,
+            "last_val": 0,
+            "last_ratio_overall": 0.20044,
+            "last_ratio_by_pc": {
+              "0x80518": 0.0,
+              "0xacfe6": 0.20044
+            },
+            "pcs": [
+              "0x80518",
+              "0xacfe6"
+            ]
+          },
+          "0x3f8cf": {
+            "n": 1,
+            "last_val": 0,
+            "last_ratio_overall": 0.0,
+            "last_ratio_by_pc": {
+              "0x80518": 0.0
+            },
+            "pcs": [
+              "0x80518"
+            ]
+          }
+        }
+      },
+      "sched_t4": {
+        "label": "sched_t4",
+        "phase": "spi",
+        "error": null,
+        "b_count": 692,
+        "amax": 15403945768,
+        "a_counts": {
+          "0x9daaa": 4,
+          "0x9dab4": 4,
+          "0x8c542": 4
+        },
+        "a_ratios_max": {
+          "0x9daaa": 0.60795,
+          "0x9dab4": 0.60795,
+          "0x8c542": 0.60795
+        },
+        "b_counts": {},
+        "b_ratios_max": {},
+        "a_r0_sets": {
+          "0x9daaa": [
+            288310
+          ],
+          "0x9dab4": [
+            260330
+          ],
+          "0x8c542": [
+            288310
+          ]
+        },
+        "a_r4_sets": {
+          "0x9daaa": [
+            2,
+            7
+          ],
+          "0x9dab4": [
+            2,
+            7
+          ],
+          "0x8c542": [
+            2,
+            7
+          ]
+        },
+        "irq13": 585,
+        "irq12": 0,
+        "irq24": 590,
+        "a_u3_tx": 585,
+        "a_u3_rx": 590,
+        "b_ctr_rx_feed": 585,
+        "drv_start_lines": [
+          "FR-EXTINT-DRV: start mask=0x08 p6_mask=0x00 half_us=1000 start_ms=0 max=0"
+        ],
+        "drv_edge_lines": []
+      },
+      "t4_wai7_block": {
+        "label": "t4_wai7_block",
+        "phase": "spi",
+        "error": null,
+        "b_count": 713,
+        "amax": 15295258746,
+        "a_counts": {
+          "0x8eb7a": 5,
+          "0x8eb7c": 4,
+          "0x8c4a2": 5
+        },
+        "a_ratios_max": {
+          "0x8eb7a": 0.60357,
+          "0x8eb7c": 0.60357,
+          "0x8c4a2": 0.60357
+        },
+        "b_counts": {},
+        "b_ratios_max": {},
+        "a_r0_sets": {
+          "0x8eb7a": [
+            16439
+          ],
+          "0x8eb7c": [
+            16439
+          ],
+          "0x8c4a2": [
+            288316
+          ]
+        },
+        "a_r4_sets": {
+          "0x8eb7a": [
+            288288
+          ],
+          "0x8eb7c": [
+            288288
+          ],
+          "0x8c4a2": [
+            65025,
+            65281,
+            288312
+          ]
+        },
+        "irq13": 601,
+        "irq12": 0,
+        "irq24": 607,
+        "a_u3_tx": 601,
+        "a_u3_rx": 607,
+        "b_ctr_rx_feed": 601,
+        "drv_start_lines": [
+          "FR-EXTINT-DRV: start mask=0x08 p6_mask=0x00 half_us=1000 start_ms=0 max=0"
+        ],
+        "drv_edge_lines": []
+      }
+    },
+    "drv_log_verify_parsed": {
+      "edges_n": 86,
+      "sample": [
+        [
+          1,
+          8,
+          247,
+          0
+        ],
+        [
+          2,
+          0,
+          255,
+          0
+        ],
+        [
+          3,
+          8,
+          255,
+          0
+        ],
+        [
+          4,
+          0,
+          255,
+          0
+        ],
+        [
+          5,
+          8,
+          255,
+          0
+        ],
+        [
+          500,
+          0,
+          8,
+          0
+        ]
+      ]
+    }
+  }
+}
