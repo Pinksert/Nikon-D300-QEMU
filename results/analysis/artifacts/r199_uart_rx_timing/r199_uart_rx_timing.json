@@ -1,0 +1,534 @@
+{
+  "round": 199,
+  "topic": "FR80 MB91610 UART bit-level RX virtual-clock sampling timing engine",
+  "spec": "MB91610 FR80 Hardware Manual Ch.24 §24.5.1 Fig.24-13 / §24.4.2 Table 24-6 / §24.4.4 Table 24-8 / §24.4.3 Table 24-7 / §24.4.8 BGR",
+  "pass": 23,
+  "fail": 0,
+  "static": {
+    "selftest_vectors": 10
+  },
+  "dynamic": {
+    "selftest": {
+      "test_count": 10,
+      "tests": [
+        {
+          "tag": "8n1_0x55_1m",
+          "smr": 0,
+          "escr": 0,
+          "data": 85,
+          "bit_ns": 1000,
+          "nbits": 10,
+          "sample0": 500,
+          "last": 9500,
+          "frame_ns": 10000,
+          "data_out": 85,
+          "err": 0,
+          "expect_bits": 10,
+          "expect_sample0": 500,
+          "expect_last": 9500,
+          "expect_data": 85,
+          "expect_err": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "8n1_0xff_3125ns",
+          "smr": 0,
+          "escr": 0,
+          "data": 255,
+          "bit_ns": 3125,
+          "nbits": 10,
+          "sample0": 1562,
+          "last": 29687,
+          "frame_ns": 31250,
+          "data_out": 255,
+          "err": 0,
+          "expect_bits": 10,
+          "expect_sample0": 1562,
+          "expect_last": 29687,
+          "expect_data": 255,
+          "expect_err": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "8e2_0xff_1m",
+          "smr": 16,
+          "escr": 16,
+          "data": 255,
+          "bit_ns": 1000,
+          "nbits": 12,
+          "sample0": 500,
+          "last": 11500,
+          "frame_ns": 12000,
+          "data_out": 255,
+          "err": 0,
+          "expect_bits": 12,
+          "expect_sample0": 500,
+          "expect_last": 11500,
+          "expect_data": 255,
+          "expect_err": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "8n1_0x55_inv_500ns",
+          "smr": 0,
+          "escr": 32,
+          "data": 85,
+          "bit_ns": 500,
+          "nbits": 10,
+          "sample0": 250,
+          "last": 4750,
+          "frame_ns": 5000,
+          "data_out": 85,
+          "err": 0,
+          "expect_bits": 10,
+          "expect_sample0": 250,
+          "expect_last": 4750,
+          "expect_data": 85,
+          "expect_err": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "7o1_0x55_1m",
+          "smr": 0,
+          "escr": 27,
+          "data": 85,
+          "bit_ns": 1000,
+          "nbits": 10,
+          "sample0": 500,
+          "last": 9500,
+          "frame_ns": 10000,
+          "data_out": 85,
+          "err": 0,
+          "expect_bits": 10,
+          "expect_sample0": 500,
+          "expect_last": 9500,
+          "expect_data": 85,
+          "expect_err": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "m2_9bit_msb_2stop",
+          "smr": 84,
+          "escr": 4,
+          "data": 511,
+          "bit_ns": 1000,
+          "nbits": 12,
+          "sample0": 500,
+          "last": 11500,
+          "frame_ns": 12000,
+          "data_out": 511,
+          "err": 0,
+          "expect_bits": 12,
+          "expect_sample0": 500,
+          "expect_last": 11500,
+          "expect_data": 511,
+          "expect_err": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "5n1_0x1a_1m",
+          "smr": 0,
+          "escr": 1,
+          "data": 26,
+          "bit_ns": 1000,
+          "nbits": 7,
+          "sample0": 500,
+          "last": 6500,
+          "frame_ns": 7000,
+          "data_out": 26,
+          "err": 0,
+          "expect_bits": 7,
+          "expect_sample0": 500,
+          "expect_last": 6500,
+          "expect_data": 26,
+          "expect_err": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "8o1_0x00_inv_1m",
+          "smr": 0,
+          "escr": 56,
+          "data": 0,
+          "bit_ns": 1000,
+          "nbits": 11,
+          "sample0": 500,
+          "last": 10500,
+          "frame_ns": 11000,
+          "data_out": 0,
+          "err": 0,
+          "expect_bits": 11,
+          "expect_sample0": 500,
+          "expect_last": 10500,
+          "expect_data": 0,
+          "expect_err": 0,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "8n1_stop_low_neg",
+          "smr": 0,
+          "escr": 0,
+          "data": 85,
+          "bit_ns": 1000,
+          "nbits": 10,
+          "sample0": 500,
+          "last": 9500,
+          "frame_ns": 10000,
+          "data_out": 85,
+          "err": 16,
+          "expect_bits": 10,
+          "expect_sample0": 500,
+          "expect_last": 9500,
+          "expect_data": 85,
+          "expect_err": 16,
+          "verdict": "PASS"
+        },
+        {
+          "tag": "8e2_parity_flip_neg",
+          "smr": 16,
+          "escr": 16,
+          "data": 255,
+          "bit_ns": 1000,
+          "nbits": 12,
+          "sample0": 500,
+          "last": 11500,
+          "frame_ns": 12000,
+          "data_out": 255,
+          "err": 32,
+          "expect_bits": 12,
+          "expect_sample0": 500,
+          "expect_last": 11500,
+          "expect_data": 255,
+          "expect_err": 32,
+          "verdict": "PASS"
+        }
+      ]
+    },
+    "on16": {
+      "frame_count": 4,
+      "aborts": 0,
+      "skips": 0,
+      "frames": [
+        {
+          "data": 85,
+          "smr": 79,
+          "escr": 0,
+          "bgr": 15,
+          "clk": 16000000,
+          "bps": 1000000,
+          "bit_ns": 1000,
+          "bits": 10,
+          "frame_ns": 10000,
+          "sample0": 500,
+          "last": 9500,
+          "start": 522660654,
+          "sample_count": 10,
+          "first_sample": {
+            "idx": 0,
+            "off": 500,
+            "due": 522661154,
+            "now": 522668081,
+            "lvl": 0
+          },
+          "end": {
+            "idx": 10,
+            "off": 10000,
+            "due": 522670654,
+            "now": 522679490,
+            "data": 85,
+            "err": 0
+          }
+        },
+        {
+          "data": 170,
+          "smr": 79,
+          "escr": 0,
+          "bgr": 15,
+          "clk": 16000000,
+          "bps": 1000000,
+          "bit_ns": 1000,
+          "bits": 10,
+          "frame_ns": 10000,
+          "sample0": 500,
+          "last": 9500,
+          "start": 622764338,
+          "sample_count": 10,
+          "first_sample": {
+            "idx": 0,
+            "off": 500,
+            "due": 622764838,
+            "now": 622771221,
+            "lvl": 0
+          },
+          "end": {
+            "idx": 10,
+            "off": 10000,
+            "due": 622774338,
+            "now": 622782949,
+            "data": 170,
+            "err": 0
+          }
+        },
+        {
+          "data": 15,
+          "smr": 79,
+          "escr": 0,
+          "bgr": 15,
+          "clk": 16000000,
+          "bps": 1000000,
+          "bit_ns": 1000,
+          "bits": 10,
+          "frame_ns": 10000,
+          "sample0": 500,
+          "last": 9500,
+          "start": 723072836,
+          "sample_count": 10,
+          "first_sample": {
+            "idx": 0,
+            "off": 500,
+            "due": 723073336,
+            "now": 723077900,
+            "lvl": 0
+          },
+          "end": {
+            "idx": 10,
+            "off": 10000,
+            "due": 723082836,
+            "now": 723097528,
+            "data": 15,
+            "err": 0
+          }
+        },
+        {
+          "data": 240,
+          "smr": 79,
+          "escr": 0,
+          "bgr": 15,
+          "clk": 16000000,
+          "bps": 1000000,
+          "bit_ns": 1000,
+          "bits": 10,
+          "frame_ns": 10000,
+          "sample0": 500,
+          "last": 9500,
+          "start": 823294693,
+          "sample_count": 10,
+          "first_sample": {
+            "idx": 0,
+            "off": 500,
+            "due": 823295193,
+            "now": 823298534,
+            "lvl": 0
+          },
+          "end": {
+            "idx": 10,
+            "off": 10000,
+            "due": 823304693,
+            "now": 823311466,
+            "data": 240,
+            "err": 0
+          }
+        }
+      ]
+    },
+    "on8": {
+      "frame_count": 4,
+      "aborts": 0,
+      "skips": 0,
+      "frames": [
+        {
+          "data": 85,
+          "bit_ns": 2000,
+          "frame_ns": 20000,
+          "sample0": 1000,
+          "last": 19000,
+          "clk": 8000000,
+          "bps": 500000,
+          "sample_count": 10,
+          "end": {
+            "idx": 10,
+            "off": 20000,
+            "due": 519540359,
+            "now": 519542584,
+            "data": 85,
+            "err": 0
+          }
+        },
+        {
+          "data": 170,
+          "bit_ns": 2000,
+          "frame_ns": 20000,
+          "sample0": 1000,
+          "last": 19000,
+          "clk": 8000000,
+          "bps": 500000,
+          "sample_count": 10,
+          "end": {
+            "idx": 10,
+            "off": 20000,
+            "due": 619972373,
+            "now": 619975485,
+            "data": 170,
+            "err": 0
+          }
+        },
+        {
+          "data": 15,
+          "bit_ns": 2000,
+          "frame_ns": 20000,
+          "sample0": 1000,
+          "last": 19000,
+          "clk": 8000000,
+          "bps": 500000,
+          "sample_count": 10,
+          "end": {
+            "idx": 10,
+            "off": 20000,
+            "due": 720119661,
+            "now": 720120677,
+            "data": 15,
+            "err": 0
+          }
+        },
+        {
+          "data": 240,
+          "bit_ns": 2000,
+          "frame_ns": 20000,
+          "sample0": 1000,
+          "last": 19000,
+          "clk": 8000000,
+          "bps": 500000,
+          "sample_count": 10,
+          "end": {
+            "idx": 10,
+            "off": 20000,
+            "due": 820358306,
+            "now": 820359994,
+            "data": 240,
+            "err": 0
+          }
+        }
+      ]
+    },
+    "off": {
+      "rx_timing_lines": 0,
+      "rx_log_lines": 4
+    }
+  },
+  "checks": [
+    {
+      "name": "静态:d300_uart_rxtiming.h 纯函数声明齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_uart_rxtiming.c 一手 Fig.24-13/Table 24-6/7/8 锚点齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:nikon_d300.c A-CPU UART1 默认关 RX_TIMING 接线齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:hw/fr/meson.build 已纳入 d300_uart_rxtiming.c",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_RX_TIMING",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_RX_TIMING_SELFTEST",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:独立 Python 规格重放 bit_ns 7 条边界 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:采样点中点网格奇数 bit_ns 取整与非法入参（非恒真）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:BGR 分频 16MHz/(15+1)=1Mbps、8MHz/(15+1)=500kbps",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:独立 Python 规格重放 10 条 RX 采样定时/误码样例 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:PE/FRE 误码与干净帧正交（反事实非恒真）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:开 D300_A_UART_RX_TIMING 自检重放全部 10 条样例",
+      "ok": true,
+      "detail": "got=10 expect=10"
+    },
+    {
+      "name": "动态:10 条 FR-UART-RXTIMING-TEST 经真实纯函数 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:自检 tag/参数/期望值与样例表逐项一致",
+      "ok": true,
+      "detail": "{'tags_ok': True, 'row_mismatch': []}"
+    },
+    {
+      "name": "动态:16 MHz 注入 4 字节均产生完整 RX-TIMING 帧",
+      "ok": true,
+      "detail": "frames=4"
+    },
+    {
+      "name": "动态:16MHz 全部 RX-TIMING 帧逐采样点/解码/误码 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:16 MHz 帧起始字节与注入字节序列一致且多值非恒真",
+      "ok": true,
+      "detail": "[85, 170, 15, 240]"
+    },
+    {
+      "name": "动态:16 MHz 无 RX-TIMING ABORT/SKIP",
+      "ok": true,
+      "detail": "{'aborts': [], 'skips': []}"
+    },
+    {
+      "name": "动态:8 MHz 反事实注入产生完整 RX-TIMING 帧",
+      "ok": true,
+      "detail": "frames=4"
+    },
+    {
+      "name": "动态:8MHz 全部 RX-TIMING 帧逐采样点/解码/误码 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:8 MHz bit_ns/sample0/last/frame_ns 均为 16 MHz 的 2 倍",
+      "ok": true,
+      "detail": "[(2000, 1000, 19000, 20000), (2000, 1000, 19000, 20000)]"
+    },
+    {
+      "name": "动态:默认关组 0 条 RX-TIMING 行（默认 RX 路径逐字节零改动）",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:默认关组仍收到注入字节（同刺激正对照）",
+      "ok": true,
+      "detail": "4"
+    }
+  ]
+}

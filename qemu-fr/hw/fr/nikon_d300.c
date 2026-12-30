@@ -48,6 +48,7 @@
 #include "d300_uart_rtx.h"
 #include "d300_uart_wave.h"
 #include "d300_uart_wavetiming.h"
+#include "d300_uart_rxtiming.h"
 #include "d300_uart_rxwave.h"
 #include "d300_uart_scr.h"
 #include "d300_uart_sync.h"
@@ -1518,6 +1519,16 @@ typedef struct D300AUart {
     int wt_idx;
     int64_t wt_start_ns;
     bool wt_active;
+    /* Round 199: FR80 自主逐位 RX 虚拟时钟采样定时引擎（默认关
+     * D300_A_UART_RX_TIMING=1）。仅 UART1(reg_size>=16) 且 RX 字节到达时
+     * 按 BGR 波特率与 Round 85 逐位采样口径规划逐位中点采样点，由独立
+     * QEMUTimer 推进并输出 RX-TIMING 诊断；默认 rx_timing==0 无定时器零改动。 */
+    int rx_timing;
+    QEMUTimer *rt_timer;
+    D300UartRxTiming rt;
+    int rt_idx;
+    int64_t rt_start_ns;
+    bool rt_active;
     /* Round 86: FR80 SCR 控制位解码与中断使能聚合（默认关
      * D300_A_UART_SCR=1）。仅 UART1(reg_size>=16) 在 SCR(+2) 写路径输出
      * SCR-STATE 诊断；不接管既有中断仲裁；默认 scr==0 逐字节零改动。 */
@@ -1888,6 +1899,122 @@ static void d300_a_uart_wavetiming_start(D300AUart *u, uint8_t data)
     timer_mod(u->wt_timer, now + s0->duration_ns);
 }
 
+/* Round 199：FR80 MB91610 Ch.24 §24.5.1 Fig.24-13 / §24.4.2 Table 24-6 /
+ * §24.4.4 Table 24-8 / §24.4.8 BGR 自主逐位 RX 采样定时引擎。仅在
+ * D300_A_UART_RX_TIMING=1 且 UART1 RX 字节路径调用；按 BGR 波特率在每帧
+ * 逐位中点规划虚拟时钟采样点并由 QEMUTimer 推进，默认关无新定时器。 */
+static void d300_a_uart_rxtiming_cancel(D300AUart *u)
+{
+    if (u->rt_timer) {
+        timer_del(u->rt_timer);
+    }
+    u->rt_active = false;
+    u->rt_idx = 0;
+    u->rt_start_ns = 0;
+}
+
+static void d300_a_uart_rxtiming_cb(void *opaque)
+{
+    D300AUart *u = opaque;
+    int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+
+    if (!u->rt_active) {
+        return;
+    }
+    if (u->rt_idx < u->rt.nbits) {
+        int idx = u->rt_idx;
+        int64_t due = u->rt_start_ns + u->rt.sample_ns[idx];
+
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-A-UART[0x%05llx]: RX-TIMING SAMPLE idx=%d off=%lld "
+                      "due=%lld now=%lld lvl=%u\n",
+                      (unsigned long long)u->base, idx,
+                      (long long)u->rt.sample_ns[idx], (long long)due,
+                      (long long)now, (unsigned)u->rt.bits[idx]);
+        u->rt_idx++;
+        if (u->rt_idx < u->rt.nbits) {
+            timer_mod(u->rt_timer,
+                      u->rt_start_ns + u->rt.sample_ns[u->rt_idx]);
+        } else {
+            timer_mod(u->rt_timer, u->rt_start_ns + u->rt.frame_ns);
+        }
+    } else {
+        uint16_t dec = 0;
+        uint8_t err = 0;
+        int64_t due = u->rt_start_ns + u->rt.frame_ns;
+
+        (void)d300_uart_rxtiming_eval(u->rt.smr, u->rt.escr, u->rt.bits,
+                                      &dec, &err);
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-A-UART[0x%05llx]: RX-TIMING END idx=%d off=%lld "
+                      "due=%lld now=%lld data=0x%03x err=0x%02x\n",
+                      (unsigned long long)u->base, u->rt_idx,
+                      (long long)u->rt.frame_ns, (long long)due,
+                      (long long)now, (unsigned)dec, (unsigned)err);
+        u->rt_active = false;
+    }
+}
+
+static void d300_a_uart_rxtiming_start(D300AUart *u, uint8_t data)
+{
+    D300UartRxTiming plan;
+    uint64_t bps;
+    int64_t bit_ns;
+    int nbits;
+    int64_t now;
+
+    if (!u->rx_timing || !u->rt_timer || u->reg_size < 16) {
+        return;
+    }
+    if (u->rt_active) {
+        int64_t off = u->rt_idx < u->rt.nbits
+            ? u->rt.sample_ns[u->rt_idx] : u->rt.frame_ns;
+        timer_del(u->rt_timer);
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-A-UART[0x%05llx]: RX-TIMING ABORT idx=%d off=%lld "
+                      "data=0x%02x\n",
+                      (unsigned long long)u->base, u->rt_idx, (long long)off,
+                      data);
+        u->rt_active = false;
+    }
+    bps = d300_a_uart_bps(u);
+    if (bps == 0) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-A-UART[0x%05llx]: RX-TIMING SKIP data=0x%02x "
+                      "bgr=0x%04x bps=0\n",
+                      (unsigned long long)u->base, data, (unsigned)u->bgr);
+        return;
+    }
+    bit_ns = d300_uart_rxtiming_bit_ns(bps);
+    nbits = d300_uart_rxtiming_build(u->regs[3], u->regs[1], data,
+                                     bit_ns, &plan);
+    if (nbits <= 0) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-A-UART[0x%05llx]: RX-TIMING SKIP data=0x%02x "
+                      "bgr=0x%04x bps=%llu bit_ns=%lld invalid\n",
+                      (unsigned long long)u->base, data, (unsigned)u->bgr,
+                      (unsigned long long)bps, (long long)bit_ns);
+        return;
+    }
+    now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+    u->rt = plan;
+    u->rt_idx = 0;
+    u->rt_start_ns = now;
+    u->rt_active = true;
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-A-UART[0x%05llx]: RX-TIMING PLAN data=0x%02x "
+                  "smr=0x%02x escr=0x%02x bgr=0x%04x clk=%llu bps=%llu "
+                  "bit_ns=%lld bits=%d frame_ns=%lld sample0=%lld last=%lld "
+                  "start=%lld\n",
+                  (unsigned long long)u->base, data, u->rt.smr, u->rt.escr,
+                  (unsigned)u->bgr, (unsigned long long)u->clk_hz,
+                  (unsigned long long)bps, (long long)bit_ns, u->rt.nbits,
+                  (long long)u->rt.frame_ns,
+                  (long long)u->rt.sample_ns[0],
+                  (long long)u->rt.last_sample_ns, (long long)now);
+    timer_mod(u->rt_timer, now + u->rt.sample_ns[0]);
+}
+
 /* Round 102：FR80 MB91610 §24.4.2 Table 24-6 / §24.4.4 Table 24-8 /
  * §24.5.2 时钟同步 mode 2 位串行移位诊断行。仅在启用新模型（u->sync）且
  * UART1 TDR 写路径调用，输出纯函数全部输入与逐位移出位串/SCK 脉冲数供探针
@@ -2086,6 +2213,7 @@ static void d300_a_uart_rx_poll(D300AUart *u)
         }
         qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: rx 0x%02x (fifo=%d)\n",
                       (unsigned long long)u->base, b, d300_a_uart_rx_count(u));
+        d300_a_uart_rxtiming_start(u, b);
         if (u->tx_timer && u->tx_irq_en && u->tx_ack_pending) {
             if ((u->tx_any_rx || b == 0x00u) && (u->regs[0x02] & 0x10u)) {
                 int64_t delay = d300_a_uart_frame_ns(u);
@@ -2751,6 +2879,13 @@ static D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
         u->wt_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL,
                                    d300_a_uart_wavetiming_cb, u);
     }
+    /* Round 199：FR80 自主逐位 RX 虚拟时钟采样定时引擎，默认关
+     * D300_A_UART_RX_TIMING=1；仅 UART1(reg_size>=16) 分配定时器。 */
+    u->rx_timing = d300_env_on("D300_A_UART_RX_TIMING");
+    if (u->rx_timing && reg_size >= 16) {
+        u->rt_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL,
+                                   d300_a_uart_rxtiming_cb, u);
+    }
     /* Round 85：FR80 逐位 RX NRZ 采样与 PE/FRE 误码检测，默认关 D300_A_UART_RXWAVE=1。 */
     u->rxwave = d300_env_on("D300_A_UART_RXWAVE");
     /* Round 86：FR80 SCR 控制位解码与中断使能聚合，默认关 D300_A_UART_SCR=1。 */
@@ -2829,6 +2964,8 @@ static void d300_a_uart_reset(D300AUart *u)
     }
     /* Round 190：取消自主逐位 TX 定时器，清活动态（不删对象/不改配置）。 */
     d300_a_uart_wavetiming_cancel(u);
+    /* Round 199：取消自主逐位 RX 采样定时器，清活动态（不删对象/不改配置）。 */
+    d300_a_uart_rxtiming_cancel(u);
     if (pending && u->env) {
         fr_cancel_irq(u->env, u->rx_vec);
     }
@@ -3320,6 +3457,12 @@ static void d300_a_init(MachineState *machine)
     if (d300_env_on("D300_A_UART_WAVE_TIMING")
         && d300_env_on("D300_A_UART_WAVE_TIMING_SELFTEST")) {
         d300_uart_wavetiming_selftest();
+    }
+    /* Round 199：设备级一次性自检（D300_A_UART_RX_TIMING_SELFTEST=1），
+     * 经真实纯函数重放 8 条干净帧 + 2 条 PE/FRE 反事实采样定时样例。 */
+    if (d300_env_on("D300_A_UART_RX_TIMING")
+        && d300_env_on("D300_A_UART_RX_TIMING_SELFTEST")) {
+        d300_uart_rxtiming_selftest();
     }
     /* Round 85：设备级一次性自检（D300_A_UART_RXWAVE_SELFTEST=1），
      * 经真实纯函数重放 14 条 FR80 Fig.24-13 / Table 24-7/24-8 接收误码样例。 */
