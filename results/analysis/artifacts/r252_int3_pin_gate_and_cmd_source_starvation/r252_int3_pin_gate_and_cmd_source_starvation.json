@@ -1,0 +1,1327 @@
+{
+  "round": "R252",
+  "slug": "r252_int3_pin_gate_and_cmd_source_starvation",
+  "pass": 14,
+  "total": 14,
+  "all_pass": true,
+  "checks": [
+    {
+      "name": "静态 S1（INT3 控制器 0xAD58E 三模式作用于固定槽 [0x3F028]、ENIR0 bit3 与 ELVR0 LB3:LA3，掩码精确核实）：mode1 装回调并按 r5==1 设 11 下降沿（0xC0）/否则 10 上升沿（0x80）后开 ENIR0 bit3；mode2 清 ENIR0 bit3 且无视 r6 把槽写 0；mode3 装回调并开 ENIR0 bit3 不改 ELVR；纯函数四组样例精确匹配",
+      "ok": true,
+      "detail": {
+        "t1": [
+          709138,
+          8,
+          192
+        ],
+        "t2": [
+          707546,
+          8,
+          191
+        ],
+        "t2b": [
+          707546,
+          8,
+          128
+        ],
+        "t3": [
+          0,
+          247,
+          192
+        ],
+        "t4": [
+          709138,
+          8,
+          85
+        ]
+      }
+    },
+    {
+      "name": "静态 S2（0xAD56C 不是单纯读脚函数：先按 r4 对 PDRB(0x0B) bit3 做 RMW 副作用，再读 PDR6 bit3 返回）：r4=2 清 PB3（bandl #7 掩码 0xF7）、r4=3 置 PB3（borl #8 掩码 0x08），随后 dmovb #6 读 PDR6 并经 lsl2 #0xc/lsr2 #0xf（<<28 / >>31）提取 bit3；256×4×4=4096 组合真值表 0 失配",
+      "ok": true,
+      "detail": {
+        "truth_table_cases": 4096,
+        "mismatches": 0
+      }
+    },
+    {
+      "name": "静态 S3（两个 INT3 回调对 P63 的极性门控相同但动作与解武装策略不同）：二者都在 P63!=0 时立即返回；差别在于 P63!=0 时 0xACBDA 与 0xAD212 都不解武装，P63==0 时二者都先经 mode2 解武装（清槽 [0x3F028] 并关 ENIR0 bit3），随后 0xAD212 必发 1 个 UART3 字节（4 个 0xAD64E 调用点精确匹配），0xACBDA 仅在 [0x41A56].bit6(掩码 0x40) 为 1 时走 sta_tsk(8,0)（0xACC16），否则置 bit7(0x80) 并驱动 PB3=1",
+      "ok": true,
+      "detail": {
+        "ad212_tx_call_sites": [
+          "0xad258",
+          "0xad25e",
+          "0xad274",
+          "0xad284"
+        ]
+      }
+    },
+    {
+      "name": "静态 S4（vec 0x13 包装器 0x80A54 分发结构）：读槽 [0x3F028]，槽非 0 在 0x80A70 执行 `call r0` （reglog 在 0x80A70 可逐笔读出实际回调目标 r0），槽为 0 在 0x80A74 分支调用哑函数 0x81336；进入处 0x80A66 以 `bandl #7`（掩码 0xF7）对 0x40 清 bit3（W0 语义清 EIRR0 bit3）",
+      "ok": true,
+      "detail": {
+        "has_call_r0_at_80a70": true
+      }
+    },
+    {
+      "name": "静态 S5（A 侧下一命令字 [0x41A5E] 的上游来源与桥接替身覆盖顺序）：Task 8 子程序 0xACE4A 醒后于 0xACE8A 读 UART3 RX 首字节缓冲 [0x41952]、0xACE90 存入 [0x41A5D]；选择器 0xACEAC 仅当 [0x41A5C]==0 且 1<=[0x41A5D]<=0x4F 时把 [0x41A5D] 选为命令字 [0x41A5E]。桥接默认硬编码 UART3_TX_IRQ=1、TICK2 vec 0x13/MAX=6，且 watch_a 在其后 update（探针显式 watch_a 覆盖生效）",
+      "ok": true,
+      "detail": {
+        "watch_override_after_default": true
+      }
+    },
+    {
+      "name": "门控 G1（Task 8 命令选择器 task8_cmd_select 全 65536 输入穷举真值表 + 精确条件判据）：输出 cmd 等于 0x0E 或 0x1F 当且仅当 [0x41A5C] 自身为 0x0E/0x1F、或 [0x41A5C]==0 且 [0x41A5D] 为 0x0E/0x1F；[0x41A5D]==0 或 >0x4F 且 [0x41A5C]==0 时恒产 cmd=0",
+      "ok": true,
+      "detail": {
+        "input_vectors": 65536,
+        "mismatches": 0,
+        "cmd0E_or_1F_input_combos": 514
+      }
+    },
+    {
+      "name": "动态 D1（11 组 40 s 运行全部有效，负对照 cf_default 证明诊断源依赖边界）：全部组 phase='spi' 且 b_count>0；不开 LATCH 且不发晚期 UART1 字节的 cf_default 中 0x81624、0x89A26、0x9EBE0 全为 0",
+      "ok": true,
+      "detail": {
+        "phases": {
+          "ext_low_feed": "spi",
+          "ext_high_feed": "spi",
+          "ext_low_cbda": "spi",
+          "ext_high_cbda": "spi",
+          "base_dispatch": "spi",
+          "base_config_fsm": "spi",
+          "cf_ms1_dispatch": "spi",
+          "cf_ms1_config": "spi",
+          "cf_ms5_sel": "spi",
+          "cf_ms1_cmd_targets": "spi",
+          "cf_default": "spi"
+        },
+        "b_counts": {
+          "ext_low_feed": 506,
+          "ext_high_feed": 9,
+          "ext_low_cbda": 506,
+          "ext_high_cbda": 9,
+          "base_dispatch": 506,
+          "base_config_fsm": 605,
+          "cf_ms1_dispatch": 657,
+          "cf_ms1_config": 687,
+          "cf_ms5_sel": 693,
+          "cf_ms1_cmd_targets": 649,
+          "cf_default": 395
+        },
+        "cf_default": {
+          "0x81624": 0,
+          "0x89a26": 0,
+          "0x9ebe0": 0
+        }
+      }
+    },
+    {
+      "name": "动态 D2（R251 EXTINT 模型上单引脚 P63 外部电平受控实验：P6=0x00 与 0x08 仅差 bit3）：P63 外部输入 为低时 0xAD212 全部穿过 P63==0 门进入解武装发送块（入口数 == 0xAD226 命中数 >100），A UART3 TX>200 字节；P63 外部输入为高时 0xAD212 发送块 0 命中（本窗口 0xAD212 入口 0 次），A UART3 TDR 写日志数严格为 0、B 侧 b_count 卡在启动早期（<50）",
+      "ok": true,
+      "detail": {
+        "low": {
+          "b_count": 506,
+          "a_u3_tx_lines": 365,
+          "a_counts": {
+            "0xad212": 346,
+            "0xad226": 346,
+            "0xad586": 456
+          }
+        },
+        "high": {
+          "b_count": 9,
+          "a_u3_tx_lines": 0,
+          "a_counts": {
+            "0xad212": 0,
+            "0xad226": 0,
+            "0xad586": 3
+          }
+        }
+      }
+    },
+    {
+      "name": "动态 D3（P63 同样门控 0xACBDA，且 0xACBDA 内 sta_tsk(8,0) 分支 0xACC16 从不触达）：P63=0 时 0xACBDA 入口数 == 过门解武装块 0xACBEE 命中数（>5），而 0xACC16 恒 0；P63=1 时 vec 0x13 包装器 0x80A54 仍在执行（外部中断替身仍在来），但 0xACBDA 至少有一次在 0xACBEC 提前返回（0xACBDA 数 > 0xACBEE 数）",
+      "ok": true,
+      "detail": {
+        "low": {
+          "0xacbda": 19,
+          "0xacbee": 19,
+          "0xacc16": 0
+        },
+        "high": {
+          "0xacbda": 1,
+          "0xacbee": 0,
+          "0x80a54": 6
+        }
+      }
+    },
+    {
+      "name": "动态 D4（基线 vec 0x13 分发逐笔守恒与早停、槽值闭包）：同运行 vec 0x13 受理数 == 包装器 0x80A54 进入数 == 非空分发 0x80A70 + 空槽落哑 0x80A74；非空回调目标 r0 集合恰为 {0xACBDA, 0xAD212} 且各>5；stw 槽写只写 {0, 0xACBDA, 0xAD212} 且地址严格 0x3F028；包装器最晚步比 <0.6（基线 INT3 链早停）",
+      "ok": true,
+      "detail": {
+        "v13_n": 370,
+        "counts": {
+          "0x80a54": 370,
+          "0x80a70": 365,
+          "0x80a74": 5
+        },
+        "cb_targets": {
+          "0xacbda": 19,
+          "0xad212": 346
+        },
+        "slot_stw_vals": {
+          "0x0": 405,
+          "0xacbda": 20,
+          "0xad212": 352
+        },
+        "last_ratio": 0.39508
+      }
+    },
+    {
+      "name": "动态 D5（基线 0xAD58E 全运行调用签名严格只有三种参数组合且提前停手，B 侧随后困在 stage1 超时重试）：同运行 0xAD58E 被调 >300 次，(r4,r5,r6) 组合集合恰为 {(1,1,0xACBDA), (2,0,0xAD74C), (3,0,0xAD212)}，最晚调用步比 <0.6；同运行 B 侧 R 存字节处 0x12F77A 最晚步比 <0.65，stage1 失败臂 0x12DFC6 持续 >0.9",
+      "ok": true,
+      "detail": {
+        "ad58e_combos": {
+          "1,1,0xacbda": 30,
+          "2,0,0xad74c": 537,
+          "3,0,0xad212": 456
+        },
+        "ad58e_last": 0.54223,
+        "b_ratios": {
+          "0x12f77a": 0.44951,
+          "0x12e242": 0.43703,
+          "0x12dfc6": 0.99522
+        }
+      }
+    },
+    {
+      "name": "动态 D6（持续 TICK2 INT3 脉冲反事实 ms=1 使 A UART3 链与 B 的 R 字节中断处理复活至窗口末端，但暴露虚槽空转洪泛与末端零载荷）：vec 0x13 受理与 0x80A54 同为 >10000 次且活到 >0.95 步比；其中空槽落哑 0x80A74 占比 >90%（因 TICK2 直接 fr_request_irq 绕过 ENIR0/EIRR0，固件 mode2 解武装后仍被打断）；A UART3 TX>550 字节且 vec 0x24 RX 中断活到 >0.9；B 的 R 写入 0x12F77A 活到 >0.9 但末 20% B 时钟里收到的字节 r4 集合严格为 {0}，B 的 slot_idx 写 0x12E242 仍停在 <0.75 步比",
+      "ok": true,
+      "detail": {
+        "v13_n": 40442,
+        "counts": {
+          "0x80a54": 40442,
+          "0x80a70": 552,
+          "0x80a74": 39890
+        },
+        "v24_max_ratio": 0.9807897106298694,
+        "a_tx": 551,
+        "b_ratios": {
+          "0x12f77a": 0.97831,
+          "0x12e242": 0.43653,
+          "0x12dfc6": 0.99224
+        },
+        "b_tail_r4": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "动态 D7（持续脉冲下 0xAD212 停发并非中断断了，而是 firmware 自 0.6 步比后再未 mode3 重装它，Task 8 本体却仍被重启到末端）：同运行 0xAD58E 的 mode3 最后调用步比 <0.75、mode2 解武装仍活到 >0.9；0xAD212 最后执行步比 <0.75，而 Task 8 一次性退出点 0xACDB8 活到 >0.95 步比；B 三段全过点 0x12DFFE 最晚 <0.75 且两条命令完成回调 0x12F276/0x12EE6A 全 0",
+      "ok": true,
+      "detail": {
+        "mode_last_ratios": {
+          "1": 0.98236,
+          "2": 0.99409,
+          "3": 0.61532
+        },
+        "a_ratios": {
+          "0xad58e": 0.99409,
+          "0xad212": 0.61532,
+          "0xacdb8": 0.99409
+        },
+        "b_ratios": {
+          "0x12dffe": 0.57272,
+          "0x12f276": null,
+          "0x12ee6a": null
+        },
+        "b_cb_counts": {
+          "0x12dffe": 29,
+          "0x12f276": 0,
+          "0x12ee6a": 0
+        }
+      }
+    },
+    {
+      "name": "动态 D8（脉冲周期参数鲁棒与 P1 末端目标封闭：换 ms=5 脉冲周期结论不变）：第 3–5 五分位（40% 步比后）Task 8 读入 [0x41A5D] 的字节 [0x41952] 全部为 0x00（0xACE90 总次数 >20 且活到 >0.9 步比），来自 [0x41A5D] 的合法 命令选择臂 0xACEDE 最晚步比 <0.6；实际用于组帧的命令字节 r4@[0xACF98] 全部落在 [0,0x4F] 且绝不含 0x0E/0x1F；B 在 ms=5 下 R 处理仍活到 >0.9 但 P1 下游 cmd 0x0E/0x1F handler（0x9EBE0/0x89A26）、Task 2 入口（0x89632）全 0，B 的 st=0x14 恢复写 0x12E53E 持续 >0.8",
+      "ok": true,
+      "detail": {
+        "ace90_quintiles": {
+          "0": {
+            "0x1": 7,
+            "0x5": 1,
+            "0x7": 1,
+            "0x29": 1,
+            "0x45": 4
+          },
+          "1": {
+            "0x0": 1,
+            "0x9": 1,
+            "0xb": 1,
+            "0x10": 1,
+            "0x12": 1
+          },
+          "2": {
+            "0x0": 10
+          },
+          "3": {
+            "0x0": 11
+          },
+          "4": {
+            "0x0": 10
+          }
+        },
+        "cmd_byte_r4_set": [
+          "0x0",
+          "0x1",
+          "0x2",
+          "0x3",
+          "0x4",
+          "0x5",
+          "0x6",
+          "0x7"
+        ],
+        "a_last_ratios": {
+          "0xace90": 0.98455,
+          "0xacede": 0.32298,
+          "0xacf98": 0.61523
+        },
+        "cmd_targets_a": {
+          "0x9ebe0": 0,
+          "0x89a26": 0,
+          "0x89632": 0
+        },
+        "b_recov_ratio": 0.99084
+      }
+    }
+  ],
+  "runs": [
+    {
+      "label": "ext_low_feed",
+      "phase": "spi",
+      "error": null,
+      "b_count": 506,
+      "auto_clocks": 0,
+      "amax": 18834206260,
+      "bmax": 40588419703,
+      "v13_n": 370,
+      "v13_max_ratio": 0.37282220487904966,
+      "v24_n": 371,
+      "v24_max_ratio": 0.3552393500760143,
+      "a_u3_tx_lines": 365,
+      "a_u3_rx_lines": 371,
+      "a_counts": {
+        "0xad212": 346,
+        "0xad226": 346,
+        "0xad586": 456
+      },
+      "a_ratios_max": {
+        "0xad212": 0.32866,
+        "0xad226": 0.32866,
+        "0xad586": 0.99407
+      },
+      "a_r0_sets": {
+        "0xad212": [
+          709138
+        ],
+        "0xad226": [
+          709138
+        ],
+        "0xad586": [
+          11,
+          4096,
+          16385,
+          707546,
+          709138
+        ]
+      },
+      "a_r4_sets": {
+        "0xad212": [
+          258088
+        ],
+        "0xad226": [
+          2
+        ],
+        "0xad586": [
+          0
+        ]
+      },
+      "b_counts": {},
+      "b_ratios_max": {},
+      "b_r4_sets": {},
+      "stw_pcs": [],
+      "stw_last_new": null,
+      "stw_last_ratio": null
+    },
+    {
+      "label": "ext_high_feed",
+      "phase": "spi",
+      "error": null,
+      "b_count": 9,
+      "auto_clocks": 0,
+      "amax": 14591413748,
+      "bmax": 40921951329,
+      "v13_n": 6,
+      "v13_max_ratio": 0.29938150753889514,
+      "v24_n": 8,
+      "v24_max_ratio": 0.8033094404993223,
+      "a_u3_tx_lines": 0,
+      "a_u3_rx_lines": 8,
+      "a_counts": {
+        "0xad212": 0,
+        "0xad226": 0,
+        "0xad586": 3
+      },
+      "a_ratios_max": {
+        "0xad212": null,
+        "0xad226": null,
+        "0xad586": 0.18639
+      },
+      "a_r0_sets": {
+        "0xad212": [],
+        "0xad226": [],
+        "0xad586": [
+          11,
+          707546
+        ]
+      },
+      "a_r4_sets": {
+        "0xad212": [],
+        "0xad226": [],
+        "0xad586": [
+          8
+        ]
+      },
+      "b_counts": {},
+      "b_ratios_max": {},
+      "b_r4_sets": {},
+      "stw_pcs": [],
+      "stw_last_new": null,
+      "stw_last_ratio": null
+    },
+    {
+      "label": "ext_low_cbda",
+      "phase": "spi",
+      "error": null,
+      "b_count": 506,
+      "auto_clocks": 0,
+      "amax": 18805540402,
+      "bmax": 40669800468,
+      "v13_n": 371,
+      "v13_max_ratio": 0.368216754955022,
+      "v24_n": 371,
+      "v24_max_ratio": 0.3511710382062543,
+      "a_u3_tx_lines": 365,
+      "a_u3_rx_lines": 371,
+      "a_counts": {
+        "0xacbda": 19,
+        "0xacbee": 19,
+        "0xacc16": 0
+      },
+      "a_ratios_max": {
+        "0xacbda": 0.32511,
+        "0xacbee": 0.32511,
+        "0xacc16": null
+      },
+      "a_r0_sets": {
+        "0xacbda": [
+          707546
+        ],
+        "0xacbee": [
+          707546
+        ],
+        "0xacc16": []
+      },
+      "a_r4_sets": {
+        "0xacbda": [
+          258088
+        ],
+        "0xacbee": [
+          2
+        ],
+        "0xacc16": []
+      },
+      "b_counts": {},
+      "b_ratios_max": {},
+      "b_r4_sets": {},
+      "stw_pcs": [],
+      "stw_last_new": null,
+      "stw_last_ratio": null
+    },
+    {
+      "label": "ext_high_cbda",
+      "phase": "spi",
+      "error": null,
+      "b_count": 9,
+      "auto_clocks": 0,
+      "amax": 14631363184,
+      "bmax": 40564016731,
+      "v13_n": 6,
+      "v13_max_ratio": 0.3006362607286094,
+      "v24_n": 8,
+      "v24_max_ratio": 0.8054489149642039,
+      "a_u3_tx_lines": 0,
+      "a_u3_rx_lines": 8,
+      "a_counts": {
+        "0xacbda": 1,
+        "0xacbee": 0,
+        "0x80a54": 6
+      },
+      "a_ratios_max": {
+        "0xacbda": 0.18091,
+        "0xacbee": null,
+        "0x80a54": 0.30064
+      },
+      "a_r0_sets": {
+        "0xacbda": [
+          707546
+        ],
+        "0xacbee": [],
+        "0x80a54": [
+          0,
+          30,
+          4095,
+          290134
+        ]
+      },
+      "a_r4_sets": {
+        "0xacbda": [
+          258088
+        ],
+        "0xacbee": [],
+        "0x80a54": [
+          0,
+          14,
+          110
+        ]
+      },
+      "b_counts": {},
+      "b_ratios_max": {},
+      "b_r4_sets": {},
+      "stw_pcs": [],
+      "stw_last_new": null,
+      "stw_last_ratio": null
+    },
+    {
+      "label": "base_dispatch",
+      "phase": "spi",
+      "error": null,
+      "b_count": 506,
+      "auto_clocks": 0,
+      "amax": 16856115960,
+      "bmax": 38826709505,
+      "v13_n": 370,
+      "v13_max_ratio": 0.39507827003582147,
+      "v24_n": 371,
+      "v24_max_ratio": 0.3769055545818635,
+      "a_u3_tx_lines": 365,
+      "a_u3_rx_lines": 371,
+      "a_counts": {
+        "0x80a54": 370,
+        "0x80a70": 365,
+        "0x80a74": 5
+      },
+      "a_ratios_max": {
+        "0x80a54": 0.39508,
+        "0x80a70": 0.34982,
+        "0x80a74": 0.39508
+      },
+      "a_r0_sets": {
+        "0x80a54": [
+          0,
+          2,
+          15,
+          30,
+          4095,
+          260022,
+          290174
+        ],
+        "0x80a70": [
+          707546,
+          709138
+        ],
+        "0x80a74": [
+          0
+        ]
+      },
+      "a_r4_sets": {
+        "0x80a54": [
+          0,
+          14,
+          42,
+          90,
+          110,
+          124,
+          284873,
+          287500
+        ],
+        "0x80a70": [
+          258088
+        ],
+        "0x80a74": [
+          258088
+        ]
+      },
+      "b_counts": {},
+      "b_ratios_max": {},
+      "b_r4_sets": {},
+      "stw_pcs": [
+        "0x80518",
+        "0xad5a4",
+        "0xad5da",
+        "0xad5e0"
+      ],
+      "stw_last_new": "0xacbda",
+      "stw_last_ratio": 0.40587,
+      "cb_target_hist": {
+        "0xacbda": 19,
+        "0xad212": 346
+      },
+      "cb_target_last_ratio": {
+        "0xacbda": 0.34982,
+        "0xad212": 0.34974
+      },
+      "slot_stw_val_hist": {
+        "0x0": 405,
+        "0xacbda": 20,
+        "0xad212": 352
+      },
+      "slot_stw_addr_set": [
+        "0x3f028"
+      ]
+    },
+    {
+      "label": "base_config_fsm",
+      "phase": "spi",
+      "error": null,
+      "b_count": 605,
+      "auto_clocks": 0,
+      "amax": 14257581966,
+      "bmax": 54996906819,
+      "v13_n": 485,
+      "v13_max_ratio": 0.5315760805775893,
+      "v24_n": 485,
+      "v24_max_ratio": 0.5315445636625141,
+      "a_u3_tx_lines": 479,
+      "a_u3_rx_lines": 485,
+      "a_counts": {
+        "0xad58e": 1023,
+        "0xad56c": 584,
+        "0xad212": 450
+      },
+      "a_ratios_max": {
+        "0xad58e": 0.54223,
+        "0xad56c": 0.99726,
+        "0xad212": 0.51991
+      },
+      "a_r0_sets": {
+        "0xad58e": [
+          0,
+          87,
+          146,
+          260314,
+          260315,
+          260316,
+          260317,
+          260318,
+          260319,
+          260322,
+          707546
+        ],
+        "0xad56c": [
+          0,
+          65,
+          16401,
+          24576,
+          259540,
+          707546,
+          709138
+        ],
+        "0xad212": [
+          709138
+        ]
+      },
+      "a_r4_sets": {
+        "0xad58e": [
+          1,
+          2,
+          3
+        ],
+        "0xad56c": [
+          0,
+          2,
+          3
+        ],
+        "0xad212": [
+          258088
+        ]
+      },
+      "b_counts": {
+        "0x12f77a": 29,
+        "0x12e242": 27,
+        "0x12dfc6": 45
+      },
+      "b_ratios_max": {
+        "0x12f77a": 0.44951,
+        "0x12e242": 0.43703,
+        "0x12dfc6": 0.99522
+      },
+      "b_r4_sets": {
+        "0x12f77a": [
+          0,
+          2,
+          3,
+          4,
+          6,
+          8,
+          12,
+          17,
+          20,
+          21,
+          22,
+          24,
+          36,
+          42,
+          44
+        ],
+        "0x12e242": [
+          1
+        ],
+        "0x12dfc6": [
+          0
+        ]
+      },
+      "stw_pcs": [
+        "0x80352",
+        "0x8035a",
+        "0xa8248",
+        "0xa8262",
+        "0xa82a2",
+        "0xa9300",
+        "0xa9362",
+        "0xa941c",
+        "0xad5aa",
+        "0xad5b4",
+        "0xad5cc",
+        "0xad5d4",
+        "0xad5e6"
+      ],
+      "stw_last_new": "0x8",
+      "stw_last_ratio": 0.54223,
+      "enir_elvr_stw": {
+        "0x41": {
+          "n": 1060,
+          "last_val": "0x8",
+          "last_ratio": 0.54223,
+          "top_bits_last": null
+        },
+        "0x42": {
+          "n": 2,
+          "last_val": "0xff",
+          "last_ratio": 0.0,
+          "top_bits_last": null
+        },
+        "0x43": {
+          "n": 33,
+          "last_val": "0xff",
+          "last_ratio": 0.54223,
+          "top_bits_last": "0xc0"
+        }
+      },
+      "ad58e_combo_hist": {
+        "1,1,0xacbda": 30,
+        "2,0,0xad74c": 537,
+        "3,0,0xad212": 456
+      },
+      "ad58e_mode_last_ratio": {
+        "1": 0.54223,
+        "2": 0.53154,
+        "3": 0.51987
+      },
+      "b_12f77a_tail20_r4_set": []
+    },
+    {
+      "label": "cf_ms1_dispatch",
+      "phase": "spi",
+      "error": null,
+      "b_count": 657,
+      "auto_clocks": 0,
+      "amax": 15023379161,
+      "bmax": 55046403988,
+      "v13_n": 40442,
+      "v13_max_ratio": 0.9999857221868861,
+      "v24_n": 557,
+      "v24_max_ratio": 0.9807897106298694,
+      "a_u3_tx_lines": 551,
+      "a_u3_rx_lines": 557,
+      "a_counts": {
+        "0x80a54": 40442,
+        "0x80a70": 552,
+        "0x80a74": 39890
+      },
+      "a_ratios_max": {
+        "0x80a54": 0.99999,
+        "0x80a70": 0.99217,
+        "0x80a74": 0.99999
+      },
+      "a_r0_sets": {
+        "0x80a54": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          11,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          21,
+          22,
+          25,
+          26,
+          27,
+          28,
+          30,
+          64,
+          86,
+          87,
+          130,
+          144,
+          146,
+          147,
+          177,
+          192,
+          308,
+          355,
+          716,
+          1335,
+          4095,
+          7812,
+          258283,
+          258372,
+          258748,
+          259070,
+          259074,
+          259075,
+          259079,
+          259937,
+          260001,
+          260015,
+          260021,
+          260129,
+          260304,
+          260312,
+          260595,
+          260841,
+          260872,
+          261869,
+          261925,
+          261951,
+          261987,
+          262152,
+          268894,
+          269064,
+          272656,
+          274399,
+          275688,
+          281746,
+          284031,
+          284889,
+          284893,
+          284902,
+          285170,
+          289235,
+          290174,
+          1320000
+        ],
+        "0x80a70": [
+          707546,
+          709138
+        ],
+        "0x80a74": [
+          0
+        ]
+      },
+      "a_r4_sets": {
+        "0x80a54": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          7,
+          9,
+          10,
+          14,
+          24,
+          28,
+          42,
+          64,
+          90,
+          110,
+          124,
+          144,
+          147,
+          288,
+          352,
+          416,
+          625,
+          1332,
+          6444,
+          20267,
+          258952,
+          259946,
+          259950,
+          259990,
+          260003,
+          260718,
+          260843,
+          260845,
+          261901,
+          261927,
+          262025,
+          262180,
+          262208,
+          262256,
+          281804,
+          284397,
+          284499,
+          284873,
+          285008,
+          285168,
+          285896,
+          287436,
+          288464,
+          289660,
+          709680,
+          709876,
+          712842,
+          929052
+        ],
+        "0x80a70": [
+          258088
+        ],
+        "0x80a74": [
+          258088
+        ]
+      },
+      "b_counts": {
+        "0x12f77a": 53,
+        "0x12e242": 30,
+        "0x12dfc6": 23
+      },
+      "b_ratios_max": {
+        "0x12f77a": 0.97831,
+        "0x12e242": 0.43653,
+        "0x12dfc6": 0.99224
+      },
+      "b_r4_sets": {
+        "0x12f77a": [
+          0,
+          2,
+          3,
+          4,
+          6,
+          8,
+          12,
+          17,
+          20,
+          21,
+          22,
+          24,
+          36,
+          42,
+          44
+        ],
+        "0x12e242": [
+          1
+        ],
+        "0x12dfc6": [
+          0
+        ]
+      },
+      "stw_pcs": [],
+      "stw_last_new": null,
+      "stw_last_ratio": null,
+      "cb_target_hist": {
+        "0xacbda": 54,
+        "0xad212": 498
+      },
+      "cb_target_last_ratio": {
+        "0xacbda": 0.99217,
+        "0xad212": 0.49328
+      },
+      "b_12f77a_tail20_r4_set": [
+        0
+      ]
+    },
+    {
+      "label": "cf_ms1_config",
+      "phase": "spi",
+      "error": null,
+      "b_count": 687,
+      "auto_clocks": 0,
+      "amax": 15120929696,
+      "bmax": 54760156535,
+      "v13_n": 40449,
+      "v13_max_ratio": 1.0000499849556341,
+      "v24_n": 588,
+      "v24_max_ratio": 0.9940945818282839,
+      "a_u3_tx_lines": 582,
+      "a_u3_rx_lines": 588,
+      "a_counts": {
+        "0xad58e": 1279,
+        "0xad212": 528,
+        "0xacdb8": 54
+      },
+      "a_ratios_max": {
+        "0xad58e": 0.99409,
+        "0xad212": 0.61532,
+        "0xacdb8": 0.99409
+      },
+      "a_r0_sets": {
+        "0xad58e": [
+          0,
+          87,
+          146,
+          260314,
+          260315,
+          260316,
+          260317,
+          260318,
+          260319,
+          260322,
+          707546
+        ],
+        "0xad212": [
+          709138
+        ],
+        "0xacdb8": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          11,
+          12,
+          16,
+          17,
+          18,
+          20,
+          21,
+          22,
+          24,
+          36,
+          41,
+          42,
+          44,
+          69
+        ]
+      },
+      "a_r4_sets": {
+        "0xad58e": [
+          1,
+          2,
+          3
+        ],
+        "0xad212": [
+          258088
+        ],
+        "0xacdb8": [
+          0
+        ]
+      },
+      "b_counts": {
+        "0x12dffe": 29,
+        "0x12f276": 0,
+        "0x12ee6a": 0
+      },
+      "b_ratios_max": {
+        "0x12dffe": 0.57272,
+        "0x12f276": null,
+        "0x12ee6a": null
+      },
+      "b_r4_sets": {
+        "0x12dffe": [
+          1
+        ],
+        "0x12f276": [],
+        "0x12ee6a": []
+      },
+      "stw_pcs": [],
+      "stw_last_new": null,
+      "stw_last_ratio": null,
+      "ad58e_combo_hist": {
+        "1,1,0xacbda": 54,
+        "2,0,0xad74c": 691,
+        "3,0,0xad212": 534
+      },
+      "ad58e_mode_last_ratio": {
+        "1": 0.98236,
+        "2": 0.99409,
+        "3": 0.61532
+      }
+    },
+    {
+      "label": "cf_ms5_sel",
+      "phase": "spi",
+      "error": null,
+      "b_count": 693,
+      "auto_clocks": 0,
+      "amax": 19970091051,
+      "bmax": 62895683214,
+      "v13_n": 8421,
+      "v13_max_ratio": 1.0000068375752345,
+      "v24_n": 589,
+      "v24_max_ratio": 0.9845484730033542,
+      "a_u3_tx_lines": 583,
+      "a_u3_rx_lines": 589,
+      "a_counts": {
+        "0xace90": 50,
+        "0xacede": 10,
+        "0xacf98": 28
+      },
+      "a_ratios_max": {
+        "0xace90": 0.98455,
+        "0xacede": 0.32298,
+        "0xacf98": 0.61523
+      },
+      "a_r0_sets": {
+        "0xace90": [
+          0,
+          1,
+          5,
+          7,
+          9,
+          11,
+          16,
+          18,
+          41,
+          69
+        ],
+        "0xacede": [
+          2
+        ],
+        "0xacf98": [
+          260294,
+          260295,
+          260296,
+          260297,
+          260298,
+          260299,
+          260302
+        ]
+      },
+      "a_r4_sets": {
+        "0xace90": [
+          0,
+          2,
+          3,
+          4,
+          6,
+          8,
+          17,
+          20,
+          21,
+          22,
+          24,
+          36,
+          42,
+          44
+        ],
+        "0xacede": [
+          268891
+        ],
+        "0xacf98": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "b_counts": {
+        "0x12f77a": 57,
+        "0x12e242": 35,
+        "0x12dffe": 26
+      },
+      "b_ratios_max": {
+        "0x12f77a": 0.98013,
+        "0x12e242": 0.50636,
+        "0x12dffe": 0.5072
+      },
+      "b_r4_sets": {
+        "0x12f77a": [
+          0,
+          2,
+          3,
+          4,
+          6,
+          8,
+          17,
+          20,
+          21,
+          22,
+          24,
+          36,
+          42,
+          44
+        ],
+        "0x12e242": [
+          1
+        ],
+        "0x12dffe": [
+          1
+        ]
+      },
+      "stw_pcs": [],
+      "stw_last_new": null,
+      "stw_last_ratio": null,
+      "ace90_r0_by_quintile": {
+        "0": {
+          "0x1": 7,
+          "0x5": 1,
+          "0x7": 1,
+          "0x29": 1,
+          "0x45": 4
+        },
+        "1": {
+          "0x0": 1,
+          "0x9": 1,
+          "0xb": 1,
+          "0x10": 1,
+          "0x12": 1
+        },
+        "2": {
+          "0x0": 10
+        },
+        "3": {
+          "0x0": 11
+        },
+        "4": {
+          "0x0": 10
+        }
+      },
+      "b_12f77a_tail20_r4_set": [
+        0
+      ]
+    },
+    {
+      "label": "cf_ms1_cmd_targets",
+      "phase": "spi",
+      "error": null,
+      "b_count": 649,
+      "auto_clocks": 0,
+      "amax": 16793848434,
+      "bmax": 62483827611,
+      "v13_n": 40838,
+      "v13_max_ratio": 1.0000272501566152,
+      "v24_n": 547,
+      "v24_max_ratio": 0.9795146408905598,
+      "a_u3_tx_lines": 541,
+      "a_u3_rx_lines": 547,
+      "a_counts": {
+        "0x9ebe0": 0,
+        "0x89a26": 0,
+        "0x89632": 0
+      },
+      "a_ratios_max": {
+        "0x9ebe0": null,
+        "0x89a26": null,
+        "0x89632": null
+      },
+      "a_r0_sets": {
+        "0x9ebe0": [],
+        "0x89a26": [],
+        "0x89632": []
+      },
+      "a_r4_sets": {
+        "0x9ebe0": [],
+        "0x89a26": [],
+        "0x89632": []
+      },
+      "b_counts": {
+        "0x12e1d2": 78,
+        "0x12e53e": 49,
+        "0x12e242": 29
+      },
+      "b_ratios_max": {
+        "0x12e1d2": 0.99144,
+        "0x12e53e": 0.99084,
+        "0x12e242": 0.42968
+      },
+      "b_r4_sets": {
+        "0x12e1d2": [
+          2675980000
+        ],
+        "0x12e53e": [
+          3
+        ],
+        "0x12e242": [
+          1
+        ]
+      },
+      "stw_pcs": [],
+      "stw_last_new": null,
+      "stw_last_ratio": null
+    },
+    {
+      "label": "cf_default",
+      "phase": "spi",
+      "error": null,
+      "b_count": 395,
+      "auto_clocks": 0,
+      "amax": 4323859798,
+      "bmax": 43059367713,
+      "v13_n": 254,
+      "v13_max_ratio": 0.7417365083121966,
+      "v24_n": 254,
+      "v24_max_ratio": 0.7417166741815804,
+      "a_u3_tx_lines": 248,
+      "a_u3_rx_lines": 254,
+      "a_counts": {
+        "0x81624": 0,
+        "0x89a26": 0,
+        "0x9ebe0": 0
+      },
+      "a_ratios_max": {
+        "0x81624": null,
+        "0x89a26": null,
+        "0x9ebe0": null
+      },
+      "a_r0_sets": {
+        "0x81624": [],
+        "0x89a26": [],
+        "0x9ebe0": []
+      },
+      "a_r4_sets": {
+        "0x81624": [],
+        "0x89a26": [],
+        "0x9ebe0": []
+      },
+      "b_counts": {},
+      "b_ratios_max": {},
+      "b_r4_sets": {},
+      "stw_pcs": [],
+      "stw_last_new": null,
+      "stw_last_ratio": null
+    }
+  ]
+}

@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-31） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 404 篇（不含本 README 与 `round-index-*.md`） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 405 篇（不含本 README 与 `round-index-*.md`） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r251_*` 子目录） | 303 个子目录（含 `r251_extint_gpio_model`） |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r252_*` 子目录） | 304 个子目录（含 `r252_int3_pin_gate_and_cmd_source_starvation`） |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -22,10 +22,11 @@
 ## 逐轮报告索引与最近速查
 
 - **完整逐轮索引**：[`round-index-r28-r198.md`](round-index-r28-r198.md)（Round 28–198 逐轮新增表）与 [`round-index-r199-r222.md`](round-index-r199-r222.md)（Round 199–222 逐轮报告，已合并原分散索引并去重升序排列）。
-- **收录口径**：本页主题分组收录常用专题报告行，未在主题表单列的较早报告全部收录于上述两份逐轮索引；二者与最近速查表合计链接全部 **404 篇**专题报告。下方按最近轮次保留速查行（旧轮次定期迁入上方逐轮索引），新增轮次按规范追加并定期迁出旧行，不再无限膨胀。
+- **收录口径**：本页主题分组收录常用专题报告行，未在主题表单列的较早报告全部收录于上述两份逐轮索引；二者与最近速查表合计链接全部 **405 篇**专题报告。下方按最近轮次保留速查行（旧轮次定期迁入上方逐轮索引），新增轮次按规范追加并定期迁出旧行，不再无限膨胀。
 
 | 报告 | 计数 | 结论摘要 |
 | --- | --- | --- |
+| [r252_int3_pin_gate_and_cmd_source_starvation.md](r252_int3_pin_gate_and_cmd_source_starvation.md) | 14 PASS / 0 FAIL | R252 纯只读闭合 `INT3` 双回调 `P63` 外部引脚门控与命令源回显枯竭：基于 R251 `D300_A_EXTINT=1` 模型做单比特外部引脚 `P6=0x00` vs `0x08` 实验，`P63=0` 时 `0xAD212` 346/346 过门发送、A UART3 TX 365 字节，`P63=1` 时外部电平压过 PDR 锁存写使 A UART3 TX **严格 0 字节**、`0xAD212` 0 次、`b_count` 卡 9。按 QEMU `fr_bit_rmw` 真实掩码（`bandl #7`=0xF7 等）闭包 `0xAD58E` 三模式机（固定槽 `[0x3F028]`/`ENIR0` bit3/`ELVR0 LB3:LA3`，mode2 无视 `r6` 清槽写 0）与 `0xAD56C` 的 `PB3` 副作用写。基线 `0xAD58E` 1023 次调用严格为 3 组参数并在步比 0.54223 留 `ENIR0=0x8` 下降沿武装态后再无 `INT3` 事件。持续 `TICK2` `INT3` 脉冲反事实（`UART3_TX_IRQ=0`）把 A UART3 链与 B 写 `R` 处 `0x12F77A` 救活到 0.978–0.980 步比，但 `TICK2` 绕过 `ENIR0` 造成 98.64% 空槽落哑，固件自 0.61532 步比后不再 mode3 重装 `0xAD212`（Task 8 退出却活到 0.994），且下一命令源 `[0x41952]` 在 40% 步比后全为 `0x00`，`cmd 0x0E`/`0x1F` handler 与 Task 2 入口仍全 0 |
 | [r251_extint_gpio_model.md](r251_extint_gpio_model.md) | 23 PASS / 0 FAIL | R251 P1 §1 默认关 `D300_A_EXTINT=1` 模型底座：按 FR60 MB91301/MB91260B 与 AN205262/AN205264 建模低页 GPIO 端口 6/B（`PDR6/DDR6/PFR6`、`PDRB/DDRB/PFRB`，PDR 读按 DDR 逐位选择输出锁存/外部引脚采样）与外部中断 `EIRR0/ENIR0/ELVR0`（W0C、门控、16 位大端半字四模式）；17 条真实 MMIO 设备自检全 PASS（`FR-EXTINT-TEST RESULT PASS fails=0 total=17`），真实 `d300-a` 启动观测 6 个端口寄存器首写 `02/92/64/08/08/02`，默认关与仅开 SELFTEST 均 0 条模型行；静态 327680 PDR 向量、524288 ELVR 布局向量、各 65536 W0C/ENIR 向量 0 失配；不接自然信号源、不注入伪中断，P1 仍 OPEN |
 | [r250_pdr6_gpio_and_int3_external_irq_model_gap.md](r250_pdr6_gpio_and_int3_external_irq_model_gap.md) | 14 PASS / 0 FAIL | R250 以 FR60 一手手册+固件+`stw`/`dumpmem` 闭环低 4K 身份并更正 R249 物理归属与 `vec 0x13` 向量标签：`0x06`=`PDR6` GPIO（`0x406`=`DDR6`、`0x606`=`PFR6`，启动 `DDR6=0x92` 使 bit3 `P63` 恒为外部输入脚；`0xA9A3C` 翻转 `DDR6.bit1` 切 `P61` 方向 6242 次），R249 所见卡 0 根因是 QEMU `d300-a.mmio` 纯 RAM 遮蔽 GPIO 且无外部引脚源。`0x40/0x41/0x42..0x43`=`EIRR0/ENIR0/ELVR0`，`vec 0x10..0x17`=`INT0..INT7`；更正 `vec 0x13` 为外部中断 `INT3`（`0xAD58E` 纯函数 162 组真值表 PASS，只配 `ENIR0` bit3 与 `ELVR0` `LB3:LA3` 不碰 UART3 `0x90`）。QEMU `vec 0x13` 流量 100% 来自桥接硬编码的两个合成定时器替身（`D300_A_UART3_TX_IRQ` 与 `TICK2 MAX=6`）：同运行 `479 raise_TX + 6 TICK2 = 485` 受理 == `0x80A54` 485（另一组 `365+6=371`），`EIRR0` 489 笔 CPU 写全 `0` 无硬件置位，`INT1`/`INT2` 受理 0（尽管 ICR 配为使能 `0x1A`）。关 `D300_A_UART3_TX_IRQ` 反事实 `vec 0x13` 仅剩 6 发、`0xAD212` 从 450 归零、B `b_count` 508→153（30.1%）；周期 Tick 钩子 `0xA971A` 测 `P61` 7221 次到步比 1.0 全跳过 `sta_tsk(6,0)`（0 命中） |
 | [r249_acafe_recovery_port06_gate_and_timer_slot_preemption.md](r249_acafe_recovery_port06_gate_and_timer_slot_preemption.md) | 14 PASS / 0 FAIL | R249 解开 `0xACAFE` 活到 99%+ 却不重启 Task 8 之谜：单硬件定时器唯一回调槽 `[0x3F040]` 分发零丢失（`vec 0x19` 受理 77 == 包装器 `0x80B78` 77 == `0xACAFE`75+`0xAD4F4`2），装填 API `0xAD67C` 815 次与 `stw` 槽写 816 笔逐笔 1:1 对账；周期 3 回调 `0xAD430` 被装槽 352 次（`r5` 全 3）却执行 **0** 次（槽内任期均被后续取消/短周期重装终结于下次中断前）。`0xACAFE` 末段 46 次 bit7==0 轮询全部有挂起工作并进入恢复分支（`0xACB72` 46 次至步比 0.99681），却 46/46 卡在第一内门 `0xACB7A`（`0xAD56C(0)` 返回 `r4` 全 0，需 `[0x06].bit3==1`），下游门与置 bit6 动作全 0；`[0x06]` 为无设备 MMIO 覆盖的普通 RAM，`stw` 证全窗口仅启动期 3 笔写、0.00922 步比后恒为 `0x00`、bit3 从未被写过 1，而读指令 584 次活跃至 0.996 |
@@ -56,7 +57,7 @@
 | [r224_flag1_4000_third_writer_bit7_gate_closure.md](r224_flag1_4000_third_writer_bit7_gate_closure.md) | 14 PASS / 0 FAIL | R224 P1 闭合 Task 1 G6 `flag1 0x4000` 第三写者 `0xB6664`（`0xB65E4`）与 `[0x458F0].bit7` 门控上游：位写者 11 条/bit7 唯一置位 `0xB6560`（`0xB5F2C`），`0xB57F8`/`0xB5F2C` 外部调用者均在 `wai_flg(10,0x4400,2)` 下游、表项 mode 0x1D/0x1E 不在 arm 门内；纯底座全 0，`[0x458F0]` 恒 0（正对照 `0xAF6F6`=18） |
 | [r223_task2_sta_dispatch_closure.md](r223_task2_sta_dispatch_closure.md) | 15 PASS / 0 FAIL | R223 P1 闭合 4 处 `sys_sta_tsk(2,0)` 的开机回调分派链：`0xAD144` 装 20 项 `[0x3F15C+k*4]`（k=7/8/9→`0x880AC`/`0x9EBE0`/`0x89A26`），`0xAD112` 按 `[0x41A5E]`→`0xE6908`→槽值分派；纯底座 11 次自然分派 k∈{0,1,2,3,4,18,19}、k=7/8/9 0 次，槽一次性消费 `0x825C4` 清 `[0x3F160]`，4 处启动点全 0，P1 仍 OPEN |
 
-## 主题索引（按主题分组；与上方逐轮索引/速查合计覆盖全部 404 篇专题报告）
+## 主题索引（按主题分组；与上方逐轮索引/速查合计覆盖全部 405 篇专题报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
