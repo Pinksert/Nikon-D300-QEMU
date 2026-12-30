@@ -1,0 +1,248 @@
+{
+ "round": 166,
+ "title": "A vec25 source identity (ICR/queue/B-side dispdone)",
+ "runtime_s": 90.0,
+ "s1_icr_table": {
+  "entries": 48,
+  "icr455_vec25": 26,
+  "icr453_vec23": 26,
+  "icr454_vec24": 26,
+  "icr457_vec27": 31
+ },
+ "s2_vec25_handlers": {
+  "A": "0x80dda",
+  "B": "0x42ad2"
+ },
+ "s3_handler_mmio_free": {
+  "imm_count": 31,
+  "bad_mmio": 0
+ },
+ "s4_560_refs": [
+  "0xa81a8",
+  "0xa8274",
+  "0xa92f4",
+  "0xa93b8",
+  "0xa9560"
+ ],
+ "s5_init_values": {
+  "0x560": "0x80",
+  "0x561": "0x00"
+ },
+ "s7_dispdone_b_only": {
+  "a_init": 2859,
+  "b_init": 3215,
+  "call": 3528
+ },
+ "d0_runs": {
+  "base_stw560": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1186
+  },
+  "base_stw4561c": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1189
+  },
+  "x25_stw560": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 22
+  },
+  "x25_stw4561c": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 22
+  },
+  "dispdone_a": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1134
+  }
+ },
+ "d1_base_stw560": {
+  "hits": 0,
+  "stw": [
+   {
+    "pc": 688686,
+    "addr": 1376,
+    "size": 1,
+    "old": 0,
+    "new": 128,
+    "steps": 133561655
+   },
+   {
+    "pc": 688692,
+    "addr": 1377,
+    "size": 1,
+    "old": 0,
+    "new": 0,
+    "steps": 133561658
+   }
+  ]
+ },
+ "d2_base_stw4561c": {
+  "hits": 0,
+  "events": 13
+ },
+ "d3_x25_stw560": {
+  "hits": 1,
+  "stw": [
+   {
+    "pc": 688686,
+    "addr": 1376,
+    "size": 1,
+    "old": 0,
+    "new": 128,
+    "steps": 133456962
+   },
+   {
+    "pc": 688692,
+    "addr": 1377,
+    "size": 1,
+    "old": 0,
+    "new": 0,
+    "steps": 133456965
+   }
+  ]
+ },
+ "d4_x25_stw4561c": {
+  "hits": 1,
+  "added": [
+   [
+    "0xa829c",
+    "0x4561d",
+    "0x0",
+    "0x10"
+   ],
+   [
+    "0xa82c4",
+    "0x4561d",
+    "0x10",
+    "0x0"
+   ],
+   [
+    "0xa9982",
+    "0x4561f",
+    "0x10",
+    "0x10"
+   ]
+  ]
+ },
+ "d5_dispdone_on_a": {
+  "hits": 0,
+  "disp_lines": 0
+ },
+ "runs": {
+  "base_stw560": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1186,
+   "nhits": 0,
+   "nstw": 2
+  },
+  "base_stw4561c": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1189,
+   "nhits": 0,
+   "nstw": 13
+  },
+  "x25_stw560": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 22,
+   "nhits": 1,
+   "nstw": 2
+  },
+  "x25_stw4561c": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 22,
+   "nhits": 1,
+   "nstw": 16
+  },
+  "dispdone_a": {
+   "phase": "spi",
+   "error": null,
+   "b_count": 1134,
+   "nhits": 0,
+   "nstw": 0
+  }
+ },
+ "passed": 14,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "静态 S1：A 固件 0x801F0.. 展开初始化 48 个 ICR（0x440..0x46F，vec 0x10..0x3F；0x470..0x47F 未写保持复位），ICR21(0x455, vec 0x25)=0x1A，与 UART1 vec23(0x453)=0x1A/UART3 vec24(0x454)=0x1A 同级；vec27(0x457)=0x1F 禁用",
+   "pass": true,
+   "detail": "{\"n\": 48, \"icr455\": \"0x1a\", \"icr453\": \"0x1a\", \"icr454\": \"0x1a\", \"icr457\": \"0x1f\"}"
+  },
+  {
+   "name": "静态 S2：A3000111 vec25 槽 [0xFFF68]=0x80DDA（读槽 0x3F07C@0x80DE2 并 call@0x80DF0）；B3000111 同号槽 [0xEFF68]=0x042AD2（显示/OSD/EDMA ISR），A/B 同号不同源",
+   "pass": true,
+   "detail": "{\"A\": \"0x80dda\", \"B\": \"0x42ad2\"}"
+  },
+  {
+   "name": "静态 S3：0xA93AE 全程无外设 MMIO 立即数（无 0x60..0x9F / 0x400xxxxx），只访问 A 低页 [0x560]、Task6 队列 0x4561C..0x45658、槽 0x3F0E4/0x3F020 与 syscall 参数",
+   "pass": true,
+   "detail": "{\"imms\": 31, \"bad\": []}"
+  },
+  {
+   "name": "静态 S4：全 A 镜像 ldi:20 引用 0x560 恰为 5 处：0xA81A8/0xA8274/0xA92F4/0xA93B8/0xA9560",
+   "pass": true,
+   "detail": "{\"refs\": [\"0xa81a8\", \"0xa8274\", \"0xa92f4\", \"0xa93b8\", \"0xa9560\"]}"
+  },
+  {
+   "name": "静态 S5：0xA81A6 注册路径在 0xA822C/A822E 写 [0x560]=0x80，在 0xA8230/A8234 写 [0x561]=0x00（均以 r4=0x560 为基址）",
+   "pass": true,
+   "detail": "{\"ok\": true}"
+  },
+  {
+   "name": "静态 S6：0xA93AE 在 0xA93E2 读 [0x560]→0xA93E4 掩 0xEF（清 bit4=0x10）→0xA93E8 写回→0xA93EA btstl #8（测试队列 bit3），确认其为 Task6 软件事件/队列消费端",
+   "pass": true,
+   "detail": "{\"ok\": true}"
+  },
+  {
+   "name": "静态 S7：d300_add_dispdone 仅在 d300_b_init 之后调用（源码行 a_init<b_init<调用），A 侧初始化不建 0x40060000 显示完成模型",
+   "pass": true,
+   "detail": "{\"a_init_line\": 2859, \"b_init_line\": 3215, \"disp_call_line\": 3528}"
+  },
+  {
+   "name": "动态 D0：5 个 90 s 运行全部 phase=spi、error=None（并发 5；g4b+D582 且剔除 setflg-on-pc/id/bits）",
+   "pass": true,
+   "detail": "{\"base_stw560\": [\"spi\", null, 1186], \"base_stw4561c\": [\"spi\", null, 1189], \"x25_stw560\": [\"spi\", null, 22], \"x25_stw4561c\": [\"spi\", null, 22], \"dispdone_a\": [\"spi\", null, 1134]}"
+  },
+  {
+   "name": "动态 D1：baseline reglog 0x80DDA=0；stw [0x560..0x561] 仅两条写：0xA822E 写 [0x560]=0x80、0xA8234 写 [0x561]=0x00，无 bit4(0x10) 置位",
+   "pass": true,
+   "detail": "{\"hits\": 0, \"stw\": [[\"0xa822e\", \"0x560\", \"0x0\", \"0x80\"], [\"0xa8234\", \"0x561\", \"0x0\", \"0x0\"]]}"
+  },
+  {
+   "name": "动态 D2：baseline reglog 0x80DDA=0；stw [0x4561C..+8] 仅 Task6 初始化字段（0xA6FE0→[0x4561F]=0x10、0xA7A82→[0x45622]=1、0xA7A8E→[0x45623]=7），无 [0x4561D] 写、无 vec25 消费动作",
+   "pass": true,
+   "detail": "{\"hits\": 0, \"n\": 13}"
+  },
+  {
+   "name": "动态 D3：D300_TIMER2_VEC=0x25 单次注入下 0x80DDA=1；stw [0x560] 与 baseline 完全一致（0xA93AE 以 0x80&0xEF=0x80 写回不改值），说明 vec25 入口消费 [0x560] 但不制造 bit4",
+   "pass": true,
+   "detail": "{\"hits\": 1, \"stw\": [[\"0xa822e\", \"0x560\", \"0x0\", \"0x80\"], [\"0xa8234\", \"0x561\", \"0x0\", \"0x0\"]]}"
+  },
+  {
+   "name": "动态 D4：vec25 注入后 stw [0x4561C..+8] 在 baseline 13 条初始化写之外恰新增 3 条消费写：0xA829C [0x4561D] 0→0x10、0xA82C4 [0x4561D] 0x10→0、0xA9982 [0x4561F] 0x10→0x10",
+   "pass": true,
+   "detail": "{\"hits\": 1, \"added\": [[\"0xa829c\", \"0x4561d\", \"0x0\", \"0x10\"], [\"0xa82c4\", \"0x4561d\", \"0x10\", \"0x0\"], [\"0xa9982\", \"0x4561f\", \"0x10\", \"0x10\"]]}"
+  },
+  {
+   "name": "动态 D5：A 侧显式 D300_DISP_DONE_IRQ=1 + D300_DISP_DONE_LOG=1 运行 90 s：0x80DDA=0，FR-DISPDONE/vec=0x25/0x27 日志 0 行 → B 侧显示完成模型不为 A 产生 vec25",
+   "pass": true,
+   "detail": "{\"hits\": 0, \"disp_lines\": 0, \"phase\": \"spi\"}"
+  },
+  {
+   "name": "汇总：Round 166 静态 7 + 动态 6 = 13 项检查全部执行且 0 FAIL（实得 13 PASS / 0 FAIL，总 13）",
+   "pass": true,
+   "detail": "{\"passed\": 13, \"failed\": 0}"
+  }
+ ],
+ "summary": "round166: 14 PASS / 0 FAIL"
+}

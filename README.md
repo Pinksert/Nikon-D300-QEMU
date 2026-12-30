@@ -7,13 +7,13 @@
 
 > **唯一运行时为 QEMU 8.2+ `fr-softmmu`（`qemu-system-fr`）**，支持 Nikon D300 A/B 两段大端序固件（`-M d300-a` / `-M d300-b`）。早期纯 Python 实现 `emu/frbox` 仅保留为**只读 Oracle**，用于生成黄金快照与校验基准。
 
-| 维度 | 现状（2026-12-30，Round 165） |
+| 维度 | 现状（2026-12-30，Round 166） |
 | --- | --- |
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
 | 双机 IPC 与协议 | A↔B 确认为 **1 字节全双工 SPI 移位寄存器**；`cmd 0x02` 双固件自然通过（零合成字节，`D300_A_UART3_TX_ANY_RX=1`）；已作为 `--spi-duplex` 合入 `d300_ab_bridge.py` 并持续供时钟，B 侧 TX poll/响应与 A 侧长度门/校验门均动态闭环 |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **329 个探针 0 FAIL / 77 条既有 WARN** |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **330 个探针 0 FAIL / 77 条既有 WARN** |
 
 ## 目录
 
@@ -47,7 +47,9 @@
 
 ## 当前状态
 
-**最新提交**：Round 165（2026-12-30）——A 侧 Task6 case1 `0xA7FC6 wai_flg(4,0x780,2)` 唤醒候选只读取证（无 C/H 改动、无新增默认开关）：Task6 `0xA7F52 call 0xA81A6` 注册 vec `0x25` 槽 `[0x3F07C]=0xA93AE`（含 `set_flg(4,0x400)`@`0xA9444` 等 4 个写者）与 vec `0x11` 槽 `[0x3F020]=0xA9560`（初始 handler 无 `set_flg`）；QEMU 默认 A 侧 IRQ 源无 `0x11`/`0x25`，90 s baseline 两向量与槽回调全 0 命中；既有默认关 `D300_TIMER2_VEC=0x25` 单次诊断反事实下 `0x80DDA→0xA93AE→0xA9444` 进入 `set_flg(4,0x400)` 并唤醒 `0xA7FC8`（`r5=4/r6=0x780/r7=2`），而 `D300_TIMER2_VEC=0x11` 下 `0xA9560` 不置位、`0xA7FC8=0`。探针 `probe_r165_task6_case1_vec25_vec11_wake_sources.py` **15 PASS / 0 FAIL**（静态 7 + 动态 7 + 汇总 1；17 个 90 s 运行，并发 6，全部 `phase=spi`/`error=None`）；`stw` 证实两槽唯一非零写者为 `0xA8220`/`0xA822A` 且此后无清除。详见 [`r165_task6_case1_vec25_vec11_wake_sources.md`](results/analysis/r165_task6_case1_vec25_vec11_wake_sources.md)。
+**最新提交**：Round 166（2026-12-30）——A 侧 vec `0x25` 来源收敛只读取证（无 C/H 改动、无新增默认开关）：A 固件仅展开初始化 48 个 ICR（0x440..0x46F），ICR21(0x455, vec`0x25`)=`0x1A`，与 UART1 vec`0x23`/UART3 vec`0x24` 同级；A 向量表 `[0xFFF68]=0x80DDA` 与 B3000111 同号 `[0xEFF68]=0x042AD2`（显示/OSD/EDMA ISR）不同源；槽回调 `0xA93AE` 无任何外设 MMIO 立即数，只读写低页 `[0x560]`（仅 5 处 `ldi:20` 引用）与 Task6 队列 `0x4561C..0x45658` 后发 `set_flg(4,0x400)`；`d300_add_dispdone` 仅接在 `d300_b_init`，A 侧显式 `D300_DISP_DONE_IRQ=1` 运行 90 s 仍 `0x80DDA=0`/0 行 `FR-DISPDONE`；5 个 90 s 运行（并发 5，全部 `phase=spi`/`error=None`）中 baseline `0x80DDA=0`，`stw [0x560]` 仅 `0xA822E` 写 `0x80`/`0xA8234` 写 `0x00`，`D300_TIMER2_VEC=0x25` 诊断注入下 `0x80DDA=1`、`[0x560]` 不变且队列新增 3 条消费写（`0x4561D` 0→0x10→0、`0x4561F` 0x10→0x10）；探针 `probe_r166_a_vec25_source_identity.py` **14 PASS / 0 FAIL**。边界：`D300_TIMER2_VEC` 为诊断注入，A vec`0x25` 真实硬件源仍未定位、非自然双固件打通。详见 [`r166_a_vec25_source_identity.md`](results/analysis/r166_a_vec25_source_identity.md)。
+
+**更早 Round 165**（2026-12-30）——A 侧 Task6 case1 `0xA7FC6 wai_flg(4,0x780,2)` 唤醒候选只读取证（无 C/H 改动、无新增默认开关）：Task6 `0xA7F52 call 0xA81A6` 注册 vec `0x25` 槽 `[0x3F07C]=0xA93AE`（含 `set_flg(4,0x400)`@`0xA9444` 等 4 个写者）与 vec `0x11` 槽 `[0x3F020]=0xA9560`（初始 handler 无 `set_flg`）；QEMU 默认 A 侧 IRQ 源无 `0x11`/`0x25`，90 s baseline 两向量与槽回调全 0 命中；既有默认关 `D300_TIMER2_VEC=0x25` 单次诊断反事实下 `0x80DDA→0xA93AE→0xA9444` 进入 `set_flg(4,0x400)` 并唤醒 `0xA7FC8`（`r5=4/r6=0x780/r7=2`），而 `D300_TIMER2_VEC=0x11` 下 `0xA9560` 不置位、`0xA7FC8=0`。探针 `probe_r165_task6_case1_vec25_vec11_wake_sources.py` **15 PASS / 0 FAIL**（静态 7 + 动态 7 + 汇总 1；17 个 90 s 运行，并发 6，全部 `phase=spi`/`error=None`）；`stw` 证实两槽唯一非零写者为 `0xA8220`/`0xA822A` 且此后无清除。详见 [`r165_task6_case1_vec25_vec11_wake_sources.md`](results/analysis/r165_task6_case1_vec25_vec11_wake_sources.md)。
 
 **更早 Round 164（2026-12-30）**：`D300_A_D582` 日志降噪可观测性开关（默认关 `D300_A_D582_LOG_QUIET=1`，须配 `D300_A_D582=1`）：`D300AD582` 新增 `bool log_quiet`，仅 `timer_cb` 的 `FR-A-D582` `LOG_UNIMP` 受控，触发/定时器/IRQ/寄存器语义零改动；`probe_r164_d582_log_quiet_observability.py` **8 PASS / 0 FAIL**（10 s 三组对照默认日志 3118/ISR 3118、`QUIET=1` 日志 0/ISR 3180、`QUIET=0` 日志 3127/ISR 3127）。详见 [`r164_d582_log_quiet_observability.md`](results/analysis/r164_d582_log_quiet_observability.md)。
 
