@@ -1639,3 +1639,12 @@
 - **动态（40 s × 2，并发 2，全 `phase=spi`/`error=None`，`b_count=387–408`）**：vec `0x25` ISR `0x080DDA` 0 命中；`[0x560]` 仅开机 `0xA822E` 写 `0→0x80`（step 145,736,622 / 151,178,741），bit3/bit4 恒 0。
 - **结论/边界**：`[0x560]` bit3/bit4 属外部/硬件写入位，与 A vec `0x25` 自然硬件源缺口同一；排除“固件内部存在 bit3/bit4 置位路径”，并纠正 `btstl #8`=mask `0x08`(bit3)/`borh #8`=mask `0x80`(bit7) 位号读法。仍开放向 A 低页 `[0x560]` 置 bit3 的外部源及 vec `0x25` 自然中断线；底座含 g4b 诊断，非自然打通，未改 C/H/默认 env，未跑全量 `gate_all.sh`。
 - **快速验证**：`audit_assertions.py qemu-fr/tools` PASS（348 探针文件 / 347 已提交 / 76 WARN）；`audit_boundaries.py` env_total=643/device_vars=272/undocumented_device=33；`check_upload_rules.py --mode normal/head` PASS。
+
+## Round 183（2026-12-30，P1 §1）：writer1 `wai_flg(10,0x4400,2)` 的 RealOS OR 等待语义与五处并列等待者纠正
+
+- **选点**：承接 R153/R157/R170 的 writer1 `0xADEE8` 上游缺口，以一手 RealOS 事件flag 语义校正「flag10 `0x4400` 三个投递分支」与 AND 共现隐含假设。
+- **静态取证**：`emu/fr_emu.py` 全镜像 233,072 条解码 + `qemu-fr/target/fr/d300_itron_flg.c`/`emu/frbox/itron.py` 证 `TWF_ORW=0x02`、`mode=2` 为 OR 等待；全镜像 `wai_flg(10,0x4400,2)` 恰 5 处 `0xADEF6`/`0xAEC6A`/`0xAED10`/`0xAEDE6`/`0xB8010`（分属 `0xAEBC4`/`0xAEC84`/`0xAED1E`/`0xB7F6E` 与 writer1），无立即数 `set_flg(10,0x4400)`；自然 `set_flg(10,0x4000)` 唯一 `0xAF648`、`set_flg(10,0x0400)` 两处 `0xAF6AA`/`0xAF7B6`；纯函数重放确认 OR 与反事实 AND 差异。
+- **探针/产物**：`qemu-fr/tools/probe_r183_writer1_flag10_4400_or_wait.py` **9 PASS / 0 FAIL**（静态 4 + 动态 4 + 汇总 1），工件 `results/analysis/artifacts/r183_writer1_flag10_4400_or_wait/r183_writer1_flag10_4400_or_wait.json`，报告 [`r183_writer1_flag10_4400_or_wait.md`](../results/analysis/r183_writer1_flag10_4400_or_wait.md)。
+- **动态（60 s × 3，并发 3，R173–R181 底座，全 `phase=spi`/`error=None`，`b_count=854–857`）**：复用 R181 `reglog-on-pc2` 同运行双 PC 采样 `0xAF648`/`0xAF7B6` + flag10 控制块 `0x45CC8` 模式字 `0x45CD0` stw；3/3 命中 `0xAF648`（`r4=10/r5=0x4000/r12=0xD0`），`0xFED42 0→0x4000` 持续 ~97.06–97.99M 步后 `0xFEDD6 0x4000→0`；same_1 另在清除后 ~37M 步命中 `0xAF7B6`（`r4=10/r5=0x400/r12=0xD0`），3/3 从无 `0x4000+0x0400` 同时置位。
+- **结论/边界**：纠正 R153「三个投递分支」为五个并列 `wai_flg` 等待者，排除 AND 共现假设；flag10 OR 等待由 `0xAF648` 3/3 自然满足而 writer1 `0xADEE8` 仍 0，故自然阻塞收敛为 `[0x44C92]` bit7 / `[0x3F3FE]` bit1 与 `0xADEDA` 检查点时序重合及下游 bit6/bit1 自然写者。未改 C/H/默认 env、无 poke 或合成 flag/IRQ，底座含 g4b 诊断，非自然打通，未跑全量 `gate_all.sh`。
+- **快速验证**：`audit_assertions.py qemu-fr/tools` PASS（348 探针文件 / 348 已提交 / 0 FAIL / 76 WARN）；`audit_boundaries.py` env_total=643/device_vars=272/undocumented_device=33；`check_upload_rules.py --mode normal/head` PASS。

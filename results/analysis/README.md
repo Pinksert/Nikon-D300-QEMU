@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-30） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 328 篇（含本 README；专题报告 327 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 337 篇（含本 README；专题报告 336 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r173_*` 子目录） | 228 个目录 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r183_*` 子目录） | 238 个目录 |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 328 篇报告，含本 README）
+## 主题索引（全部 337 篇报告，含本 README）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -701,3 +701,4 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r180_b_vec18_icr08_source_audit.md](r180_b_vec18_icr08_source_audit.md) | 9 PASS / 0 FAIL | P1 §1 B 侧 vec `0x18`/ICR08 自然源审计：全镜像 `[0x448]=0x12` 唯一写者 `0x040456`，ISR `0x04046E→0x040A44` 无 MMIO 应答且为软件 tick 计数器；QEMU B 模型仅默认关 `D300_TIMER_TICK` 合成，缺口属模型缺口（需一手 FR60 低页定时器依据）（P1 §1） |
 | [`r181_flag6_80_same_run_rearm.md`](r181_flag6_80_same_run_rearm.md) | 11 PASS / 0 FAIL | P1 §1 新增默认关 `fr-cpu.reglog-on-pc2` 双 PC 同运行采样：4/4 运行 `0xAC942` 先于 `0xAA160`（Δ 0.13–1.07M 步），内核 `0xFEDD6/0xFEEA4` 保留掩码清位与 `0xFED42 0x200→0x280→0x1280` 重武装写序列与 R177/R178 互证；反事实仅单 PC 时 `0xAA160` 0 命中，默认关 5 s 零输出（P1 §1） |
 | [r182_a_560_bit3_vec25_gate.md](r182_a_560_bit3_vec25_gate.md) | 8 PASS / 0 FAIL | P1 §1 `[0x560]` 位语义与 vec `0x25` 门收窄：全镜像 `#0x560` 仅 5 处引用，`0xA93AE` 先清 bit4 再以 `btstl #8`(mask `0x08`=bit3) 为门才置 bit7 与 `flag4 0x400`；三处直接写无 bit3/bit4 置位，动态仅开机 `0xA822E` 写 `0x80`、vec25 0 命中 → 缺口收敛为外部/硬件置位源（P1 §1） |
+| [r183_writer1_flag10_4400_or_wait.md](r183_writer1_flag10_4400_or_wait.md) | 9 PASS / 0 FAIL | P1 §1 纠正 R153「三个 flag10 `0x4400` 投递分支」误判：全镜像 5 处并列 `wai_flg(10,0x4400,2)` 等待者，RealOS `mode=2` 为 OR 等待；双 PC 采样 + `0x45CD0` stw 证 `0xAF648 0x4000` 3/3 自然满足（~97M 步）、`0xAF7B6 0x0400` 为清零后互斥第二窗，从无两 bit 共现，writer1 缺口收敛至 `[0x44C92]` bit7 / `[0x3F3FE]` bit1（P1 §1） |
