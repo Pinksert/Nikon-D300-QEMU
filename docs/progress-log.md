@@ -365,3 +365,9 @@
 - **发现**：代码审查确认 `d300_uart_rxovf_clear` 在 `nikon_d300.c` 零调用，FCLx/清 FE 复位仅清旧 `rx_buf`，导致默认关 `D300_A_UART_RXFIFO_OVF=1` 模型复位后 `cnt` 不归零。
 - **修复**：`a == 0x0f` 两处清 RX 分支补 `d300_uart_rxovf_clear`（保留 ORE 粘滞），`probe_r233_uart_rxfifo_overflow.py` 增加接线计数断言，`device-env-vars.md`/`.en.md` 补 FCLx 与 `DUALFIFO` 优先级说明。
 - **验证**：`ninja` 0 警告编译通过，探针 **15 PASS / 0 FAIL**；纯底座 12 s 内固件未自然写 FCR0（`0x0008f` 0 行），故以 C 自检 clear 语义 + 接线断言 + 全量回归验证。未跑全量 `gate_all.sh`。
+
+## README 中英文精简整理（2026-12-30）
+- **范围**：`README.md` 60,810 B → 21,499 B（278→227 行），`README.en.md` 58,450 B → 22,471 B（259→227 行）。
+- **内容**：保留原 9 个章节锚点、硬约定/证据边界、快速开始、机器模型表、移植状态、自然启动与调试属性、关键逆向要点与合规声明；将逐轮堆叠的「最新提交/前序提交」长段与顶部状态表冗余行收拢为「P1 六组开放缺口 + 近期要点 + 9 行近期轮次简表」，全部细节链接到 `KNOWN_ISSUES.md`、`results/analysis/README.md` 与专题报告。
+- **修复**：清除历史误写入 Markdown 行内的字面 `\n`（曾把多轮前序提交挤进单行、并在英文表格中产生 `|\n|`）；清理已勘误旧口径（如 R170 `0xAF6B6` 自然写者、R195 缺 vec `0x23` 等），同步专题报告数 386 篇与 R233 15 PASS。
+- **验证**：`audit_docs.py` 433 文件 0 断链/0 超限/0 重复标题；`check_upload_rules.py` pending 含 README PASS。后续轮次按 `docs/DOCUMENTATION_GUIDE.md`「禁止逐轮追加长段落」执行，勿把 README 写回膨胀。
