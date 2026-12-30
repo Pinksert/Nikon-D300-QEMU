@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-31） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 407 篇（不含本 README 与 `round-index-*.md`） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 408 篇（不含本 README 与 `round-index-*.md`） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r254_*` 子目录） | 306 个子目录（含 `r254_extint_p6_gate_and_int2_callback_phase`） |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r255_*` 子目录） | 307 个子目录（含 `r255_uart1_fcr0_window_late_rx_loss`） |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -22,10 +22,11 @@
 ## 逐轮报告索引与最近速查
 
 - **完整逐轮索引**：[`round-index-r28-r198.md`](round-index-r28-r198.md)（Round 28–198 逐轮新增表）与 [`round-index-r199-r222.md`](round-index-r199-r222.md)（Round 199–222 逐轮报告，已合并原分散索引并去重升序排列）。
-- **收录口径**：本页主题分组收录常用专题报告行，未在主题表单列的较早报告全部收录于上述两份逐轮索引；二者与最近速查表合计链接全部 **407 篇**专题报告。下方按最近轮次保留速查行（旧轮次定期迁入上方逐轮索引），新增轮次按规范追加并定期迁出旧行，不再无限膨胀。
+- **收录口径**：本页主题分组收录常用专题报告行，未在主题表单列的较早报告全部收录于上述两份逐轮索引；二者与最近速查表合计链接全部 **408 篇**专题报告。下方按最近轮次保留速查行（旧轮次定期迁入上方逐轮索引），新增轮次按规范追加并定期迁出旧行，不再无限膨胀。
 
 | 报告 | 计数 | 结论摘要 |
 | --- | --- | --- |
+| [r255_uart1_fcr0_window_late_rx_loss.md](r255_uart1_fcr0_window_late_rx_loss.md) | 14 PASS / 0 FAIL | R255 纯只读、零模型改动闭环纯 INT3 引脚驱动下晚期外部 UART1 字节到 `vec 0x23` 的 FCR0 窗口损耗：11 组运行中 socket 字节全部到达模型（`rx80 == 14+2*late_pairs`）、`raise RX IRQ == CPU 受理 vec 0x23`、每次 `vec 0x23` 到达时 `FCR0.FE1=1`。早期槽回调 `0xA6938` 在 `0xA6958` 写 `FCR0=0` 关窗，桥接默认前 2 对晚期字节（`rx_fe_off=4` 字节）撞进关闭间隙后被唯一武装函数 `0x8EBA0` 的 `0x8EBBE` 写 `FCR0=0x0C` FCL 冲刷，仅 4 对在开 `0x01` 窗口触发 `vec 0x23`→`0x8ED40`（自关 FCR0）→`0x8ECCC`（自清两槽）→`0x8ECFE` 唤醒 Task 4 4 次，第 5 次 `0x8EB7A` 在 FCR0/槽均已重装就绪下因外部字节耗尽而永久阻塞（5 进 4 出）。推迟起始至 13s 的 8 对组实现 0 字节撞关窗、8/8 对触发 IRQ（`vec 0x23` 总 15 次、FCR0 分布 `{0x0F:7,0x01:8}`）、Task 4 醒 8 次、`0x9DAAA` 8 次（独立链组 8:8:8）；12 对加密组把有效晚期 IRQ/唤醒/`0x9DAAA` 推至 11 次（独立链组 11:11:11），但 `cmd 0x0E`/`0x1F`/Task 2 仍全 0，位图 10 字节末值全 0、生产者末写 0.58344 ≤ 清位末写 0.59088 而 picker 空转到 0.99883。另记录 `dmov` MMIO 写 `FR-STW` 双发口径及相邻去重方法 |
 | [r254_extint_p6_gate_and_int2_callback_phase.md](r254_extint_p6_gate_and_int2_callback_phase.md) | 11 PASS / 0 FAIL | R254 落地默认关独立 P6 定时器 `D300_A_EXTINT_DRV_P6_HALF_US`（仅改 `d300_extint.c` 双语开关文档，不改 `nikon_d300.c`）：须 `EXTINT=1`+`DRV=1`+`P6_MASK!=0`，`>0` 时按钳位 `1..1000000` us 半周期只翻 `ext_pins6`（不触 `int_pins`/PDR 锁存/IRQ、同步路径 NULL 守卫、复位双停、17 项自检先于 timer、默认 0 逐字节不变）。闭包 `0x8E60A`/`0x8E780`/`0x8E87E`/`0x8E91A` 的 `PDR6` bit2（`P62`）相反相位门控：`P62=1` 才配 `0x8E780`，`0x8E87E` 在 `P62=1` 早返回、`P62=0` 才清 ENIR0/装 `[0x3F024]=0x8E91A`，`0x8E91A` 需 `P62=1` 才经 `0x8E954` 置 `flag7 0x2000`；`0x8E60A` 等的 `0xE000` 另由 `0x8E9CA`（`0x4000`）与 `0x8E958`（`0x8000`，重开 ENIR0 bit2）产生。纯函数 55,296 `drv_next`/110,080 `pdr` 向量 0 失配、256 PDR6 两签名；四组 40 s bridge：`P6_MASK=0` 反事实 `0x8E60A=7` 但 `0x8E780/0x8E87E/vec0x12` 全 0，`P6_MASK=0x04`+初始 `P6=0x04`+`P6_HALF_US=1e6` 使 `0x8E780=4`、`0x8E87E=1`、`vec0x12=1`，分支组 `0x8E88C==0x8E916=3`、`0x8E8A8=0`（`early_p62_1_only`），后段组 `0x8E91A/0x8E954/0x8E958` 仍全 0（`vec0x12=1`），未到二次换槽/置 flag |
 | [r253_extint_drv_pin_edges_and_task4_bitmap_starvation.md](r253_extint_drv_pin_edges_and_task4_bitmap_starvation.md) | 14 PASS / 0 FAIL | R253 落地默认关 `D300_A_EXTINT_DRV` 外部 INT 引脚方波驱动（仅改 `d300_extint.c` 与双语开关文档，不改 `nikon_d300.c`）：翻转只经 `set_int_pins` 走 `ELVR0/EIRR0/ENIR0` 真实状态机而不直调 `fr_request_irq`，17 项自检契约不变。关掉 `UART3_TX_IRQ` 与 `TICK2` 两 `vec 0x13` 定时器替身后，纯 INT3 引脚激励使 `vec 0x13` 受理==`0x80A6A`==`0x80A70`（657/1,327/552）且空槽落哑严格为 0（对比 `TICK2` 的 98.64% 落哑），链路活到 0.989–0.998 步比、A TDR 写与 B CTR5C 排干严格 1:1（`b_count` 最高 1,505）；INT2 引脚同步翻转但未开 `ENIR0` bit2 时 `vec 0x12` 受理、`0x80A22`、`0x8E954` 全 0。残余命令饥饿闭环：`stw` 证位图 `0x3F8C6` 生产者末写 ≤0.621 步比、清位点 `0xACFE6` 清完后全 0 而 picker `0xACDC0` 空转到 0.99984；18 调用批调度器 `0x9DAAA` 仅被 Task 4 `0x8C542` 调 4 次停在 0.608，Task 4 末代同运行卡死 `0x8EB7A wai_flg(7,0x2000,2)`（5 进 4 出，循环头停在 0.60357） |
 | [r252_int3_pin_gate_and_cmd_source_starvation.md](r252_int3_pin_gate_and_cmd_source_starvation.md) | 14 PASS / 0 FAIL | R252 纯只读闭合 `INT3` 双回调 `P63` 外部引脚门控与命令源回显枯竭：基于 R251 `D300_A_EXTINT=1` 模型做单比特外部引脚 `P6=0x00` vs `0x08` 实验，`P63=0` 时 `0xAD212` 346/346 过门发送、A UART3 TX 365 字节，`P63=1` 时外部电平压过 PDR 锁存写使 A UART3 TX **严格 0 字节**、`0xAD212` 0 次、`b_count` 卡 9。按 QEMU `fr_bit_rmw` 真实掩码（`bandl #7`=0xF7 等）闭包 `0xAD58E` 三模式机（固定槽 `[0x3F028]`/`ENIR0` bit3/`ELVR0 LB3:LA3`，mode2 无视 `r6` 清槽写 0）与 `0xAD56C` 的 `PB3` 副作用写。基线 `0xAD58E` 1023 次调用严格为 3 组参数并在步比 0.54223 留 `ENIR0=0x8` 下降沿武装态后再无 `INT3` 事件。持续 `TICK2` `INT3` 脉冲反事实（`UART3_TX_IRQ=0`）把 A UART3 链与 B 写 `R` 处 `0x12F77A` 救活到 0.978–0.980 步比，但 `TICK2` 绕过 `ENIR0` 造成 98.64% 空槽落哑，固件自 0.61532 步比后不再 mode3 重装 `0xAD212`（Task 8 退出却活到 0.994），且下一命令源 `[0x41952]` 在 40% 步比后全为 `0x00`，`cmd 0x0E`/`0x1F` handler 与 Task 2 入口仍全 0 |
