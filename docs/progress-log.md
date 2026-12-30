@@ -1611,3 +1611,12 @@
 - **动态（60 s × 4，并发 4，全 `phase=spi`/`error=None`，`b_count=843–919`）**：纯底座两次 `flag6 0x80` 各置位 1 次（step 1,798,261,561 / 1,814,814,623）且此后 0 清除，`flag7 0x45CA0` 4 次写入 `new & 0x2000` 全 0，`0x8EB7A` 命中 1 次（step 1,798,226,083）永久阻塞而 `0x8C562` 0 命中；R159 注入下 `0xFED42` 写 `0→0x2000` 8 次（step 24,580,491,740 起），连带 `flag6 0x80` 重武装 9 次与 `0x8C562` 命中 8 次（step 24,580,497,112 起）。
 - **结论/边界**：Task1 后续链全部中间门已闭环，第一自然阻塞唯一收敛为安装后 UART1 RX（vec `0x23`）后续字节自然硬件源（R158 证 7 次全早于 `0x8EC2A` 装槽）；排除“`flag6 0x80` 长窗不持久单独阻塞 `0x8C562`”与“Task4 激活前置未到达”。底座含 g4b 诊断且注入为默认关参数，非自然打通，未改 C/H/默认 env，未跑全量 `gate_all.sh`。
 - **快速验证**：`audit_assertions.py qemu-fr/tools` PASS（345 探针文件 / 344 已提交 / 76 WARN）；`audit_boundaries.py` env_total=643/device_vars=272/undocumented_device=33；`check_upload_rules.py --mode normal/head` PASS。
+
+## Round 180（2026-12-30，P1 §1）：B 侧 vec `0x18` / ICR08 自然硬件源静态审计与 tick 开关对照
+
+- **选点**：P1 断点总览首行 `B 内核 tick → cmd 0x09`（R148 诊断底座），判定自然 tick 源缺口属于 B 固件还是 QEMU 模型。
+- **静态取证**：B3000111.bin 全镜像 ICR08 `[0x448]` 唯一立即数写者 `0x040450/0x040454/0x040456`（level `0x12`），无第二处 `disp8=8` 写、无 `0x448` 直接引用；vec `0x18` ISR `0x04046E..0x04048E` 仅 `stm1/stm0` + `dmovh dir9=0x27` + `call 0x040A44` + `reti`，无 MMIO 应答；`0x040A44` 读 `0x68000110` 加 1、比 `0x68000118`、不等则 `borh #1,@0x68000132`，为软件计数器；`d300_cf.c` vec `0x18` 唯一来源为默认关 `D300_TIMER_TICK`（5 ms × 20 次合成）。
+- **探针/产物**：`qemu-fr/tools/probe_r180_b_vec18_icr08_source_audit.py` **9 PASS / 0 FAIL**（静态 4 + 动态 4 + 汇总 1），工件 `results/analysis/artifacts/r180_b_vec18_icr08_source_audit/r180_b_vec18_icr08_source_audit.json`，报告 [`r180_b_vec18_icr08_source_audit.md`](../results/analysis/r180_b_vec18_icr08_source_audit.md)。
+- **动态（40 s × 4，并发 4，全 `phase=spi`/`error=None`，`b_count=356–408`）**：无 `D300_TIMER_TICK` 时 `0x040A44` 与 `0x019EAA6` 均 0 命中；开 tick 后 `0x040A44` 命中多次（最早 step 140,322）、`0x019EAA6` 发 cmd09 命中（step 5,952,771）。
+- **结论/边界**：B 固件 ICR08 配置与 ISR/软件 tick 逻辑完整，“B 内核 tick → cmd 0x09”的自然源缺口在 QEMU B 模型硬件定时器（仅默认关诊断 tick 合成），属模型缺口；下一步需一手 FR60 低页定时器寄存器依据，禁止臆断外设。仍开放安装后 UART1 RX 后续字节自然源（R178）、writer1 `0xADEE8`/`0xADFC2`、Task6 `0xA7FC6` 唤醒源；底座含 g4b 诊断与合成 tick，非自然打通，未改 C/H/默认 env，未跑全量 `gate_all.sh`。
+- **快速验证**：`audit_assertions.py qemu-fr/tools` PASS（346 探针文件 / 345 已提交 / 76 WARN）；`audit_boundaries.py` env_total=643/device_vars=272/undocumented_device=33；`check_upload_rules.py --mode normal/head` PASS。
