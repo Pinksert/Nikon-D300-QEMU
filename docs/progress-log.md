@@ -348,3 +348,9 @@
 - **静态**：`[0x3FE6A].bit5` 唯一置位 `0x89BCA`（∈`0x89B60`）→ `0x89836` 门控 `0x89858` 装 `0x89BEA`；`0x89BEA` 含 `[0x3FE6A].bit3` 唯一置位 `0x89DB8` 与 `[0x3F5CC]='G'` 唯一写者 `0x89732`（∈callee `0x89724`），经 `0x89E20`/`0x89E2E` 放行 `0x899A0` 装 `0x89B60`；`0x89DC8` 0 处直接引用。
 - **动态**：`probe_r231_uart0_slot_selflock_3fe6a_closure.py` **6 PASS / 0 FAIL**（40 s×2+5 s 默认关+20 s 外部 `"SS"`）：三 PC 组全 0，`[0x3F5CC]` 仅开机 0、`[0x3FE6A]` 恒 0，正对照 `[0x3F5D0]` 由 `0x89E5E` 0→0x11；外部 `"SS"` 触发 vec `0x1B` 2 次但 `0x89BCA`/`0x89DB8` 仍 0、`[0x3F048]` 仍 `{0,0x88a96}`。
 - **结论/边界**：`[0x88A96]` 占槽与 `[0x3FE6A]` 清零态构成三节点自锁；真机如何率先打破该环未证，不伪造槽值/flag/IRQ，P1 仍 OPEN，未跑全量 `gate_all.sh`。见 [`r231_uart0_slot_selflock_3fe6a_closure.md`](../results/analysis/r231_uart0_slot_selflock_3fe6a_closure.md)。
+
+## Round 232（2026-12-30，P1 §1 `[0x3F048]` 全 6 写点穷举与开机回调 `0x88A96` 闭包）
+- **选点**：承接 R231，排除 `[0x3F048]` 其余写点静默打破自锁环的可能，闭合开机回调消费语义。
+- **静态**：全镜像 7 处引用 = ISR 读 `0x080BDC` + 6 处装载（`0x88A8A→0x88A96`、`0x883BC`/`0x897AC→0x89CF2`、`0x88430→0x885A6`、`0x89858→0x89BEA`、`0x89A12→0x89B60`）；`0x88A96` 读 `[0x66]` 写 `[0x3F110]`，错误路 `0x88AD2` 清 `[0x3FE68]`/置 `[0x3F405].bit3`，正常路 `0x88AF0` 仅推进 `[0x3F110]`/`[0x3FE6C]`/`[0x3FE83]`/`[0x3FE84]`，均不写槽/不置 bit5。
+- **动态**：`probe_r232_uart0_boot_cb_88a96_slot_writer_enum.py` **5 PASS / 0 FAIL**（40 s×2+20 s 外部 `"SS"`）：纯底座仅 `0x88A8A` 装 `0x88A96`、3 处替代写点全 0；注入下 `0x88A96`=2/`0x88AF0`=2/`0x88AE0`=0，槽仍 `{0,0x88A96}`。
+- **结论/边界**：R231 三节点自锁完整成立，真机首个 `0x89B60`/`0x89BEA` 装入条件仍未证，不伪造槽值/flag/IRQ，P1 仍 OPEN，未跑全量 `gate_all.sh`。见 [`r232_uart0_boot_cb_88a96_slot_writer_enum.md`](../results/analysis/r232_uart0_boot_cb_88a96_slot_writer_enum.md)。

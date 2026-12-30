@@ -1,0 +1,194 @@
+{
+  "round": 232,
+  "checks": [
+    {
+      "name": "静态 S0：`[0x3F048]` 全镜像 7 处引用 = 1 处 ISR 读 `0x080BDC` + 6 处写（`0x88A8A→0x88A96`、`0x883BC`/`0x897AC→0x89CF2`、`0x88430→0x885A6`、`0x89858→0x89BEA`、`0x89A12→0x89B60`）",
+      "ok": true,
+      "detail": "[('0x80bdc', 'ldi:20', 'i20'), ('0x883b8', 'ldi:20', 'i20'), ('0x8842c', 'ldi:20', 'i20'), ('0x88a86', 'ldi:20', 'i20'), ('0x897a8', 'ldi:20', 'i20'), ('0x89854', 'ldi:20', 'i20'), ('0x89a0e', 'ldi:20', 'i20')]"
+    },
+    {
+      "name": "静态 S1：`0x88A96` 读 `[0x66]` RDR 写 `[0x3F110]`；错误路 `0x88AD2` 清零 `[0x3FE68]`（含 `[0x3FE6A]`）并置 `[0x3F405].bit3`；正常路 `0x88AF0` 仅推进 `[0x3F110]`/`[0x3FE6C]`/`[0x3FE83]`/`[0x3FE84]` 指针链",
+      "ok": true,
+      "detail": "{'cb_lines': 24, 'err_lines': 11, 'proc_lines': 52}"
+    },
+    {
+      "name": "静态 S2：`_boot_cb_route` 非恒真真值表，两路均不写 `[0x3F048]`/不置 bit5",
+      "ok": true,
+      "detail": "[('无错误', {'route': '0x88af0_ptr_chain', 'writes_slot_3f048': False, 'sets_fe6a_bit5': False, 'mode_byte': 83}), ('OER bit4', {'route': '0x88ad2_clear_flags', 'writes_slot_3f048': False, 'sets_fe6a_bit5': False, 'mode_byte': 83}), ('RDRF bit3', {'route': '0x88ad2_clear_flags', 'writes_slot_3f048': False, 'sets_fe6a_bit5': False, 'mode_byte': 71})]"
+    },
+    {
+      "name": "动态 D1：40 s 纯底座下 3 处替代写点 `0x883BC`/`0x88430`/`0x897AC` 全 0，`[0x3F048]` 仅 `{0,0x88A96}`（写者仅 `0x80518`/`0x88A8A`），`0x88A96`/`0x88AF0` 0 命中、`[0x3FE68..]` 仅 `{0}`",
+      "ok": true,
+      "detail": "{'alt': {'0x883bc': 0, '0x88430': 0, '0x897ac': 0}, 'boot': {'0x88a8a': 1, '0x88a96': 0, '0x88af0': 0}, 'slot': ['0x0', '0x88a96'], 'fe68': ['0x0']}"
+    },
+    {
+      "name": "动态 D2：外部 `\"SS\"` 注入下 vec `0x1B` 受理 2 次，开机回调 `0x88A96`=2/`0x88AF0`=2/错误清零 `0x88AE0`=0；`[0x3F048]` 仍 `{0,0x88A96}`，两路均不打破 R231 自锁环",
+      "ok": true,
+      "detail": "{'ss': {'label': 'r232_ss', 'phase': 'spi', 'error': None, 'b_count': 321, 'vec1b_accepts': 2, 'reg_counts': {'0x88a96': 2, '0x88ae0': 0, '0x88af0': 2}, 'slot_vals': ['0x0', '0x88a96'], 'slot_pcs': ['0x80518', '0x88a8a']}}"
+    }
+  ],
+  "info": [
+    {
+      "key": "boundary",
+      "detail": "`[0x3F048]` 全 6 处写点中纯底座仅开机回调 `0x88A96` 可达；外部 `\"SS\"` 注入由 `0x88A96→0x88AF0` 指针链消费，不置 `[0x3FE6A].bit5`，R231 三节点自锁完整成立。真机首个 `0x89B60`/`0x89BEA` 装入条件仍未证，P1 仍 OPEN。"
+    }
+  ],
+  "static": {
+    "slot_refs": [
+      [
+        "0x80bdc",
+        "ldi:20",
+        "i20"
+      ],
+      [
+        "0x883b8",
+        "ldi:20",
+        "i20"
+      ],
+      [
+        "0x8842c",
+        "ldi:20",
+        "i20"
+      ],
+      [
+        "0x88a86",
+        "ldi:20",
+        "i20"
+      ],
+      [
+        "0x897a8",
+        "ldi:20",
+        "i20"
+      ],
+      [
+        "0x89854",
+        "ldi:20",
+        "i20"
+      ],
+      [
+        "0x89a0e",
+        "ldi:20",
+        "i20"
+      ]
+    ],
+    "isr": [
+      "00080bd4  8eff           stm0     {r0,r1,r2,r3,r4,r5,r6,r7}",
+      "00080bd6  8f0c           stm1     {r10,r11}",
+      "00080bd8  1784           st       dr4",
+      "00080bda  1785           st       dr5",
+      "00080bdc  9b34f048       ldi:20   #0x3f048, r4",
+      "00080be0  1781           st       dr1",
+      "00080be2  0440           ld       r4, r0   ; r0 <- [r4]",
+      "00080be4  a800           cmp      #0x0, r0",
+      "00080be6  e203           beq      cc=2, *6   ; -> 0x080bee",
+      "00080be8  0440           ld       r4, r0   ; r0 <- [r4]",
+      "00080bea  9710           call     r0",
+      "00080bec  e001           bra      cc=0, *2   ; -> 0x080bf0",
+      "00080bee  d3a3           call     op5=0, *1862   ; -> 0x081336"
+    ]
+  },
+  "runs": [
+    {
+      "label": "r232_alt",
+      "phase": "spi",
+      "error": null,
+      "b_count": 331,
+      "frt_irq": [
+        "FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271"
+      ],
+      "reg_counts": {
+        "0x883bc": 0,
+        "0x88430": 0,
+        "0x897ac": 0
+      },
+      "reg_sample": [],
+      "stw_vals": [
+        "0x0",
+        "0x88a96"
+      ],
+      "stw_sample": [
+        {
+          "addr": "0x3f048",
+          "old": "0x0",
+          "new": "0x0",
+          "pc": "0x80518",
+          "steps": 9812
+        },
+        {
+          "addr": "0x3f048",
+          "old": "0x0",
+          "new": "0x88a96",
+          "pc": "0x88a8a",
+          "steps": 4336830813
+        }
+      ]
+    },
+    {
+      "label": "r232_boot",
+      "phase": "spi",
+      "error": null,
+      "b_count": 331,
+      "frt_irq": [
+        "FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271"
+      ],
+      "reg_counts": {
+        "0x88a8a": 1,
+        "0x88a96": 0,
+        "0x88af0": 0
+      },
+      "reg_sample": [
+        {
+          "pc": "0x88a8a",
+          "steps": 4349989268,
+          "regs": {
+            "0x0": "0x88a96",
+            "0x4": "0x3fe82",
+            "0x8": "0x3f0ea",
+            "0x9": "0x4630c",
+            "0xa": "0x3f5d2",
+            "0xe": "0x46310"
+          }
+        }
+      ],
+      "stw_vals": [
+        "0x0"
+      ],
+      "stw_sample": [
+        {
+          "addr": "0x3fe68",
+          "old": "0x0",
+          "new": "0x0",
+          "pc": "0x80518",
+          "steps": 14332
+        },
+        {
+          "addr": "0x3fe6c",
+          "old": "0x0",
+          "new": "0x0",
+          "pc": "0x80518",
+          "steps": 14337
+        }
+      ]
+    }
+  ],
+  "ss": {
+    "label": "r232_ss",
+    "phase": "spi",
+    "error": null,
+    "b_count": 321,
+    "vec1b_accepts": 2,
+    "reg_counts": {
+      "0x88a96": 2,
+      "0x88ae0": 0,
+      "0x88af0": 2
+    },
+    "slot_vals": [
+      "0x0",
+      "0x88a96"
+    ],
+    "slot_pcs": [
+      "0x80518",
+      "0x88a8a"
+    ]
+  }
+}
