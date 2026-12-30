@@ -1,0 +1,618 @@
+{
+  "round": 239,
+  "pass": 14,
+  "total": 14,
+  "checks": [
+    {
+      "name": "静态 S1（模型默认关与 legacy 隔离）：`D300_A_FRT_BE_LATCH` 只在 `if (d300_env_on(\"D300_A_FRT_BE\"))` 块内读取，默认关；`0xA8`/`0xB1` 两个额外 MMIO 窗口仅在 `if (d->latch_mode)` 分支注册；`0xAA` 写在存完比较值后于 latch 模式提前 `return`，绕开 legacy `cmp[1]&0x20` 武装/停表逻辑；不启用 `LATCH` 时原 `timer_cb`/`write`/`reset` 逻辑保留",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "name": "静态 S2（模型匹配与 pending 纯函数真值表）：通道 B 使能且 16-bit `cnt==cmpB` 时置 bit7、不清其他位并触发 IRQ；仅清 `b1.bit5`（bit5=0）即抑制匹配；通道 A 独立置 bit6；采用 16-bit 全宽相等（`cnt=0x0100` 与 `cmp=0x2100` 不别名误匹配），两通道同时匹配可同时置位",
+      "ok": true,
+      "detail": {
+        "b_only": {
+          "b1": 162,
+          "irq": true,
+          "ma": false,
+          "mb": true
+        },
+        "b_disabled": {
+          "b1": 2,
+          "irq": false,
+          "ma": false,
+          "mb": false
+        },
+        "a_only": {
+          "b1": 81,
+          "irq": true,
+          "ma": true,
+          "mb": false
+        },
+        "wrap_alias_not_match": {
+          "b1": 34,
+          "irq": false,
+          "ma": false,
+          "mb": false
+        },
+        "both": {
+          "b1": 243,
+          "irq": true,
+          "ma": true,
+          "mb": true
+        }
+      }
+    },
+    {
+      "name": "静态 S3（`0xB1` MMIO RMW 应答语义）：MMIO 读返回含 pending 的完整字节（`0xA2`），ISR `bandh #0x7` 回写 `0x22`精确清掉 bit7 而保留软件位；后续软件 `bandh #0xd` 在 bit6 pending 时回写不会误清模型中未回写的位（RMW 读-改-写闭环成立）",
+      "ok": true,
+      "detail": {
+        "r1": [
+          162,
+          34
+        ],
+        "r2": [
+          227,
+          195
+        ],
+        "r3": [
+          83,
+          19
+        ]
+      }
+    },
+    {
+      "name": "静态 S4（Task 1 返回后进入 `0x818C4` 到 G6 的路径）：`0x81360 call 0x81400` 返回落 `0x81362`，`r0=r9+1`（`r9=0x3F0EA` → `0x3F0EB`），`0x81366 btstl #4` 测 `[0x3F0EB].bit2`（掩码 `0x04`）；为 0 时顺序经 `0x8136A call 0x818C4`；`0x818C4` 内 G6 `0x8195E`（`r5=1, r6=0x4000, r7=2`）返回后经 `0x81960` 直线落入 `0x81962`/`0x8196A` 两次 `call:d 0x8C712`（`0x81972` 才是第二次返回点）",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "name": "静态 S5（`0x8C712` 内部等待与 Task 7 参数）：`0x8C79C` 为 `wai_flg(1, 0x8000, 2)`（`r5=1, r6=0x8000, r7=2`，flag id 在 `r5`、掩码在 `r6`），同函数后段 `0x8C808` 与 `0x8C842 sta_tsk(4, 0x8085)`（`0x8085&0x3F=5` 可过 Task 4 门）位于另一段；Task 7 描述符 `0xFE0BC=0x70004`、入口 `0xFE0C8=0xA9A4E`",
+      "ok": true,
+      "detail": {
+        "w7": "0x70004",
+        "e7": "0xa9a4e"
+      }
+    },
+    {
+      "name": "静态 S6（新卡点 `flag1 0x8000` 上游唯一写者）：`set_flg(1, ...)` 25 处字面量点中掩码含 `0x8000` 者恰 **1 处** `0x8C600`（`r5=0x8000` 且 `r5` 无未知项）；该写点位于先 `wai_flg(6, 0x80, 2)`（`0x8C5BE`，`r5=6, r6=0x80`）再发 `set_flg(1,0x8000)` 并立即 `sys_ext_tsk`（`0x8C60A`，服务号 `0xEB`）的阶段函数内 → 下一轮上游目标为 flag6 `0x80` 生产者",
+      "ok": true,
+      "detail": {
+        "f1_8000": [
+          "0x8c600"
+        ],
+        "f1_none": []
+      }
+    },
+    {
+      "name": "动态 D1：7 组 40 s 运行全部 `phase=spi`、`error=None`、`b_count>=200`",
+      "ok": true,
+      "detail": {
+        "b_count": {
+          "isr": 442,
+          "cb": 442,
+          "task6": 442,
+          "task1_init": 442,
+          "g6_c712": 442,
+          "legacy_default": 331,
+          "latch_only_off_master": 395
+        }
+      }
+    },
+    {
+      "name": "动态 D2（latch 模型多次匹配与 ISR 进入对应）：`isr` 组出现 latch 启用横幅、无 legacy `FR-A-FRTBE: vec` 行；`FR-A-FRTLATCH: vec` 匹配日志 >=4 条，ISR `0x08129C` 进入 >=4 次且不超过模型匹配日志数（位图锁存语义自洽）",
+      "ok": true,
+      "detail": {
+        "latch_vec_n": 5,
+        "counts": {
+          "0x8129c": 5,
+          "0x812c2": 2,
+          "0x812e6": 3
+        },
+        "first3": [
+          "FR-A-FRTLATCH: vec 0x3e #1 cnt=0x030d cmpA=0x0000 cmpB=0x030d b1=0xa2 ma=0 mb=1",
+          "FR-A-FRTLATCH: vec 0x3e #2 cnt=0x0ab1 cmpA=0x0000 cmpB=0x0ab1 b1=0xa2 ma=0 mb=1",
+          "FR-A-FRTLATCH: vec 0x3e #3 cnt=0x0d25 cmpA=0x0000 cmpB=0x0d25 b1=0xa2 ma=0 mb=1"
+        ]
+      }
+    },
+    {
+      "name": "动态 D3（固件经 MMIO RMW 读到硬件 pending 位并由 ISR 自清）：`0x812E6`（Half B 清 bit7）>=2 次、`0x812C2`（Half A 清 bit6）>=1 次；`stw` 的 `old`（RMW 读出值）同时出现带 bit7（`0x80`）与 bit6（`0x40`）的字节，而 `new`（回写值）全部不含 bit6/bit7（`&0xC0 == 0`）→ 硬件置位→ISR 自清闭环真实发生",
+      "ok": true,
+      "detail": {
+        "b1_old": [
+          "0x0",
+          "0x10",
+          "0x11",
+          "0x2",
+          "0x20",
+          "0x22",
+          "0x51",
+          "0xa2"
+        ],
+        "b1_new": [
+          "0x0",
+          "0x10",
+          "0x11",
+          "0x2",
+          "0x20",
+          "0x22"
+        ],
+        "counts": {
+          "0x8129c": 5,
+          "0x812c2": 2,
+          "0x812e6": 3
+        }
+      }
+    },
+    {
+      "name": "动态 D4（Half B 回调经 ISR 间接调用真实执行）：`0x812F0`（`call [0x3F0E4]`）>=2 次，首次调用目标 `r0` 为固件槽函数 `0xA92E8` 且其后 <200 步内进入函数体；后继一次性回调 `0xA9616` 也被真实调用 >=1 次",
+      "ok": true,
+      "detail": {
+        "counts": {
+          "0x812f0": 3,
+          "0xa92e8": 1,
+          "0xa9616": 1
+        },
+        "steps_min": {
+          "0x812f0": 1419608912,
+          "0xa92e8": 1419608914,
+          "0xa9616": 4109451993
+        },
+        "first_r0": {
+          "0x0": "0xa92e8",
+          "0x4": "0x3f0e0",
+          "0x5": "0x0",
+          "0x6": "0x0",
+          "0x7": "0x0",
+          "0x9": "0x0",
+          "0xd": "0x0",
+          "0xc": "0x0"
+        }
+      }
+    },
+    {
+      "name": "动态 D5（Task 6 `0x780` 唤醒并触发其私有 `flag4 0x2000` 写者）：Task 6 `0xA7FC6` 等待返回点 `0xA7FC8` 命中 >=1 次且不超过进入次数（对照 legacy 为 0）；Task 6 私有 `set_flg(4, 0x2000)` 写者 `0xA6CAA` 自然执行 >=1 次且 `r4=4, r5=0x2000`（R235 证非槽回调，只有主循环私有路径能写）",
+      "ok": true,
+      "detail": {
+        "counts": {
+          "0xa7fc6": 2,
+          "0xa7fc8": 2,
+          "0xa6caa": 1
+        },
+        "first_6caa": {
+          "0x0": "0x0",
+          "0x4": "0x4",
+          "0x5": "0x2000",
+          "0x6": "0x3f81c",
+          "0x7": "0x45669",
+          "0x9": "0x4561d",
+          "0xd": "0x1",
+          "0xc": "0xffffffd0"
+        }
+      }
+    },
+    {
+      "name": "动态 D6（Task 1 过 `0x81622`、走完全部 `0x81400` 并返回入口）：同一运行中 `0x81624`（第 5 个 `wai` 返回点）、`0x8173C`（`0x81400` 收尾 `leave`）与 `0x81362`（返回 `0x8133A` 后首指令）全部命中，步数严格递增 `0x81624 < 0x8173C < 0x81362` 且 `leave` 后 <200 步内返回；返回处 `r9=0x3F0EA`",
+      "ok": true,
+      "detail": {
+        "counts": {
+          "0x81624": 1,
+          "0x8173c": 1,
+          "0x81362": 1
+        },
+        "steps_min": {
+          "0x81624": 4191905290,
+          "0x8173c": 6348386682,
+          "0x81362": 6348386686
+        },
+        "delta": 4
+      }
+    },
+    {
+      "name": "动态 D7（越过 G6 后的新精确卡点 `0x8C79C wai_flg(1,0x8000,2)`）：`0x81962`（G6 `0x8195E` 直线后继，首次命中证明 G6 已返回）>=1 次且早于 `0x8C79C`；`0x8C79C` 命中 >=1 次且参数 `r5=1, r6=0x8000, r7=2`，但其返回后 PC `0x8C79E` 在 40 s 内为 **0** → 新断点精确定位在 flag1 `0x8000` 饥饿",
+      "ok": true,
+      "detail": {
+        "counts": {
+          "0x81962": 1,
+          "0x8c79c": 1,
+          "0x8c79e": 0
+        },
+        "steps_min": {
+          "0x81962": 6836780904,
+          "0x8c79c": 6836781206,
+          "0x8c79e": null
+        },
+        "regs": {
+          "0x0": "0x3f99d",
+          "0x4": "0x46304",
+          "0x5": "0x1",
+          "0x6": "0x8000",
+          "0x7": "0x2",
+          "0x9": "0x3ff5f",
+          "0xd": "0xc220",
+          "0xc": "0xffffffd2"
+        }
+      }
+    },
+    {
+      "name": "动态 D8（双反事实：默认 legacy 行为不变 + 仅开子旋钮不开主旋钮无效）：`legacy_default`（仅 `FRT_BE=1`）无 latch 横幅，`0x8129C=1`、`0xA7FC8=0`、`0xA9616=0` 与 R208/R237 一致；`latch_only_off_master`（`FRT_BE=0` 但 `LATCH=1`）无任何 latch 行，`0x8129C`/`0xA7FC8`/`0xA92E8` 全 0 → 新子旋钮不污染旧基线且不能脱离主开关独立产生 IRQ",
+      "ok": true,
+      "detail": {
+        "legacy": {
+          "0x8129c": 1,
+          "0xa7fc8": 0,
+          "0xa9616": 0
+        },
+        "off_master": {
+          "0x8129c": 0,
+          "0xa7fc8": 0,
+          "0xa92e8": 0
+        }
+      }
+    }
+  ],
+  "runs": [
+    {
+      "label": "isr",
+      "phase": "spi",
+      "error": null,
+      "b_count": 442,
+      "latch_banner": 1,
+      "latch_vec_n": 5,
+      "latch_first3": [
+        "FR-A-FRTLATCH: vec 0x3e #1 cnt=0x030d cmpA=0x0000 cmpB=0x030d b1=0xa2 ma=0 mb=1",
+        "FR-A-FRTLATCH: vec 0x3e #2 cnt=0x0ab1 cmpA=0x0000 cmpB=0x0ab1 b1=0xa2 ma=0 mb=1",
+        "FR-A-FRTLATCH: vec 0x3e #3 cnt=0x0d25 cmpA=0x0000 cmpB=0x0d25 b1=0xa2 ma=0 mb=1"
+      ],
+      "legacy_frtbe_vec_n": 0,
+      "counts": {
+        "0x8129c": 5,
+        "0x812c2": 2,
+        "0x812e6": 3
+      },
+      "steps_min": {
+        "0x8129c": 1410468744,
+        "0x812c2": 4146231258,
+        "0x812e6": 1410468761
+      },
+      "first": {
+        "0x8129c": {
+          "0x0": "0x0",
+          "0x4": "0x0",
+          "0x5": "0x0",
+          "0x6": "0x0",
+          "0x7": "0x0",
+          "0x9": "0x0",
+          "0xd": "0x0",
+          "0xc": "0x0"
+        },
+        "0x812c2": {
+          "0x0": "0xb1",
+          "0x4": "0x3f0e0",
+          "0x5": "0x4",
+          "0x6": "0x7a1",
+          "0x7": "0x0",
+          "0x9": "0x534",
+          "0xd": "0xef538",
+          "0xc": "0x538"
+        },
+        "0x812e6": {
+          "0x0": "0xb1",
+          "0x4": "0x3f0e0",
+          "0x5": "0x0",
+          "0x6": "0x0",
+          "0x7": "0x0",
+          "0x9": "0x0",
+          "0xd": "0x0",
+          "0xc": "0x0"
+        }
+      },
+      "b1_old": [
+        "0x0",
+        "0x10",
+        "0x11",
+        "0x2",
+        "0x20",
+        "0x22",
+        "0x51",
+        "0xa2"
+      ],
+      "b1_new": [
+        "0x0",
+        "0x10",
+        "0x11",
+        "0x2",
+        "0x20",
+        "0x22"
+      ]
+    },
+    {
+      "label": "cb",
+      "phase": "spi",
+      "error": null,
+      "b_count": 442,
+      "latch_banner": 1,
+      "latch_vec_n": 5,
+      "latch_first3": [
+        "FR-A-FRTLATCH: vec 0x3e #1 cnt=0x02f9 cmpA=0x0000 cmpB=0x02f9 b1=0xa2 ma=0 mb=1",
+        "FR-A-FRTLATCH: vec 0x3e #2 cnt=0x0a9d cmpA=0x0000 cmpB=0x0a9d b1=0xa2 ma=0 mb=1",
+        "FR-A-FRTLATCH: vec 0x3e #3 cnt=0x0d0e cmpA=0x0000 cmpB=0x0d0e b1=0xa2 ma=0 mb=1"
+      ],
+      "legacy_frtbe_vec_n": 0,
+      "counts": {
+        "0x812f0": 3,
+        "0xa92e8": 1,
+        "0xa9616": 1
+      },
+      "steps_min": {
+        "0x812f0": 1419608912,
+        "0xa92e8": 1419608914,
+        "0xa9616": 4109451993
+      },
+      "first": {
+        "0x812f0": {
+          "0x0": "0xa92e8",
+          "0x4": "0x3f0e0",
+          "0x5": "0x0",
+          "0x6": "0x0",
+          "0x7": "0x0",
+          "0x9": "0x0",
+          "0xd": "0x0",
+          "0xc": "0x0"
+        },
+        "0xa92e8": {
+          "0x0": "0xa92e8",
+          "0x4": "0x3f0e0",
+          "0x5": "0x0",
+          "0x6": "0x0",
+          "0x7": "0x0",
+          "0x9": "0x0",
+          "0xd": "0x0",
+          "0xc": "0x0"
+        },
+        "0xa9616": {
+          "0x0": "0xa9616",
+          "0x4": "0xb0",
+          "0x5": "0x4",
+          "0x6": "0x239",
+          "0x7": "0x0",
+          "0x9": "0x534",
+          "0xd": "0xef538",
+          "0xc": "0x538"
+        }
+      },
+      "b1_old": [],
+      "b1_new": []
+    },
+    {
+      "label": "task6",
+      "phase": "spi",
+      "error": null,
+      "b_count": 442,
+      "latch_banner": 1,
+      "latch_vec_n": 5,
+      "latch_first3": [
+        "FR-A-FRTLATCH: vec 0x3e #1 cnt=0x02fb cmpA=0x0000 cmpB=0x02fb b1=0xa2 ma=0 mb=1",
+        "FR-A-FRTLATCH: vec 0x3e #2 cnt=0x0a9f cmpA=0x0000 cmpB=0x0a9f b1=0xa2 ma=0 mb=1",
+        "FR-A-FRTLATCH: vec 0x3e #3 cnt=0x0d10 cmpA=0x0000 cmpB=0x0d10 b1=0xa2 ma=0 mb=1"
+      ],
+      "legacy_frtbe_vec_n": 0,
+      "counts": {
+        "0xa7fc6": 2,
+        "0xa7fc8": 2,
+        "0xa6caa": 1
+      },
+      "steps_min": {
+        "0xa7fc6": 219016356,
+        "0xa7fc8": 1415513945,
+        "0xa6caa": 4137535875
+      },
+      "first": {
+        "0xa7fc6": {
+          "0x0": "0xb1",
+          "0x4": "0x467bc",
+          "0x5": "0x4",
+          "0x6": "0x780",
+          "0x7": "0x2",
+          "0x9": "0x6",
+          "0xd": "0x2fb",
+          "0xc": "0xffffffd2"
+        },
+        "0xa7fc8": {
+          "0x0": "0xb1",
+          "0x4": "0x467bc",
+          "0x5": "0x4",
+          "0x6": "0x780",
+          "0x7": "0x2",
+          "0x9": "0x6",
+          "0xd": "0x80",
+          "0xc": "0x0"
+        },
+        "0xa6caa": {
+          "0x0": "0x0",
+          "0x4": "0x4",
+          "0x5": "0x2000",
+          "0x6": "0x3f81c",
+          "0x7": "0x45669",
+          "0x9": "0x4561d",
+          "0xd": "0x1",
+          "0xc": "0xffffffd0"
+        }
+      },
+      "b1_old": [],
+      "b1_new": []
+    },
+    {
+      "label": "task1_init",
+      "phase": "spi",
+      "error": null,
+      "b_count": 442,
+      "latch_banner": 1,
+      "latch_vec_n": 5,
+      "latch_first3": [
+        "FR-A-FRTLATCH: vec 0x3e #1 cnt=0x02fb cmpA=0x0000 cmpB=0x02fb b1=0xa2 ma=0 mb=1",
+        "FR-A-FRTLATCH: vec 0x3e #2 cnt=0x0a9f cmpA=0x0000 cmpB=0x0a9f b1=0xa2 ma=0 mb=1",
+        "FR-A-FRTLATCH: vec 0x3e #3 cnt=0x0d10 cmpA=0x0000 cmpB=0x0d10 b1=0xa2 ma=0 mb=1"
+      ],
+      "legacy_frtbe_vec_n": 0,
+      "counts": {
+        "0x81624": 1,
+        "0x8173c": 1,
+        "0x81362": 1
+      },
+      "steps_min": {
+        "0x81624": 4191905290,
+        "0x8173c": 6348386682,
+        "0x81362": 6348386686
+      },
+      "first": {
+        "0x81624": {
+          "0x0": "0x3f255",
+          "0x4": "0x4630c",
+          "0x5": "0x4",
+          "0x6": "0x2000",
+          "0x7": "0x2",
+          "0x9": "0x4630c",
+          "0xd": "0x2000",
+          "0xc": "0x0"
+        },
+        "0x8173c": {
+          "0x0": "0x3fae9",
+          "0x4": "0xa",
+          "0x5": "0x5",
+          "0x6": "0x3f401",
+          "0x7": "0x2",
+          "0x9": "0x4630c",
+          "0xd": "0x42034",
+          "0xc": "0xffffffc1"
+        },
+        "0x81362": {
+          "0x0": "0x3f0ea",
+          "0x4": "0xa",
+          "0x5": "0x5",
+          "0x6": "0x3f401",
+          "0x7": "0x2",
+          "0x9": "0x3f0ea",
+          "0xd": "0x42034",
+          "0xc": "0xffffffc1"
+        }
+      },
+      "b1_old": [],
+      "b1_new": []
+    },
+    {
+      "label": "g6_c712",
+      "phase": "spi",
+      "error": null,
+      "b_count": 442,
+      "latch_banner": 1,
+      "latch_vec_n": 5,
+      "latch_first3": [
+        "FR-A-FRTLATCH: vec 0x3e #1 cnt=0x02fd cmpA=0x0000 cmpB=0x02fd b1=0xa2 ma=0 mb=1",
+        "FR-A-FRTLATCH: vec 0x3e #2 cnt=0x0aa1 cmpA=0x0000 cmpB=0x0aa1 b1=0xa2 ma=0 mb=1",
+        "FR-A-FRTLATCH: vec 0x3e #3 cnt=0x0d13 cmpA=0x0000 cmpB=0x0d13 b1=0xa2 ma=0 mb=1"
+      ],
+      "legacy_frtbe_vec_n": 0,
+      "counts": {
+        "0x81962": 1,
+        "0x8c79c": 1,
+        "0x8c79e": 0
+      },
+      "steps_min": {
+        "0x81962": 6836780904,
+        "0x8c79c": 6836781206,
+        "0x8c79e": null
+      },
+      "first": {
+        "0x81962": {
+          "0x0": "0x3f40c",
+          "0x4": "0x46318",
+          "0x5": "0x1",
+          "0x6": "0x4000",
+          "0x7": "0x2",
+          "0x9": "0x3f0ea",
+          "0xd": "0xc220",
+          "0xc": "0x8c712"
+        },
+        "0x8c79c": {
+          "0x0": "0x3f99d",
+          "0x4": "0x46304",
+          "0x5": "0x1",
+          "0x6": "0x8000",
+          "0x7": "0x2",
+          "0x9": "0x3ff5f",
+          "0xd": "0xc220",
+          "0xc": "0xffffffd2"
+        },
+        "0x8c79e": null
+      },
+      "b1_old": [],
+      "b1_new": []
+    },
+    {
+      "label": "legacy_default",
+      "phase": "spi",
+      "error": null,
+      "b_count": 331,
+      "latch_banner": 0,
+      "latch_vec_n": 0,
+      "latch_first3": [],
+      "legacy_frtbe_vec_n": 1,
+      "counts": {
+        "0x8129c": 1,
+        "0xa7fc8": 0,
+        "0xa9616": 0
+      },
+      "steps_min": {
+        "0x8129c": 1436949109,
+        "0xa7fc8": null,
+        "0xa9616": null
+      },
+      "first": {
+        "0x8129c": {
+          "0x0": "0x0",
+          "0x4": "0x0",
+          "0x5": "0x0",
+          "0x6": "0x0",
+          "0x7": "0x0",
+          "0x9": "0x0",
+          "0xd": "0x0",
+          "0xc": "0x0"
+        },
+        "0xa7fc8": null,
+        "0xa9616": null
+      },
+      "b1_old": [],
+      "b1_new": []
+    },
+    {
+      "label": "latch_only_off_master",
+      "phase": "spi",
+      "error": null,
+      "b_count": 395,
+      "latch_banner": 0,
+      "latch_vec_n": 0,
+      "latch_first3": [],
+      "legacy_frtbe_vec_n": 0,
+      "counts": {
+        "0x8129c": 0,
+        "0xa7fc8": 0,
+        "0xa92e8": 0
+      },
+      "steps_min": {
+        "0x8129c": null,
+        "0xa7fc8": null,
+        "0xa92e8": null
+      },
+      "first": {
+        "0x8129c": null,
+        "0xa7fc8": null,
+        "0xa92e8": null
+      },
+      "b1_old": [],
+      "b1_new": []
+    }
+  ]
+}

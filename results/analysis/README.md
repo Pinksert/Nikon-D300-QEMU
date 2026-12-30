@@ -6,7 +6,7 @@
 
 | 路径 | 内容 | 当前数量（2026-12-31） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 391 篇（不含本 README 与 `round-index-*.md`） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 392 篇（不含本 README 与 `round-index-*.md`） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
 | `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r235_*` 子目录） | 288 个子目录（含 `r235_flag4_2000_writer_task6_gate_closure`） |
@@ -22,10 +22,11 @@
 ## 逐轮报告索引与最近速查
 
 - **完整逐轮索引**：[`round-index-r28-r198.md`](round-index-r28-r198.md)（Round 28–198 逐轮新增表）与 [`round-index-r199-r222.md`](round-index-r199-r222.md)（Round 199–222 逐轮报告，已合并原分散索引并去重升序排列）。
-- **收录口径**：本页主题分组收录常用专题报告行，未在主题表单列的较早报告全部收录于上述两份逐轮索引；二者与最近速查表合计链接全部 **391 篇**专题报告。下方按最近轮次保留速查行（旧轮次定期迁入上方逐轮索引），新增轮次按规范追加并定期迁出旧行，不再无限膨胀。
+- **收录口径**：本页主题分组收录常用专题报告行，未在主题表单列的较早报告全部收录于上述两份逐轮索引；二者与最近速查表合计链接全部 **392 篇**专题报告。下方按最近轮次保留速查行（旧轮次定期迁入上方逐轮索引），新增轮次按规范追加并定期迁出旧行，不再无限膨胀。
 
 | 报告 | 计数 | 结论摘要 |
 | --- | --- | --- |
+| [r239_frtbe_latch_model_task1_post_g6_advance.md](r239_frtbe_latch_model_task1_post_g6_advance.md) | 14 PASS / 0 FAIL | R239 落地默认关子模式 `D300_A_FRT_BE_LATCH=1`（须与 `D300_A_FRT_BE=1` 同开，不设 `LATCH` 完全走旧路径）修正 R208 模型契约：补映射通道 A 比较寄存器 `0xA8` 与 MMIO 状态字节 `0xB1`（`read` 返回含硬件 pending 的完整字节、`write` 回写使 RMW 与 ISR 自清天然生效），`0xBE` 自由计数器持续递增，按 `b1.bit4`/`b1.bit5` 使能与 16-bit `cnt==cmp` 分别置 `b1.bit6`/`b1.bit7` 并请求 `vec 0x3E`。模型不直接写 flag/槽，全部由固件自身代码推进：实测 5 次匹配对应 ISR `0x08129C` 5 次、`0x812E6`（Half B 清 bit7）3 次/`0x812C2`（Half A 清 bit6）2 次，`stw` 的 `old` 含 `0xa2`/`0x51` 而 `new` 全清 pending；ISR 经 `0x812F0` 依次调 `0xA92E8`→`0xA9616`→`0xA95F2`；Task 6 `0xA7FC6` 睡 2 醒 2（`0xA7FC8`=2）并执行私有 `set_flg(4,0x2000)` 写者 `0xA6CAA`；Task 1 `0x81624`（`0x81622` 返回）→走完 `0x81400`（`0x8173C leave`→`0x81362`）→过 `0x8136A` 进 `0x818C4`、启动 Task 7（`0xA9A4E` 命中）并越过 G6 `0x8195E`（`0x81962` 达）→新精确卡点 **`0x8C79C wai_flg(1,0x8000,2)`**（入口=1 参数吻合而返回 `0x8C79E`=0；全镜像 `flag1 0x8000` 唯一字面量写者 `0x8C600` 上游为 `0x8C5BE wai_flg(6,0x80,2)`）。默认 legacy 与仅开 `LATCH` 不开 `FRT_BE` 两组反事实均不前进。属诊断模型契约修正验证，非真机自然打通，P1 仍 OPEN |
 | [r238_frtbe_arm_bit_mismatch_and_b1_latch_contract.md](r238_frtbe_arm_bit_mismatch_and_b1_latch_contract.md) | 14 PASS / 0 FAIL | R238 P1 闭合 FRT 比较通道 A/B 与 `[0xB1]` 硬件锁存契约并查出 R208 `FRT_BE` 模型契约错误：通道 A（比较寄存器 `0xA8`、软件使能 `0xB1.bit4` `0x10`、硬件事件锁存 `0xB1.bit6` `0x40`、槽 `[0x3F0E0]`）与通道 B（比较寄存器 `0xAA`、使能 `0xB1.bit5` `0x20`、事件锁存 `0xB1.bit7` `0x80`、槽 `[0x3F0E4]`）共用 MMIO `0xB1`（QEMU 未建模被当普通 RAM），ISR `0x08129C` 调回调前自清 bit6/bit7（`bandh` 掩码 `0xBF`/`0x7F`）。固件位 `set` 只碰 `{0,1,4,5}`、对 bit6/bit7 置位 0 写者；模型却错以 `cmp[1]&0x20`（比较值低字节 `0xAB` bit5）武装，漏建 `0xA8`/`0xB1` 且不写 `0xB1` 事件位、单次匹配后 `d->armed=false`。实测 `0xAA` 仅 `0xA7FA2` 写 `0x271` 一次（低字节 `0x71` 恰带 `0x20` 偶合武装），`0xA8` 被 `0xAF468` 自然写 19 次；`0xB1` `stw` 实证 `0xA7FA8`/`0xA7FAC` 写 `0x20`/`0x22` 而 `0xB1` 值恒 `{0x20,0x22,0x32,0x33}`。Half B 链 `0xA92E8`→`0xA9616` 自身可产 `0x100`/`0x200` 满足 `0x780`（无需三路齐到），但纯函数反事实证无硬件 bit7 第 2 拍则不唤醒。`FRT_BE=0` 后 ISR 归 0 而 `0xA8`/`0xAA` 编程不变，P1 仍 OPEN |
 | [r237_task6_780_producers_slot_arming_and_gates.md](r237_task6_780_producers_slot_arming_and_gates.md) | 14 PASS / 0 FAIL | R237 P1 闭合 Task 6 `0xA7FC6 wai_flg(4,0x780,2)` 全部 `0x780` OR 生产者归属与门层：31 处字面量 `set_flg(4,...)` 中掩码含 `0x780` 者恰 9 处（`0xA93AE` 的 `0x400`/`0x80`、`0xA92E8` 的 `0x100`、3 个清槽一次性回调的 `0x200` 共 3 处，以及 `0xA8158` 的 `0x200`）；其中 `0xA8158` 所属 `0xA8022` 仅有两个位于 `0xA7FC8` 返回点之后的调用点，证明是醒后重装而非首次唤醒源。排除“槽未武装/被清”假设：`0xA81A6` 与 `0xA7F84` 在等待前各执行 1 次，`stw` 末值三槽常驻 `[0x3F07C]=0xA93AE`、`[0x3F020]=0xA9560`、`[0x3F0E4]=0xA92E8`；但 `vec 0x25` ISR `0x080DDA`、`0xA93AE`、`vec 0x11` ISR `0x0809F0` 均 0。`vec 0x3E` ISR `0x08129C` 命中 1 而 `0x812CC`/`0x812F0` 全 0：**细化勘误旧 `0x50`→`0xA92E8` 口径**——Half A（`[0xB1]` bit6 `0x40`+bit4 `0x10`=`0x50`）调的是 `[0x3F0E0]`（底座由 `0xAF462` 动态反复装 `0xAE08A`），Half B（bit7 `0x80`+bit5 `0x20`=`0xA0`）调的才是 `[0x3F0E4]`（装 `0xA92E8`）；`stw [0xB1]` 值 `{0x20,0x22,0x32,0x33}`（bit4/bit5 已置、bit6/bit7 恒 0），`D300_A_FRT_BE=0` 反事实使 `0x8129C` 归零。缺口收敛为 vec `0x25`、vec `0x11` 与 `[0xB1]` bit6/bit7 外部锁存位，P1 仍 OPEN |
 | [r236_task5_slp_tsk_d592_timer_source.md](r236_task5_slp_tsk_d592_timer_source.md) | 14 PASS / 0 FAIL | R236 闭合用户 Task 5 `slp_tsk` 睡眠机制并锁定唤醒诊断源：Task 5 在 `0xA64BC` 循环按 `[0x3FF98].bit0`（实测 `0x57`）调 `0xA64EA` 恰好 **7 次** `0xA652A sys_slp_tsk()`（入 7 返 7，`r8` 到 7 后仅 +10 步走 `0xA64DE` 置 `[0x3FF99].bit7`），每次经 `[0x3F054]`=`0xA6A1A` 唤醒：`D300_A_D592` 模型 200 µs 定时器 → vec `0x1E`（倒序槽 `0xFFF84`）→ ISR `0x080C52` → `0x080C76`（`r0=0xA6A1A`）→ `0xA6A2C wup_tsk(5)`（`0xD9`），ISR:回调:`wup`=7:7:7、间隔 23 步。**诊断源勘误**：桥接 `SpiDuplexBridge` 默认 `env_a` 注入 `D300_A_D592=1`（之后才应用 `watch_a`），故 R234 的 `0x81490` 唤醒与 `0x81622` 推进实为桥接 `D300_A_D592` 虚拟定时器驱动（修正 R234“底座不含 D592”表述）；显式 `D300_A_D592=0` 后 raise 归零，Task 5 永睡 `0xA652A`（`0xA63E2=0`），Task 1 永停 `0x81490`（`0x81492=0`、`0x81622=0`），P1 仍 OPEN |
@@ -43,7 +44,7 @@
 | [r224_flag1_4000_third_writer_bit7_gate_closure.md](r224_flag1_4000_third_writer_bit7_gate_closure.md) | 14 PASS / 0 FAIL | R224 P1 闭合 Task 1 G6 `flag1 0x4000` 第三写者 `0xB6664`（`0xB65E4`）与 `[0x458F0].bit7` 门控上游：位写者 11 条/bit7 唯一置位 `0xB6560`（`0xB5F2C`），`0xB57F8`/`0xB5F2C` 外部调用者均在 `wai_flg(10,0x4400,2)` 下游、表项 mode 0x1D/0x1E 不在 arm 门内；纯底座全 0，`[0x458F0]` 恒 0（正对照 `0xAF6F6`=18） |
 | [r223_task2_sta_dispatch_closure.md](r223_task2_sta_dispatch_closure.md) | 15 PASS / 0 FAIL | R223 P1 闭合 4 处 `sys_sta_tsk(2,0)` 的开机回调分派链：`0xAD144` 装 20 项 `[0x3F15C+k*4]`（k=7/8/9→`0x880AC`/`0x9EBE0`/`0x89A26`），`0xAD112` 按 `[0x41A5E]`→`0xE6908`→槽值分派；纯底座 11 次自然分派 k∈{0,1,2,3,4,18,19}、k=7/8/9 0 次，槽一次性消费 `0x825C4` 清 `[0x3F160]`，4 处启动点全 0，P1 仍 OPEN |
 
-## 主题索引（按主题分组；与上方逐轮索引/速查合计覆盖全部 391 篇专题报告）
+## 主题索引（按主题分组；与上方逐轮索引/速查合计覆盖全部 392 篇专题报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 

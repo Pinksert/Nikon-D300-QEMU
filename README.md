@@ -13,7 +13,7 @@
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
 | 双机 IPC 与协议 | A↔B 确认为 **1 字节全双工 SPI 移位寄存器**；`cmd 0x02` 双固件自然通过（零合成字节），`d300_ab_bridge.py --spi-duplex` 持续供时钟并动态闭环 B 侧 TX 与 A 侧门控 |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71/71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **401 个探针文件 0 FAIL** |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71/71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **402 个探针文件 0 FAIL** |
 | P1（A↔B 真实 IPC 与 A 侧启动链） | **仍 OPEN**。已闭合多个中间门与勘误旧口径，当前开放缺口收敛为 6 组外部触发源（详见下节与 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) §一.1） |
 | P2 外设与默认关模型 | FR60/FR80 手册锚定的 UART 位时序/FIFO/溢出、DIM↔ICR、Reload Timer（`D300_B_TICK48`）、FRT_BE、SER560 等模型均**默认关**，不影响黄金路径；清单见 [`device-env-vars.md`](qemu-fr/docs/device-env-vars.md) |
 | 构建基线、CI 与提速 | QEMU 锁定 `v8.2.9`（`327f76f`），[`.github/workflows/qemu-fr-build.yml`](.github/workflows/qemu-fr-build.yml) 以 `-Werror` 构建；`gate_all.sh` 支持并行/缓存/分层过滤，12 核实测 `GATE_JOBS=12 GATE_INNER_JOBS=2` **304 s 71/71 全绿**（串行 ~1642 s） |
@@ -64,6 +64,7 @@
 - **P1 Task 1 `0x81622` 卡点写者归属闭合（R235）**：全镜像 7 处 `set_flg(4,0x2000)` 写者全部属 Task 6 私有代码（4 处主循环 + 3 处私有 callee，无回调槽 4B 指针），`flag4 0x2000` 在 `mode=2` OR 语义下不能满足 Task 6 `0xA7FC6 wai_flg(4,0x780,2)`；标准底座 40 s 证 Task 6 入口 `0xA6A30`=1、等待 `0xA7FC6`=1、7 写者全 0，Task 1 `0x81622`=1/`0x81624`=0；R146 默认关诊断反事实仅 `0xA6CAA`=1 并释放 `0x81624`，P1 仍 OPEN，见 [`r235_flag4_2000_writer_task6_gate_closure.md`](results/analysis/r235_flag4_2000_writer_task6_gate_closure.md)。
 - **P1 Task 1 内部链推进与 R225 勘误（R234）**：`flag3.0x2000` 经邮箱 1（`0x8179C`）→ Task 5 `0x0A63E2` 自然置位，Task 1 `0x81490 wai_flg(3,0x2000,2)` **实际自然返回**（挂 `int` 后返回点 `0x81492` 实证；R225 挂 `0x81490` 只测进入，且下游 `0x81366` 未到源于 `0x81400` 内部后续卡点）；唤醒后新精确卡点定位在 **`0x81622 wai_flg(4,0x2000,2)`**（flag4 `0x2000` 7 处字面量写者已由 R235 闭合为 Task 6 私有路径、标准底座全 0 命中），P1 仍 OPEN，见 [`r234_task5_mailbox1_flag3_wakeup_downstream.md`](results/analysis/r234_task5_mailbox1_flag3_wakeup_downstream.md)。
 - **Task 6 `0x780` 外部三源收敛与 vec `0x3E` 双半段勘误（R237）**：Task 6 `0xA7FC6 wai_flg(4,0x780,2)` 掩码含 `0x780` 的 9 处写点中，醒后写点 `0xA8158` 已证非首次唤醒源，且 `[0x3F07C]`/`[0x3F020]`/`[0x3F0E4]` 三槽在 `40 s` 内常驻已装回调指针（`0xA93AE`/`0xA9560`/`0xA92E8`），排除槽未武装假设。断点纯收敛于 `vec 0x25`（`0x080DDA`）、`vec 0x11`（`0x0809F0`）中断线与 `[0xB1]` 外部锁存位 bit6/bit7（bit4/bit5 已自然置位而 bit6/bit7 恒 0）；并细化勘误 vec `0x3E` ISR `0x08129C` 两个半段：`0x50` 门调 `[0x3F0E0]`（底座动态装 `0xAE08A`），`0xA0` 门才调 `[0x3F0E4]`（装 `0xA92E8`），P1 仍 OPEN，见 [`r237_task6_780_producers_slot_arming_and_gates.md`](results/analysis/r237_task6_780_producers_slot_arming_and_gates.md)。
+- **FRT latch 契约模型落地与 Task 1 越 G6 推进（R239）**：落地默认关子模式 `D300_A_FRT_BE_LATCH=1`（须与 `D300_A_FRT_BE=1` 同开，不设 `LATCH` 时旧行为完全不变），补建 `0xA8` 与 `0xB1` MMIO，按软件使能与 16-bit 比较匹配置硬件 pending 位（通道 A 置 `0xB1` bit6、通道 B 置 bit7）并请求 `vec 0x3E`，由固件 ISR 自行 `bandh` 清位应答（`stw` 直接看到 `0xa2`/`0x51` 读出值被清成不含 bit6/bit7 的回写值）。模型本身不写任何 flag/槽：全部由固件回调 `0xA92E8`→`0xA9616`→`0xA95F2` 与 Task 6 私有代码推进，使 Task 6 `0xA7FC6` 睡 2 醒 2、执行 `set_flg(4,0x2000)` 写者 `0xA6CAA`，Task 1 随之醒过 `0x81622`、走完整个 `0x81400` 函数返回入口，并继续越过 **G6 `0x8195E`**（`sta_tsk(7,0x11)` 启动 Task 7），最新卡点精确下移到 **`0x8C79C wai_flg(1,0x8000,2)`**（唯一 `flag1 0x8000` 写者 `0x8C600` 的上游为 `0x8C5BE wai_flg(6,0x80,2)`）。真机 FRT 时钟频率仍未证，P1 仍 OPEN，见 [`r239_frtbe_latch_model_task1_post_g6_advance.md`](results/analysis/r239_frtbe_latch_model_task1_post_g6_advance.md)。
 - **FRT 双比较通道与 `0xB1` 锁存契约、R208 `FRT_BE` 模型契约错误（R238）**：闭合 `[0xB1]` 在 FRT 中断中的真实角色——它是通道 A（比较寄存器 `0xA8`、软件使能 bit4 `0x10`、硬件 pending bit6 `0x40`）与通道 B（比较寄存器 `0xAA`、软件使能 bit5 `0x20`、硬件 pending bit7 `0x80`）共用的 MMIO 状态/控制字节，ISR `0x08129C` 在调回调前自行清 bit6/bit7；固件只写软件位、从不置 bit6/bit7，但 QEMU 未给 `0xB1` 建 MMIO 模型。审计出 R208 `FRT_BE` 三处模型契约错误：武装位错看比较值低字节 `0xAB` 的 bit5（注释误称 `0xA7FA8` 写 `0xAB`，`stw` 实证写的是 `0xB1`）、漏建 `0xA8`/`0xB1`、匹配后既不置 `0xB1` 事件位又自解除武装——首次能触发纯因 `0x271` 低字节 `0x71` 恰含 `0x20`。同时证明 Half B `0xA92E8`→`0xA9616` 链自身即可产 `0x100`/`0x200` 满足 Task 6 `0x780` OR 唤醒（无需 `vec 0x25`/`vec 0x11` 同时满足），但无硬件 bit7 反事实下第 2 拍不唤醒，P1 仍 OPEN，见 [`r238_frtbe_arm_bit_mismatch_and_b1_latch_contract.md`](results/analysis/r238_frtbe_arm_bit_mismatch_and_b1_latch_contract.md)。
 - **代码与工具质量修复（最新提交）**：修复 R233 `rxfifo_ovf` 模型 FCLx/FE 复位未清空 `rxfifo_st`（探针 **15 PASS**，见 [`r233_uart_rxfifo_overflow.md`](results/analysis/r233_uart_rxfifo_overflow.md)），并进一步加固该诊断模型：单次非阻塞轮询排空上限 256 字节（防绕过 `rx_buf` 上限后独占主循环）、抽出 `d300_a_uart_rxfifo_ovf_on_ssr_write` 双向同步 `regs[0].bit3` 与内部粘滞 ORE；`check_upload_rules.py` 修复空 pending 误报缺 README，并改用 `argparse` 严格校验 `--mode`（缺参/非法值返回退出码 2 而非抛 `IndexError` 或静默回退）。
 - **默认关模型规格化（P2）**：R185 `D300_B_TICK48`、R190/R199/R206/R212 UART TX/RX 虚拟时钟与 FIFO 绑定、R233 `D300_A_UART_RXFIFO_OVF` 均带 `_SELFTEST` 与默认关零改动反事实，详情见 [`results/analysis/README.md`](results/analysis/README.md)。
@@ -72,6 +73,7 @@
 | 近期轮次 | 一句话结论 | 专题报告 |
 | --- | --- | --- |
 | R235 | 闭合 `flag4 0x2000` 7 写者归属 Task 6 私有代码（无回调槽指针），标准底座 40 s 全 0、诊断反事实仅 `0xA6CAA` 命中（10 PASS） | [`r235_flag4_2000_writer_task6_gate_closure.md`](results/analysis/r235_flag4_2000_writer_task6_gate_closure.md) |
+| R239 | 默认关 `D300_A_FRT_BE_LATCH=1` 双通道 pending/应答契约落地：Task 6 `0x780` 唤醒、Task 1 走完 `0x81400` 并越过 G6，新卡点 `0x8C79C wai_flg(1,0x8000,2)`（14 PASS） | [`r239_frtbe_latch_model_task1_post_g6_advance.md`](results/analysis/r239_frtbe_latch_model_task1_post_g6_advance.md) |
 | R238 | 定性 `[0xB1]` 为 FRT 通道 A/B 状态控制字节（bit6/bit7 为硬件 pending、ISR 自清）；查出 R208 `FRT_BE` 武装位错挂 `0xAB` 且不写事件位（14 PASS） | [`r238_frtbe_arm_bit_mismatch_and_b1_latch_contract.md`](results/analysis/r238_frtbe_arm_bit_mismatch_and_b1_latch_contract.md) |
 | R237 | Task 6 `0x780` 全部 9 写点归属与槽预装常驻排除；上游纯收敛 vec `0x25`/`vec 0x11`/`[0xB1]` bit6/bit7（14 PASS） | [`r237_task6_780_producers_slot_arming_and_gates.md`](results/analysis/r237_task6_780_producers_slot_arming_and_gates.md) |
 | R236 | 闭合 Task 5 `slp_tsk` 7 次睡眠唤醒链；证桥接默认 `D300_A_D592=1` 才是唤醒源，关之 Task 5/Task 1 均不醒（14 PASS） | [`r236_task5_slp_tsk_d592_timer_source.md`](results/analysis/r236_task5_slp_tsk_d592_timer_source.md) |
@@ -85,7 +87,7 @@
 | R223 / R218 | 闭合 `sta_tsk(2,0)` 回调分派器 `[0x3F15C]`/`0xE6908` 与 `0xE3CE4` "ES" 描述符激活链 | [`r223_task2_sta_dispatch_closure.md`](results/analysis/r223_task2_sta_dispatch_closure.md)、[`r218_e3ce0_dispatcher_activation.md`](results/analysis/r218_e3ce0_dispatcher_activation.md) |
 | R219–R221 | `flag1 0x4000` 3 写者纯底座全 0（勘误 R170）；`0xAD430` 槽窗口；R221 证 vec `0x19` 来自诊断 RLT50 | [`r221_vec19_rlt50_diagnostic_source_erratum.md`](results/analysis/r221_vec19_rlt50_diagnostic_source_erratum.md) |
 
-**文档分工与每轮整理（README 不随轮次膨胀）**：README 只维护概览状态、使用说明与入口；活跃问题与勘误见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)（早期记录已归档至 `docs/archive/`，索引见 [`docs/README.md`](docs/README.md)），全部 **391 篇**专题报告索引见 [`results/analysis/README.md`](results/analysis/README.md)（逐轮索引为 `round-index-r28-r198.md` 与 `round-index-r199-r222.md`，主索引另留最近轮次速查）。定时任务每轮按 [`docs/DOCUMENTATION_GUIDE.md`](docs/DOCUMENTATION_GUIDE.md) 整理文档并运行 `audit_docs.py`（活跃文档 ≤100 KB、0 断链），**不跑全量 `gate_all.sh`**。
+**文档分工与每轮整理（README 不随轮次膨胀）**：README 只维护概览状态、使用说明与入口；活跃问题与勘误见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)（早期记录已归档至 `docs/archive/`，索引见 [`docs/README.md`](docs/README.md)），全部 **392 篇**专题报告索引见 [`results/analysis/README.md`](results/analysis/README.md)（逐轮索引为 `round-index-r28-r198.md` 与 `round-index-r199-r222.md`，主索引另留最近轮次速查）。定时任务每轮按 [`docs/DOCUMENTATION_GUIDE.md`](docs/DOCUMENTATION_GUIDE.md) 整理文档并运行 `audit_docs.py`（活跃文档 ≤100 KB、0 断链），**不跑全量 `gate_all.sh`**。
 
 ## 快速开始
 
@@ -159,7 +161,7 @@ Nikon-D300-QEMU/
 ├── emu/                     # 历史原型 / 只读 Oracle（fr30.cpu, fr_emu.py, frbox/）
 ├── data/                    # 固件镜像与资料（firmware-archive/ 收藏 D300 v1.02–v1.11 全版本固件）
 ├── docs/                    # 跨阶段专题、规范与逐轮进展日志（progress-log.md）及历史归档
-├── results/                 # 391 篇专题报告、屏幕画廊与探测产物（analysis/、ptp/、realos/ 等）
+├── results/                 # 392 篇专题报告、屏幕画廊与探测产物（analysis/、ptp/、realos/ 等）
 ├── start-d300.bat           # Windows 一键启动脚本
 ├── KNOWN_ISSUES.md          # 已知问题与 P1/P2 缺口清单
 └── BUILD.md                 # 当前构建入口 + 早期 Python 线历史说明
@@ -225,7 +227,7 @@ qemu-system-fr -M d300-b -bios data/B3000111.bin \
 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) | 当前基线、P1/P2 活跃缺口与历史勘误 | §一.1 P1 主链与开放子项 |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | 工程交接、环境变量全表、工具清单与逆向专题 | [`device-env-vars.md`](qemu-fr/docs/device-env-vars.md) · [`tools-inventory.md`](qemu-fr/docs/tools-inventory.md) · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
 | [`docs/`](docs/README.md) | 跨阶段专题、上传规定与逐轮进展日志（含 `archive/` 归档） | [`progress-log.md`](docs/progress-log.md) · [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) · [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md)（每次上传必改 README + 禁本地路径） |
-| [`results/analysis/`](results/analysis/README.md) | **391 篇专题报告**、主题索引 + [屏幕画廊](results/analysis/ui_gallery.html)（243 张 PNG）+ `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) |
+| [`results/analysis/`](results/analysis/README.md) | **392 篇专题报告**、主题索引 + [屏幕画廊](results/analysis/ui_gallery.html)（243 张 PNG）+ `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) |
 | [`results/`](results/README.md) / 根目录 | 真机 PTP 探测与 RealOS 统计；构建与固件说明 | [`BUILD.md`](BUILD.md) · [`data/README.md`](data/README.md) · [`emu/NOTICE.md`](emu/NOTICE.md) |
 
 ## 合规与延伸阅读

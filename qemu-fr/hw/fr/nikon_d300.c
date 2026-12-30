@@ -3669,23 +3669,38 @@ static void d300_a_ser560_reset(void *opaque)
  */
 #define D300_A_FRT_BE_CMP  0x0000AA
 #define D300_A_FRT_BE_CNT  0x0000BE
+/* R239: opt-in latch-accurate dual compare channels (requires D300_A_FRT_BE=1
+ * and D300_A_FRT_BE_LATCH=1; default off -> legacy R208 behavior unchanged).
+ * Ch.A cmp @0xA8, SW en b1 bit4 (0x10), HW pending b1 bit6 (0x40).
+ * Ch.B cmp @0xAA, SW en b1 bit5 (0x20), HW pending b1 bit7 (0x80).
+ * MMIO b1 read returns full b1 (incl HW pending) and write stores written byte,
+ * so firmware RMW (ISR bandh ack / software borh/bandh) behaves exactly. */
+#define D300_A_FRT_BE_CMP_A 0x0000A8
+#define D300_A_FRT_BE_B1    0x0000B1
 #define D300_A_FRT_BE_MASK 0x1FFFu
 #define D300_A_FRT_BE_ARM  0x20u   /* [0xAB].bit5 set by borh #0x2 */
 
 typedef struct D300AFrtBe {
     MemoryRegion iomem_cmp;
     MemoryRegion iomem_cnt;
+    MemoryRegion iomem_cmp_a;
+    MemoryRegion iomem_b1;
     CPUArchState *env;
     QEMUTimer *timer;
     uint8_t cmp[2];
+    uint8_t cmp_a[2];
     uint8_t cnt[2];
+    uint8_t b1;
     uint8_t vec;
     uint8_t level;
     bool armed;
+    bool latch_mode;
     bool log_on;
     int64_t period_ns;
     uint64_t ticks;
     uint32_t irq_count;
+    uint32_t match_a_count;
+    uint32_t match_b_count;
 } D300AFrtBe;
 
 static uint16_t d300_a_frtbe_be16(const uint8_t b[2])
@@ -3709,6 +3724,32 @@ static void d300_a_frtbe_timer_cb(void *opaque)
     cnt = (uint16_t)(d300_a_frtbe_be16(d->cnt) + 1u);
     d300_a_frtbe_put16(d->cnt, cnt);
     cmp = d300_a_frtbe_be16(d->cmp);
+    if (d->latch_mode) {
+        uint16_t cmp_a = d300_a_frtbe_be16(d->cmp_a);
+        bool ma = (d->b1 & 0x10u) && cnt == cmp_a;
+        bool mb = (d->b1 & 0x20u) && cnt == cmp;
+        if (ma) {
+            d->b1 |= 0x40u;
+            d->match_a_count++;
+        }
+        if (mb) {
+            d->b1 |= 0x80u;
+            d->match_b_count++;
+        }
+        if (ma || mb) {
+            d->irq_count++;
+            if (d->env) {
+                fr_request_irq(d->env, d->vec, d->level);
+            }
+            if (d->log_on && d->irq_count <= 128) {
+                qemu_log_mask(LOG_UNIMP,
+                              "FR-A-FRTLATCH: vec 0x%02x #%u cnt=0x%04x cmpA=0x%04x cmpB=0x%04x b1=0x%02x ma=%d mb=%d\n",
+                              d->vec, d->irq_count, cnt, cmp_a, cmp, d->b1, ma, mb);
+            }
+        }
+        timer_mod(d->timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + d->period_ns);
+        return;
+    }
     if (d->armed && (cnt & D300_A_FRT_BE_MASK) == (cmp & D300_A_FRT_BE_MASK)) {
         d->armed = false;
         d->irq_count++;
@@ -3748,6 +3789,9 @@ static void d300_a_frtbe_write(void *opaque, hwaddr off, uint64_t val,
         if (off + i < 2) {
             d->cmp[off + i] = (uint8_t)(val >> (8 * (size - 1 - i)));
         }
+    }
+    if (d->latch_mode) {
+        return; /* latch mode arms via b1 software enable bits, counter free-runs */
     }
     if (d->cmp[1] & D300_A_FRT_BE_ARM) {
         if (!d->armed) {
@@ -3799,6 +3843,54 @@ static const MemoryRegionOps d300_a_frtbe_cnt_ops = {
     .valid = { .min_access_size = 1, .max_access_size = 2 },
 };
 
+static uint64_t d300_a_frtbe_cmp_a_read(void *opaque, hwaddr off, unsigned size)
+{
+    D300AFrtBe *d = opaque;
+    uint64_t v = 0;
+    unsigned i;
+    for (i = 0; i < size; i++) {
+        v = (v << 8) | ((off + i < 2) ? d->cmp_a[off + i] : 0);
+    }
+    return v;
+}
+
+static void d300_a_frtbe_cmp_a_write(void *opaque, hwaddr off, uint64_t val, unsigned size)
+{
+    D300AFrtBe *d = opaque;
+    unsigned i;
+    for (i = 0; i < size; i++) {
+        if (off + i < 2) {
+            d->cmp_a[off + i] = (uint8_t)(val >> (8 * (size - 1 - i)));
+        }
+    }
+}
+
+static const MemoryRegionOps d300_a_frtbe_cmp_a_ops = {
+    .read = d300_a_frtbe_cmp_a_read,
+    .write = d300_a_frtbe_cmp_a_write,
+    .endianness = DEVICE_BIG_ENDIAN,
+    .valid = { .min_access_size = 1, .max_access_size = 2 },
+};
+
+static uint64_t d300_a_frtbe_b1_read(void *opaque, hwaddr off, unsigned size)
+{
+    D300AFrtBe *d = opaque;
+    return d->b1;
+}
+
+static void d300_a_frtbe_b1_write(void *opaque, hwaddr off, uint64_t val, unsigned size)
+{
+    D300AFrtBe *d = opaque;
+    d->b1 = (uint8_t)val;
+}
+
+static const MemoryRegionOps d300_a_frtbe_b1_ops = {
+    .read = d300_a_frtbe_b1_read,
+    .write = d300_a_frtbe_b1_write,
+    .endianness = DEVICE_BIG_ENDIAN,
+    .valid = { .min_access_size = 1, .max_access_size = 1 },
+};
+
 static void d300_a_frtbe_reset(void *opaque)
 {
     D300AFrtBe *d = opaque;
@@ -3806,10 +3898,17 @@ static void d300_a_frtbe_reset(void *opaque)
         timer_del(d->timer);
     }
     memset(d->cmp, 0, sizeof(d->cmp));
+    memset(d->cmp_a, 0, sizeof(d->cmp_a));
     memset(d->cnt, 0, sizeof(d->cnt));
+    d->b1 = 0;
     d->armed = false;
     d->ticks = 0;
     d->irq_count = 0;
+    d->match_a_count = 0;
+    d->match_b_count = 0;
+    if (d->latch_mode && d->timer) {
+        timer_mod(d->timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + d->period_ns);
+    }
 }
 
 /* ---- R157：A 侧低页 0x208-0x20F DMA 启动/完成模型（默认关，D300_A_DMA208=1）----
@@ -4186,6 +4285,7 @@ static void d300_a_init(MachineState *machine)
         d->vec = (vs && vs[0]) ? (uint8_t)(strtoul(vs, NULL, 0) & 0xFFu) : 0x3Eu;
         d->level = (ls && ls[0]) ? (uint8_t)(strtoul(ls, NULL, 0) & 0x1Fu) : 0x1Au;
         d->log_on = d300_env_on("D300_A_FRT_BE_LOG");
+        d->latch_mode = d300_env_on("D300_A_FRT_BE_LATCH");
         d->timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, d300_a_frtbe_timer_cb, d);
         memory_region_init_io(&d->iomem_cmp, NULL, &d300_a_frtbe_cmp_ops, d,
                               "d300-a.frtbe-cmp", 2);
@@ -4195,6 +4295,21 @@ static void d300_a_init(MachineState *machine)
                                             D300_A_FRT_BE_CMP, &d->iomem_cmp, 3);
         memory_region_add_subregion_overlap(get_system_memory(),
                                             D300_A_FRT_BE_CNT, &d->iomem_cnt, 3);
+        if (d->latch_mode) {
+            memory_region_init_io(&d->iomem_cmp_a, NULL, &d300_a_frtbe_cmp_a_ops, d,
+                                  "d300-a.frtbe-cmp-a", 2);
+            memory_region_init_io(&d->iomem_b1, NULL, &d300_a_frtbe_b1_ops, d,
+                                  "d300-a.frtbe-b1", 1);
+            memory_region_add_subregion_overlap(get_system_memory(),
+                                                D300_A_FRT_BE_CMP_A, &d->iomem_cmp_a, 3);
+            memory_region_add_subregion_overlap(get_system_memory(),
+                                                D300_A_FRT_BE_B1, &d->iomem_b1, 3);
+            timer_mod(d->timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + d->period_ns);
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-A-FRTLATCH: latch mode enabled period_us=%" PRId64
+                          " vec=0x%02x lvl=0x%02x (chA 0xA8/b1.4->b1.6, chB 0xAA/b1.5->b1.7)\n",
+                          (int64_t)(d->period_ns / 1000), d->vec, d->level);
+        }
         qemu_register_reset(d300_a_frtbe_reset, d);
         if (d->log_on) {
             qemu_log_mask(LOG_UNIMP,
