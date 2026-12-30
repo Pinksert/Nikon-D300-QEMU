@@ -9,7 +9,7 @@
 | `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 352 篇（含本 README；专题报告 351 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r197_*` 子目录） | 244 个目录（磁盘口径，含少量未跟踪本地目录） |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r198_*` 子目录） | 250 个目录（磁盘口径，含少量未跟踪本地目录；修正前轮 244 过期计数） |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -716,3 +716,4 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r195_uart1_rx_callback_protocol.md](r195_uart1_rx_callback_protocol.md) | 7 PASS / 0 FAIL | P1 §1 `0x8ED40` 回调协议定性与 R188/R191/R189 补充核验：无字节状态机/不读 RDR，`0x55 0x57` 仅诊断触发字节；追加同一对即走完 `0x080D8A→0x8ED40→0x8ECFE→flag7 0x2000`；`#0x44C90` 33 处引用审计、`0x560..0x567` 修正为字节级串行主控外设窗口（非自然打通） |
 | [r196_ki191_reload_timer_ch0_identity.md](r196_ki191_reload_timer_ch0_identity.md) | 静态定性 | KI#191：B 侧 `0x48/0x4E` 锁定为 FR 16-bit Reload Timer ch.0（TMRLR0=`0x80E8`/33000、TMCSR0 `0x1B`/`0x1A`/`0x00` 与 vec 0x18、ICR08 `0x448=0x12` 吻合）；真机输入时钟/周期仍须实测，保持 `D300_B_TICK48` 默认关 + 显式 `_PERIOD_US=5000` |
 | [r197_writer1_btick48_pulse_window.md](r197_writer1_btick48_pulse_window.md) | 7 PASS / 0 FAIL | P1 §1 `D300_B_TICK48=1`（无合成 tick）下 90 s × 2 + legacy 90 s × 2 对照：11,413 次 `0xADEDA` 检查点与 `[0x3F3FE].bit1=1` 脉冲窗重合 0，B 侧节拍未使 `0xAF376` 脉冲前移对齐（非自然打通） |
+| [r198_writer1_44c92_bit7_gate_closure.md](r198_writer1_44c92_bit7_gate_closure.md) | 12 PASS / 0 FAIL | P1 §1 writer1 外门 `[0x44C92].bit7` 全镜像闭包（2 置位 `AF4CC/B81BA`、6 清零含活跃 `AE55C`、5 处 `btsth #8` 与 R183 五等待者 1:1）；90 s `D300_B_TICK48=1` 下 2,750/2,750 次 `0xADEDA` 检查点 bit7=1 自然满足、活跃写者 `0xAF4CC`/`0xAE55C`，与 R197 交叉互证 bit1 错开（非自然打通） |

@@ -7,16 +7,16 @@
 
 > **唯一运行时为 QEMU 8.2+ `fr-softmmu`（`qemu-system-fr`）**，支持 Nikon D300 A/B 两段大端序固件（`-M d300-a` / `-M d300-b`）。早期纯 Python 实现 `emu/frbox` 仅保留为**只读 Oracle**，用于生成黄金快照与校验基准。
 
-| 维度 | 现状（2026-12-30，Round 197） |
+| 维度 | 现状（2026-12-30，Round 198） |
 | --- | --- |
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
 | 双机 IPC 与协议 | A↔B 确认为 **1 字节全双工 SPI 移位寄存器**；`cmd 0x02` 双固件自然通过（零合成字节，`D300_A_UART3_TX_ANY_RX=1`）；已作为 `--spi-duplex` 合入 `d300_ab_bridge.py` 并持续供时钟，B 侧 TX poll/响应与 A 侧长度门/校验门均动态闭环 |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **360 个磁盘探针 0 FAIL / 76 条既有 WARN** |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **360 个已提交探针 0 FAIL / 76 条既有 WARN** |
 | 复位与兼容性 | A 侧 `D300_A_D592` / `D300_A_D582` / `D300_A_DMA208` 补齐 `qemu_register_reset`（取消定时器/挂起 IRQ 并清 `regs`/`pending`/`fired`）；`probe_r147` 修复 Python 3.11 f-string 语法（全仓 0 处 PEP 701 嵌套） |
 | 代码审查与 B tick 模型 | R185 完成全代码静态/定向审查（494 `.py` 编译 0 失败、130/130 `.sh` `bash -n` 通过、C 危险函数 0 命中、`-Werror` 构建通过、`probe_reset_devices.py` 26/26 PASS），修复 `audit_boundaries.py` 跨盘 `--json` 崩溃、补 `D300_GDB_TIMEOUT` 等文档、加固 `GATE_CACHE`（`emu/*.py` 哈希 + 原子 `mv`）并清理死代码，见 [`code_review_r185_all.md`](results/analysis/code_review_r185_all.md)。新增默认关 B 侧低页 `0x48..0x4F` 周期事件源 `D300_B_TICK48`（固件 `[0x4E]=0x1B` 武装、ISR `0x1A` 应答不拆周期、`0x00` 停表、自带复位；9 PASS），R196 将器件身份锁定为 FR 16-bit Reload Timer ch.0（`0x48`=TMRLR0=`0x80E8`/33000、`0x4E`=TMCSR0）；**真机输入时钟/周期仍未证，默认 5000 us 仅为模型参数**，见 [`r185_b_tick48_vec18_model.md`](results/analysis/r185_b_tick48_vec18_model.md)、[`r196_ki191_reload_timer_ch0_identity.md`](results/analysis/r196_ki191_reload_timer_ch0_identity.md) |
-| P1 联动前沿 | 已自然闭环：`flag9 0x1000`（cmd07/05）、`0x800`（cmd09）、`0x100`（`0x82F12` 中间出口，R194），G6 自然写者 `0xAF6B6`（R170），Task4 `flag6 0x80` 清除（`0xAC942` 保留掩码）→`0xAA160` 重武装（R173–R181）；`[0x41A66..68]=0x31×3` 为 B 真实 C01 版本 `"111"`，走 `0x825C6` 属预期、非阻塞（R192 + 勘误）。**当前 4 项开放缺口**：① `0x8EC2A` 后自然 UART1 vec `0x23` 事件（R188/R195 证 `0x8ED40` 无字节状态机、`0x55 0x57` 非协议帧）；② A 侧 `[0x560].bit3` 与 A-vec `0x25` 来源（`0x560..0x567` 为字节级串行主控窗口，R189）；③ writer1 `[0x44C90].bit1` 无固件写者且 `[0x3F3FE].bit1` 稀疏脉冲与检查窗错开（R184/R191/R197）；④ KI#191 真机 0x68000110 递增频率。详见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) §一.1 |
+| P1 联动前沿 | 已自然闭环：`flag9 0x1000`（cmd07/05）、`0x800`（cmd09）、`0x100`（`0x82F12` 中间出口，R194），G6 自然写者 `0xAF6B6`（R170），Task4 `flag6 0x80` 清除（`0xAC942` 保留掩码）→`0xAA160` 重武装（R173–R181）；`[0x41A66..68]=0x31×3` 为 B 真实 C01 版本 `"111"`，走 `0x825C6` 属预期、非阻塞（R192 + 勘误）。**当前 4 项开放缺口**：① `0x8EC2A` 后自然 UART1 vec `0x23` 事件（R188/R195 证 `0x8ED40` 无字节状态机、`0x55 0x57` 非协议帧）；② A 侧 `[0x560].bit3` 与 A-vec `0x25` 来源（`0x560..0x567` 为字节级串行主控窗口，R189）；③ writer1 `[0x44C90].bit1` 无固件写者且 `[0x3F3FE].bit1` 稀疏脉冲与检查窗错开（R184/R191/R197；`[0x44C92].bit7` 外门已由 R198 排除，2,750/2,750 检查点自然满足）；④ KI#191 真机 0x68000110 递增频率。详见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) §一.1 |
 | P2 外设边界 | DIM `IOS[0]`↔ICR vec `0x3F` 默认关联动（`D300_A_DIM_ICR_LINK=1`/`_LINK_SELFTEST=1`，26 PASS，[`r172_dim_icr_link.md`](results/analysis/r172_dim_icr_link.md)）；FR60/FR80 手册锚定的 UART/ICR/DIM/TBR/BSM 等默认关规格层见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) §一.4 |
 | 验收提速 | `gate_all.sh` 保持 `GATE_JOBS=1`/`GATE_INNER_JOBS=1` 兼容，支持 `SKIP_SLOW`、`GATE_TIER_FILTER`、LPT、`GATE_FAIL_FAST`/`GATE_CACHE`/`GATE_DIFF_FILTER`（`GATE_CACHE` 键含 QEMU+固件+全部 `tools` 脚本+`emu/*.py`+`D300_*`+命令行，缓存原子 `mv` 写入）；消除 `fw_full`/`fw_faults` socket 冲突与全局进程断言，按键三探针接 `GATE_INNER_JOBS` 内层池。12 核实测 `GATE_JOBS=12` **328 s**、`GATE_JOBS=12 GATE_INNER_JOBS=2` **304 s** 均 71/71 全绿（较 396 s 提速 23%、较串行 ~1642 s 约 5.4×；`GATE_INNER_JOBS=3` 过订阅 flaky）。R186 从 `a0d5531` 优化包选择性采纳 5 项（并行 `多上下文真实屏幕`、`OUTER_JOBS` 折算、`wait -n`、`GATE_DIFF_FILTER` 底层回退全量、LPT 补 `固件升级负路径`）并拒绝 3 项回退，见 [`r186_gate_opt_bundle_selective_adoption.md`](results/analysis/r186_gate_opt_bundle_selective_adoption.md) |
 | 持续维护 | 无限次定时任务（每 1 小时）按 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) §六 定向推进 P1 单缺口取证、文档/基线同步与闸门优化静态核验（**不跑全量 `gate_all.sh`**），通过 `audit_assertions.py`/`audit_boundaries.py`/`check_upload_rules.py` 后同步 README 并提交推送至 GitHub |
@@ -53,12 +53,16 @@
 
 ## 当前状态
 
-**最新提交**：Round 197（P1 §1 `D300_B_TICK48=1` 下 writer1 脉冲与检查点窗口对照）——移除合成 `D300_TIMER_TICK`/`D300_CF`，90 s × 2 tick48 + 90 s × 2 legacy + 5 s 默认关，11,413 次 `0xADEDA` 检查点与 `[0x3F3FE].bit1=1` 脉冲窗重合数恒为 0，B 侧节拍未使脉冲前移对齐；`probe_r197_writer1_btick48_pulse_window.py` **7 PASS / 0 FAIL**，见 [`r197_writer1_btick48_pulse_window.md`](results/analysis/r197_writer1_btick48_pulse_window.md)。
+**最新提交**：Round 198（P1 §1 writer1 外门 `[0x44C92].bit7` 全镜像闭包与同运行门时序取证）——全镜像基本块地址寄存器跟踪闭合 bit7：置位 2 处（`0xAF4CC`/`0xB81BA`）、清零 6 处（含动态活跃 `0xAE55C`）、测试 5 处，与 R183 的 5 处 `wai_flg(10,0x4400,2)` 并列等待者 1:1；90 s `D300_B_TICK48=1` 底座下 `0xAF4CC` 置位 2,499 次、`0xAE55C` 清零 2,498 次，2,750/2,750 次 `0xADEDA` 检查点 bit7=1，**外门自然满足、非 writer1 阻塞**。与 R197 交叉互证 `[0x3F3FE].bit1` 脉冲仍与检查点错开。`probe_r198_writer1_44c92_bit7_gate_closure.py` **12 PASS / 0 FAIL**，见 [`r198_writer1_44c92_bit7_gate_closure.md`](results/analysis/r198_writer1_44c92_bit7_gate_closure.md)。
+
+**前序提交**：Round 197（P1 §1 `D300_B_TICK48=1` 下 writer1 脉冲与检查点窗口对照）——移除合成 `D300_TIMER_TICK`/`D300_CF`，90 s × 2 tick48 + 90 s × 2 legacy + 5 s 默认关，11,413 次 `0xADEDA` 检查点与 `[0x3F3FE].bit1=1` 脉冲窗重合数恒为 0，B 侧节拍未使脉冲前移对齐；`probe_r197_writer1_btick48_pulse_window.py` **7 PASS / 0 FAIL**，见 [`r197_writer1_btick48_pulse_window.md`](results/analysis/r197_writer1_btick48_pulse_window.md)。
 
 **近期里程碑（2026-12-30；逐轮详情见 [`docs/progress-log.md`](docs/progress-log.md)）**
 
 | 轮次 | 结论 | 专题报告 |
 | --- | --- | --- |
+| R198 | `[0x44C92].bit7` 外门闭包（2 置位/6 清零/5 测试，与五等待者 1:1），2,750/2,750 检查点 bit7=1 自然满足；活跃写者 `0xAF4CC`/`0xAE55C`（12 PASS） | [`r198_writer1_44c92_bit7_gate_closure.md`](results/analysis/r198_writer1_44c92_bit7_gate_closure.md) |
+| R197 | `D300_B_TICK48=1` 下 11,413 次 `0xADEDA` 检查点与 `[0x3F3FE].bit1` 脉冲窗重合恒 0（7 PASS） | [`r197_writer1_btick48_pulse_window.md`](results/analysis/r197_writer1_btick48_pulse_window.md) |
 | R196 | KI#191：B `0x48/0x4E` 锁定为 FR 16-bit Reload Timer ch.0，全量扫描确认启动区 6 处 `dmovh`、`0x0404AC` 0 调用者；真机输入时钟/周期仍未证 | [`r196_ki191_reload_timer_ch0_identity.md`](results/analysis/r196_ki191_reload_timer_ch0_identity.md) |
 | R195 | `0x8ED40` 无字节状态机、不读 RDR，`0x55 0x57` 非协议帧；安装 `0x8EC2A` 后缺自然 vec `0x23` 事件（7 PASS） | [`r195_uart1_rx_callback_protocol.md`](results/analysis/r195_uart1_rx_callback_protocol.md) |
 | R194 | `0x82E2A` 中间出口 `0x82F12` 自然写 `flag9 0x100`；登记 R192 勘误（7 PASS） | [`r194_82e2a_flag9_100_exits.md`](results/analysis/r194_82e2a_flag9_100_exits.md) |
