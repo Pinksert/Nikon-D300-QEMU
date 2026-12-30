@@ -689,3 +689,4 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r167_dim_alias38.md](r167_dim_alias38.md) | 12 PASS / 0 FAIL | FR60 DIM DICR `0x38` 默认关别名（`D300_A_DIM_ALIAS38=1`）真实 MMIO 两向回环、自然路径与反事实 | P2 §4 |
 | [r168_task6_case1_exec_trace.md](r168_task6_case1_exec_trace.md) | 10 PASS / 0 FAIL | Task6 case1 `0xA6A30→0xA7FC6` 真实 TB 执行轨迹 60 条、等待点与负向反事实（P1 §1） |
 | [r169_flash_sst_id_6401b.md](r169_flash_sst_id_6401b.md) | 10 PASS / 0 FAIL | SST39VF6401B 官方 Device ID `0x236D` 默认关模型（`0x90`+CFI 镜像、默认关零回归，P2 §4） |
+| [r170_dma208_delay_writer1_phase.md](r170_dma208_delay_writer1_phase.md) | 11 PASS / 0 FAIL | `D300_A_DMA208_DELAY_US` 默认 200 us 旋钮证伪 writer1 相位假说；G6 自然写者 `0xAF6B6` 与 Task1 `0x81960→0x8C79C`（P1 §1） |

@@ -2790,6 +2790,7 @@ typedef struct D300ADma208 {
     QEMUTimer *timer;
     int pending;
     int fired;
+    int64_t delay_ns; /* 完成延迟：默认 200us；D300_A_DMA208_DELAY_US 可覆盖（默认关模型调参） */
 } D300ADma208;
 
 static void d300_a_dma208_timer_cb(void *opaque)
@@ -2811,7 +2812,8 @@ static void d300_a_dma208_update(D300ADma208 *d)
     if (trig) {
         if (!d->pending && !d->fired) {
             d->pending = 1;
-            timer_mod(d->timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 200000LL);
+            timer_mod(d->timer,
+                      qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + d->delay_ns);
         }
     } else {
         if (d->pending) {
@@ -3059,7 +3061,16 @@ static void d300_a_init(MachineState *machine)
     }
     if (d300_env_on("D300_A_DMA208")) {
         D300ADma208 *d = g_new0(D300ADma208, 1);
+        const char *ds = getenv("D300_A_DMA208_DELAY_US");
+        int64_t us = (ds && ds[0]) ? strtoll(ds, NULL, 0) : 200;
+        if (us < 1) {
+            us = 1;
+        }
+        if (us > 1000000) {
+            us = 1000000;
+        }
         d->env = cpu ? &cpu->env : NULL;
+        d->delay_ns = us * 1000LL;
         d->timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, d300_a_dma208_timer_cb, d);
         memory_region_init_io(&d->iomem, NULL, &d300_a_dma208_ops, d,
                               "d300-a.dma208", 8);

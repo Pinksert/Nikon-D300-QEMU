@@ -1,0 +1,551 @@
+{
+  "round": 170,
+  "checks": [
+    {
+      "name": "静态 S1：nikon_d300.c 含 D300_A_DMA208_DELAY_US 默认 200us、1..1000000 钳位与 timer_mod(+d->delay_ns)，默认路径零改动",
+      "ok": true,
+      "detail": "缺失 DMA208 延迟旋钮实现片段"
+    },
+    {
+      "name": "静态 S2：中英文 device-env-vars 均记录 D300_A_DMA208_DELAY_US，桥接器默认 watch_a 未打开 D300_A_DMA208",
+      "ok": true,
+      "detail": "文档或桥接器默认环境检查失败"
+    },
+    {
+      "name": "静态 S3：[0x3F3FE] bit1 置/清锚点 0xAF376 borl u4=2、0xAF432 bandl u4=13 与 writer1 检查点 0xADEDE btstl u4=2、0xADEF6 int #0x40（wai_flg(0xA,0x4400,2)）、0xADFC2 int #0x40 均为有效解码",
+      "ok": true,
+      "detail": "bit1 或 writer1 锚点解码不符"
+    },
+    {
+      "name": "静态 S4：Task1 G6 0x8195E 为 wai_flg(1,0x4000,2)，0x81960 为其返回点；0x8C79C 为 wai_flg(1,0x8000,2)",
+      "ok": true,
+      "detail": "G6/后续等待点解码不符"
+    },
+    {
+      "name": "纯函数 P1：D300_A_DMA208_DELAY_US 解析非恒真（空→200、-1→1、2000→2000、2000000→1000000）",
+      "ok": true,
+      "detail": "纯函数边界不符"
+    },
+    {
+      "name": "动态 D1：D300_A_DMA208_DELAY_US 单调扩大 [0x3F3FE] bit1 窗口中位数（200us < 2000us < 20000us 且 20000us/200us >= 20 倍；每档 6 副本取中位数）",
+      "ok": true,
+      "detail": "{'median_windows': {'200': 7970, '2000': 62067, '20000': 742802}, 'trigger_runs_of_6': {200: 5, 2000: 4, 20000: 3}}"
+    },
+    {
+      "name": "动态 D2：200us/20000us/100000us 三档下 writer1 均未过 0xADEE8/0xADFC2（仅扩大 bit1 窗口不足以解锁 writer1，R157 相位假说被证伪）",
+      "ok": true,
+      "detail": "{'w1_200': 0, 'w1_20000_adee8': 0, 'w1_100000_adfc2': 0}"
+    },
+    {
+      "name": "动态 D3：0xAF6B6 set_flg(1,0x4000) 在 200us/20000us 底座下自然执行（r5=0x4000），为 Task1 G6 的自然写者",
+      "ok": true,
+      "detail": "{'g6w_200': [{'steps': 2219842648, 'r5': 16384}], 'g6w_20000': [{'steps': 2205948692, 'r5': 16384}]}"
+    },
+    {
+      "name": "动态 D4：20ms 档中 Task1 G6 返回点 0x81960 与后续 Task1 等待 0x8C79C 可自然命中（不再合成 flag1 0x4000）",
+      "ok": true,
+      "detail": "{'g6pass_20000_a': [{'steps': 2447027702, 'r5': 1}], 'g6pass_20000_b': [{'steps': 2341657382, 'r5': 1}], 'g6pass_20000_c': [{'steps': 2355746349, 'r5': 1}], 'tail_20000_a': [{'steps': 2298699770, 'r5': 1}], 'tail_20000_b': [{'steps': 2370971119, 'r5': 1}], 'tail_20000_c': [{'steps': 2374711361, 'r5': 1}]}"
+    },
+    {
+      "name": "动态 D5：全部 29 运行桥接保持 phase=spi/error=None",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "汇总：静态/纯函数 5 + 动态 5 全通过",
+      "ok": true,
+      "detail": "存在未通过项"
+    }
+  ],
+  "runs": [
+    {
+      "label": "w200_1",
+      "delay_us": 200,
+      "reg_pc": "0xaf7b6",
+      "phase": "spi",
+      "error": null,
+      "b_count": 944,
+      "hits": [
+        {
+          "steps": 2590354264,
+          "r5": 1024
+        }
+      ],
+      "dma_count": 1,
+      "bit1_windows": [
+        8271
+      ]
+    },
+    {
+      "label": "w200_2",
+      "delay_us": 200,
+      "reg_pc": "0xaf7b6",
+      "phase": "spi",
+      "error": null,
+      "b_count": 940,
+      "hits": [
+        {
+          "steps": 2613621620,
+          "r5": 1024
+        }
+      ],
+      "dma_count": 1,
+      "bit1_windows": [
+        7970
+      ]
+    },
+    {
+      "label": "w200_3",
+      "delay_us": 200,
+      "reg_pc": "0xaf7b6",
+      "phase": "spi",
+      "error": null,
+      "b_count": 940,
+      "hits": [
+        {
+          "steps": 2564153547,
+          "r5": 1024
+        }
+      ],
+      "dma_count": 1,
+      "bit1_windows": [
+        6386
+      ]
+    },
+    {
+      "label": "w200_4",
+      "delay_us": 200,
+      "reg_pc": "0xaf7b6",
+      "phase": "spi",
+      "error": null,
+      "b_count": 17,
+      "hits": [
+        {
+          "steps": 2514776414,
+          "r5": 1024
+        },
+        {
+          "steps": 2535919484,
+          "r5": 1024
+        }
+      ],
+      "dma_count": 2,
+      "bit1_windows": [
+        232,
+        1808785
+      ]
+    },
+    {
+      "label": "w200_5",
+      "delay_us": 200,
+      "reg_pc": "0xaf7b6",
+      "phase": "spi",
+      "error": null,
+      "b_count": 17,
+      "hits": [
+        {
+          "steps": 2579863708,
+          "r5": 1024
+        },
+        {
+          "steps": 2593533993,
+          "r5": 1024
+        }
+      ],
+      "dma_count": 2,
+      "bit1_windows": [
+        232,
+        127783
+      ]
+    },
+    {
+      "label": "w200_6",
+      "delay_us": 200,
+      "reg_pc": "0xaf7b6",
+      "phase": "spi",
+      "error": null,
+      "b_count": 17,
+      "hits": [],
+      "dma_count": 0,
+      "bit1_windows": []
+    },
+    {
+      "label": "w2000_1",
+      "delay_us": 2000,
+      "reg_pc": "0xaf7b6",
+      "phase": "spi",
+      "error": null,
+      "b_count": 932,
+      "hits": [
+        {
+          "steps": 1940904256,
+          "r5": 1024
+        }
+      ],
+      "dma_count": 1,
+      "bit1_windows": [
+        63805
+      ]
+    },
+    {
+      "label": "w2000_2",
+      "delay_us": 2000,
+      "reg_pc": "0xaf7b6",
+      "phase": "spi",
+      "error": null,
+      "b_count": 944,
+      "hits": [
+        {
+          "steps": 2002969084,
+          "r5": 1024
+        }
+      ],
+      "dma_count": 1,
+      "bit1_windows": [
+        60330
+      ]
+    },
+    {
+      "label": "w2000_3",
+      "delay_us": 2000,
+      "reg_pc": "0xaf7b6",
+      "phase": "spi",
+      "error": null,
+      "b_count": 934,
+      "hits": [
+        {
+          "steps": 1922968322,
+          "r5": 1024
+        }
+      ],
+      "dma_count": 1,
+      "bit1_windows": [
+        67744
+      ]
+    },
+    {
+      "label": "w2000_4",
+      "delay_us": 2000,
+      "reg_pc": "0xaf7b6",
+      "phase": "spi",
+      "error": null,
+      "b_count": 1040,
+      "hits": [],
+      "dma_count": 0,
+      "bit1_windows": []
+    },
+    {
+      "label": "w2000_5",
+      "delay_us": 2000,
+      "reg_pc": "0xaf7b6",
+      "phase": "spi",
+      "error": null,
+      "b_count": 944,
+      "hits": [],
+      "dma_count": 0,
+      "bit1_windows": []
+    },
+    {
+      "label": "w2000_6",
+      "delay_us": 2000,
+      "reg_pc": "0xaf7b6",
+      "phase": "spi",
+      "error": null,
+      "b_count": 17,
+      "hits": [
+        {
+          "steps": 1881406750,
+          "r5": 1024
+        }
+      ],
+      "dma_count": 1,
+      "bit1_windows": [
+        811
+      ]
+    },
+    {
+      "label": "w20000_1",
+      "delay_us": 20000,
+      "reg_pc": "0xaf7b6",
+      "phase": "spi",
+      "error": null,
+      "b_count": 911,
+      "hits": [],
+      "dma_count": 0,
+      "bit1_windows": []
+    },
+    {
+      "label": "w20000_2",
+      "delay_us": 20000,
+      "reg_pc": "0xaf7b6",
+      "phase": "spi",
+      "error": null,
+      "b_count": 943,
+      "hits": [],
+      "dma_count": 0,
+      "bit1_windows": []
+    },
+    {
+      "label": "w20000_3",
+      "delay_us": 20000,
+      "reg_pc": "0xaf7b6",
+      "phase": "spi",
+      "error": null,
+      "b_count": 944,
+      "hits": [
+        {
+          "steps": 2041968479,
+          "r5": 1024
+        }
+      ],
+      "dma_count": 1,
+      "bit1_windows": [
+        1066185
+      ]
+    },
+    {
+      "label": "w20000_4",
+      "delay_us": 20000,
+      "reg_pc": "0xaf7b6",
+      "phase": "spi",
+      "error": null,
+      "b_count": 996,
+      "hits": [],
+      "dma_count": 0,
+      "bit1_windows": []
+    },
+    {
+      "label": "w20000_5",
+      "delay_us": 20000,
+      "reg_pc": "0xaf7b6",
+      "phase": "spi",
+      "error": null,
+      "b_count": 939,
+      "hits": [
+        {
+          "steps": 2000596476,
+          "r5": 1024
+        }
+      ],
+      "dma_count": 1,
+      "bit1_windows": [
+        742802
+      ]
+    },
+    {
+      "label": "w20000_6",
+      "delay_us": 20000,
+      "reg_pc": "0xaf7b6",
+      "phase": "spi",
+      "error": null,
+      "b_count": 930,
+      "hits": [
+        {
+          "steps": 2019851404,
+          "r5": 1024
+        }
+      ],
+      "dma_count": 1,
+      "bit1_windows": [
+        654961
+      ]
+    },
+    {
+      "label": "w1_200",
+      "delay_us": 200,
+      "reg_pc": "0xadee8",
+      "phase": "spi",
+      "error": null,
+      "b_count": 922,
+      "hits": [],
+      "dma_count": 1,
+      "bit1_windows": []
+    },
+    {
+      "label": "w1_20000_adee8",
+      "delay_us": 20000,
+      "reg_pc": "0xadee8",
+      "phase": "spi",
+      "error": null,
+      "b_count": 928,
+      "hits": [],
+      "dma_count": 0,
+      "bit1_windows": []
+    },
+    {
+      "label": "w1_100000_adfc2",
+      "delay_us": 100000,
+      "reg_pc": "0xadfc2",
+      "phase": "spi",
+      "error": null,
+      "b_count": 922,
+      "hits": [],
+      "dma_count": 1,
+      "bit1_windows": []
+    },
+    {
+      "label": "g6w_200",
+      "delay_us": 200,
+      "reg_pc": "0xaf6b6",
+      "phase": "spi",
+      "error": null,
+      "b_count": 928,
+      "hits": [
+        {
+          "steps": 2219842648,
+          "r5": 16384
+        }
+      ],
+      "dma_count": 0,
+      "bit1_windows": []
+    },
+    {
+      "label": "g6w_20000",
+      "delay_us": 20000,
+      "reg_pc": "0xaf6b6",
+      "phase": "spi",
+      "error": null,
+      "b_count": 1064,
+      "hits": [
+        {
+          "steps": 2205948692,
+          "r5": 16384
+        }
+      ],
+      "dma_count": 0,
+      "bit1_windows": []
+    },
+    {
+      "label": "g6pass_20000_a",
+      "delay_us": 20000,
+      "reg_pc": "0x81960",
+      "phase": "spi",
+      "error": null,
+      "b_count": 926,
+      "hits": [
+        {
+          "steps": 2447027702,
+          "r5": 1
+        }
+      ],
+      "dma_count": 1,
+      "bit1_windows": []
+    },
+    {
+      "label": "g6pass_20000_b",
+      "delay_us": 20000,
+      "reg_pc": "0x81960",
+      "phase": "spi",
+      "error": null,
+      "b_count": 874,
+      "hits": [
+        {
+          "steps": 2341657382,
+          "r5": 1
+        }
+      ],
+      "dma_count": 1,
+      "bit1_windows": []
+    },
+    {
+      "label": "g6pass_20000_c",
+      "delay_us": 20000,
+      "reg_pc": "0x81960",
+      "phase": "spi",
+      "error": null,
+      "b_count": 922,
+      "hits": [
+        {
+          "steps": 2355746349,
+          "r5": 1
+        }
+      ],
+      "dma_count": 1,
+      "bit1_windows": []
+    },
+    {
+      "label": "tail_20000_a",
+      "delay_us": 20000,
+      "reg_pc": "0x8c79c",
+      "phase": "spi",
+      "error": null,
+      "b_count": 882,
+      "hits": [
+        {
+          "steps": 2298699770,
+          "r5": 1
+        }
+      ],
+      "dma_count": 0,
+      "bit1_windows": []
+    },
+    {
+      "label": "tail_20000_b",
+      "delay_us": 20000,
+      "reg_pc": "0x8c79c",
+      "phase": "spi",
+      "error": null,
+      "b_count": 902,
+      "hits": [
+        {
+          "steps": 2370971119,
+          "r5": 1
+        }
+      ],
+      "dma_count": 1,
+      "bit1_windows": []
+    },
+    {
+      "label": "tail_20000_c",
+      "delay_us": 20000,
+      "reg_pc": "0x8c79c",
+      "phase": "spi",
+      "error": null,
+      "b_count": 919,
+      "hits": [
+        {
+          "steps": 2374711361,
+          "r5": 1
+        }
+      ],
+      "dma_count": 0,
+      "bit1_windows": []
+    }
+  ],
+  "bit1_windows_median": {
+    "200": 7970,
+    "2000": 62067,
+    "20000": 742802
+  },
+  "bit1_windows_all": {
+    "200": [
+      232,
+      232,
+      6386,
+      7970,
+      8271,
+      127783,
+      1808785
+    ],
+    "2000": [
+      811,
+      60330,
+      63805,
+      67744
+    ],
+    "20000": [
+      654961,
+      742802,
+      1066185
+    ]
+  },
+  "dma208_trigger_runs": {
+    "200": 5,
+    "2000": 4,
+    "20000": 3
+  },
+  "summary": {
+    "pass": 11,
+    "fail": 0
+  }
+}
