@@ -6,7 +6,7 @@
 
 | 路径 | 内容 | 当前数量（2026-12-31） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 395 篇（不含本 README 与 `round-index-*.md`） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 396 篇（不含本 README 与 `round-index-*.md`） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
 | `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r242_*` 子目录） | 293 个子目录（含 `r242_uart1_friie_event_timeline`） |
@@ -22,10 +22,11 @@
 ## 逐轮报告索引与最近速查
 
 - **完整逐轮索引**：[`round-index-r28-r198.md`](round-index-r28-r198.md)（Round 28–198 逐轮新增表）与 [`round-index-r199-r222.md`](round-index-r199-r222.md)（Round 199–222 逐轮报告，已合并原分散索引并去重升序排列）。
-- **收录口径**：本页主题分组收录常用专题报告行，未在主题表单列的较早报告全部收录于上述两份逐轮索引；二者与最近速查表合计链接全部 **395 篇**专题报告。下方按最近轮次保留速查行（旧轮次定期迁入上方逐轮索引），新增轮次按规范追加并定期迁出旧行，不再无限膨胀。
+- **收录口径**：本页主题分组收录常用专题报告行，未在主题表单列的较早报告全部收录于上述两份逐轮索引；二者与最近速查表合计链接全部 **396 篇**专题报告。下方按最近轮次保留速查行（旧轮次定期迁入上方逐轮索引），新增轮次按规范追加并定期迁出旧行，不再无限膨胀。
 
 | 报告 | 计数 | 结论摘要 |
 | --- | --- | --- |
+| [r243_task2_normal_start_gates_spi_t8_quiescence.md](r243_task2_normal_start_gates_spi_t8_quiescence.md) | 14 PASS / 0 FAIL | R243 闭合 Task 2 三条正常 `sta_tsk(2,0)` 门控并查明上游 SPI 双向静止根因：全镜像 `sta_tsk` 且 `r4=2` 恰 4 处（`r5` 全 0），除特殊 `0x819D2` 外：`0x880FA`（`0x880CA` 内，由 C01 子表槽 8 `0x9EBE0` 按 `[0x3F9A3]` 位门调）对应 SPI 命令字 `[0x41A5E]=0x0E`；`0x89A5C`（子表槽 9 `0x89A26`）对应 `cmd=0x1F` 且要求 `[0x3F5D3].bit0=0` 与 `[0x41952+2..3]` 为 `"SS"`；`0x89BD4`（UART0 `0x89B60`）前可由固件解铃函数 `0x899A0` 把自锁槽 `[0x3F048]` 重写为 `0x89B60`，但唯一调用点 `0x89E2E` 需 `[0x3F5CC]='G'` 且 `[0x3FE6A].bit3=1`。实测槽已装、B 侧 SPI 只分派了 cmd `0x01`/`0x07`/`0x05`/`0x09` 对应 sub 1/2/3/4 四 handler （`0xAD13E` `call r0` 4 次），`0x9EBE0`/`0x89A26`/`0x880CA`/`0x880AC`/`0x89B60`/`0x899A0`/`0x89E2E` 及所有 `sta_tsk(2,0)` 点与 Task 2 入口 `0x89632` 全 0。根因：A 侧发送 Task 8 在 `0xACE80 slp_tsk` 休眠后，全镜像仅 3 处 `wup_tsk(8)` 中唯一活跃源 `0xAD39A` 在同运行步数轴 50.4% 处停发（`0xAD402`/`0xAD4C2` 全程 0），Task 8 耗尽预存唤醒后永久睡眠（填字节 `0xACE44` 与醒来 `0xACE86` 均 29 次、`stw` 证 `0x4184E` 仅 `0xACE44` 写），A 此后只发空闲 `0x00`/`0xFF`；B 侧 IPC 任务 `0x12E162` 内 `twai_flg(3,0x74,2,timeout=0x64)` 反复拿不到 `(flag3&0x74)==0x10`（同运行入 75/返 74），48 次进 `0x12E48E` 写 `st=0x14` 重同步循环，不再发后续 SPI 命令。无 `LATCH` 无晚期字节反事实全 0。诊断模型与外部字节刺激，P1 仍 OPEN |
 | [r241_bootstrap_exit_writer1_flag10_bit1_activation.md](r241_bootstrap_exit_writer1_flag10_bit1_activation.md) | 14 PASS / 0 FAIL | R241 澄清 R240 末尾 `[0x3F0EA].bit3` 属特殊模式分支而非正常启动故障并实证 Task 1 正常退出与新任务激活：`[0x3F0EA].bit3` 唯一置位点 `0x825AC` 在槽 1 回调 `0x82572`（槽 `[0x3F160]`）内，仅当 `[0x41A66..68]` 全为 `0xAA` 才置位，否则 `0x825C6` 清位；按 R192 勘误正常 B 版本 `Ver.1.11` 传 `'111'`（`0x31×3`）走假支属预期（严禁注入 `AA AA AA`，已写入 S2 护栏断言）。Task 1 在 `0x8199A` 返回后执行 `0x819EA` 并于 **`0x813F6` 调 `sys_ext_tsk` 自我退出**（同运行 +42 步，`r12=0xFFFFFFEB`，D3）。`0x8199A` 的两次 `sta_tsk` 真实拉起新任务：Task 10 `0xBFAE6` 第 2 次以 `r4=stacd=0` 进入并 +15 步到循环头 `0xBFB20`，Task 9 `0xAD74E` 以 `stacd=0x101` 进入得 `sel=1` 走 `0xADE7E`（S4 按 `lsl2`/`lsr2` 的 `u4+16` 移位纯函数复算精确吻合）。由此 writer1 循环从 `flag10` 饥饿转为高频唤醒：`0xADEC8 wai_flg(10,0x2800,2)` 入 92/返 91（预跑 852/852），**`0xADEF6 wai_flg(10,0x4400,2)` 入/返最高实测 547/547**（反事实不开 `LATCH` 为 0）；沉睡的 `0xB57F8` 与间接写者链 `0xB6984`/`0xB6A72` 被调用，`stw` 实证 `[0x44C90]` 被写入含 bit1 的 `0x12`/`0x72`（写者 PC 含 `0xb6a72`），`0xADF38` `beq` 出现不跳走并仅 +12 步顺序到达 `0xADF44`，推进至 `0xADF74` 因当前 `sel=1!=0` 走 `0xADFC6` 分支而非 `sel==0` 专属的 `0xADFC2` 写者。4 处 `sta_tsk(2,0)`（静态全集精确 4 处）与 Task 2 入口 `0x89632` 在 40 s 内仍 0，P1 仍 OPEN |
 | [r242_uart1_friie_event_timeline.md](r242_uart1_friie_event_timeline.md) | 14 PASS / 0 FAIL | R242 P2 §4 默认关 `D300_A_UART_FRIIE_TIMELINE=1` FR80 UART1 FRIIE 连续事件时间线：`D300UartFriiTimeline` 跨 RX/RDR/FCR/SCR 维护粘滞 RDRF、7/8 时钟空闲边界与 `RIE && RDRF`；空 FIFO 读清 RDRF 并重启计数、非空读保持、FCR 禁能/清除归零；C 纯函数 18/18 自检、真实 d300-a 注入 48 字节 49 事件不变量 0 失配、默认关 0 行而 legacy RX 48 行，14 PASS |
 | [r240_uart1_rx_timing_chain_to_8199a_bit3_gate.md](r240_uart1_rx_timing_chain_to_8199a_bit3_gate.md) | 14 PASS / 0 FAIL | R240 闭合 R239 新卡点 `0x8C79C wai_flg(1,0x8000,2)` 的真实门铃机制（补充勘误“`flag1 0x8000` 从未写过”直觉）：`0x8C712(r4=0)` 先 `clr_flg(1,~0x8000)` 再以 `sta_tsk(4,0xFE01)` 拉起第 3 代 Task 4 并立即返回，随后 `0x8C712(r4=1)` 才在 `0x8C79C` 等新实例完成；前两代 Task 4 （`0x8082`/`0x8085`）已写过 2 次 `flag1 0x8000` 但被上述清位覆盖，第 3 代 `0xFE01` 主循环调 `0x8EB2C` 卡在第二个等待 **`0x8EB7A wai_flg(7,0x2000,2)`**。原因：槽 `[0x3F074]` 在步 `1.09e10` 才由 `0x8EC2A` 从旧回调 `0xA6938` 换为消抖回调 `0x8ED40`，而桥接默认 7 对 UART1 字节全在早期旧槽时代发完；定时器回调 `0x8ECA8` 只开 UART1 接收不发 flag，须外部 UART1 RX 字节在换槽后触发 `vec 0x23`→`0x8ED40`→`0x12` 消抖定时器 `0x8ECCC`→`set_flg(7,0x2000)`。用桥接外部 UART1 socket 参数 `a_uart1_late_pairs=6`（第 5..25s 发 `55 57` 对）实测：无 `LATCH` 只有晚期字节全 0；两者齐具时固件自己完成 `0x8ED40`/`0x8ECCC`/`0x8ECFE`→Task 4 醒 3 次→`flag1 0x8000`→**Task 1 醒过 `0x8C79C` 并首次到达 `0x8199A`**，内部实际执行 `sys_sta_tsk(10,0)`（`0x819AC`）与 `sys_sta_tsk(9,0x101)`（`0x819B8`）及辅助调用后，因 `[0x3F0EA].bit3==0` 走 `0x819C8 beq` 至 `0x819D4` 跳过 `0x819D2 sta_tsk(2,0)`（`0x819CA`/`0x819D2` 均 0）。外部字节为 socket 刺激非自然证明，P1 仍 OPEN |
@@ -47,7 +48,7 @@
 | [r224_flag1_4000_third_writer_bit7_gate_closure.md](r224_flag1_4000_third_writer_bit7_gate_closure.md) | 14 PASS / 0 FAIL | R224 P1 闭合 Task 1 G6 `flag1 0x4000` 第三写者 `0xB6664`（`0xB65E4`）与 `[0x458F0].bit7` 门控上游：位写者 11 条/bit7 唯一置位 `0xB6560`（`0xB5F2C`），`0xB57F8`/`0xB5F2C` 外部调用者均在 `wai_flg(10,0x4400,2)` 下游、表项 mode 0x1D/0x1E 不在 arm 门内；纯底座全 0，`[0x458F0]` 恒 0（正对照 `0xAF6F6`=18） |
 | [r223_task2_sta_dispatch_closure.md](r223_task2_sta_dispatch_closure.md) | 15 PASS / 0 FAIL | R223 P1 闭合 4 处 `sys_sta_tsk(2,0)` 的开机回调分派链：`0xAD144` 装 20 项 `[0x3F15C+k*4]`（k=7/8/9→`0x880AC`/`0x9EBE0`/`0x89A26`），`0xAD112` 按 `[0x41A5E]`→`0xE6908`→槽值分派；纯底座 11 次自然分派 k∈{0,1,2,3,4,18,19}、k=7/8/9 0 次，槽一次性消费 `0x825C4` 清 `[0x3F160]`，4 处启动点全 0，P1 仍 OPEN |
 
-## 主题索引（按主题分组；与上方逐轮索引/速查合计覆盖全部 395 篇专题报告）
+## 主题索引（按主题分组；与上方逐轮索引/速查合计覆盖全部 396 篇专题报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
