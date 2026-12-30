@@ -279,3 +279,9 @@
 - **静态**：`0xB57F8` 三重门 `[0x44C93]`/`[0x458F0]`/`[0x458F1]` 的 bit7 须全 0 才到 `0xB5846`（真值表仅 `(0,0,0)` 放行）；两处调用者均位于 `0xADEE8 wai_flg(10,0x4400,2)` 下游；`0xAF372` 三调用点中 `0xAF0BE` 属 `0xAF30A` 尾块、`0xAF5D8` 须 `[r10].bit3==0`、`0xAF750` 须 `[0x3F404]` 掩码 `0x40` 且 `[0x44CFC]` 递减到 0。
 - **动态**：`probe_r205_writer1_b57f8_indirect_gate_activation.py` **12 PASS / 0 FAIL**（75 s × 4 + 5 s 默认关，全部 `phase=spi`/`error=None`，`b_count=572/572/572/572/155`）：三重门自然写 `[0x44C93]∈{0,4,8}`、`[0x458F0]∈{0,1}`、`[0x458F1]∈{0,8}` 全不置 bit7（非阻塞），`0xADF34`/`0xAE014`/`0xB5810`/`0xB5846`/`0xB6984` 全 0 命中；`0xAF750` 在两次 75 s 中稀疏自然命中 1 次（step `3,870,635,708`，`[0x44CFC]` 自然写 4→0），`0xAF0BE`/`0xAF5D8` 全 0。
 - **结论/边界**：`[0x44C90].bit1` 恒 0 是 writer1 OR 等待未解锁的后果而非独立根因；`0xAF750` 为 `[0x3F3FE].bit1` 稀疏脉冲提供自然上游。纯只读取证、底座含 g4b、非自然打通、未跑全量 `gate_all.sh`。见 [`r205_writer1_b57f8_indirect_gate_activation.md`](../results/analysis/r205_writer1_b57f8_indirect_gate_activation.md)。
+
+## Round 207（2026-12-30，P1 §1 writer1 flag10 `0x4400` 双窗上游派发链）
+- **选点**：承接 R205，闭合 `0xADEE8 wai_flg(10,0x4400,2)` 两扇自然置位窗口的上游派发链并复核等待点可达性。
+- **静态**：窗口 A `0x805D2→0x805D6/0x805DA→0xAF61C→[0x458FE]4→0→0xAF648 set_flg(10,0x4000)`；窗口 B `0xAF3D2` 装 `[0x3F064]=0xAF79C`、vec `0x21` ISR `0x080CCC` 派发、`[0x20D]&7==3` → `0xAF7B6 set_flg(10,0x0400)`；窗口 C `0x80980→0xAF756` 置 `0x200/0x100` 非 0x4400 位。
+- **动态**：`probe_r207_writer1_flag10_4400_unlock_chain.py` **11 PASS / 0 FAIL**（75 s × 4 + 5 s 默认关，全 `phase=spi`）；`0xAF648`/`0xAF7B6` 各 1（step 3,698,289,174 / 3,805,643,070，`r0=3` 证 `[0x20D]&7==3`），`r207_b_chain` 同运行闭合 `0xAF3D2`→`0x080CCC`→`0xAF7B6`，而 `0xADEE8`/`0xADEF6` 全 0、`0xADEDA` 200 次。
+- **结论/边界**：独立复现 R183（去掉合成 B tick）：OR 条件满足两次，writer1 仍阻塞在上游检查门而非 flag10 等待；窗口 B 完成码由默认关 `D300_A_DMA208` 诊断模型写入。纯只读取证、非自然打通、未跑全量 `gate_all.sh`。见 [`r207_writer1_flag10_4400_unlock_chain.md`](../results/analysis/r207_writer1_flag10_4400_unlock_chain.md)。
