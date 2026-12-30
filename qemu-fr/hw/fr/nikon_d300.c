@@ -49,6 +49,7 @@
 #include "d300_uart_wave.h"
 #include "d300_uart_wavetiming.h"
 #include "d300_uart_rxtiming.h"
+#include "d300_uart_rxline.h"
 #include "d300_uart_rxwave.h"
 #include "d300_uart_scr.h"
 #include "d300_uart_sync.h"
@@ -1529,6 +1530,13 @@ typedef struct D300AUart {
     int rt_idx;
     int64_t rt_start_ns;
     bool rt_active;
+    /* Round 204: FR80 连续异步 RX 线路模型（起始边沿检测/毛刺抑制/时钟容差，
+     * 默认关 D300_A_UART_RX_LINE=1）。仅 UART1(reg_size>=16) RX 字节路径
+     * 构虚拟连续线路并输出 RX-LINE 诊断；默认 rx_line==0 不执行、零改动。 */
+    int rx_line;
+    int32_t rl_clk_ppm;
+    int64_t rl_clock_ns;
+    uint32_t rl_frames;
     /* Round 86: FR80 SCR 控制位解码与中断使能聚合（默认关
      * D300_A_UART_SCR=1）。仅 UART1(reg_size>=16) 在 SCR(+2) 写路径输出
      * SCR-STATE 诊断；不接管既有中断仲裁；默认 scr==0 逐字节零改动。 */
@@ -2015,6 +2023,108 @@ static void d300_a_uart_rxtiming_start(D300AUart *u, uint8_t data)
     timer_mod(u->rt_timer, now + u->rt.sample_ns[0]);
 }
 
+/* Round 204：FR80 MB91610 Ch.24 §24.5.1 Fig.24-13 / §24.4.2 Table 24-6 /
+ * §24.4.4 Table 24-8 / §24.4.8 BGR 连续异步 RX 线路诊断模型。仅在
+ * D300_A_UART_RX_LINE=1 且 UART1 RX 字节路径调用；把每个 RX 字节展开为
+ * 「1 bit 空闲 + 逐位电平帧」的虚拟连续线路，检测空闲→起始边沿、以
+ * min_active=bit_ns/2 抑制短毛刺，并按接收端位周期（含 CLK_PPM 偏差）
+ * 逐位中点采样解码；默认关不调用、无日志、零改动。 */
+static void d300_a_uart_rxline_diag(D300AUart *u, uint8_t data)
+{
+    D300UartRxLine line;
+    D300UartRxLineRx rx;
+    uint64_t bps;
+    int64_t bit_ns;
+    int64_t min_active_ns;
+    int64_t frame_abs;
+    int64_t edge_abs;
+    int64_t total_abs;
+    int nsegs;
+    int rc;
+    int pos;
+    uint32_t idx;
+
+    if (!u->rx_line || u->reg_size < 16) {
+        return;
+    }
+    bps = d300_a_uart_bps(u);
+    if (bps == 0) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-A-UART[0x%05llx]: RX-LINE SKIP data=0x%02x "
+                      "bgr=0x%04x bps=0\n",
+                      (unsigned long long)u->base, data, (unsigned)u->bgr);
+        return;
+    }
+    bit_ns = d300_uart_wavetiming_bit_ns(bps);
+    nsegs = d300_uart_rxline_build(u->regs[3], u->regs[1], data, bit_ns,
+                                   bit_ns, &line);
+    if (nsegs <= 0) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-A-UART[0x%05llx]: RX-LINE SKIP data=0x%02x "
+                      "smr=0x%02x escr=0x%02x bit_ns=%lld invalid\n",
+                      (unsigned long long)u->base, data, u->regs[3],
+                      u->regs[1], (long long)bit_ns);
+        return;
+    }
+    min_active_ns = bit_ns / 2;
+    memset(&rx, 0, sizeof(rx));
+    rc = d300_uart_rxline_receive(&line, 0, min_active_ns, u->rl_clk_ppm, &rx);
+    idx = u->rl_frames;
+    total_abs = u->rl_clock_ns + line.total_ns;
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-A-UART[0x%05llx]: RX-LINE PLAN idx=%u data=0x%02x "
+                  "smr=0x%02x escr=0x%02x bgr=0x%04x clk=%llu bps=%llu "
+                  "bit_ns=%lld idle_ns=%lld segs=%d total_ns=%lld "
+                  "idle_lvl=%u start_lvl=%u min_active=%lld ppm=%d "
+                  "start=%lld\n",
+                  (unsigned long long)u->base, idx, data, u->regs[3],
+                  u->regs[1], (unsigned)u->bgr,
+                  (unsigned long long)u->clk_hz, (unsigned long long)bps,
+                  (long long)bit_ns, (long long)bit_ns, nsegs,
+                  (long long)line.total_ns, (unsigned)line.idle_level,
+                  (unsigned)line.start_level, (long long)min_active_ns,
+                  (int)u->rl_clk_ppm, (long long)u->rl_clock_ns);
+    if (!rx.start_found) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-A-UART[0x%05llx]: RX-LINE NOSTART idx=%u "
+                      "data=0x%02x start=%lld total=%lld\n",
+                      (unsigned long long)u->base, idx, data,
+                      (long long)u->rl_clock_ns, (long long)total_abs);
+    } else if (rc <= 0) {
+        edge_abs = u->rl_clock_ns + rx.edge_ns;
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-A-UART[0x%05llx]: RX-LINE REJECT idx=%u "
+                      "data=0x%02x edge=%lld rejected=%d start=%lld\n",
+                      (unsigned long long)u->base, idx, data,
+                      (long long)edge_abs, (int)rx.start_rejected,
+                      (long long)u->rl_clock_ns);
+    } else {
+        edge_abs = u->rl_clock_ns + rx.edge_ns;
+        frame_abs = (int64_t)rc * bit_ns;
+        for (pos = 0; pos < rc; pos++) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-A-UART[0x%05llx]: RX-LINE SAMPLE idx=%u "
+                          "pos=%d off=%lld lvl=%u\n",
+                          (unsigned long long)u->base, idx, pos,
+                          (long long)rx.sample_ns[pos],
+                          (unsigned)rx.samples[pos]);
+        }
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-A-UART[0x%05llx]: RX-LINE FRAME idx=%u "
+                      "data_in=0x%02x edge=%lld start_sample=%lld "
+                      "frame_ns=%lld rx_bit_ns=%lld data=0x%03x err=0x%02x "
+                      "nbits=%d start=%lld total=%lld\n",
+                      (unsigned long long)u->base, idx, data,
+                      (long long)edge_abs,
+                      (long long)(edge_abs + rx.sample_ns[0]),
+                      (long long)frame_abs, (long long)rx.rx_bit_ns,
+                      (unsigned)rx.data, (unsigned)rx.err, rc,
+                      (long long)u->rl_clock_ns, (long long)total_abs);
+    }
+    u->rl_clock_ns = total_abs;
+    u->rl_frames++;
+}
+
 /* Round 102：FR80 MB91610 §24.4.2 Table 24-6 / §24.4.4 Table 24-8 /
  * §24.5.2 时钟同步 mode 2 位串行移位诊断行。仅在启用新模型（u->sync）且
  * UART1 TDR 写路径调用，输出纯函数全部输入与逐位移出位串/SCK 脉冲数供探针
@@ -2214,6 +2324,7 @@ static void d300_a_uart_rx_poll(D300AUart *u)
         qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: rx 0x%02x (fifo=%d)\n",
                       (unsigned long long)u->base, b, d300_a_uart_rx_count(u));
         d300_a_uart_rxtiming_start(u, b);
+        d300_a_uart_rxline_diag(u, b);
         if (u->tx_timer && u->tx_irq_en && u->tx_ack_pending) {
             if ((u->tx_any_rx || b == 0x00u) && (u->regs[0x02] & 0x10u)) {
                 int64_t delay = d300_a_uart_frame_ns(u);
@@ -2886,6 +2997,21 @@ static D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
         u->rt_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL,
                                    d300_a_uart_rxtiming_cb, u);
     }
+    /* Round 204：FR80 连续异步 RX 线路模型，默认关 D300_A_UART_RX_LINE=1；
+     * 仅 UART1(reg_size>=16) 启用，无定时器。可选 D300_A_UART_RX_LINE_CLK_PPM
+     * 指定接收端时钟偏差（ppm，钳位 ±500000）。 */
+    u->rx_line = d300_env_on("D300_A_UART_RX_LINE");
+    if (u->rx_line && reg_size >= 16) {
+        const char *ps = getenv("D300_A_UART_RX_LINE_CLK_PPM");
+        long long ppm = (ps && ps[0]) ? strtoll(ps, NULL, 0) : 0;
+
+        if (ppm < -500000) {
+            ppm = -500000;
+        } else if (ppm > 500000) {
+            ppm = 500000;
+        }
+        u->rl_clk_ppm = (int32_t)ppm;
+    }
     /* Round 85：FR80 逐位 RX NRZ 采样与 PE/FRE 误码检测，默认关 D300_A_UART_RXWAVE=1。 */
     u->rxwave = d300_env_on("D300_A_UART_RXWAVE");
     /* Round 86：FR80 SCR 控制位解码与中断使能聚合，默认关 D300_A_UART_SCR=1。 */
@@ -2966,6 +3092,9 @@ static void d300_a_uart_reset(D300AUart *u)
     d300_a_uart_wavetiming_cancel(u);
     /* Round 199：取消自主逐位 RX 采样定时器，清活动态（不删对象/不改配置）。 */
     d300_a_uart_rxtiming_cancel(u);
+    /* Round 204：连续 RX 线路累计时间/帧计数归零（不删配置）。 */
+    u->rl_clock_ns = 0;
+    u->rl_frames = 0;
     if (pending && u->env) {
         fr_cancel_irq(u->env, u->rx_vec);
     }
@@ -3567,6 +3696,12 @@ static void d300_a_init(MachineState *machine)
     if (d300_env_on("D300_A_UART_RX_TIMING")
         && d300_env_on("D300_A_UART_RX_TIMING_SELFTEST")) {
         d300_uart_rxtiming_selftest();
+    }
+    /* Round 204：设备级一次性自检（D300_A_UART_RX_LINE_SELFTEST=1），
+     * 经真实纯函数重放 8 条帧 + 双帧连续 + 毛刺过滤 + 3 条反事实样例。 */
+    if (d300_env_on("D300_A_UART_RX_LINE")
+        && d300_env_on("D300_A_UART_RX_LINE_SELFTEST")) {
+        d300_uart_rxline_selftest();
     }
     /* Round 85：设备级一次性自检（D300_A_UART_RXWAVE_SELFTEST=1），
      * 经真实纯函数重放 14 条 FR80 Fig.24-13 / Table 24-7/24-8 接收误码样例。 */
