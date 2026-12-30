@@ -339,3 +339,9 @@
 - **静态**：`0x8C486` 为 RealOS Task 4 入口（表 `0xFE064`：tid4/prio4、栈 `0x46600`）；`0x8C494..0x8C49E` 计算 `r0=(stacd&0x3F)-5` 并 `btsth #0x8`（掩码 `0x80`）判负，`(stacd&0x3F)<5` 走早退 `0x8C57E`，绕过 `0x8C50C`/`0x8EB2C`；早退路径调用 `0x8E134` 与 `0x8C600 set_flg(1,0x8000)` 并清 `[0x3FF5F]=0`，主路径在 `[0x3FF5F]==8` 与 `!=8` 两分支均调 `0x8EB2C`（仅次序不同）；23 处 `sys_sta_tsk(4,stacd)` 真值表非恒真（`0x8082` 早退、`0x6`/`0x30`/`0x31`/`0x832` 通过）；`flag2 0x4000` 仅 3 处 `sys_set_flg`（`0x81442`/`0xA63A0`/`0xA63D6`）。
 - **动态**：`probe_r216_task4_stacd_install_entry_gate.py` **10 PASS / 0 FAIL**（纯底座 40 s × 2 + 5 s 全默认关）：Task 4 入口 `0x8C486` 仅 1 次 `r4=0x8082`，`0x8C49E` 见 `r8=0x2`，主路径 `0x8C50C` 0 命中；`flag2 0x4000` 自然置位 2 次；`[0x3FF5F]` 仅 `{0x0,0x3}`。
 - **结论/边界**：子项 ① 阻塞精确定位为 Task 4 自然 `stacd=0x8082` 触发早退门；可通过早退门的 `sta_tsk(4,*)` 站点为何未自然到达仍未证，不外推、不伪造 stacd/flag，P1 仍 OPEN；未跑全量 `gate_all.sh`。见 [`r216_task4_stacd_install_entry_gate.md`](../results/analysis/r216_task4_stacd_install_entry_gate.md)。
+
+## Round 217（2026-12-30，P1 §1 Task 4 两条启动通道分流与 Task 1 G6 合流）
+- **选点**：承接 R216，按启动通道闭合全镜像 23 处 `sys_sta_tsk(4,stacd)`，定位可通过 `stacd` 门站点的上游。
+- **静态**：恰 5 处通过 `(stacd&0x3F)>=5`（`0x8C842`=0x8085、`0x8CF3E`=0x30、`0x8CF7E`=0x31、`0x8CFC0`=0x832、`0x8CFFC`=0x6）全在 `0x8C712`；`0x8C712` 仅 4 处立即数引用（`0x81962/0x8196A`/`0x820C8/0x820D0`）且均紧随 Task 1 G6 `wai_flg(1,0x4000,2)`（`0x8195E`/`0x820C4`）；自然通道 A `0x81544/0x8154C→0x8C7BE(r4=0/1)` r4==0 写 `[0x3FF5F]=3`、保留掩码 `0xFFFFFDFF`/`0xFFFF7FFF` 清 `flag7 0x200`/`flag1 0x8000`、`0x8C7F4 sta_tsk(4,0x8082)` → 早退 `0x8C57E`。
+- **动态**：`probe_r217_task4_two_start_channels_g6_closure.py` **9 PASS / 0 FAIL**（纯底座 40 s × 2 + 5 s 全默认关）：通道 A `0x81544`=1/`0x8C7BE`=2/`0x8C7F4`=1、`[0x3FF5F]∈{0,3}`；G6 与 `0x8C712` 全 0 命中 → 5 处可通过门站点自然不可达。
+- **结论/边界**：`/install` 链与 Task 1 G6 合流；G6 `flag1 0x4000` 在纯底座无自然写者（R170 `0xAF6B6` 仅诊断底座可达），不外推、不伪造 flag，P1 仍 OPEN；未跑全量 `gate_all.sh`。见 [`r217_task4_two_start_channels_g6_closure.md`](../results/analysis/r217_task4_two_start_channels_g6_closure.md)。
