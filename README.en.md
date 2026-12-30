@@ -7,7 +7,7 @@
 
 > **The only runtime is QEMU 8.2+ `fr-softmmu` (`qemu-system-fr`)**, supporting both Nikon D300 A/B big-endian firmware sections (`-M d300-a` / `-M d300-b`). The early pure-Python implementation `emu/frbox` is kept only as a **read-only Oracle** for generating golden snapshots and verification baselines.
 
-| Area | Status (2026-12-30, Round 212) |
+| Area | Status (2026-12-30, Round 213) |
 | --- | --- |
 | Instructions & semantics | 168/168 encodings covered; A/B golden snapshots **35/35 bit-exact**; checkpoints **13/13**; zero difference in per-instruction PC sequences |
 | Firmware upgrade chain | Full chain runs without ROM substitutes (`0x17AC50` → record area written → main upgrade → image rewritten); fault/power-off/negative-path/timing profiles all covered by regression |
@@ -27,6 +27,7 @@
 | `[0xB1]` exact masks & one-shot IRQ timing | R211 refines R209 with `insns-impl.c` exact masks: full-image `[0xB1]` has 17 `bor*` with set-mask union `{0x01,0x02,0x10,0x20}` (no bit6), 50 `band*` (4 `bandh #0xb` clear bit6, 46 preserve), and 0 direct `dmov*`/byte/word writes; clean-base 40 s × 2 shows the only vec `0x3E` ISR `0x0812B2` at step `1,309,002,544` with `[0xB1]=0x22`, while the first natural bit4 setter `0xAF470` occurs at step `3,772,650,652` (≈2.46e9 steps later), so the one-shot FRT IRQ cannot retroactively call `0x0A92E8` (12 PASS, [`r211_b1_bit4_bit6_gate_mask_timing.md`](results/analysis/r211_b1_bit4_bit6_gate_mask_timing.md)) |
 | Continuous maintenance | Unbounded hourly automation follows [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) §6 for single-gap P1 forensics, doc/baseline sync and static gate checks (**no full `gate_all.sh`**), then audits and pushes to GitHub |
 | flag10 mode dispatch | R210 shows 3 flag10 `0x4400` waiters and `0xB57F8` share dispatcher `0xAEBAA` with `idx=0x20-[0x3F4CA]` over the 32-entry `0xE6CC8` table; the mode byte has 0 firmware writers and stays 0 on clean base → idx32 out of bounds, 0 dispatch hits (8 PASS, [`r210_flag10_mode_dispatch_3f4ca.md`](results/analysis/r210_flag10_mode_dispatch_3f4ca.md)) |
+| Task 9 `[0x458D9]` gate | R213 locates the only immediate reference to `0xAEBAA` (`0xAD7AC`) in RealOS Task 9 entry `0xAD74E` (task descriptor `0xFE100`, tid=9/prio=3); exact decode of the `[0x458D9]` bit merge and `sel=[0x458D9]>>5` five-way switch makes `sel==3` a second independent necessary gate alongside R210 `[0x3F4CA]∈[1,0x20]`; the other 6 `[0x3F4CA]` consumers are decoded; clean-base Task 9 runs once naturally (`r4=1`, `[SP]=0` user-stack entry), merges `[0x458D9] 0->4` matching the static formula, `sel` stays 0 and `0xAEBAA`/all 6 consumers have 0 hits (12 PASS, [`r213_task9_458d9_gate_and_mode_byte_consumers.md`](results/analysis/r213_task9_458d9_gate_and_mode_byte_consumers.md)) |
 
 ## Contents
 

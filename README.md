@@ -62,7 +62,9 @@
 
 ## 当前状态
 
-**最新提交**：Round 212（P2 §4 FR80 UART1 TX FIFO 逐字节与移位寄存器电平绑定诊断模型）——依据 Cypress/Infineon MB91610 FR80 Hardware Manual Ch.24 §24.4.7 FCR1:FSEL、§24.4.8 FCR0、§24.5.3 Fig.24-16/24-17、§24.4.2 Table 24-6、§24.4.4 Table 24-8 与 §24.6 Fig.24-21，新增默认关 `D300_A_UART_TXFIFO_BIND=1`（需 `D300_A_UART_DUALFIFO=1` 且 A-CPU UART1；观测自然 TX 移位事件还需 `D300_A_UART_TX=1`，位宽换算需 `D300_A_UART_BGR_TIMING=1`，附 `_SELFTEST`）：将 FSEL 选中 TX FIFO 的入队/移位弹出/FCR0 清除绑定为 `TXFIFO-BIND op=enqueue/shift/flush`，shift 行输出 `byte/smr/escr/q_before/q_after/bps/bit_ns/bits/frame_ns/start_ns/end_ns/levels=[...]`，把弹出的字节绑定到 Round 84 NRZ/INV 逐位电平与虚拟时钟帧长；11 条自检（8 帧向量 + 非法 `bit_ns` + FIFO 顺序 + FSEL 路由）真实纯函数 11/11 PASS，16 MHz 自然 `05 00` 流量 40 enqueue/19 shift/81 flush 双 FIFO 状态机重放 0 失配、8 MHz 反事实位宽/帧长 2×、默认关同刺激 0 条 TXFIFO-BIND 行、未开 DUALFIFO 门控 0 行。`probe_r212_uart_txfifo_bind.py` **34 PASS / 0 FAIL**，见 [`r212_uart_txfifo_bind.md`](results/analysis/r212_uart_txfifo_bind.md)。
+**最新提交**：Round 213（P1 §1 RealOS Task 9 `[0x458D9]` 五路门控与 `[0x3F4CA]` 消费者闭包）——`0xAEBAA` 模式分派器唯一引用 `0xAD7AC` 位于 RealOS Task 9 入口 `0xAD74E`（任务描述表 `0xFE100`，tid=9/prio=3）；精确解码 `0xAD74E` 对 `[0x458D9]` 的位合并（bit5..7←`(r4>>8)&7`、bit2..4←`r4&7`）与 `sel=[0x458D9]>>5` 五路分派，仅 `sel==3` 通向 `0xAEBAA`，与 R210 `[0x3F4CA]∈[1,0x20]` 构成两道独立必要门；闭合 `[0x3F4CA]` 其余 6 处消费者语义；纯底座 Task 9 自然命中 1 次（`r4=1`、`[SP]=0` 用户栈入口），`[0x458D9] 0->4` 与静态公式逐位吻合、`sel` 恒 0、`0xAEBAA` 与 6 消费者全 0；12/12 PASS，见 [`r213_task9_458d9_gate_and_mode_byte_consumers.md`](results/analysis/r213_task9_458d9_gate_and_mode_byte_consumers.md)。
+
+**前序提交（R212 P2）**：Round 212（P2 §4 FR80 UART1 TX FIFO 逐字节与移位寄存器电平绑定诊断模型）——依据 Cypress/Infineon MB91610 FR80 Hardware Manual Ch.24 §24.4.7 FCR1:FSEL、§24.4.8 FCR0、§24.5.3 Fig.24-16/24-17、§24.4.2 Table 24-6、§24.4.4 Table 24-8 与 §24.6 Fig.24-21，新增默认关 `D300_A_UART_TXFIFO_BIND=1`（需 `D300_A_UART_DUALFIFO=1` 且 A-CPU UART1；观测自然 TX 移位事件还需 `D300_A_UART_TX=1`，位宽换算需 `D300_A_UART_BGR_TIMING=1`，附 `_SELFTEST`）：将 FSEL 选中 TX FIFO 的入队/移位弹出/FCR0 清除绑定为 `TXFIFO-BIND op=enqueue/shift/flush`，shift 行输出 `byte/smr/escr/q_before/q_after/bps/bit_ns/bits/frame_ns/start_ns/end_ns/levels=[...]`，把弹出的字节绑定到 Round 84 NRZ/INV 逐位电平与虚拟时钟帧长；11 条自检（8 帧向量 + 非法 `bit_ns` + FIFO 顺序 + FSEL 路由）真实纯函数 11/11 PASS，16 MHz 自然 `05 00` 流量 40 enqueue/19 shift/81 flush 双 FIFO 状态机重放 0 失配、8 MHz 反事实位宽/帧长 2×、默认关同刺激 0 条 TXFIFO-BIND 行、未开 DUALFIFO 门控 0 行。`probe_r212_uart_txfifo_bind.py` **34 PASS / 0 FAIL**，见 [`r212_uart_txfifo_bind.md`](results/analysis/r212_uart_txfifo_bind.md)。
 
 **前序提交（R211/R210）**：R211 `[0xB1]` 精确掩码闭包与 vec `0x3E` 一次性 IRQ 时序错配（12 PASS）；R210 flag10 模式分派表 `0xE6CC8`（8 PASS）。详见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) §一.1 与 [`docs/progress-log.md`](docs/progress-log.md)。
 
@@ -78,6 +80,7 @@
 
 | 轮次 | 结论 | 专题报告 |
 | --- | --- | --- |
+| R213 | RealOS Task 9 `0xAD74E`（`0xFE100`）`[0x458D9]` 五路门控 `sel==3` 与 `[0x3F4CA]` 消费者闭包，纯底座 `sel` 恒 0、`0xAEBAA` 0 命中（12 PASS） | [`r213_task9_458d9_gate_and_mode_byte_consumers.md`](results/analysis/r213_task9_458d9_gate_and_mode_byte_consumers.md) |
 | R212 | 默认关 `D300_A_UART_TXFIFO_BIND=1` FR80 UART1 TX FIFO 逐字节与移位寄存器电平绑定诊断模型：enqueue/shift/flush 状态机重放 + 8 帧向量/非法 bit_ns/FIFO 顺序/FSEL 路由 11 自检 + 16 MHz 自然 05 00 流量 0 失配 + 8 MHz 2× + 默认关 0 行（34 PASS） | [`r212_uart_txfifo_bind.md`](results/analysis/r212_uart_txfifo_bind.md) |
 | R211 | `[0xB1]` 精确掩码闭包（17 `bor*` 无 bit6、50 `band*` 4 清/46 保留）与一次性 vec `0x3E` IRQ 时序错配（bit4 自然置位晚 ≈2.46e9 步），12 PASS | [`r211_b1_bit4_bit6_gate_mask_timing.md`](results/analysis/r211_b1_bit4_bit6_gate_mask_timing.md) |
 | R209 | `[0xB1]` bit4 自然置位与 bit6 外部锁存位全镜像闭包，9 PASS | [`r209_b1_bit6_external_latch_audit.md`](results/analysis/r209_b1_bit6_external_latch_audit.md) |
@@ -173,7 +176,7 @@ Nikon-D300-QEMU/
 ├── emu/                     # 历史原型 / 只读 Oracle（fr30.cpu, fr_emu.py, frbox/）
 ├── data/                    # 固件镜像与资料（firmware-archive/ 收藏 D300 v1.02–v1.11 全版本固件）
 ├── docs/                    # 阶段文档、升级链归档与 Round 2–50 进展日志（progress-log.md）
-├── results/                 # 363 篇专题报告、屏幕画廊与探测产物（analysis/、ptp/、realos/ 等）
+├── results/                 # 368 篇专题报告、屏幕画廊与探测产物（analysis/、ptp/、realos/ 等）
 ├── start-d300.bat           # Windows 一键启动脚本
 ├── KNOWN_ISSUES.md          # 已知问题清单
 └── BUILD.md                 # 当前构建入口 + 早期 Python 线历史说明
@@ -241,7 +244,7 @@ qemu-system-fr -M d300-b -bios data/B3000111.bin \
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | 工程交接与逆向专题（含 [环境变量全表](qemu-fr/docs/device-env-vars.md)、[工具清单](qemu-fr/docs/tools-inventory.md)、显示控制器、设备验收、RealOS 调度长文） | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 逐轮交接 · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
 | [`docs/`](docs/README.md) | 跨阶段专题、规范与 [`progress-log.md`](docs/progress-log.md)（Round 2–209 逐轮进展日志）+ 历史归档（索引见 [`docs/README.md`](docs/README.md)） | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md)（CF 文件 I/O + 固件升级检测链 + 附录 A `B3000112`/`B3000111` 全量 diff 审计） · [`natural-boot-cf-trace.md`](docs/natural-boot-cf-trace.md)（自然启动到 CF 卡检/挂载） · [`ghidra-reconstruction.md`](docs/ghidra-reconstruction.md)（仓库外 `<WORKSPACE>/gh\` 的 Ghidra 11.3.2 重建映射：FR 基址 `0x80000`/`0x40000`、11 个持久项目、函数表与模拟器锚点对照） · [`d300-open-source-references.md`](docs/d300-open-source-references.md)（外部开源参考：三梯队、按缺口速查、已集成/明确排除项） · [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md)（**强制规定**：每次上传必须同步更新 README + 全仓禁止本地路径，提交前跑 `check_upload_rules.py` 校验；含完整本地路径口径） |
-| [`results/analysis/`](results/analysis/README.md) | **363 篇专题报告** + [屏幕画廊](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
+| [`results/analysis/`](results/analysis/README.md) | **368 篇专题报告** + [屏幕画廊](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
 | [`results/`](results/README.md) | 真机 PTP 探测、RealOS 活跃统计、历史 `frbox/` 存档 | [`results/README.md`](results/README.md) |
 | 根目录 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 已知问题 · [`BUILD.md`](BUILD.md) 构建入口与历史 · [`data/README.md`](data/README.md) 固件说明 · [`emu/NOTICE.md`](emu/NOTICE.md) 许可证 | — |
 
