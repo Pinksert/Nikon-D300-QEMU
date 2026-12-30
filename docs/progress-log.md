@@ -261,3 +261,8 @@
 - **静态**：`#0x442` 全镜像仅 `0x8020A`/`0xF8220` 两处引用，均在 `ldi:8 #0x1A,r0` 初始化块内写 `0x1A`（level 26，非 `0x1F` 禁用）；`d300_icr.c` `ICRnn=vec 16+nn`、`max(raw & 0x1F, 16)`；`0xA81E4 borh #0x8` 置 `[0x562].bit7`。
 - **动态**：`probe_r202_a_vec11_icr01_enable_audit.py` **7 PASS / 0 FAIL**（30 s × 2 + 5 s，`stw 0x440 len=48` + `reglog 0x0809F0`）：三组 `[0x442]=0x1A`、0 笔 `0x1F`，vec `0x11` ISR 全 0。
 - **结论/边界**：ICR 已使能、TX 缓冲已就绪、槽回调已安装，P1 缺口唯一收敛为 **vec `0x11` 外设中断请求线**；不凭猜测新增器件或伪造 IRQ，P1 仍 OPEN。未跑全量 `gate_all.sh`。见 [`r202_a_vec11_icr01_enable_audit.md`](../results/analysis/r202_a_vec11_icr01_enable_audit.md)。
+
+## Round 204（2026-12-30，P1 §1 `[0x44C90].bit1` 直接窗口假阴性勘误）
+- **勘误**：本报告初版用「`#0x44C90` 立即数 +10 指令窗口」判「无固件写者/外部状态位」，漏扫跨函数间接 callee；采纳并发 R203 结论 `0xB5846 call @r12→0xB6984` 内 4 处 `borl #2 @r5(=0x44C90)` 确为固件写者，初版口径作废。
+- **复核**：`probe_r204_writer1_44c90_direct_window_erratum.py` **7 PASS / 0 FAIL**（静态独立确认调用/写/消费链；动态 30 s × 2 + 5 s `stw 0x44C90 len=4`：写值 `{0x0,0x10,0x20,0x30,0x40,0x60}`、bit1 恒 0），与并发 R203「路径休眠 + `0xAE564` 活跃清零」一致。
+- **边界**：不改 C/H/默认 env、不凭猜强置 bit1；纯只读取证、非自然打通、未跑全量 `gate_all.sh`。见 [`r204_writer1_44c90_direct_window_erratum.md`](../results/analysis/r204_writer1_44c90_direct_window_erratum.md)。
