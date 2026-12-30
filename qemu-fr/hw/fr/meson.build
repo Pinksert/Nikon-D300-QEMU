@@ -17,6 +17,7 @@ fr_ss.add(when: 'CONFIG_FR_D300', if_true: files(
     'd300_uart_frii.c',
     'd300_uart_rtx.c',
     'd300_uart_wave.c',
+    'd300_uart_wavetiming.c',
     'd300_uart_rxwave.c',
     'd300_uart_scr.c',
     'd300_uart_sync.c',

@@ -47,6 +47,7 @@
 #include "d300_uart_frii.h"
 #include "d300_uart_rtx.h"
 #include "d300_uart_wave.h"
+#include "d300_uart_wavetiming.h"
 #include "d300_uart_rxwave.h"
 #include "d300_uart_scr.h"
 #include "d300_uart_sync.h"
@@ -1507,6 +1508,16 @@ typedef struct D300AUart {
      * D300_A_UART_RXWAVE=1）。仅 UART1(reg_size>=16) 在 RX 字节路径输出
      * RXWAVE-STATE 诊断；默认 rxwave==0 逐字节零改动、无新定时器/IRQ。 */
     int rxwave;
+    /* Round 190: FR80 自主逐位 TX 虚拟时钟定时引擎（默认关
+     * D300_A_UART_WAVE_TIMING=1）。仅 UART1(reg_size>=16) 且 TDR 写时按
+     * BGR 波特率与 Round 84 波形规划连续电平段，由独立 QEMUTimer 推进
+     * 并输出 WAVE-TIMING 诊断；默认 wave_timing==0 无新定时器/IRQ、零改动。 */
+    int wave_timing;
+    QEMUTimer *wt_timer;
+    D300UartWaveTiming wt;
+    int wt_idx;
+    int64_t wt_start_ns;
+    bool wt_active;
     /* Round 86: FR80 SCR 控制位解码与中断使能聚合（默认关
      * D300_A_UART_SCR=1）。仅 UART1(reg_size>=16) 在 SCR(+2) 写路径输出
      * SCR-STATE 诊断；不接管既有中断仲裁；默认 scr==0 逐字节零改动。 */
@@ -1765,6 +1776,116 @@ static void d300_a_uart_wave_diag(D300AUart *u, uint8_t data)
                   d300_uart_wave_stop(escr),
                   d300_uart_wave_inv(escr) ? 1 : 0,
                   d300_uart_wave_msb_first(smr) ? 1 : 0, bits);
+}
+
+/* Round 190：FR80 MB91610 Ch.24 §24.5.3 Fig.24-16/17 / §24.4.2 Table 24-6 /
+ * §24.4.4 Table 24-8 / §24.6 Fig.24-21 / §24.4.8 自主逐位 TX 定时引擎。
+ * 仅在 D300_A_UART_WAVE_TIMING=1 且 UART1 TDR 写路径调用；按 BGR 波特率
+ * 规划连续电平段并由 QEMUTimer 在虚拟时钟段边界推进，默认关无新定时器。 */
+static void d300_a_uart_wavetiming_cancel(D300AUart *u)
+{
+    if (u->wt_timer) {
+        timer_del(u->wt_timer);
+    }
+    u->wt_active = false;
+    u->wt_idx = 0;
+    u->wt_start_ns = 0;
+}
+
+static void d300_a_uart_wavetiming_cb(void *opaque)
+{
+    D300AUart *u = opaque;
+    int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+    int next_idx;
+
+    if (!u->wt_active) {
+        return;
+    }
+    next_idx = u->wt_idx + 1;
+    if (next_idx < u->wt.nruns) {
+        const D300UartWaveSeg *s = &u->wt.seg[next_idx];
+        int64_t due = u->wt_start_ns + s->offset_ns;
+        int64_t end_due = due + s->duration_ns;
+
+        u->wt_idx = next_idx;
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-A-UART[0x%05llx]: WAVE-TIMING SEG idx=%d off=%lld "
+                      "dur=%lld due=%lld now=%lld lvl=%u\n",
+                      (unsigned long long)u->base, next_idx,
+                      (long long)s->offset_ns, (long long)s->duration_ns,
+                      (long long)due, (long long)now, (unsigned)s->level);
+        timer_mod(u->wt_timer, end_due);
+    } else {
+        int64_t due = u->wt_start_ns + u->wt.frame_ns;
+
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-A-UART[0x%05llx]: WAVE-TIMING END idx=%d off=%lld "
+                      "due=%lld now=%lld\n",
+                      (unsigned long long)u->base, next_idx,
+                      (long long)u->wt.frame_ns, (long long)due,
+                      (long long)now);
+        u->wt_active = false;
+    }
+}
+
+static void d300_a_uart_wavetiming_start(D300AUart *u, uint8_t data)
+{
+    D300UartWaveTiming plan;
+    const D300UartWaveSeg *s0;
+    uint64_t bps;
+    int64_t bit_ns;
+    int nruns;
+    int64_t now;
+
+    if (!u->wave_timing || !u->wt_timer || u->reg_size < 16) {
+        return;
+    }
+    if (u->wt_active) {
+        timer_del(u->wt_timer);
+        u->wt_active = false;
+    }
+    bps = d300_a_uart_bps(u);
+    if (bps == 0) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-A-UART[0x%05llx]: WAVE-TIMING SKIP data=0x%02x "
+                      "bgr=0x%04x bps=0\n",
+                      (unsigned long long)u->base, data, (unsigned)u->bgr);
+        return;
+    }
+    bit_ns = d300_uart_wavetiming_bit_ns(bps);
+    nruns = d300_uart_wavetiming_build(u->regs[3], u->regs[1], data,
+                                       bit_ns, &plan);
+    if (nruns <= 0) {
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-A-UART[0x%05llx]: WAVE-TIMING SKIP data=0x%02x "
+                      "bgr=0x%04x bps=%llu bit_ns=%lld invalid\n",
+                      (unsigned long long)u->base, data, (unsigned)u->bgr,
+                      (unsigned long long)bps, (long long)bit_ns);
+        return;
+    }
+    now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+    u->wt = plan;
+    u->wt_idx = 0;
+    u->wt_start_ns = now;
+    u->wt_active = true;
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-A-UART[0x%05llx]: WAVE-TIMING PLAN data=0x%02x "
+                  "smr=0x%02x escr=0x%02x bgr=0x%04x clk=%llu bps=%llu "
+                  "bit_ns=%lld bits=%d runs=%d edges=%d frame_ns=%lld "
+                  "start=%lld\n",
+                  (unsigned long long)u->base, data, u->regs[3], u->regs[1],
+                  (unsigned)u->bgr, (unsigned long long)u->clk_hz,
+                  (unsigned long long)bps, (long long)bit_ns, u->wt.nbits,
+                  u->wt.nruns, d300_uart_wavetiming_edges(&u->wt),
+                  (long long)u->wt.frame_ns, (long long)now);
+    s0 = &u->wt.seg[0];
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-A-UART[0x%05llx]: WAVE-TIMING SEG idx=0 off=%lld "
+                  "dur=%lld due=%lld now=%lld lvl=%u\n",
+                  (unsigned long long)u->base, (long long)s0->offset_ns,
+                  (long long)s0->duration_ns, (long long)now,
+                  (long long)now, (unsigned)s0->level);
+    timer_mod(u->wt_timer, now + s0->duration_ns);
 }
 
 /* Round 102：FR80 MB91610 §24.4.2 Table 24-6 / §24.4.4 Table 24-8 /
@@ -2403,6 +2524,9 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
                     && d300_env_on("D300_A_UART_WAVE_LOG")) {
                     d300_a_uart_wave_diag(u, b);
                 }
+                if (u->wave_timing) {
+                    d300_a_uart_wavetiming_start(u, b);
+                }
                 if (u->sync && u->reg_size >= 16
                     && d300_env_on("D300_A_UART_SYNC_LOG")) {
                     d300_a_uart_sync_diag(u, b);
@@ -2620,6 +2744,13 @@ static D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
     u->rtx = d300_env_on("D300_A_UART_RTX");
     /* Round 84：FR80 逐位 TX NRZ 波形引擎，默认关 D300_A_UART_WAVE=1。 */
     u->wave = d300_env_on("D300_A_UART_WAVE");
+    /* Round 190：FR80 自主逐位 TX 虚拟时钟定时引擎，默认关
+     * D300_A_UART_WAVE_TIMING=1；仅 UART1(reg_size>=16) 分配定时器。 */
+    u->wave_timing = d300_env_on("D300_A_UART_WAVE_TIMING");
+    if (u->wave_timing && reg_size >= 16) {
+        u->wt_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL,
+                                   d300_a_uart_wavetiming_cb, u);
+    }
     /* Round 85：FR80 逐位 RX NRZ 采样与 PE/FRE 误码检测，默认关 D300_A_UART_RXWAVE=1。 */
     u->rxwave = d300_env_on("D300_A_UART_RXWAVE");
     /* Round 86：FR80 SCR 控制位解码与中断使能聚合，默认关 D300_A_UART_SCR=1。 */
@@ -2696,6 +2827,8 @@ static void d300_a_uart_reset(D300AUart *u)
     if (u->tx_timer) {
         timer_del(u->tx_timer);
     }
+    /* Round 190：取消自主逐位 TX 定时器，清活动态（不删对象/不改配置）。 */
+    d300_a_uart_wavetiming_cancel(u);
     if (pending && u->env) {
         fr_cancel_irq(u->env, u->rx_vec);
     }
@@ -3181,6 +3314,12 @@ static void d300_a_init(MachineState *machine)
     if (d300_env_on("D300_A_UART_WAVE")
         && d300_env_on("D300_A_UART_WAVE_SELFTEST")) {
         d300_uart_wave_selftest();
+    }
+    /* Round 190：设备级一次性自检（D300_A_UART_WAVE_TIMING_SELFTEST=1），
+     * 经真实纯函数重放 8 条 FR80 逐位定时/停止位连续电平段样例。 */
+    if (d300_env_on("D300_A_UART_WAVE_TIMING")
+        && d300_env_on("D300_A_UART_WAVE_TIMING_SELFTEST")) {
+        d300_uart_wavetiming_selftest();
     }
     /* Round 85：设备级一次性自检（D300_A_UART_RXWAVE_SELFTEST=1），
      * 经真实纯函数重放 14 条 FR80 Fig.24-13 / Table 24-7/24-8 接收误码样例。 */
