@@ -307,3 +307,4 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r202_a_vec11_icr01_enable_audit.md](r202_a_vec11_icr01_enable_audit.md) | 7 PASS / 0 FAIL | R202 P1 `ICR01=[0x442]=0x1A` 自然使能核验（双份初始化、0 笔禁用写），排除 ICR 禁用假设，缺口收敛为 vec `0x11` 请求线 |
 | [r203_writer1_gate_closure_errata.md](r203_writer1_gate_closure_errata.md) | 11 PASS / 0 FAIL | R203 P1 writer1 门控全镜像闭包与两项勘误：R191「`0xAF342` 门控 `0xAF372`」实为 `0xAF30A` 尾块（`set_flg(10,0x2000)`）；R184/R195「`[0x44C90].bit1` 无固件写者」实有 4 处 `0xB5846 call @r12→0xB6984` 间接写者，运行期路径休眠 + `0xAE564` 活跃清零致 bit1 恒 0（非自然打通） |
 | [r204_writer1_44c90_direct_window_erratum.md](r204_writer1_44c90_direct_window_erratum.md) | 7 PASS / 0 FAIL | R204 勘误 `[0x44C90].bit1` 直接窗口假阴性，独立复核间接 callee 写者链与运行期路径休眠 + 活跃清零 |
+| [r205_writer1_b57f8_indirect_gate_activation.md](r205_writer1_b57f8_indirect_gate_activation.md) | 12 PASS / 0 FAIL | R205 P1 `0xB57F8` 三重门非阻塞、两调用者位于 `0xADEE8` 下游，且 `0xAF750` 稀疏自然可达 |
