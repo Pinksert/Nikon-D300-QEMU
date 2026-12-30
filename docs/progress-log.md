@@ -1708,3 +1708,10 @@
 - **探针**：`probe_r190_uart_wave_timing.py` **27 PASS / 0 FAIL**（静态 13 + 动态 13 + 汇总 1）；静态含独立规格 8 样例、`bit_ns`/BGR 边界、INV/8E2 停止位/非法入参反事实；动态真实 `d300-a` 自检 8/8 PASS、16 MHz 自然 UART1 TDR 写 2 PLAN/2 END 且逐段 `off/dur/lvl/due/now` 0 失配、8 MHz 反事实 34 PLAN/14 END 且 `bps=500000`/`bit_ns=2000` 2×、默认关同刺激 `WAVE-STATE=9` 但 0 条定时日志。
 - **快速验证**：`wsl_build.sh`（-Werror）PASS；`--spi-selftest` 30/30、`--spi-duplex` PASS、`probe_acpu_uarts.py` 7/7、`probe_r84_uart_wave.py` 21 PASS / 0 FAIL；`audit_assertions.py` 354 探针 0 FAIL / 76 WARN；`audit_boundaries.py` env_total=651/device_vars=279/undocumented_device=32；未跑全量 `gate_all.sh`。
 - **边界**：发送侧诊断级虚拟时钟定时模型，未做真机硅级电压/Φ 实测、未绑定 TX FIFO 逐字节移位寄存器电压/边沿、未做接收侧自主定时；§4 条目保持 `[OPEN]` 并已追加本轮进展；非自然双固件打通。见 [`r190_uart_wave_timing.md`](../results/analysis/r190_uart_wave_timing.md)。
+
+## Round 192（2026-12-30，P1 §1 `[0x41A66..68]` 0xAA 握手与 slot1 双分支）
+
+- **选点**：承接 R20/R139，核验 `cmd1 -> slot1(0x82572)` 的 `[0x41A66..68]==0xAA` 双分支在真实 A/B 链中实际落点，避开并发 R190/R191 主题。
+- **静态**：`0x82586` 读 `0x41A66` + `0x82592/9C/A6` 三次 `cmp #0xAA`；真支 `0x825AC`/`0x825AE` 置 `[0x3F0EA].bit3` + `[0x3F5D4].bit7` + `flag9 0x2000`，假支 `0x825C6`/`0x825C8` 清两位 + `flag9 0x4000`；全镜像 4 处 `#0x41A66..68` 引用全为读取/转存（`0xA1760..0xA1782` → `[0x3F8FB..FD]`），0 处直接写 0xAA；纯函数三字节判定非恒真。
+- **动态**：g4b + D582 + DMA208 + DELAY=20000 + B tick，60 s × 2 + 5 s 默认关，三 PC reglog + `stw 0x41A66 len=3`；全 `phase=spi`/`b_count=858/856/189`。三字节每次按 `0x0→0x31` 顺序写入（间隔 11 步，ASCII `'1'`），+243 步 `0x82572`、+23 步 `0x825C6`，三组全走假支，真支 `0x825AC` 0 命中、0 笔 0xAA 写。
+- **结论**：`cmd1` 派发正常，P1 缺口收敛为外部 `0xAA AA AA` 帧头写入。纯只读取证，未改 C/H/默认 env、未写自然 RAM、未伪造 IRQ/flag，底座含 g4b 诊断，非自然打通；未跑全量 `gate_all.sh`。`probe_r192_41a66_aa_handshake_branch.py` **8 PASS / 0 FAIL**，见 [`r192_41a66_aa_handshake_branch.md`](../results/analysis/r192_41a66_aa_handshake_branch.md)。
