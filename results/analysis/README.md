@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-30） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 377 篇（含本 README；专题报告 376 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 378 篇（含本 README；专题报告 377 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r221_*` 子目录） | 已提交 290 个子目录（含本轮 `r221_vec19_rlt50_diagnostic_source_erratum`） |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r222_*` 子目录） | 已提交 291 个子目录（含本轮 `r222_task2_sta_vec1b_uart60_closure`） |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 376 篇专题报告，另含本 README）
+## 主题索引（全部 377 篇专题报告，另含本 README）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -298,7 +298,7 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r218_e3ce0_dispatcher_activation.md](r218_e3ce0_dispatcher_activation.md) | 17 PASS / 0 FAIL | R218 P1 闭合 `0xE3CE4`（表 `0xE3C5C` 53 项 idx11 tag “ES”/handler `0x8A5CC`）激活链：Task2 门随后 reader1 `0x898AA`，`[0x3FE66]` 1 读 2 写仅来自解析器 tag 查表，4 处 `sta_tsk(2,0)` 纯底座 40 s×5 全 0；勘误 R44 表项数 53、`[0x3F4CA]` 派生写者 `0x8A646=5`、有效 mode 交集唯一 `0x20` |
 | [r220_ad430_vec19_slot_window_closure.md](r220_ad430_vec19_slot_window_closure.md) | 10 PASS / 0 FAIL | R220 P1 精确化 R219：`0xADFC2` 所在回调 `0xAD430` 经 vec `0x19` ISR `0x080B78` 共享槽 `[0x3F040]` 派发，`0xADF80` 常量 `0x3F0EA` 恒跳过 `wai_flg(4,0x4,2)`；78 次 ISR 全落 `0xACAFE`/`0xAD4F4` 窗口，`0xAD430` 175 窗口 0 命中 |
 | [r221_vec19_rlt50_diagnostic_source_erratum.md](r221_vec19_rlt50_diagnostic_source_erratum.md) | 6 PASS / 0 FAIL | R221 P1 勘误 R220「vec `0x19` 自然 78 次」：桥接默认 `D300_A_RLT50=1`/500 ms 合成 vec `0x19`（`0x0050..0x0057`），关模型后 79→0 且 B→A 流量 331→9，`0xAD430`/`0xADFC2` 无自然 vec `0x19` 源 || [r219_flag1_4000_writer_closure_and_af6b6_erratum.md](r219_flag1_4000_writer_closure_and_af6b6_erratum.md) | 8 PASS / 0 FAIL | R219 P1 闭合 `flag1 0x4000` 全镜像 3 处 `sys_set_flg` 写者（纯底座全 0）并勘误 R170：`0xAF6B6` 所在 `0xAF64C` 唯一调用 `0x8062E` 被 `r10=0x3F404` 常量地址位7测试恒挡，非自然写者 || [r215_task9_stacd_sel3_closure.md](r215_task9_stacd_sel3_closure.md) | 12 PASS / 0 FAIL | R215 P1 闭合 Task 9 `sel==3` 固件侧唯一武装链：`[0x458D9]` 3 处 `stb`/2 处 `bandl #0xC`/8 处 `btsth #0xE` 只读测试，仅 `0xAD772` 改 `bits5..7`；108 处 `sys_sta_tsk` 中 6 处 tid=9，仅 `0x8A62E`（`stacd=0x302`）得 `[0x458D9]=0x68`、`sel=3→0xAEBAA`（函数 `0x8A5CC`/描述符表 `0xE3CE4`）；纯底座 0 命中，P1 仍 OPEN |
-| [r216_task4_stacd_install_entry_gate.md](r216_task4_stacd_install_entry_gate.md) | 10 PASS / 0 FAIL | R216 P1 闭合 Task 4 入口 `stacd` 早退门：自然 `sta_tsk(4,0x8082)` 使 `(stacd&0x3F)=2<5` 走早退 `0x8C57E`，绕过 `0x8C50C`/`0x8EB2C`；`flag2 0x4000` 2 次自然置位排除饥饿，`[0x3FF5F]==8` 仅决定调用次序 |
+| [r222_task2_sta_vec1b_uart60_closure.md](r222_task2_sta_vec1b_uart60_closure.md) | 11 PASS / 0 FAIL | R222 P1 核验 4 处 `sys_sta_tsk(2,0)` 与 "SS"/"ES" 协议链，精确化 `0x8199A`/`[0x3F0EA].bit3`/`0x89BD4∈0x89B60`；证 vec `0x1B` 0 命中、`[0x3F048]` 从未装两 RX ISR，且 QEMU A UART0 `0x60..0x67` 未建，11 PASS || [r216_task4_stacd_install_entry_gate.md](r216_task4_stacd_install_entry_gate.md) | 10 PASS / 0 FAIL | R216 P1 闭合 Task 4 入口 `stacd` 早退门：自然 `sta_tsk(4,0x8082)` 使 `(stacd&0x3F)=2<5` 走早退 `0x8C57E`，绕过 `0x8C50C`/`0x8EB2C`；`flag2 0x4000` 2 次自然置位排除饥饿，`[0x3FF5F]==8` 仅决定调用次序 |
 | [r217_task4_two_start_channels_g6_closure.md](r217_task4_two_start_channels_g6_closure.md) | 9 PASS / 0 FAIL | R217 P1 23 处 `sta_tsk(4,stacd)` 按通道分流：全部 5 处通过 `stacd` 门站点在 Task 1 G6 后的 `0x8C712`，自然通道 `0x8C7BE→sta_tsk(4,0x8082)` 早退；`/install` 链与 G6 合流，9 PASS |
 | [r212_uart_txfifo_bind.md](r212_uart_txfifo_bind.md) | 34 PASS / 0 FAIL | P2 §4 FR80 UART1 TX FIFO 逐字节与移位寄存器电平绑定诊断模型（默认关 `D300_A_UART_TXFIFO_BIND=1`，需 DUALFIFO+UART1）：8 帧格式向量 + 非法 bit_ns + FIFO 顺序 + FSEL 路由 11 自检；16 MHz 自然 `05 00` 流量 40 enqueue/19 shift/81 flush 状态机重放 0 失配、8 MHz 反事实 2×、默认关 0 行、未开 DUALFIFO 门控 0 行 |
 | [r205_writer1_b57f8_indirect_gate_activation.md](r205_writer1_b57f8_indirect_gate_activation.md) | 12 PASS / 0 FAIL | R205 P1 `0xB57F8` 三重门非阻塞、两调用者位于 `0xADEE8` 下游，且 `0xAF750` 稀疏自然可达 |

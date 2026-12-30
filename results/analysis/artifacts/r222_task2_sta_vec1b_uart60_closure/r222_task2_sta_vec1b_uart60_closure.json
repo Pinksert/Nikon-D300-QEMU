@@ -1,0 +1,544 @@
+{
+  "round": 222,
+  "base": "clean (no g4b inject) + D300_A_D582 + D300_A_DMA208 + D300_B_TICK48 + D300_A_FRT_BE + D300_A_SER560",
+  "note": "纯只读取证；非自然打通",
+  "static": {
+    "sta_sites": [
+      "0x819d2",
+      "0x880fa",
+      "0x89a5c",
+      "0x89bd4"
+    ],
+    "refs": {
+      "0x8199a": [
+        [
+          "0x8136c",
+          "call",
+          "rel"
+        ],
+        [
+          "0x813b4",
+          "call",
+          "rel"
+        ]
+      ],
+      "0x880ca": [
+        [
+          "0x9ec00",
+          "ldi:20",
+          "i20"
+        ],
+        [
+          "0x9ec1c",
+          "ldi:20",
+          "i20"
+        ],
+        [
+          "0x9ec4c",
+          "ldi:20",
+          "i20"
+        ]
+      ],
+      "0x89a26": [
+        [
+          "0xad18e",
+          "ldi:20",
+          "i20"
+        ]
+      ],
+      "0x89b60": [
+        [
+          "0x89a0a",
+          "ldi:20",
+          "i20"
+        ]
+      ],
+      "0x89bea": [
+        [
+          "0x89850",
+          "ldi:20",
+          "i20"
+        ]
+      ],
+      "0x899a0": [
+        [
+          "0x89e2e",
+          "call",
+          "rel"
+        ]
+      ]
+    },
+    "vec1b": "0x80bd4",
+    "slot_refs": [
+      [
+        "0x80bdc",
+        "ldi:20",
+        "i20"
+      ],
+      [
+        "0x883b8",
+        "ldi:20",
+        "i20"
+      ],
+      [
+        "0x8842c",
+        "ldi:20",
+        "i20"
+      ],
+      [
+        "0x88a86",
+        "ldi:20",
+        "i20"
+      ],
+      [
+        "0x897a8",
+        "ldi:20",
+        "i20"
+      ],
+      [
+        "0x89854",
+        "ldi:20",
+        "i20"
+      ],
+      [
+        "0x89a0e",
+        "ldi:20",
+        "i20"
+      ]
+    ],
+    "es": [
+      "0x45530001",
+      "0x8a5cc",
+      "0x0"
+    ],
+    "ss": [
+      "0x53530000",
+      "0x8b036",
+      "0x0"
+    ]
+  },
+  "runs": [
+    {
+      "label": "r222_vec1b",
+      "phase": "spi",
+      "error": null,
+      "b_count": 327,
+      "frt_irq": [
+        "FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271"
+      ],
+      "reg_counts": {
+        "0x80bd4": 0,
+        "0x89b60": 0,
+        "0x89bea": 0
+      },
+      "stw_vals": [
+        "0x0",
+        "0x88a96"
+      ],
+      "stw_by_addr": {
+        "0x3f048": [
+          "0x0",
+          "0x88a96"
+        ],
+        "0x3f04c": [
+          "0x0"
+        ]
+      },
+      "stw_sample": [
+        {
+          "addr": "0x3f048",
+          "new": "0x0",
+          "pc": "0x80518",
+          "steps": 9812
+        },
+        {
+          "addr": "0x3f04c",
+          "new": "0x0",
+          "pc": "0x80518",
+          "steps": 9817
+        },
+        {
+          "addr": "0x3f048",
+          "new": "0x88a96",
+          "pc": "0x88a8a",
+          "steps": 2447081840
+        }
+      ],
+      "uart_banners": [
+        "FR-A-UART[0x00080]: connected /tmp/d300_ab_spi_r222_vec1b_7rrpkzlz/u1.sock",
+        "FR-A-UART[0x00090]: connected /tmp/d300_ab_spi_r222_vec1b_7rrpkzlz/u3.sock",
+        "FR-A-UART[0x00080]: reset (fifo flushed, pending=0->0, SSR=0x00, rearm=yes)",
+        "FR-A-UART[0x00090]: reset (fifo flushed, pending=0->0, SSR=0x02, rearm=yes)"
+      ]
+    },
+    {
+      "label": "r222_sta",
+      "phase": "spi",
+      "error": null,
+      "b_count": 329,
+      "frt_irq": [
+        "FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271"
+      ],
+      "reg_counts": {
+        "0x819d2": 0,
+        "0x880fa": 0,
+        "0x89a5c": 0
+      },
+      "stw_vals": [
+        "0x0",
+        "0x55"
+      ],
+      "stw_by_addr": {
+        "0x3fe64": [
+          "0x0",
+          "0x55"
+        ]
+      },
+      "stw_sample": [
+        {
+          "addr": "0x3fe64",
+          "new": "0x0",
+          "pc": "0x80518",
+          "steps": 14327
+        },
+        {
+          "addr": "0x3fe64",
+          "new": "0x55",
+          "pc": "0xa6940",
+          "steps": 1039877054
+        },
+        {
+          "addr": "0x3fe64",
+          "new": "0x55",
+          "pc": "0xa6940",
+          "steps": 1278757015
+        },
+        {
+          "addr": "0x3fe64",
+          "new": "0x55",
+          "pc": "0xa6940",
+          "steps": 1520612095
+        },
+        {
+          "addr": "0x3fe64",
+          "new": "0x55",
+          "pc": "0xa6940",
+          "steps": 1750135392
+        },
+        {
+          "addr": "0x3fe64",
+          "new": "0x55",
+          "pc": "0xa6940",
+          "steps": 1973285477
+        },
+        {
+          "addr": "0x3fe64",
+          "new": "0x55",
+          "pc": "0xa6940",
+          "steps": 2207429941
+        },
+        {
+          "addr": "0x3fe64",
+          "new": "0x55",
+          "pc": "0xa6940",
+          "steps": 2436897609
+        }
+      ],
+      "uart_banners": [
+        "FR-A-UART[0x00080]: connected /tmp/d300_ab_spi_r222_sta_7rknpsju/u1.sock",
+        "FR-A-UART[0x00090]: connected /tmp/d300_ab_spi_r222_sta_7rknpsju/u3.sock",
+        "FR-A-UART[0x00080]: reset (fifo flushed, pending=0->0, SSR=0x00, rearm=yes)",
+        "FR-A-UART[0x00090]: reset (fifo flushed, pending=0->0, SSR=0x02, rearm=yes)"
+      ]
+    },
+    {
+      "label": "r222_idx",
+      "phase": "spi",
+      "error": null,
+      "b_count": 324,
+      "frt_irq": [
+        "FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271"
+      ],
+      "reg_counts": {
+        "0x89bd4": 0,
+        "0x89aaa": 0,
+        "0x89c6e": 0
+      },
+      "stw_vals": [
+        "0x0",
+        "0x55"
+      ],
+      "stw_by_addr": {
+        "0x3fe64": [
+          "0x0",
+          "0x55"
+        ]
+      },
+      "stw_sample": [
+        {
+          "addr": "0x3fe64",
+          "new": "0x0",
+          "pc": "0x80518",
+          "steps": 14327
+        },
+        {
+          "addr": "0x3fe64",
+          "new": "0x55",
+          "pc": "0xa6940",
+          "steps": 1054282396
+        },
+        {
+          "addr": "0x3fe64",
+          "new": "0x55",
+          "pc": "0xa6940",
+          "steps": 1289004866
+        },
+        {
+          "addr": "0x3fe64",
+          "new": "0x55",
+          "pc": "0xa6940",
+          "steps": 1522629411
+        },
+        {
+          "addr": "0x3fe64",
+          "new": "0x55",
+          "pc": "0xa6940",
+          "steps": 1758112543
+        },
+        {
+          "addr": "0x3fe64",
+          "new": "0x55",
+          "pc": "0xa6940",
+          "steps": 1977576565
+        },
+        {
+          "addr": "0x3fe64",
+          "new": "0x55",
+          "pc": "0xa6940",
+          "steps": 2208587258
+        },
+        {
+          "addr": "0x3fe64",
+          "new": "0x55",
+          "pc": "0xa6940",
+          "steps": 2439869191
+        }
+      ],
+      "uart_banners": [
+        "FR-A-UART[0x00080]: connected /tmp/d300_ab_spi_r222_idx_52g6wztw/u1.sock",
+        "FR-A-UART[0x00090]: connected /tmp/d300_ab_spi_r222_idx_52g6wztw/u3.sock",
+        "FR-A-UART[0x00080]: reset (fifo flushed, pending=0->0, SSR=0x00, rearm=yes)",
+        "FR-A-UART[0x00090]: reset (fifo flushed, pending=0->0, SSR=0x02, rearm=yes)"
+      ]
+    },
+    {
+      "label": "r222_gate",
+      "phase": "spi",
+      "error": null,
+      "b_count": 329,
+      "frt_irq": [
+        "FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271"
+      ],
+      "reg_counts": {
+        "0x8199a": 0,
+        "0x8136c": 0,
+        "0x813b4": 0
+      },
+      "stw_vals": [
+        "0x0",
+        "0x10",
+        "0x28",
+        "0x30",
+        "0x68",
+        "0x8"
+      ],
+      "stw_by_addr": {
+        "0x3f0ea": [
+          "0x0",
+          "0x10",
+          "0x30"
+        ],
+        "0x3f0eb": [
+          "0x28",
+          "0x68",
+          "0x8"
+        ],
+        "0x3f0ec": [
+          "0x0"
+        ]
+      },
+      "stw_sample": [
+        {
+          "addr": "0x3f0ec",
+          "new": "0x0",
+          "pc": "0x80518",
+          "steps": 10017
+        },
+        {
+          "addr": "0x3f0eb",
+          "new": "0x8",
+          "pc": "0x8134a",
+          "steps": 44928
+        },
+        {
+          "addr": "0x3f0eb",
+          "new": "0x8",
+          "pc": "0x817b0",
+          "steps": 2440310170
+        },
+        {
+          "addr": "0x3f0eb",
+          "new": "0x8",
+          "pc": "0x817b6",
+          "steps": 2440310173
+        },
+        {
+          "addr": "0x3f0eb",
+          "new": "0x28",
+          "pc": "0x817e4",
+          "steps": 2440310629
+        },
+        {
+          "addr": "0x3f0eb",
+          "new": "0x68",
+          "pc": "0x814ba",
+          "steps": 2440310644
+        },
+        {
+          "addr": "0x3f0eb",
+          "new": "0x68",
+          "pc": "0x81566",
+          "steps": 2440331176
+        },
+        {
+          "addr": "0x3f0ea",
+          "new": "0x0",
+          "pc": "0x8257e",
+          "steps": 2460084651
+        }
+      ],
+      "uart_banners": [
+        "FR-A-UART[0x00080]: connected /tmp/d300_ab_spi_r222_gate_m0d1xajm/u1.sock",
+        "FR-A-UART[0x00090]: connected /tmp/d300_ab_spi_r222_gate_m0d1xajm/u3.sock",
+        "FR-A-UART[0x00080]: reset (fifo flushed, pending=0->0, SSR=0x00, rearm=yes)",
+        "FR-A-UART[0x00090]: reset (fifo flushed, pending=0->0, SSR=0x02, rearm=yes)"
+      ]
+    },
+    {
+      "label": "r222_off",
+      "phase": "spi",
+      "error": null,
+      "b_count": 175,
+      "frt_irq": [],
+      "reg_counts": {
+        "0x80bd4": 0,
+        "0x89b60": 0,
+        "0x819d2": 0
+      },
+      "stw_vals": [
+        "0x0",
+        "0x88a96"
+      ],
+      "stw_by_addr": {
+        "0x3f048": [
+          "0x0",
+          "0x88a96"
+        ],
+        "0x3f04c": [
+          "0x0"
+        ]
+      },
+      "stw_sample": [
+        {
+          "addr": "0x3f048",
+          "new": "0x0",
+          "pc": "0x80518",
+          "steps": 9812
+        },
+        {
+          "addr": "0x3f04c",
+          "new": "0x0",
+          "pc": "0x80518",
+          "steps": 9817
+        },
+        {
+          "addr": "0x3f048",
+          "new": "0x88a96",
+          "pc": "0x88a8a",
+          "steps": 2451264530
+        }
+      ],
+      "uart_banners": [
+        "FR-A-UART[0x00080]: connected /tmp/d300_ab_spi_r222_off_fevnz2kv/u1.sock",
+        "FR-A-UART[0x00090]: connected /tmp/d300_ab_spi_r222_off_fevnz2kv/u3.sock",
+        "FR-A-UART[0x00080]: reset (fifo flushed, pending=0->0, SSR=0x00, rearm=yes)",
+        "FR-A-UART[0x00090]: reset (fifo flushed, pending=0->0, SSR=0x02, rearm=yes)"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "静态 S0：A 镜像线性解码 233072 条（与 R129/R218/R220 同口径）",
+      "ok": true,
+      "detail": "{'n': 233072}"
+    },
+    {
+      "name": "静态 S1：全镜像恰 4 处 `sys_sta_tsk(2,0)`（服务 `0xE9`） `0x819D2`/`0x880FA`/`0x89A5C`/`0x89BD4`；`0x89BD4` 属于 首个 vec `0x1B` RX ISR `0x89B60`（非 `0x89BEA`）， `0x8199A` 为真实入口（`0x81998` 是 `ret:d` 延迟槽）",
+      "ok": true,
+      "detail": "{'sites': ['0x819d2', '0x880fa', '0x89a5c', '0x89bd4'], 'refs': {'0x8199a': [('0x8136c', 'call', 'rel'), ('0x813b4', 'call', 'rel')], '0x880ca': [('0x9ec00', 'ldi:20', 'i20'), ('0x9ec1c', 'ldi:20', 'i20'), ('0x9ec4c', 'ldi:20', 'i20')], '0x89a26': [('0xad18e', 'ldi:20', 'i20')], '0x89b60': [('0x89a0a', 'ldi:20', 'i20')], '0x89bea': [('0x89850', 'ldi:20', 'i20')], '0x899a0': [('0x89e2e', 'call', 'rel')]}, '81998': ['00081996  9f20           ret:d    ', '00081998  0708           ld       r8', '0008199a  1708           st       r8', '0008199c  1781           st       dr1']}"
+    },
+    {
+      "name": "静态 S2：A 向量 `0x1B → 0x080BD4`（`ICR [0x44B]=0x1A`）； 共享槽 `[0x3F048]` 全镜像 7 处引用，安装点含 `0x88A8A→0x88A96`、`0x89858→0x89BEA`、`0x89A12→0x89B60`（`ldi r0` 在 `0x89850`/`0x89A0A`）",
+      "ok": true,
+      "detail": "{'vec1b': '0x80bd4', 'icr': ['0008024a  16c0           stb      r12, r0   ; [r12] <- r0', '0008024c  c1a0           ldi:8    #0x1a, r0', '0008024e  9b0c044b       ldi:20   #0x44b, r12', '00080252  16c0           stb      r12, r0   ; [r12] <- r0', '00080254  9b0c044c       ldi:20   #0x44c, r12', '000f8260  16c0           stb      r12, r0   ; [r12] <- r0', '000f8262  c1a0           ldi:8    #0x1a, r0', '000f8264  9b0c044b       ldi:20   #0x44b, r12', '000f8268  16c0           stb      r12, r0   ; [r12] <- r0', '000f826a  9b0c044c       ldi:20   #0x44c, r12'], 'slot_refs': [('0x80bdc', 'ldi:20', 'i20'), ('0x883b8', 'ldi:20', 'i20'), ('0x8842c', 'ldi:20', 'i20'), ('0x88a86', 'ldi:20', 'i20'), ('0x897a8', 'ldi:20', 'i20'), ('0x89854', 'ldi:20', 'i20'), ('0x89a0e', 'ldi:20', 'i20')]}"
+    },
+    {
+      "name": "静态 S3：启动门与协议链精确化： `0x8199E #0x3F0EA,r8` + `0x819C6 btstl #0x8,r8` 判 `[0x3F0EA].bit3`（非 `[0x3F40A]`）；`0x89B60` 与 `0x89A26` 均校验 `0x53 0x53`（\"SS\"）； `[0x3FE66]` 两处写者 `0x89AAA`/`0x89C6E` 跟 `call 0x89AD2` 查 53 项表（idx11 `0x45530001`/`0x8A5CC` \"ES\"、idx45 `0x53530000`/`0x8B036` \"SS\"）",
+      "ok": true,
+      "detail": "{'es': ['0x45530001', '0x8a5cc', '0x0'], 'ss': ['0x53530000', '0x8b036', '0x0'], '8199a': ['0008199e  9b38f0ea       ldi:20   #0x3f0ea, r8', '000819c6  8888           btstl    #0x8, r8', '000819c8  e205           beq      cc=2, *10   ; -> 0x0819d4']}"
+    },
+    {
+      "name": "静态 S4（建模缺口）：QEMU A UART0 `0x60..0x67` 由 `D300_A_UART` 门控，而 `SpiDuplexBridge` 默认仅开 `D300_A_UART1`/`D300_A_UART3`， unimp 中无 `[0x00060]` 器件 → 无 vec `0x1B` 硬件源",
+      "ok": true,
+      "detail": "{'bridge_env': ['# Round 50 1 字节全双工 SPI 移位寄存器桥接（需已重编的 D300_A_UART3_TX_ANY_RX 开关）', '依赖已构建的 qemu-system-fr（含 D300_A_UART3_TX_ANY_RX=1 开关）与 A/B 固件；', '# D300_A_UART3_TX_ANY_RX=1 重新武装 A 的 TX，避免 A 停拍死锁。', 'D300_A_DISPATCH=\"1\", D300_A_UART1=\"1\", D300_A_UART1_IRQ=\"1\", D300_A_UART1_SOCK=u1,', 'D300_A_UART3=\"1\", D300_A_UART3_IRQ=\"1\", D300_A_UART3_TX_IRQ=\"1\",', 'D300_A_UART3_TX_ANY_RX=\"1\", D300_A_UART3_SOCK=u3,', 'ap.add_argument(\"--spi-duplex\", action=\"store_true\", help=\"启用 Round 50 的 1 字节全双工 SPI 移位寄存器桥接（D300_A_UART3_TX_ANY_RX=1，cmd 0x02 自然通过并持续供时钟）\")', 'print(\"INCOMPLETE [NO_CMD02]：窗口内未捕获完整 11 时钟 cmd 0x02（需已重编的 D300_A_UART3_TX_ANY_RX 开关）\")']}"
+    },
+    {
+      "name": "动态 D1：四组全部 phase=spi / error=None，40 s 三组自然触发 FRT_BE vec 0x3E",
+      "ok": true,
+      "detail": "[{'label': 'r222_vec1b', 'phase': 'spi', 'error': None, 'b_count': 327, 'frt': ['FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271']}, {'label': 'r222_sta', 'phase': 'spi', 'error': None, 'b_count': 329, 'frt': ['FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271']}, {'label': 'r222_idx', 'phase': 'spi', 'error': None, 'b_count': 324, 'frt': ['FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271']}, {'label': 'r222_gate', 'phase': 'spi', 'error': None, 'b_count': 329, 'frt': ['FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271']}, {'label': 'r222_off', 'phase': 'spi', 'error': None, 'b_count': 175, 'frt': []}]"
+    },
+    {
+      "name": "动态 D2：vec `0x1B` ISR `0x080BD4` 与两 RX ISR `0x89B60`/`0x89BEA` 全 0 命中；槽 `[0x3F048..0x3F04F]` 仅取 `{0,0x88A96}`（由 `0x88A8A` 装入），从未装 `0x89B60`/`0x89BEA`",
+      "ok": true,
+      "detail": "{'counts': {'0x80bd4': 0, '0x89b60': 0, '0x89bea': 0}, 'slot48': ['0x0', '0x88a96'], 'sample': [{'addr': '0x3f048', 'new': '0x0', 'pc': '0x80518', 'steps': 9812}, {'addr': '0x3f04c', 'new': '0x0', 'pc': '0x80518', 'steps': 9817}, {'addr': '0x3f048', 'new': '0x88a96', 'pc': '0x88a8a', 'steps': 2447081840}]}"
+    },
+    {
+      "name": "动态 D3：4 处 `sys_sta_tsk(2,0)` 与两 `[0x3FE66]` 索引写者全 0； 含 `[0x3FE66]` 的字 `0x3FE64` 仅见开机清零与 vec `0x23` 回调 `0xA6940 sth` 写 `0x0055` 到 `0x3FE64..65`（`[0x3FE66]` 仍 0）",
+      "ok": true,
+      "detail": "{'sta': {'0x819d2': 0, '0x880fa': 0, '0x89a5c': 0}, 'idx': {'0x89bd4': 0, '0x89aaa': 0, '0x89c6e': 0}, 'fe64': {'0x3fe64': ['0x0', '0x55']}, 'sample': [{'addr': '0x3fe64', 'new': '0x0', 'pc': '0x80518', 'steps': 14327}, {'addr': '0x3fe64', 'new': '0x55', 'pc': '0xa6940', 'steps': 1039877054}, {'addr': '0x3fe64', 'new': '0x55', 'pc': '0xa6940', 'steps': 1278757015}]}"
+    },
+    {
+      "name": "动态 D4：`0x8199A` 与两调用者 `0x8136C`/`0x813B4` 全 0； `[0x3F0EA]` 自然取值 `{0,0x10,0x30}` 的 bit3 恒 0（静态门本可放行，阻塞在更早的调用链）",
+      "ok": true,
+      "detail": "{'counts': {'0x8199a': 0, '0x8136c': 0, '0x813b4': 0}, '3f0ea': ['0x0', '0x10', '0x30']}"
+    },
+    {
+      "name": "动态 D5：unimp 日志证实 A `[0x00080]`/`[0x00090]` UART 已建，`[0x00060]` UART 未建（无 connected/reset 行）",
+      "ok": true,
+      "detail": "['FR-A-UART[0x00080]: connected /tmp/d300_ab_spi_r222_vec1b_7rrpkzlz/u1.sock', 'FR-A-UART[0x00090]: connected /tmp/d300_ab_spi_r222_vec1b_7rrpkzlz/u3.sock', 'FR-A-UART[0x00080]: reset (fifo flushed, pending=0->0, SSR=0x00, rearm=yes)', 'FR-A-UART[0x00090]: reset (fifo flushed, pending=0->0, SSR=0x02, rearm=yes)']"
+    },
+    {
+      "name": "动态 D6：5 s 全默认关对照 vec `0x1B`/`0x89B60`/`0x819D2` 仍全 0，`[0x3F048]` 仅 `{0,0x88A96}`",
+      "ok": true,
+      "detail": "{'counts': {'0x80bd4': 0, '0x89b60': 0, '0x819d2': 0}, 'slot48': ['0x0', '0x88a96']}"
+    }
+  ],
+  "pass": 11,
+  "total": 11,
+  "info": [
+    {
+      "key": "boundary",
+      "detail": "用户提供的 4 处 sta_tsk(2,0)/两解析器/\"SS\"-\"ES\" 协议链静态核验成立，并精确化 `0x8199A` 入口、`[0x3F0EA].bit3` 门与`0x89BD4∈0x89B60`（非 `0x89BEA`）。当前底座 vec `0x1B` 0 命中且 A UART0 `0x60..0x67` 未建模，无 \"SS\"/\"ES\" 真机帧源；不外推、不伪造帧/flag/IRQ，P1 仍 OPEN。"
+    }
+  ]
+}
