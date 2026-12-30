@@ -1,0 +1,563 @@
+{
+  "round": 218,
+  "base": "clean (no g4b inject) + D300_A_D582 + D300_A_DMA208 + D300_B_TICK48 + D300_A_FRT_BE + D300_A_SER560",
+  "note": "纯只读取证；非自然打通",
+  "static": {
+    "table": {
+      "count": 53,
+      "entry11": {
+        "idx": 11,
+        "addr": "0xe3ce0",
+        "word0": 1163067393,
+        "tag16": 17747,
+        "flags": 1,
+        "handler": 566732,
+        "extra": 0
+      },
+      "entry11_handler_slot": "0xe3ce4",
+      "entry53": {
+        "idx": 52,
+        "addr": "0xe3ecc",
+        "word0": 2566979584,
+        "tag16": 39169,
+        "flags": 0,
+        "handler": 569784,
+        "extra": 65536
+      },
+      "terminator_word0": "0x0"
+    },
+    "table_base_xrefs": [
+      [
+        "0x898b6",
+        "ldi:20",
+        "imm"
+      ],
+      [
+        "0x89ad8",
+        "ldi:20",
+        "imm"
+      ]
+    ],
+    "reader1": [
+      "000898AA  9b3cfe66       ldi:20   #0x3FE66, r12",
+      "000898AE  1781           st       dr1",
+      "000898B0  06c0           ldub     r12, r0",
+      "000898B2  c0c1           ldi:8    #0xC, r1",
+      "000898B4  af10           mul      r1, r0",
+      "000898B6  9bec3c5c       ldi:20   #0xE3C5C, r12",
+      "000898BA  b750           mov      dr5, r0",
+      "000898BC  a6c0           add      r12, r0",
+      "000898BE  c08d           ldi:8    #0x8, r13",
+      "000898C0  0104           lduh     r0, r4",
+      "000898C2  c04d           ldi:8    #0x4, r13",
+      "000898C4  0000           ld       r0, r0",
+      "000898C6  9710           call     r0",
+      "000898C8  0781           ld       dr1",
+      "000898CA  9720           ret      "
+    ],
+    "3fe66": {
+      "ldi": [
+        "0x898aa",
+        "0x89aa6",
+        "0x89c6a"
+      ],
+      "reads": [
+        [
+          "0x898b0",
+          "ldub"
+        ]
+      ],
+      "writes": [
+        [
+          "0x89aaa",
+          "stb"
+        ],
+        [
+          "0x89c6e",
+          "stb"
+        ]
+      ],
+      "bitops": []
+    },
+    "lookup_xrefs": [
+      [
+        "0x89aa2",
+        "call:d",
+        "branch"
+      ],
+      [
+        "0x89c66",
+        "call:d",
+        "branch"
+      ]
+    ],
+    "gate": {
+      "decoded_ok": true,
+      "truth": [
+        [
+          "reader1",
+          0,
+          0
+        ],
+        [
+          "skip",
+          1,
+          0
+        ],
+        [
+          "reader2",
+          0,
+          2
+        ],
+        [
+          "reader2",
+          0,
+          4
+        ],
+        [
+          "skip",
+          1,
+          6
+        ],
+        [
+          "reader2",
+          0,
+          6
+        ]
+      ]
+    },
+    "xrefs": {
+      "task2_entry": [],
+      "parser1": [
+        [
+          "0xad18e",
+          "ldi:20",
+          "imm"
+        ]
+      ],
+      "parser2": [
+        [
+          "0x89850",
+          "ldi:20",
+          "imm"
+        ]
+      ],
+      "sta_tsk_2": [
+        [
+          "0x819d2",
+          0
+        ],
+        [
+          "0x880fa",
+          0
+        ],
+        [
+          "0x89a5c",
+          0
+        ],
+        [
+          "0x89bd4",
+          0
+        ]
+      ]
+    },
+    "task2_record": {
+      "rec": "0xfe028",
+      "word2": "0x20004",
+      "entry": "0x89632",
+      "stack": "0x46404"
+    },
+    "handler_3f4ca": {
+      "lines": [
+        "0008A5CC  1781           st       dr1",
+        "0008A5CE  0f02           enter    #8",
+        "0008A5D0  9b35fe6a       ldi:20   #0x3FE6A, r5",
+        "0008A5D4  9015           borl     #0x1, r5",
+        "0008A5D6  9b34f4c8       ldi:20   #0x3F4C8, r4",
+        "0008A5DA  c02d           ldi:8    #0x2, r13",
+        "0008A5DC  0240           ldub     r4, r0",
+        "0008A5DE  c1f1           ldi:8    #0x1F, r1",
+        "0008A5E0  aa10           cmp      r1, r0",
+        "0008A5E2  ed14           bgt      cc=13, *40",
+        "0008A5E4  8be4           mov      r14, r4",
+        "0008A5E6  a5c4           add2     #-4, r4",
+        "0008A5E8  c025           ldi:8    #0x2, r5",
+        "0008A5EA  cd8c           ldi:8    #0xD8, r12",
+        "0008A5EC  978c           extsb    r12",
+        "0008A5EE  1f40           int      #0x40",
+        "0008A5F0  144d           st       r4, r13",
+        "0008A5F2  c0a4           ldi:8    #0xA, r4",
+        "0008A5F4  c045           ldi:8    #0x4, r5",
+        "0008A5F6  ce9c           ldi:8    #0xE9, r12",
+        "0008A5F8  978c           extsb    r12",
+        "0008A5FA  1f40           int      #0x40",
+        "0008A5FC  cdac           ldi:8    #0xDA, r12",
+        "0008A5FE  978c           extsb    r12",
+        "0008A600  1f40           int      #0x40",
+        "0008A602  c0a4           ldi:8    #0xA, r4",
+        "0008A604  ce7c           ldi:8    #0xE7, r12",
+        "0008A606  978c           extsb    r12",
+        "0008A608  1f40           int      #0x40",
+        "0008A60A  e047           bra      cc=0, *142",
+        "0008A60C  c02d           ldi:8    #0x2, r13",
+        "0008A60E  0240           ldub     r4, r0",
+        "0008A610  c3f1           ldi:8    #0x3F, r1",
+        "0008A612  aa10           cmp      r1, r0",
+        "0008A614  ed11           bgt      cc=13, *34",
+        "0008A616  8be4           mov      r14, r4",
+        "0008A618  a5c4           add2     #-4, r4",
+        "0008A61A  c025           ldi:8    #0x2, r5",
+        "0008A61C  cd8c           ldi:8    #0xD8, r12",
+        "0008A61E  978c           extsb    r12",
+        "0008A620  1f40           int      #0x40",
+        "0008A622  144d           st       r4, r13",
+        "0008A624  c094           ldi:8    #0x9, r4",
+        "0008A626  9b050302       ldi:20   #0x302, r5",
+        "0008A62A  ce9c           ldi:8    #0xE9, r12",
+        "0008A62C  978c           extsb    r12",
+        "0008A62E  1f40           int      #0x40",
+        "0008A630  cdac           ldi:8    #0xDA, r12",
+        "0008A632  978c           extsb    r12",
+        "0008A634  1f40           int      #0x40",
+        "0008A636  e031           bra      cc=0, *98",
+        "0008A638  c02d           ldi:8    #0x2, r13",
+        "0008A63A  0240           ldub     r4, r0",
+        "0008A63C  c5f1           ldi:8    #0x5F, r1",
+        "0008A63E  aa10           cmp      r1, r0",
+        "0008A640  fd12           bgt:d    cc=13, *36",
+        "0008A642  c02d           ldi:8    #0x2, r13",
+        "0008A644  c050           ldi:8    #0x5, r0",
+        "0008A646  1640           stb      r4, r0",
+        "0008A648  0240           ldub     r4, r0",
+        "0008A64A  c401           ldi:8    #0x40, r1",
+        "0008A64C  ac10           sub      r1, r0",
+        "0008A64E  a850           cmp      #0x5, r0",
+        "0008A650  e524           bnc      cc=5, *72",
+        "0008A652  c02d           ldi:8    #0x2, r13",
+        "0008A654  0240           ldub     r4, r0",
+        "0008A656  c401           ldi:8    #0x40, r1",
+        "0008A658  ac10           sub      r1, r0",
+        "0008A65A  9bed3ee4       ldi:20   #0xE3EE4, r13",
+        "0008A65E  b420           lsl      #0x2, r0",
+        "0008A660  0004           ld       r0, r4",
+        "0008A662  9714           call     r4",
+        "0008A664  e01a           bra      cc=0, *52",
+        "0008A666  0240           ldub     r4, r0",
+        "0008A668  c7f1           ldi:8    #0x7F, r1",
+        "0008A66A  aa10           cmp      r1, r0",
+        "0008A66C  ed14           bgt      cc=13, *40",
+        "0008A66E  8be4           mov      r14, r4",
+        "0008A670  a5c4           add2     #-4, r4",
+        "0008A672  c025           ldi:8    #0x2, r5",
+        "0008A674  cd8c           ldi:8    #0xD8, r12",
+        "0008A676  978c           extsb    r12",
+        "0008A678  1f40           int      #0x40",
+        "0008A67A  144d           st       r4, r13",
+        "0008A67C  c0a4           ldi:8    #0xA, r4",
+        "0008A67E  c045           ldi:8    #0x4, r5",
+        "0008A680  ce9c           ldi:8    #0xE9, r12",
+        "0008A682  978c           extsb    r12",
+        "0008A684  1f40           int      #0x40",
+        "0008A686  cdac           ldi:8    #0xDA, r12",
+        "0008A688  978c           extsb    r12",
+        "0008A68A  1f40           int      #0x40",
+        "0008A68C  c0a4           ldi:8    #0xA, r4",
+        "0008A68E  ce7c           ldi:8    #0xE7, r12",
+        "0008A690  978c           extsb    r12",
+        "0008A692  1f40           int      #0x40",
+        "0008A694  e002           bra      cc=0, *4",
+        "0008A696  80e5           bandl    #0xE, r5",
+        "0008A698  9025           borl     #0x2, r5",
+        "0008A69A  9f90           leave    ",
+        "0008A69C  0781           ld       dr1",
+        "0008A69E  9720           ret      "
+      ],
+      "route": [
+        [
+          0,
+          "task10_4"
+        ],
+        [
+          31,
+          "task10_4"
+        ],
+        [
+          32,
+          "task9_302"
+        ],
+        [
+          63,
+          "task9_302"
+        ],
+        [
+          64,
+          "higher"
+        ],
+        [
+          95,
+          "higher"
+        ],
+        [
+          96,
+          "higher"
+        ],
+        [
+          255,
+          "task10_4"
+        ]
+      ],
+      "joint_true": [
+        "0x20"
+      ]
+    },
+    "direct_mode_refs": [
+      [
+        "0x8a5c0",
+        "ldi:20"
+      ],
+      [
+        "0x8a89e",
+        "ldi:20"
+      ],
+      [
+        "0x8afe4",
+        "ldi:20"
+      ],
+      [
+        "0x8b03e",
+        "ldi:20"
+      ],
+      [
+        "0x8b0ac",
+        "ldi:20"
+      ],
+      [
+        "0x8b1a0",
+        "ldi:20"
+      ],
+      [
+        "0xaebaa",
+        "ldi:20"
+      ]
+    ]
+  },
+  "runs": [
+    {
+      "label": "r218_task2",
+      "phase": "spi",
+      "error": null,
+      "b_count": 377,
+      "frt_irq": [
+        "FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271"
+      ],
+      "reg_pcs": [
+        "0x89632",
+        "0x89652",
+        "0x89656"
+      ],
+      "reg_counts": {
+        "0x89632": 0,
+        "0x89652": 0,
+        "0x89656": 0
+      },
+      "reg_sample": []
+    },
+    {
+      "label": "r218_parser",
+      "phase": "spi",
+      "error": null,
+      "b_count": 329,
+      "frt_irq": [
+        "FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271"
+      ],
+      "reg_pcs": [
+        "0x89a26",
+        "0x89bea",
+        "0x89ad2"
+      ],
+      "reg_counts": {
+        "0x89a26": 0,
+        "0x89bea": 0,
+        "0x89ad2": 0
+      },
+      "reg_sample": []
+    },
+    {
+      "label": "r218_writer",
+      "phase": "spi",
+      "error": null,
+      "b_count": 395,
+      "frt_irq": [
+        "FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271"
+      ],
+      "reg_pcs": [
+        "0x89aaa",
+        "0x89c6e",
+        "0x8a5cc"
+      ],
+      "reg_counts": {
+        "0x89aaa": 0,
+        "0x89c6e": 0,
+        "0x8a5cc": 0
+      },
+      "reg_sample": []
+    },
+    {
+      "label": "r218_create",
+      "phase": "spi",
+      "error": null,
+      "b_count": 395,
+      "frt_irq": [
+        "FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271"
+      ],
+      "reg_pcs": [
+        "0x819d2",
+        "0x880fa",
+        "0x89a5c"
+      ],
+      "reg_counts": {
+        "0x819d2": 0,
+        "0x880fa": 0,
+        "0x89a5c": 0
+      },
+      "reg_sample": []
+    },
+    {
+      "label": "r218_ese",
+      "phase": "spi",
+      "error": null,
+      "b_count": 329,
+      "frt_irq": [
+        "FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271"
+      ],
+      "reg_pcs": [
+        "0x89bd4",
+        "0x8a646",
+        "0x8a62e"
+      ],
+      "reg_counts": {
+        "0x89bd4": 0,
+        "0x8a646": 0,
+        "0x8a62e": 0
+      },
+      "reg_sample": []
+    },
+    {
+      "label": "r218_off",
+      "phase": "spi",
+      "error": null,
+      "b_count": 73,
+      "frt_irq": [],
+      "reg_pcs": [
+        "0x89632",
+        "0x89a5c",
+        "0x8a5cc"
+      ],
+      "reg_counts": {
+        "0x89632": 0,
+        "0x89a5c": 0,
+        "0x8a5cc": 0
+      },
+      "reg_sample": []
+    }
+  ],
+  "checks": [
+    {
+      "name": "静态 S0：A 镜像线性解码 233072 条（与 R129/R203/R211/R213/R215 同口径）",
+      "ok": true,
+      "detail": "{'n': 233072}"
+    },
+    {
+      "name": "静态 S1：ROM 表 `0xE3C5C` 53 项×12B（idx0..52，末项 0xE3ECC，`0xE3ED8` word0=0 终止；R44 旧口径 51 项漏计 idx51/52），idx11 记录起始 `0xE3CE0`（tag 高16位 0x4553=\"ES\"、flags=1、handler 字段 `0xE3CE4`=0x8A5CC、extra=0）；R215 的 `0xE3CE4` 是 handler 槽",
+      "ok": true,
+      "detail": "{'entry11': {'idx': 11, 'addr': '0xe3ce0', 'word0': 1163067393, 'tag16': 17747, 'flags': 1, 'handler': 566732, 'extra': 0}, 'entry53': {'idx': 52, 'addr': '0xe3ecc', 'word0': 2566979584, 'tag16': 39169, 'flags': 0, 'handler': 569784, 'extra': 65536}, 'next': '0x0'}"
+    },
+    {
+      "name": "静态 S2：表基址 `0xE3C5C` 全镜像仅 2 处立即数引用：reader1 `0x898B6`（派发）与 reader2 `0x89AD8`（tag 扫描）；无其它读者",
+      "ok": true,
+      "detail": "[('0x898b6', 'ldi:20', 'imm'), ('0x89ad8', 'ldi:20', 'imm')]"
+    },
+    {
+      "name": "静态 S3：reader1 `0x898AA`：`ldub [0x3FE66]`→`×0xC`→`+0xE3C5C`→`lduh` 取 word0(tag/flags)→`ld` 取 +4 handler→`call r0`（无显式范围检查）",
+      "ok": true,
+      "detail": "['000898AA  9b3cfe66       ldi:20   #0x3FE66, r12', '000898AE  1781           st       dr1', '000898B0  06c0           ldub     r12, r0', '000898B2  c0c1           ldi:8    #0xC, r1', '000898B4  af10           mul      r1, r0', '000898B6  9bec3c5c       ldi:20   #0xE3C5C, r12', '000898BA  b750           mov      dr5, r0', '000898BC  a6c0           add      r12, r0', '000898BE  c08d           ldi:8    #0x8, r13', '000898C0  0104           lduh     r0, r4', '000898C2  c04d           ldi:8    #0x4, r13', '000898C4  0000           ld       r0, r0', '000898C6  9710           call     r0', '000898C8  0781           ld       dr1', '000898CA  9720           ret      ']"
+    },
+    {
+      "name": "静态 S4：`[0x3FE66]` 全镜像精确闭包：3 处 `ldi:20`（`0x898AA`/`0x89AA6`/`0x89C6A`）、1 处内存读 `0x898B0 ldub`、恰 2 处 `stb` 写 `0x89AAA`/`0x89C6E`、0 处位操作；无第二读者或隐式写者",
+      "ok": true,
+      "detail": "{'ldi': ['0x898aa', '0x89aa6', '0x89c6a'], 'reads': [('0x898b0', 'ldub')], 'writes': [('0x89aaa', 'stb'), ('0x89c6e', 'stb')], 'bitops': []}"
+    },
+    {
+      "name": "静态 S5：reader2 `0x89AD2` 全镜像仅 2 处代码调用 —— `0x89AA2`（解析器1 `0x89A26` 内）与 `0x89C66`（解析器2 `0x89BEA` 内）；两调用后均 `extuh r4` 并把 r4 低字节 `stb` 到 `[0x3FE66]`，即索引只来自 tag 查表返回",
+      "ok": true,
+      "detail": "{'xrefs': [('0x89aa2', 'call:d', 'branch'), ('0x89c66', 'call:d', 'branch')], 'w1': True, 'w2': True}"
+    },
+    {
+      "name": "静态 S6：Task2 入口 `0x89632` 门 `0x89646..0x89656` 精确解码：`[0x3F5D2].bit0=1`→`0x8965A` 跳过 reader1/reader2；否则 `[0x3FE6A].bits1|2==0`→reader1 `0x898AA`，任一置位→reader2 `0x898CC`；纯函数 6 组向量非恒真（reader1 仅 (0,0) 一组）",
+      "ok": true,
+      "detail": "{'decoded_ok': True, 'truth': [('reader1', 0, 0), ('skip', 1, 0), ('reader2', 0, 2), ('reader2', 0, 4), ('skip', 1, 6), ('reader2', 0, 6)]}"
+    },
+    {
+      "name": "静态 S7：Task2 入口 `0x89632` 0 代码/立即数引用（仅任务表）；解析器1 `0x89A26` 唯一引用 `0xAD18E ldi:20`，解析器2 `0x89BEA` 唯一引用 `0x89850 ldi:20`（位于 Task2 前置函数 `0x8982C`）；`sys_sta_tsk(2,*)` 恰 4 处 `0x819D2`/`0x880FA`/`0x89A5C`（解析器1 “SS” 分支）/`0x89BD4`，stacd 全 0",
+      "ok": true,
+      "detail": "{'task2_entry': [], 'parser1': [('0xad18e', 'ldi:20', 'imm')], 'parser2': [('0x89850', 'ldi:20', 'imm')], 'sta_tsk_2': [('0x819d2', 0), ('0x880fa', 0), ('0x89a5c', 0), ('0x89bd4', 0)]}"
+    },
+    {
+      "name": "静态 S8：任务2 描述记录 `0xFE028`：word2=`0x00020004`（tid2/prio4）、入口字 `0xFE03C`=`0x89632`、栈块 `0xFE040`=`0x46404`；stacd 由 4 处 `sta_tsk(2,0)` 固定为 0",
+      "ok": true,
+      "detail": "{'rec': '0xfe028', 'word2': '0x20004', 'entry': '0x89632', 'stack': '0x46404'}"
+    },
+    {
+      "name": "静态 S9：handler `0x8A5CC` 经派生地址 `[0x3F4C8+2]` 读/写 `[0x3F4CA]`：三档有符号比较 `<=0x1F`→sta_tsk(10,4)、`0x20..0x3F`→`0x8A62E sta_tsk(9,0x302)`、`>=0x40`→另一路；其中 `0x8A646 stb` 在 `0x40..0x5F` 分支把 `[0x3F4CA]` 写 5，**勘误 R210/R213 的「0 处固件写入 / 纯外部模式字节」**（直接 `ldi #0x3F4CA` 口径确无写者）",
+      "ok": true,
+      "detail": "{'lines': ['0008A5CC  1781           st       dr1', '0008A5CE  0f02           enter    #8', '0008A5D0  9b35fe6a       ldi:20   #0x3FE6A, r5', '0008A5D4  9015           borl     #0x1, r5', '0008A5D6  9b34f4c8       ldi:20   #0x3F4C8, r4', '0008A5DA  c02d           ldi:8    #0x2, r13', '0008A5DC  0240           ldub     r4, r0', '0008A5DE  c1f1           ldi:8    #0x1F, r1', '0008A5E0  aa10           cmp      r1, r0', '0008A5E2  ed14           bgt      cc=13, *40', '0008A5E4  8be4           mov      r14, r4', '0008A5E6  a5c4           add2     #-4, r4', '0008A5E8  c025           ldi:8    #0x2, r5', '0008A5EA  cd8c           ldi:8    #0xD8, r12', '0008A5EC  978c           extsb    r12', '0008A5EE  1f40           int      #0x40', '0008A5F0  144d           st       r4, r13', '0008A5F2  c0a4           ldi:8    #0xA, r4', '0008A5F4  c045           ldi:8    #0x4, r5', '0008A5F6  ce9c           ldi:8    #0xE9, r12', '0008A5F8  978c           extsb    r12', '0008A5FA  1f40           int      #0x40', '0008A5FC  cdac           ldi:8    #0xDA, r12', '0008A5FE  978c           extsb    r12', '0008A600  1f40           int      #0x40', '0008A602  c0a4           ldi:8    #0xA, r4', '0008A604  ce7c           ldi:8    #0xE7, r12', '0008A606  978c           extsb    r12', '0008A608  1f40           int      #0x40', '0008A60A  e047           bra      cc=0, *142', '0008A60C  c02d           ldi:8    #0x2, r13', '0008A60E  0240           ldub     r4, r0', '0008A610  c3f1           ldi:8    #0x3F, r1', '0008A612  aa10           cmp      r1, r0', '0008A614  ed11           bgt      cc=13, *34', '0008A616  8be4           mov      r14, r4', '0008A618  a5c4           add2     #-4, r4', '0008A61A  c025           ldi:8    #0x2, r5', '0008A61C  cd8c           ldi:8    #0xD8, r12', '0008A61E  978c           extsb    r12', '0008A620  1f40           int      #0x40', '0008A622  144d           st       r4, r13', '0008A624  c094           ldi:8    #0x9, r4', '0008A626  9b050302       ldi:20   #0x302, r5', '0008A62A  ce9c           ldi:8    #0xE9, r12', '0008A62C  978c           extsb    r12', '0008A62E  1f40           int      #0x40', '0008A630  cdac           ldi:8    #0xDA, r12', '0008A632  978c           extsb    r12', '0008A634  1f40           int      #0x40', '0008A636  e031           bra      cc=0, *98', '0008A638  c02d           ldi:8    #0x2, r13', '0008A63A  0240           ldub     r4, r0', '0008A63C  c5f1           ldi:8    #0x5F, r1', '0008A63E  aa10           cmp      r1, r0', '0008A640  fd12           bgt:d    cc=13, *36', '0008A642  c02d           ldi:8    #0x2, r13', '0008A644  c050           ldi:8    #0x5, r0', '0008A646  1640           stb      r4, r0', '0008A648  0240           ldub     r4, r0', '0008A64A  c401           ldi:8    #0x40, r1', '0008A64C  ac10           sub      r1, r0', '0008A64E  a850           cmp      #0x5, r0', '0008A650  e524           bnc      cc=5, *72', '0008A652  c02d           ldi:8    #0x2, r13', '0008A654  0240           ldub     r4, r0', '0008A656  c401           ldi:8    #0x40, r1', '0008A658  ac10           sub      r1, r0', '0008A65A  9bed3ee4       ldi:20   #0xE3EE4, r13', '0008A65E  b420           lsl      #0x2, r0', '0008A660  0004           ld       r0, r4', '0008A662  9714           call     r4', '0008A664  e01a           bra      cc=0, *52', '0008A666  0240           ldub     r4, r0', '0008A668  c7f1           ldi:8    #0x7F, r1', '0008A66A  aa10           cmp      r1, r0', '0008A66C  ed14           bgt      cc=13, *40', '0008A66E  8be4           mov      r14, r4', '0008A670  a5c4           add2     #-4, r4', '0008A672  c025           ldi:8    #0x2, r5', '0008A674  cd8c           ldi:8    #0xD8, r12', '0008A676  978c           extsb    r12', '0008A678  1f40           int      #0x40', '0008A67A  144d           st       r4, r13', '0008A67C  c0a4           ldi:8    #0xA, r4', '0008A67E  c045           ldi:8    #0x4, r5', '0008A680  ce9c           ldi:8    #0xE9, r12', '0008A682  978c           extsb    r12', '0008A684  1f40           int      #0x40', '0008A686  cdac           ldi:8    #0xDA, r12', '0008A688  978c           extsb    r12', '0008A68A  1f40           int      #0x40', '0008A68C  c0a4           ldi:8    #0xA, r4', '0008A68E  ce7c           ldi:8    #0xE7, r12', '0008A690  978c           extsb    r12', '0008A692  1f40           int      #0x40', '0008A694  e002           bra      cc=0, *4', '0008A696  80e5           bandl    #0xE, r5', '0008A698  9025           borl     #0x2, r5', '0008A69A  9f90           leave    ', '0008A69C  0781           ld       dr1', '0008A69E  9720           ret      '], 'route': [(0, 'task10_4'), (31, 'task10_4'), (32, 'task9_302'), (63, 'task9_302'), (64, 'higher'), (95, 'higher'), (96, 'higher'), (255, 'task10_4')], 'joint_true': ['0x20']}"
+    },
+    {
+      "name": "静态 S10：纯函数交集（非恒真）——handler `0x8A5CC` 的 `sta_tsk(9,0x302)` 要求 `0x20<=mode<=0x3F`，下游 `0xAEBAA` 32 项表有效索引要求 `idx=(0x20-mode)&0xFF < 0x20`（即 `1<=mode<=0x20`），256 值中交集唯一 `mode==0x20`（此时 idx=0）",
+      "ok": true,
+      "detail": "{'joint_true': ['0x20'], 'idx_0x20': '0x0', 'idx_0x1f': '0x1'}"
+    },
+    {
+      "name": "静态 S11：直接 `ldi:20 #0x3F4CA` 寻址仍无 `st*`/位写成对出现；0x8A646 的写入使用 `0x3F4C8` 基址 + `r13=2`，因此旧「按地址字面量闭包」会漏记该固件写者，但不否定 R213 列出的 6 个直接消费者语义",
+      "ok": true,
+      "detail": "{'direct_refs_n': 7, 'sample': [('0x8a5c0', 'ldi:20'), ('0x8a89e', 'ldi:20'), ('0x8afe4', 'ldi:20'), ('0x8b03e', 'ldi:20'), ('0x8b0ac', 'ldi:20'), ('0x8b1a0', 'ldi:20'), ('0xaebaa', 'ldi:20')]}"
+    },
+    {
+      "name": "动态 D1：6 组全部 phase=spi / error=None，b_count>50，40 s 五组自然触发 FRT_BE vec 0x3E",
+      "ok": true,
+      "detail": "[{'label': 'r218_task2', 'phase': 'spi', 'error': None, 'b_count': 377, 'frt_irq': ['FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271']}, {'label': 'r218_parser', 'phase': 'spi', 'error': None, 'b_count': 329, 'frt_irq': ['FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271']}, {'label': 'r218_writer', 'phase': 'spi', 'error': None, 'b_count': 395, 'frt_irq': ['FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271']}, {'label': 'r218_create', 'phase': 'spi', 'error': None, 'b_count': 395, 'frt_irq': ['FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271']}, {'label': 'r218_ese', 'phase': 'spi', 'error': None, 'b_count': 329, 'frt_irq': ['FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271']}, {'label': 'r218_off', 'phase': 'spi', 'error': None, 'b_count': 73, 'frt_irq': []}]"
+    },
+    {
+      "name": "动态 D2：Task2 入口 `0x89632`、门后 reader1 调用 `0x89652`、alternate `0x89656` 在 40 s 与 5 s 默认关均 0 命中（Task2 未自然调度）",
+      "ok": true,
+      "detail": "{'task2': {'0x89632': 0, '0x89652': 0, '0x89656': 0}, 'off': {'0x89632': 0, '0x89a5c': 0, '0x8a5cc': 0}}"
+    },
+    {
+      "name": "动态 D3：解析器1 `0x89A26`、解析器2 `0x89BEA`、tag 查表 `0x89AD2` 全 0 命中",
+      "ok": true,
+      "detail": "{'0x89a26': 0, '0x89bea': 0, '0x89ad2': 0}"
+    },
+    {
+      "name": "动态 D4：`[0x3FE66]` 两处写者前驱 `0x89AAA`/`0x89C6E` 与 ES handler `0x8A5CC` 全 0 命中（索引从未被自然置成 11，handler 未进入）",
+      "ok": true,
+      "detail": "{'0x89aaa': 0, '0x89c6e': 0, '0x8a5cc': 0}"
+    },
+    {
+      "name": "动态 D5：4 处 `sta_tsk(2,0)` 站点 `0x819D2`/`0x880FA`/`0x89A5C`/`0x89BD4` 全 0 命中；`0x8A646`（写 mode=5）与 `0x8A62E sta_tsk(9,0x302)` 亦 0 命中（Task2 从未启动，与 R215 的 0x8A62E 0 命中一致）",
+      "ok": true,
+      "detail": "{'create': {'0x819d2': 0, '0x880fa': 0, '0x89a5c': 0}, 'ese': {'0x89bd4': 0, '0x8a646': 0, '0x8a62e': 0}}"
+    }
+  ],
+  "pass": 17,
+  "total": 17,
+  "info": [
+    {
+      "key": "natural_counts",
+      "detail": "{\"r218_task2\": {\"0x89632\": 0, \"0x89652\": 0, \"0x89656\": 0}, \"r218_parser\": {\"0x89a26\": 0, \"0x89bea\": 0, \"0x89ad2\": 0}, \"r218_writer\": {\"0x89aaa\": 0, \"0x89c6e\": 0, \"0x8a5cc\": 0}, \"r218_create\": {\"0x819d2\": 0, \"0x880fa\": 0, \"0x89a5c\": 0}, \"r218_ese\": {\"0x89bd4\": 0, \"0x8a646\": 0, \"0x8a62e\": 0}, \"r218_off\": {\"0x89632\": 0, \"0x89a5c\": 0, \"0x8a5cc\": 0}}"
+    },
+    {
+      "key": "boundary",
+      "detail": "纯只读取证：Task2/解析器/索引写者/handler 在纯底座 40 s 全 0；未伪造 sta_tsk/parser 输入；已证 [0x3F4CA] 存在派生固件写者 0x8A646 且 0x20 为 handler 与下游 0xAEBAA 唯一交集 mode，P1 仍 OPEN。"
+    }
+  ]
+}

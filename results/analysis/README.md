@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-30） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 373 篇（含本 README；专题报告 372 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 374 篇（含本 README；专题报告 373 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r217_*` 子目录） | 267 个子目录（磁盘口径，含少量未跟踪本地目录；已提交 263 个） |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r218_*` 子目录） | 270 个子目录（磁盘口径；已提交 270 个，含本轮 `r218_e3ce0_dispatcher_activation`） |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 372 篇专题报告，另含本 README）
+## 主题索引（全部 373 篇专题报告，另含本 README）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -295,6 +295,7 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 
 | 报告 | 计数 | 结论摘要 |
 | --- | --- | --- |
+| [r218_e3ce0_dispatcher_activation.md](r218_e3ce0_dispatcher_activation.md) | 17 PASS / 0 FAIL | R218 P1 闭合 `0xE3CE4`（表 `0xE3C5C` 53 项 idx11 tag “ES”/handler `0x8A5CC`）激活链：Task2 门随后 reader1 `0x898AA`，`[0x3FE66]` 1 读 2 写仅来自解析器 tag 查表，4 处 `sta_tsk(2,0)` 纯底座 40 s×5 全 0；勘误 R44 表项数 53、`[0x3F4CA]` 派生写者 `0x8A646=5`、有效 mode 交集唯一 `0x20` |
 | [r215_task9_stacd_sel3_closure.md](r215_task9_stacd_sel3_closure.md) | 12 PASS / 0 FAIL | R215 P1 闭合 Task 9 `sel==3` 固件侧唯一武装链：`[0x458D9]` 3 处 `stb`/2 处 `bandl #0xC`/8 处 `btsth #0xE` 只读测试，仅 `0xAD772` 改 `bits5..7`；108 处 `sys_sta_tsk` 中 6 处 tid=9，仅 `0x8A62E`（`stacd=0x302`）得 `[0x458D9]=0x68`、`sel=3→0xAEBAA`（函数 `0x8A5CC`/描述符表 `0xE3CE4`）；纯底座 0 命中，P1 仍 OPEN |
 | [r216_task4_stacd_install_entry_gate.md](r216_task4_stacd_install_entry_gate.md) | 10 PASS / 0 FAIL | R216 P1 闭合 Task 4 入口 `stacd` 早退门：自然 `sta_tsk(4,0x8082)` 使 `(stacd&0x3F)=2<5` 走早退 `0x8C57E`，绕过 `0x8C50C`/`0x8EB2C`；`flag2 0x4000` 2 次自然置位排除饥饿，`[0x3FF5F]==8` 仅决定调用次序 |
 | [r217_task4_two_start_channels_g6_closure.md](r217_task4_two_start_channels_g6_closure.md) | 9 PASS / 0 FAIL | R217 P1 23 处 `sta_tsk(4,stacd)` 按通道分流：全部 5 处通过 `stacd` 门站点在 Task 1 G6 后的 `0x8C712`，自然通道 `0x8C7BE→sta_tsk(4,0x8082)` 早退；`/install` 链与 G6 合流，9 PASS |
