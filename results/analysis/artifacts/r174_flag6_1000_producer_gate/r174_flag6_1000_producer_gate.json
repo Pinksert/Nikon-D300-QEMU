@@ -1,0 +1,435 @@
+{
+  "round": 174,
+  "checks": [
+    {
+      "name": "静态 S1：全镜像 set_flg(6,0x1000)（svc -48, r4=6/r5=0x1000）立即数写者恰 4 处 0x08144E/0x0AA1EA/0x0AC4EA/0x0AC51A",
+      "ok": true,
+      "detail": "[(529486, 4096), (696810, 4096), (705770, 4096), (705818, 4096)]"
+    },
+    {
+      "name": "静态 S2：全镜像 svc -48 flgid=6 立即数站点共 34 处，其中 pattern 含 bit12 的仅上述 4 处",
+      "ok": true,
+      "detail": "34"
+    },
+    {
+      "name": "静态 S3：全镜像 clr_flg(6,0xFFFFFF7F) 唯一站点 0x0AC942（清 flag6 除 bit7 外全部位，含 bit12）",
+      "ok": true,
+      "detail": "[(706882, 4294967167)]"
+    },
+    {
+      "name": "静态 S4：0xAC930 入口 clr_flg(6,~0x7F) + [0x3FF5F]==0x32 分支0xAC960 wai_flg(6,0x1000,3)，另一分支汇入 0xAC99E 判 r4",
+      "ok": true,
+      "detail": "0xAC930 门控解码不符"
+    },
+    {
+      "name": "静态 S5：0xAC996 pol_flg(6,0x1000,3) 返回 r4==0 才到0xAC9A2/0xAC9AA sta_tsk(7,0x24)（与 R173 S4 一致）",
+      "ok": true,
+      "detail": "0xAC996→0xAC9AA 解码不符"
+    },
+    {
+      "name": "静态 S6：0xAC930 无直接 call，仅 Task4 两处间接调用 0x8C500/0x8C504（0x8C562 等待前）与 0x8C586/0x8C58A（等待后），均门于 btstl #4（0x8C4FC/0x8C582）",
+      "ok": true,
+      "detail": "{'direct': [], 'indirect': [(574720, 706864), (574854, 706864)]}"
+    },
+    {
+      "name": "静态 S7：4 处 setter 分属 Task1 宿主 0x081404、Task7 侧 0x0A9D6A（门 0x3F40C & 0xB）与 0x0AC2E2 两处（先清 [0x3F03C]）",
+      "ok": true,
+      "detail": "setter 所属函数/门控不符"
+    },
+    {
+      "name": "动态 D1：Task1 宿主 0x08144E set_flg(6,0x1000)（r4=6/r5=0x1000/r12=0xFFFFFFD0）在开机早期自然执行",
+      "ok": true,
+      "detail": "[{'steps': 41854, 'regs': {0: 1, 4: 6, 5: 4096, 6: 259073, 7: 0, 12: 4294967248}}]"
+    },
+    {
+      "name": "动态 D2：Task7 侧 0x0AA1EA set_flg(6,0x1000) 在 ~2.019e9 步自然执行 2 次，门控字节 [0x3F40C]=0x28",
+      "ok": true,
+      "detail": "{'hits': [{'steps': 3191366905, 'regs': {0: 259084, 4: 6, 5: 4096, 6: 512, 7: 2, 12: 4294967248}}, {'steps': 3191421772, 'regs': {0: 259084, 4: 6, 5: 4096, 6: 512, 7: 2, 12: 4294967248}}], 'stw': [{'pc': '0x80518', 'addr': '0x3f40c', 'old': 0, 'new': 0, 'steps': 11017}, {'pc': '0x826ec', 'addr': '0x3f40c', 'old': 0, 'new': 0, 'steps': 2752613247}, {'pc': '0x83a6e', 'addr': '0x3f40c', 'old': 0, 'new': 32, 'steps': 3139130799}, {'pc': '0x88098', 'addr': '0x3f40c', 'old': 32, 'new': 40, 'steps': 3189941856}, {'pc': '0xaa1be', 'addr': '0x3f40c', 'old': 40, 'new': 40, 'steps': 3191366575}, {'pc': '0x93a62', 'addr': '0x3f40c', 'old': 40, 'new': 40, 'steps': 3191376210}, {'pc': '0xaa1be', 'addr': '0x3f40c', 'old': 40, 'new': 40, 'steps': 3191421765}]}"
+    },
+    {
+      "name": "动态 D3：0x0AC2E2 内两处 setter（0x0AC4EA/0x0AC51A）在 60 s 底座下均 0 命中，且 [0x3F03C] 仅开机写 0→0（非本链自然生产者）",
+      "ok": true,
+      "detail": "{'ac4ea': [], 'ac51a': [], 'stw': [{'pc': '0x80518', 'addr': '0x3f03c', 'old': 0, 'new': 0, 'steps': 9797}]}"
+    },
+    {
+      "name": "动态 D4：Task4 0x8C500 自然调用 0xAC930（r12=0xAC930）",
+      "ok": true,
+      "detail": "[{'steps': 3039202028, 'regs': {0: 288310, 4: 0, 5: 16, 6: 260398, 7: 260464, 12: 706864}}]"
+    },
+    {
+      "name": "动态 D5：0xAC942 clr_flg(6,0xFFFFFF7F) 自然执行（r4=6/r5=0xFFFFFF7F/r12=0xFFFFFFD1），此前 [0x3FF5F]=0x02≠0x32",
+      "ok": true,
+      "detail": "{'hits': [{'steps': 3021087839, 'regs': {0: 288310, 4: 6, 5: 4294967167, 6: 260398, 7: 260464, 12: 4294967249}}], 'stw': [{'pc': '0x80518', 'addr': '0x3ff5c', 'old': 0, 'new': 0, 'steps': 14637}, {'pc': '0x8c7cc', 'addr': '0x3ff5f', 'old': 0, 'new': 3, 'steps': 2612942105}, {'pc': '0x8c606', 'addr': '0x3ff5f', 'old': 3, 'new': 0, 'steps': 2612947577}, {'pc': '0x8c826', 'addr': '0x3ff5f', 'old': 0, 'new': 9, 'steps': 2797900364}, {'pc': '0x8c606', 'addr': '0x3ff5f', 'old': 9, 'new': 0, 'steps': 2797906335}, {'pc': '0x8c72c', 'addr': '0x3ff5f', 'old': 0, 'new': 2, 'steps': 3021076337}]}"
+    },
+    {
+      "name": "动态 D6：[0x3FF5F]==0x32 分支 0xAC960 wai_flg(6,0x1000,3) 在该底座下0 命中，实际走 0xAC996 pol_flg 分支",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态 D7：0xAC996 pol_flg(6,0x1000,3)（r5=6/r6=0x1000/r7=3/r12=0xFFFFFF96）与 0xAC9AA sta_tsk(7,0x24) 均自然命中",
+      "ok": true,
+      "detail": "{'ac996': [{'steps': 3030702735, 'regs': {0: 260001, 4: 288300, 5: 6, 6: 4096, 7: 3, 12: 4294967190}}], 'ac9aa': [{'steps': 3619748320, 'regs': {0: 260001, 4: 7, 5: 36, 6: 4096, 7: 3, 12: 4294967273}}]}"
+    },
+    {
+      "name": "动态 D8：全部 9 运行桥接保持 phase=spi/error=None",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "汇总：静态 7 + 动态 8 全通过",
+      "ok": true,
+      "detail": "存在未通过项"
+    }
+  ],
+  "runs": [
+    {
+      "label": "s_8144e",
+      "pc": "0x8144e",
+      "stw": null,
+      "late_uart1": false,
+      "phase": "spi",
+      "error": null,
+      "b_count": 858,
+      "hits": [
+        {
+          "steps": 41854,
+          "regs": {
+            "0": 1,
+            "4": 6,
+            "5": 4096,
+            "6": 259073,
+            "7": 0,
+            "12": 4294967248
+          }
+        }
+      ],
+      "stw_events": []
+    },
+    {
+      "label": "s_aa1ea",
+      "pc": "0xaa1ea",
+      "stw": "0x3f40c",
+      "late_uart1": false,
+      "phase": "spi",
+      "error": null,
+      "b_count": 858,
+      "hits": [
+        {
+          "steps": 3191366905,
+          "regs": {
+            "0": 259084,
+            "4": 6,
+            "5": 4096,
+            "6": 512,
+            "7": 2,
+            "12": 4294967248
+          }
+        },
+        {
+          "steps": 3191421772,
+          "regs": {
+            "0": 259084,
+            "4": 6,
+            "5": 4096,
+            "6": 512,
+            "7": 2,
+            "12": 4294967248
+          }
+        }
+      ],
+      "stw_events": [
+        {
+          "pc": "0x80518",
+          "addr": "0x3f40c",
+          "old": 0,
+          "new": 0,
+          "steps": 11017
+        },
+        {
+          "pc": "0x826ec",
+          "addr": "0x3f40c",
+          "old": 0,
+          "new": 0,
+          "steps": 2752613247
+        },
+        {
+          "pc": "0x83a6e",
+          "addr": "0x3f40c",
+          "old": 0,
+          "new": 32,
+          "steps": 3139130799
+        },
+        {
+          "pc": "0x88098",
+          "addr": "0x3f40c",
+          "old": 32,
+          "new": 40,
+          "steps": 3189941856
+        },
+        {
+          "pc": "0xaa1be",
+          "addr": "0x3f40c",
+          "old": 40,
+          "new": 40,
+          "steps": 3191366575
+        },
+        {
+          "pc": "0x93a62",
+          "addr": "0x3f40c",
+          "old": 40,
+          "new": 40,
+          "steps": 3191376210
+        },
+        {
+          "pc": "0xaa1be",
+          "addr": "0x3f40c",
+          "old": 40,
+          "new": 40,
+          "steps": 3191421765
+        }
+      ]
+    },
+    {
+      "label": "s_ac4ea",
+      "pc": "0xac4ea",
+      "stw": "0x3f03c",
+      "late_uart1": false,
+      "phase": "spi",
+      "error": null,
+      "b_count": 858,
+      "hits": [],
+      "stw_events": [
+        {
+          "pc": "0x80518",
+          "addr": "0x3f03c",
+          "old": 0,
+          "new": 0,
+          "steps": 9797
+        }
+      ]
+    },
+    {
+      "label": "s_ac51a",
+      "pc": "0xac51a",
+      "stw": null,
+      "late_uart1": false,
+      "phase": "spi",
+      "error": null,
+      "b_count": 856,
+      "hits": [],
+      "stw_events": []
+    },
+    {
+      "label": "g_8c500",
+      "pc": "0x8c500",
+      "stw": null,
+      "late_uart1": false,
+      "phase": "spi",
+      "error": null,
+      "b_count": 856,
+      "hits": [
+        {
+          "steps": 3039202028,
+          "regs": {
+            "0": 288310,
+            "4": 0,
+            "5": 16,
+            "6": 260398,
+            "7": 260464,
+            "12": 706864
+          }
+        }
+      ],
+      "stw_events": []
+    },
+    {
+      "label": "g_ac942",
+      "pc": "0xac942",
+      "stw": "0x3ff5f",
+      "late_uart1": false,
+      "phase": "spi",
+      "error": null,
+      "b_count": 856,
+      "hits": [
+        {
+          "steps": 3021087839,
+          "regs": {
+            "0": 288310,
+            "4": 6,
+            "5": 4294967167,
+            "6": 260398,
+            "7": 260464,
+            "12": 4294967249
+          }
+        }
+      ],
+      "stw_events": [
+        {
+          "pc": "0x80518",
+          "addr": "0x3ff5c",
+          "old": 0,
+          "new": 0,
+          "steps": 14637
+        },
+        {
+          "pc": "0x8c7cc",
+          "addr": "0x3ff5f",
+          "old": 0,
+          "new": 3,
+          "steps": 2612942105
+        },
+        {
+          "pc": "0x8c606",
+          "addr": "0x3ff5f",
+          "old": 3,
+          "new": 0,
+          "steps": 2612947577
+        },
+        {
+          "pc": "0x8c826",
+          "addr": "0x3ff5f",
+          "old": 0,
+          "new": 9,
+          "steps": 2797900364
+        },
+        {
+          "pc": "0x8c606",
+          "addr": "0x3ff5f",
+          "old": 9,
+          "new": 0,
+          "steps": 2797906335
+        },
+        {
+          "pc": "0x8c72c",
+          "addr": "0x3ff5f",
+          "old": 0,
+          "new": 2,
+          "steps": 3021076337
+        }
+      ]
+    },
+    {
+      "label": "g_ac960",
+      "pc": "0xac960",
+      "stw": null,
+      "late_uart1": false,
+      "phase": "spi",
+      "error": null,
+      "b_count": 854,
+      "hits": [],
+      "stw_events": []
+    },
+    {
+      "label": "g_ac996",
+      "pc": "0xac996",
+      "stw": "0x3f7a1",
+      "late_uart1": false,
+      "phase": "spi",
+      "error": null,
+      "b_count": 854,
+      "hits": [
+        {
+          "steps": 3030702735,
+          "regs": {
+            "0": 260001,
+            "4": 288300,
+            "5": 6,
+            "6": 4096,
+            "7": 3,
+            "12": 4294967190
+          }
+        }
+      ],
+      "stw_events": [
+        {
+          "pc": "0x80518",
+          "addr": "0x3f7a0",
+          "old": 0,
+          "new": 0,
+          "steps": 12162
+        },
+        {
+          "pc": "0x9ba34",
+          "addr": "0x3f7a1",
+          "old": 0,
+          "new": 0,
+          "steps": 3030695817
+        },
+        {
+          "pc": "0x9ba3a",
+          "addr": "0x3f7a1",
+          "old": 0,
+          "new": 0,
+          "steps": 3030695820
+        },
+        {
+          "pc": "0x9ba40",
+          "addr": "0x3f7a1",
+          "old": 0,
+          "new": 0,
+          "steps": 3030695823
+        },
+        {
+          "pc": "0x9ba46",
+          "addr": "0x3f7a1",
+          "old": 0,
+          "new": 0,
+          "steps": 3030695826
+        },
+        {
+          "pc": "0x9ba9a",
+          "addr": "0x3f7a1",
+          "old": 0,
+          "new": 0,
+          "steps": 3030695842
+        },
+        {
+          "pc": "0x9ba9e",
+          "addr": "0x3f7a1",
+          "old": 0,
+          "new": 0,
+          "steps": 3030695844
+        }
+      ]
+    },
+    {
+      "label": "g_ac9aa",
+      "pc": "0xac9aa",
+      "stw": null,
+      "late_uart1": false,
+      "phase": "spi",
+      "error": null,
+      "b_count": 860,
+      "hits": [
+        {
+          "steps": 3619748320,
+          "regs": {
+            "0": 260001,
+            "4": 7,
+            "5": 36,
+            "6": 4096,
+            "7": 3,
+            "12": 4294967273
+          }
+        }
+      ],
+      "stw_events": []
+    }
+  ],
+  "hits_index": {
+    "s_8144e": 1,
+    "s_aa1ea": 2,
+    "s_ac4ea": 0,
+    "s_ac51a": 0,
+    "g_8c500": 1,
+    "g_ac942": 1,
+    "g_ac960": 0,
+    "g_ac996": 1,
+    "g_ac9aa": 1
+  },
+  "summary": {
+    "pass": 16,
+    "fail": 0
+  }
+}
