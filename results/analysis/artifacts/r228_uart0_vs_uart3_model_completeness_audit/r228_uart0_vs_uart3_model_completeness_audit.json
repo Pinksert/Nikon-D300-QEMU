@@ -1,0 +1,97 @@
+{
+  "round": 228,
+  "base": "clean (no g4b inject) + D300_A_UART=1 control (existing default-off model switch)",
+  "note": "纯只读取证；非自然打通",
+  "static": {},
+  "runs": [
+    {
+      "label": "r228_default",
+      "uart0_on": false,
+      "phase": "spi",
+      "error": null,
+      "b_count": 283,
+      "vec24_accepts": 253,
+      "vec1b_accepts": 0,
+      "reg_counts": {
+        "0x80db2": 253,
+        "0x80bd4": 0,
+        "0x899a0": 0
+      },
+      "uart60_lines": 0,
+      "uart60_bgr": [],
+      "uart60_sample": []
+    },
+    {
+      "label": "r228_uart0_on",
+      "uart0_on": true,
+      "phase": "spi",
+      "error": null,
+      "b_count": 283,
+      "vec24_accepts": 253,
+      "vec1b_accepts": 0,
+      "reg_counts": {
+        "0x80bd4": 0,
+        "0x899a0": 0,
+        "0x88a34": 1
+      },
+      "uart60_lines": 14,
+      "uart60_bgr": [
+        "FR-A-UART[0x00060]: wr 0x00064 = 0x14",
+        "FR-A-UART[0x00060]: wr 0x00065 = 0x57",
+        "FR-A-UART[0x00060]: BGR = 0x1457 (5207)"
+      ],
+      "uart60_sample": [
+        "FR-A-UART[0x00060]: reset (fifo flushed, pending=0->0, SSR=0x00, rearm=no)",
+        "FR-A-UART[0x00060]: wr 0x00062 = 0x00",
+        "FR-A-UART[0x00060]: wr 0x00062 = 0x00",
+        "FR-A-UART[0x00060]: wr 0x00062 = 0x00",
+        "FR-A-UART[0x00060]: wr 0x00062 = 0x00",
+        "FR-A-UART[0x00060]: wr 0x00063 = 0x00",
+        "FR-A-UART[0x00060]: wr 0x00061 = 0x00",
+        "FR-A-UART[0x00060]: wr 0x00064 = 0x14",
+        "FR-A-UART[0x00060]: wr 0x00065 = 0x57",
+        "FR-A-UART[0x00060]: BGR = 0x1457 (5207)"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "静态 S0：`D300_A_UART` 仅建 `d300-a.uart60` 且丢弃返回值，无 `uart0` 指针与 `D300_A_UART0_IRQ` → 无法绑定 `rx_vec=0x1B`",
+      "ok": true,
+      "detail": "{'uart0_var': False, 'uart0_irq': False}"
+    },
+    {
+      "name": "静态 S1：`D300_A_UART3_IRQ` 绑定 `rx_vec=0x24`/`rx_lvl=1`/`rx_timer`；`D300_A_UART3_TX_IRQ` 默认 `tx_vec=0x13`/`tx_lvl=1` 且可覆写；`uart3` 预置 `tdre_ready=1`/`SSR.TDRE=1`",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态 S2：UART3 专属 3 个默认关模块 + `D300_A_IPC_RESP_FIRST` + 3 套 `*_SELFTEST`，均仅 `base == 0x00090u` 生效；`D300_EVT` 在 B 侧 `d300_b_init` 内为注入替身",
+      "ok": true,
+      "detail": "{'diag_files': ['d300_uart3_ipc.c', 'd300_uart3_frame.c', 'd300_uart3_rxgate.c']}"
+    },
+    {
+      "name": "静态 S3：16-bit `dmovh` 宽度兼容：`d300_a_uart_ops` `.valid={1,2}` + `DEVICE_BIG_ENDIAN`，读写逐字节循环；固件 `dmovh #100`(`@0x64` BGR)、`dmovh #102`(`@0x66..67`,`extub` 取 `dr_off=7` RDR) 均合法",
+      "ok": true,
+      "detail": "{'ops': ['.endianness = DEVICE_BIG_ENDIAN,', '.endianness = DEVICE_BIG_ENDIAN,', '.valid = { .min_access_size = 1, .max_access_size = 2 },', '.endianness = DEVICE_BIG_ENDIAN,']}"
+    },
+    {
+      "name": "动态 D1：两组 phase=spi / error=None，默认底座 vec `0x24` 自然 >100 次，无 `FR-A-UART[0x00060]` 行（UART0 未建）",
+      "ok": true,
+      "detail": "{'base': {'b_count': 283, 'vec24_accepts': 253, 'reg_counts': {'0x80db2': 253, '0x80bd4': 0, '0x899a0': 0}, 'uart60_lines': 0}}"
+    },
+    {
+      "name": "动态 D2：`D300_A_UART=1` 实建 `[0x00060]` 且 16-bit `dmovh #100` 写入生效（`wr 0x00064=0x14`、`wr 0x00065=0x57`、`BGR=0x1457`）；但 `0x899A0`、vec `0x1B` ISR `0x080BD4` 与 `受理中断 vec=0x1B` 全 0 → 缺的是 IRQ 接线而非 MMIO 宽度",
+      "ok": true,
+      "detail": "{'uart0_on': {'b_count': 283, 'reg_counts': {'0x80bd4': 0, '0x899a0': 0, '0x88a34': 1}, 'uart60_lines': 14, 'uart60_bgr': ['FR-A-UART[0x00060]: wr 0x00064 = 0x14', 'FR-A-UART[0x00060]: wr 0x00065 = 0x57', 'FR-A-UART[0x00060]: BGR = 0x1457 (5207)'], 'vec1b_accepts': 0}, 'sample': ['FR-A-UART[0x00060]: reset (fifo flushed, pending=0->0, SSR=0x00, rearm=no)', 'FR-A-UART[0x00060]: wr 0x00062 = 0x00', 'FR-A-UART[0x00060]: wr 0x00062 = 0x00', 'FR-A-UART[0x00060]: wr 0x00062 = 0x00', 'FR-A-UART[0x00060]: wr 0x00062 = 0x00', 'FR-A-UART[0x00060]: wr 0x00063 = 0x00']}"
+    }
+  ],
+  "pass": 6,
+  "total": 6,
+  "info": [
+    {
+      "key": "boundary",
+      "detail": "`0x90..0x97`/vec `0x24` 是唯一具备真实 RX/TX IRQ 闭环的 A 侧协议入口；`0x60..0x67` 在 `D300_A_UART=1` 下 MMIO 与 16-bit `dmovh` 宽度均正常，但缺默认关 `D300_A_UART0_IRQ` 与 `uart0` 指针绑定 `rx_vec=0x1B`。本轮未改 C/H、未注入 vec `0x1B`、未伪造 `\"SS\"`/`\"ES\"` 帧，P1 仍 OPEN。"
+    }
+  ]
+}

@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-30） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 384 篇（含本 README；专题报告 383 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 385 篇（含本 README；专题报告 384 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r227_*` 子目录） | 已提交 279 个子目录（含本轮 `r227_uart3_vec24_vs_uart0_vec1b_closure`） |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r228_*` 子目录） | 已提交 280 个子目录（含本轮 `r228_uart0_vs_uart3_model_completeness_audit`） |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 383 篇专题报告，另含本 README）
+## 主题索引（全部 384 篇专题报告，另含本 README）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -301,7 +301,7 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r225_task1_8133a_wai_flg3_2000_closure.md](r225_task1_8133a_wai_flg3_2000_closure.md) | 11 PASS / 0 FAIL | R225 P1 核验 Task 1 入口 `0x8133A`（`0xFE020` 唯一指针）与 `[0x3F0EB].bit3`/`[0x3F0EA].bit3` 双字节区分；证 `0x81490 wai_flg(3,0x2000,2)` 40 s 未返回，阻断 `0x8136C/0x813B4→0x8199A→sta_tsk(2,0)` #1；UART ch.0 BGR 2× 静态身份核实（`0x1457`→`0x0A2B`），11 PASS || [r223_task2_sta_dispatch_closure.md](r223_task2_sta_dispatch_closure.md) | 15 PASS / 0 FAIL | R223 P1 闭合 4 处 `sys_sta_tsk(2,0)` 的开机回调分派链：`0xAD144` 装 20 项 `[0x3F15C+k*4]`（k=7/8/9→`0x880AC`/`0x9EBE0`/`0x89A26`），`0xAD112` 按 `[0x41A5E]`→`0xE6908`→槽值分派；纯底座 11 次自然分派 k∈{0,1,2,3,4,18,19}、k=7/8/9 0 次，槽一次性消费 `0x825C4` 清 `[0x3F160]`，4 处启动点全 0，P1 仍 OPEN |
 | [r226_41952_uart3_writer_vs_3f9a2_mirror_closure.md](r226_41952_uart3_writer_vs_3f9a2_mirror_closure.md) | 8 PASS / 0 FAIL | R226 P1 核验两处唯一直接写者：`[0x41952]` 由 `0x0AD2A8` 经 UART3 `0x90..0x97`/`0x0AD662` 活跃收帧（254 次，无 "SS"），`[0x3F9A2]` 由 `0x0A1C4E` 受 `[0x3F8D1].bit5` 门控冻结（门测试早于置位、源 `[0x41B0E]=0），8 PASS || [r222_task2_sta_vec1b_uart60_closure.md](r222_task2_sta_vec1b_uart60_closure.md) | 11 PASS / 0 FAIL | R222 P1 核验 4 处 `sys_sta_tsk(2,0)` 与 "SS"/"ES" 协议链，精确化 `0x8199A`/`[0x3F0EA].bit3`/`0x89BD4∈0x89B60`；证 vec `0x1B` 0 命中、`[0x3F048]` 从未装两 RX ISR，且 QEMU A UART0 `0x60..0x67` 未建，11 PASS |
 | [r227_uart3_vec24_vs_uart0_vec1b_closure.md](r227_uart3_vec24_vs_uart0_vec1b_closure.md) | 9 PASS / 0 FAIL | R227 P1 核验 `0x90..0x97`→vec `0x24`/`[0x3F078]`/`0x0AD28E`（254 次与 vec 0x24 ISR 1:1）、`0x60..0x67`→vec `0x1B`/`[0x3F048]`，`0x0AD67C` 归属 `[0x56..0x57]`/vec `0x19` 定时器回调安装器（582 次），9 PASS || [r221_vec19_rlt50_diagnostic_source_erratum.md](r221_vec19_rlt50_diagnostic_source_erratum.md) | 6 PASS / 0 FAIL | R221 P1 勘误 R220「vec `0x19` 自然 78 次」：桥接默认 `D300_A_RLT50=1`/500 ms 合成 vec `0x19`（`0x0050..0x0057`），关模型后 79→0 且 B→A 流量 331→9，`0xAD430`/`0xADFC2` 无自然 vec `0x19` 源 |
-| [r220_ad430_vec19_slot_window_closure.md](r220_ad430_vec19_slot_window_closure.md) | 10 PASS / 0 FAIL | R220 P1 精确化 R219：`0xADFC2` 所在回调 `0xAD430` 经 vec `0x19` ISR `0x080B78` 共享槽 `[0x3F040]` 派发，`0xADF80` 常量 `0x3F0EA` 恒跳过 `wai_flg(4,0x4,2)`；78 次 ISR 全落 `0xACAFE`/`0xAD4F4` 窗口，`0xAD430` 175 窗口 0 命中 |
+| [r228_uart0_vs_uart3_model_completeness_audit.md](r228_uart0_vs_uart3_model_completeness_audit.md) | 6 PASS / 0 FAIL | R228 P1 核验 `e2b5d5b` 双串口建模差异：`0x90..0x97` 唯一具备 RX/TX IRQ 闭环，`0x60..0x67` 丢弃 `uart0` 返回值且无 `D300_A_UART0_IRQ`；16-bit `dmovh` 宽度兼容获 `BGR=0x1457` 实证，6 PASS || [r220_ad430_vec19_slot_window_closure.md](r220_ad430_vec19_slot_window_closure.md) | 10 PASS / 0 FAIL | R220 P1 精确化 R219：`0xADFC2` 所在回调 `0xAD430` 经 vec `0x19` ISR `0x080B78` 共享槽 `[0x3F040]` 派发，`0xADF80` 常量 `0x3F0EA` 恒跳过 `wai_flg(4,0x4,2)`；78 次 ISR 全落 `0xACAFE`/`0xAD4F4` 窗口，`0xAD430` 175 窗口 0 命中 |
 | [r219_flag1_4000_writer_closure_and_af6b6_erratum.md](r219_flag1_4000_writer_closure_and_af6b6_erratum.md) | 8 PASS / 0 FAIL | R219 P1 闭合 `flag1 0x4000` 全镜像 3 处 `sys_set_flg` 写者（纯底座全 0）并勘误 R170：`0xAF6B6` 所在 `0xAF64C` 唯一调用 `0x8062E` 被 `r10=0x3F404` 常量地址位7测试恒挡，非自然写者 |
 | [r218_e3ce0_dispatcher_activation.md](r218_e3ce0_dispatcher_activation.md) | 17 PASS / 0 FAIL | R218 P1 闭合 `0xE3CE4`（表 `0xE3C5C` 53 项 idx11 tag “ES”/handler `0x8A5CC`）激活链：Task2 门随后 reader1 `0x898AA`，`[0x3FE66]` 1 读 2 写仅来自解析器 tag 查表，4 处 `sta_tsk(2,0)` 纯底座 40 s×5 全 0；勘误 R44 表项数 53、`[0x3F4CA]` 派生写者 `0x8A646=5`、有效 mode 交集唯一 `0x20` |
 | [r217_task4_two_start_channels_g6_closure.md](r217_task4_two_start_channels_g6_closure.md) | 9 PASS / 0 FAIL | R217 P1 23 处 `sta_tsk(4,stacd)` 按通道分流：全部 5 处通过 `stacd` 门站点在 Task 1 G6 后的 `0x8C712`，自然通道 `0x8C7BE→sta_tsk(4,0x8082)` 早退；`/install` 链与 G6 合流，9 PASS |

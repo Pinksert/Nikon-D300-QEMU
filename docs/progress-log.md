@@ -324,3 +324,9 @@
 - **静态**：`0x0AD5EA..0x0AD5F6`（`r4==1`）装 `0x0AD28E` 入 `[0x3F078]`（仅 2 处引用），ISR `0x080DB2→0x080DBA #0x3F078,r4→0x080DC8 call r0`，向量 `0x0FFF6C→vec 0x24`、ICR `[0x454]`（`0x08028C`/`0x0F82A2`）；`0x0AD5F8..0x0AD620` 配置 `0x92`/`0x91`/`0x93`；`0x0AD662` 在 `0x0AD678 ret:d`+`0x0AD67A extub r4` 结束；`0x0AD67C` 独立操作 `[0x56..0x57]`/`[0x3F040]`（vec `0x19`、ICR `[0x449]`），非 `0x90..0x97` 通道。
 - **动态**：`probe_r227_uart3_vec24_vs_uart0_vec1b_closure.py` **9 PASS / 0 FAIL**（40 s × 2 + 5 s 全默认关）：vec `0x24` ISR/受理/`0x0AD28E` 各 254 次 1:1 对应，`[0x3F078]` 仅 `{0,0xAD28E}`；`0x0AD67C` 582 次、`0xAD69C` 装 `[0x3F040]` 318 次、vec `0x19` 78 次（R221 证 RLT50 合成）。
 - **结论/边界**：两通道静态共享 `0xE3C5C`/`[0x3FE66]` 且入口/缓冲独立；纯底座无 `"SS"`/`"ES"` 真机帧、A UART0 未建，P1 仍 OPEN，未跑全量 `gate_all.sh`。见 [`r227_uart3_vec24_vs_uart0_vec1b_closure.md`](../results/analysis/r227_uart3_vec24_vs_uart0_vec1b_closure.md)。
+
+## Round 228（2026-12-30，P1 §1 A 侧双串口建模完整度差异与 `0x60..0x67` 16-bit 宽度审计）
+- **选点**：核验 `e2b5d5b` `qemu-fr/hw/fr/` 双串口建模差异及 `0x64`/`0x66` 16-bit `dmovh` 宽度兼容性。
+- **静态**：`D300_A_UART=1` 丢弃 `d300_a_uart_add` 返回值，无 `uart0`/`D300_A_UART0_IRQ`；`D300_EVT` 在 B 侧 `d300_b_init`；`D300_A_UART3_IRQ` 绑定 `rx_vec=0x24`/`rx_lvl=1`，TX IRQ 默认 `0x13`，3 个 `d300_uart3_*` 模块仅 `base==0x00090u`。`d300_a_uart_ops` `.valid={1,2}` + BE，`dmovh #100`(`@0x64` BGR)/`#102`(`@0x66..67`, `extub` 取 `dr_off=7` RDR) 均兼容。
+- **动态**：`probe_r228_uart0_vs_uart3_model_completeness_audit.py` **6 PASS / 0 FAIL**（10 s × 2）：默认底座 vec `0x24` >100 次且无 `[0x00060]`；`D300_A_UART=1` 实见 `BGR=0x1457` 写入，但 `0x899A0`/vec `0x1B` 仍 0 → 缺口仅为 IRQ 接线。
+- **结论/边界**：现成可测路径为 `0x90..0x97`；`0x60..0x67` 实验需保存 `uart0` 并新增默认关 `D300_A_UART0_IRQ=1`。未改 C/H、未注入 IRQ/flag，P1 仍 OPEN，未跑全量 `gate_all.sh`。见 [`r228_uart0_vs_uart3_model_completeness_audit.md`](../results/analysis/r228_uart0_vs_uart3_model_completeness_audit.md)。
