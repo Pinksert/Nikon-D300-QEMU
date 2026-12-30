@@ -1507,3 +1507,13 @@
 - **结论/边界**：`0x38` 别名默认可选、与 `0x44` 同状态；未设时逐字节零改动，`probe_r74_dim.py` 23 PASS / 0 FAIL 回归不变。属 P2 §4 外设细节模型项；不改变 D300 固件自然走 `0x44` 的事实，不代表 P1 自然双固件联动打通。
 - **文档同步**：六份文档更新至 Round 167（331 探针 / 321 报告 / 221 产物目录 / `r3_*`–`r167_*` / progress-log 2–167）。
 - **快速验证**：`bash qemu-fr/tools/wsl_build.sh` 构建 PASS（-Werror）；`probe_r74_dim.py` 23/23；`--spi-selftest` 30/30；`--spi-duplex` PASS；`probe_acpu_uarts` 7/7；`audit_assertions` PASS（工具实测 332 探针文件 / 331 已纳入提交 / 77 WARN）；`audit_boundaries` 597/265/87；文档相对链接 0 broken；`check_upload_rules.py` normal/head PASS。未跑全量 `gate_all.sh`。
+
+## Round 168（2026-12-30，P1 §1）Task6 case1 `0xA6A30→0xA7FC6` 真实 TB 执行轨迹
+
+- **选点**：`KNOWN_ISSUES.md` §一.1 子项 10「Task6 `0xA6A30` 为何走到 `0xA7FC6 wai_flg(4,0x780,2)`」；承接 R162/R165/R166 的唤醒候选收敛，直接记录函数内真实执行序列。
+- **工具改动**：`qemu-fr/tools/d300_ab_bridge.py` 新增默认 `None` 只读观测参数 `a_debug`/`a_dfilter`；默认仍 `-d unimp`，不追加 `-dfilter`，不新增环境变量。
+- **探针/产物**：`qemu-fr/tools/probe_r168_task6_case1_exec_trace.py` **10 PASS / 0 FAIL**（静态 5 + 纯函数 1 + 动态 4）；工件 `results/analysis/artifacts/r168_task6_case1_exec_trace/r168_task6_case1_exec_trace.json`；报告 `results/analysis/r168_task6_case1_exec_trace.md`。
+- **静态/纯函数**：`0xA7FB6..0xA7FC6` 连续 8 指令 `mov/ldi:20 0x780→r6/ldi:8 0xD2/add2/ldi:8 4→r5/ldi:8 2→r7/extsb/int #0x40`，无分支；入口 `0xA6A52 cmp #3` + `0xA6A54 bne`、`0xA6B04 cmp #4` + `0xA6B06 bne`；Trace 行解析与 `-dfilter` 闭区间边界非恒真。
+- **动态（零旋钮 A/B 14 s）**：`phase=spi/error=None`/`b_count=250`/`xfers=236`；`-d exec -dfilter 0xA6A30..0xA7FE0` 截获 **60 条 Trace**，首三条 `0xA6A30→0xA6B04→0xA6BC6`；主链里程碑全部命中到 `0xA7F10/F56/F7A/FA8/FB6`；末条 `0xA7FB6`，全序列无 `0xA7FC8/0xA7FD0/0xA7FD2/0xA800A`。反事实 `D300_A_DISPATCH=0`：`phase=c01`、**0 条 Trace**。
+- **结论/边界**：case1 走到 `0xA7FC6` 是 Task6 启动初始化路径的自然唯一终点，不是遗漏内部旁路；**仍开放** `flag4 0x780` 自然外设唤醒源（vec `0x25`/`0x11`、`[0xBE]`/`[0x06]`）。只读观测，不改客户机行为，不宣称自然双固件打通。
+- **快速验证**：`bash qemu-fr/tools/wsl_build.sh` 构建 PASS（-Werror）；`--spi-selftest` 30/30；`--spi-duplex` PASS；`probe_acpu_uarts` 7/7；`audit_assertions` PASS（工具实测 333 探针文件 / 332 已纳入提交 / 77 WARN）；`audit_boundaries` env_total=597/device_vars=265/undocumented=84（device=32/tooling=52）；文档相对链接 0 broken；`check_upload_rules.py` normal/head PASS。未跑全量 `gate_all.sh`。

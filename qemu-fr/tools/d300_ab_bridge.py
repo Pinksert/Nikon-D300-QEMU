@@ -595,7 +595,7 @@ class SpiDuplexBridge:
                  a_globals=None, b_globals=None, miso_fifo=False,
                  b_tx_irq_spi_gate=False,
                  a_uart1_late_pairs=0, a_uart1_late_start_s=40.0,
-                 a_uart1_late_period_s=2.0):
+                 a_uart1_late_period_s=2.0, a_debug=None, a_dfilter=None):
         self.qemu = qemu
         self.fwa = fwa
         self.fwb = fwb
@@ -636,6 +636,10 @@ class SpiDuplexBridge:
         self.a_uart1_late_pairs = int(a_uart1_late_pairs or 0)
         self.a_uart1_late_start_s = float(a_uart1_late_start_s)
         self.a_uart1_late_period_s = float(a_uart1_late_period_s)
+        # Round 168 只读观测（默认 None = 原 -d unimp 零改动）：允许探针增强 A
+        # 侧日志项/地址过滤（例如 -d unimp,exec + -dfilter 取函数内 TB 序列）。
+        self.a_debug = a_debug
+        self.a_dfilter = a_dfilter
 
     def run(self, label="spi_duplex"):
         td = tempfile.mkdtemp(prefix=f"d300_ab_spi_{label}_")
@@ -867,7 +871,8 @@ class SpiDuplexBridge:
 
         pa = subprocess.Popen(
             [self.qemu, "-M", "d300-a", "-bios", self.fwa, "-display", "none", "-serial", "none",
-             "-D", la, "-d", "unimp",
+             "-D", la, "-d", self.a_debug or "unimp"] + (
+                 ["-dfilter", self.a_dfilter] if self.a_dfilter else []) + [
              "-global", f"fr-cpu.reglog-on-pc={self.reg_pc}",
              "-global", "fr-cpu.reglog-max=16"] + self.a_globals,
             env=env_a, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,

@@ -7,13 +7,14 @@
 
 > **唯一运行时为 QEMU 8.2+ `fr-softmmu`（`qemu-system-fr`）**，支持 Nikon D300 A/B 两段大端序固件（`-M d300-a` / `-M d300-b`）。早期纯 Python 实现 `emu/frbox` 仅保留为**只读 Oracle**，用于生成黄金快照与校验基准。
 
-| 维度 | 现状（2026-12-30，Round 167） |
+| 维度 | 现状（2026-12-30，Round 168） |
 | --- | --- |
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
 | 双机 IPC 与协议 | A↔B 确认为 **1 字节全双工 SPI 移位寄存器**；`cmd 0x02` 双固件自然通过（零合成字节，`D300_A_UART3_TX_ANY_RX=1`）；已作为 `--spi-duplex` 合入 `d300_ab_bridge.py` 并持续供时钟，B 侧 TX poll/响应与 A 侧长度门/校验门均动态闭环 |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **331 个探针 0 FAIL / 77 条既有 WARN** |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **332 个探针 0 FAIL / 77 条既有 WARN** |
+| 复位与兼容性 | A 侧 `D300_A_D592` / `D300_A_D582` / `D300_A_DMA208` 补齐 `qemu_register_reset`（取消定时器/挂起 IRQ 并清 `regs`/`pending`/`fired`）；`probe_r147` 修复 Python 3.11 f-string 语法（全仓 0 处 PEP 701 嵌套） |
 
 ## 目录
 
@@ -47,9 +48,9 @@
 
 ## 当前状态
 
-**最新提交**：Round 167（2026-12-30）——FR60 DIM `DICR 0x38` 别名默认关模型选项（`D300_A_DIM_ALIAS38=1`，须配 `D300_A_DIM=1`）：`d300_dim.c/.h` 新增 `D300_DIM_DICR38 0x00000038U` 与条件 `dicr38_iomem`，与 `0x44` 共用同一状态/`d300_dim_byte_ops`/IRQ 路径；真实 `address_space` 自检两向回环 PASS（写 `0x38=1`→读 `0x44`/`0x38=1`；写 `0x44=0`→读两址=0）；未设别名时 0 条 `FR-DIM-ALIAS`、原 12 条 `FR-DIM-TEST` 与 `probe_r74_dim.py` 23/23 零回归。`probe_r167_dim_alias38.py` **12 PASS / 0 FAIL**（静态 7 + 动态 5），见 [`r167_dim_alias38.md`](results/analysis/r167_dim_alias38.md)。
+**最新提交**：Round 168（2026-12-30）——P1 §1 Task6 case1 `0xA6A30→0xA7FC6` 真实 TB 执行轨迹：`d300_ab_bridge.py` 新增默认 `None` 的只读观测参数 `a_debug`/`a_dfilter`（默认仍 `-d unimp`、不加 `-dfilter`），零旋钮 A/B 14 s 以 `-d exec -dfilter 0xA6A30..0xA7FE0` 截获 60 条 TB Trace，路径经 `0xA6A30→0xA6B04→0xA6BC6→…→0xA7F10→0xA7FB6` 落到 `0xA7FC6 int #0x40 wai_flg(4,0x780,2)`，无等待后 PC；`D300_A_DISPATCH=0` 反事实 0 条 Trace/phase=c01。`probe_r168_task6_case1_exec_trace.py` **10 PASS / 0 FAIL**，见 [`r168_task6_case1_exec_trace.md`](results/analysis/r168_task6_case1_exec_trace.md)。
 
-**更早 Round 166**（2026-12-30）——A 侧 vec `0x25` 来源收敛只读取证（无 C/H 改动、无新增默认开关）：A 固件仅展开初始化 48 个 ICR（0x440..0x46F），ICR21(0x455, vec`0x25`)=`0x1A`，与 UART1 vec`0x23`/UART3 vec`0x24` 同级；A 向量表 `[0xFFF68]=0x80DDA` 与 B3000111 同号 `[0xEFF68]=0x042AD2`（显示/OSD/EDMA ISR）不同源；槽回调 `0xA93AE` 无任何外设 MMIO 立即数，只读写低页 `[0x560]`（仅 5 处 `ldi:20` 引用）与 Task6 队列 `0x4561C..0x45658` 后发 `set_flg(4,0x400)`；`d300_add_dispdone` 仅接在 `d300_b_init`，A 侧显式 `D300_DISP_DONE_IRQ=1` 运行 90 s 仍 `0x80DDA=0`/0 行 `FR-DISPDONE`；5 个 90 s 运行（并发 5，全部 `phase=spi`/`error=None`）中 baseline `0x80DDA=0`，`stw [0x560]` 仅 `0xA822E` 写 `0x80`/`0xA8234` 写 `0x00`，`D300_TIMER2_VEC=0x25` 诊断注入下 `0x80DDA=1`、`[0x560]` 不变且队列新增 3 条消费写（`0x4561D` 0→0x10→0、`0x4561F` 0x10→0x10）；探针 `probe_r166_a_vec25_source_identity.py` **14 PASS / 0 FAIL**。边界：`D300_TIMER2_VEC` 为诊断注入，A vec`0x25` 真实硬件源仍未定位、非自然双固件打通。详见 [`r166_a_vec25_source_identity.md`](results/analysis/r166_a_vec25_source_identity.md)。
+**更早 Round 167**（2026-12-30）——FR60 DIM `DICR 0x38` 别名默认关模型选项（`D300_A_DIM_ALIAS38=1`，须配 `D300_A_DIM=1`）：`d300_dim.c/.h` 新增 `D300_DIM_DICR38 0x00000038U` 与条件 `dicr38_iomem`，与 `0x44` 共用同一状态/`d300_dim_byte_ops`/IRQ 路径；真实 `address_space` 自检两向回环 PASS（写 `0x38=1`→读 `0x44`/`0x38=1`；写 `0x44=0`→读两址=0）；未设别名时 0 条 `FR-DIM-ALIAS`、原 12 条 `FR-DIM-TEST` 与 `probe_r74_dim.py` 23/23 零回归。`probe_r167_dim_alias38.py` **12 PASS / 0 FAIL**（静态 7 + 动态 5），见 [`r167_dim_alias38.md`](results/analysis/r167_dim_alias38.md)。
 
 **更早 Round 164（2026-12-30）**：`D300_A_D582` 日志降噪可观测性开关（默认关 `D300_A_D582_LOG_QUIET=1`，须配 `D300_A_D582=1`）：`D300AD582` 新增 `bool log_quiet`，仅 `timer_cb` 的 `FR-A-D582` `LOG_UNIMP` 受控，触发/定时器/IRQ/寄存器语义零改动；`probe_r164_d582_log_quiet_observability.py` **8 PASS / 0 FAIL**（10 s 三组对照默认日志 3118/ISR 3118、`QUIET=1` 日志 0/ISR 3180、`QUIET=0` 日志 3127/ISR 3127）。详见 [`r164_d582_log_quiet_observability.md`](results/analysis/r164_d582_log_quiet_observability.md)。
 

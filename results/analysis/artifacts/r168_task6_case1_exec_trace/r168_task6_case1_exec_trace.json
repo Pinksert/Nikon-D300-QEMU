@@ -1,0 +1,184 @@
+{
+  "round": 168,
+  "title": "Task6 case1 0xA6A30 to 0xA7FC6 real TB execution trace",
+  "pass": 10,
+  "fail": 0,
+  "checks": [
+    {
+      "name": "静态 S1：入口 0xA6A30 与尾块 0xA7FB6 均属 A 固件有效解码站点",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态 S2：0xA7FB6..0xA7FC6 连续 8 指令=mov/ldi20/ldi8/add2/ldi8/ldi8/extsb/int，无分支；r6=0x780、r5=4、r7=2、int #0x40 即 wai_flg(4,0x780,2)",
+      "ok": true,
+      "detail": {
+        "pcs": [
+          "0xa7fb6",
+          "0xa7fb8",
+          "0xa7fbc",
+          "0xa7fbe",
+          "0xa7fc0",
+          "0xa7fc2",
+          "0xa7fc4",
+          "0xa7fc6"
+        ],
+        "mns": [
+          "mov",
+          "ldi:20",
+          "ldi:8",
+          "add2",
+          "ldi:8",
+          "ldi:8",
+          "extsb",
+          "int"
+        ]
+      }
+    },
+    {
+      "name": "静态 S3：0xA7FB6 块后紧接 0xA7FC8（等待返回点），但当前块自身无跳转，执行只能到 int #0x40 被软件等待阻塞",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态 S4：入口分支锚点存在：0xA6A52/54 为 cmp #3+bne、0xA6B04/06 为 cmp #4+bne，命中非 3/4 的 stacd 路径应跳到 0xA6B04→0xA6BC6",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态 S5：bridge 仅新增默认 None 的只读观测参数 a_debug/a_dfilter，默认 -d 仍为 self.a_debug or \"unimp\" 且无 dfilter 时不加参数",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "纯函数 P1：Trace 行解析非恒真（合法行→PC、普通日志→None）且dfilter 闭区间边界 0xA6A2F 否 /0xA6A30 是 /0xA7FE0 是 /0xA7FE1 否",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态 D1：零旋钮 14 s A/B run phase=spi/error=None 且截获 Task6 函数内 TB Trace；首=0xA6A30、次=0xA6B04、第三=0xA6BC6",
+      "ok": true,
+      "detail": {
+        "phase": "spi",
+        "n": 60,
+        "head": [
+          "0xa6a30",
+          "0xa6b04",
+          "0xa6bc6",
+          "0xa6bca",
+          "0xa6bd6"
+        ]
+      }
+    },
+    {
+      "name": "动态 D2：主链里程碑全部命中（入口→cmp4→0xA6BC6/BD8→0xA6E1E..0xA6FE0→0xA7A74→0xA7BBC→0xA7C14→0xA7F10→0xA7F56→0xA7F7A→0xA7FA8→0xA7FB6）",
+      "ok": true,
+      "detail": {
+        "missing": [],
+        "trace_len": 60
+      }
+    },
+    {
+      "name": "动态 D3：Trace 末块=0xA7FB6（装载 0x780/4/2 后 int #0x40 等待），且无 0xA7FC8/0xA7FD0/0xA7FD2/0xA800A 等等待后 PC（case1 阻塞在 wai_flg）",
+      "ok": true,
+      "detail": {
+        "last": "0xa7fb6",
+        "forbidden": []
+      }
+    },
+    {
+      "name": "动态 D4：负向反事实 D300_A_DISPATCH=0 时 phase=c01、0 条 Trace、证明等待链不是恒真日志且依赖 A 启动调度路径",
+      "ok": true,
+      "detail": {
+        "phase": "c01",
+        "trace_len": 0,
+        "b_count": 1
+      }
+    }
+  ],
+  "dynamic": {
+    "baseline": {
+      "phase": "spi",
+      "error": null,
+      "b_count": 250,
+      "xfers": 236,
+      "cmd02": 4,
+      "trace": [
+        682544,
+        682756,
+        682950,
+        682954,
+        682966,
+        682968,
+        683550,
+        683578,
+        683586,
+        683598,
+        683618,
+        683618,
+        683642,
+        683788,
+        683788,
+        683806,
+        683808,
+        683808,
+        683830,
+        683834,
+        682976,
+        683844,
+        683926,
+        683956,
+        683960,
+        683976,
+        683992,
+        683996,
+        684000,
+        686708,
+        686754,
+        687036,
+        687066,
+        687104,
+        687114,
+        687124,
+        687888,
+        687916,
+        687918,
+        687932,
+        687934,
+        687936,
+        687952,
+        687956,
+        687956,
+        687958,
+        687964,
+        687966,
+        687994,
+        688014,
+        688024,
+        688024,
+        688026,
+        688034,
+        688036,
+        688040,
+        688042,
+        688044,
+        688046,
+        688054
+      ],
+      "trace_len": 60,
+      "reglog_fb6": []
+    },
+    "nodispatch": {
+      "phase": "c01",
+      "error": null,
+      "b_count": 1,
+      "xfers": 0,
+      "cmd02": 0,
+      "trace": [],
+      "trace_len": 0,
+      "reglog_fb6": []
+    },
+    "missing_milestones": [],
+    "forbidden_seen": []
+  }
+}
