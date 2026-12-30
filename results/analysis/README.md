@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-30） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 364 篇（含本 README；专题报告 363 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 368 篇（含本 README；专题报告 367 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r210_*` 子目录） | 261 个目录（磁盘口径，含少量未跟踪本地目录） |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r212_*` 子目录） | 286 个目录（磁盘口径，含少量未跟踪本地目录；已提交 281 个） |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 363 篇专题报告，另含本 README）
+## 主题索引（全部 367 篇专题报告，另含本 README）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -295,8 +295,7 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 
 | 报告 | 计数 | 结论摘要 |
 | --- | --- | --- |
-| [r200_a_ser560_min_model.md](r200_a_ser560_min_model.md) | 9 PASS / 0 FAIL | R200 P1 A 侧默认关 `D300_A_SER560` 最小回显模型与上游可达性核验（30 s 自然链 0 笔 `[0x566]` TX 写，P1 仍 OPEN） |
-| [r201_ser560_upstream_vec11_gate.md](r201_ser560_upstream_vec11_gate.md) | 9 PASS / 0 FAIL | R201 P1 vec `0x11`/`0xA9560` 上游可达性：TX 缓冲自然就绪而 vec 0x11 三 PC 全 0，缺口收敛为 vec `0x11` 事件（非自然打通） |
+| [r212_uart_txfifo_bind.md](r212_uart_txfifo_bind.md) | 34 PASS / 0 FAIL | P2 §4 FR80 UART1 TX FIFO 逐字节与移位寄存器电平绑定诊断模型（默认关 `D300_A_UART_TXFIFO_BIND=1`，需 DUALFIFO+UART1）：8 帧格式向量 + 非法 bit_ns + FIFO 顺序 + FSEL 路由 11 自检；16 MHz 自然 `05 00` 流量 40 enqueue/19 shift/81 flush 状态机重放 0 失配、8 MHz 反事实 2×、默认关 0 行、未开 DUALFIFO 门控 0 行 |
 | [r202_a_vec11_icr01_enable_audit.md](r202_a_vec11_icr01_enable_audit.md) | 7 PASS / 0 FAIL | R202 P1 `ICR01=[0x442]=0x1A` 自然使能核验（双份初始化、0 笔禁用写），排除 ICR 禁用假设，缺口收敛为 vec `0x11` 请求线 |
 | [r203_writer1_gate_closure_errata.md](r203_writer1_gate_closure_errata.md) | 11 PASS / 0 FAIL | R203 P1 writer1 门控全镜像闭包与两项勘误：R191「`0xAF342` 门控 `0xAF372`」实为 `0xAF30A` 尾块（`set_flg(10,0x2000)`）；R184/R195「`[0x44C90].bit1` 无固件写者」实有 4 处 `0xB5846 call @r12→0xB6984` 间接写者，运行期路径休眠 + `0xAE564` 活跃清零致 bit1 恒 0（非自然打通） |
 | [r204_writer1_44c90_direct_window_erratum.md](r204_writer1_44c90_direct_window_erratum.md) | 7 PASS / 0 FAIL | R204 勘误 `[0x44C90].bit1` 直接窗口假阴性，独立复核间接 callee 写者链与运行期路径休眠 + 活跃清零 |

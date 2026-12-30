@@ -309,3 +309,9 @@
 - **静态**：`0xAEBAA` 分派器 `idx=0x20-[0x3F4CA]` 查 32 项表 `0xE6CC8`，表项 0/1/2/6 为 `0xAEBC4`/`0xAEC84`/`0xB57F8`/`0xAED1E`（覆盖 3 个等待者与间接 bit1 写者链）；`[0x3F4CA]` 全镜像 10 处 `ldub` 读取、0 处固件写入 → 外部模式字节；`0` 时 idx32 越界读 `0x22A30000`，仅 `1..0x20` 有效。
 - **动态**：`probe_r210_flag10_mode_dispatch_3f4ca.py` **8 PASS / 0 FAIL**（纯底座 40 s × 2 + 5 s 默认关）：`[0x3F4C8..0x3F4CB]` 仅开机 `0x80518` 写 0，`0xAEBBE`/`0xAEBC4`/`0xB57F8`/`0xAEC6A`/`0xAED10`/`0xAEDE6`/`0xADEF6` 全 0 命中。
 - **结论/边界**：3 个 flag10 等待者与 R205 间接写者链共享外部模式选择，纯底座模式字节恒 0 使分派器不可达；下一步定位 `[0x3F4CA]` 真机模式源。纯只读取证、非自然打通、未跑全量 `gate_all.sh`。见 [`r210_flag10_mode_dispatch_3f4ca.md`](../results/analysis/r210_flag10_mode_dispatch_3f4ca.md)。
+
+## Round 212（2026-12-30，P2 §4 FR80 UART1 TX FIFO 逐字节与移位寄存器电平绑定）
+- **选点**：承接 Round 84 逐位 NRZ/INV 波形与 Round 92/95 双 FIFO 调度，收窄 §一 P2 §4 串口「TX FIFO 逐字节与移位寄存器电平绑定」遗留。
+- **模型**：新增 `qemu-fr/hw/fr/d300_uart_txfifo_bind.c/.h` 与默认关 `D300_A_UART_TXFIFO_BIND=1`（仅 A-CPU UART1、需 `D300_A_UART_DUALFIFO=1`，观测自然 TX 移位需 `D300_A_UART_TX=1`，位宽换算需 `D300_A_UART_BGR_TIMING=1`，附 `_SELFTEST=1`）：FSEL 选中 TX FIFO 的入队/移位弹出/FCR0 清除输出 `TXFIFO-BIND op=enqueue/shift/flush`，shift 行绑定 `byte/smr/escr/q_before/q_after/bps/bit_ns/bits/frame_ns/start_ns/end_ns/levels=[...]`；`plan_frame`/`shift_plan` 纯函数与 11 条自检（8 帧格式 + 非法 bit_ns + FIFO 顺序 + FSEL 路由）。
+- **动态**：`probe_r212_uart_txfifo_bind.py` **34 PASS / 0 FAIL**：11/11 自检 PASS；16 MHz 自然 `05 00` 流量 40 enqueue/19 shift/81 flush/0 invalid 状态机重放 0 失配，首帧 `SMR=0x4f`（MSB-first）`0x05`→`levels=[0 0 0 0 0 0 1 0 1 1]`、`bps=1000000`/`bit_ns=1000`/`frame_ns=10000`；8 MHz 反事实 `bps=500000`/`bit_ns=2000`/`frame_ns=20000` 为 2× 且电平不变；默认关同刺激 0 条 TXFIFO-BIND 行而 DUALFIFO tx-shift 6 条；未开 DUALFIFO 门控 0 行。
+- **边界**：诊断级虚拟绑定，不驱动真实引脚、不改变 FIFO 弹出结果/IRQ/RAM/字节流；不自动推进多字节移位队列；真机 Φ、硅级电压/停止位电气时序、FIFO 多字节排队溢出回传仍开放；未跑全量 `gate_all.sh`。见 [`r212_uart_txfifo_bind.md`](../results/analysis/r212_uart_txfifo_bind.md)。

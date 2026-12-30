@@ -43,6 +43,7 @@
 #include "d300_uart_fmt.h"
 #include "d300_uart_fcr.h"
 #include "d300_uart_dualfifo.h"
+#include "d300_uart_txfifo_bind.h"
 #include "d300_uart_smr.h"
 #include "d300_uart_frii.h"
 #include "d300_uart_rtx.h"
@@ -1562,6 +1563,11 @@ typedef struct D300AUart {
      * D300_A_UART_DUALFIFO=1；仅 UART1(reg_size>=16) 启用时生效。 */
     int dualfifo;
     D300UartDualFifo df;
+    /* Round 212: FR80 UART TX FIFO 逐字节与移位寄存器电平绑定（默认关
+     * D300_A_UART_TXFIFO_BIND=1，需 DUALFIFO=1 且 UART1）；仅诊断输出
+     * TXFIFO-BIND，不改变 FIFO 弹出结果/IRQ/RAM/字节流；默认零改动。 */
+    int txfifo_bind;
+    int64_t txb_clock_ns;
 } D300AUart;
 
 /* 零延迟单字节映射，结果写 out[0]，恒返回 1。
@@ -2419,10 +2425,62 @@ static void d300_a_uart_tx_advance(D300AUart *u)
             }
         }
         if (u->dualfifo && u->reg_size >= 16) {
-            /* Round 95：移位启动从 FSEL 选中的 TX FIFO 弹一字节。 */
+            /* Round 95 / Round 212：移位启动从 FSEL 选中的 TX FIFO 弹一字节。 */
             uint8_t fcr1 = u->regs[0x0e];
             uint8_t txb = 0;
-            bool popped = d300_uart_df_tx_pop(&u->df, fcr1, &txb);
+            bool popped;
+            D300UartTxbPlan plan;
+
+            memset(&plan, 0, sizeof(plan));
+            if (u->txfifo_bind) {
+                uint64_t bps = d300_a_uart_bps(u);
+                int64_t bit_ns = d300_uart_wavetiming_bit_ns(bps);
+                int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+                int64_t start = now > u->txb_clock_ns ? now : u->txb_clock_ns;
+                int rc = d300_uart_txb_shift_plan(&u->df, fcr1, u->regs[3],
+                                                  u->regs[1], bit_ns, start,
+                                                  &plan);
+                popped = rc != 0;
+                txb = popped ? plan.data : 0;
+                if (rc == 2) {
+                    u->txb_clock_ns = plan.end_ns;
+                    qemu_log_mask(LOG_UNIMP,
+                                  "FR-A-UART[0x%05llx]: TXFIFO-BIND op=shift "
+                                  "fifo=%d byte=0x%02x smr=0x%02x "
+                                  "escr=0x%02x popped=1 q_before=%d "
+                                  "q_after=%d bps=%llu bit_ns=%lld bits=%d "
+                                  "frame_ns=%lld start_ns=%lld end_ns=%lld "
+                                  "levels=[%s]\n",
+                                  (unsigned long long)u->base,
+                                  plan.fifo_id, (unsigned)plan.data,
+                                  u->regs[3], u->regs[1],
+                                  plan.queue_before, plan.queue_after,
+                                  (unsigned long long)bps,
+                                  (long long)plan.bit_ns, plan.nbits,
+                                  (long long)plan.frame_ns,
+                                  (long long)plan.start_ns,
+                                  (long long)plan.end_ns, plan.levels);
+                } else if (rc == 1) {
+                    qemu_log_mask(LOG_UNIMP,
+                                  "FR-A-UART[0x%05llx]: TXFIFO-BIND op=shift "
+                                  "fifo=%d byte=0x%02x smr=0x%02x "
+                                  "escr=0x%02x popped=1 q_before=%d "
+                                  "q_after=%d bps=%llu bit_ns=%lld valid=0\n",
+                                  (unsigned long long)u->base,
+                                  plan.fifo_id, (unsigned)plan.data,
+                                  u->regs[3], u->regs[1],
+                                  plan.queue_before, plan.queue_after,
+                                  (unsigned long long)bps,
+                                  (long long)bit_ns);
+                } else {
+                    qemu_log_mask(LOG_UNIMP,
+                                  "FR-A-UART[0x%05llx]: TXFIFO-BIND op=shift "
+                                  "fifo=%d popped=0 bits=0\n",
+                                  (unsigned long long)u->base, plan.fifo_id);
+                }
+            } else {
+                popped = d300_uart_df_tx_pop(&u->df, fcr1, &txb);
+            }
             if (d300_env_on("D300_A_UART_DUALFIFO_LOG")) {
                 qemu_log_mask(LOG_UNIMP,
                               "FR-A-UART[0x%05llx]: DUALFIFO-STATE op=tx-shift "
@@ -2640,6 +2698,19 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
                     u->tx_since_fcr = 0;
                 }
                 d300_uart_df_tx_policy(&u->df, b, fcr1, &pol);
+                if (u->txfifo_bind) {
+                    if (tx_clr) {
+                        u->txb_clock_ns = 0;
+                    }
+                    qemu_log_mask(LOG_UNIMP,
+                                  "FR-A-UART[0x%05llx]: TXFIFO-BIND op=flush "
+                                  "fcr0=0x%02x fcr1=0x%02x tx_fifo=%d "
+                                  "tx_clr=%d cnt1=%d cnt2=%d\n",
+                                  (unsigned long long)u->base, b, fcr1,
+                                  tx_id, tx_clr ? 1 : 0,
+                                  d300_uart_df_count(&u->df, 1),
+                                  d300_uart_df_count(&u->df, 2));
+                }
                 if (d300_env_on("D300_A_UART_DUALFIFO_LOG")) {
                     qemu_log_mask(LOG_UNIMP,
                                   "FR-A-UART[0x%05llx]: DUALFIFO-STATE op=fcr0 "
@@ -2734,6 +2805,17 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
                     bool pushed = d300_uart_df_tx_push(&u->df, fcr0, fcr1, b);
                     D300UartDfTxPolicy pol;
                     d300_uart_df_tx_policy(&u->df, fcr0, fcr1, &pol);
+                    if (u->txfifo_bind) {
+                        qemu_log_mask(LOG_UNIMP,
+                                      "FR-A-UART[0x%05llx]: TXFIFO-BIND "
+                                      "op=enqueue fifo=%d byte=0x%02x "
+                                      "fcr0=0x%02x fcr1=0x%02x pushed=%d "
+                                      "cnt1=%d cnt2=%d\n",
+                                      (unsigned long long)u->base, pol.tx_id,
+                                      (unsigned)b, fcr0, fcr1, pushed ? 1 : 0,
+                                      d300_uart_df_count(&u->df, 1),
+                                      d300_uart_df_count(&u->df, 2));
+                    }
                     if (d300_env_on("D300_A_UART_DUALFIFO_LOG")) {
                         qemu_log_mask(LOG_UNIMP,
                                       "FR-A-UART[0x%05llx]: DUALFIFO-STATE op=tx "
@@ -3031,6 +3113,10 @@ static D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
     /* Round 92：FR80 双 FIFO 独立物理缓冲，默认关 D300_A_UART_DUALFIFO=1。 */
     u->dualfifo = d300_env_on("D300_A_UART_DUALFIFO");
     d300_uart_df_reset_all(&u->df);
+    /* Round 212：TX FIFO 逐字节与移位寄存器电平绑定（默认关
+     * D300_A_UART_TXFIFO_BIND=1，需 DUALFIFO=1 且 UART1）。 */
+    u->txfifo_bind = d300_env_on("D300_A_UART_TXFIFO_BIND")
+        && u->dualfifo && reg_size >= 16;
     if (sp && sp[0]) {
         int fd = socket(AF_UNIX, SOCK_STREAM, 0);
         if (fd >= 0) {
@@ -3101,6 +3187,7 @@ static void d300_a_uart_reset(D300AUart *u)
     memset(u->regs, 0, sizeof(u->regs));
     memset(u->rx_buf, 0, sizeof(u->rx_buf));
     d300_uart_df_reset_all(&u->df);
+    u->txb_clock_ns = 0;
     u->rx_head = 0;
     u->rx_tail = 0;
     u->rx_pending_irq = 0;
@@ -3879,6 +3966,11 @@ static void d300_a_init(MachineState *machine)
     if (d300_env_on("D300_A_UART_DUALFIFO")
         && d300_env_on("D300_A_UART_DUALFIFO_SELFTEST")) {
         d300_uart_df_selftest();
+    }
+    /* Round 212：TX FIFO 逐字节与移位寄存器电平绑定一次性自检。 */
+    if (d300_env_on("D300_A_UART_TXFIFO_BIND")
+        && d300_env_on("D300_A_UART_TXFIFO_BIND_SELFTEST")) {
+        d300_uart_txb_selftest();
     }
     /* Round 102：设备级一次性自检（D300_A_UART_SYNC_SELFTEST=1），
      * 经真实纯函数重放 18 条 FR80 Table 24-6/24-8 时钟同步样例。 */

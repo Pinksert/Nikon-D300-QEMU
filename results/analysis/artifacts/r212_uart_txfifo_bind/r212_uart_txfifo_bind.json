@@ -1,0 +1,466 @@
+{
+  "round": 212,
+  "topic": "FR80 MB91610 UART TX FIFO byte-to-shift-register level binding diagnostic model",
+  "spec": "MB91610 FR80 Hardware Manual Ch.24 §24.4.7 FCR1:FSEL / §24.4.8 FCR0 / §24.5.3 Fig.24-16/24-17 / §24.4.2 Table 24-6 / §24.4.4 Table 24-8 / §24.6 Fig.24-21",
+  "pass": 34,
+  "fail": 0,
+  "static": {
+    "selftest_vectors": 8
+  },
+  "dynamic": {
+    "selftest": {
+      "test_count": 11,
+      "tests": [
+        {
+          "tag": "8n1_0x55_1m",
+          "verdict": "PASS",
+          "levels": "0 1 0 1 0 1 0 1 0 1",
+          "expect": "0 1 0 1 0 1 0 1 0 1",
+          "bit_ns": "1000",
+          "frame_ns": "10000"
+        },
+        {
+          "tag": "8n1_0xa3_1m",
+          "verdict": "PASS",
+          "levels": "0 1 1 0 0 0 1 0 1 1",
+          "expect": "0 1 1 0 0 0 1 0 1 1",
+          "bit_ns": "1000",
+          "frame_ns": "10000"
+        },
+        {
+          "tag": "8e2_0xff_1m",
+          "verdict": "PASS",
+          "levels": "0 1 1 1 1 1 1 1 1 0 1 1",
+          "expect": "0 1 1 1 1 1 1 1 1 0 1 1",
+          "bit_ns": "1000",
+          "frame_ns": "12000"
+        },
+        {
+          "tag": "8n1_0x55_inv_500ns",
+          "verdict": "PASS",
+          "levels": "1 0 1 0 1 0 1 0 1 0",
+          "expect": "1 0 1 0 1 0 1 0 1 0",
+          "bit_ns": "500",
+          "frame_ns": "5000"
+        },
+        {
+          "tag": "7o1_0x55_1m",
+          "verdict": "PASS",
+          "levels": "0 1 0 1 0 1 0 1 1 1",
+          "expect": "0 1 0 1 0 1 0 1 1 1",
+          "bit_ns": "1000",
+          "frame_ns": "10000"
+        },
+        {
+          "tag": "m2_9bit_msb_2stop",
+          "verdict": "PASS",
+          "levels": "0 1 1 1 1 1 1 1 1 1 1 1",
+          "expect": "0 1 1 1 1 1 1 1 1 1 1 1",
+          "bit_ns": "1000",
+          "frame_ns": "12000"
+        },
+        {
+          "tag": "5n1_0x1a_1m",
+          "verdict": "PASS",
+          "levels": "0 0 1 0 1 1 1",
+          "expect": "0 0 1 0 1 1 1",
+          "bit_ns": "1000",
+          "frame_ns": "7000"
+        },
+        {
+          "tag": "8o1_0x00_inv_1m",
+          "verdict": "PASS",
+          "levels": "1 1 1 1 1 1 1 1 1 0 0",
+          "expect": "1 1 1 1 1 1 1 1 1 0 0",
+          "bit_ns": "1000",
+          "frame_ns": "11000"
+        },
+        {
+          "tag": "invalid_bit_ns",
+          "verdict": "PASS",
+          "levels": null,
+          "expect": null,
+          "bit_ns": "0",
+          "frame_ns": null
+        },
+        {
+          "tag": "queue_order",
+          "verdict": "PASS",
+          "levels": null,
+          "expect": null,
+          "bit_ns": null,
+          "frame_ns": null
+        },
+        {
+          "tag": "fsel_route",
+          "verdict": "PASS",
+          "levels": null,
+          "expect": null,
+          "bit_ns": null,
+          "frame_ns": null
+        }
+      ]
+    },
+    "on16": {
+      "bind_lines": 140,
+      "counts": {
+        "enqueue": 40,
+        "shift": 19,
+        "underflow": 0,
+        "flush": 81,
+        "invalid": 0
+      },
+      "replay_mismatches": [],
+      "shift_count": 19,
+      "first_shift": {
+        "levels": "0 0 0 0 0 0 1 0 1 1",
+        "level_bits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1
+        ],
+        "expect": null,
+        "op": "shift",
+        "fifo": "1",
+        "byte": "0x05",
+        "smr": "0x4f",
+        "escr": "0x00",
+        "popped": "1",
+        "q_before": "2",
+        "q_after": "1",
+        "bps": "1000000",
+        "bit_ns": "1000",
+        "bits": "10",
+        "frame_ns": "10000",
+        "start_ns": "18028423",
+        "end_ns": "18038423"
+      },
+      "enqueued_bytes": [
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0
+      ],
+      "flush_count": 81,
+      "final_q": {
+        "1": [
+          5,
+          0
+        ],
+        "2": []
+      }
+    },
+    "on8": {
+      "bind_lines": 143,
+      "counts": {
+        "enqueue": 40,
+        "shift": 14,
+        "underflow": 6,
+        "flush": 83,
+        "invalid": 0
+      },
+      "replay_mismatches": [],
+      "shift_count": 14,
+      "first_shift": {
+        "levels": "0 0 0 0 0 0 1 0 1 1",
+        "level_bits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1
+        ],
+        "expect": null,
+        "op": "shift",
+        "fifo": "1",
+        "byte": "0x05",
+        "smr": "0x4f",
+        "escr": "0x00",
+        "popped": "1",
+        "q_before": "2",
+        "q_after": "1",
+        "bps": "500000",
+        "bit_ns": "2000",
+        "bits": "10",
+        "frame_ns": "20000",
+        "start_ns": "17931826",
+        "end_ns": "17951826"
+      },
+      "enqueued_bytes": [
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0,
+        5,
+        0
+      ],
+      "flush_count": 83,
+      "final_q": {
+        "1": [],
+        "2": []
+      }
+    },
+    "off": {
+      "bind_lines": 0,
+      "dualfifo_tx_shift_logs": 6,
+      "tx_log_lines": 12
+    },
+    "nodual": {
+      "bind_lines": 0
+    }
+  },
+  "checks": [
+    {
+      "name": "静态:d300_uart_txfifo_bind.h 帧绑定/队列规划 API 齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_uart_txfifo_bind.c 一手手册锚点与纯函数齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:nikon_d300.c A-CPU UART1 默认关 TXFIFO_BIND 接线齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:hw/fr/meson.build 已纳入 d300_uart_txfifo_bind.c",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_TXFIFO_BIND",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_TXFIFO_BIND_SELFTEST",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:独立 Python 规格重放 8 条帧向量 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:8 条向量覆盖 5/7/8/9 位、INV、奇偶校验、2 停止与 MSB-first",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:自然固件 SMR=0x4f ESCR=0 0x05 逐位电平=0 0 0 0 0 0 1 0 1 1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:非法 5/6/7 位宽编码返回空帧（反事实非法格式）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:数据位反事实 0x55 vs 0xA3 同长异波形",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:bit_ns 缩放反事实 1000→10000ns vs 2000→20000ns",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:队列顺序反事实 [0x55,0xA3] 先入先出 2→1→0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:FSEL 路由反事实 FIFO1=0x11 / FIFO2=0x22 互不串扰",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:FCR0 清除位边界 FE1/FCL1/FE2/FCL2 反事实",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:开 TXFIFO_BIND 自检重放全部 11 条向量",
+      "ok": true,
+      "detail": "got=11 expect=11"
+    },
+    {
+      "name": "动态:前 8 条帧自检逐位电平/位数/帧长与 Python 规格 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:自检 tag 顺序与表一致且 11/11 PASS",
+      "ok": true,
+      "detail": "['8n1_0x55_1m', '8n1_0xa3_1m', '8e2_0xff_1m', '8n1_0x55_inv_500ns', '7o1_0x55_1m', 'm2_9bit_msb_2stop', '5n1_0x1a_1m', '8o1_0x00_inv_1m', 'invalid_bit_ns', 'queue_order', 'fsel_route']"
+    },
+    {
+      "name": "动态:invalid_bit_ns 反事实 rc=0 valid=0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:queue_order 反事实 first=0x55/0xa3 q0=2 q1=1 q2=0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:fsel_route 反事实 fsel1=0x22(fifo2) fsel0=0x11(fifo1)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态:on16 至少 4 次 shift 与 4 次 enqueue",
+      "ok": true,
+      "detail": "shifts=19 enq=40 lines=140"
+    },
+    {
+      "name": "动态:on16 enqueue/shift/flush 状态机重放 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:on16 全部 shift bps=1000000/bit_ns=1000/frame_ns=10000 且 start+frame=end",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:on16 自然字节 enqueue 序列含 0x05,0x00 且 shift 绑定 0x05",
+      "ok": true,
+      "detail": "[5, 0, 5, 0, 5, 0]"
+    },
+    {
+      "name": "动态:on16 首帧自然 SMR=0x4f/ESCR=0 逐位电平与独立规格一致",
+      "ok": true,
+      "detail": "{'levels': '0 0 0 0 0 0 1 0 1 1', 'level_bits': [0, 0, 0, 0, 0, 0, 1, 0, 1, 1], 'expect': None, 'op': 'shift', 'fifo': '1', 'byte': '0x05', 'smr': '0x4f', 'escr': '0x00', 'popped': '1', 'q_before': '2', 'q_after': '1', 'bps': '1000000', 'bit_ns': '1000', 'bits': '10', 'frame_ns': '10000', 'start_ns': '18028423', 'end_ns': '18038423'}"
+    },
+    {
+      "name": "动态:on16 invalid=0 且 underflow 行均为 popped=0/bits=0（不篡改队列）",
+      "ok": true,
+      "detail": "{'enqueue': 40, 'shift': 19, 'underflow': 0, 'flush': 81, 'invalid': 0}"
+    },
+    {
+      "name": "动态:on8 至少 2 次 shift 与 4 次 enqueue",
+      "ok": true,
+      "detail": "shifts=14 enq=40 lines=143"
+    },
+    {
+      "name": "动态:on8 enqueue/shift/flush 状态机重放 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:on8 全部 shift bps=500000/bit_ns=2000/frame_ns=20000 且 start+frame=end",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:on8 相对 on16 bit_ns/frame_ns 精确 2×（时钟反事实）",
+      "ok": true,
+      "detail": "({'levels': '0 0 0 0 0 0 1 0 1 1', 'level_bits': [0, 0, 0, 0, 0, 0, 1, 0, 1, 1], 'expect': None, 'op': 'shift', 'fifo': '1', 'byte': '0x05', 'smr': '0x4f', 'escr': '0x00', 'popped': '1', 'q_before': '2', 'q_after': '1', 'bps': '1000000', 'bit_ns': '1000', 'bits': '10', 'frame_ns': '10000', 'start_ns': '18028423', 'end_ns': '18038423'}, {'levels': '0 0 0 0 0 0 1 0 1 1', 'level_bits': [0, 0, 0, 0, 0, 0, 1, 0, 1, 1], 'expect': None, 'op': 'shift', 'fifo': '1', 'byte': '0x05', 'smr': '0x4f', 'escr': '0x00', 'popped': '1', 'q_before': '2', 'q_after': '1', 'bps': '500000', 'bit_ns': '2000', 'bits': '10', 'frame_ns': '20000', 'start_ns': '17931826', 'end_ns': '17951826'})"
+    },
+    {
+      "name": "动态:默认关组 0 条 TXFIFO-BIND 行（默认路径零改动）",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:默认关组同刺激仍出现 DUALFIFO tx-shift（正对照）",
+      "ok": true,
+      "detail": "6"
+    },
+    {
+      "name": "动态:未开 DUALFIFO 但设 TXFIFO_BIND=1 时 0 条 TXFIFO-BIND 行",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}
