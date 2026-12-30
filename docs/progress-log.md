@@ -1666,8 +1666,16 @@
 - **探针与回归**：`probe_r185_b_tick48_vec18_model.py` **9 PASS / 0 FAIL**（静态 4 + 动态 5；40 s×4 并发全 `phase=spi`/`error=None`，B 侧均不开 `D300_TIMER_TICK`/`D300_CF`）：默认关 0 banner/0 tick 且固件自然写 `0x1B` 被 `stw` 捕获（非恒真负对照）；开模型 `0x040A44` 采样打满 64（最早 step 191,531）、ISR `0x04047A` 写 `0x1A` 在采样窗内 999 个不同步数且首次应答后持续有 tick、客户机 64 位 tick 计数 `0x68000110..` 由固件 PC `0x040A5A`/`0x040A5C` 自然写入（截取窗口内 1990 笔）、`0x019EAA6` `cmd09` 于 step `5,409,810` 命中。HMP `system_reset` 后重新 `arm ctrl_lo=0x1B` 并从 `tick #1` 重新计数；`probe_reset_devices.py` **26/26 PASS**；`nikon_d300.c` `-Werror` 增量构建 0 警告。开发期首版宏曾把 `0x4E-0x48=6` 误写 `0x04`，被探针 D2–D4 拦截并修复，已在 S3 钉死 `0x06` 锚点。
 - **全代码审查修复**（详见 `results/analysis/code_review_r185_all.md`）：
   - 修复 `audit_boundaries.py` `_rel()` 在 Windows 跨盘 `--json` 路径抛 `ValueError` 退出非零；
-  - 补登 `D300_GDB_TIMEOUT`（中英）与 `GATE_LPT`/`GATE_LPT_ORDER`/`GATE_BASE_HASH` 文档：`audit_boundaries.py` `undocumented_device` 33→31（当前工作树余 31 个经逐项核对全为历史 R21–R41 探针旋钮）、`undocumented_tooling` 72→66（含并发 R184 未提交文档语料浮动；env_total=648、device_vars=277），跨盘 `--json` 实测 rc=0；
+  - 补登 `D300_GDB_TIMEOUT`（中英）与 `GATE_LPT`/`GATE_LPT_ORDER`/`GATE_BASE_HASH` 文档：`audit_boundaries.py` `undocumented_device` 33→32（当前工作树余 32 个经逐项核对全为历史 R21–R41 探针旋钮）、`undocumented_tooling` 72→65（含并发 R184 文档语料浮动；env_total=649、device_vars=277），跨盘 `--json` 实测 rc=0；
   - `gate_all.sh`：`GATE_CACHE` 基哈希补 `emu/*.py`（如 `fr_emu.py`）并改 `$cache_file.$$`+`mv -f` 原子写缓存（同命令二次调用实测命中 `CACHED PASS`）；`GATE_INNER_JOBS` shell 默认 `0`→`1` 对齐文档与 `gate_inner_pool.py`；删除 0 调用且注释过时的 `run_guard`；
   - `ui_gallery_pages.py:768` JS 正则 `\{`/`\w` 改为 Python 双反斜杠转义，消除全仓唯一 `SyntaxWarning` 且输出 JS 逐字符不变；
   - 本地工作树 `scripts/verify-remote.sh`、`dump_queues.sh`、`poke_run.sh` 的 CRLF 遗留恢复为 LF（HEAD blob 本就 LF，git blob 零 diff），全仓 130/130 `.sh` WSL `bash -n` 通过。
 - **边界与合规**：494 个非归档 `.py` `py_compile` 全过；C 危险函数扫描 0 命中；`audit_assertions.py` 350 个已提交探针 0 FAIL / 76 既有 WARN；KI#191 真机时机器件身份/频率与 P1 自然 A↔B IPC 仍 OPEN；底座含 g4b 诊断注入，不宣称自然打通；未跑全量 `gate_all.sh`。并发 R184 的 `target/fr` C/H 与探针由后续 Round 184 提交归档。
+
+## Round 186（2026-12-30，gate 优化包选择性合入）
+
+- **输入**：附件 `d300_gate_opt_bundle_a0d5531.zip`（`gate_all_a0d5531_opt.patch` + `HANDOFF.md`，基线 `a0d5531` / R174）。因当前基线已推进至含 R185/R184，逐项比对 `qemu-fr/tools/gate_all.sh` 后**未直接 `git apply`**，改为选择性移植。
+- **采纳 5 项**：`多上下文真实屏幕` 从串行尾组移入并行池（仅 `$HOME/d300work/ctx_*.raw/.json`，与 `fb*` 隔离、无端口/显示占用，保留 `GATE_REQUIRE_CTX`）；`GATE_INNER_JOBS>1` 且 `GATE_JOBS>1` 时 `OUTER_JOBS=ceil(GATE_JOBS/GATE_INNER_JOBS)` 折算外层并发；`_wait_slot` Bash ≥ 4.3 用 `wait -n` 即时补位（旧版回退 `sleep 0.1`）；`GATE_DIFF_FILTER=1` 命中 `.c`/`.h`/`gate_all.sh`/`gate_inner_pool.py`/`^emu/frbox/`/`^data/` 回退全量；`GATE_LPT_ORDER` 补 `固件升级负路径`。
+- **拒绝 3 项**：恢复 `run_guard` 全局 `qemu-system-fr` 进程数串行（与 R169/R170 自身 PGID/cmdline 检查并回并行池及 R185 删死代码冲突）、`fw_full` 挂 `flock`（与移除固定 socket 冲突和 `flock` 冲突）、`GATE_BASE_HASH` 缩窄（与用户要求缓存键纳入探针脚本冲突）。
+- **定向验证**：WSL Bash 5.2.37 与 Git Bash `bash -n` PASS；BASELINE `GATE_JOBS=12 GATE_INNER_JOBS=2 GATE_LPT=1` **5/5 PASS / 0 SKIP**（`多上下文真实屏幕` 119.0 s 在并行池执行、180 张 md5 互不相同，与 4 个显示维度同轮无冲突）；PARITY `SKIP_SLOW=1 GATE_DIFF_FILTER=1 GATE_CACHE=1` 首次 6 通过 + 2 `SKIP_SLOW`（0 条 `DIFF_FILTER` SKIP）、同命令复跑 6/6 `CACHED PASS`；`OUTER_JOBS` 折算 5/5、回退判断 8/8 纯函数复核通过。
+- **边界与合规**：仅改 `qemu-fr/tools/gate_all.sh` + 文档，未改 C/H/固件、未改 12 核、未跑全量 71 维 `gate_all.sh`；P1 自然 A↔B IPC 与 KI#191 状态不变。详见 [`r186_gate_opt_bundle_selective_adoption.md`](../results/analysis/r186_gate_opt_bundle_selective_adoption.md)。

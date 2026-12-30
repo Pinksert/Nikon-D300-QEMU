@@ -6,7 +6,7 @@
 
 | 路径 | 内容 | 当前数量（2026-12-30） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 340 篇（含本 README；专题报告 339 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 341 篇（含本 README；专题报告 340 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
 | `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r185_*` 子目录） | 239 个目录（磁盘口径，含少量未跟踪本地目录） |
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 339 篇报告，含本 README）
+## 主题索引（全部 340 篇报告，含本 README）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -705,3 +705,4 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r184_writer1_gate_bit1_44c90_audit.md](r184_writer1_gate_bit1_44c90_audit.md) | 14 PASS / 0 FAIL | P1 §1 writer1 三门并行审计（新增默认关 `fr-cpu.reglog-on-pc3`）：`[0x44C90]` bit1 无置位写者恒 0、`[0x3F3FE]` bit1 setter `0xAF376`/`0xAF76A` 本次 3/3 未触发使 `0xADEDE` 门失败、`0xADEE8` 全 0；writer1 自然阻塞分两层（`0xADEDE` 前门 + `0xADF36` 下游门）（P1 §1） |
 | [r185_b_tick48_vec18_model.md](r185_b_tick48_vec18_model.md) | 9 PASS / 0 FAIL | P1 §1 B 侧低页 `0x48..0x4F` 默认关周期事件源模型 `D300_B_TICK48`（固件写 `0x1B` 武装、ISR `0x1A` 应答不拆周期、写 `0` 停表、带复位）；勘误 R180 MMIO 应答与既有 `dev_tick18`/`tick-every` 遗漏；不开 `D300_TIMER_TICK`/`D300_CF` 即驱动 ISR/64 位 tick 计数/`cmd09`（周期为模型参数，KI#191 仍 OPEN，P1 §1） |
 | [code_review_r185_all.md](code_review_r185_all.md) | 审查报告（0 FAIL 基线保持） | Round 185 全代码静态与针对性审查：494 `.py` 编译 0 失败、130/130 `.sh` `bash -n`、C 危险函数 0 命中、`-Werror` 构建、`probe_reset_devices.py` 26/26 PASS；修复 `audit_boundaries.py` 跨盘 `--json` 崩溃、补登 `D300_GDB_TIMEOUT`/GATE 旋钮文档、加固 `GATE_CACHE`（`emu/*.py` 哈希+原子写入）等 |
+| [r186_gate_opt_bundle_selective_adoption.md](r186_gate_opt_bundle_selective_adoption.md) | 定向 5/5 + 6/6 + 5/5 + 8/8 | 对 `d300_gate_opt_bundle_a0d5531.zip`（R174 基线）逐项比对后选择性合入 5 项闸门优化（多上下文真实屏幕入并行池、OUTER_JOBS 折算、wait -n、GATE_DIFF_FILTER 回退、LPT_ORDER 补固件升级负路径），拒绝与后续决策冲突的 3 项回退（run_guard、fw_full flock、GATE_BASE_HASH 缩窄）；BASELINE 5/5、PARITY 缓存回放 6/6 CACHED PASS，未跑全量 gate |

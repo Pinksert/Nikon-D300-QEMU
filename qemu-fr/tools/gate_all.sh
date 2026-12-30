@@ -5,7 +5,7 @@
 #   SKIP_SLOW=1 bash tools/gate_all.sh        # 跳过 insn_diff/parity_mnem 慢项
 #   GATE_TIER_FILTER=SPEC,STUB bash tools/gate_all.sh  # 按档位过滤
 #   GATE_LPT=0 bash tools/gate_all.sh                  # 关闭并行池 LPT 重排（默认 1）
-#   GATE_INNER_JOBS=2 GATE_JOBS=8 bash tools/gate_all.sh  # 限制探针内层并发，避免过订阅
+#   GATE_INNER_JOBS=2 GATE_JOBS=8 bash tools/gate_all.sh  # 限制内层并发并按 ceil(JOBS/INNER) 折算外层并发，避免过订阅
 #   GATE_FAIL_FAST=1 bash tools/gate_all.sh            # 首个失败后不再启动新维度
 #   GATE_CACHE=1 bash tools/gate_all.sh                # 按 QEMU+固件+tools脚本+Oracle+D300_*环境+命令哈希缓存 PASS
 #   GATE_DIFF_FILTER=1 bash tools/gate_all.sh          # 仅跑涉及 git diff 变更文件的维度
@@ -42,9 +42,15 @@ GATE_FAIL_FAST="${GATE_FAIL_FAST:-0}"
 GATE_CACHE="${GATE_CACHE:-0}"
 GATE_DIFF_FILTER="${GATE_DIFF_FILTER:-0}"
 # 来自 GATE_JOBS=$(nproc) 实测 Top 10（降序）；仅用于并行池启动顺序，不影响总账打印顺序
-GATE_LPT_ORDER="${GATE_LPT_ORDER:-按键导航阻塞溯源,物理按键菜单导航,多上下文真实屏幕,Spansion升级故障/掉电注入,升级故障/掉电注入,Spansion升级(ac50),0x17AC50自然入口(vec25),屏261回调自然入口,物理按键输入线,显示/DMA延迟+辅助通道}"
+GATE_LPT_ORDER="${GATE_LPT_ORDER:-按键导航阻塞溯源,物理按键菜单导航,多上下文真实屏幕,Spansion升级故障/掉电注入,升级故障/掉电注入,Spansion升级(ac50),0x17AC50自然入口(vec25),屏261回调自然入口,物理按键输入线,固件升级负路径,显示/DMA延迟+辅助通道}"
+OUTER_JOBS="$GATE_JOBS"
 if [ "$GATE_INNER_JOBS" -gt 0 ]; then
     export GATE_INNER_JOBS
+    # 内层并发 >1 时按 ceil(GATE_JOBS / GATE_INNER_JOBS) 折算外层并发，防止 12 核过订阅
+    if [ "$GATE_INNER_JOBS" -gt 1 ] && [ "$GATE_JOBS" -gt 1 ]; then
+        OUTER_JOBS=$(( (GATE_JOBS + GATE_INNER_JOBS - 1) / GATE_INNER_JOBS ))
+        [ "$OUTER_JOBS" -lt 1 ] && OUTER_JOBS=1
+    fi
 fi
 CACHE_DIR="${GATE_CACHE_DIR:-${TMPDIR:-/tmp}/d300_gate_cache}"
 GATE_BASE_HASH=""
@@ -73,6 +79,10 @@ fi
 DIFF_NAMES=""
 if [ "$GATE_DIFF_FILTER" = "1" ]; then
     DIFF_NAMES=$(git diff --name-only HEAD 2>/dev/null || true)
+    # 底层 C/H、调度脚本、固件或 Oracle 改动不会匹配维度脚本名：回退全量，避免误跳过全部维度
+    if printf '%s\n' "$DIFF_NAMES" | grep -qE '(\.c$|\.h$|gate_all\.sh$|gate_inner_pool\.py$|^emu/frbox/|^data/)'; then
+        DIFF_NAMES=""
+    fi
 fi
 
 TOTAL=0
@@ -267,7 +277,7 @@ flush_deferred() {
     DEFERRED_IDX=()
 }
 _wait_slot() {
-    while [ "${#JOB_PIDS[@]}" -ge "$GATE_JOBS" ]; do
+    while [ "${#JOB_PIDS[@]}" -ge "$OUTER_JOBS" ]; do
         local next_pids=()
         for pid in "${JOB_PIDS[@]}"; do
             if kill -0 "$pid" 2>/dev/null; then
@@ -277,8 +287,13 @@ _wait_slot() {
             fi
         done
         JOB_PIDS=("${next_pids[@]}")
-        if [ "${#JOB_PIDS[@]}" -ge "$GATE_JOBS" ]; then
-            sleep 0.1
+        if [ "${#JOB_PIDS[@]}" -ge "$OUTER_JOBS" ]; then
+            # Bash >= 4.3 用 wait -n 在任一子进程退出时立即补位；旧版回退轮询
+            if [ "${BASH_VERSINFO[0]:-0}" -gt 4 ] || { [ "${BASH_VERSINFO[0]:-0}" -eq 4 ] && [ "${BASH_VERSINFO[1]:-0}" -ge 3 ]; }; then
+                wait -n 2>/dev/null || true
+            else
+                sleep 0.1
+            fi
         fi
     done
 }
@@ -402,6 +417,15 @@ run "恒真断言审计"     python3 tools/audit_assertions.py
 run "恒真断言审计自测" python3 tools/audit_assertions_selftest.py
 run "夹具边界清点"     python3 tools/audit_boundaries.py
 
+# 多上下文真实屏幕仅读写 $HOME/d300work/ctx_*.raw/.json（与 fb* 标签隔离、无端口/显示占用），可入并行池
+if tier_allowed "BASELINE"; then
+    if [ "${GATE_REQUIRE_CTX:-0}" = "1" ] || compgen -G "$HOME/d300work/ctx_*.raw" >/dev/null 2>&1; then
+        TIER=BASELINE run "多上下文真实屏幕" bash --norc --noprofile "$PWD/tools/probe_ui_ctx.sh"
+    else
+        skip "多上下文真实屏幕" "缺少 \$HOME/d300work/ctx_*.raw 夹具；设 GATE_REQUIRE_CTX=1 强制执行"
+    fi
+fi
+
 # ---- 串行尾组（可能涉及端口/显示/双机桥接）----
 start_parallel_pool
 for pid in "${JOB_PIDS[@]:-}"; do
@@ -413,13 +437,6 @@ flush_deferred
 TIER=STUB run_serial "A/B 双 CPU 桥接" python3 tools/d300_ab_bridge.py --smoke-secs 1.2
 TIER=BASELINE run_serial "帧缓冲镜像显示"   bash --norc --noprofile "$PWD/tools/probe_vram_window.sh"
 TIER=BASELINE run_serial "VNC 真实画面"     bash --norc --noprofile "$PWD/tools/probe_vram_vnc.sh"
-if tier_allowed "BASELINE"; then
-    if [ "${GATE_REQUIRE_CTX:-0}" = "1" ] || compgen -G "$HOME/d300work/ctx_*.raw" >/dev/null 2>&1; then
-        TIER=BASELINE run_serial "多上下文真实屏幕" bash --norc --noprofile "$PWD/tools/probe_ui_ctx.sh"
-    else
-        skip "多上下文真实屏幕" "缺少 \$HOME/d300work/ctx_*.raw 夹具；设 GATE_REQUIRE_CTX=1 强制执行"
-    fi
-fi
 run_serial "实时操作事件"     python3 tools/live_op_selftest.py --port 0
 run_serial "可操作界面"       python3 tools/live_ui_selftest.py
 run_serial "相机 HUD 与复位"   python3 tools/test_d300_cam_qmp.py

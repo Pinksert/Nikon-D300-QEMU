@@ -339,5 +339,13 @@ bash tools/parity_boot.sh
 | 变量 | 默认值 | 作用 |
 | --- | --- | --- |
 | `GATE_LPT` | `1` | 并行池（`GATE_JOBS > 1`）下按 `GATE_LPT_ORDER` 将已知慢维度提前优先派发（LPT 启发式，减少尾部拖尾）；`GATE_LPT=0` 恢复原 `JOBS` 列表顺序 |
-| `GATE_LPT_ORDER` | 内置 10 个慢维度逗号分隔名 | 自定义 LPT 优先派发顺序（逗号分隔的维度名称子串），未列出的维度排在后面按原顺序运行 |
-| `GATE_BASE_HASH` | 空（脚本内部自动计算） | `GATE_CACHE=1` 时的共享基础哈希种子：正常由脚本根据 QEMU 二进制、`data/*.bin`、全部 `tools/*.py`/`*.sh`、`emu/frbox/*.py` 与排序后的 `D300_*` 环境变量计算；仅在外部预计算缓存键时显式覆盖（覆盖后脚本内自动哈希逻辑不执行，属高级调试入口） |
+| `GATE_LPT_ORDER` | 内置 11 个慢维度逗号分隔名（含 `固件升级负路径`） | 自定义 LPT 优先派发顺序（逗号分隔的维度名称子串），未列出的维度排在后面按原顺序运行 |
+| `GATE_BASE_HASH` | 空（脚本内部自动计算） | `GATE_CACHE=1` 时的共享基础哈希种子：正常由脚本根据 QEMU 二进制、`data/*.bin`、全部 `tools/*.py`/`*.sh`、`emu/*.py`、`emu/frbox/*.py` 与排序后的 `D300_*` 环境变量计算；仅在外部预计算缓存键时显式覆盖（覆盖后脚本内自动哈希逻辑不执行，属高级调试入口） |
+
+R186（附件 `d300_gate_opt_bundle_a0d5531.zip` 选择性合入）补充行为：
+
+- 内层并发折算：当 `GATE_INNER_JOBS>1` 且 `GATE_JOBS>1` 时，外层并发上限 `OUTER_JOBS=ceil(GATE_JOBS/GATE_INNER_JOBS)`，避免 12 核下按键三探针内层池与外层池相乘过订阅；`GATE_JOBS=1` 或 `GATE_INNER_JOBS<=1` 行为不变。
+- 补位等待：`_wait_slot` 在 Bash ≥ 4.3 下使用 `wait -n` 于子进程退出时立即补位，旧版自动回退 `sleep 0.1` 轮询。
+- `GATE_DIFF_FILTER=1` 回退：`git diff --name-only HEAD` 命中 `.c`/`.h`/`gate_all.sh`/`gate_inner_pool.py`/`^emu/frbox/`/`^data/` 时清空 `DIFF_NAMES` 回退全量执行，避免底层改动匹配不到维度脚本名而误跳过全部维度。
+- `多上下文真实屏幕`（`probe_ui_ctx.sh`）由串行尾组移入并行池：仅读写 `$HOME/d300work/ctx_<name>.raw/.json`，与 `fb*` 标签隔离且 `-display none -serial none -monitor none`，无端口/显示冲突；仍保留 `GATE_REQUIRE_CTX`/夹具存在检查。
+- 拒绝旧补丁的三项回退：恢复 `run_guard` 全局进程数串行、为 `fw_full` 重新挂 `flock`、缩窄 `GATE_BASE_HASH` 不再覆盖全部探针脚本（见 [`r186_gate_opt_bundle_selective_adoption.md`](../../results/analysis/r186_gate_opt_bundle_selective_adoption.md)）。

@@ -16,7 +16,7 @@
 | C 危险函数扫描 | `qemu-fr/hw/fr/` 与 `qemu-fr/target/fr/` 下 `strcpy/strcat/sprintf/vsprintf/gets/scanf/sscanf/system/popen/mktemp/tmpnam` 全词匹配 | **0 处命中**（注：属模式扫描，非逐行形式化内存证明） |
 | `-Werror` 增量编译 | QEMU 源码构建 `ninja ... qemu-system-fr`（项目默认 `-Werror` + `-Wsign-compare` + `-Wdeclaration-after-statement`） | 新模型改动后 **0 error / 0 warning 通过** |
 | `audit_assertions.py` | 全部 `qemu-fr/tools/*.py`（磁盘 **350** 个：349 本轮提交后已跟踪 + 1 个并发未提交 R184 探针） | **0 FAIL / 76 既有 W1 WARN** |
-| `audit_boundaries.py` | env/stub 入口与文档语料交叉核对 | 审查时 `undocumented_device=33`（含本轮早先漏登的 `D300_GDB_TIMEOUT`）、`undocumented_tooling=72`；修复后当前工作树 **`undocumented_device=31`（逐项核对全部为历史 R21–R41 探针 `_WORK`/`_KEEP`/`_DURATION` 类变量）、`undocumented_tooling=66`**（该脚本语料含 `results/analysis` 子串匹配，本报告枚举历史变量名与并发 R184 未提交文档会各影响计数浮动 1–3，非新增旋钮）；跨盘 `--json` 崩溃 bug 修复（P2-1） |
+| `audit_boundaries.py` | env/stub 入口与文档语料交叉核对 | 审查时 `undocumented_device=33`（含本轮早先漏登的 `D300_GDB_TIMEOUT`）、`undocumented_tooling=72`；修复后当前工作树 **`undocumented_device=32`（逐项核对全部为历史 R21–R41 探针 `_WORK`/`_KEEP`/`_DURATION` 类变量）、`undocumented_tooling=65`**（该脚本语料含 `results/analysis` 子串匹配，本报告枚举历史变量名与并发 R184 未提交文档会各影响计数浮动 1–3，非新增旋钮）；跨盘 `--json` 崩溃 bug 修复（P2-1） |
 | `probe_reset_devices.py` | 设备复位清理回归（指向新编译二进制） | **26/26 PASS** |
 | R185 定向模型探针 | `probe_r185_b_tick48_vec18_model.py`（默认关/模型开/计数器/应答/cmd09） | **9 PASS / 0 FAIL**；另实测 `system_reset` 后重新 `arm` 且 tick 计数从 `#1` 重启 |
 
@@ -73,9 +73,9 @@
   `GATE_LPT`/`GATE_LPT_ORDER`/`GATE_BASE_HASH` 被代码读取但未进文档语料。
 - 修复：`D300_GDB_TIMEOUT` 与全部 5 个 `D300_B_TICK48*` 旋钮写入
   `qemu-fr/docs/device-env-vars.md` 和 `device-env-vars.en.md`；3 个 `GATE_*` 变量写入
-  `qemu-fr/docs/gate-and-boot-stub.md`。实测 `undocumented_device` **33→31**（剩余 31 个全部
+  `qemu-fr/docs/gate-and-boot-stub.md`。实测 `undocumented_device` **33→32**（剩余 32 个全部
   是 `D300_R21_*`..`D300_R41_*` 历史探针 `_WORK`/`_KEEP`/`_DURATION` 等工作目录/窗口保留旋钮，
-  属既有技术债而非本轮新增）、`undocumented_tooling` **72→66**（含并发 R184 文档语料浮动）。
+  属既有技术债而非本轮新增）、`undocumented_tooling` **72→65**（含并发 R184 文档语料浮动）。
 
 ### P3（低：一致性、转义、行尾与死代码）
 
@@ -121,8 +121,8 @@
 
 ## 4. 仍未闭环的存量债与边界（如实列出，不冒充已修）
 
-1. **历史未文档化探针旋钮 31 个（当前工作树实测）**：`D300_R21`–`D300_R41` 的 `_WORK`/`_KEEP`/
-   `_DURATION`/`_TRACE_LIMIT`/`_NO_LIVE` 等（`undocumented_device=31`，逐项列出核对）。均为历史探针本地工作目录/
+1. **历史未文档化探针旋钮 32 个（当前工作树实测）**：`D300_R21`–`D300_R41` 的 `_WORK`/`_KEEP`/
+   `_DURATION`/`_TRACE_LIMIT`/`_NO_LIVE` 等（`undocumented_device=32`，逐项列出核对）。均为历史探针本地工作目录/
    调试保留开关，建议后续统一在文档中归为一行工具旋钮说明或补 `SH_LOCAL_IGNORE` 规则，不在本轮
    为消计数而批量改探针行为。
 2. **`audit_assertions.py` 的 76 条 W1 WARN**：全部是历史探针中 `except Exception:` 仅 `pass` 的
@@ -145,7 +145,7 @@
 
 - `bash -n`：130/130 `.sh` PASS；`nikon_d300.c` 增量 `-Werror` 构建 PASS。
 - `audit_assertions.py`：0 FAIL / 76 既有 WARN。
-- `audit_boundaries.py`：当前工作树 `undocumented_device=31`（全部历史 R21–R41）、`undocumented_tooling=66`；跨盘 `--json`（C: 目标 vs D: 仓库）实测退出码 0、无 `ValueError`。
+- `audit_boundaries.py`：当前工作树 `undocumented_device=32`（全部历史 R21–R41）、`undocumented_tooling=65`；跨盘 `--json`（C: 目标 vs D: 仓库）实测退出码 0、无 `ValueError`。
 - `check_upload_rules.py --mode normal` 与提交后 `--mode head` 均 PASS（提交时同步更新 `README.md`，
   全部提交文件无本地主机绝对路径）。
 - 未跑全量 `gate_all.sh`（审查中曾因准备缓存冒烟命令漏加过滤而误启动一次 `GATE_JOBS=2` 进程，
