@@ -1,0 +1,23 @@
+# Round 181：同运行双 PC 采样闭合 `flag6 0x80` 清除→重武装顺序（P1 §1）
+
+- **选点**：承接 R176 遗留的“`0xAC942` 清除后 `0xAA160` 重武装脉冲同运行先后关系”和 R177/R178 的 flag6 模式字 `0x45C90` 单运行取证；本轮新增默认关可复用的第二寄存器采样 PC 属性 `fr-cpu.reglog-on-pc2`，在**同一运行同一日志**同时采样清除点 `0xAC942` 与重武装点 `0xAA160`，并核对保留掩码写和脉冲序列。
+- **代码改动（默认关，默认路径零改动）**：
+  - `qemu-fr/target/fr/cpu.h`：在 `reglog_on_pc` 后新增 `uint32_t reglog_on_pc2`。
+  - `qemu-fr/target/fr/cpu.c`：新增 `DEFINE_PROP_UINT32("reglog-on-pc2", FRCPU, env.reglog_on_pc2, 0)`，默认 0。
+  - `qemu-fr/target/fr/translate.c`：与 `reglog_on_pc` 同形，命中 `reglog_on_pc2` 时调用 `gen_helper_fr_reglog`；默认 0 时翻译期不生成额外 TCG 指令。
+  - `qemu-fr/target/fr/helper.c`：门控注释同步为 `reglog-on-pc / reglog-on-pc2`。
+  - 文档同步：`qemu-fr/docs/realos-dispatch.md` §52.1（`reglog-on-pc / reglog-on-pc2 / reglog-max`）与 `qemu-fr/docs/code-review-handover.md` 历史注记（`reglog-on-pc2` 已在 Round 181 新增）。
+- **探针/产物**：`qemu-fr/tools/probe_r181_flag6_80_same_run_rearm.py` **11 PASS / 0 FAIL**（静态 3 + 动态 7 + 汇总 1）；工件 `results/analysis/artifacts/r181_flag6_80_same_run_rearm/r181_flag6_80_same_run_rearm.json`。
+- **静态与纯函数**：
+  - S1：C 字段、默认 0 属性、翻译钩子（`reglog_on_pc2` 恰 1 处，`gen_helper_fr_reglog` 共 2 处）与注释锚点齐全。
+  - S2：两份 QEMU 文档已同步 `reglog-on-pc2`。
+  - S3：独立 Python 重放保留掩码语义 `clr_flg(flg, mask) = flg & mask`（样例 `(0x1300,0xFFFFFF7F)→0x1300`、`(0x1380,0xFFFFFF7F)→0x1300`、`(0x1300,0xDF)→0x0`）与实测脉冲 `0→0x1000→0→0x1300→0→0x200→0x280→0x1280`；反事实按旧“按 mask 1 位清除”得 `0x1380 & ~0xFFFFFF7F = 0x80 ≠ 0x1300`。
+- **动态同运行双 PC 采样（60 s × 4，并发 4，全 `phase=spi`/`error=None`，`b_count≥700`）**：
+  - 4/4 同一日志同时出现 `0xAC942`（`r4=6/r5=0xFFFFFF7F/r12=0xFFFFFFD1`）与 `0xAA160`（`r4=6/r5=0x80/r12=0xFFFFFFD0`）各 1 次；4/4 中 `0xAC942` 均先于 `0xAA160`，步差 `[652010, 1069214, 133147, 165071]`（均 `0<Δ≤3,000,000`）。
+  - `0xAC942` 后 ≤1000 步见内核 `0xFEDD6` 写 `0x1300→0x1300`（保留掩码只清 bit7，bit7 已为 0 故值不变），随后 `0xFEEA4` 写 `0x1300→0x0`；此前均有 `0xFED42 0→0x200→0x300→0x1300` 预置序列。
+  - `0xAA160` 后 ≤1000 步见内核 `0xFED42` 写 `0x200→0x280`（bit7 0→1 重武装）；从上次清零到该写之间无其它 `0x80` 置位写；重武装后 ≤1000 步再见 `0x280→0x1280`，运行末 flag6 位模式仍含 `0x80`；开机 <100k 步见 `0→0x1000` 与 `0xFEE48 0x1000→0x0`。
+- **反事实与默认关**：
+  - 非恒真反事实：仅挂 `reglog-on-pc=0xAC942`、不设 `reglog-on-pc2` 的 60 s 运行采样到 `0xAC942` 1 次、`0xAA160` 0 次；同运行 `stw` 仍独立记录 `0x200→0x280` 重武装写，证明第二 PC 钩子及命中判定非恒真。
+  - 默认关：5 s 无 reglog/stw 全局属性运行 `FR: REG` 0 条、`FR-STW` 0 条，`error=None`。
+- **快速验证**：`bash qemu-fr/tools/wsl_build.sh`（`-Werror`）PASS；`d300_ab_bridge.py --spi-selftest` **30/30 PASS**；`--spi-duplex` 默认路径 **PASS**；`probe_acpu_uarts.py` **7/7 PASS**；`audit_assertions.py qemu-fr/tools` **0 FAIL / 76 WARN**；`audit_boundaries.py` PASS；`check_upload_rules.py` PASS（提交前 `normal`、提交后 `head`）。未跑全量 `gate_all.sh`。
+- **结论与边界**：同一运行内 `flag6 0x80` 清除→重武装顺序在 4/4 运行稳定为 `0xAC942 → 0xAA160`，且内核写点与 R177/R178 单运行 `stw` 取证一致；新增 `reglog-on-pc2` 为后续双 PC 同运行对照提供默认关诊断能力。底座含 g4b 诊断参数（默认关），非自然双固件打通；`flag7 0x2000` 自然硬件源 / 安装后 UART1 RX 后续字节自然源仍按 R178 口径保持开放。

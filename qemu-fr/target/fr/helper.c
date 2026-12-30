@@ -1669,7 +1669,7 @@ void HELPER(fr_live_cmd)(CPUArchState *env, uint32_t pc)
 }
 
 /*
- * 寄存器采样（reglog-on-pc 门控，默认关）。
+ * 寄存器采样（reglog-on-pc / reglog-on-pc2 门控，默认关）。
  *
  * 打 r0..r7 与 ps。README 里那句"`-d cpu` 的 PC= 行会滞后一块"在寄存器上
  * 同样成立，读 ISR 的操作数时非常容易看错（§52 的 lduh/sth 就是这么踩的）。

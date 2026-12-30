@@ -1620,3 +1620,13 @@
 - **动态（40 s × 4，并发 4，全 `phase=spi`/`error=None`，`b_count=356–408`）**：无 `D300_TIMER_TICK` 时 `0x040A44` 与 `0x019EAA6` 均 0 命中；开 tick 后 `0x040A44` 命中多次（最早 step 140,322）、`0x019EAA6` 发 cmd09 命中（step 5,952,771）。
 - **结论/边界**：B 固件 ICR08 配置与 ISR/软件 tick 逻辑完整，“B 内核 tick → cmd 0x09”的自然源缺口在 QEMU B 模型硬件定时器（仅默认关诊断 tick 合成），属模型缺口；下一步需一手 FR60 低页定时器寄存器依据，禁止臆断外设。仍开放安装后 UART1 RX 后续字节自然源（R178）、writer1 `0xADEE8`/`0xADFC2`、Task6 `0xA7FC6` 唤醒源；底座含 g4b 诊断与合成 tick，非自然打通，未改 C/H/默认 env，未跑全量 `gate_all.sh`。
 - **快速验证**：`audit_assertions.py qemu-fr/tools` PASS（346 探针文件 / 345 已提交 / 76 WARN）；`audit_boundaries.py` env_total=643/device_vars=272/undocumented_device=33；`check_upload_rules.py --mode normal/head` PASS。
+
+
+## Round 181（2026-12-30，P1 §1）：同运行双 PC 采样闭合 `flag6 0x80` 清除→重武装顺序
+
+- **选点**：承接 R176 遗留的同运行脉冲先后关系，并与 R177/R178 的 flag6 模式字 `0x45C90` 单运行取证互证；新增默认关双 PC 寄存器采样能力。
+- **代码/文档**：`qemu-fr/target/fr/cpu.h` 增 `reglog_on_pc2` 字段；`cpu.c` 增默认 0 属性 `reglog-on-pc2`；`translate.c` 增同形第二钩子（默认 0 不生成额外 TCG）；`helper.c` 注释同步；`realos-dispatch.md` §52.1 与 `code-review-handover.md`、§100 注记同步 Round 181。
+- **探针/产物**：`qemu-fr/tools/probe_r181_flag6_80_same_run_rearm.py` **11 PASS / 0 FAIL**（静态 3 + 动态 7 + 汇总 1），工件 `results/analysis/artifacts/r181_flag6_80_same_run_rearm/r181_flag6_80_same_run_rearm.json`，报告 [`r181_flag6_80_same_run_rearm.md`](../results/analysis/r181_flag6_80_same_run_rearm.md)。
+- **动态（60 s × 4，并发 4，全 `phase=spi`/`error=None`，`b_count≥700`）**：4/4 同日志同时见 `0xAC942`/`0xAA160` 各 1 次，`0xAC942` 均先于 `0xAA160`（Δ `[652010,1069214,133147,165071]`）；`0xAC942` 后 ≤1000 步 `0xFEDD6 0x1300→0x1300`、`0xFEEA4 0x1300→0x0`；`0xAA160` 后 ≤1000 步 `0xFED42 0x200→0x280`（bit7 重武装）→`0x280→0x1280`，运行末仍含 `0x80`。反事实仅挂 `reglog-on-pc=0xAC942` 时 `0xAC942` 1 次、`0xAA160` 0 次而 `stw` 仍记重武装；默认关 5 s `FR: REG`/`FR-STW` 0 条。
+- **结论/边界**：同运行清除→重武装顺序 4/4 稳定，`0xAC942`/`0xAA160` 命中值及内核写序列与 R177/R178 单运行 `stw` 互证；`reglog-on-pc2` 为后续双 PC 对照提供默认关诊断属性。底座含 g4b 诊断，非自然打通；安装后 UART1 RX 后续字节自然源与 `flag7 0x2000` 自然硬件源仍按 R178 开放。
+- **快速验证**：`wsl_build.sh`（`-Werror`）PASS；`--spi-selftest` 30/30 PASS；`--spi-duplex` PASS；`probe_acpu_uarts.py` 7/7 PASS；`audit_assertions.py` 346 探针文件 / 346 已提交 / 0 FAIL / 76 WARN；`audit_boundaries.py` env_total=643/device_vars=272/undocumented_device=33；`check_upload_rules.py --mode normal/head` PASS。

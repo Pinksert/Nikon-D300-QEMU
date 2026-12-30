@@ -3788,13 +3788,15 @@ ISR 自己会 `set_flg(6, 0x10000)`，7 条任务就都醒了 —— 这是目�
 一次能解 7 条任务）。这一节把它做成了设备、试了三种办法，**没跑通**，但过程里
 有两个值得留下的东西。
 
-### 52.1 新探针 `reglog-on-pc` / `reglog-max`（默认关）
+### 52.1 新探针 `reglog-on-pc` / `reglog-on-pc2` / `reglog-max`（默认关）
 
 `-d cpu` 的寄存器组在 TB 边界上有"滞后一块"的问题（PC 行与 r 行不配对），读 ISR
 的操作数时非常容易看错。新探针在指定 PC 上直接打 r0..r7 + ps：
 
 ```bash
 -global fr-cpu.reglog-on-pc=0x1a5440 -global fr-cpu.reglog-max=3
+
+Round 181 增补 `reglog-on-pc2`（默认 0 关）：同一运行可同时采样两个关键 PC（如 `0xAC942` 清除点与 `0xAA160` 重武装点），两钩子共用 `reglog-max` 计数与 `FR: REG` 输出格式。
 ```
 
 ```
@@ -7985,6 +7987,8 @@ if ((env->irq_lvl[v] & 0x1F) >= ilm) continue;   /* 数值越小优先级越高 
 2. 写点是 **4 个**不是 3 个，漏的是 **`0x15D52A`**（`0x15D432` 尾部，写 0）。
 
 ## 100. 一批实验是假阴性：`reglog-on-pc2` 这个属性根本不存在
+
+> Round 181 更正：`reglog-on-pc2` 已作为默认关属性新增（与 `reglog-on-pc` 共用 `reglog-max` 与 `FR: REG` 输出，无需 `reglog-max2`）；下文保留为历史事故记录。
 
 ### 100.1 事故
 

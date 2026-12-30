@@ -382,7 +382,7 @@ hw/fr 里**没有一个设备调 `fr_eit`**，全部走 `fr_request_irq`
 
 ### 4.5 "探针报 0"已经出了四次事故
 
-历史记录：`reglog-on-pc2` 属性不存在、`reglog` 缺 `-d unimp`、
+历史记录：`reglog-on-pc2` 属性曾不存在（Round 181 已新增）、`reglog` 缺 `-d unimp`、
 `d300_watch` 的 `valid.max_access_size=1` 静默丢弃 2/4 字节访问、
 本次的 A4（事件白投但日志照打）。
 **凡是"探针说没有"的结论，先确认探针本身是对的，再下结论。**
