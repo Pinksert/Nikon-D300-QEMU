@@ -12,7 +12,7 @@
 | `flag6 0x1000` 立即数写者 | 全镜像 `set_flg(6,0x1000)`（svc `-48`，r4=6/r5=0x1000）恰 **4 处**：`0x08144E`（Task1 宿主 `0x081404`）、`0x0AA1EA`（`0x0A9D6A`）、`0x0AC4EA`/`0x0AC51A`（`0x0AC2E2` 内两处）；34 处 svc `-48` flgid=6 站点中仅此 4 处 `pattern & 0x1000 ≠ 0` |
 | 动态自然生产者 | `0x08144E` 开机 ~4.2e4 步命中 1 次；`0x0AA1EA` ~3.191e9 步命中 2 次（`[0x3F40C]=0x28`）；`0x0AC4EA`/`0x0AC51A` 在 60 s 底座下均 **0 命中**（`[0x3F03C]` 仅开机 0→0），**非本链自然生产者** |
 | `0xAC930` 调用者 | 全镜像无直接 `call`，仅 Task4 两处间接调用：`0x8C500/0x8C504`（`0x8C562 wai_flg(6,0x80,2)` 前）与 `0x8C586/0x8C58A`（等待后），均门于 `btstl #4`（`0x8C4FC`/`0x8C582`） |
-| 门控链 | `0xAC930` 入口 `0xAC942 clr_flg(6,0xFFFFFF7F)` 清 flag6 除 bit7 外全部位（含 bit12，唯一站点）；按 `[0x3FF5F]==0x32` 走 `0xAC960 wai_flg(6,0x1000,3)`，否则检查 `[0x3FAF1].bit1`/`[0x3FAF0].bit2`/`[0x3F7A1].bit8` 并汇入 `0xAC996 pol_flg(6,0x1000,3)` → `0xAC99E cmp #0,r4` → `0xAC9A0 bne:d` → `0xAC9A2/0xAC9AA sta_tsk(7,0x24)` |
+| 门控链 | `0xAC930` 入口 `0xAC942 clr_flg(6,0xFFFFFF7F)` 清 flag6 除 bit7 外全部位（含 bit12，唯一站点）；按 `[0x3FF5F]==0x32` 走 `0xAC960 wai_flg(6,0x1000,3)`，否则按 `btsth` 高半字节掩码检查 `[0x3FAF1]&0x10`/`[0x3FAF0]&0x20`/`[0x3F7A1]&0x80` 并汇入 `0xAC996 pol_flg(6,0x1000,3)`（**R175 纠正本处旧位号解读与放行方向**：`[0x3F7A1]&0x80==0` 才进入 `pol_flg`） → `0xAC99E cmp #0,r4` → `0xAC9A0 bne:d` → `0xAC9A2/0xAC9AA sta_tsk(7,0x24)` |
 
 **核心结论**：`flag6 0x1000` 的自然置位源为 Task1 宿主开机点 `0x08144E` 与 Task7 侧
 `0x0AA1EA`；Task4 两次调用 `0xAC930` 清掉 bit12（保留 bit7=`0x80`，故不破坏
@@ -67,7 +67,7 @@ R173 已置的 `flag6 0x80`）后再经 `0xAC996 pol_flg` 判定是否重新武�
   但底座含 `setflg-on-pc=0x81720` 与 `inject-on-pc=0x0ADEB6`，**不是自然双固件打通**。
 - **仍开放**：`flag6 0x80` 在 ~3.16e9→~2.94e10 步长窗的持久性/再武装（本轮确认
   `0xAC942 clr_flg(6,0xFFFFFF7F)` 保留 bit7，但尚无 stw 逐次追踪）；
-  `[0x3FAF1]/[0x3FAF0]/[0x3F7A1]` 三个门控字节的自然硬件源；
+  `[0x3FAF1]/[0x3FAF0]/[0x3F7A1]` 三个门控字节（R175 已证在底座下恒 0、非硬件锁存）；
   Task4 `0x8C562` 所需 `flag7 0x2000` 的自然硬件等价源（当前仅 R159 延迟 UART1 注入可达）；
   B 侧 vec `0x18` 自然 tick 源、writer1 `0xADEE8`/`0xADFC2`、Task6 `0xA7FC6` 唤醒源。
 - **已排除假设**：本轮排除“`flag6 0x1000` 无立即数生产者”以及“`0xAC930` 仅调用一次 /
