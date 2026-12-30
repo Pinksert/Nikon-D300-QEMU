@@ -1588,8 +1588,17 @@
 ## Round 176（2026-12-30，P1 §1）：`clr_flg` 保留掩码语义纠正与 `flag6 0x80` 清除/重武装脉冲
 
 - **选点**：承接 R173–R175 的 `flag6 0x80` 持久性缺口，核对 QEMU `d300_itron_flg.c` 的 `clr_flg` 语义并统计全镜像 `flag6` 位 0x80/0x1000 的置位与清除站点。
-- **静态取证**：`d300_itron_flg_clr` 为 `flg & clrptn`（保留掩码，1 保留/0 清除），`d300_itron_flg_set` 为 `flg | setptn`；纠正 R174/R175 与 `KNOWN_ISSUES.md` 此前“`0xAC942` 清 bit12 保留 bit7”的反向表述——`0xAC942 clr_flg(6,0xFFFFFF7F)` **清除 `flag6 0x80`（bit7）、保留 bit12=`0x1000`**，且为全镜像唯一 `0x80` 清除点。全镜像 `0x80` 置位 2 处（`0xAA160`/`0xAC476`）/清除 1 处（`0xAC942`）；`0x1000` 置位 4 处（R174）/清除 3 处（`0x088962`/`0x08A8B6` mask `0xDF`、`0x0AB1F2` mask `0xFE`）。
+- **静态取证**：`d300_itron_flg_clr` 为 `flg & clrptn`（保留掩码，1 保留/0 清除），`d300_itron_flg_set` 为 `flg | setptn`；纠正 R174/R175 与 `KNOWN_ISSUES.md` 此前“`0xAC942` 清 bit12 保留 bit7”的反向表述——`0xAC942 clr_flg(6,0xFFFFFF7F)` **清除 `flag6 0x80`（bit7）、保留 bit12=`0x1000`**，且为全镜像 `clr_flg` 服务中唯一 `0x80` 清除点（R177 补充 TA_CLR 整体清零路径）。全镜像 `0x80` 置位 2 处（`0xAA160`/`0xAC476`）/清除 1 处（`0xAC942`）；`0x1000` 置位 4 处（R174）/清除 3 处（`0x088962`/`0x08A8B6` mask `0xDF`、`0x0AB1F2` mask `0xFE`）。
 - **探针/产物**：`qemu-fr/tools/probe_r176_flag6_80_clear_rearm_pulse.py` **10 PASS / 0 FAIL**（静态 4 + 动态 5 + 汇总 1），工件 `results/analysis/artifacts/r176_flag6_80_clear_rearm_pulse/r176_flag6_80_clear_rearm_pulse.json`，报告 [`r176_flag6_80_clear_rearm_pulse.md`](../results/analysis/r176_flag6_80_clear_rearm_pulse.md)。
 - **动态（R173–R175 底座 60 s × 8，并发 4，全 `phase=spi`/`error=None`，`b_count=846–867`）**：`0xAC942`（step 3,080,441,087，`r4=6/r5=0xFFFFFF7F`）与 `0xAA160`（step 3,021,283,586，`r4=6/r5=0x80`）均自然命中；预备轮中顺序为 `0xAC942`→`0xAA160`（+4,083,132 步），正式轮相反，清除与重武装先后关系随调度波动。`0xAC476`/`0x8C562`/三处 `0x1000` 清除者均 0 命中；`0x8C600` 开机 2 次。
 - **结论/边界**：P1 的“`flag6 0x80` 持久性”实为 `0xAC942` 清除与 `0xAA160` 重武装的脉冲窗口竞争，`0x8C562` 需在该窗口内等到重武装才可能执行 `0x8C600`；已同步纠正七份文档中的反向 `clr_flg` 表述。仍开放同运行内脉冲时序与 `flag7 0x2000` 自然硬件源；底座含 g4b 诊断，非自然打通，未改 C/H/默认 env，未跑全量 `gate_all.sh`。
 - **快速验证**：`audit_assertions.py qemu-fr/tools` PASS（342 探针文件 / 339 已提交 / 76 WARN）；`audit_boundaries.py` env_total=643/device_vars=272/undocumented_device=33；`check_upload_rules.py --mode normal/head` PASS。
+
+## Round 177（2026-12-30，P1 §1）：`flag6` 模式字 `0x45C90` 单运行脉冲与内核写点归属
+
+- **选点**：承接 R176 遗留的同运行内 `flag6 0x80` 清除→重武装脉冲时序；改用 RealOS Oracle 一手定位的 flag6 控制块模式字做单运行非扰动写监视。
+- **静态取证**：`results/frbox/realos-objects.txt` §3 给出 flag6 CB `0x045C88`、`+0x08` 位模式 `0x045C90`（初值 `0x1000`）；A 固件内核写点 `0xFED42`/`0xFEDD6`（`st disp10=2,ri=5`）与 `0xFEE48`/`0xFEEA4`（`st disp10=2,ri=9`）解码一致，分别归属 `set_flg` OR 置位、`clr_flg` 保留掩码写与 TA_CLR 整体清零。
+- **探针/产物**：`qemu-fr/tools/probe_r177_flag6_mode_word_pulse.py` **8 PASS / 0 FAIL**（静态 2 + 动态 5 + 汇总 1），工件 `results/analysis/artifacts/r177_flag6_mode_word_pulse/r177_flag6_mode_word_pulse.json`，报告 [`r177_flag6_mode_word_pulse.md`](../results/analysis/r177_flag6_mode_word_pulse.md)。
+- **动态（R173–R176 底座 60 s × 2，并发 2，全 `phase=spi`/`error=None`，`b_count=856–858`）**：两次运行均捕获开机 `0→0x1000`（step 44,423）、`0xFEDD6` 等值 clr 写、`0xFEE48`/`0xFEEA4` TA_CLR 清零、`0→0x200→0x300→0x1300`、**bit7 置位 `0x200→0x280`**、追加 `0x280→0x1280`；`0xAC942` reglog 命中后 +49 步 `0xFEDD6`、`0xAA160` reglog 命中后 +49 步 `0xFED42 0x200→0x280`。bit7 置位晚于全部清零写且此后 0 次 bit7 清除。
+- **结论/边界**：`flag6 0x80` 长窗持续为 1 得到同运行一手解释；补充纠正 R176“唯一清除者”口径（`clr_flg` 唯一之外，TA_CLR 亦可整体清零 bit7）。仍开放 `0x8C562` 在此长窗内仍只在 R159 延迟 UART1 注入下到达的 Task4 激活前置门槛、`flag7 0x2000` 自然硬件源；底座含 g4b 诊断，非自然打通，未改 C/H/默认 env，未跑全量 `gate_all.sh`。
+- **快速验证**：`audit_assertions.py qemu-fr/tools` PASS（343 探针文件 / 340 已提交 / 76 WARN）；`audit_boundaries.py` env_total=643/device_vars=272/undocumented_device=33；`check_upload_rules.py --mode normal/head` PASS。

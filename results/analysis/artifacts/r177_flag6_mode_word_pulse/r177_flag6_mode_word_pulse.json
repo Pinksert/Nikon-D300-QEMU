@@ -1,0 +1,647 @@
+{
+  "round": 177,
+  "checks": [
+    {
+      "name": "静态 S1：RealOS Oracle 一手实证 flag6 控制块 0x045C88、+0x08 位模式字 0x045C90（初值 0x1000）",
+      "ok": true,
+      "detail": "realos-objects.txt 中 flag6 控制块条目不符"
+    },
+    {
+      "name": "静态 S2：内核 flag 模式字写点解码——0xFED42（OR 置位）、0xFEDD6（clr_flg 保留掩码写）、0xFEE48/0xFEEA4（TA_CLR 整体清零，disp10=2/r9=0）",
+      "ok": true,
+      "detail": "内核写点解码不符"
+    },
+    {
+      "name": "动态 D1：两次单运行内 flag6 模式字 0x45C90 完整捕获（开机 0→0x1000、内核 clr_flg/TA_CLR 清零、0x200→0x280 置 bit7）",
+      "ok": true,
+      "detail": "{'pulse_clr': [{'steps': 2780, 'pc': '0xfe528', 'addr': '0x45c90', 'size': 1, 'old': 0, 'new': 0}, {'steps': 9596, 'pc': '0xfe666', 'addr': '0x45c90', 'size': 4, 'old': 0, 'new': 0}, {'steps': 44423, 'pc': '0xfed42', 'addr': '0x45c90', 'size': 4, 'old': 0, 'new': 4096}, {'steps': 4633573210, 'pc': '0xfedd6', 'addr': '0x45c90', 'size': 4, 'old': 4096, 'new': 4096}, {'steps': 4633573304, 'pc': '0xfee48', 'addr': '0x45c90', 'size': 4, 'old': 4096, 'new': 0}, {'steps': 4633573780, 'pc': '0xfedd6', 'addr': '0x45c90', 'size': 4, 'old': 0, 'new': 0}, {'steps': 4636650979, 'pc': '0xfed42', 'addr': '0x45c90', 'size': 4, 'old': 0, 'new': 512}, {'steps': 4636652550, 'pc': '0xfed42', 'addr': '0x45c90', 'size': 4, 'old': 512, 'new': 768}, {'steps': 4636652761, 'pc': '0xfed42', 'addr': '0x45c90', 'size': 4, 'old': 768, 'new': 4864}, {'steps': 4636663917, 'pc': '0xfedd6', 'addr': '0x45c90', 'size': 4, 'old': 4864, 'new': 4864}, {'steps': 4636664019, 'pc': '0xfeea4', 'addr': '0x45c90', 'size': 4, 'old': 4864, 'new': 0}, {'steps': 4636667090, 'pc': '0xfedd6', 'addr': '0x45c90', 'size': 4, 'old': 0, 'new': 0}, {'steps': 4639792553, 'pc': '0xfed42', 'addr': '0x45c90', 'size': 4, 'old': 0, 'new': 512}, {'steps': 4639794104, 'pc': '0xfed42', 'addr': '0x45c90', 'size': 4, 'old': 512, 'new': 640}, {'steps': 4639794212, 'pc': '0xfed42', 'addr': '0x45c90', 'size': 4, 'old': 640, 'new': 4736}], 'pulse_set': [{'steps': 2780, 'pc': '0xfe528', 'addr': '0x45c90', 'size': 1, 'old': 0, 'new': 0}, {'steps': 9596, 'pc': '0xfe666', 'addr': '0x45c90', 'size': 4, 'old': 0, 'new': 0}, {'steps': 44423, 'pc': '0xfed42', 'addr': '0x45c90', 'size': 4, 'old': 0, 'new': 4096}, {'steps': 4666218800, 'pc': '0xfedd6', 'addr': '0x45c90', 'size': 4, 'old': 4096, 'new': 4096}, {'steps': 4666218894, 'pc': '0xfee48', 'addr': '0x45c90', 'size': 4, 'old': 4096, 'new': 0}, {'steps': 4666219370, 'pc': '0xfedd6', 'addr': '0x45c90', 'size': 4, 'old': 0, 'new': 0}, {'steps': 4669300988, 'pc': '0xfed42', 'addr': '0x45c90', 'size': 4, 'old': 0, 'new': 512}, {'steps': 4669302559, 'pc': '0xfed42', 'addr': '0x45c90', 'size': 4, 'old': 512, 'new': 768}, {'steps': 4669302770, 'pc': '0xfed42', 'addr': '0x45c90', 'size': 4, 'old': 768, 'new': 4864}, {'steps': 4669314201, 'pc': '0xfedd6', 'addr': '0x45c90', 'size': 4, 'old': 4864, 'new': 4864}, {'steps': 4669314303, 'pc': '0xfeea4', 'addr': '0x45c90', 'size': 4, 'old': 4864, 'new': 0}, {'steps': 4669317374, 'pc': '0xfedd6', 'addr': '0x45c90', 'size': 4, 'old': 0, 'new': 0}, {'steps': 4670537821, 'pc': '0xfed42', 'addr': '0x45c90', 'size': 4, 'old': 0, 'new': 512}, {'steps': 4670539372, 'pc': '0xfed42', 'addr': '0x45c90', 'size': 4, 'old': 512, 'new': 640}, {'steps': 4670539480, 'pc': '0xfed42', 'addr': '0x45c90', 'size': 4, 'old': 640, 'new': 4736}]}"
+    },
+    {
+      "name": "动态 D2：bit7 置位（0x200→0x280）在同运行内发生在全部 0xFEDD6/0xFEE48/0xFEEA4 清零写之后，之后无 bit7 清除（长窗持久）",
+      "ok": true,
+      "detail": "{'pulse_clr': {'up': [{'steps': 4639794104, 'pc': '0xfed42', 'addr': '0x45c90', 'size': 4, 'old': 512, 'new': 640}], 'down': []}, 'pulse_set': {'up': [{'steps': 4670539372, 'pc': '0xfed42', 'addr': '0x45c90', 'size': 4, 'old': 512, 'new': 640}], 'down': []}}"
+    },
+    {
+      "name": "动态 D3：0xAC942 clr_flg(6,0xFFFFFF7F) reglog 命中近邻0xFEDD6 保留掩码写（间隔 < 200 步），确认 0xFEDD6 为 clr_flg 内核写点",
+      "ok": true,
+      "detail": "{'hits': [{'steps': 4636663868, 'regs': {4: 6, 5: 4294967167, 6: 260398, 7: 260464, 12: 4294967249}}], 'fedd6': [{'steps': 4633573210, 'pc': '0xfedd6', 'addr': '0x45c90', 'size': 4, 'old': 4096, 'new': 4096}, {'steps': 4633573780, 'pc': '0xfedd6', 'addr': '0x45c90', 'size': 4, 'old': 0, 'new': 0}, {'steps': 4636663917, 'pc': '0xfedd6', 'addr': '0x45c90', 'size': 4, 'old': 4864, 'new': 4864}, {'steps': 4636667090, 'pc': '0xfedd6', 'addr': '0x45c90', 'size': 4, 'old': 0, 'new': 0}]}"
+    },
+    {
+      "name": "动态 D4：0xAA160 set_flg(6,0x80) reglog 命中近邻0xFED42 置 bit7 写（间隔 < 200 步），确认应用置位→内核模式字因果",
+      "ok": true,
+      "detail": "{'hits': [{'steps': 4670539323, 'regs': {4: 6, 5: 128, 6: 512, 7: 2, 12: 4294967248}}], 'up': [{'steps': 4670539372, 'pc': '0xfed42', 'addr': '0x45c90', 'size': 4, 'old': 512, 'new': 640}]}"
+    },
+    {
+      "name": "动态 D5：全部 2 运行桥接保持 phase=spi/error=None",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "汇总：静态 2 + 动态 5 全通过",
+      "ok": true,
+      "detail": "存在未通过项"
+    }
+  ],
+  "runs": [
+    {
+      "label": "pulse_clr",
+      "pc": "0xac942",
+      "phase": "spi",
+      "error": null,
+      "b_count": 856,
+      "hits": [
+        {
+          "steps": 4636663868,
+          "regs": {
+            "4": 6,
+            "5": 4294967167,
+            "6": 260398,
+            "7": 260464,
+            "12": 4294967249
+          }
+        }
+      ],
+      "stw": [
+        {
+          "steps": 2771,
+          "pc": "0xfe528",
+          "addr": "0x45c93",
+          "size": 1,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2774,
+          "pc": "0xfe528",
+          "addr": "0x45c92",
+          "size": 1,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2777,
+          "pc": "0xfe528",
+          "addr": "0x45c91",
+          "size": 1,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2780,
+          "pc": "0xfe528",
+          "addr": "0x45c90",
+          "size": 1,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 9596,
+          "pc": "0xfe666",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 44423,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 0,
+          "new": 4096
+        },
+        {
+          "steps": 4633573210,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 4096,
+          "new": 4096
+        },
+        {
+          "steps": 4633573304,
+          "pc": "0xfee48",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 4096,
+          "new": 0
+        },
+        {
+          "steps": 4633573780,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 4636650979,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 4636652550,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 512,
+          "new": 768
+        },
+        {
+          "steps": 4636652761,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 768,
+          "new": 4864
+        },
+        {
+          "steps": 4636663917,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 4864,
+          "new": 4864
+        },
+        {
+          "steps": 4636664019,
+          "pc": "0xfeea4",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 4864,
+          "new": 0
+        },
+        {
+          "steps": 4636667090,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 4639792553,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 4639794104,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 512,
+          "new": 640
+        },
+        {
+          "steps": 4639794212,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 640,
+          "new": 4736
+        }
+      ],
+      "core_events": [
+        {
+          "steps": 2780,
+          "pc": "0xfe528",
+          "addr": "0x45c90",
+          "size": 1,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 9596,
+          "pc": "0xfe666",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 44423,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 0,
+          "new": 4096
+        },
+        {
+          "steps": 4633573210,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 4096,
+          "new": 4096
+        },
+        {
+          "steps": 4633573304,
+          "pc": "0xfee48",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 4096,
+          "new": 0
+        },
+        {
+          "steps": 4633573780,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 4636650979,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 4636652550,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 512,
+          "new": 768
+        },
+        {
+          "steps": 4636652761,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 768,
+          "new": 4864
+        },
+        {
+          "steps": 4636663917,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 4864,
+          "new": 4864
+        },
+        {
+          "steps": 4636664019,
+          "pc": "0xfeea4",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 4864,
+          "new": 0
+        },
+        {
+          "steps": 4636667090,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 4639792553,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 4639794104,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 512,
+          "new": 640
+        },
+        {
+          "steps": 4639794212,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 640,
+          "new": 4736
+        }
+      ],
+      "bit7_up": [
+        {
+          "steps": 4639794104,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 512,
+          "new": 640
+        }
+      ],
+      "bit7_down": []
+    },
+    {
+      "label": "pulse_set",
+      "pc": "0xaa160",
+      "phase": "spi",
+      "error": null,
+      "b_count": 858,
+      "hits": [
+        {
+          "steps": 4670539323,
+          "regs": {
+            "4": 6,
+            "5": 128,
+            "6": 512,
+            "7": 2,
+            "12": 4294967248
+          }
+        }
+      ],
+      "stw": [
+        {
+          "steps": 2771,
+          "pc": "0xfe528",
+          "addr": "0x45c93",
+          "size": 1,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2774,
+          "pc": "0xfe528",
+          "addr": "0x45c92",
+          "size": 1,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2777,
+          "pc": "0xfe528",
+          "addr": "0x45c91",
+          "size": 1,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 2780,
+          "pc": "0xfe528",
+          "addr": "0x45c90",
+          "size": 1,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 9596,
+          "pc": "0xfe666",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 44423,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 0,
+          "new": 4096
+        },
+        {
+          "steps": 4666218800,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 4096,
+          "new": 4096
+        },
+        {
+          "steps": 4666218894,
+          "pc": "0xfee48",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 4096,
+          "new": 0
+        },
+        {
+          "steps": 4666219370,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 4669300988,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 4669302559,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 512,
+          "new": 768
+        },
+        {
+          "steps": 4669302770,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 768,
+          "new": 4864
+        },
+        {
+          "steps": 4669314201,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 4864,
+          "new": 4864
+        },
+        {
+          "steps": 4669314303,
+          "pc": "0xfeea4",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 4864,
+          "new": 0
+        },
+        {
+          "steps": 4669317374,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 4670537821,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 4670539372,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 512,
+          "new": 640
+        },
+        {
+          "steps": 4670539480,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 640,
+          "new": 4736
+        }
+      ],
+      "core_events": [
+        {
+          "steps": 2780,
+          "pc": "0xfe528",
+          "addr": "0x45c90",
+          "size": 1,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 9596,
+          "pc": "0xfe666",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 44423,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 0,
+          "new": 4096
+        },
+        {
+          "steps": 4666218800,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 4096,
+          "new": 4096
+        },
+        {
+          "steps": 4666218894,
+          "pc": "0xfee48",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 4096,
+          "new": 0
+        },
+        {
+          "steps": 4666219370,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 4669300988,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 4669302559,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 512,
+          "new": 768
+        },
+        {
+          "steps": 4669302770,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 768,
+          "new": 4864
+        },
+        {
+          "steps": 4669314201,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 4864,
+          "new": 4864
+        },
+        {
+          "steps": 4669314303,
+          "pc": "0xfeea4",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 4864,
+          "new": 0
+        },
+        {
+          "steps": 4669317374,
+          "pc": "0xfedd6",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "steps": 4670537821,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 0,
+          "new": 512
+        },
+        {
+          "steps": 4670539372,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 512,
+          "new": 640
+        },
+        {
+          "steps": 4670539480,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 640,
+          "new": 4736
+        }
+      ],
+      "bit7_up": [
+        {
+          "steps": 4670539372,
+          "pc": "0xfed42",
+          "addr": "0x45c90",
+          "size": 4,
+          "old": 512,
+          "new": 640
+        }
+      ],
+      "bit7_down": []
+    }
+  ],
+  "summary": {
+    "pass": 8,
+    "fail": 0
+  }
+}
