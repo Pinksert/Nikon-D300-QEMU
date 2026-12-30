@@ -56,14 +56,24 @@
 #define ICR_VEC_FIRST 16U          /* ICR00 对应 vec 16 */
 #define ICR_VEC_LAST  79U          /* ICR63 对应 vec 79 */
 
+typedef enum D300IcrRearbAction {
+    D300_ICR_REARB_NONE = 0,
+    D300_ICR_REARB_UPDATE,
+    D300_ICR_REARB_CANCEL,
+} D300IcrRearbAction;
+
 typedef struct D300Icr {
     MemoryRegion iomem;
     CPUArchState *env;
     bool icu_levels_on;
+    bool rearb_log;                /* Round 171: D300_ICU_ICR_REARB_LOG */
+    bool rearb_selftest;           /* Round 171: D300_ICU_ICR_REARB_SELFTEST */
     uint8_t regs[D300_ICR_SIZE];   /* ICR00..ICR63 */
     uint32_t writes;
     uint32_t reads;
     uint32_t clamps;               /* 写入 <16 被钳到 16 的次数 */
+    uint32_t rearb_updates;        /* 挂起请求按新 ICR 级别重仲裁的次数 */
+    uint32_t rearb_cancels;        /* 挂起请求因 ICR=31 被撤销的次数 */
 } D300Icr;
 
 static D300Icr *d300_icr_active;
@@ -87,6 +97,32 @@ static uint8_t d300_icr_level(uint8_t stored)
 static bool d300_icr_enabled(uint8_t stored)
 {
     return d300_icr_level(stored) != ICR_LEVEL_DISABLE;
+}
+
+/* Round 171 纯函数：ICR 改写时对已挂起请求的重仲裁动作。
+ *   pending=1 且新级别 enabled -> UPDATE（更新 irq_lvl 并 fr_irq_recheck）
+ *   pending=1 且新级别 disabled -> CANCEL（fr_cancel_irq）
+ *   pending=0 -> NONE（不改任何挂起状态）
+ * 该表也是默认关自检 D300_ICU_ICR_REARB_SELFTEST 的独立 oracle。 */
+static D300IcrRearbAction d300_icr_rearb_action(bool pending, uint8_t stored)
+{
+    if (!pending) {
+        return D300_ICR_REARB_NONE;
+    }
+    return d300_icr_enabled(stored)
+        ? D300_ICR_REARB_UPDATE : D300_ICR_REARB_CANCEL;
+}
+
+static const char *d300_icr_rearb_name(D300IcrRearbAction act)
+{
+    switch (act) {
+    case D300_ICR_REARB_UPDATE:
+        return "update";
+    case D300_ICR_REARB_CANCEL:
+        return "cancel";
+    default:
+        return "none";
+    }
 }
 
 static uint64_t d300_icr_read(void *opaque, hwaddr off, unsigned size)
@@ -126,11 +162,28 @@ static void d300_icr_write(void *opaque, hwaddr off, uint64_t val, unsigned size
         s->writes++;
         if (s->icu_levels_on && s->env != NULL) {
             uint8_t lvl = d300_icr_level(stored);
-            if (lvl == ICR_LEVEL_DISABLE) {
-                fr_cancel_irq(s->env, vec);
-            } else if (s->env->irq_pend[vec & 0xFFu]) {
-                s->env->irq_lvl[vec & 0xFFu] = lvl;
+            unsigned v = vec & 0xFFu;
+            bool pending = s->env->irq_pend[v] != 0;
+            D300IcrRearbAction act = d300_icr_rearb_action(pending, stored);
+
+            if (act == D300_ICR_REARB_UPDATE) {
+                s->env->irq_lvl[v] = lvl;
                 fr_irq_recheck(s->env);
+                s->rearb_updates++;
+            } else if (act == D300_ICR_REARB_CANCEL) {
+                fr_cancel_irq(s->env, vec);
+                s->rearb_cancels++;
+            }
+            if (act != D300_ICR_REARB_NONE && s->rearb_log) {
+                qemu_log_mask(LOG_UNIMP,
+                              "FR-ICU: REARB ICR%02u(0x%03x) vec=0x%02x "
+                              "new=0x%02x level=%u action=%s pending=%u "
+                              "updates=%u cancels=%u\n",
+                              idx, D300_ICR_BASE + idx, vec, stored, lvl,
+                              d300_icr_rearb_name(act),
+                              (unsigned)pending,
+                              (unsigned)s->rearb_updates,
+                              (unsigned)s->rearb_cancels);
             }
         }
         qemu_log_mask(LOG_UNIMP,
@@ -177,6 +230,8 @@ static void d300_icr_reset(void *opaque)
     s->writes = 0;
     s->reads = 0;
     s->clamps = 0;
+    s->rearb_updates = 0;
+    s->rearb_cancels = 0;
 }
 
 /* 设备级自检：经真实 MMIO 读写函数重放固件实测与手册反事实样例。
@@ -269,6 +324,122 @@ static void d300_icr_icu_selftest(D300Icr *s)
     d300_icr_reset(s);
 }
 
+/* Round 171：默认关 D300_ICU_ICR_REARB_SELFTEST=1 的纯函数矩阵自检。
+ * 覆盖挂起/未挂起、使能/禁用、0x0F 钳位 5 个边界，输出独立期望值供探针核对。 */
+typedef struct RearbVec {
+    const char *tag;
+    bool pending;
+    uint8_t raw;
+    uint8_t stored;
+    uint8_t level;
+    D300IcrRearbAction expect;
+} RearbVec;
+
+static const RearbVec rearb_selftest_vec[] = {
+    { "pending_enabled_update", true,  0x1E, 0x1E, 30, D300_ICR_REARB_UPDATE },
+    { "pending_disable_cancel", true,  0x1F, 0x1F, 31, D300_ICR_REARB_CANCEL },
+    { "idle_enabled_none",      false, 0x17, 0x17, 23, D300_ICR_REARB_NONE },
+    { "idle_disable_none",      false, 0x1F, 0x1F, 31, D300_ICR_REARB_NONE },
+    { "pending_clamp_update",   true,  0x0F, 0x10, 16, D300_ICR_REARB_UPDATE },
+};
+
+static void d300_icr_rearb_selftest_pure(D300Icr *s)
+{
+    size_t i;
+
+    for (i = 0; i < ARRAY_SIZE(rearb_selftest_vec); i++) {
+        const RearbVec *v = &rearb_selftest_vec[i];
+        uint8_t stored = d300_icr_store(v->raw);
+        D300IcrRearbAction got = d300_icr_rearb_action(v->pending, stored);
+        bool ok = stored == v->stored && d300_icr_level(stored) == v->level
+                  && got == v->expect;
+
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-ICU-REARB-TEST: %s pending=%u raw=0x%02x "
+                      "stored=0x%02x level=%u action=%s expect=%s %s\n",
+                      v->tag, (unsigned)v->pending, v->raw, stored,
+                      (unsigned)d300_icr_level(stored),
+                      d300_icr_rearb_name(got),
+                      d300_icr_rearb_name(v->expect),
+                      ok ? "PASS" : "FAIL");
+    }
+    (void)s;
+}
+
+/* Round 171 实机自检：在 CPU 已绑定后经真实 d300_icr_write 路径验证
+ * 挂起 ICR 重仲裁（update/cancel/none/clamp），保存并恢复 CPU/ICR 状态，
+ * 不改变客户机启动前 RAM/中断状态；仅在显式 SELFTEST=1 时运行。 */
+static void d300_icr_rearb_selftest_live(D300Icr *s)
+{
+    CPUArchState *env = s->env;
+    CPUState *cs = env_cpu(env);
+    uint8_t saved_reg = s->regs[0x08];
+    uint8_t saved_pend = env->irq_pend[0x18];
+    uint8_t saved_lvl = env->irq_lvl[0x18];
+    uint32_t saved_irq_pending = env->irq_pending;
+    int saved_irq_req = cs->interrupt_request;
+    bool saved_exit = cs->exit_request;
+    uint32_t saved_decr = cs->neg.icount_decr.u32;
+    uint32_t saved_updates = s->rearb_updates;
+    uint32_t saved_cancels = s->rearb_cancels;
+    bool ok_update, ok_cancel, ok_none, ok_clamp;
+
+    s->regs[0x08] = ICR_LEVEL_DISABLE;
+    env->irq_pend[0x18] = 1;
+    env->irq_lvl[0x18] = 0x12;
+    d300_icr_write(s, 0x08, 0x1A, 1);
+    ok_update = s->regs[0x08] == 0x1A && env->irq_lvl[0x18] == 26
+                && s->rearb_updates == saved_updates + 1;
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-ICU-REARB-LIVE: pending_update raw=0x1a stored=0x%02x "
+                  "lvl=%u updates=%u expect_lvl=26 %s\n",
+                  s->regs[0x08], (unsigned)env->irq_lvl[0x18],
+                  (unsigned)s->rearb_updates, ok_update ? "PASS" : "FAIL");
+
+    env->irq_pend[0x18] = 1;
+    d300_icr_write(s, 0x08, 0x1F, 1);
+    ok_cancel = s->regs[0x08] == 0x1F && env->irq_pend[0x18] == 0
+                && s->rearb_cancels == saved_cancels + 1;
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-ICU-REARB-LIVE: pending_cancel raw=0x1f stored=0x%02x "
+                  "pend=%u cancels=%u expect_pend=0 %s\n",
+                  s->regs[0x08], (unsigned)env->irq_pend[0x18],
+                  (unsigned)s->rearb_cancels, ok_cancel ? "PASS" : "FAIL");
+
+    env->irq_pend[0x18] = 0;
+    env->irq_lvl[0x18] = 26;
+    d300_icr_write(s, 0x08, 0x17, 1);
+    ok_none = s->regs[0x08] == 0x17 && env->irq_lvl[0x18] == 26
+              && s->rearb_updates == saved_updates + 1
+              && s->rearb_cancels == saved_cancels + 1;
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-ICU-REARB-LIVE: idle_none raw=0x17 stored=0x%02x "
+                  "lvl=%u updates=%u cancels=%u expect_no_change %s\n",
+                  s->regs[0x08], (unsigned)env->irq_lvl[0x18],
+                  (unsigned)s->rearb_updates, (unsigned)s->rearb_cancels,
+                  ok_none ? "PASS" : "FAIL");
+
+    env->irq_pend[0x18] = 1;
+    d300_icr_write(s, 0x08, 0x0F, 1);
+    ok_clamp = s->regs[0x08] == 0x10 && env->irq_lvl[0x18] == 16
+               && s->rearb_updates == saved_updates + 2;
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-ICU-REARB-LIVE: pending_clamp raw=0x0f stored=0x%02x "
+                  "lvl=%u updates=%u expect_lvl=16 %s\n",
+                  s->regs[0x08], (unsigned)env->irq_lvl[0x18],
+                  (unsigned)s->rearb_updates, ok_clamp ? "PASS" : "FAIL");
+
+    s->regs[0x08] = saved_reg;
+    env->irq_pend[0x18] = saved_pend;
+    env->irq_lvl[0x18] = saved_lvl;
+    env->irq_pending = saved_irq_pending;
+    cs->interrupt_request = saved_irq_req;
+    cs->exit_request = saved_exit;
+    cs->neg.icount_decr.u32 = saved_decr;
+    s->rearb_updates = saved_updates;
+    s->rearb_cancels = saved_cancels;
+}
+
 void d300_add_icr(MachineState *machine)
 {
     D300Icr *s = g_new0(D300Icr, 1);
@@ -288,10 +459,15 @@ void d300_add_icr(MachineState *machine)
     d300_icr_active = s;
     if (d300_env_on("D300_ICU_ICR_LEVELS")) {
         s->icu_levels_on = true;
+        s->rearb_log = d300_env_on("D300_ICU_ICR_REARB_LOG");
+        s->rearb_selftest = d300_env_on("D300_ICU_ICR_REARB_SELFTEST");
         fr_set_icr_level_hook(d300_icr_level_cb, s);
         qemu_log_mask(LOG_UNIMP,
                       "FR-ICU: ICR 动态级别联动已启用（vec 16..79，"
                       "ICR=0x1F 禁用，默认关）\n");
+        if (s->rearb_selftest) {
+            d300_icr_rearb_selftest_pure(s);
+        }
     }
     if (st && st[0] == '1') {
         d300_icr_selftest(s);
@@ -305,6 +481,10 @@ void d300_icr_set_cpu(CPUArchState *env)
 {
     if (d300_icr_active != NULL) {
         d300_icr_active->env = env;
+        if (env != NULL && d300_icr_active->icu_levels_on
+            && d300_icr_active->rearb_selftest) {
+            d300_icr_rearb_selftest_live(d300_icr_active);
+        }
     }
 }
 

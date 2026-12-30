@@ -1,0 +1,168 @@
+{
+  "round": 171,
+  "title": "ICR pending re-arbitration selftest and observability",
+  "known_issues": "§4 P2 ICR remaining boundary; §一.1 state",
+  "summary": {
+    "pass": 16,
+    "fail": 0
+  },
+  "checks": [
+    {
+      "name": "静态:d300_icr.c 重仲裁纯函数/日志/live 自检/状态恢复锚点齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:旧无条件 cancel 分支已被 pending 感知 action 取代",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_ICU_ICR_REARB_LOG",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_ICU_ICR_REARB_SELFTEST",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 r171_icr_pending_rearb.md",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:独立 oracle 5 条边界一致且覆盖 update/cancel/none 三类",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:d300-a REARB-TEST 5 条逐字段等于独立 oracle 且全 PASS",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:d300-a 真实 d300_icr_write live 自检 4/4 状态值精确匹配",
+      "ok": true,
+      "detail": "['FR-ICU-REARB-LIVE: pending_update raw=0x1a stored=0x1a lvl=26 updates=1 expect_lvl=26 PASS', 'FR-ICU-REARB-LIVE: pending_cancel raw=0x1f stored=0x1f pend=0 cancels=1 expect_pend=0 PASS', 'FR-ICU-REARB-LIVE: idle_none raw=0x17 stored=0x17 lvl=26 updates=1 cancels=1 expect_no_change PASS', 'FR-ICU-REARB-LIVE: pending_clamp raw=0x0f stored=0x10 lvl=16 updates=2 expect_lvl=16 PASS']"
+    },
+    {
+      "name": "动态:REARB_LOG 在 live 写路径产出 update→cancel→update 三条且 pending=1",
+      "ok": true,
+      "detail": "{'actions': ['update', 'cancel', 'update'], 'pending': ['1', '1', '1'], 'icr08': ['1a', '1f', '17', '0f', '1a']}"
+    },
+    {
+      "name": "动态:live 自检后启动仍正常写 ICR 且 0 FAIL 行",
+      "ok": true,
+      "detail": "{'icr_writes': 53, 'fail': []}"
+    },
+    {
+      "name": "动态:d300-b 同样重放 5 纯函数 + 4 live 且 0 FAIL",
+      "ok": true,
+      "detail": "{'tests': 5, 'live': 4, 'fail': []}"
+    },
+    {
+      "name": "动态:反事实未开 D300_ICU_ICR_LEVELS 时 0 条 REARB-TEST/LIVE/REARB 日志",
+      "ok": true,
+      "detail": "{'tests': 0, 'live': 0, 'logs': 0}"
+    },
+    {
+      "name": "动态:反事实仅开 LEVELS+LOG 时 0 条自检输出且正常 ICR 写保留",
+      "ok": true,
+      "detail": "{'tests': 0, 'live': 0, 'icr': 49}"
+    },
+    {
+      "name": "动态:默认关（未开 D300_ICR）0 条 FR-ICR/FR-ICU-REARB 输出",
+      "ok": true,
+      "detail": "{'icr': 0, 'tests': 0}"
+    },
+    {
+      "name": "动态:既有 R75 ICU 自检 10/10 PASS 且 0 REARB 输出（零回归）",
+      "ok": true,
+      "detail": "{'r75': 10, 'r75_fail': []}"
+    },
+    {
+      "name": "汇总:全部核验 0 FAIL",
+      "ok": true,
+      "detail": "pass=15 fail=0"
+    }
+  ],
+  "static": {
+    "anchors_checked": 24,
+    "oracle": [
+      [
+        "pending_enabled_update",
+        1,
+        30,
+        30,
+        30,
+        "update"
+      ],
+      [
+        "pending_disable_cancel",
+        1,
+        31,
+        31,
+        31,
+        "cancel"
+      ],
+      [
+        "idle_enabled_none",
+        0,
+        23,
+        23,
+        23,
+        "none"
+      ],
+      [
+        "idle_disable_none",
+        0,
+        31,
+        31,
+        31,
+        "none"
+      ],
+      [
+        "pending_clamp_update",
+        1,
+        15,
+        16,
+        16,
+        "update"
+      ]
+    ]
+  },
+  "dynamic": {
+    "selftest_a": {
+      "test_lines": [
+        "pending_enabled_update|1|1e|1e|30|update|update|PASS",
+        "pending_disable_cancel|1|1f|1f|31|cancel|cancel|PASS",
+        "idle_enabled_none|0|17|17|23|none|none|PASS",
+        "idle_disable_none|0|1f|1f|31|none|none|PASS",
+        "pending_clamp_update|1|0f|10|16|update|update|PASS"
+      ],
+      "live_lines": [
+        "FR-ICU-REARB-LIVE: pending_update raw=0x1a stored=0x1a lvl=26 updates=1 expect_lvl=26 PASS",
+        "FR-ICU-REARB-LIVE: pending_cancel raw=0x1f stored=0x1f pend=0 cancels=1 expect_pend=0 PASS",
+        "FR-ICU-REARB-LIVE: idle_none raw=0x17 stored=0x17 lvl=26 updates=1 cancels=1 expect_no_change PASS",
+        "FR-ICU-REARB-LIVE: pending_clamp raw=0x0f stored=0x10 lvl=16 updates=2 expect_lvl=16 PASS"
+      ],
+      "rearb_log_count": 3,
+      "rearb_logs": [
+        "08|448|18|1a|26|update|1|1|0",
+        "08|448|18|1f|31|cancel|1|1|1",
+        "08|448|18|10|16|update|1|2|1"
+      ],
+      "icr08_writes": [
+        "1a",
+        "1f",
+        "17",
+        "0f",
+        "1a"
+      ],
+      "icr_writes": 53,
+      "fail_lines": []
+    }
+  }
+}
