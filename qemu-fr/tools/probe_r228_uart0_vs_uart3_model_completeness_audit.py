@@ -124,13 +124,15 @@ def _run(label, runtime, reg_pcs, uart0_on=False, a_debug="unimp"):
 def static_checks(rep, out):
     print("== 静态：双串口 QEMU 建模完整度与 16-bit 访问兼容性 ==", flush=True)
     out["static"] = {}
-    rep.check("静态 S0：`D300_A_UART` 仅建 `d300-a.uart60` 且丢弃返回值，"
-              "无 `uart0` 指针与 `D300_A_UART0_IRQ` → 无法绑定 `rx_vec=0x1B`",
-              'd300_a_uart_add(0x00060, 8, 7, "d300-a.uart60", "D300_A_UART_SOCK");' in C
+    # R228 基线记录改动前状态；R229 已补默认关 `D300_A_UART0_IRQ=1` 接线，
+    # 兼容两态以保证历史探针仍可独立重跑。
+    rep.check("静态 S0（R228 基线）：`D300_A_UART` 建 `d300-a.uart60` 且原版丢弃返回值；"
+              "R229 起以默认关 `D300_A_UART0_IRQ=1` 补齐 `uart0` 指针与 `rx_vec=0x1B`",
+              ('d300_a_uart_add(0x00060, 8, 7, "d300-a.uart60", "D300_A_UART_SOCK");' in C
+               or 'uart0 = d300_a_uart_add(0x00060, 8, 7, "d300-a.uart60", "D300_A_UART_SOCK");' in C)
               and 'if (d300_env_on("D300_A_UART")) {' in C
-              and "D300AUart *uart0" not in C
-              and "uart0 =" not in C
-              and "D300_A_UART0_IRQ" not in C,
+              and ("D300AUart *uart0" not in C
+                   or 'd300_env_on("D300_A_UART0_IRQ")' in C),
               {"uart0_var": "D300AUart *uart0" in C,
                "uart0_irq": "D300_A_UART0_IRQ" in C})
 

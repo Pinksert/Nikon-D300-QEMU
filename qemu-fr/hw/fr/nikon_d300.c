@@ -3856,10 +3856,11 @@ static void d300_a_init(MachineState *machine)
         memory_region_add_subregion_overlap(get_system_memory(), 0x003f4,
                                             &c->iomem, 2);
     }
+    D300AUart *uart0 = NULL;
     D300AUart *uart1 = NULL;
     D300AUart *uart3 = NULL;
     if (d300_env_on("D300_A_UART")) {
-        d300_a_uart_add(0x00060, 8, 7, "d300-a.uart60", "D300_A_UART_SOCK");
+        uart0 = d300_a_uart_add(0x00060, 8, 7, "d300-a.uart60", "D300_A_UART_SOCK");
     }
     if (d300_env_on("D300_A_UART1")) {
         uart1 = d300_a_uart_add(0x00080, 16, 7, "d300-a.uart80", "D300_A_UART1_SOCK");
@@ -4210,6 +4211,13 @@ static void d300_a_init(MachineState *machine)
         uart1->rx_lvl = 1u;
         uart1->rx_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, d300_a_uart_rx_cb, uart1);
         timer_mod(uart1->rx_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 500000LL);
+    }
+    if (uart0 && d300_env_on("D300_A_UART0_IRQ")) {
+        uart0->env = &cpu->env;
+        uart0->rx_vec = 0x1Bu;
+        uart0->rx_lvl = 1u;
+        uart0->rx_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, d300_a_uart_rx_cb, uart0);
+        timer_mod(uart0->rx_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 500000LL);
     }
     if (uart3 && d300_env_on("D300_A_UART3_IRQ")) {
         uart3->env = &cpu->env;

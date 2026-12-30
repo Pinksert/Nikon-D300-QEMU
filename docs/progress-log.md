@@ -330,3 +330,9 @@
 - **静态**：`D300_A_UART=1` 丢弃 `d300_a_uart_add` 返回值，无 `uart0`/`D300_A_UART0_IRQ`；`D300_EVT` 在 B 侧 `d300_b_init`；`D300_A_UART3_IRQ` 绑定 `rx_vec=0x24`/`rx_lvl=1`，TX IRQ 默认 `0x13`，3 个 `d300_uart3_*` 模块仅 `base==0x00090u`。`d300_a_uart_ops` `.valid={1,2}` + BE，`dmovh #100`(`@0x64` BGR)/`#102`(`@0x66..67`, `extub` 取 `dr_off=7` RDR) 均兼容。
 - **动态**：`probe_r228_uart0_vs_uart3_model_completeness_audit.py` **6 PASS / 0 FAIL**（10 s × 2）：默认底座 vec `0x24` >100 次且无 `[0x00060]`；`D300_A_UART=1` 实见 `BGR=0x1457` 写入，但 `0x899A0`/vec `0x1B` 仍 0 → 缺口仅为 IRQ 接线。
 - **结论/边界**：现成可测路径为 `0x90..0x97`；`0x60..0x67` 实验需保存 `uart0` 并新增默认关 `D300_A_UART0_IRQ=1`。未改 C/H、未注入 IRQ/flag，P1 仍 OPEN，未跑全量 `gate_all.sh`。见 [`r228_uart0_vs_uart3_model_completeness_audit.md`](../results/analysis/r228_uart0_vs_uart3_model_completeness_audit.md)。
+
+## Round 229（2026-12-30，P1 §1 A UART0 `D300_A_UART0_IRQ` 接线与 vec `0x1B` 外部 `"SS"` 派发缺口）
+- **选点**：同步用户 C 改动并核验默认关 IRQ 接线、16-bit `dmovh` 位宽与外部 `"SS"` 注入后的真实派发路径。
+- **静态**：`nikon_d300.c` 保存 `uart0` 指针，`uart0 && d300_env_on("D300_A_UART0_IRQ")` 绑定 `rx_vec=0x1Bu`/`rx_lvl=1u`/500000 ns `rx_timer`；`d300_a_uart_ops` `.valid={1,2}` + `DEVICE_BIG_ENDIAN`，BGR 合并与 `dr_off=7` RDR 弹出兼容 `dmovh #100`/`#102`；vec `0x1B`→`0x080BD4` 按 `[0x3F048]` 派发，当前开机回调 `0x88A96` 读 `[0x66]` 写 `[0x3F110]`，握手 ISR `0x89B60` 需 `0x899A0` 装入。
+- **动态**：`probe_r229_uart0_irq_vec1b_external_ss_closure.py` **8 PASS / 0 FAIL**（3 组 20 s）：无注入零影响；外部 `"SS"` 注入触发 `raise RX IRQ vec=0x1b lvl=1`（cnt=2/1）与 `受理中断 vec=0x1B`→`0x080BD4` 各 2 次，但 `[0x3F048]` 仅 `{0,0x88A96}`、`0x899A0`/`0x89B60` 全 0。
+- **结论/边界**：IRQ 接线已补齐，握手未打通的根因是 `0x899A0` 装配链未自然到达、槽未被 `0x89B60` 占据；不外推上游、不伪造槽值/flag/IRQ，P1 仍 OPEN，未跑全量 `gate_all.sh`。见 [`r229_uart0_irq_vec1b_external_ss_closure.md`](../results/analysis/r229_uart0_irq_vec1b_external_ss_closure.md)。

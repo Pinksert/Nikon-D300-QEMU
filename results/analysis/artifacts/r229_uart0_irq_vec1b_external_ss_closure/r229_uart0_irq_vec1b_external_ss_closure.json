@@ -1,0 +1,251 @@
+{
+  "round": 229,
+  "checks": [
+    {
+      "name": "静态 S0：`nikon_d300.c` 保存 `uart0` 指针并在默认关 `D300_A_UART0_IRQ=1` 下绑定 `env`/`rx_vec=0x1Bu`/`rx_lvl=1u`/`rx_timer`（500000LL）",
+      "ok": true,
+      "detail": "if (uart0 && d300_env_on(\"D300_A_UART0_IRQ\")) {\n        uart0->env = &cpu->env;\n        uart0->rx_vec = 0x1Bu;\n        uart0->rx_lvl = 1u;\n        uart0->rx_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, d300_a_uart_rx_cb, uart0);\n        timer_mod(uart0->rx_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 500000LL);\n    }"
+    },
+    {
+      "name": "静态 S1：`d300_a_uart_ops` 为 1..2 字节大端，BGR 合并与 `dr_off=7` RDR 弹出兼容 16-bit `dmovh`；`d300_a_uart_rx_cb` 对 `reg_size<16` 在 `SCR.bit1` 且 `cnt>0` 时经 `fr_request_irq` 投递",
+      "ok": true,
+      "detail": "{'ops_width': True, 'bgr_merge': True, 'short_irq': True}"
+    },
+    {
+      "name": "静态 S2：vec `0x1B`→`0x080BD4`、ICR `[0x44B]=0x1A`；ISR 按槽 `[0x3F048]` 派发，开机回调 `0x88A96` 读 `[0x66]` 写 `[0x3F110]`；固件 `dmovh #100`(`0x64` BGR)/`#102`(`0x66..67` RDR) 均落入 16-bit 窗口",
+      "ok": true,
+      "detail": "{'vec': '0x80bd4', 'icr_lines': ['0008024c  c1a0           ldi:8    #0x1a, r0', '0008024e  9b0c044b       ldi:20   #0x44b, r12', '00080252  16c0           stb      r12, r0   ; [r12] <- r0', '00080254  9b0c044c       ldi:20   #0x44c, r12']}"
+    },
+    {
+      "name": "静态 S3：`_uart0_irq_required` 非恒真真值表 `(SCR.bit1=0,cnt=2)→False`、`(0x02,2)→True`、`(0x02,0)→False`",
+      "ok": true,
+      "detail": "[('0x0', False), ('0x2', True), ('0x2', False), ('0x4', False)]"
+    },
+    {
+      "name": "动态 D1：三组均 `phase=spi`/`error=None`、B→A 流量 >100；基础 `D300_A_UART=1` 实证 `BGR=0x1457` 且 vec `0x1B` 全 0",
+      "ok": true,
+      "detail": "{'off_bgr': ['FR-A-UART[0x00060]: wr 0x00064 = 0x14', 'FR-A-UART[0x00060]: wr 0x00065 = 0x57', 'FR-A-UART[0x00060]: BGR = 0x1457 (5207)'], 'off_vec1b': 0, 'off_regs': {'0x80bd4': 0, '0x899a0': 0, '0x89b60': 0}}"
+    },
+    {
+      "name": "动态 D2：新增默认关 `D300_A_UART0_IRQ=1` 无注入对照，vec `0x1B` 受理/`0x080BD4`/`0x899A0`/`0x89B60` 全 0（零影响、无自激）",
+      "ok": true,
+      "detail": "{'irq_vec1b': 0, 'irq_regs': {'0x80bd4': 0, '0x899a0': 0, '0x89b60': 0}}"
+    },
+    {
+      "name": "动态 D3：外部 AF_UNIX 注入 `\"SS\"` 后 `FR-A-UART[0x00060]` `raise RX IRQ vec=0x1b lvl=1`（cnt=2/1）与 `受理中断 vec=0x1B` 各 2 次，ISR `0x080BD4` 命中 2 次",
+      "ok": true,
+      "detail": "{'accepts': 2, 'regs': {'0x80bd4': 2, '0x899a0': 0, '0x89b60': 0}, 'raise': ['FR-A-UART[0x00060]: raise RX IRQ vec=0x1b lvl=1 (cnt=2)', 'FR-A-UART[0x00060]: raise RX IRQ vec=0x1b lvl=1 (cnt=1)'], 'accept_sample': ['FR: 受理中断 vec=0x1B lvl=1 ret=0x000caa92 -> 0x00080bd4（steps=2847310238）', 'FR: 受理中断 vec=0x1B lvl=1 ret=0x000caa92 -> 0x00080bd4（steps=2847310316）']}"
+    },
+    {
+      "name": "动态 D4：`[0x3F048]` 全量写仅 `{0,0x88A96}`（开机复位回调），`0x899A0`/`0x89B60` 全 0 → 注入 `\"SS\"` 由 `0x88A96` 消费，握手 RX ISR `0x89B60`（含 `0x89BD4`）从未装入，P1 仍 OPEN",
+      "ok": true,
+      "detail": "{'slot_vals': ['0x0', '0x88a96'], 'slot_sample': [{'pc': '0x80518', 'old': '0x0', 'new': '0x0'}, {'pc': '0x88a8a', 'old': '0x0', 'new': '0x88a96'}], 'regs': {'0x80bd4': 2, '0x899a0': 0, '0x89b60': 0}}"
+    }
+  ],
+  "info": [
+    {
+      "key": "boundary",
+      "detail": "D300_A_UART0_IRQ=1 已补齐 vec `0x1B` 硬件 IRQ 接线，外部 `\"SS\"` 注入可触发 ISR，但 `[0x3F048]` 仍为开机回调 `0x88A96`，`0x899A0` 握手装配链未在纯底座自然到达；不外推 `0x899A0` 上游、不伪造槽值或 flag，P1 仍 OPEN。"
+    }
+  ],
+  "static": {
+    "uart0_irq_block": "if (uart0 && d300_env_on(\"D300_A_UART0_IRQ\")) {\n        uart0->env = &cpu->env;\n        uart0->rx_vec = 0x1Bu;\n        uart0->rx_lvl = 1u;\n        uart0->rx_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, d300_a_uart_rx_cb, uart0);\n        timer_mod(uart0->rx_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 500000LL);\n    }",
+    "firmware": {
+      "vec1b": "0x80bd4",
+      "icr": [
+        "0008024c  c1a0           ldi:8    #0x1a, r0",
+        "0008024e  9b0c044b       ldi:20   #0x44b, r12",
+        "00080252  16c0           stb      r12, r0   ; [r12] <- r0",
+        "00080254  9b0c044c       ldi:20   #0x44c, r12",
+        "000f8262  c1a0           ldi:8    #0x1a, r0",
+        "000f8264  9b0c044b       ldi:20   #0x44b, r12",
+        "000f8268  16c0           stb      r12, r0   ; [r12] <- r0",
+        "000f826a  9b0c044c       ldi:20   #0x44c, r12"
+      ],
+      "isr": [
+        "00080bd4  8eff           stm0     {r0,r1,r2,r3,r4,r5,r6,r7}",
+        "00080bd6  8f0c           stm1     {r10,r11}",
+        "00080bd8  1784           st       dr4",
+        "00080bda  1785           st       dr5",
+        "00080bdc  9b34f048       ldi:20   #0x3f048, r4",
+        "00080be0  1781           st       dr1",
+        "00080be2  0440           ld       r4, r0   ; r0 <- [r4]",
+        "00080be4  a800           cmp      #0x0, r0",
+        "00080be6  e203           beq      cc=2, *6   ; -> 0x080bee",
+        "00080be8  0440           ld       r4, r0   ; r0 <- [r4]",
+        "00080bea  9710           call     r0",
+        "00080bec  e001           bra      cc=0, *2   ; -> 0x080bf0",
+        "00080bee  d3a3           call     op5=0, *1862   ; -> 0x081336",
+        "00080bf0  0781           ld       dr1",
+        "00080bf2  0785           ld       dr5",
+        "00080bf4  0784           ld       dr4",
+        "00080bf6  8d30           ldm1     {r12,r13}"
+      ],
+      "boot_cb": [
+        "00088a96  1781           st       dr1",
+        "00088a98  0933           dmovh    #102",
+        "00088a9a  8bd0           mov      r13, r0",
+        "00088a9c  9b3cf110       ldi:20   #0x3f110, r12",
+        "00088aa0  04c1           ld       r12, r1   ; r1 <- [r12]",
+        "00088aa2  1610           stb      r1, r0   ; [r1] <- r0",
+        "00088aa4  9b000060       ldi:20   #0x60, r0",
+        "00088aa8  8880           btstl    #0x8, r0",
+        "00088aaa  e308           bne      cc=3, *16   ; -> 0x088abc",
+        "00088aac  9b000060       ldi:20   #0x60, r0"
+      ],
+      "dmov": [
+        "00088a3c  1a63           dmovb    #99",
+        "00088a3e  1a61           dmovb    #97",
+        "00088a40  9b0d1457       ldi:20   #0x1457, r13",
+        "00088a44  1932           dmovh    #100",
+        "00088a46  9b000062       ldi:20   #0x62, r0",
+        "000899b4  1a63           dmovb    #99",
+        "000899b6  c10d           ldi:8    #0x10, r13",
+        "000899b8  1a61           dmovb    #97",
+        "000899ba  9b0d0a2b       ldi:20   #0xa2b, r13",
+        "000899be  1932           dmovh    #100",
+        "000899c0  9b000062       ldi:20   #0x62, r0",
+        "00089b70  f409           bc:d     cc=4, *18   ; -> 0x089b84",
+        "00089b72  80b0           bandl    #0xb, r0",
+        "00089b74  0933           dmovh    #102",
+        "00089b76  8bd0           mov      r13, r0",
+        "00089b78  0441           ld       r4, r1   ; r1 <- [r4]",
+        "00089b7a  1610           stb      r1, r0   ; [r1] <- r0",
+        "00089c00  f409           bc:d     cc=4, *18   ; -> 0x089c14",
+        "00089c02  80b0           bandl    #0xb, r0",
+        "00089c04  0933           dmovh    #102",
+        "00089c06  8bd0           mov      r13, r0",
+        "00089c08  0491           ld       r9, r1   ; r1 <- [r9]",
+        "00089c0a  1610           stb      r1, r0   ; [r1] <- r0"
+      ]
+    }
+  },
+  "runs": [
+    {
+      "label": "r229_uart0_only",
+      "uart0_irq": false,
+      "inject_delay": null,
+      "payload": null,
+      "phase": "spi",
+      "error": null,
+      "b_count": 257,
+      "reg_counts": {
+        "0x80bd4": 0,
+        "0x899a0": 0,
+        "0x89b60": 0
+      },
+      "slot_writes": 2,
+      "slot_vals": [
+        "0x0",
+        "0x88a96"
+      ],
+      "slot_sample": [
+        {
+          "pc": "0x80518",
+          "old": "0x0",
+          "new": "0x0"
+        },
+        {
+          "pc": "0x88a8a",
+          "old": "0x0",
+          "new": "0x88a96"
+        }
+      ],
+      "uart60_lines": 15,
+      "uart60_bgr": [
+        "FR-A-UART[0x00060]: wr 0x00064 = 0x14",
+        "FR-A-UART[0x00060]: wr 0x00065 = 0x57",
+        "FR-A-UART[0x00060]: BGR = 0x1457 (5207)"
+      ],
+      "uart60_raise": [],
+      "vec1b_accepts": 0,
+      "vec1b_accept_sample": []
+    },
+    {
+      "label": "r229_irq_no_ss",
+      "uart0_irq": true,
+      "inject_delay": null,
+      "payload": null,
+      "phase": "spi",
+      "error": null,
+      "b_count": 257,
+      "reg_counts": {
+        "0x80bd4": 0,
+        "0x899a0": 0,
+        "0x89b60": 0
+      },
+      "slot_writes": 2,
+      "slot_vals": [
+        "0x0",
+        "0x88a96"
+      ],
+      "slot_sample": [
+        {
+          "pc": "0x80518",
+          "old": "0x0",
+          "new": "0x0"
+        },
+        {
+          "pc": "0x88a8a",
+          "old": "0x0",
+          "new": "0x88a96"
+        }
+      ],
+      "uart60_lines": 15,
+      "uart60_bgr": [
+        "FR-A-UART[0x00060]: wr 0x00064 = 0x14",
+        "FR-A-UART[0x00060]: wr 0x00065 = 0x57",
+        "FR-A-UART[0x00060]: BGR = 0x1457 (5207)"
+      ],
+      "uart60_raise": [],
+      "vec1b_accepts": 0,
+      "vec1b_accept_sample": []
+    },
+    {
+      "label": "r229_irq_ss",
+      "uart0_irq": true,
+      "inject_delay": 3.0,
+      "payload": "5353",
+      "phase": "spi",
+      "error": null,
+      "b_count": 257,
+      "reg_counts": {
+        "0x80bd4": 2,
+        "0x899a0": 0,
+        "0x89b60": 0
+      },
+      "slot_writes": 2,
+      "slot_vals": [
+        "0x0",
+        "0x88a96"
+      ],
+      "slot_sample": [
+        {
+          "pc": "0x80518",
+          "old": "0x0",
+          "new": "0x0"
+        },
+        {
+          "pc": "0x88a8a",
+          "old": "0x0",
+          "new": "0x88a96"
+        }
+      ],
+      "uart60_lines": 19,
+      "uart60_bgr": [
+        "FR-A-UART[0x00060]: wr 0x00064 = 0x14",
+        "FR-A-UART[0x00060]: wr 0x00065 = 0x57",
+        "FR-A-UART[0x00060]: BGR = 0x1457 (5207)"
+      ],
+      "uart60_raise": [
+        "FR-A-UART[0x00060]: raise RX IRQ vec=0x1b lvl=1 (cnt=2)",
+        "FR-A-UART[0x00060]: raise RX IRQ vec=0x1b lvl=1 (cnt=1)"
+      ],
+      "vec1b_accepts": 2,
+      "vec1b_accept_sample": [
+        "FR: 受理中断 vec=0x1B lvl=1 ret=0x000caa92 -> 0x00080bd4（steps=2847310238）",
+        "FR: 受理中断 vec=0x1B lvl=1 ret=0x000caa92 -> 0x00080bd4（steps=2847310316）"
+      ]
+    }
+  ]
+}

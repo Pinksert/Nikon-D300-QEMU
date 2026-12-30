@@ -80,7 +80,7 @@
 | `D300_EXPEED_TRACE=1` | `0x40020000` / `0x40040000` 只记录取证窗口 |
 | `D300_EXPEED_PORTS=1` | 端口锁存读回（**会改变 A/B 位串行结果**，勿用于基线抓包） |
 | `D300_EXPEED_BUS_OTHER=1` | 0x7000000A 除 CLK/DATA 外位也锁存（升级收尾握手用，默认关） |
-| `D300_A_UART=1` / `D300_A_UART_SOCK=<path>` / `D300_A_UART1=1` / `D300_A_UART1_SOCK=<path>` / `D300_A_UART1_IRQ=1` | A 段 UART0（`0x60..67`，DR `+7`）与 UART1（`0x80..8F`，TDR/RDR `+6/+7`）寄存器模型；可选 AF_UNIX 对端收发，UART1 可选 FIFO RX 阈值 IRQ（vec `0x23` lvl 1，默认关） |
+| `D300_A_UART=1` / `D300_A_UART_SOCK=<path>` / `D300_A_UART0_IRQ=1` / `D300_A_UART1=1` / `D300_A_UART1_SOCK=<path>` / `D300_A_UART1_IRQ=1` | A 段 UART0（`0x60..67`，DR `+7`）与 UART1（`0x80..8F`，TDR/RDR `+6/+7`）寄存器模型；可选 AF_UNIX 对端收发，UART0 可选 RX IRQ（vec `0x1B` lvl 1，须 `D300_A_UART=1`，默认关，R229），UART1 可选 FIFO RX 阈值 IRQ（vec `0x23` lvl 1，默认关） |
 | `D300_A_UART3=1` / `D300_A_UART3_SOCK=<path>` / `D300_A_UART3_IRQ=1` | A 段 UART3（`0x90..97`）：SSR.TDRE 常 1、BGR `0x0031`、可选 FIFO RX 4 字节逐字节 IRQ（vec `0x24` lvl 1，默认关） |
 | `D300_A_UART3_TX_VEC=<n>` / `D300_A_UART3_TX_LVL=<n>` | 默认关（须配 `D300_A_UART3_TX_IRQ=1`）：A 段 UART3 发送完成 IRQ 的向量与中断级别覆盖，默认 vec `0x13` / lvl `1`（`nikon_d300.c` `d300_a_uart_tx_cb` 在 `tx_ack_pending` 且 SCR 发送使能位 `0x10` 置位时经 `fr_request_irq` 投递） |
 | `D300_A_IPC_RESP_FIRST=<0x01..0xFF>` / `D300_A_IPC_RESP_LOG=1` | 默认关：A UART3 RX 的 IPC 应答帧首末字节成对重映射；c01 协商 8 字节逐字节原样透传，握手后把 11 字节应答帧 `01 00×9 FE` 变为 `X' 00×9 (~X')`（维持 `frame[9]==0`、`X'+Y'==0xFF`），令 A 侧 `[0x41A5E]` 装载 `X'`；取 `0x03` 复现 R60 时机分离元数据链。`D300_A_IPC_RESP_LOG=1` 时每完成一帧打印 `IPC-REMAP frame#N 0x01->X' 0xFE->~X'`，免侵入式 `reglog-on-pc` 即可验证（见 `results/analysis/r62_c_frame_remap.md`、`r64_ipc_remap_log.md`） |
