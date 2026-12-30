@@ -1,0 +1,514 @@
+{
+  "round": 224,
+  "base": "clean (no g4b inject) + D300_A_D582 + D300_A_DMA208 + D300_B_TICK48 + D300_A_FRT_BE + D300_A_SER560",
+  "note": "纯只读取证；非自然打通",
+  "static": {
+    "refs": [
+      "0xaf4ce",
+      "0xaf6f2",
+      "0xb581e",
+      "0xb5f1e",
+      "0xb655c",
+      "0xb6578",
+      "0xb6592",
+      "0xb65ac",
+      "0xb65b4",
+      "0xb65f4",
+      "0xb667e",
+      "0xb6986",
+      "0xb7f78",
+      "0xb80ec",
+      "0xb87e8",
+      "0xb8b3e",
+      "0xbaeb6",
+      "0xbb89a",
+      "0xbf258",
+      "0xbf2f2",
+      "0xbf30a",
+      "0xbf47a",
+      "0xbf6f4"
+    ],
+    "direct_writers": {
+      "0xaf4d2": [
+        "borl",
+        1,
+        "0x1"
+      ],
+      "0xaf6f6": [
+        "bandl",
+        14,
+        "0xfe"
+      ],
+      "0xb5f22": [
+        "bandl",
+        7,
+        "0xf7"
+      ],
+      "0xb5f24": [
+        "bandh",
+        0,
+        "0xf"
+      ],
+      "0xb6560": [
+        "borh",
+        8,
+        "0x80"
+      ],
+      "0xb657c": [
+        "borh",
+        4,
+        "0x40"
+      ],
+      "0xb6596": [
+        "borh",
+        2,
+        "0x20"
+      ],
+      "0xb65b0": [
+        "borh",
+        1,
+        "0x10"
+      ],
+      "0xb65b8": [
+        "bandh",
+        7,
+        "0x7f"
+      ],
+      "0xb80f0": [
+        "bandl",
+        7,
+        "0xf7"
+      ],
+      "0xb80f2": [
+        "bandh",
+        0,
+        "0xf"
+      ]
+    },
+    "direct_readers": [
+      "0xb5822",
+      "0xb65f8",
+      "0xb6682",
+      "0xb87ec",
+      "0xb8b42",
+      "0xbaeba",
+      "0xbf25c",
+      "0xbf2f6",
+      "0xbf30e",
+      "0xbf47e"
+    ],
+    "writer_sites": [
+      "0xaf4ce",
+      "0xaf6f2",
+      "0xb5f1e",
+      "0xb655c",
+      "0xb6578",
+      "0xb6592",
+      "0xb65ac",
+      "0xb65b4",
+      "0xb80ec"
+    ],
+    "reader_sites": [
+      "0xb581e",
+      "0xb65f4",
+      "0xb667e",
+      "0xb87e8",
+      "0xb8b3e",
+      "0xbaeb6",
+      "0xbf258",
+      "0xbf2f2",
+      "0xbf30a",
+      "0xbf47a"
+    ],
+    "pointer_reads": [
+      "0xb6986",
+      "0xb7f78",
+      "0xbb89a",
+      "0xbf6f4"
+    ],
+    "bit7_setters": [
+      "0xb6560"
+    ],
+    "bit7_clearers": [
+      "0xb5f24",
+      "0xb65b8",
+      "0xb80f2"
+    ],
+    "refs_b5f2c": [
+      [
+        "0xaec74",
+        "0xaedf0",
+        "0xb5816",
+        "0xb58d4",
+        "0xb801c"
+      ],
+      [
+        "0xe6cd4"
+      ]
+    ],
+    "refs_b57f8": [
+      [
+        "0xadf30",
+        "0xae010"
+      ],
+      [
+        "0xe6cd0"
+      ]
+    ],
+    "refs_b65e4": [
+      [
+        "0xb5818"
+      ],
+      []
+    ],
+    "gate_truth": {
+      "true_base": true,
+      "false_c7_0": false,
+      "false_mode3": false,
+      "false_mode4": false,
+      "true_mode_boundary_lo": true,
+      "true_mode_boundary_hi": true,
+      "false_sel5": false,
+      "false_sel6": false,
+      "false_sel7": false,
+      "false_count8": false,
+      "true_count9": true,
+      "false_count_ff_wrap": false
+    },
+    "table": {
+      "base": "0xe6cc8",
+      "n": 32,
+      "mode20": "0xaebc4",
+      "mode1e": "0xb57f8",
+      "mode1d": "0xb5f2c"
+    }
+  },
+  "runs": [
+    {
+      "label": "r224_chain",
+      "phase": "spi",
+      "error": null,
+      "b_count": 331,
+      "frt_irq": [
+        "FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271"
+      ],
+      "reg_counts": {
+        "0xb57f8": 0,
+        "0xb5f2c": 0,
+        "0xb65e4": 0
+      },
+      "stw_vals": [
+        "0x0"
+      ],
+      "stw_pcs": [
+        "0x80518",
+        "0xaf6f6"
+      ],
+      "stw_sample": [
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0x80518",
+          "steps": 43302
+        },
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0xaf6f6",
+          "steps": 2585783485
+        },
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0xaf6f6",
+          "steps": 2657858320
+        },
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0xaf6f6",
+          "steps": 2734265960
+        },
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0xaf6f6",
+          "steps": 4652199705
+        },
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0xaf6f6",
+          "steps": 6624983094
+        },
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0xaf6f6",
+          "steps": 8613029800
+        },
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0xaf6f6",
+          "steps": 10561921605
+        }
+      ]
+    },
+    {
+      "label": "r224_writer",
+      "phase": "spi",
+      "error": null,
+      "b_count": 328,
+      "frt_irq": [
+        "FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271"
+      ],
+      "reg_counts": {
+        "0xb6560": 0,
+        "0xb6664": 0,
+        "0xaf6f6": 18
+      },
+      "stw_vals": [
+        "0x0"
+      ],
+      "stw_pcs": [
+        "0x80518",
+        "0xaf6f6"
+      ],
+      "stw_sample": [
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0x80518",
+          "steps": 43302
+        },
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0xaf6f6",
+          "steps": 2593904944
+        },
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0xaf6f6",
+          "steps": 2668813439
+        },
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0xaf6f6",
+          "steps": 2744260815
+        },
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0xaf6f6",
+          "steps": 4637093900
+        },
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0xaf6f6",
+          "steps": 6590851707
+        },
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0xaf6f6",
+          "steps": 8538594543
+        },
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0xaf6f6",
+          "steps": 10487731789
+        }
+      ]
+    },
+    {
+      "label": "r224_callers",
+      "phase": "spi",
+      "error": null,
+      "b_count": 395,
+      "frt_irq": [
+        "FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271"
+      ],
+      "reg_counts": {
+        "0xadf30": 0,
+        "0xaec74": 0,
+        "0xb801c": 0
+      },
+      "stw_vals": [
+        "0x0"
+      ],
+      "stw_pcs": [
+        "0x80518",
+        "0xaf6f6"
+      ],
+      "stw_sample": [
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0x80518",
+          "steps": 43302
+        },
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0xaf6f6",
+          "steps": 2583212769
+        },
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0xaf6f6",
+          "steps": 2657266321
+        },
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0xaf6f6",
+          "steps": 2734191836
+        },
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0xaf6f6",
+          "steps": 4634500608
+        },
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0xaf6f6",
+          "steps": 6628850446
+        },
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0xaf6f6",
+          "steps": 8602292688
+        },
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0xaf6f6",
+          "steps": 10566633030
+        }
+      ]
+    },
+    {
+      "label": "r224_off",
+      "phase": "spi",
+      "error": null,
+      "b_count": 177,
+      "frt_irq": [],
+      "reg_counts": {
+        "0xb57f8": 0,
+        "0xb5f2c": 0,
+        "0xb65e4": 0
+      },
+      "stw_vals": [
+        "0x0"
+      ],
+      "stw_pcs": [
+        "0x80518",
+        "0xaf6f6"
+      ],
+      "stw_sample": [
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0x80518",
+          "steps": 43302
+        },
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0xaf6f6",
+          "steps": 2589997105
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "静态 S0：A 镜像线性解码 233072 条（与 R129/R209/R218/R219 同口径）",
+      "ok": true,
+      "detail": "{'n': 233072}"
+    },
+    {
+      "name": "静态 S1：`[0x458F0]` 全镜像 23 处 `ldi:20 #0x458F0` 立即数引用，集合与 R205/R219 口径一致",
+      "ok": true,
+      "detail": "{'n': 23, 'refs': ['0xaf4ce', '0xaf6f2', '0xb581e', '0xb5f1e', '0xb655c', '0xb6578', '0xb6592', '0xb65ac', '0xb65b4', '0xb65f4', '0xb667e', '0xb6986', '0xb7f78', '0xb80ec', '0xb87e8', '0xb8b3e', '0xbaeb6', '0xbb89a', '0xbf258', '0xbf2f2', '0xbf30a', '0xbf47a', '0xbf6f4']}"
+    },
+    {
+      "name": "静态 S2：直接位写者恰 11 条指令（9 个 ldi 引用点），直接位读 10 处，指针传递只读 4 处，`23 = 9+10+4` 全覆盖且无普通 st/stb 直接写者",
+      "ok": true,
+      "detail": "{'writers': {'0xaf4d2': ['borl', 1, '0x1'], '0xaf6f6': ['bandl', 14, '0xfe'], '0xb5f22': ['bandl', 7, '0xf7'], '0xb5f24': ['bandh', 0, '0xf'], '0xb6560': ['borh', 8, '0x80'], '0xb657c': ['borh', 4, '0x40'], '0xb6596': ['borh', 2, '0x20'], '0xb65b0': ['borh', 1, '0x10'], '0xb65b8': ['bandh', 7, '0x7f'], '0xb80f0': ['bandl', 7, '0xf7'], '0xb80f2': ['bandh', 0, '0xf']}, 'readers': ['0xb5822', '0xb65f8', '0xb6682', '0xb87ec', '0xb8b42', '0xbaeba', '0xbf25c', '0xbf2f6', '0xbf30e', '0xbf47e'], 'writer_sites': 9, 'reader_sites': 10, 'union': 23}"
+    },
+    {
+      "name": "静态 S3：`[0x458F0].bit7` 唯一静态置位点 `0xB6560 borh #8`（掩码 0x80）；清 bit7 仅 `0xB5F24 bandh #0`、`0xB65B8 bandh #7`、`0xB80F2 bandh #0`；`bandl #7`（掩码 0xF7）只清 bit3",
+      "ok": true,
+      "detail": "{'set': ['0xb6560'], 'clear': ['0xb5f24', '0xb65b8', '0xb80f2']}"
+    },
+    {
+      "name": "静态 S4：`0xB6560` 位于 `0xB5F2C` 函数体内（入口 `stm1`，`0xB65E2 ret`）；`0xB5F2C` 直接调用点 4 处（`0xAEC74`/`0xAEDF0`/`0xB5816`/`0xB58D4`）+ 表项 `0xE6CD4`，无其它引用",
+      "ok": true,
+      "detail": "{'refs': [['0xaec74', '0xaedf0', '0xb5816', '0xb58d4', '0xb801c'], ['0xe6cd4']], 'pro': ['000b5f2c  8ff0           stm1     {r12,r13,r14,r15}', '000b5f2e  1781           st       dr1', '000b5f30  0f0d           enter    #52', '000b5f32  9b484ccc       ldi:20   #0x44ccc, r8']}"
+    },
+    {
+      "name": "静态 S5：`0xB57F8` 引用仅 `0xADF30`/`0xAE010` + 表项 `0xE6CD0`；`0xB5810 btsth #8` 测 `r9+3=[0x44C93].bit7`，为 1 时 `0xB5812 bne` 跳 `0xB58D2` 绕过 `0xB5814/0xB5816/0xB5818`；正常分支依次 call `0xB5952`、`0xB5F2C`、`0xB65E4` 后才到 `0xB581E` 的 `[0x458F0].bit7` 测试",
+      "ok": true,
+      "detail": "{'refs': [['0xadf30', '0xae010'], ['0xe6cd0']]}"
+    },
+    {
+      "name": "静态 S6：`0xB65E4` 全镜像唯一引用 `0xB5818`（无原始 4B 表项）；入口 `0xB65F8 btsth #8,[0x458F0]` 为 0 时走 `0xB6670` 清 `[0x45902]` 返回",
+      "ok": true,
+      "detail": "{'refs': [['0xb5818'], []]}"
+    },
+    {
+      "name": "静态 S7：`0xB65E4` 主体要求 `mode5=([0x458F1]>>3)∉{3,4}`、`[0x458D9]&0xE0==0`、`uint8([0x45902]+1)>=10`；纯函数真值表非恒真（base True；关 bit7/ mode=0x18/0x20 / sel bit5..7 / count=8 / 0xFF 回绕均 False）",
+      "ok": true,
+      "detail": "{'true_base': True, 'false_c7_0': False, 'false_mode3': False, 'false_mode4': False, 'true_mode_boundary_lo': True, 'true_mode_boundary_hi': True, 'false_sel5': False, 'false_sel6': False, 'false_sel7': False, 'false_count8': False, 'true_count9': True, 'false_count_ff_wrap': False}"
+    },
+    {
+      "name": "静态 S8：`0xAEBAA` 以 `(0x20-[0x3F4CA])<<2` 索引 `0xE6CC8` 32 项表：mode=0x20→idx0→`0xAEBc4`、0x1E→idx2→`0xB57F8`、0x1D→idx3→`0xB5F2C`；后两 mode 均不在 `0x8A5CC` arm 门 `0x20..0x3F` 内；5 处外部直接调用者（`0xAEC74`/`0xAEDF0`/`0xB801C`/`0xADF30`/`0xAE010`）各自在`wai_flg(10,0x4400,2)`（`r12=0xD2,r5=0xA,r6=0x4400,r7=2`）下游",
+      "ok": true,
+      "detail": "{'table': {'base': '0xe6cc8', 'n': 32, 'mode20': '0xaebc4', 'mode1e': '0xb57f8', 'mode1d': '0xb5f2c'}, 'ext_ok': True, 'disp': ['000aebb0  06c0           ldub     r12, r0   ; r0 <- [r12]', '000aebb2  c201           ldi:8    #0x20, r1', '000aebb4  ac10           sub      r1, r0', '000aebb6  9bed6cc8       ldi:20   #0xe6cc8, r13', '000aebba  b420           lsl      #0x2, r0', '000aebbc  0000           ld       r0, r0   ; r0 <- [r13+r0]']}"
+    },
+    {
+      "name": "动态 D1：四组全部 phase=spi / error=None；40 s 三组 b_count>100 且自然触发 FRT_BE vec 0x3E；5 s 默认关对照 phase=spi/error=None",
+      "ok": true,
+      "detail": "[{'label': 'r224_chain', 'phase': 'spi', 'error': None, 'b_count': 331, 'frt': ['FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271']}, {'label': 'r224_writer', 'phase': 'spi', 'error': None, 'b_count': 328, 'frt': ['FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271']}, {'label': 'r224_callers', 'phase': 'spi', 'error': None, 'b_count': 395, 'frt': ['FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271']}, {'label': 'r224_off', 'phase': 'spi', 'error': None, 'b_count': 177, 'frt': []}]"
+    },
+    {
+      "name": "动态 D2：纯底座 40 s 的 `0xB57F8`/`0xB5F2C`/`0xB65E4` 全部 0 命中（`0xB5F2C` 入口即未到达，`0xB6560`/`0xB65E4`/`0xB6664` 整条链 0）",
+      "ok": true,
+      "detail": "{'counts': {'0xb57f8': 0, '0xb5f2c': 0, '0xb65e4': 0}}"
+    },
+    {
+      "name": "动态 D3：bit7 唯一置位点 `0xB6560` 与第三写者 `0xB6664` 全 0，而同组正对照 `0xAF6F6`（清 `[0x458F0].bit0`）自然命中 >0；`[0x458F0]` 全量 stw 写值恒 `0x0`（stw=恒 0 反事实：无 bit7 被置位）",
+      "ok": true,
+      "detail": "{'counts': {'0xb6560': 0, '0xb6664': 0, '0xaf6f6': 18}, 'vals': ['0x0'], 'pcs': ['0x80518', '0xaf6f6'], 'sample': [{'addr': '0x458f0', 'new': '0x0', 'pc': '0x80518', 'steps': 43302}, {'addr': '0x458f0', 'new': '0x0', 'pc': '0xaf6f6', 'steps': 2593904944}, {'addr': '0x458f0', 'new': '0x0', 'pc': '0xaf6f6', 'steps': 2668813439}, {'addr': '0x458f0', 'new': '0x0', 'pc': '0xaf6f6', 'steps': 2744260815}, {'addr': '0x458f0', 'new': '0x0', 'pc': '0xaf6f6', 'steps': 4637093900}, {'addr': '0x458f0', 'new': '0x0', 'pc': '0xaf6f6', 'steps': 6590851707}, {'addr': '0x458f0', 'new': '0x0', 'pc': '0xaf6f6', 'steps': 8538594543}, {'addr': '0x458f0', 'new': '0x0', 'pc': '0xaf6f6', 'steps': 10487731789}]}"
+    },
+    {
+      "name": "动态 D4：3 处外部直接调用点 `0xADF30`/`0xAEC74`/`0xB801C` 纯底座 40 s 全部 0 命中（`wai_flg(10,0x4400,2)` 下游饥饿一致）",
+      "ok": true,
+      "detail": "{'counts': {'0xadf30': 0, '0xaec74': 0, '0xb801c': 0}}"
+    },
+    {
+      "name": "动态 D5：5 s 全默认关对照 `0xB57F8`/`0xB5F2C`/`0xB65E4` 全 0",
+      "ok": true,
+      "detail": "{'counts': {'0xb57f8': 0, '0xb5f2c': 0, '0xb65e4': 0}}"
+    }
+  ],
+  "pass": 14,
+  "total": 14,
+  "info": [
+    {
+      "key": "boundary",
+      "detail": "纯底座下 `0xB57F8`/`0xB5F2C`/`0xB65E4`/`0xB6560`/`0xB6664` 全链 0 命中，`[0x458F0]` 始终 0（唯一自然写入为 0xAF6F6 清 bit0）；静态上另有函数表 idx2/idx3 与 `[0x44C93].bit7` 分支可达路径，但不外推上游 flag10 0x4400/0x800 真机源、不伪造 flag/IRQ，P1 仍 OPEN。"
+    }
+  ]
+}

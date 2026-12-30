@@ -9,7 +9,7 @@
 | `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 381 篇（含本 README；专题报告 377 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r223_*` 子目录） | 已提交 293 个子目录（含本轮 `r223_task2_sta_dispatch_closure`） |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r224_*` 子目录） | 已提交 276 个子目录（含本轮 `r224_flag1_4000_third_writer_bit7_gate_closure`） |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -297,6 +297,7 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | --- | --- | --- |
 | 报告 | 计数 | 结论摘要 |
 | --- | --- | --- |
+| [r224_flag1_4000_third_writer_bit7_gate_closure.md](r224_flag1_4000_third_writer_bit7_gate_closure.md) | 14 PASS / 0 FAIL | R224 P1 闭合 Task 1 G6 `flag1 0x4000` 第三写者 `0xB6664`（`0xB65E4`）与 `[0x458F0].bit7` 门控上游：位写者 11 条/bit7 唯一置位 `0xB6560`（`0xB5F2C`），`0xB57F8`/`0xB5F2C` 外部调用者均在 `wai_flg(10,0x4400,2)` 下游、表项 mode 0x1D/0x1E 不在 arm 门内；纯底座全 0，`[0x458F0]` 恒 0（正对照 `0xAF6F6`=18） |
 | [r223_task2_sta_dispatch_closure.md](r223_task2_sta_dispatch_closure.md) | 15 PASS / 0 FAIL | R223 P1 闭合 4 处 `sys_sta_tsk(2,0)` 的开机回调分派链：`0xAD144` 装 20 项 `[0x3F15C+k*4]`（k=7/8/9→`0x880AC`/`0x9EBE0`/`0x89A26`），`0xAD112` 按 `[0x41A5E]`→`0xE6908`→槽值分派；纯底座 11 次自然分派 k∈{0,1,2,3,4,18,19}、k=7/8/9 0 次，槽一次性消费 `0x825C4` 清 `[0x3F160]`，4 处启动点全 0，P1 仍 OPEN |
 | [r222_task2_sta_vec1b_uart60_closure.md](r222_task2_sta_vec1b_uart60_closure.md) | 11 PASS / 0 FAIL | R222 P1 核验 4 处 `sys_sta_tsk(2,0)` 与 "SS"/"ES" 协议链，精确化 `0x8199A`/`[0x3F0EA].bit3`/`0x89BD4∈0x89B60`；证 vec `0x1B` 0 命中、`[0x3F048]` 从未装两 RX ISR，且 QEMU A UART0 `0x60..0x67` 未建，11 PASS |
 | [r221_vec19_rlt50_diagnostic_source_erratum.md](r221_vec19_rlt50_diagnostic_source_erratum.md) | 6 PASS / 0 FAIL | R221 P1 勘误 R220「vec `0x19` 自然 78 次」：桥接默认 `D300_A_RLT50=1`/500 ms 合成 vec `0x19`（`0x0050..0x0057`），关模型后 79→0 且 B→A 流量 331→9，`0xAD430`/`0xADFC2` 无自然 vec `0x19` 源 |
@@ -307,4 +308,3 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r216_task4_stacd_install_entry_gate.md](r216_task4_stacd_install_entry_gate.md) | 10 PASS / 0 FAIL | R216 P1 闭合 Task 4 入口 `stacd` 早退门：自然 `sta_tsk(4,0x8082)` 使 `(stacd&0x3F)=2<5` 走早退 `0x8C57E`，绕过 `0x8C50C`/`0x8EB2C`；`flag2 0x4000` 2 次自然置位排除饥饿，`[0x3FF5F]==8` 仅决定调用次序 |
 | [r215_task9_stacd_sel3_closure.md](r215_task9_stacd_sel3_closure.md) | 12 PASS / 0 FAIL | R215 P1 闭合 Task 9 `sel==3` 固件侧唯一武装链：`[0x458D9]` 3 处 `stb`/2 处 `bandl #0xC`/8 处 `btsth #0xE` 只读测试，仅 `0xAD772` 改 `bits5..7`；108 处 `sys_sta_tsk` 中 6 处 tid=9，仅 `0x8A62E`（`stacd=0x302`）得 `[0x458D9]=0x68`、`sel=3→0xAEBAA`（函数 `0x8A5CC`/描述符表 `0xE3CE4`）；纯底座 0 命中，P1 仍 OPEN |
 | [r214_uart1_vec23_install_gate_closure.md](r214_uart1_vec23_install_gate_closure.md) | 10 PASS / 0 FAIL | R214 P1 勘误 R188/R195：vec `0x23` 纯底座自然触发 7 次（含 5 s 全默认关），槽 `[0x3F074]` 常驻 `0xA6938`；真正休眠的是 `/install` 改写链 `0x8C50C→0x8EB2C→0x8EBA0→0x8EC2A→0x8ED40`；附勘误 R202 ICR 地址 |
-| [r213_task9_458d9_gate_and_mode_byte_consumers.md](r213_task9_458d9_gate_and_mode_byte_consumers.md) | 12 PASS / 0 FAIL | R213 P1 RealOS Task 9 入口 `0xAD74E`（`0xFE100`）`[0x458D9]` 五路门控 `sel==3` 与 `[0x3F4CA]` 6 处消费者闭包；纯底座 `sel` 恒 0、`0xAEBAA` 0 命中 |
