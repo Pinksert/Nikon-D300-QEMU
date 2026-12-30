@@ -308,3 +308,4 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r198_writer1_44c92_bit7_gate_closure.md](r198_writer1_44c92_bit7_gate_closure.md) | 12 PASS / 0 FAIL | P1 §1 writer1 外门 `[0x44C92].bit7` 全镜像闭包（2 置位 `AF4CC/B81BA`、6 清零含活跃 `AE55C`、5 处 `btsth #8` 与 R183 五等待者 1:1）；90 s `D300_B_TICK48=1` 下 2,750/2,750 次 `0xADEDA` 检查点 bit7=1 自然满足、活跃写者 `0xAF4CC`/`0xAE55C`，与 R197 交叉互证 bit1 错开（非自然打通） |
 | [r200_a_ser560_min_model.md](r200_a_ser560_min_model.md) | 9 PASS / 0 FAIL | R200 P1 A 侧默认关 `D300_A_SER560` 最小回显模型与上游可达性核验（30 s 自然链 0 笔 `[0x566]` TX 写，P1 仍 OPEN） |
 | [r201_ser560_upstream_vec11_gate.md](r201_ser560_upstream_vec11_gate.md) | 9 PASS / 0 FAIL | R201 P1 vec `0x11`/`0xA9560` 上游可达性：TX 缓冲自然就绪而 vec 0x11 三 PC 全 0，缺口收敛为 vec `0x11` 事件（非自然打通） |
+| [r202_a_vec11_icr01_enable_audit.md](r202_a_vec11_icr01_enable_audit.md) | 7 PASS / 0 FAIL | R202 P1 `ICR01=[0x442]=0x1A` 自然使能核验（双份初始化、0 笔禁用写），排除 ICR 禁用假设，缺口收敛为 vec `0x11` 请求线 |

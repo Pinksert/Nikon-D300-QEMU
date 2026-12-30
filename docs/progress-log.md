@@ -248,3 +248,9 @@
 - **静态**：vec `0x11` 槽 `0x0FFFB8=0x0809F0` 读 `[0x3F020]` 并 `call r0`；开机 `0xA8222/0xA8226` 装 `0xA9560`；`0xA9560` TX 门 `[0x45625]<[0x45622]` 成立才 `sth` 写 `[0x566]`；`ICR01=0x442`，C 模型无 `fr_request_irq(env_a,0x11,...)`。
 - **动态**：`probe_r201_ser560_upstream_vec11_gate.py` **9 PASS / 0 FAIL**（30 s × 2 + 5 s 对照，全 `phase=spi`）：`[0x45622]=1`、`[0x45625]=0`、`[0x45623]=7`、`[0x4562C]=0x40` 三组一致自然就绪，而 `0x0809F0`/`0xA9560`/`0xA93AE` 三 PC 全 0 命中。
 - **结论/边界**：TX 门 `(0,1)` 已自然满足，R200 缺口精确收敛为 **vec `0x11` 中断事件本身**，非缓冲未填充；不凭猜测新增 vec `0x11` 器件，P1 仍 OPEN。未跑全量 `gate_all.sh`。见 [`r201_ser560_upstream_vec11_gate.md`](../results/analysis/r201_ser560_upstream_vec11_gate.md)。
+
+## Round 202（2026-12-30，P1 §1 vec `0x11` ICR01 使能核验）
+- **选点**：承接 R201「缺 vec `0x11` 事件」，先排除「固件未使能 ICR01」假设。
+- **静态**：`#0x442` 全镜像仅 `0x8020A`/`0xF8220` 两处引用，均在 `ldi:8 #0x1A,r0` 初始化块内写 `0x1A`（level 26，非 `0x1F` 禁用）；`d300_icr.c` `ICRnn=vec 16+nn`、`max(raw & 0x1F, 16)`；`0xA81E4 borh #0x8` 置 `[0x562].bit7`。
+- **动态**：`probe_r202_a_vec11_icr01_enable_audit.py` **7 PASS / 0 FAIL**（30 s × 2 + 5 s，`stw 0x440 len=48` + `reglog 0x0809F0`）：三组 `[0x442]=0x1A`、0 笔 `0x1F`，vec `0x11` ISR 全 0。
+- **结论/边界**：ICR 已使能、TX 缓冲已就绪、槽回调已安装，P1 缺口唯一收敛为 **vec `0x11` 外设中断请求线**；不凭猜测新增器件或伪造 IRQ，P1 仍 OPEN。未跑全量 `gate_all.sh`。见 [`r202_a_vec11_icr01_enable_audit.md`](../results/analysis/r202_a_vec11_icr01_enable_audit.md)。
