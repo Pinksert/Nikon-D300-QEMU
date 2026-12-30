@@ -1,0 +1,317 @@
+{
+  "round": 248,
+  "reference": "docs/d300-open-source-references.md §1 first tier: Cypress/Infineon AN205373 FR MB91460 Bit Search §2.2–§3.1; MB91460 FR60 Hardware Manual Ch.28 §5.3",
+  "pass": 22,
+  "fail": 0,
+  "checks": [
+    {
+      "name": "静态:d300_disp.c R248 变化点扫描/一致性自检锚点齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_BSM_CONFORM=1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:一手引用文档记录 AN205373",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:8 条 BSDC 变化点向量纯函数 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:16 位穷举×高低半字 131072 向量双 oracle 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:BSDC 双向变化非恒真（0x7FFFFFFF→1，0xFFFFFFFF→32）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:低 4 位边界（0xFFFFFFFE→31，0xFFFFFFFD→30，0xFFFFFFFB→29）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:相邻变化位置对按位取反保持不变",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:AN205373 §3.1 样例独立重算匹配（0/0/12/7/0）",
+      "ok": true,
+      "detail": "{'r0': 0, 'r1': 0, 'r2': 12, 'r3': 7, 'r4': 0, 'saved': 'ffaa5500'}"
+    },
+    {
+      "name": "静态:非平凡 BSD1 保存/恢复独立重算匹配（4 vs 打断值 31）",
+      "ok": true,
+      "detail": "{'saved': '0f000000', 'interrupted': 31, 'restored': 4, 'readback': '0f000000'}"
+    },
+    {
+      "name": "动态:开 CONFORM 输出 8 条 kind=change",
+      "ok": true,
+      "detail": "got=8"
+    },
+    {
+      "name": "动态:8 条变化点 data/expect 与手册口径表一致",
+      "ok": true,
+      "detail": "[('00000000', '32'), ('ffffffff', '32'), ('80000000', '1'), ('7fffffff', '1'), ('fffffffe', '31'), ('00ffffff', '8'), ('ffff0000', '16'), ('12340000', '3')]"
+    },
+    {
+      "name": "动态:8 条变化点真实 MMIO 输出均 PASS 且 bsrr==expect",
+      "ok": true,
+      "detail": "[('00000000', '32', '32', 'PASS'), ('ffffffff', '32', '32', 'PASS'), ('80000000', '1', '1', 'PASS'), ('7fffffff', '1', '1', 'PASS'), ('fffffffe', '31', '31', 'PASS'), ('00ffffff', '8', '8', 'PASS'), ('ffff0000', '16', '16', 'PASS'), ('12340000', '3', '3', 'PASS')]"
+    },
+    {
+      "name": "动态:AN205373 §3.1 序列 r0..r4=0/0/12/7/0 且 PASS",
+      "ok": true,
+      "detail": "[('0', '0', '12', '7', '0', 'ffaa5500', 'PASS')]"
+    },
+    {
+      "name": "动态:非平凡保存/恢复 4 经 31 打断后恢复且读回 0x0f000000",
+      "ok": true,
+      "detail": "[('0f000000', '31', '4', '0f000000', 'PASS')]"
+    },
+    {
+      "name": "动态:大端字节视图 BSRR=0000001f / BSD1=00000001 PASS",
+      "ok": true,
+      "detail": "[('0000001f', '00000001', 'PASS')]"
+    },
+    {
+      "name": "动态:RESULT PASS fails=0 total=11",
+      "ok": true,
+      "detail": "[('PASS', '0', '11')]"
+    },
+    {
+      "name": "动态:CONFORM 非恒真（change 输出含 1/3/8/16/31/32 多值）",
+      "ok": true,
+      "detail": "['1', '16', '3', '31', '32', '8']"
+    },
+    {
+      "name": "动态:仅开 BSM 未开 CONFORM 时 0 条 FR-BSM-CONFORM",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:仅开 BSM 仍有建模日志（证明 BSM 已生效但 CONFORM 默认关）",
+      "ok": true,
+      "detail": "['FR-BSM: 0x3f0(BSD0)/0x3f4(BSD1)/0x3f8(BSDC)/0x3fc(BSRR) 已建模（FR60 Bit Search Module，默认关）']"
+    },
+    {
+      "name": "动态:默认关组 0 条 FR-BSM 行（零回归）",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:既有 D300_A_BSM_SELFTEST 13 条仍全 PASS 且不触发 CONFORM",
+      "ok": true,
+      "detail": "tests=13"
+    }
+  ],
+  "static": {
+    "anchors_checked": 10,
+    "change_vectors": 8
+  },
+  "dynamic": {
+    "conform": {
+      "lines": 12,
+      "change": [
+        [
+          "00000000",
+          "32",
+          "32",
+          "PASS"
+        ],
+        [
+          "ffffffff",
+          "32",
+          "32",
+          "PASS"
+        ],
+        [
+          "80000000",
+          "1",
+          "1",
+          "PASS"
+        ],
+        [
+          "7fffffff",
+          "1",
+          "1",
+          "PASS"
+        ],
+        [
+          "fffffffe",
+          "31",
+          "31",
+          "PASS"
+        ],
+        [
+          "00ffffff",
+          "8",
+          "8",
+          "PASS"
+        ],
+        [
+          "ffff0000",
+          "16",
+          "16",
+          "PASS"
+        ],
+        [
+          "12340000",
+          "3",
+          "3",
+          "PASS"
+        ]
+      ],
+      "an_seq": [
+        [
+          "0",
+          "0",
+          "12",
+          "7",
+          "0",
+          "ffaa5500",
+          "PASS"
+        ]
+      ],
+      "restore": [
+        [
+          "0f000000",
+          "31",
+          "4",
+          "0f000000",
+          "PASS"
+        ]
+      ],
+      "byteview": [
+        [
+          "0000001f",
+          "00000001",
+          "PASS"
+        ]
+      ],
+      "result": [
+        [
+          "PASS",
+          "0",
+          "11"
+        ]
+      ]
+    },
+    "bsm_only": {
+      "conform_lines": [],
+      "bsm_lines": [
+        "FR-BSM: 0x3f0(BSD0)/0x3f4(BSD1)/0x3f8(BSDC)/0x3fc(BSRR) 已建模（FR60 Bit Search Module，默认关）"
+      ]
+    },
+    "off": {
+      "bsm_lines": []
+    },
+    "selftest": {
+      "tests": [
+        [
+          "BSD0",
+          "fffff000",
+          "20",
+          "20",
+          "PASS"
+        ],
+        [
+          "BSD0",
+          "f849e0aa",
+          "5",
+          "5",
+          "PASS"
+        ],
+        [
+          "BSD0",
+          "8002aaaa",
+          "1",
+          "1",
+          "PASS"
+        ],
+        [
+          "BSD0",
+          "ffffffff",
+          "32",
+          "32",
+          "PASS"
+        ],
+        [
+          "BSD1",
+          "20000000",
+          "2",
+          "2",
+          "PASS"
+        ],
+        [
+          "BSD1",
+          "01234567",
+          "7",
+          "7",
+          "PASS"
+        ],
+        [
+          "BSD1",
+          "0003ffff",
+          "14",
+          "14",
+          "PASS"
+        ],
+        [
+          "BSD1",
+          "00000001",
+          "31",
+          "31",
+          "PASS"
+        ],
+        [
+          "BSD1",
+          "00000000",
+          "32",
+          "32",
+          "PASS"
+        ],
+        [
+          "BSD1",
+          "50800000",
+          "1",
+          "1",
+          "PASS"
+        ],
+        [
+          "BSD1",
+          "80000000",
+          "0",
+          "0",
+          "PASS"
+        ],
+        [
+          "BSDC",
+          "00000000",
+          "32",
+          "32",
+          "PASS"
+        ],
+        [
+          "BSDC",
+          "ffffffff",
+          "32",
+          "32",
+          "PASS"
+        ]
+      ],
+      "conform_lines": []
+    }
+  },
+  "infos": []
+}

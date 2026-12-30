@@ -7,13 +7,13 @@
 
 > **The only runtime is QEMU 8.2+ `fr-softmmu` (`qemu-system-fr`)**, emulating both Nikon D300 A/B big-endian firmware sections (`-M d300-a` / `-M d300-b`). The early pure-Python implementation `emu/frbox` is kept only as a **read-only Oracle** for golden snapshots and verification baselines.
 
-| Area | Status (2026-12-30) |
+| Area | Status (2026-12-31) |
 | --- | --- |
 | Instructions & semantics | 168/168 encodings covered; A/B golden snapshots **35/35 bit-exact**; checkpoints **13/13**; zero difference in per-instruction PC sequences |
 | Firmware upgrade chain | Full chain runs without ROM substitutes (`0x17AC50` → record area written → main upgrade → image rewritten); fault/power-off/negative-path/timing profiles covered by regression |
 | Display & operation | 180 real firmware contexts rendered as 640×480 8bpp screens; Web console + live-cmd menu mapping (71 states / 768 bindings); [screen gallery](results/analysis/ui_gallery.html) |
 | Dual-CPU IPC & protocol | A↔B confirmed as a **1-byte full-duplex SPI shift register**; `cmd 0x02` passes naturally on both firmwares (zero synthetic bytes); `d300_ab_bridge.py --spi-duplex` clocks continuously and closes B TX / A gate checks |
-| Full acceptance | `qemu-fr/tools/gate_all.sh` **71/71 pass, 0 SKIP, 0 FAIL** (`SPEC=37 PARITY=8 BASELINE=5 STUB=21`); `audit_assertions.py` audits **410 probe/script files: 0 FAIL** |
+| Full acceptance | `qemu-fr/tools/gate_all.sh` **71/71 pass, 0 SKIP, 0 FAIL** (`SPEC=37 PARITY=8 BASELINE=5 STUB=21`); `audit_assertions.py` audits **411 probe/script files: 0 FAIL** |
 | P1 (real A↔B IPC & A boot chain) | **Still OPEN**. Many intermediate gates closed and old claims corrected; remaining gaps converge on 6 groups of external trigger sources (see below and [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) §1.1) |
 | P2 peripherals & default-off models | Manual-anchored FR60/FR80 UART bit-timing/FIFO/overflow, DIM↔ICR, Reload Timer (`D300_B_TICK48`), FRT_BE, SER560 models are all **default off** and leave the golden path unchanged; see [`device-env-vars.en.md`](qemu-fr/docs/device-env-vars.en.md) |
 | Build, CI & gate speedup | QEMU pinned to `v8.2.9` (`327f76f`); [`.github/workflows/qemu-fr-build.yml`](.github/workflows/qemu-fr-build.yml) builds with `-Werror`; `gate_all.sh` supports parallel/cached/tiered runs — `GATE_JOBS=12 GATE_INNER_JOBS=2` measured **304 s, 71/71 green** on 12 cores (vs ~1642 s serial) |
@@ -61,6 +61,7 @@ Three hard rules (effective since 2026-12-06):
 
 ### Recent highlights and milestones
 
+- **P2 FR60 BSM change-point and BSD1 save/restore conformance (R248)**: per AN205373 §2.2–§3.1 and MB91460 manual Ch.28 §5.3, `d300_bsm_detect_change` now scans `bit i` vs `bit(i-1)` from MSB to LSB for the first 0→1/1→0 change (position 1..31; no change = 32). Default-off `D300_A_BSM_CONFORM=1` (requires `D300_A_BSM=1`) runs 11 device-level checks over real MMIO: 8 BSDC vectors, AN205373 §3.1 three-mode sample, BSD1 save/restore across ISR interruption, non-trivial restore, and BSRR/BSD1 big-endian byte view. Probe **22 PASS**; 0 CONFORM lines when off or with only BSM enabled, existing R72 13-check selftest unchanged; see [`r248_bsm_change_restore_conform.md`](results/analysis/r248_bsm_change_restore_conform.md).
 - **P2 UART1 CSIO/FBYTE frame-budget and SCK-pulse model (R245)**: default-off `D300_A_UART_SYNC_SCK=1` (A-CPU UART1 only) on top of R102's single-frame model: `FCR1:FSEL` selects TX FIFO and the matching `FCR0:FE1/FE2`/`FBYTE1/FBYTE2` drive the frame budget (1 frame when FIFO disabled; FBYTE 0..255 when enabled), multiplied by 5/6/7/8/9-bit width to yield `pulses=frames*bits`/`edges=pulses*2` (slave, non-mode2 or illegal width gives 0); an explicit `SCR:MS`+`SMR:SCKE` pair check is pure-function only. 16/16 C self-tests, 38 natural d300-a TDR `SYNC-SCK` lines replayed with 0 mismatches, 0 lines when off with legacy TX retained, probe **14 PASS**; see [`r245_uart1_sync_sck_fbyte.md`](results/analysis/r245_uart1_sync_sck_fbyte.md).
 - **P2 UART1 FRIIE continuous RX-idle timeline model (R242)**: adds default-off `D300_A_UART_FRIIE_TIMELINE=1` (A-CPU UART1 only) on top of R82 instantaneous predicates, maintaining sticky RDRF, the 7/8 idle-clock boundary and the `RIE && RDRF` interrupt line across RX/RDR/FCR/SCR events; an empty-FIFO read clears RDRF and restarts counting, non-empty reads keep it sticky, and FCR disable/clear resets state. 18/18 C pure-function self-tests, 49 timeline events from a real d300-a 48-byte injection with 0 invariant mismatches, 0 timeline lines with legacy RX retained when off, probe **14 PASS**, data path/IRQ untouched; see [`r242_uart1_friie_event_timeline.md`](results/analysis/r242_uart1_friie_event_timeline.md).
 - **P1 Task 1 `0x81622` writer-ownership closure (R235)**: all 7 `set_flg(4,0x2000)` writers lie in Task 6-private code (4 in the main loop, 3 in private callees, zero callback-slot 4-byte pointers); under `mode=2` OR semantics, `flag4 0x2000` cannot satisfy Task 6 `0xA7FC6 wai_flg(4,0x780,2)`. On the standard base over 40 s, Task 6 entry `0xA6A30`=1, wait `0xA7FC6`=1, all 7 writers=0, and Task 1 `0x81622`=1/`0x81624`=0; the default-off R146 diagnostic counterfactual fires only `0xA6CAA` and releases `0x81624`. P1 remains OPEN; see [`r235_flag4_2000_writer_task6_gate_closure.md`](results/analysis/r235_flag4_2000_writer_task6_gate_closure.md).
@@ -80,6 +81,7 @@ Three hard rules (effective since 2026-12-06):
 
 | Recent round | One-line finding | Topic report |
 | --- | --- | --- |
+| R248 | Default-off `D300_A_BSM_CONFORM=1`: AN205373 BSDC bidirectional change-point scan, BSD1 save/restore and BSRR/BSD1 big-endian byte view; 11 device checks, probe 22 PASS | [`r248_bsm_change_restore_conform.md`](results/analysis/r248_bsm_change_restore_conform.md) |
 | R247 | Closes cross-machine circular wait between A UART3 TX IRQ starvation and bridge `spi`-latch passivity: zero byte/IRQ loss while active; proves `0xACBDA` self-clears `[0x3F028]` (r4=2 ignores `r6`); timer `0xAD4F4` arms `0xACBDA` for a TX IRQ that never arrives after last Task 8 restart; `spi_clock_ms=20` active clocking still stalls early (14 PASS) | [`r247_a_tx_irq_starvation_bridge_spi_latch_deadlock.md`](results/analysis/r247_a_tx_irq_starvation_bridge_spi_latch_deadlock.md) |
 | R246 | Closes B-side mechanism never issuing `cmd 0x0E`/`0x1F`: B command table `0x1BC020` shares numbering with A's command byte, `slot_idx` chosen from A reply or B's own TX byte; slot queue starves after 0.43% boot window (all 5 runtime enqueuer call sites 0), 25 `slot_idx` stores lack `0x0E`/`0x1F` and both command callbacks stay 0 (14 PASS) | [`r246_b_cmd_slot_selector_queue_starvation.md`](results/analysis/r246_b_cmd_slot_selector_queue_starvation.md) |
 | R245 | Default-off `D300_A_UART_SYNC_SCK=1` UART1 CSIO/FBYTE frame budget and SCK pulse/edge diagnostics: FSEL->TX FIFO/FE/FBYTE, 5-9 bit width, explicit SCR:MS pair; 16/16 self-tests, 14 PASS | [`r245_uart1_sync_sck_fbyte.md`](results/analysis/r245_uart1_sync_sck_fbyte.md) |
@@ -177,7 +179,7 @@ Nikon-D300-QEMU/
 ├── emu/                     # legacy prototype / read-only Oracle (fr30.cpu, fr_emu.py, frbox/)
 ├── data/                    # firmware images and materials (firmware-archive/ holds D300 v1.02–v1.11)
 ├── docs/                    # cross-stage topics, rules, per-round progress log (progress-log.md) and archives
-├── results/                 # 400 topic reports, screen gallery and probe artifacts (analysis/, ptp/, realos/, etc.)
+├── results/                 # 401 topic reports, screen gallery and probe artifacts (analysis/, ptp/, realos/, etc.)
 ├── start-d300.bat           # Windows one-click launcher
 ├── KNOWN_ISSUES.md          # known issues and P1/P2 gap list
 └── BUILD.md                 # current build entry + early Python-line history
@@ -243,7 +245,7 @@ The device self-reports PTP 1.0 with **44 commands / 13 events / 21 properties**
 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) | Current baseline, active P1/P2 gaps and historical errata | §1.1 P1 main chain and open items |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | Engineering handover, environment variables, tool inventory and reverse-engineering topics | [`device-env-vars.en.md`](qemu-fr/docs/device-env-vars.en.md) · [`tools-inventory.en.md`](qemu-fr/docs/tools-inventory.en.md) · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
 | [`docs/`](docs/README.md) | Cross-stage topics, upload rules and per-round progress log (with `archive/`) | [`progress-log.md`](docs/progress-log.md) · [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) · [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md) (README sync on every upload + no local host paths) |
-| [`results/analysis/`](results/analysis/README.md) | **400 topic reports**, topic index + [screen gallery](results/analysis/ui_gallery.html) (243 PNGs) + `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) |
+| [`results/analysis/`](results/analysis/README.md) | **401 topic reports**, topic index + [screen gallery](results/analysis/ui_gallery.html) (243 PNGs) + `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) |
 | [`results/`](results/README.md) / root | Real-device PTP probes and RealOS stats; build and firmware notes | [`BUILD.md`](BUILD.md) · [`data/README.md`](data/README.md) · [`emu/NOTICE.md`](emu/NOTICE.md) |
 
 ## Compliance and further reading

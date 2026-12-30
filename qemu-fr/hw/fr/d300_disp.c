@@ -213,7 +213,7 @@ void d300_add_disp(MachineState *machine, CPUArchState *env)
  *   0x3F0 BSD0 [W]   0 检测：从 MSB 找首个 0 的位置
  *   0x3F4 BSD1 [R/W] 写=1 检测（从 MSB 找首个 1 的位置）；
  *                    读=BSD1 内部状态保存/恢复（中断上下文保存恢复用）
- *   0x3F8 BSDC [W]   变化点检测：从 MSB 找首个 1→0 变化位的位置
+ *   0x3F8 BSDC [W]   变化点检测：从 MSB 找首个相邻位变化（0→1 或 1→0）位置
  *   0x3FC BSRR [R]   检测结果寄存器（只读，写无效；读最近一次检测结果）
  * 返回值 = 从 MSB(bit31, 位置 0) 起的序号 0..31；未检出 = 32。
  *
@@ -225,9 +225,12 @@ void d300_add_disp(MachineState *machine, CPUArchState *env)
  *
  * 字节视图边界（如实记）：手册要求 32 位字访问，D300 固件按字节/半字访问
  * 0x3F0..0x3FF（沿用 R71 字节视图口径）；四个 32 位检测寄存器共用 4 字节
- * 影子（按写入窗口分别触发检测），未做硅级验证。BSDC 变化点检测的逐条
- * 手册样例因手册 OCR 混排未逐字确证，采用文字口径「从头找首个相邻位
- * 变化」的保守实现，并在探针/报告中记为边界。
+ * 影子（按写入窗口分别触发检测），未做硅级验证。Round 248 通过 Cypress/
+ * Infineon AN205373（FR, MB91460, Bit Search）§2.2–§3.1 确证 BSDC 口径为
+ * 「从 MSB 向 LSB 扫描首个 0→1 或 1→0 的相邻位变化，变化位的 MSB 序号为
+ * 1..31，无变化=32（0x20）」；同一文档给出 BSD1 保存/恢复序列，设备级
+ * 一致性自检在该轮以默认关 D300_A_BSM_CONFORM=1 增补（不影响既有 R72
+ * 自检与默认路径）。
  *
  * 默认关：D300_A_BSM=1 时才建，且与 D300_A_DISPATCH 互斥（0x3F4..0x3FF
  * 区域重叠）；默认路径逐字节零改动。
@@ -265,18 +268,28 @@ static uint32_t d300_bsm_detect_one(uint32_t data)
     return (uint32_t)clz32(data);
 }
 
-/* 纯函数：变化点检测 = 从 MSB 找首个相邻位变化（1→0 或 0→1）位置。
- * (data^(data>>1)) 的 bit i（i=0..30）标出 data[i]!=data[i+1]；屏蔽 bit31
- * 以免把最高位与隐含的 0 误当成变化（全 1 / 全 0 均无变化 → 32）。
- * clz32 给出最高变化位的 MSB 序号 1..31；变化点检测不返回 0（手册 §5.3）。 */
+/* 纯函数：变化点检测 = 从 MSB 向 LSB 扫描首个相邻位变化（0→1 或 1→0）。
+ * 按 AN205373 §2.2.3/§2.3 与 MB91460 Ch.28 §5.3 的字面口径，依次比较
+ * bit i 与 bit(i-1)（i=31..1）：首次不同时返回较低位 bit(i-1) 自 MSB
+ * 起的位置 32-i，范围 1..31；全 0/全 1 无变化返回 32（0x20）。
+ * 等价于扫描 (data^(data>>1)) 的最高置位，但不依赖 bit31 屏蔽技巧。 */
 static uint32_t d300_bsm_detect_change(uint32_t data)
 {
     uint32_t diff = (data ^ (data >> 1)) & 0x7FFFFFFFu;
+    int i;
 
     if (diff == 0) {
         return 32;
     }
-    return (uint32_t)clz32(diff);
+    for (i = 31; i >= 1; i--) {
+        uint32_t hi = (data >> i) & 1u;
+        uint32_t lo = (data >> (i - 1)) & 1u;
+
+        if (hi != lo) {
+            return (uint32_t)(32 - i);
+        }
+    }
+    return 32;
 }
 
 static uint64_t d300_bsm_read(void *opaque, hwaddr off, unsigned size)
@@ -439,10 +452,134 @@ static void d300_bsm_selftest(D300Bsm *s)
     d300_bsm_reset(s);
 }
 
+/* Round 248 设备级一致性自检（默认关 D300_A_BSM_CONFORM=1，需 D300_A_BSM=1）：
+ * 以真实 MMIO 读写函数重放 AN205373 §2.3/§3.1 与手册 §5.3 口径：
+ *  1) 8 条 BSDC 变化点向量（含 0/全 1 无变化→32、边界变化→1、LSB 变化→31）；
+ *  2) AN205373 §3.1 样例 Data={0x12340000,0xFFAA5500,0xFFF3230F} 三模式结果，
+ *     及 ISR 用 0xFEDCBA98 打断后写回 BSD1 保存值恢复 1 检测结果；
+ *  3) 非平凡保存/恢复：BSD1 0x0F000000→4，经 BSD0 32 与 BSDC 31 后写回仍→4，
+ *     且 BSD0/BSDC 不改写 BSD1 读回值；
+ *  4) BSRR/BSD1 的大端字节视图读回。
+ * 每条输出 FR-BSM-CONFORM 行，跑完复位不干扰客户机；默认不执行。 */
+static void d300_bsm_conform(D300Bsm *s)
+{
+    static const struct {
+        uint32_t data;
+        uint32_t expect;
+    } change_vec[] = {
+        { 0x00000000u, 32 },        /* 无变化 */
+        { 0xFFFFFFFFu, 32 },        /* 无变化 */
+        { 0x80000000u, 1 },         /* 1→0 首个变化位位置 1 */
+        { 0x7FFFFFFFu, 1 },         /* 0→1 首个变化位位置 1 */
+        { 0xFFFFFFFEu, 31 },        /* 仅 LSB 变化 → 31，非 32 也非 0 */
+        { 0x00FFFFFFu, 8 },         /* 0→1 边界 bit23 → 位置 8 */
+        { 0xFFFF0000u, 16 },        /* 1→0 边界 bit15 → 位置 16 */
+        { 0x12340000u, 3 },         /* 0→1 边界 bit28 → 位置 3 */
+    };
+    unsigned fails = 0;
+    unsigned total = 0;
+    size_t i;
+    uint64_t got;
+    uint32_t saved;
+    uint32_t r0, r1, r2, r3, r4;
+    uint32_t restored;
+    uint8_t bsr_bytes[4];
+    uint8_t bsd1_bytes[4];
+    int j;
+    bool ok;
+
+    d300_bsm_reset(s);
+    for (i = 0; i < ARRAY_SIZE(change_vec); i++) {
+        d300_bsm_write(s, D300_BSM_BSDC, change_vec[i].data, 4);
+        got = d300_bsm_read(s, D300_BSM_BSRR, 4);
+        total++;
+        if (got != change_vec[i].expect) {
+            fails++;
+        }
+        qemu_log_mask(LOG_UNIMP,
+                      "FR-BSM-CONFORM: kind=change data=0x%08x bsrr=%u "
+                      "expect=%u %s\n",
+                      change_vec[i].data, (unsigned)got,
+                      (unsigned)change_vec[i].expect,
+                      got == change_vec[i].expect ? "PASS" : "FAIL");
+    }
+
+    /* AN205373 §3.1：应用样例 + ISR 打断后写回 BSD1 恢复先前结果。 */
+    d300_bsm_reset(s);
+    d300_bsm_write(s, D300_BSM_BSD0, 0x12340000u, 4);
+    r0 = (uint32_t)d300_bsm_read(s, D300_BSM_BSRR, 4);
+    d300_bsm_write(s, D300_BSM_BSD1, 0xFFAA5500u, 4);
+    r1 = (uint32_t)d300_bsm_read(s, D300_BSM_BSRR, 4);
+    d300_bsm_write(s, D300_BSM_BSDC, 0xFFF3230Fu, 4);
+    r2 = (uint32_t)d300_bsm_read(s, D300_BSM_BSRR, 4);
+    saved = (uint32_t)d300_bsm_read(s, D300_BSM_BSD1, 4);
+    d300_bsm_write(s, D300_BSM_BSDC, 0xFEDCBA98u, 4);
+    r3 = (uint32_t)d300_bsm_read(s, D300_BSM_BSRR, 4);
+    d300_bsm_write(s, D300_BSM_BSD1, saved, 4);
+    r4 = (uint32_t)d300_bsm_read(s, D300_BSM_BSRR, 4);
+    ok = (r0 == 0 && r1 == 0 && r2 == 12 && r3 == 7 && r4 == 0);
+    total++;
+    if (!ok) {
+        fails++;
+    }
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-BSM-CONFORM: kind=an_seq r0=%u r1=%u r2=%u r3=%u r4=%u "
+                  "saved=0x%08x %s\n",
+                  r0, r1, r2, r3, r4, saved, ok ? "PASS" : "FAIL");
+
+    /* 非平凡保存/恢复：区分 BSD1 原结果 4 与打断者 BSDC 结果 31。 */
+    d300_bsm_reset(s);
+    d300_bsm_write(s, D300_BSM_BSD1, 0x0F000000u, 4);
+    saved = (uint32_t)d300_bsm_read(s, D300_BSM_BSD1, 4);
+    d300_bsm_write(s, D300_BSM_BSD0, 0xFFFFFFFFu, 4);
+    d300_bsm_write(s, D300_BSM_BSDC, 0xFFFFFFFEu, 4);
+    r3 = (uint32_t)d300_bsm_read(s, D300_BSM_BSRR, 4);
+    d300_bsm_write(s, D300_BSM_BSD1, saved, 4);
+    restored = (uint32_t)d300_bsm_read(s, D300_BSM_BSRR, 4);
+    r4 = (uint32_t)d300_bsm_read(s, D300_BSM_BSD1, 4);
+    ok = (saved == 0x0F000000u && r3 == 31 && restored == 4 &&
+          r4 == 0x0F000000u);
+    total++;
+    if (!ok) {
+        fails++;
+    }
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-BSM-CONFORM: kind=restore saved=0x%08x interrupted=%u "
+                  "restored=%u readback=0x%08x %s\n",
+                  saved, r3, restored, r4, ok ? "PASS" : "FAIL");
+
+    /* 大端字节视图：BSRR=31、BSD1=1 的 4 个字节逐字节读回。 */
+    d300_bsm_reset(s);
+    d300_bsm_write(s, D300_BSM_BSD1, 0x00000001u, 4);
+    for (j = 0; j < 4; j++) {
+        bsr_bytes[j] = (uint8_t)d300_bsm_read(s, D300_BSM_BSRR + (hwaddr)j, 1);
+        bsd1_bytes[j] = (uint8_t)d300_bsm_read(s, D300_BSM_BSD1 + (hwaddr)j, 1);
+    }
+    ok = (bsr_bytes[0] == 0 && bsr_bytes[1] == 0 && bsr_bytes[2] == 0 &&
+          bsr_bytes[3] == 31 && bsd1_bytes[0] == 0 && bsd1_bytes[1] == 0 &&
+          bsd1_bytes[2] == 0 && bsd1_bytes[3] == 1);
+    total++;
+    if (!ok) {
+        fails++;
+    }
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-BSM-CONFORM: kind=byteview bsrr=%02x%02x%02x%02x "
+                  "bsd1=%02x%02x%02x%02x %s\n",
+                  bsr_bytes[0], bsr_bytes[1], bsr_bytes[2], bsr_bytes[3],
+                  bsd1_bytes[0], bsd1_bytes[1], bsd1_bytes[2], bsd1_bytes[3],
+                  ok ? "PASS" : "FAIL");
+
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-BSM-CONFORM: RESULT %s fails=%u total=%u\n",
+                  fails == 0 ? "PASS" : "FAIL", fails, total);
+    d300_bsm_reset(s);
+}
+
 void d300_add_bsm(MachineState *machine)
 {
     D300Bsm *s = g_new0(D300Bsm, 1);
     const char *st = getenv("D300_A_BSM_SELFTEST");
+    const char *cf = getenv("D300_A_BSM_CONFORM");
 
     d300_bsm_reset(s);
     qemu_register_reset(d300_bsm_reset, s);
@@ -457,5 +594,8 @@ void d300_add_bsm(MachineState *machine)
                   D300_BSM_BASE + D300_BSM_BSDC, D300_BSM_BASE + D300_BSM_BSRR);
     if (st && st[0] == '1') {
         d300_bsm_selftest(s);
+    }
+    if (cf && cf[0] == '1') {
+        d300_bsm_conform(s);
     }
 }
