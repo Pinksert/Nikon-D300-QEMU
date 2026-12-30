@@ -1715,3 +1715,10 @@
 - **静态**：`0x82586` 读 `0x41A66` + `0x82592/9C/A6` 三次 `cmp #0xAA`；真支 `0x825AC`/`0x825AE` 置 `[0x3F0EA].bit3` + `[0x3F5D4].bit7` + `flag9 0x2000`，假支 `0x825C6`/`0x825C8` 清两位 + `flag9 0x4000`；全镜像 4 处 `#0x41A66..68` 引用全为读取/转存（`0xA1760..0xA1782` → `[0x3F8FB..FD]`），0 处直接写 0xAA；纯函数三字节判定非恒真。
 - **动态**：g4b + D582 + DMA208 + DELAY=20000 + B tick，60 s × 2 + 5 s 默认关，三 PC reglog + `stw 0x41A66 len=3`；全 `phase=spi`/`b_count=858/856/189`。三字节每次按 `0x0→0x31` 顺序写入（间隔 11 步，ASCII `'1'`），+243 步 `0x82572`、+23 步 `0x825C6`，三组全走假支，真支 `0x825AC` 0 命中、0 笔 0xAA 写。
 - **结论**：`cmd1` 派发正常，P1 缺口收敛为外部 `0xAA AA AA` 帧头写入。纯只读取证，未改 C/H/默认 env、未写自然 RAM、未伪造 IRQ/flag，底座含 g4b 诊断，非自然打通；未跑全量 `gate_all.sh`。`probe_r192_41a66_aa_handshake_branch.py` **8 PASS / 0 FAIL**，见 [`r192_41a66_aa_handshake_branch.md`](../results/analysis/r192_41a66_aa_handshake_branch.md)。
+
+## Round 193（2026-12-30，P1 §1 `[0x6]` bit2 / `[0x3F7C9]` bit7 双门取证）
+
+- **选点**：承接 R134 `[0x3FDF6]` 源块拷贝被双门关闭的结论，静态闭合 `[0x6].bit2` 全镜像写者并做定向动态核验。
+- **静态**：`0x8E642 ldi #0x6,r0`→`0x8E646 btstl u4=4`(0x04=bit2)→`0x8E648 beq *72`；同门 `0x8E88C/0x8E890`、`0x8E91E/0x8E922`；全镜像 `ldi:20 #0x6` 25 处，24 处 `btst*` 只读、1 处 `0xA7F1A` 作纯函数 `0xA9A3C` 参数，**0 处置 bit2**；`0x8E68E/0x8E692 borh u4=8` 置 `[0x3F7C9].bit7` 后 `0x8E694/0x8E696` 与 `0x8E848/0x8E84A` 跳过拷贝；纯函数双门仅 `(1,0)` 放行。
+- **动态**：R178 底座 60 s × 2 + 5 s 默认关，`stw 0x6` + 三 PC reglog；全 `phase=spi`/`b_count=856/860/187`，`[0x6]` 值集合 `{0x0, 0x2}`（bit1 非零写作非恒真正对照）、0 笔置 bit2；`0x8E646` 求值 3/3/2 次，`0x8E698`/`0x8E848` 全 0。
+- **结论**：`[0x6].bit2` 为外部/硬件写入位，不凭猜测新增器件；纯只读取证、未改 C/H/默认 env、底座含 g4b 诊断、非自然打通，未跑全量 `gate_all.sh`。`probe_r193_6_bit2_3f7c9_gate.py` **8 PASS / 0 FAIL**，见 [`r193_6_bit2_3f7c9_gate.md`](../results/analysis/r193_6_bit2_3f7c9_gate.md)。

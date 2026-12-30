@@ -1,0 +1,247 @@
+{
+  "round": 193,
+  "checks": [
+    {
+      "name": "静态 S1：0x8E642 ldi #0x6,r0 + 0x8E646 btstl u4=4（掩码 0x04=bit2）+ 0x8E648 beq 跳过；0x8E88C/0x8E91E 同门",
+      "ok": true,
+      "detail": "{'gate': ['0008e642  9b000006       ldi:20   #0x6, r0', '0008e646  8840           btstl    #0x4, r0', '0008e648  e224           beq      cc=2, *72', '0008e64a  901b           borl     #0x1, r11', '0008e64c  d058           call     op5=0, *176']}"
+    },
+    {
+      "name": "静态 S2：全镜像 ldi:20 #0x6 共 25 处，24 处紧随 btst* 读取、1 处 0xA7F1A 把 6 作纯函数 0xA9A3C 参数（该函数不写 r9），0 处固件置 [0x6].bit2",
+      "ok": true,
+      "detail": "{'tests': 24, 'non_btst': [('0xa7f1a', 'ldi:20')], 'sample': [('0x881ae', 'btstl'), ('0x881e8', 'btstl'), ('0x8875a', 'btstl'), ('0x88782', 'btstl'), ('0x8e642', 'btstl'), ('0x8e88c', 'btstl'), ('0x8e91e', 'btstl'), ('0xa6c20', 'btstl')]}"
+    },
+    {
+      "name": "静态 S3：0x8E68E/0x8E692 borh u4=8 置 [0x3F7C9].bit7 后 0x8E694 btsth u4=8 / 0x8E696 bne 跳过拷贝；0x8E848 同门",
+      "ok": true,
+      "detail": "{'indirect': ['0008e848  8985           btsth    #0x8, r5', '0008e84a  e318           bne      cc=3, *48', '0008e84c  8845           btstl    #0x4, r5', '0008e84e  e316           bne      cc=3, *44', '0008e850  9b30f5d4       ldi:20   #0x3f5d4, r0', '0008e854  8920           btsth    #0x2, r0']}"
+    },
+    {
+      "name": "纯函数 S4：双门仅 (bit2=1, bit7=0) 放行拷贝（非恒真）",
+      "ok": true,
+      "detail": "{'table': [[False, False, False], [False, True, False], [True, False, True], [True, True, False]]}"
+    },
+    {
+      "name": "动态 D1：60 s × 2 纯底座全部 phase=spi / error=None",
+      "ok": true,
+      "detail": "[{'label': 'r193_a', 'phase': 'spi', 'error': None, 'b_count': 856}, {'label': 'r193_b', 'phase': 'spi', 'error': None, 'b_count': 860}]"
+    },
+    {
+      "name": "动态 D2：STW [0x6] 见非零功能写（非恒真正对照），全窗 0 笔置 bit2(0x04)",
+      "ok": true,
+      "detail": "[{'label': 'r193_a', 'stw_n': 3, 'vals': ['0x0', '0x2'], 'nonzero': 2, 'bit2': 0}, {'label': 'r193_b', 'stw_n': 3, 'vals': ['0x0', '0x2'], 'nonzero': 2, 'bit2': 0}]"
+    },
+    {
+      "name": "动态 D3：0x8E646 门至少一组自然求值且拷贝块 0x8E698 / 间接门 0x8E848 全 0 命中",
+      "ok": true,
+      "detail": "[{'label': 'r193_a', 'gate_n': 3, 'gate_first': (4191921985, 6), 'copy_n': 0}, {'label': 'r193_b', 'gate_n': 3, 'gate_first': (4174581095, 6), 'copy_n': 0}]"
+    },
+    {
+      "name": "动态 D4：默认关 5 s 对照同样 0 笔置 bit2、0 拷贝命中",
+      "ok": true,
+      "detail": "{'label': 'r193_off', 'stw_n': 3, 'vals': ['0x0', '0x2'], 'reg_n': 2}"
+    }
+  ],
+  "pass": 8,
+  "total": 8,
+  "runs": [
+    {
+      "label": "r193_a",
+      "phase": "spi",
+      "error": null,
+      "b_count": 856,
+      "regs": [
+        {
+          "pc": 583238,
+          "steps": 4191921985,
+          "regs": {
+            "0": 6,
+            "4": 288268,
+            "5": 2,
+            "6": 16384,
+            "7": 3,
+            "12": 0
+          }
+        },
+        {
+          "pc": 583238,
+          "steps": 4413648284,
+          "regs": {
+            "0": 6,
+            "4": 288268,
+            "5": 2,
+            "6": 16384,
+            "7": 3,
+            "12": 0
+          }
+        },
+        {
+          "pc": 583238,
+          "steps": 4698000708,
+          "regs": {
+            "0": 6,
+            "4": 288268,
+            "5": 2,
+            "6": 16384,
+            "7": 3,
+            "12": 0
+          }
+        }
+      ],
+      "stw": [
+        {
+          "pc": 524544,
+          "addr": 6,
+          "size": 1,
+          "old": 0,
+          "new": 2,
+          "steps": 2101
+        },
+        {
+          "pc": 524544,
+          "addr": 6,
+          "size": 1,
+          "old": 0,
+          "new": 2,
+          "steps": 2101
+        },
+        {
+          "pc": 687956,
+          "addr": 6,
+          "size": 1,
+          "old": 2,
+          "new": 0,
+          "steps": 220770812
+        }
+      ]
+    },
+    {
+      "label": "r193_b",
+      "phase": "spi",
+      "error": null,
+      "b_count": 860,
+      "regs": [
+        {
+          "pc": 583238,
+          "steps": 4174581095,
+          "regs": {
+            "0": 6,
+            "4": 288268,
+            "5": 2,
+            "6": 16384,
+            "7": 3,
+            "12": 0
+          }
+        },
+        {
+          "pc": 583238,
+          "steps": 4396125681,
+          "regs": {
+            "0": 6,
+            "4": 288268,
+            "5": 2,
+            "6": 16384,
+            "7": 3,
+            "12": 0
+          }
+        },
+        {
+          "pc": 583238,
+          "steps": 4698795945,
+          "regs": {
+            "0": 6,
+            "4": 288268,
+            "5": 2,
+            "6": 16384,
+            "7": 3,
+            "12": 0
+          }
+        }
+      ],
+      "stw": [
+        {
+          "pc": 524544,
+          "addr": 6,
+          "size": 1,
+          "old": 0,
+          "new": 2,
+          "steps": 2101
+        },
+        {
+          "pc": 524544,
+          "addr": 6,
+          "size": 1,
+          "old": 0,
+          "new": 2,
+          "steps": 2101
+        },
+        {
+          "pc": 687956,
+          "addr": 6,
+          "size": 1,
+          "old": 2,
+          "new": 0,
+          "steps": 217422107
+        }
+      ]
+    },
+    {
+      "label": "r193_off",
+      "phase": "spi",
+      "error": null,
+      "b_count": 187,
+      "regs": [
+        {
+          "pc": 583238,
+          "steps": 2784226450,
+          "regs": {
+            "0": 6,
+            "4": 288268,
+            "5": 2,
+            "6": 16384,
+            "7": 3,
+            "12": 0
+          }
+        },
+        {
+          "pc": 583238,
+          "steps": 3021203438,
+          "regs": {
+            "0": 6,
+            "4": 288268,
+            "5": 2,
+            "6": 16384,
+            "7": 3,
+            "12": 0
+          }
+        }
+      ],
+      "stw": [
+        {
+          "pc": 524544,
+          "addr": 6,
+          "size": 1,
+          "old": 0,
+          "new": 2,
+          "steps": 2101
+        },
+        {
+          "pc": 524544,
+          "addr": 6,
+          "size": 1,
+          "old": 0,
+          "new": 2,
+          "steps": 2101
+        },
+        {
+          "pc": 687956,
+          "addr": 6,
+          "size": 1,
+          "old": 2,
+          "new": 0,
+          "steps": 147208171
+        }
+      ]
+    }
+  ]
+}
