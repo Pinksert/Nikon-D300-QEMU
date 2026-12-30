@@ -7,16 +7,18 @@
 
 > **唯一运行时为 QEMU 8.2+ `fr-softmmu`（`qemu-system-fr`）**，支持 Nikon D300 A/B 两段大端序固件（`-M d300-a` / `-M d300-b`）。早期纯 Python 实现 `emu/frbox` 仅保留为**只读 Oracle**，用于生成黄金快照与校验基准。
 
-| 维度 | 现状（2026-12-30，Round 172） |
+| 维度 | 现状（2026-12-30，Round 173） |
 | --- | --- |
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
 | 双机 IPC 与协议 | A↔B 确认为 **1 字节全双工 SPI 移位寄存器**；`cmd 0x02` 双固件自然通过（零合成字节，`D300_A_UART3_TX_ANY_RX=1`）；已作为 `--spi-duplex` 合入 `d300_ab_bridge.py` 并持续供时钟，B 侧 TX poll/响应与 A 侧长度门/校验门均动态闭环 |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **336 个已提交探针 0 FAIL / 76 条既有 WARN**（磁盘 338） |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **336 个已提交探针 0 FAIL / 76 条既有 WARN**（磁盘 339，含 R173 探针） |
 | 复位与兼容性 | A 侧 `D300_A_D592` / `D300_A_D582` / `D300_A_DMA208` 补齐 `qemu_register_reset`（取消定时器/挂起 IRQ 并清 `regs`/`pending`/`fired`）；`probe_r147` 修复 Python 3.11 f-string 语法（全仓 0 处 PEP 701 嵌套） |
-| P1 联动前沿 | `D300_A_DMA208_DELAY_US`（默认 200 us）证伪“bit1 窗口过短单独阻塞 writer1”；G6 自然写者 `0xAF6B6` 与 Task1 `0x81960→0x8C79C` 动态确认，第一自然缺口收敛到 `flag1 0x8000` ← Task4 `flag7 0x2000`（[`r170_dma208_delay_writer1_phase.md`](results/analysis/r170_dma208_delay_writer1_phase.md)） |
+| P1 联动前沿 | `[0x456D7]` 纠正为 `stacd & 0x0F` 四路分派（`==4→set_flg(6,0x80)`、`0xB→0x40`、`1→0x100`、`2→0x20`、全不等旁路），唯一立即数武装点 `0x0AC9AA sta_tsk(7,0x24)` 自然执行 `0xAA160 set_flg(6,0x80)`（2/2 复现），Task1 `0x8193C`（`0x11`）只走 `0x100`；Task4 `0x8C562`/`0x8C600` 第 3 次写仍依赖 R159 延迟 UART1 注入（[`r173_task7_flag6_80_stacd_gate.md`](results/analysis/r173_task7_flag6_80_stacd_gate.md)）。R170 确认 G6 自然写者 `0xAF6B6` 与 `0x81960→0x8C79C`（[`r170_dma208_delay_writer1_phase.md`](results/analysis/r170_dma208_delay_writer1_phase.md)） |
 | P2 外设边界 | DIM `IOS[0]`↔ICR vec `0x3F` 级别源交叉联动（默认关 `D300_A_DIM_ICR_LINK=1`/`D300_A_DIM_ICR_LINK_SELFTEST=1`，须配 `D300_A_DIM=1`+`D300_ICR=1`+`D300_ICU_ICR_LEVELS=1`）：4 条 live 样例（ICR23=23/ICR47=30/禁用/0x0F→16）+ 自然固件 IOS=1/0 与关闭 LINK 对照全 PASS（[`r172_dim_icr_link.md`](results/analysis/r172_dim_icr_link.md)） |
+| 验收提速 | `gate_all.sh` 保持 `GATE_JOBS=1`/`GATE_INNER_JOBS=1` 与原 71 维顺序/判据兼容，支持 `SKIP_SLOW`、`GATE_TIER_FILTER`、逐维耗时、`GATE_SLOWEST (Top 10)`、LPT Top 10 优先派发与默认关 `GATE_FAIL_FAST`/`GATE_CACHE`/`GATE_DIFF_FILTER`（`GATE_CACHE` 键含 QEMU+固件+全部 `tools` 脚本+Oracle+`D300_*` 环境变量+命令行，已实测改单个 `.py` 即失效）。已消除 `fw_full`/`fw_faults` 固定 socket 冲突并用进程组/自身 cmdline 检查替代 4 处全局 QEMU 进程数断言，移除 `flock` 互斥；按键三探针接入 `GATE_INNER_JOBS` 内层并发池（独立端口+临时目录，跨进程端口分配加文件锁）。12 核实测：`GATE_JOBS=12` **328 s / 71 全绿**、`GATE_JOBS=12 GATE_INNER_JOBS=2` **304 s / 71 全绿**（较前 396 s 提速 23%、较串行 ~1642 s 约 5.4×；`GATE_INNER_JOBS=3` 过订阅出现 flaky） |
+| 持续维护 | 无限次定时任务（每 1 小时）按 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) §六 定向推进 P1 单缺口取证、文档/基线同步与闸门优化静态核验（**不跑全量 `gate_all.sh`**），通过 `audit_assertions.py`/`audit_boundaries.py`/`check_upload_rules.py` 后同步 README 并提交推送至 GitHub |
 
 ## 目录
 
@@ -50,7 +52,9 @@
 
 ## 当前状态
 
-**最新提交**：Round 169（2026-12-30）——P2 §4 Flash 型号：SST39VF6401B 官方 Device ID `0x236D` 默认关模型选项（`D300_FLASH_SST_ID_6401B=1`，仅默认 SST profile）：`0x90` 读 ID 与 CFI `0x02..0x03` 镜像从沿用 `00BF/234A` 切到手册 DS20005008B/C Table 3 `00BF/236D`，厂商高 16 位/其它 CFI 字节/时序/命令集不变；与 Spansion profile 同开时 Spansion 优先。`probe_r169_flash_sst_id_6401b.py` **10 PASS / 0 FAIL**，既有 `probe_flash_model.py` 98/98 零回归，见 [`r169_flash_sst_id_6401b.md`](results/analysis/r169_flash_sst_id_6401b.md)。
+**最新提交**：Round 173（2026-12-30）——P1 §1：Task7 `[0x456D7]`=`stacd & 0x0F` 四路分派与 `flag6 0x80` 自然写者链闭环（纠正旧“∉{1,2,4,0xB} 才置 0x80”反置门控）：全镜像 15 处 `sys_sta_tsk(7,*)` 中仅 `0x0AC9AA`（`stacd=0x24`）武装 `0x80`，R170 底座 60 s × 10 运行确认 `0x0AC9AA→[0x456D7]=4→0xAA160 set_flg(6,0x80)→0xA9B74 清 0`（2/2 复现，+194 步），Task1 `0x8193C`（`0x11`）经 `0xAA17A` 只置 `0x100`；Task4 `0x8C562` 与 `0x8C600` 第 3 次写仅在 R159 延迟 UART1 注入下出现。`probe_r173_task7_flag6_80_stacd_gate.py` **14 PASS / 0 FAIL**，见 [`r173_task7_flag6_80_stacd_gate.md`](results/analysis/r173_task7_flag6_80_stacd_gate.md)。
+
+**更早 Round 172 / 171 / 170 / 169**：Round 172 DIM `IOS[0]`↔ICR vec `0x3F` 默认关联动（26 PASS，[`r172_dim_icr_link.md`](results/analysis/r172_dim_icr_link.md)）；Round 171 ICR 挂起请求重仲裁纯函数化（16 PASS，[`r171_icr_pending_rearb.md`](results/analysis/r171_icr_pending_rearb.md)）；Round 170 `D300_A_DMA208_DELAY_US` 证伪 writer1 相位假说、G6 自然写者 `0xAF6B6` 与 Task1 `0x81960→0x8C79C`（11 PASS，[`r170_dma208_delay_writer1_phase.md`](results/analysis/r170_dma208_delay_writer1_phase.md)）；Round 169（2026-12-30）——P2 §4 Flash 型号：SST39VF6401B 官方 Device ID `0x236D` 默认关模型选项（`D300_FLASH_SST_ID_6401B=1`，仅默认 SST profile）：`0x90` 读 ID 与 CFI `0x02..0x03` 镜像从沿用 `00BF/234A` 切到手册 DS20005008B/C Table 3 `00BF/236D`，厂商高 16 位/其它 CFI 字节/时序/命令集不变；与 Spansion profile 同开时 Spansion 优先。`probe_r169_flash_sst_id_6401b.py` **10 PASS / 0 FAIL**，既有 `probe_flash_model.py` 98/98 零回归，见 [`r169_flash_sst_id_6401b.md`](results/analysis/r169_flash_sst_id_6401b.md)。
 
 **更早 Round 167**（2026-12-30）——FR60 DIM `DICR 0x38` 别名默认关模型选项（`D300_A_DIM_ALIAS38=1`，须配 `D300_A_DIM=1`）：`d300_dim.c/.h` 新增 `D300_DIM_DICR38 0x00000038U` 与条件 `dicr38_iomem`，与 `0x44` 共用同一状态/`d300_dim_byte_ops`/IRQ 路径；真实 `address_space` 自检两向回环 PASS（写 `0x38=1`→读 `0x44`/`0x38=1`；写 `0x44=0`→读两址=0）；未设别名时 0 条 `FR-DIM-ALIAS`、原 12 条 `FR-DIM-TEST` 与 `probe_r74_dim.py` 23/23 零回归。`probe_r167_dim_alias38.py` **12 PASS / 0 FAIL**（静态 7 + 动态 5），见 [`r167_dim_alias38.md`](results/analysis/r167_dim_alias38.md)。
 
@@ -153,7 +157,7 @@ Nikon-D300-QEMU/
 ├── emu/                     # 历史原型 / 只读 Oracle（fr30.cpu, fr_emu.py, frbox/）
 ├── data/                    # 固件镜像与资料（firmware-archive/ 收藏 D300 v1.02–v1.11 全版本固件）
 ├── docs/                    # 阶段文档、升级链归档与 Round 2–50 进展日志（progress-log.md）
-├── results/                 # 326 篇专题报告、屏幕画廊与探测产物（analysis/、ptp/、realos/ 等）
+├── results/                 # 327 篇专题报告、屏幕画廊与探测产物（analysis/、ptp/、realos/ 等）
 ├── start-d300.bat           # Windows 一键启动脚本
 ├── KNOWN_ISSUES.md          # 已知问题清单
 └── BUILD.md                 # 当前构建入口 + 早期 Python 线历史说明
@@ -221,7 +225,7 @@ qemu-system-fr -M d300-b -bios data/B3000111.bin \
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | 工程交接与逆向专题（含 [环境变量全表](qemu-fr/docs/device-env-vars.md)、[工具清单](qemu-fr/docs/tools-inventory.md)、显示控制器、设备验收、RealOS 调度长文） | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 逐轮交接 · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
 | [`docs/`](docs/README.md) | 跨阶段专题、规范与 [`progress-log.md`](docs/progress-log.md)（Round 2–154 逐轮进展日志）+ 历史归档（索引见 [`docs/README.md`](docs/README.md)） | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md)（CF 文件 I/O + 固件升级检测链 + 附录 A `B3000112`/`B3000111` 全量 diff 审计） · [`natural-boot-cf-trace.md`](docs/natural-boot-cf-trace.md)（自然启动到 CF 卡检/挂载） · [`ghidra-reconstruction.md`](docs/ghidra-reconstruction.md)（仓库外 `<WORKSPACE>/gh\` 的 Ghidra 11.3.2 重建映射：FR 基址 `0x80000`/`0x40000`、11 个持久项目、函数表与模拟器锚点对照） · [`d300-open-source-references.md`](docs/d300-open-source-references.md)（外部开源参考：三梯队、按缺口速查、已集成/明确排除项） · [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md)（**强制规定**：每次上传必须同步更新 README + 全仓禁止本地路径，提交前跑 `check_upload_rules.py` 校验；含完整本地路径口径） |
-| [`results/analysis/`](results/analysis/README.md) | **326 篇专题报告** + [屏幕画廊](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
+| [`results/analysis/`](results/analysis/README.md) | **327 篇专题报告** + [屏幕画廊](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
 | [`results/`](results/README.md) | 真机 PTP 探测、RealOS 活跃统计、历史 `frbox/` 存档 | [`results/README.md`](results/README.md) |
 | 根目录 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 已知问题 · [`BUILD.md`](BUILD.md) 构建入口与历史 · [`data/README.md`](data/README.md) 固件说明 · [`emu/NOTICE.md`](emu/NOTICE.md) 许可证 | — |
 

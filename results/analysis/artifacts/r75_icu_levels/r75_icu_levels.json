@@ -99,7 +99,7 @@
     },
     "linked": {
       "icr_writes": 49,
-      "icu_requests": 678,
+      "icu_requests": 674,
       "icu_sample": [
         {
           "vec": 24,
@@ -266,8 +266,8 @@
         {
           "vec": 63,
           "sw": 18,
-          "icr": 30,
-          "state": "enabled"
+          "icr": 31,
+          "state": "disabled"
         },
         {
           "vec": 24,
@@ -431,7 +431,7 @@
     {
       "name": "动态:客户机自然写 ICR 且触发 FR-ICU 请求",
       "ok": true,
-      "detail": "icr_writes=49 icu_requests=678"
+      "detail": "icr_writes=49 icu_requests=674"
     },
     {
       "name": "动态:逐行时序重放 ICR 状态与每条 FR-ICU 级别 0 失配",
@@ -446,7 +446,7 @@
     {
       "name": "动态:ICR=0x1F 禁用与已使能两态均自然出现",
       "ok": true,
-      "detail": "disabled=21 enabled=657"
+      "detail": "disabled=22 enabled=652"
     },
     {
       "name": "动态:反事实——未开 D300_ICU_ICR_LEVELS 时 ICR 有自然写但 0 条 FR-ICU",

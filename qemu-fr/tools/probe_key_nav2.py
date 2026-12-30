@@ -39,6 +39,7 @@ try:
     import probe_natural_fat32 as pnf
 except Exception:
     pnf = None
+import gate_inner_pool as gip
 
 # ---- 端口 / 固件状态地址 ----
 PORT08 = 0x70000008
@@ -332,12 +333,13 @@ def main():
             ("分派器 0x207FC0", PC_DISPATCH),
             ("屏幕外壳 0x1FB206", PC_SHELL),
         ]
-        press_results = {}
-        for label, pc in press_pcs:
+        def _press(label, pc):
             vals, txt = run_case(work, "press_%x" % pc, keys=0x02,
                                  reglog_pc=pc, reglog_max=128, watch_fb=True)
-            hits = reg_hits(txt, pc)
-            snaps = reg_snapshots(txt, pc)
+            return label, reg_hits(txt, pc), reg_snapshots(txt, pc), vals
+
+        press_results = {}
+        for label, hits, snaps, vals in gip.run_cases(press_pcs, _press):
             press_results[label] = {"hits": hits, "snaps": snaps, "vals": vals}
             fb = fb_fp(vals[FB0])
             print("[press %s] hits=%d DEA4=0x%08X C=0x%08X tail=%d head=%d "

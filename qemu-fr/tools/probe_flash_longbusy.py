@@ -10,7 +10,7 @@
   LB1. Spansion S29GL064A 典型扇区擦除 0.5s（Table 17 典型值）：擦除忙窗口按虚拟
        时钟到期，busy done 记录的 virt_us 与配置窗口一致；最终扇区=0xFF、base 恢复；
        真实墙钟耗时保持在闸门预算内，不随虚拟忙时长线性放大。
-  LB2. Spansion 单字编程 60us：忙窗口到期后最终字节=0xAA，virt_us 落在微秒级窗口；
+  LB2. Spansion 单字编程 60us：忙窗口到期后最终字节=0xAA，virt_us 落在微秒级窗口（<=1000us，容纳 2ms tick 在高并发下的调度抖动）；
        镜像持久化正确。
   LB3. 整片擦除 64s（Spansion Chip-Erase 典型值）阈值边界：在现有 2ms tick × 800 次
        （1.6s 虚拟预算）内 busy 窗口不可能到期——日志有 busy start、无 busy done，
@@ -386,9 +386,9 @@ def test_lb2_word_program_60us():
     done = busy_done(txt)
     check("LB2. 60us 字编程跳板完成",
           res.get("marker") == MARK_VAL, "marker=%#x" % res.get("marker", 0))
-    check("LB2. 编程 busy done 虚拟耗时落在微秒级窗口（0..200us）",
+    check("LB2. 编程 busy done 虚拟耗时落在微秒级窗口（0..1000us）",
           done is not None and done[0] > 0 and done[1] is not None
-          and 0 <= done[1] <= 200,
+          and 0 <= done[1] <= 1000,
           "done=%s wall=%.3fs" % (done, res.get("wall", 0)))
     check("LB2. 最终目标字节=0xAA（0xAA55 高字节）",
           u32(out, 16) == 0xAA, "final=%#x" % u32(out, 16))

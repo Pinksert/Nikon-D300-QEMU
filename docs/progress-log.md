@@ -1537,6 +1537,7 @@
 - **结论/边界**：P1 第一自然阻塞收敛为 `flag1 0x8000` 唯一写者 `0x8C600` ← Task4 `0x8EB7A wai_flg(7,0x2000,2)` ← flag7 `0x2000` 三槽回调写者（R155/R158）；全部 29 运行 `phase=spi`/`error=None`；仍依赖 g4b + `D300_A_D582=1` + DMA208 + B tick 诊断底座，非自然双固件打通；未写客户机 RAM、未新增合成 IRQ/flag。
 - **快速验证**：`bash qemu-fr/tools/wsl_build.sh`（ninja `-Werror`）构建 PASS；`--spi-selftest` 30/30；`--spi-duplex` PASS；`probe_acpu_uarts` 7/7；`probe_r157_dma208_vec21_completion` 13/13；`probe_r170_dma208_delay_writer1_phase` 11/11；`audit_assertions` PASS（334 已提交 + 1 未提交=335 探针 0 FAIL / 77 WARN）；`audit_boundaries` env_total=599/device_vars=267/undocumented=84（device=32/tooling=52）；`check_upload_rules.py --mode normal/head` PASS；文档相对链接 0 broken。
 
+
 ## Round 171（2026-12-30，P2 §4）ICR 挂起请求重仲裁纯函数化、默认关日志/实机自检与陈旧边界修正
 
 - **选点**：`KNOWN_ISSUES.md` §4「FCR/FSR/BSM/ICR 剩余边界」仍保留陈旧表述“ICR 改写时不对已挂起请求重仲裁”；R89 后 `d300_icr_write()` 实际已对挂起请求更新级别并 `fr_irq_recheck()`，本轮补齐独立可复现核验与默认关可观测性。
@@ -1546,6 +1547,7 @@
 - **结论/边界**：删除 `KNOWN_ISSUES.md` §4 “ICR 改写时不对已挂起请求重仲裁”陈旧边界；`IOS[0]` 真机源、多中断源同周期竞争与硅级验证仍开放；live 自检仅显式诊断 env 下受控并恢复，不伪造客户机自然事件；未跑全量 `gate_all.sh`。
 - **快速验证**：`bash qemu-fr/tools/wsl_build.sh`（ninja `-Werror`）构建 PASS；`d300_ab_bridge.py --spi-selftest` 30/30；`--spi-duplex` PASS；`probe_acpu_uarts` 7/7；`probe_r75_icu_levels` 21/21；`probe_r171_icr_pending_rearb` 16/16；`probe_r167_dim_alias38` 12/12；`audit_assertions` PASS（工具实测 336 探针文件 / 335 已提交 / 77 WARN）；`audit_boundaries` env_total=641/device_vars=269/undocumented=105（device=32/tooling=73）；文档相对链接 0 broken；`check_upload_rules.py --mode normal/head` PASS。
 
+
 ## Round 172（2026-12-30，P2 §4）DIM `IOS[0]`↔ICR vec `0x3F` 级别源交叉联动（默认关）
 
 - **选点**：`KNOWN_ISSUES.md` §4「FCR/FSR/BSM/ICR 剩余边界」与「Delayed Interrupt Module（DICR/DLYI）」均保留“未与 DIM `IOS[0]` 级别源交叉联动”；Round 74 DIM 已按 AN205265 §2.2–2.3 实现 IOS[0] 选择 ICR23/ICR47，但 Round 75 ICR 的 vec `0x3F` 动态级别回调固定读 ICR47，IOS[0]=0 且 ICR23 与 ICR47 不同（尤其 ICR23=0x1F 禁用）时错配。
@@ -1554,3 +1556,13 @@
 - **动态**：`d300-a` live 自检 4 条全 PASS 且 `FR-ICU vec=0x3f icr=23/30/16 enabled`；自然固件 IOS=1+LINK 以 ICR47=0x1E level=30 raise/clear；反事实 IOS=0+LINK ICR23=0x1F 使 DICR disabled 且 0 条 vec `0x3F` FR-ICU；关闭 LINK 的 IOS=1 仍旧路径 level 30 且 0 条 LINK/LINK-TEST；缺前置打印 unavailable 且不跑自检；默认全关 0 条 FR-DIM/FR-ICU/LINK。
 - **结论/边界**：闭合 DIM `IOS[0]` 与 ICR vec `0x3F` 的模型交叉联动；`IOS[0]` 真机置位来源、多中断源同周期竞争/仲裁与硅级测定仍开放；live 自检为显式诊断环境变量下的受控启动前测试并恢复状态，不伪造客户机自然事件；未跑全量 `gate_all.sh`。
 - **快速验证**：`bash qemu-fr/tools/wsl_build.sh`（ninja `-Werror`）构建 PASS；`d300_ab_bridge.py --spi-selftest` 30/30；`--spi-duplex` PASS；`probe_acpu_uarts` 7/7；`probe_r74_dim` 23/23；`probe_r75_icu_levels` 21/21；`probe_r167_dim_alias38` 12/12；`probe_r171_icr_pending_rearb` 16/16；`probe_r172_dim_icr_link` 26/26；`audit_assertions` PASS（工具实测 338 探针文件 / 336 已提交 / 76 WARN）；`audit_boundaries` env_total=643/device_vars=272/undocumented=105（device=33/tooling=72）；文档相对链接 0 broken；`check_upload_rules.py --mode normal/head` PASS。
+
+
+## Round 173（2026-12-30，P1 §1）Task7 `[0x456D7]`=`stacd & 0x0F` 四路分派与 `flag6 0x80` 自然写者链闭环
+
+- **选点**：`KNOWN_ISSUES.md` §一.1 断点总览 R170 后第一自然缺口 `0x8C79C wai_flg(1,0x8000,2)` ← `0x8C600` ← Task4 `0x8C562 wai_flg(6,0x80,2)`；旧条目把 `[0x456D7]` 的分派方向写反，需静态全镜像解码 + 定向动态复核。
+- **静态取证（`emu/fr_emu.py` 全镜像 233,072 条指令）**：`[0x456D7]` 恰 22 处 `ldi:20` 引用、仅 2 处直接写（`0xA9A8A` Task7 入口写 `stacd & 0x0F`，`0xA9B74` 退出清 0）；`0xAA140..0xAA160` / `0xAC454..0xAC476` 为四路 `beq` 分派 `4→set_flg(6,0x80)`、`0xB→0x40`、`1→0x100`、`2→0x20`，全不等 `bra` 旁路（推翻旧“∉{1,2,4,0xB} 才置 0x80”）；15 处 `sys_sta_tsk(7,*)`（13 立即数 + 2 计算 `0x40+r6`）中仅 `0x0AC9AA` 的 `stacd=0x24`（`&0xF=4`）武装 `0x80`，上游 `0xAC996 pol_flg(6,0x1000,3)` 返回 `r4==0` 门控；Task1 `0x8193C`/`0x81FBC`/`0x820A2` 的 `0x11` 得 `1` 走 `0x100`。
+- **探针/产物**：`qemu-fr/tools/probe_r173_task7_flag6_80_stacd_gate.py` **14 PASS / 0 FAIL**（静态 6 + 动态 7 + 汇总 1），工件 `results/analysis/artifacts/r173_task7_flag6_80_stacd_gate/r173_task7_flag6_80_stacd_gate.json`，报告 `results/analysis/r173_task7_flag6_80_stacd_gate.md`。
+- **动态（R170 底座 60 s × 10，并发 4，全 `phase=spi`/`error=None`，`b_count=852–860`）**：2/2 复现 `0x0AC9AA sta_tsk(7,0x24)`→`0xA9A8A` 写 `[0x456D7] 0→4`→`0xAA160 set_flg(6,0x80)`（`r0=4/r4=6/r5=0x80`）→`0xA9B74 清 4→0`（均 +194 步）；`0x8193C sta_tsk(7,0x11)` 后 +377 步写 `0→1` 并触发 `0xAA17A set_flg(6,0x100)`；Task4 `0x8C562 wai_flg(6,0x80,2)` 在 R159 延迟 UART1 注入下命中 8 次（无注入 0），`0x8C600 set_flg(1,0x8000)` 延迟注入 3 次（无注入开机 2 次），`0x8C79C` 命中 1 次。
+- **结论/边界**：修正 `KNOWN_ISSUES.md` §一.1 断点总览与 Task7 条目门控方向；`flag6 0x80` 自然写者已闭环，剩余缺口为 `0x0AC9AA` 上游 `pol_flg` 返回 0 条件、`flag6 0x80` 在 ~3.16e9→~2.94e10 步长窗的持久性/再武装、`flag7 0x2000` 自然硬件源（当前仅 R159 延迟 UART1 注入可达）；底座含 g4b 诊断，非自然打通，未改 C/H/默认 env，未跑全量 `gate_all.sh`。
+- **快速验证**：`audit_assertions.py qemu-fr/tools` PASS（339 探针文件 / 336 已提交 / 76 WARN）；`audit_boundaries.py` env_total=643/device_vars=272/undocumented_device=33；`check_upload_rules.py --mode normal/head` PASS。

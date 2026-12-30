@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-30） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 324 篇（含本 README；专题报告 323 篇） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 328 篇（含本 README；专题报告 327 篇） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r169_*` 子目录） | 223 个目录 |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r173_*` 子目录） | 228 个目录 |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -19,7 +19,7 @@
 - **看屏幕对应的上下文**：[`artifacts/ui_gallery_manifest.json`](artifacts/ui_gallery_manifest.json) 记录 180 条 `name / ctx / fb0_nonzero / source`；[`artifacts/ui_gallery_pages.json`](artifacts/ui_gallery_pages.json) 记录每页分页总览的索引区间。
 - **找某条结论**：按主题查下表，或直接在本目录 `grep` 关键词。
 
-## 主题索引（全部 312 篇报告）
+## 主题索引（全部 328 篇报告，含本 README）
 
 ### 固件升级、Flash 模型与 D442 门控
 
@@ -644,7 +644,7 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r131_82e2a_branch_path.md](r131_82e2a_branch_path.md) | 22 PASS / 0 FAIL | P1 §1 承接 R66/R67/123/130「0x82E2A 条件分支」开放项并修正「plan B 停在 G3」推断：全镜像 ldi:20 #0x82E2A 恰 1 处 0x08169E（紧接 0x0816A2 call r12）、rel12 调用 0 处；体 [0x82E2A,0x82F2C] 110 条、唯一 ret 0x82F2C、下一函数 0x82F2E；stm1(0xF0)/ldm1(0x0F) 保存恢复 r8..r11（指针 0x40042/0x3F411/0x3F413/0x3F7B5）→ 无 r0 返回值，0x0816A4 的 r8 是调用者保存指针 0x3F0EA；6 调用目标（rel12 4→0x82F2E/0x831F8/0x83522/0x82B98；ldi:20 3→0x8467E/0x83800/0x85324）、3 处 int #0x40 全为 sys_set_flg(9,0x100)、RAM 常量 9 个；调用者链 0x0816A4..0x0816E6 与纯函数 caller_route 7 组真值；动态（14 组 46 s）：plan B（仅 G1+G2）C1 0x081680 wai_flg 1 次（r5=9,r6=0x100,r7=2,r12=0xFFFFFFD2）、C2 0x82E2A 1 次、C3 0x0816A4 1 r8=0x3F0EA + dump [0x3F0EA..0x3F0ED]=00 68 00 00、C4 0x82F14 1、C5 0x0816BC 1、C6 0x0816E2 1 r12=0x9DC94；方案 B+G3（evtat 追加 50000000:9:100）D1..D8 结果相同 → G3 非独立阻塞门；运行期唯一路径取 0x82E54 入口、0x82F14 出口，回调用者 [0x3F0EB]=0x68 走 0x0816BC 错误分支并仍经 0x0816E2 调 0x9DC94（纯取证未改 C/H、未新增环境变量） |
 | [r132_45571_bit7_state.md](r132_45571_bit7_state.md) | 13 PASS / 0 FAIL | P1 §1 承接 R131「[0x45571] 消费者」开放项：全镜像立即数等于 0x45571 恰 4 处 ldi:20（0x0816B4/0x0816D4/0x08170A/0x081A36）；写者 0x0816B8 bandh #7（0x7F 清）/0x0816D8 borh #8（0x80 置）/0x081AC6 borh #8,r10（经 0x081A36 r10，0xAF2A2 体 45 条不写 r9/r10）；消费者 A 0x8170A btsth #8+beq -> 0x81724，bit7=1 先过 0x81720 wai_flg(4,0x800,2) 后汇合 0x81732 wai_flg(9,0x200,2)；消费者 B 0x81A98 btsth #8,r10+bne -> 0x81AC8，bit7=0 走 clr_flg(4,~0x800)+sta_tsk(6,2)+wai_flg(4,0x800,2) 后 0x81AC6 自置 bit7；纯函数 256 值 clear/set 各 128 改变、A/B 互补 128/256；动态方案 B 85 s stw 0x45571 恰 2 条（BSS 0x080518 4B 0→0 + 0x0816D8 1B 0x00→0x80），纯默认仅 BSS，reglog 0x0816D8 1 次 r0=0x45571+dump 0x80，消费者 A/B 均 0 命中（0x9DC94 未返回/Task1 状态 1 未激活） |
 
-| [r133_3f0ea_3f0eb_writers.md](r133_3f0ea_3f0eb_writers.md) | 15 PASS / 0 FAIL | P1 §1 承接 R131/132「[0x3F0EA]/[0x3F0EB] 自然写者」：全镜像 ldi:20 引用 52/44；EB 六站掩码序列  x8134A/0x817B0/0x817B6/0x817E4/0x814BA/0x81566 复合 (v&0x83)|0x68，EA 四站  x8257E/0x825C6/0x825E0/0x82600 方案 B 完成 0x00→0x10→0x30 握手（纯默认仅两清零）；bit2 门控  x8155A btstl#8,[0x3F7B5] bit3 选  x8156C borl#4 置位→0x6C /  x81566 bandl#B 清零→0x68， x816A8 btstl#4 把 0x68 路由 0x816BC；[0x3F7B5] 两拷贝点  x99702/0x99782 均取 [0x3FDF6+1]=0，源块仅 BSS 无运行期写者；动态方案 B stw 0x3F0EA len2 恰 EB 六写+EA 四写、纯默认 EB 六写+EA 两清零；stw 0x3F7B5 len1 0→0 两写/一写；stw 0x3FDF6 len8 仅 BSS |
+| [r133_3f0ea_3f0eb_writers.md](r133_3f0ea_3f0eb_writers.md) | 15 PASS / 0 FAIL | P1 §1 承接 R131/132「[0x3F0EA]/[0x3F0EB] 自然写者」：全镜像 ldi:20 引用 52/44；EB 六站掩码序列 0x8134A/0x817B0/0x817B6/0x817E4/0x814BA/0x81566 复合 (v&0x83)|0x68，EA 四站 0x8257E/0x825C6/0x825E0/0x82600 方案 B 完成 0x00→0x10→0x30 握手（纯默认仅两清零）；bit2 门控 0x8155A btstl#8,[0x3F7B5] bit3 选 0x8156C borl#4 置位→0x6C / 0x81566 bandl#B 清零→0x68，0x816A8 btstl#4 把 0x68 路由 0x816BC；[0x3F7B5] 两拷贝点 0x99702/0x99782 均取 [0x3FDF6+1]=0，源块仅 BSS 无运行期写者；动态方案 B stw 0x3F0EA len2 恰 EB 六写+EA 四写、纯默认 EB 六写+EA 两清零；stw 0x3F7B5 len1 0→0 两写/一写；stw 0x3FDF6 len8 仅 BSS |
 
 | [r134_3fdf6_stream_source.md](r134_3fdf6_stream_source.md) | 14 PASS / 0 FAIL | P1 §1 承接 R133「[0x3FDF6] 源块/[0x3F7B5].bit3 上游自然写者」：立即数 0x3FDF6 恰 6 处全 ldi:20，指针变量 [0x3FF94] 仅 2 处引用（0x8E1B0 初始化 / 0x8E83C 消费）；0x8E16E 初始化 [0x3FF90]=0x3FD60/[0x3FF94]=0x3FDF6/[0x3FF8C]=0x3FD21；唯一写者 0x8E83C 循环 0x8E858..0x8E87A 自增 [0x3FF94] 写旧指针、次数 count-1，0x8E60A 调用点 0x8E6A2 sub 得源 0x3FD60-count + 0x8E6AA call:d 0x8E83C；门控 0x8E642 ldi:20 #6,r0(4B)+0x8E646 btstl#4,[0x6]+0x8E648 beq→0x8E692，QEMU 地址 0x6 读回 0 → 0x8E692 borh#8 置 [0x3F7C9].bit7=0x80 → 0x8E694 btsth#8+0x8E696 bne→0x8E6AE 跳过拷贝块；源 0x3FD60-count 在 count E/C/A 为 0x3FD52/54/56 全在未填充源区 0x3FD50..0x3FD5F；动态方案 B stw 0x3F7C6 len4 + reglog 0x8E134 恰 2 次 r4=2/5（len/hdr E/D→C/B，两次 0x8E692 置 0x80、0x8E6BA 保持），stw 0x3FF8C len16 + reglog 0x8E648 写 0x3FD60/0x3FDF6/0x3FD21 且 PS.Z=1 两次，stw 0x3FD50 len16 仅 BSS+0x8E19C 全 0→0，stw 0x3FDF6 len12 + reglog 0x8E83C 仅 BSS 且 0 命中 |
 | [r135_9dc94_return_81700_gate.md](r135_9dc94_return_81700_gate.md) | 14 PASS / 0 FAIL | P1 §1 纠正 Round 132「0x9DC94 未返回」：0x09DC94 体 [0x09DC94,0x09DF9E] 292 条唯一 ret 0x09DF9E 0 int/call（bit3=1 经 0x09DC9C ldi #0x09DF9E,r12 + 0x09DCA0 jmp r12 直达 ret），0x0816E2 ldi #0x9DC94,r12 + 0x0816E6 call:d r12 返回点 0x0816EA（全镜像 0 分支直跳）；0x09EC5E 体 317 条唯一 ret 0x09EF90 0 int/call；0x0816F4 ldi #9,r5 + 0x0816F6 ldi #0x800,r6 + 0x0816FA ldi #2,r7 + 0x0816FC ldi #210,r12 + 0x0816FE extsb + 0x081700 int #0x40 = wai_flg(9,0x800,2)（svc -46）；sys_set_flg 213 站中 r4=9 39 站、r5==0x800 恰 1 站 0x08262E（回调 slot4 0x08261C 9 条先自清 [0x3F16C] 再 set_flg；0x0AD16C 安装 slot4；分发器 command index 9→slot4）；纯函数 wai_flg ORW 65536 值 32768 可满足；动态方案 B 42 s：reglog 0x0AD11C 14 条命令 [01,02,04,18,03,11,15,2c,01,07,29,05,45,0b] 无 09、0x0816EA 1 次 r12=0x9EC5E、0x081700 1 次 r5=9/r6=0x800/r7=2/r12=0xFFFFFFD2、stw 0x3F16C len4 2 条（BSS 0→0 + 0x0AD16C 0→0x08261C）无 0x082622 自清写、0x08262E 0 命中；纯默认 35 s 0x081700 0 次负对照（纯取证未改 C/H、未新增环境变量） |
@@ -692,3 +692,4 @@ python3 qemu-fr/tools/ui_gallery_pages.py # -> screens/ui_gallery_page_*.png + a
 | [r170_dma208_delay_writer1_phase.md](r170_dma208_delay_writer1_phase.md) | 11 PASS / 0 FAIL | `D300_A_DMA208_DELAY_US` 默认 200 us 旋钮证伪 writer1 相位假说；G6 自然写者 `0xAF6B6` 与 Task1 `0x81960→0x8C79C`（P1 §1） |
 | [r171_icr_pending_rearb.md](r171_icr_pending_rearb.md) | 16 PASS / 0 FAIL | ICR 挂起请求重仲裁纯函数化 + 默认关 `D300_ICU_ICR_REARB_LOG=1`/`D300_ICU_ICR_REARB_SELFTEST=1`（d300-a/d300-b 5 纯函数 + 4 live 实测）；修正陈旧“无重仲裁”边界（P2 §4） |
 | [r172_dim_icr_link.md](r172_dim_icr_link.md) | 26 PASS / 0 FAIL | DIM `IOS[0]`↔ICR vec `0x3F` 级别源交叉联动（默认关 `D300_A_DIM_ICR_LINK=1`/`D300_A_DIM_ICR_LINK_SELFTEST=1`，4 live 样例 + 自然固件 IOS=1/0 与关闭 LINK/缺前置反事实，P2 §4） |
+| [r173_task7_flag6_80_stacd_gate.md](r173_task7_flag6_80_stacd_gate.md) | 14 PASS / 0 FAIL | P1 §1 `[0x456D7]`=`stacd & 0x0F` 四路分派与 `flag6 0x80` 自然写者链闭环：纠正旧“∉{1,2,4,0xB} 才置 0x80”反置门控；15 处 `sys_sta_tsk(7,*)` 中仅 `0x0AC9AA`（`stacd=0x24`）武装 `0x80`，60 s × 10 运行 2/2 复现 `0xAA160 set_flg(6,0x80)`→`0xA9B74 清 0`，Task1 `0x8193C`（`0x11`）只走 `0xAA17A set_flg(6,0x100)`；Task4 `0x8C562` 与 `0x8C600` 第 3 次写仍依赖 R159 延迟 UART1 注入（P1 §1） |

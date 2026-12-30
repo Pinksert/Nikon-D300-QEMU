@@ -56,11 +56,11 @@ def make_mod_ver113(orig):
 
 def run_fw_case(name, img, mod, extra_env, inject=True, timeout_s=60.0,
                  profile="sst"):
-    flash_out = os.path.join(pnf.WORK, f"fault_flash_{name}.bin")
+    flash_out = os.path.join(pnf.WORK, f"fault_flash_{profile}_{os.getpid()}_{name}.bin")
     if os.path.exists(flash_out):
         os.remove(flash_out)
-    log = os.path.join(pnf.WORK, f"fault_{name}.log")
-    mon_sock = f"/tmp/d300_pff_{name}.sock"
+    log = os.path.join(pnf.WORK, f"fault_{profile}_{os.getpid()}_{name}.log")
+    mon_sock = f"/tmp/d300_pff_{profile}_{os.getpid()}_{name}.sock"
     if os.path.exists(mon_sock):
         os.remove(mon_sock)
     port = pnf.free_port()
@@ -142,7 +142,7 @@ def run_fw_case(name, img, mod, extra_env, inject=True, timeout_s=60.0,
                 if p.poll() is not None:
                     exited_rc = p.returncode
                     break
-                time.sleep(0.5)
+                time.sleep(0.1)
                 try:
                     pc = hmp.pc()
                 except OSError:

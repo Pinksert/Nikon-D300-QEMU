@@ -10,16 +10,16 @@
    "phase": "spi",
    "error": null,
    "b_count": 398,
-   "isr_hits": 3118,
-   "d582_count": 3118,
+   "isr_hits": 3025,
+   "d582_count": 3025,
    "d582_first": "FR-A-D582: vec 0x1D raised regs[5]=0x11",
    "isr_first": [
     {
-     "steps": 2969257409,
+     "steps": 2921483318,
      "regs": {
       "4": "0x1",
       "5": "0x4",
-      "12": "0x3fe90"
+      "12": "0x4002c"
      }
     }
    ]
@@ -28,16 +28,16 @@
    "phase": "spi",
    "error": null,
    "b_count": 398,
-   "isr_hits": 3180,
+   "isr_hits": 3109,
    "d582_count": 0,
    "d582_first": null,
    "isr_first": [
     {
-     "steps": 2965038632,
+     "steps": 2938884936,
      "regs": {
       "4": "0x1",
       "5": "0x4",
-      "12": "0x4002c"
+      "12": "0x9fb98"
      }
     }
    ]
@@ -46,16 +46,16 @@
    "phase": "spi",
    "error": null,
    "b_count": 396,
-   "isr_hits": 3127,
-   "d582_count": 3127,
+   "isr_hits": 3055,
+   "d582_count": 3055,
    "d582_first": "FR-A-D582: vec 0x1D raised regs[5]=0x11",
    "isr_first": [
     {
-     "steps": 2961525406,
+     "steps": 2931833415,
      "regs": {
       "4": "0x1",
       "5": "0x4",
-      "12": "0x4002c"
+      "12": "0x9fb98"
      }
     }
    ]
@@ -66,16 +66,16 @@
   "bad": []
  },
  "default": {
-  "d582": 3118,
-  "isr": 3118
+  "d582": 3025,
+  "isr": 3025
  },
  "quiet1": {
   "d582": 0,
-  "isr": 3180
+  "isr": 3109
  },
  "quiet0": {
-  "d582": 3127,
-  "isr": 3127
+  "d582": 3055,
+  "isr": 3055
  },
  "nonvacuous": {
   "ok": true
@@ -99,22 +99,22 @@
   {
    "name": "动态 D1：默认路径（QUIET 未设置）日志 ≥500 且 vec 0x1D ISR 0x080C24 命中 ≥500，ISR:日志 1:1（±2%）→ 默认行为保持与 R163 相同，逐事件 FR-A-D582 日志仍打印",
    "pass": true,
-   "detail": "{\"d582\": 3118, \"isr\": 3118}"
+   "detail": "{\"d582\": 3025, \"isr\": 3025}"
   },
   {
    "name": "动态 D2：QUIET=1 时 FR-A-D582 日志恰为 0，但 vec 0x1D ISR 0x080C24 仍 ≥500 且与默认运行 ±15% → 开关只抑制 LOG_UNIMP，不改变 timer 触发、IRQ 请求与 ISR 执行",
    "pass": true,
-   "detail": "{\"quiet_d582\": 0, \"quiet_isr\": 3180, \"default_isr\": 3118}"
+   "detail": "{\"quiet_d582\": 0, \"quiet_isr\": 3109, \"default_isr\": 3025}"
   },
   {
    "name": "动态 D3：QUIET=0 反事实（显式设为 0）日志 ≥500 且 ISR:日志 1:1（±2%）、与默认 ISR 命中 ±15% → 仅精确值 1 生效，不是“变量存在即生效”",
    "pass": true,
-   "detail": "{\"quiet0_d582\": 3127, \"quiet0_isr\": 3127, \"default_isr\": 3118}"
+   "detail": "{\"quiet0_d582\": 3055, \"quiet0_isr\": 3055, \"default_isr\": 3025}"
   },
   {
    "name": "动态 D4 非恒真/反事实对照：默认与 QUIET=0 日志为正且 ≥500，而 QUIET=1 日志严格 0，同时三组 ISR 命中均非零 → 观测差异确由开关产生，不是日志截断/无事件",
    "pass": true,
-   "detail": "{\"default_d582\": 3118, \"quiet1_d582\": 0, \"quiet0_d582\": 3127, \"isrs\": [3118, 3180, 3127]}"
+   "detail": "{\"default_d582\": 3025, \"quiet1_d582\": 0, \"quiet0_d582\": 3055, \"isrs\": [3025, 3109, 3055]}"
   },
   {
    "name": "汇总：Round 164 静态 2 + 动态 5（D0..D4）= 7 项检查全部执行，且 0 FAIL",

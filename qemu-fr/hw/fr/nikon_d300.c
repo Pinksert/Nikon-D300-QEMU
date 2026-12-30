@@ -2371,6 +2371,9 @@ static const MemoryRegionOps d300_a_uart_ops = {
  *     极端情况下重复 init 只会把新分配的对象追加进静态表，旧指针因从不
  *     free 仍然安全，旧回调也不会重复注册。
  *   - 静态表容量远大于实际对象数（最多 1 个 tick + 3 个 UART），溢出只告警。
+ *   - D592/D582/DMA208 三个默认关事件器件各自在创建处用
+ *     qemu_register_reset 注册专属复位回调，取消定时器/挂起 IRQ 并清零
+ *     regs、pending、fired，不并入围转 rlt50/dev700 的静态表。
  *
  * 复位语义（system_reset / qemu_devices_reset，默认开关关闭时对象不存在，
  * 对既有基线零影响；d300-b 完全不走这里）：
@@ -2527,6 +2530,7 @@ static void d300_a_uart_reset(D300AUart *u)
     u->fbyte_fires = 0;
     u->tx_shift_pending = 0;
     u->tx_done_ns = 0;
+    u->tx_ack_pending = 0;
     if (u->tdre_ready) {
         u->regs[0] |= 0x02u; /* 初始模型：SSR.TDRE=1（仅 UART3） */
     }
@@ -2700,6 +2704,20 @@ static const MemoryRegionOps d300_a_d592_ops = {
     .valid = { .min_access_size = 1, .max_access_size = 2 },
 };
 
+static void d300_a_d592_reset(void *opaque)
+{
+    D300AD592 *d = opaque;
+
+    if (d->timer) {
+        timer_del(d->timer);
+    }
+    if (d->env && (d->pending || (d->regs[5] & 0x01u))) {
+        fr_cancel_irq(d->env, 0x1E);
+    }
+    memset(d->regs, 0, sizeof(d->regs));
+    d->pending = 0;
+}
+
 /* ---- G6：A 侧 0x580-0x58F 事件器件（默认关，D300_A_D582=1，对称于 R13 D300_A_D592）----
  * 固件 0xAF558/0xB809E/0xDD40C 写 0x583(regs[3]) bits1/0=3、置 0x585(regs[5]) bit4=1；
  * 本器件在 0.2ms 后置 0x585 bit0 并请求 vec 0x1D（lvl 0x10），
@@ -2773,6 +2791,20 @@ static const MemoryRegionOps d300_a_d582_ops = {
     .endianness = DEVICE_BIG_ENDIAN,
     .valid = { .min_access_size = 1, .max_access_size = 2 },
 };
+
+static void d300_a_d582_reset(void *opaque)
+{
+    D300AD582 *d = opaque;
+
+    if (d->timer) {
+        timer_del(d->timer);
+    }
+    if (d->env && (d->pending || (d->regs[5] & 0x01u))) {
+        fr_cancel_irq(d->env, 0x1D);
+    }
+    memset(d->regs, 0, sizeof(d->regs));
+    d->pending = 0;
+}
 
 /* ---- R157：A 侧低页 0x208-0x20F DMA 启动/完成模型（默认关，D300_A_DMA208=1）----
  * 固件 0xAF372 写 0x208.bit7（控制）与 0x20C=0x04180002（命令）启动 DMA，
@@ -2857,6 +2889,21 @@ static const MemoryRegionOps d300_a_dma208_ops = {
     .endianness = DEVICE_BIG_ENDIAN,
     .valid = { .min_access_size = 1, .max_access_size = 4 },
 };
+
+static void d300_a_dma208_reset(void *opaque)
+{
+    D300ADma208 *d = opaque;
+
+    if (d->timer) {
+        timer_del(d->timer);
+    }
+    if (d->env && (d->pending || (d->regs[5] & 0x08u))) {
+        fr_cancel_irq(d->env, 0x21);
+    }
+    memset(d->regs, 0, sizeof(d->regs));
+    d->pending = 0;
+    d->fired = 0;
+}
 
 static void d300_a_init(MachineState *machine)
 {
@@ -3048,6 +3095,7 @@ static void d300_a_init(MachineState *machine)
                               "d300-a.d592", 16);
         memory_region_add_subregion_overlap(get_system_memory(), 0x590,
                                             &d->iomem, 3);
+        qemu_register_reset(d300_a_d592_reset, d);
     }
     if (d300_env_on("D300_A_D582")) {
         D300AD582 *d = g_new0(D300AD582, 1);
@@ -3058,6 +3106,7 @@ static void d300_a_init(MachineState *machine)
                               "d300-a.d582", 16);
         memory_region_add_subregion_overlap(get_system_memory(), 0x580,
                                             &d->iomem, 3);
+        qemu_register_reset(d300_a_d582_reset, d);
     }
     if (d300_env_on("D300_A_DMA208")) {
         D300ADma208 *d = g_new0(D300ADma208, 1);
@@ -3076,6 +3125,7 @@ static void d300_a_init(MachineState *machine)
                               "d300-a.dma208", 8);
         memory_region_add_subregion_overlap(get_system_memory(), 0x208,
                                             &d->iomem, 3);
+        qemu_register_reset(d300_a_dma208_reset, d);
     }
     if (d300_env_on("D300_A_RLT50")) {
         d300_add_a_rlt50(machine, cpu ? &cpu->env : NULL);

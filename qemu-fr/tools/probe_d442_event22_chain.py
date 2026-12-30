@@ -182,7 +182,16 @@ def qemu_alive_pids():
                            capture_output=True, text=True, timeout=5)
     except (OSError, subprocess.TimeoutExpired):
         return []
-    return [x for x in r.stdout.split() if x.strip()]
+    # 只统计本探针家族的 QEMU（命令行含唯一工作目录前缀）；并行验收下其它维度 QEMU 合法存在
+    out = []
+    for pid in r.stdout.split():
+        try:
+            cmd = Path("/proc/%s/cmdline" % pid).read_bytes().replace(b"\x00", b" ").decode("utf-8", "replace")
+        except OSError:
+            continue
+        if "d442evt22_" in cmd:
+            out.append(pid)
+    return out
 
 
 def read_text(path):

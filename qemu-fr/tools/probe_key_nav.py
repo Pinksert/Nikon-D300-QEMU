@@ -53,6 +53,7 @@ try:
     import probe_natural_fat32 as pnf
 except Exception:
     pnf = None
+import gate_inner_pool as gip
 
 # ---- 端口 / 固件状态地址 ----
 PORT08 = 0x70000008
@@ -246,9 +247,11 @@ def main():
                        for i in range(RING_LEN)))
 
         # ---------- 2. 逐键按下：线 → DEE1 → DEA4 打包 ----------
+        def _sweep(key):
+            return key, run_case(work, "line%02x" % key, key, watch_fb=False)
+
         sweep = {}
-        for key in (0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40):
-            v, txt, wt = run_case(work, "line%02x" % key, key, watch_fb=False)
+        for key, (v, txt, wt) in gip.run_cases([(k,) for k in (0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40)], _sweep):
             port = struct.unpack(">H", v[PORT08])[0]
             dee1 = v[DEE0][1]
             dea4 = u32(v[DEA4])
@@ -276,10 +279,13 @@ def main():
                        for k in GATE_BYTES))
 
         # ---------- 3b. 按下再松开（双边沿）取证 ----------
+        def _tgl(tag, pc):
+            return tag, pc, run_case(work, tag, 0x02, post=1.4, release_after=0.8,
+                                     reglog_pc=pc, reglog_max=64)
+
         tgl = {}
-        for tag, pc in (("tgl_enqueue", PC_ENQUEUE), ("tgl_phaseA", PC_PHASE_A)):
-            v, txt, wt = run_case(work, tag, 0x02, post=1.4, release_after=0.8,
-                                  reglog_pc=pc, reglog_max=64)
+        for tag, pc, (v, txt, wt) in gip.run_cases(
+                (("tgl_enqueue", PC_ENQUEUE), ("tgl_phaseA", PC_PHASE_A)), _tgl):
             tgl[tag] = dict(hits=reg_hits(txt, pc),
                             dea4=u32(v[DEA4]), dea0=u32(v[DEA0]),
                             tail=u32(v[RING_TAIL]), head=u32(v[RING_HEAD]),
@@ -299,9 +305,11 @@ def main():
             ("dequeue", PC_DEQUEUE), ("wait", PC_WAIT),
             ("dispatch", PC_DISPATCH), ("shell", PC_SHELL),
         ]
-        for tag, pc in nav_sites:
-            v, txt, wt = run_case(work, "nav_" + tag, 0x02, post=2.2,
-                                  reglog_pc=pc, reglog_max=64)
+        def _nav(tag, pc):
+            return tag, pc, run_case(work, "nav_" + tag, 0x02, post=2.2,
+                                     reglog_pc=pc, reglog_max=64)
+
+        for tag, pc, (v, txt, wt) in gip.run_cases(nav_sites, _nav):
             hits = reg_hits(txt, pc)
             nav[tag] = dict(hits=hits, v=v, txt=txt)
             print("\n[nav-%s] PC=0x%08x 命中=%d DEA4=0x%08x C=0x%08x"

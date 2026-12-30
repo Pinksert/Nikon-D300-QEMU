@@ -15,6 +15,9 @@ results/ser/
 
 *.bin.dump
 
+# WorkBuddy 本地会话与项目记忆元数据（不入库）
+.workbuddy/
+
 # 0x7000 扫描的中间缓存（163MB，由 emu/probe/exp_7000_scan.py 生成）
 emu/probe/*.pkl
 

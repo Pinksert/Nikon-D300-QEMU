@@ -45,6 +45,7 @@ os.makedirs(WORK, exist_ok=True)
 os.makedirs(os.path.dirname(LOCK), exist_ok=True)
 
 PASSED = []
+OWN_PGIDS = []
 
 
 def base_env(**kw):
@@ -64,12 +65,13 @@ def wrap(qargs, timeout=90):
 
 
 def run_qemu(qargs, env=None, timeout=90):
-    p = subprocess.run(wrap(qargs, timeout), env=env or base_env(),
-                       stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                       stderr=subprocess.PIPE, text=True,
-                       start_new_session=True,
-                       timeout=timeout + 30)
-    return p
+    p = subprocess.Popen(wrap(qargs, timeout), env=env or base_env(),
+                         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                         stderr=subprocess.PIPE, text=True,
+                         start_new_session=True)
+    OWN_PGIDS.append(p.pid)
+    out, err = p.communicate(timeout=timeout + 30)
+    return subprocess.CompletedProcess(p.args, p.returncode, out, err)
 
 
 def check(name, cond, detail=""):
@@ -224,6 +226,7 @@ def t_dev5c():
     p = subprocess.Popen(cmd, env=env, stdin=subprocess.DEVNULL,
                          stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
                          text=True, start_new_session=True)
+    OWN_PGIDS.append(p.pid)
     try:
         ok_conn = False
         for _ in range(100):
@@ -286,6 +289,7 @@ def _reset_case(tag, env_kw, need_line, wait_s=1.5):
     p = subprocess.Popen(cmd, env=base_env(**env_kw), stdin=subprocess.PIPE,
                          stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
                          text=True, start_new_session=True)
+    OWN_PGIDS.append(p.pid)
     try:
         time.sleep(wait_s)
         try:
@@ -464,12 +468,21 @@ def t_watch_probes():
           "rc=%s" % p.returncode)
 
 
+def _pgid_alive(pgid):
+    try:
+        os.killpg(pgid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+
+
 def t_no_leftover_qemu():
-    p = subprocess.run(["pgrep", "-c", "-x", "qemu-system-fr"],
-                       stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-    out = p.stdout.strip() or "0"
-    n = int(out) if out.isdigit() else -1
-    check("7. 结束时 qemu-system-fr 进程数 == 0", n == 0, "count=%s" % out)
+    """只核对本探针自己拉起的 QEMU 进程组（并行验收下其它维度 QEMU 合法存在）。"""
+    alive = [g for g in OWN_PGIDS if _pgid_alive(g)]
+    check("7. 结束时自身拉起的 qemu-system-fr 进程组全部退出", not alive,
+          "own_pgids=%d alive=%s" % (len(OWN_PGIDS), alive))
 
 
 def main():
@@ -493,13 +506,8 @@ def main():
 
 
 def t_no_leftover_qemu_best_effort():
-    try:
-        p = subprocess.run(["pgrep", "-c", "-x", "qemu-system-fr"],
-                           stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                           text=True)
-        print("  [结尾核对] qemu-system-fr 进程数 = %s" % (p.stdout.strip() or "0"))
-    except Exception:
-        pass
+    alive = [g for g in OWN_PGIDS if _pgid_alive(g)]
+    print("  [结尾核对] 自身 QEMU 进程组存活数 = %d" % len(alive))
 
 
 if __name__ == "__main__":

@@ -293,7 +293,7 @@ def dynamic_checks(rep, out):
 
     d0 = _run("r147_d0_5s_cmd05", "0x082618", runtime=5.0)
     ok_d0 = (d0["error"] is None and len(d0["regs"]) == 0 and d0["phase"] == "spi")
-    rep.check(f"动态 D0（5 s 对照）：主配置 0x82618 0 命中、phase={d0["phase"]} b_count={d0["b_count"]} "
+    rep.check(f"动态 D0（5 s 对照）：主配置 0x82618 0 命中、phase={d0['phase']} b_count={d0['b_count']} "
               "-> 短窗时 B 自然命令尚未到 cmd05，flag9 0x1000 未置", ok_d0,
               {"hits": len(d0["regs"]), "phase": d0["phase"], "b_count": d0["b_count"]})
     out["d0_5s"] = {"hits_82618": len(d0["regs"]), "phase": d0["phase"],
@@ -307,8 +307,8 @@ def dynamic_checks(rep, out):
              and r1.get(13) == 0xC and len(dump1) >= 4 and dump1[0] == 0x30
              and d1["phase"] == "spi")
     rep.check(f"动态 D1（46 s）：cmd05 槽3 分支 0x82618 命中 1，r4=9/r5=0x1000/r12=0xD0/r13=0xC，"
-              f"[0x3F0EA]={dump1[:4]} → 真实 sys_set_flg(9,0x1000)；phase={d1["phase"]} "
-              f"b_count={d1["b_count"]}", ok_d1,
+              f"[0x3F0EA]={dump1[:4]} → 真实 sys_set_flg(9,0x1000)；phase={d1['phase']} "
+              f"b_count={d1['b_count']}", ok_d1,
               {"hits": len(d1["regs"]), "r4": r1.get(4), "r5": hex(r1.get(5, 0)),
                "r12": hex(r1.get(12, 0)), "ea": dump1,
                "first": _rr(d1["regs"][0] if d1["regs"] else None)})
@@ -322,7 +322,7 @@ def dynamic_checks(rep, out):
     ok_d2 = (d2["error"] is None and len(d2["regs"]) == 1 and d2["regs"][0]["pc"] == 0x81656
              and r2.get(5) == 9 and r2.get(6) == 0x1000 and r2.get(7) == 2 and d2["phase"] == "spi")
     rep.check(f"动态 D2（46 s）：Task1 0x81656 命中 1（r5=9/r6=0x1000/r7=2）→ 0x81654 被自然 "
-              f"sys_set_flg(9,0x1000) 唤醒；phase={d2["phase"]} b_count={d2["b_count"]}", ok_d2,
+              f"sys_set_flg(9,0x1000) 唤醒；phase={d2['phase']} b_count={d2['b_count']}", ok_d2,
               {"hits": len(d2["regs"]), "r5": hex(r2.get(5, 0)), "r6": hex(r2.get(6, 0)),
                "first": _rr(d2["regs"][0] if d2["regs"] else None)})
     out["d2_task1_g2_return"] = {
@@ -335,7 +335,7 @@ def dynamic_checks(rep, out):
     ok_d3 = (d3["error"] is None and len(d3["regs"]) == 1 and d3["regs"][0]["pc"] == 0x81682
              and r3.get(5) == 9 and r3.get(6) == 0x100 and r3.get(7) == 2 and d3["phase"] == "spi")
     rep.check(f"动态 D3（46 s）：Task1 0x81682 命中 1（r5=9/r6=0x100/r7=2）→ 0x81680 flag9 0x100 "
-              f"G3 自然已满足；phase={d3["phase"]} b_count={d3["b_count"]}", ok_d3,
+              f"G3 自然已满足；phase={d3['phase']} b_count={d3['b_count']}", ok_d3,
               {"hits": len(d3["regs"]), "r5": hex(r3.get(5, 0)), "r6": hex(r3.get(6, 0)),
                "first": _rr(d3["regs"][0] if d3["regs"] else None)})
     out["d3_task1_g3_return"] = {
@@ -349,7 +349,7 @@ def dynamic_checks(rep, out):
              and r4.get(5) == 9 and r4.get(6) == 0x800 and r4.get(7) == 2
              and r4.get(12) == 0xFFFFFFD2 and d4["phase"] == "spi")
     rep.check(f"动态 D4（46 s）：Task1 0x81700 命中 1（r5=9/r6=0x800/r7=2/r12=0xFFFFFFD2）→ "
-              f"新等待 G4=wai_flg(9,0x800,2)；phase={d4["phase"]} b_count={d4["b_count"]}", ok_d4,
+              f"新等待 G4=wai_flg(9,0x800,2)；phase={d4['phase']} b_count={d4['b_count']}", ok_d4,
               {"hits": len(d4["regs"]), "r5": hex(r4.get(5, 0)), "r6": hex(r4.get(6, 0)),
                "r12": hex(r4.get(12, 0)), "first": _rr(d4["regs"][0] if d4["regs"] else None)})
     out["d4_task1_g4_wait"] = {
@@ -360,7 +360,7 @@ def dynamic_checks(rep, out):
     d5 = _run("r147_d5_g4_no_return", "0x081702")
     ok_d5 = (d5["error"] is None and len(d5["regs"]) == 0 and d5["phase"] == "spi")
     rep.check(f"动态 D5（46 s）：0x81702（0x81700 下一 PC）0 命中 → G4 flag9 0x800 未返回；"
-              f"phase={d5["phase"]} b_count={d5["b_count"]}", ok_d5,
+              f"phase={d5['phase']} b_count={d5['b_count']}", ok_d5,
               {"hits": len(d5["regs"]), "phase": d5["phase"], "b_count": d5["b_count"]})
     out["d5_g4_no_return"] = {"hits_81702": len(d5["regs"]), "phase": d5["phase"],
                               "b_count": d5["b_count"]}
@@ -368,7 +368,7 @@ def dynamic_checks(rep, out):
     d6 = _run("r147_d6_flag9_800_writer", "0x08262E")
     ok_d6 = (d6["error"] is None and len(d6["regs"]) == 0 and d6["phase"] == "spi")
     rep.check(f"动态 D6（46 s）：唯一 flag9 0x800 写者 0x8262E（槽4/cmd09）0 命中 → 46 s 自然命令序列"
-              f"确实未发 cmd09；phase={d6["phase"]} b_count={d6["b_count"]}", ok_d6,
+              f"确实未发 cmd09；phase={d6['phase']} b_count={d6['b_count']}", ok_d6,
               {"hits": len(d6["regs"]), "phase": d6["phase"], "b_count": d6["b_count"]})
     out["d6_flag9_800_writer_zero"] = {"hits_8262E": len(d6["regs"]), "phase": d6["phase"],
                                        "b_count": d6["b_count"]}

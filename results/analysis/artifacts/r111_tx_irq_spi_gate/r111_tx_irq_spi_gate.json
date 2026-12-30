@@ -34,7 +34,7 @@
     },
     {
       "name": "DYNAMIC_schedA",
-      "info": "b=375 xfers=179 cmd03=False cmd2C=False c01_miso=True a_reset=21 b_unlink=0"
+      "info": "b=463 xfers=179 cmd03=False cmd2C=False c01_miso=True a_reset=21 b_unlink=0"
     },
     {
       "name": "DYNAMIC_schedB",

@@ -57,11 +57,26 @@ sys.exit(0 if ok else 1)
 PY
 RC=$?
 
-# 无残留 qemu-system-fr（在全局锁内确认，避免与其它合规用锁者并发）
-if flock -w 120 "$WSK/qemu.lock" bash -c '! pgrep -x qemu-system-fr >/dev/null'; then
-    echo "PASS 无残留 qemu-system-fr 进程"
+# 只确认本自检（st_retouch / st_quick 场景）拉起的 QEMU 已退出；并行维度 QEMU 合法存在
+if python3 - "$WSK" <<'OWNCHECK'
+import os, sys
+alive = []
+for name in os.listdir("/proc"):
+    if not name.isdigit():
+        continue
+    try:
+        cmd = open("/proc/%s/cmdline" % name, "rb").read().replace(b"\x00", b" ").decode("utf-8", "replace")
+    except OSError:
+        continue
+    if "qemu-system-fr" in cmd and "fr-cpu.dump-file=" in cmd and ("st_retouch" in cmd or "st_quick" in cmd):
+        alive.append(name)
+print("own_qemu_alive=%d" % len(alive))
+raise SystemExit(1 if alive else 0)
+OWNCHECK
+then
+    echo "PASS 无自身残留 qemu-system-fr 进程"
 else
-    echo "FAIL 检测到残留 qemu-system-fr 进程"
+    echo "FAIL 检测到自身残留 qemu-system-fr 进程"
     RC=1
 fi
 exit $RC

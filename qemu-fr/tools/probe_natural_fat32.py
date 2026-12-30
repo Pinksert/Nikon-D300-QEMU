@@ -33,6 +33,7 @@
      - DCIM 内有 . / ..，FAT[3]=FAT[4]=0x0FFFFFFF，FSInfo free=0x1FFDB,next=5；
      - 9F58D442=0xC0000000，0x84A2=1。
 """
+import fcntl
 import hashlib
 import os
 import re
@@ -40,6 +41,7 @@ import socket
 import struct
 import subprocess
 import sys
+import threading
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -142,16 +144,36 @@ def build_fat32_image(path, geom=GEOM4):
         f.write(fat)
 
 
+_PORT_THREAD_LOCK = threading.Lock()
+_PORT_FILE_LOCK = os.path.join(os.path.expanduser("~"), "d300work", "port_alloc.lock")
+
+
 def free_port():
-    s = socket.socket()
-    s.bind(("127.0.0.1", 0))
-    p = s.getsockname()[1]
-    s.close()
-    return p
+    """跨进程/线程串行化的临时 TCP 端口分配，避免高并发下两个 QEMU 抢同一 gdbstub 端口。"""
+    with _PORT_THREAD_LOCK:
+        try:
+            os.makedirs(os.path.dirname(_PORT_FILE_LOCK), exist_ok=True)
+            lf = open(_PORT_FILE_LOCK, "a+")
+        except OSError:
+            lf = None
+        try:
+            if lf is not None:
+                fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
+            s = socket.socket()
+            s.bind(("127.0.0.1", 0))
+            p = s.getsockname()[1]
+            s.close()
+            return p
+        finally:
+            if lf is not None:
+                fcntl.flock(lf.fileno(), fcntl.LOCK_UN)
+                lf.close()
 
 
 class Gdb:
-    def __init__(self, port, timeout=10.0):
+    def __init__(self, port, timeout=None):
+        if timeout is None:
+            timeout = float(os.environ.get("D300_GDB_TIMEOUT", "10.0"))
         dl = time.time() + timeout
         last = None
         while time.time() < dl:

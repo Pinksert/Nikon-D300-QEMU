@@ -190,9 +190,10 @@ def main():
     check("P2. 修改后固件版本串 Ver.1.13 且 CRC 重算", mod[VER_ADDR - pfu.BASE:VER_ADDR - pfu.BASE + 9] == b"Ver.1.13 " and new_crc != old_crc,
           "%04x" % new_crc)
 
-    img = os.path.join(pnf.WORK, "fw_full_src.img")
+    tag = "%s_%d" % (profile, os.getpid())
+    img = os.path.join(pnf.WORK, f"fw_full_src_{tag}.img")
     pfu.build_fw_image(img, mod)
-    flash_out = os.path.join(pnf.WORK, "fw_full_flash.bin")
+    flash_out = os.path.join(pnf.WORK, f"fw_full_flash_{tag}.bin")
     try:
         os.remove(flash_out)
     except OSError:
@@ -211,8 +212,8 @@ def main():
         D300_COLD_RESET="1", D300_COLD_RESET_LOG="1",
     )
     port = pnf.free_port()
-    log = os.path.join(pnf.WORK, "fw_full.log")
-    mon_sock = "/tmp/d300_fw_full_mon.sock"
+    log = os.path.join(pnf.WORK, f"fw_full_{tag}.log")
+    mon_sock = f"/tmp/d300_fw_full_mon_{tag}.sock"
     p = start_qemu(env, log, mon_sock, pnf.FW, port)
     g = None
     try:
@@ -267,7 +268,7 @@ def main():
         dl = time.time() + 90.0
         pc = None
         while time.time() < dl:
-            time.sleep(0.5)
+            time.sleep(0.1)
             pc = hmp.pc()
             if pc == HALT_PC:
                 break
@@ -351,12 +352,12 @@ def main():
             p.kill()
 
     # 持久化重启路径：新镜像低 7MB 作为 -bios 启动
-    reboot = os.path.join(pnf.WORK, "fw_full_reboot.bin")
+    reboot = os.path.join(pnf.WORK, f"fw_full_reboot_{tag}.bin")
     with open(reboot, "wb") as f:
         f.write(open(flash_out, "rb").read()[:len(mod)])
     port2 = pnf.free_port()
-    log2 = os.path.join(pnf.WORK, "fw_full_reboot.log")
-    mon2 = "/tmp/d300_fw_full_mon2.sock"
+    log2 = os.path.join(pnf.WORK, f"fw_full_reboot_{tag}.log")
+    mon2 = f"/tmp/d300_fw_full_mon2_{tag}.sock"
     env2 = pnf.base_env(D300_TIMER_TICK="1", D300_TIMER_MS="5",
                         D300_TIMER_MAX="60", D300_DISPATCH="1")
     p2 = start_qemu(env2, log2, mon2, reboot, port2)
@@ -381,8 +382,8 @@ def main():
 
     # 持久化断电冷启动：不传 -bios，D300_FLASH_BOOT=1 直接从 D300_FLASH_IMG 8MB 镜像启动
     port3 = pnf.free_port()
-    log3 = os.path.join(pnf.WORK, "fw_full_flashboot.log")
-    mon3 = "/tmp/d300_fw_full_mon3.sock"
+    log3 = os.path.join(pnf.WORK, f"fw_full_flashboot_{tag}.log")
+    mon3 = f"/tmp/d300_fw_full_mon3_{tag}.sock"
     env3 = pnf.base_env(D300_FLASH="1", D300_FLASH_IMG=flash_out,
                         D300_FLASH_BOOT="1", D300_FLASH_LOG="1",
                         D300_TIMER_TICK="1", D300_TIMER_MS="5",

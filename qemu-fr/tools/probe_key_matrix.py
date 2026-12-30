@@ -56,6 +56,7 @@ try:
     import probe_natural_fat32 as pnf
 except Exception:                          # pragma: no cover
     pnf = None
+import gate_inner_pool as gip
 
 PORT08 = 0x70000008
 PORT0C = 0x7000000C
@@ -382,10 +383,12 @@ def main():
         rom_table = list(struct.unpack(">256H", rom_raw))
 
         # ---------- E. 7 根输入线逐位遍历（0x01..0x40） ----------
-        for key in (0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40):
-            tag = "line%02x" % key
-            v, log, wt = run_case(work, tag, True, key, mode2=0,
-                                  pre=0.6, post=1.2, dynamic=True)
+        def _line(key):
+            return key, run_case(work, "line%02x" % key, True, key, mode2=0,
+                                 pre=0.6, post=1.2, dynamic=True)
+
+        for key, (v, log, wt) in gip.run_cases(
+                [(k,) for k in (0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40)], _line):
             port = struct.unpack(">H", v[PORT08])[0]
             dee1 = u8(v[0x9F58DEE0][1:])
             want = (key << 1) & 0xFE
@@ -411,12 +414,14 @@ def main():
                   % (ev, pack_event(dee1, v[STATE], rom_table)))
 
         # ---------- F. 多键同时按下 ----------
-        for tag, keys, want_dee1, want_ev in [
+        def _multi(tag, keys, want_dee1, want_ev):
+            return tag, keys, want_dee1, want_ev, run_case(
+                work, tag, True, keys, mode2=0, pre=0.6, post=1.2, dynamic=True)
+
+        for tag, keys, want_dee1, want_ev, (v, log, wt) in gip.run_cases([
                 ("multi03", 0x03, 0x06, 0x06000000),
                 ("multi15", 0x15, 0x2A, 0x2A000000),
-                ("multi7f", 0x7F, 0xFE, 0xFE000000)]:
-            v, log, wt = run_case(work, tag, True, keys, mode2=0,
-                                  pre=0.6, post=1.2, dynamic=True)
+                ("multi7f", 0x7F, 0xFE, 0xFE000000)], _multi):
             port = struct.unpack(">H", v[PORT08])[0]
             dee1 = u8(v[0x9F58DEE0][1:])
             ev = struct.unpack(">I", v[DEA4])[0]
@@ -438,10 +443,11 @@ def main():
                   % (v[0x9F58DEE0][0], v[D44A][0]))
 
         # ---------- G. mode2 2 位四种组合（0x7000000C bits7:6） ----------
-        for mode2 in (0, 1, 2, 3):
-            v, log, wt = run_case(work, "mode2_%d" % mode2, True, 0x02,
-                                  mode2=mode2, pre=0.6, post=1.2,
-                                  dynamic=True)
+        def _mode2(mode2):
+            return mode2, run_case(work, "mode2_%d" % mode2, True, 0x02,
+                                   mode2=mode2, pre=0.6, post=1.2, dynamic=True)
+
+        for mode2, (v, log, wt) in gip.run_cases([(m,) for m in (0, 1, 2, 3)], _mode2):
             dee1 = u8(v[0x9F58DEE0][1:])
             ev = struct.unpack(">I", v[DEA4])[0]
             check("G-mode2=%d. 0x7000000C bits7:6=%d 且控制口 +6 一致"

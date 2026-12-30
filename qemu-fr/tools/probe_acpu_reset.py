@@ -395,8 +395,11 @@ def run_a(reset_pc):
               rb == SENTINEL_VAL_A and hp == SENTINEL_VAL_A,
               "gdb=%s hmp=%s" % (hx(rb), hx(hp)))
 
-        # system_reset（CPU 暂停态下发，随后轮询 PC 回到 A 段复位向量）
+        # system_reset（先显式 stop 保证 CPU 暂停态下发，避免高并发下复位后固件抢先写 UART/FIFO）
+        hmp.cmd("stop", wait=0.05)
         hmp.cmd("system_reset", wait=0.2)
+        wait_log(log, lambda t: count_lines(t, "0x00080]: reset") >= u1_rst_pre + 1
+                 and count_lines(t, "0x00090]: reset") >= u3_rst_pre + 1, 4.0)
         pc_rst = wait_pc(hmp, lambda pc: pc == reset_pc, 4.0)
         time.sleep(0.1)
         rst_txt = read_log(log)
