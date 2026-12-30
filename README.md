@@ -191,7 +191,7 @@ Nikon-D300-QEMU/
 ├── emu/                     # 历史原型 / 只读 Oracle（fr30.cpu, fr_emu.py, frbox/）
 ├── data/                    # 固件镜像与资料（firmware-archive/ 收藏 D300 v1.02–v1.11 全版本固件）
 ├── docs/                    # 阶段文档、升级链归档与 Round 2–50 进展日志（progress-log.md）
-├── results/                 # 372 篇专题报告、屏幕画廊与探测产物（analysis/、ptp/、realos/ 等）
+├── results/                 # 374 篇专题报告、屏幕画廊与探测产物（analysis/、ptp/、realos/ 等）
 ├── start-d300.bat           # Windows 一键启动脚本
 ├── KNOWN_ISSUES.md          # 已知问题清单
 └── BUILD.md                 # 当前构建入口 + 早期 Python 线历史说明
@@ -259,7 +259,7 @@ qemu-system-fr -M d300-b -bios data/B3000111.bin \
 | --- | --- | --- |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | 工程交接与逆向专题（含 [环境变量全表](qemu-fr/docs/device-env-vars.md)、[工具清单](qemu-fr/docs/tools-inventory.md)、显示控制器、设备验收、RealOS 调度长文） | [`code-review-handover.md`](qemu-fr/docs/code-review-handover.md) §9 逐轮交接 · [`realos-dispatch.md`](qemu-fr/docs/realos-dispatch.md) |
 | [`docs/`](docs/README.md) | 跨阶段专题、规范与 [`progress-log.md`](docs/progress-log.md)（Round 2–215 逐轮进展日志）+ 历史归档（索引见 [`docs/README.md`](docs/README.md)） | [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md)（CF 文件 I/O + 固件升级检测链 + 附录 A `B3000112`/`B3000111` 全量 diff 审计） · [`natural-boot-cf-trace.md`](docs/natural-boot-cf-trace.md)（自然启动到 CF 卡检/挂载） · [`ghidra-reconstruction.md`](docs/ghidra-reconstruction.md)（仓库外 `<WORKSPACE>/gh\` 的 Ghidra 11.3.2 重建映射：FR 基址 `0x80000`/`0x40000`、11 个持久项目、函数表与模拟器锚点对照） · [`d300-open-source-references.md`](docs/d300-open-source-references.md)（外部开源参考：三梯队、按缺口速查、已集成/明确排除项） · [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md)（**强制规定**：每次上传必须同步更新 README + 全仓禁止本地路径，提交前跑 `check_upload_rules.py` 校验；含完整本地路径口径） |
-| [`results/analysis/`](results/analysis/README.md) | **372 篇专题报告** + [屏幕画廊](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
+| [`results/analysis/`](results/analysis/README.md) | **374 篇专题报告** + [屏幕画廊](results/analysis/ui_gallery.html)（180 张真实固件屏，三语）+ `screens/`（243 张 PNG）+ `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) 主题索引 |
 | [`results/`](results/README.md) | 真机 PTP 探测、RealOS 活跃统计、历史 `frbox/` 存档 | [`results/README.md`](results/README.md) |
 | 根目录 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) 已知问题 · [`BUILD.md`](BUILD.md) 构建入口与历史 · [`data/README.md`](data/README.md) 固件说明 · [`emu/NOTICE.md`](emu/NOTICE.md) 许可证 | — |
 

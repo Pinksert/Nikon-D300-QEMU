@@ -1,0 +1,330 @@
+{
+  "round": 219,
+  "base": "clean (no g4b inject) + D300_A_D582 + D300_A_DMA208 + D300_B_TICK48 + D300_A_FRT_BE + D300_A_SER560",
+  "note": "纯只读取证；非自然打通",
+  "static": {
+    "setters": [
+      "0xadfc2",
+      "0xaf6b6",
+      "0xb6664"
+    ],
+    "waiters": [
+      "0x8195e",
+      "0x820c4"
+    ],
+    "af64c_refs": [
+      [
+        [
+          "0x8062e",
+          "ldi:20",
+          "i20"
+        ]
+      ],
+      [],
+      [],
+      []
+    ],
+    "dispatch": [
+      "00080588  8eff           stm0     {r0,r1,r2,r3,r4,r5,r6,r7}",
+      "0008058a  8ffc           stm1     {r10,r11,r12,r13,r14,r15}",
+      "0008058c  1784           st       dr4",
+      "0008058e  1785           st       dr5",
+      "00080590  1781           st       dr1",
+      "00080592  9b39f40e       ldi:20   #0x3f40e, r9",
+      "00080596  9b3af404       ldi:20   #0x3f404, r10",
+      "0008059a  9b3bf407       ldi:20   #0x3f407, r11",
+      "0008059e  9b34f018       ldi:20   #0x3f018, r4",
+      "000805a2  9b000116       ldi:20   #0x116, r0",
+      "000805a6  81b0           bandh    #0xb, r0",
+      "000805a8  0540           lduh     r4, r0   ; r0 <- [r4]",
+      "00080610  9bccea86       ldi:20   #0xcea86, r12",
+      "00080614  971c           call     r12",
+      "00080616  888a           btstl    #0x8, r10",
+      "00080618  e203           beq      cc=2, *6   ; -> 0x080620",
+      "0008061a  9bcc104a       ldi:20   #0xc104a, r12",
+      "0008061e  971c           call     r12",
+      "00080620  894a           btsth    #0x4, r10",
+      "00080622  e203           beq      cc=2, *6   ; -> 0x08062a",
+      "00080624  9bacf734       ldi:20   #0xaf734, r12",
+      "00080628  971c           call     r12",
+      "0008062a  898a           btsth    #0x8, r10",
+      "0008062c  e203           beq      cc=2, *6   ; -> 0x080634",
+      "0008062e  9bacf64c       ldi:20   #0xaf64c, r12",
+      "00080632  971c           call     r12",
+      "00080634  9b30f405       ldi:20   #0x3f405, r0",
+      "00080638  8820           btstl    #0x2, r0",
+      "0008063a  e203           beq      cc=2, *6   ; -> 0x080642",
+      "0008063c  9b9c6bf8       ldi:20   #0x96bf8, r12"
+    ],
+    "other_writers": {
+      "adfc2": [
+        "000adfb4  1f40           int      #0x40",
+        "000adfb6  144d           st       r4, r13   ; [r4] <- r13",
+        "000adfb8  c014           ldi:8    #0x1, r4",
+        "000adfba  9b054000       ldi:20   #0x4000, r5",
+        "000adfbe  cd0c           ldi:8    #0xd0, r12",
+        "000adfc0  978c           extsb    r12",
+        "000adfc2  1f40           int      #0x40",
+        "000adfc4  e05e           bra      cc=0, *188   ; -> 0x0ae082"
+      ],
+      "b6664": [
+        "000b65f4  9b4058f0       ldi:20   #0x458f0, r0",
+        "000b65f8  8980           btsth    #0x8, r0",
+        "000b65fa  e23a           beq      cc=2, *116   ; -> 0x0b6670",
+        "000b65fc  9b4c58f8       ldi:20   #0x458f8, r12",
+        "000b6600  0470           ld       r7, r0   ; r0 <- [r7]"
+      ]
+    }
+  },
+  "runs": [
+    {
+      "label": "r219_writers",
+      "phase": "spi",
+      "error": null,
+      "b_count": 395,
+      "frt_irq": [
+        "FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271"
+      ],
+      "reg_counts": {
+        "0xadfc2": 0,
+        "0xaf6b6": 0,
+        "0xb6664": 0
+      },
+      "r10_vals": [],
+      "r10_samples": 0,
+      "stw_vals": [
+        "0x0",
+        "0x8"
+      ],
+      "stw_sample": [
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0x80518",
+          "steps": 43302
+        },
+        {
+          "addr": "0x458f1",
+          "new": "0x0",
+          "pc": "0xad9dc",
+          "steps": 2865858627
+        },
+        {
+          "addr": "0x458f1",
+          "new": "0x0",
+          "pc": "0xad9de",
+          "steps": 2865858628
+        },
+        {
+          "addr": "0x458f1",
+          "new": "0x8",
+          "pc": "0xaddba",
+          "steps": 2865859020
+        },
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0xaf6f6",
+          "steps": 2959815866
+        },
+        {
+          "addr": "0x458f1",
+          "new": "0x8",
+          "pc": "0xae56a",
+          "steps": 2959816334
+        },
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0xaf6f6",
+          "steps": 3055184758
+        },
+        {
+          "addr": "0x458f1",
+          "new": "0x8",
+          "pc": "0xae56a",
+          "steps": 3055185226
+        }
+      ]
+    },
+    {
+      "label": "r219_r10",
+      "phase": "spi",
+      "error": null,
+      "b_count": 395,
+      "frt_irq": [
+        "FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271"
+      ],
+      "reg_counts": {
+        "0x80588": 20838,
+        "0x805dc": 20838,
+        "0x8062e": 0
+      },
+      "r10_vals": [
+        "0x3f404"
+      ],
+      "r10_samples": 20838,
+      "stw_vals": [
+        "0x0",
+        "0x2",
+        "0x80"
+      ],
+      "stw_sample": [
+        {
+          "addr": "0x3f404",
+          "new": "0x0",
+          "pc": "0x80518",
+          "steps": 11007
+        },
+        {
+          "addr": "0x3f408",
+          "new": "0x0",
+          "pc": "0x80518",
+          "steps": 11012
+        },
+        {
+          "addr": "0x3f404",
+          "new": "0x2",
+          "pc": "0x81758",
+          "steps": 45133
+        },
+        {
+          "addr": "0x3f404",
+          "new": "0x0",
+          "pc": "0x82250",
+          "steps": 58777033
+        },
+        {
+          "addr": "0x3f404",
+          "new": "0x2",
+          "pc": "0x81758",
+          "steps": 58777649
+        },
+        {
+          "addr": "0x3f404",
+          "new": "0x0",
+          "pc": "0x82250",
+          "steps": 110398685
+        },
+        {
+          "addr": "0x3f404",
+          "new": "0x2",
+          "pc": "0x81758",
+          "steps": 110398783
+        },
+        {
+          "addr": "0x3f404",
+          "new": "0x0",
+          "pc": "0x82250",
+          "steps": 152364040
+        }
+      ]
+    },
+    {
+      "label": "r219_off",
+      "phase": "spi",
+      "error": null,
+      "b_count": 175,
+      "frt_irq": [],
+      "reg_counts": {
+        "0x8195e": 0,
+        "0x8062e": 0,
+        "0xaf6b6": 0
+      },
+      "r10_vals": [],
+      "r10_samples": 0,
+      "stw_vals": [
+        "0x0",
+        "0x8"
+      ],
+      "stw_sample": [
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0x80518",
+          "steps": 43302
+        },
+        {
+          "addr": "0x458f1",
+          "new": "0x0",
+          "pc": "0xad9dc",
+          "steps": 2865334454
+        },
+        {
+          "addr": "0x458f1",
+          "new": "0x0",
+          "pc": "0xad9de",
+          "steps": 2865334455
+        },
+        {
+          "addr": "0x458f1",
+          "new": "0x8",
+          "pc": "0xaddba",
+          "steps": 2865334847
+        },
+        {
+          "addr": "0x458f0",
+          "new": "0x0",
+          "pc": "0xaf6f6",
+          "steps": 2960269556
+        },
+        {
+          "addr": "0x458f1",
+          "new": "0x8",
+          "pc": "0xae56a",
+          "steps": 2960270024
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "静态 S0：A 镜像线性解码 233072 条（与 R129/R209/R216/R217 同口径）",
+      "ok": true,
+      "detail": "{'n': 233072}"
+    },
+    {
+      "name": "静态 S1：全镜像仅 3 处 `sys_set_flg(1,0x4000)`（服务 `0xD0`）：`0xADFC2`/`0xAF6B6`/`0xB6664`；仅 2 处 `wai_flg(1,0x4000,2)`：`0x8195E`/`0x820C4`（R217 G6）",
+      "ok": true,
+      "detail": "{'setters': ['0xadfc2', '0xaf6b6', '0xb6664'], 'waiters': ['0x8195e', '0x820c4']}"
+    },
+    {
+      "name": "静态 S2（勘误 R170）：`0xAF6B6` 位于 `0xAF64C`，后者全镜像仅 1 处引用 `0x8062E`（0 处函数指针原始 4B 字）；`0x80588` 在 `0x80596` 装入 常量 `r10=0x3F404`，`0x8062A btsth #0x8,r10`（掩码 `0x80`）恒假 → `0x8062E call 0xAF64C` 不可达，`0xAF6B6` 非 `flag1 0x4000` 自然写者",
+      "ok": true,
+      "detail": "{'refs': [[('0x8062e', 'ldi:20', 'i20')], [], [], []], 'gate_false': False, 'gate_true': True}"
+    },
+    {
+      "name": "静态 S3：另两处 `flag1 0x4000` 写者均位于休眠门后：`0xADFC2` 在 `0xADFB4 wai_flg(4,0x4,2)` 下游；`0xB6664` 所在 `0xB65E4` 受 `0xB65F8 btsth #0x8,[0x458F0]` 门控",
+      "ok": true,
+      "detail": "{'adfc2': ['000adfb4  1f40           int      #0x40', '000adfb6  144d           st       r4, r13   ; [r4] <- r13', '000adfb8  c014           ldi:8    #0x1, r4', '000adfba  9b054000       ldi:20   #0x4000, r5', '000adfbe  cd0c           ldi:8    #0xd0, r12', '000adfc0  978c           extsb    r12', '000adfc2  1f40           int      #0x40', '000adfc4  e05e           bra      cc=0, *188   ; -> 0x0ae082'], 'b6664': ['000b65f4  9b4058f0       ldi:20   #0x458f0, r0', '000b65f8  8980           btsth    #0x8, r0', '000b65fa  e23a           beq      cc=2, *116   ; -> 0x0b6670', '000b65fc  9b4c58f8       ldi:20   #0x458f8, r12', '000b6600  0470           ld       r7, r0   ; r0 <- [r7]']}"
+    },
+    {
+      "name": "动态 D1：三组全部 phase=spi / error=None，40 s 两组自然触发 FRT_BE vec 0x3E",
+      "ok": true,
+      "detail": "[{'label': 'r219_writers', 'phase': 'spi', 'error': None, 'b_count': 395, 'frt': ['FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271']}, {'label': 'r219_r10', 'phase': 'spi', 'error': None, 'b_count': 395, 'frt': ['FR-A-FRTBE: vec 0x3e #1 cnt=0x0271 cmp=0x0271']}, {'label': 'r219_off', 'phase': 'spi', 'error': None, 'b_count': 175, 'frt': []}]"
+    },
+    {
+      "name": "动态 D2：3 处 `sys_set_flg(1,0x4000)` 在纯底座 40 s 全 0 命中，G6 等待对象 `flag1 0x4000` 自然饥饿",
+      "ok": true,
+      "detail": "{'writer_counts': {'0xadfc2': 0, '0xaf6b6': 0, '0xb6664': 0}, '458f0_vals': ['0x0', '0x8']}"
+    },
+    {
+      "name": "动态 D3：`0x80588` 派发器自然运行 >1000 次，`0x805DC` 全量采样 `r10` 恒为 `0x3F404`，`0x8062A` 位7 测试门后 `0x8062E call 0xAF64C` 恒 0",
+      "ok": true,
+      "detail": "{'counts': {'0x80588': 20838, '0x805dc': 20838, '0x8062e': 0}, 'r10_vals': ['0x3f404'], 'r10_samples': 20838, '3f404_vals': ['0x0', '0x2', '0x80']}"
+    },
+    {
+      "name": "动态 D4：5 s 全默认关对照 G6 `0x8195E`、`0x8062E`、`0xAF6B6` 全 0",
+      "ok": true,
+      "detail": "{'off_counts': {'0x8195e': 0, '0x8062e': 0, '0xaf6b6': 0}}"
+    }
+  ],
+  "pass": 8,
+  "total": 8,
+  "info": [
+    {
+      "key": "boundary",
+      "detail": "3 处 `sys_set_flg(1,0x4000)` 无纯底座自然写者；R170 在诊断底座下观测到的 G6 放行非由 `0xAF6B6` 经 `0x8062E` 产生。不外推真机 G6 源、不伪造 flag，P1 仍 OPEN。"
+    }
+  ]
+}
