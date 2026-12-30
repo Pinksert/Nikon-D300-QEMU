@@ -1,0 +1,96 @@
+{
+  "round": 169,
+  "title": "SST39VF6401B datasheet device ID default-off model",
+  "pass": 10,
+  "fail": 0,
+  "checks": [
+    {
+      "name": "P1. 纯函数默认关 idx0x02/0x03 保持 legacy 0x23/0x4A",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "P2. 纯函数开关开：高字节 idx2=0x23 低字节 idx3=0x6D（非恒真）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "P3. 纯函数边界：idx0/1/4/5/6/7 与 Spansion/non-SST 路径不受开关影响",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D1. 默认关：0x90 ID=0x00BF234A、字节 00 BF 23 4A、无 SST datasheet 日志",
+      "ok": true,
+      "detail": "id=00bf234a"
+    },
+    {
+      "name": "D2. 默认关：CFI 0x02/0x03 镜像 23/4A，QRY=51/52/59，0x27=17，0x28=01",
+      "ok": true,
+      "detail": "cfiw=00bf234a b2=23 b3=4a"
+    },
+    {
+      "name": "D3. 开关开：0x90 ID=0x00BF236D、字节 00 BF 23 6D，厂商高 16 位不变",
+      "ok": true,
+      "detail": "id=00bf236d"
+    },
+    {
+      "name": "D4. 开关开：CFI 整字 0x00BF236D、b2/b3=23/6D，其它字节 QRY/17/01 不变",
+      "ok": true,
+      "detail": "cfiw=00bf236d b2=23 b3=6d"
+    },
+    {
+      "name": "D5. 开关开日志与 0xF0 恢复：含 enabled/dev=236d，退出后 base 恢复固件首字",
+      "ok": true,
+      "detail": "restore=9f805000 head4=9f805000"
+    },
+    {
+      "name": "D6. Spansion profile 同开优先：ID=0x0001227E，无 SST datasheet 日志",
+      "ok": true,
+      "detail": "id=0001227e"
+    },
+    {
+      "name": "D7. 反事实 SST_ID_6401B=0：ID 回到 0x00BF234A 且无启用日志",
+      "ok": true,
+      "detail": "id=00bf234a"
+    }
+  ],
+  "data": {
+    "default": {
+      "id_word": "00bf234a",
+      "cfi_word": "00bf234a",
+      "id_bytes": [
+        "00",
+        "bf",
+        "23",
+        "4a"
+      ],
+      "cfi_b2_b3": [
+        "23",
+        "4a"
+      ]
+    },
+    "on": {
+      "id_word": "00bf236d",
+      "cfi_word": "00bf236d",
+      "id_bytes": [
+        "00",
+        "bf",
+        "23",
+        "6d"
+      ],
+      "cfi_b2_b3": [
+        "23",
+        "6d"
+      ],
+      "restore_word": "9f805000"
+    },
+    "spansion_with_flag": {
+      "id_word": "0001227e"
+    },
+    "flag_zero": {
+      "id_word": "00bf234a",
+      "cfi_word": "00bf234a"
+    }
+  }
+}

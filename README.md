@@ -7,13 +7,13 @@
 
 > **唯一运行时为 QEMU 8.2+ `fr-softmmu`（`qemu-system-fr`）**，支持 Nikon D300 A/B 两段大端序固件（`-M d300-a` / `-M d300-b`）。早期纯 Python 实现 `emu/frbox` 仅保留为**只读 Oracle**，用于生成黄金快照与校验基准。
 
-| 维度 | 现状（2026-12-30，Round 168） |
+| 维度 | 现状（2026-12-30，Round 169） |
 | --- | --- |
 | 指令与语义 | 168/168 编码覆盖；A/B 黄金快照 **35/35 逐位一致**；检查点 **13/13**；逐条 PC 序列零差异 |
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
 | 双机 IPC 与协议 | A↔B 确认为 **1 字节全双工 SPI 移位寄存器**；`cmd 0x02` 双固件自然通过（零合成字节，`D300_A_UART3_TX_ANY_RX=1`）；已作为 `--spi-duplex` 合入 `d300_ab_bridge.py` 并持续供时钟，B 侧 TX poll/响应与 A 侧长度门/校验门均动态闭环 |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **332 个探针 0 FAIL / 77 条既有 WARN** |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维中 71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **333 个探针 0 FAIL / 77 条既有 WARN** |
 | 复位与兼容性 | A 侧 `D300_A_D592` / `D300_A_D582` / `D300_A_DMA208` 补齐 `qemu_register_reset`（取消定时器/挂起 IRQ 并清 `regs`/`pending`/`fired`）；`probe_r147` 修复 Python 3.11 f-string 语法（全仓 0 处 PEP 701 嵌套） |
 
 ## 目录
@@ -48,7 +48,7 @@
 
 ## 当前状态
 
-**最新提交**：Round 168（2026-12-30）——P1 §1 Task6 case1 `0xA6A30→0xA7FC6` 真实 TB 执行轨迹：`d300_ab_bridge.py` 新增默认 `None` 的只读观测参数 `a_debug`/`a_dfilter`（默认仍 `-d unimp`、不加 `-dfilter`），零旋钮 A/B 14 s 以 `-d exec -dfilter 0xA6A30..0xA7FE0` 截获 60 条 TB Trace，路径经 `0xA6A30→0xA6B04→0xA6BC6→…→0xA7F10→0xA7FB6` 落到 `0xA7FC6 int #0x40 wai_flg(4,0x780,2)`，无等待后 PC；`D300_A_DISPATCH=0` 反事实 0 条 Trace/phase=c01。`probe_r168_task6_case1_exec_trace.py` **10 PASS / 0 FAIL**，见 [`r168_task6_case1_exec_trace.md`](results/analysis/r168_task6_case1_exec_trace.md)。
+**最新提交**：Round 169（2026-12-30）——P2 §4 Flash 型号：SST39VF6401B 官方 Device ID `0x236D` 默认关模型选项（`D300_FLASH_SST_ID_6401B=1`，仅默认 SST profile）：`0x90` 读 ID 与 CFI `0x02..0x03` 镜像从沿用 `00BF/234A` 切到手册 DS20005008B/C Table 3 `00BF/236D`，厂商高 16 位/其它 CFI 字节/时序/命令集不变；与 Spansion profile 同开时 Spansion 优先。`probe_r169_flash_sst_id_6401b.py` **10 PASS / 0 FAIL**，既有 `probe_flash_model.py` 98/98 零回归，见 [`r169_flash_sst_id_6401b.md`](results/analysis/r169_flash_sst_id_6401b.md)。
 
 **更早 Round 167**（2026-12-30）——FR60 DIM `DICR 0x38` 别名默认关模型选项（`D300_A_DIM_ALIAS38=1`，须配 `D300_A_DIM=1`）：`d300_dim.c/.h` 新增 `D300_DIM_DICR38 0x00000038U` 与条件 `dicr38_iomem`，与 `0x44` 共用同一状态/`d300_dim_byte_ops`/IRQ 路径；真实 `address_space` 自检两向回环 PASS（写 `0x38=1`→读 `0x44`/`0x38=1`；写 `0x44=0`→读两址=0）；未设别名时 0 条 `FR-DIM-ALIAS`、原 12 条 `FR-DIM-TEST` 与 `probe_r74_dim.py` 23/23 零回归。`probe_r167_dim_alias38.py` **12 PASS / 0 FAIL**（静态 7 + 动态 5），见 [`r167_dim_alias38.md`](results/analysis/r167_dim_alias38.md)。
 

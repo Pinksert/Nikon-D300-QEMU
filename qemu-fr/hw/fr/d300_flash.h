@@ -66,6 +66,7 @@
  *
  * 环境变量：
  *   D300_FLASH=1           启用可写 flash 模型（机器 init 时建，整颗 8MB）
+ *   D300_FLASH_SST_ID_6401B=1 默认关：SST 0x90/CFI 用数据手册 Table 3 官方 ID 0x236D（默认仍 0x234A）
  *   D300_FLASH_PROFILE=sst（默认）| spansion_gl064a | spansion | s29gl064a
  *                          器件 profile，默认/不设=sst，保持既有 SST39VF6401B
  *                          风格模型逐字节不变。设 spansion_gl064a 时对齐实板

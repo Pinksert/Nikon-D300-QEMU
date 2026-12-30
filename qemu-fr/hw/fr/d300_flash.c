@@ -57,6 +57,7 @@
  *   D300_FLASH_BAD_BLOCKS=<start:size[,start:size...]>：相对 flash base 的
  *     偏移（可 0x），被标坏区间在擦除（扇区/块/整片）或编程时失败并走既有
  *     DQ5 锁存失败路径，shadow/镜像不被改写且 RAM 恢复读回旧内容。
+ *   D300_FLASH_SST_ID_6401B=1（默认关，仅 SST）：0x90/CFI 用官方 0x236D。
  *   D300_FLASH_PROFILE=spansion_gl064a（默认 sst）：对齐实板 Spansion
  *     S29GL064A90BFIR3（R3 top boot）的 ID/CFI/命令集/扇区布局；不设时默认
  *     SST 模型与日志逐字节不变。该 profile 下 0x30 擦除低区 64KB、顶部
@@ -93,6 +94,7 @@ extern uint32_t (*fr_flash_load_cb)(uint32_t pc, uint32_t addr, uint32_t val, un
 
 #define FLASH_ID_MFG       0x00BF
 #define FLASH_ID_DEV       0x234A
+#define FLASH_ID_DEV_6401B 0x236D /* DS20005008B/C Table 3 官方 6401B Device ID */
 #define FLASH_SECTOR       0x1000
 #define FLASH_BLOCK        0x10000
 #define FLASH_MAX_BAD      16
@@ -280,6 +282,7 @@ struct D300Flash {
     bool timing_profile;    /* 任一 D300_FLASH_TIMING_PROFILE 生效 */
     int timing_profile_id;  /* FLASH_TIMING_PROFILE_* */
     int profile;            /* FLASH_PROFILE_*（默认 SST） */
+    bool sst_id_6401b;      /* D300_FLASH_SST_ID_6401B：SST 0x90/CFI 用官方 0x236D */
     bool timing_ext;        /* 新时长/env 生效时额外打 busy start 日志 */
     bool block64k;          /* D300_FLASH_BLOCK64K：0x50 擦 64KB 对齐块 */
     uint64_t prog_ns;
@@ -568,11 +571,16 @@ static void flash_id_enter(D300Flash *s)
     }
     s->ram[0] = (FLASH_ID_MFG >> 8) & 0xFF;
     s->ram[1] = FLASH_ID_MFG & 0xFF;
-    s->ram[2] = (FLASH_ID_DEV >> 8) & 0xFF;
-    s->ram[3] = FLASH_ID_DEV & 0xFF;
-    if (s->log) {
-        qemu_log_mask(LOG_UNIMP, "FR-FLASH: 读 ID 模式 (mfg=%04x dev=%04x)\n",
-                      FLASH_ID_MFG, FLASH_ID_DEV);
+    {
+        uint16_t dev = s->sst_id_6401b ? FLASH_ID_DEV_6401B : FLASH_ID_DEV;
+
+        s->ram[2] = (dev >> 8) & 0xFF;
+        s->ram[3] = dev & 0xFF;
+        if (s->log) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-FLASH: 读 ID 模式 (mfg=%04x dev=%04x)\n",
+                          FLASH_ID_MFG, dev);
+        }
     }
 }
 
@@ -601,9 +609,11 @@ static void flash_cfi_enter(D300Flash *s)
         return;
     }
     if (s->log) {
+        uint16_t dev = s->sst_id_6401b ? FLASH_ID_DEV_6401B : FLASH_ID_DEV;
+
         qemu_log_mask(LOG_UNIMP,
                       "FR-FLASH: CFI 查询模式 (0x98, 器件 ID=0x%04x/0x%04x)\n",
-                      FLASH_ID_MFG, FLASH_ID_DEV);
+                      FLASH_ID_MFG, dev);
     }
 }
 
@@ -921,6 +931,13 @@ static uint32_t flash_load_cb(uint32_t pc, uint32_t addr, uint32_t val,
             uint32_t idx = off + i;
             uint8_t b = idx < FLASH_CFI_SIZE ? tbl[idx] : 0;
 
+            if (s->profile == FLASH_PROFILE_SST && s->sst_id_6401b) {
+                if (idx == 2) {
+                    b = (FLASH_ID_DEV_6401B >> 8) & 0xFF;
+                } else if (idx == 3) {
+                    b = FLASH_ID_DEV_6401B & 0xFF;
+                }
+            }
             out = (out << 8) | b;
         }
         return out;
@@ -1540,6 +1557,7 @@ D300Flash *d300_flash_create(MachineState *machine, hwaddr base, hwaddr size)
     s->dq2 = d300_env_on("D300_FLASH_DQ2");
     s->dq3 = d300_env_on("D300_FLASH_DQ3");
     s->block64k = d300_env_on("D300_FLASH_BLOCK64K");
+    s->sst_id_6401b = d300_env_on("D300_FLASH_SST_ID_6401B");
     flash_parse_profile(s);
     flash_parse_timing(s);
     flash_parse_protect(s);
@@ -1653,6 +1671,11 @@ void d300_flash_attach(D300Flash *s, const char *img_path)
                       "FR-FLASH: 模型启用 base=0x%08x size=0x%x img=%s\n",
                       (uint32_t)s->base, (uint32_t)s->size,
                       img_path ? img_path : "(none)");
+        if (s->sst_id_6401b && s->profile == FLASH_PROFILE_SST) {
+            qemu_log_mask(LOG_UNIMP,
+                          "FR-FLASH: SST39VF6401B datasheet ID=00BF/236D "
+                          "enabled (0x90 + CFI 0x02..0x03 mirrored)\n");
+        }
         if (s->profile == FLASH_PROFILE_SPANSION_GL064A) {
             qemu_log_mask(LOG_UNIMP,
                           "FR-FLASH: 器件 profile=spansion_gl064a"

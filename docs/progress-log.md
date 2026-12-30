@@ -1517,3 +1517,13 @@
 - **动态（零旋钮 A/B 14 s）**：`phase=spi/error=None`/`b_count=250`/`xfers=236`；`-d exec -dfilter 0xA6A30..0xA7FE0` 截获 **60 条 Trace**，首三条 `0xA6A30→0xA6B04→0xA6BC6`；主链里程碑全部命中到 `0xA7F10/F56/F7A/FA8/FB6`；末条 `0xA7FB6`，全序列无 `0xA7FC8/0xA7FD0/0xA7FD2/0xA800A`。反事实 `D300_A_DISPATCH=0`：`phase=c01`、**0 条 Trace**。
 - **结论/边界**：case1 走到 `0xA7FC6` 是 Task6 启动初始化路径的自然唯一终点，不是遗漏内部旁路；**仍开放** `flag4 0x780` 自然外设唤醒源（vec `0x25`/`0x11`、`[0xBE]`/`[0x06]`）。只读观测，不改客户机行为，不宣称自然双固件打通。
 - **快速验证**：`bash qemu-fr/tools/wsl_build.sh` 构建 PASS（-Werror）；`--spi-selftest` 30/30；`--spi-duplex` PASS；`probe_acpu_uarts` 7/7；`audit_assertions` PASS（工具实测 333 探针文件 / 332 已纳入提交 / 77 WARN）；`audit_boundaries` env_total=597/device_vars=265/undocumented=84（device=32/tooling=52）；文档相对链接 0 broken；`check_upload_rules.py` normal/head PASS。未跑全量 `gate_all.sh`。
+
+## Round 169（2026-12-30，P2 §4）SST39VF6401B 官方 Device ID 默认关模型（`D300_FLASH_SST_ID_6401B=1`）
+
+- **选点**：`KNOWN_ISSUES.md` §4「Flash 型号」——固件只核对高 16 位厂商 ID `0x00BF`，模型沿用 legacy Device ID `0x234A`，而 SST39VF6401B 手册 DS20005008B/C Table 3 官方 Device ID 为 `0x236D`；本轮以默认关选项补齐这一可验证差异。
+- **代码改动**：`qemu-fr/hw/fr/d300_flash.c` 新增 `FLASH_ID_DEV_6401B=0x236D` 与 `sst_id_6401b` 字段；`d300_flash_create()` 读取 `D300_FLASH_SST_ID_6401B`；`flash_id_enter()` 在 SST profile 且开关开时把 `0x90` ID 字节 `ram[2..3]` 写 `23/6D`，`flash_load_cb()` CFI 模式仅把偏移 `0x02/0x03` 映射官方 ID 高低字节；启动摘要与 `0x90`/CFI 日志同步；`d300_flash.h` 与中英文 `device-env-vars` 文档同步。
+- **探针/产物**：`qemu-fr/tools/probe_r169_flash_sst_id_6401b.py` **10 PASS / 0 FAIL**（纯函数 3 + 真实 QEMU 7）；工件 `results/analysis/artifacts/r169_flash_sst_id_6401b/r169_flash_sst_id_6401b.json`；报告 `results/analysis/r169_flash_sst_id_6401b.md`。
+- **动态**：默认 `d300-b`（`D300_FLASH=1`）`0x90` 整字 `0x00BF234A`、字节 `00 BF 23 4A`、CFI 整字 `0x00BF234A`、无启用日志；`D300_FLASH_SST_ID_6401B=1` 时 `0x90`/CFI 均为 `0x00BF236D`（字节 `00 BF 23 6D`），其它 CFI 字节 `QRY/17/01` 不变，日志含 `SST39VF6401B datasheet ID=00BF/236D enabled` 与 `dev=236d`，`0xF0` 退出后 base 恢复固件首字 `0x9F805000`；与 `D300_FLASH_PROFILE=spansion_gl064a` 同开时 ID 仍 `0x0001227E` 且无 SST 启用行；反事实 `=0` 回到 `0x00BF234A`。
+- **结论/边界**：默认路径逐字节零改动，既有 `probe_flash_model.py` **98 PASS / 0 FAIL** 零回归；仅覆盖 `0x90` ID 与 CFI `0x00..0x03` 镜像，真实硅型号仍未确认，不改命令集/时序/扇区/升级链，属 P2 §4 外设细节模型项，非 P1 自然双固件打通；未跑全量 `gate_all.sh`。
+- **快速验证**：`bash qemu-fr/tools/wsl_build.sh` 构建 PASS（-Werror）；`--spi-selftest` 30/30；`--spi-duplex` PASS；`probe_acpu_uarts` 7/7；`probe_flash_model` 98/98；`audit_assertions` PASS（工具实测 334 个探针文件 / 333 已纳入提交 / 77 WARN）；`audit_boundaries` env_total=598/device_vars=266/undocumented=84（device=32/tooling=52）；文档相对链接 0 broken；`check_upload_rules.py` normal/head PASS。
+- **文档同步**：六份文档更新至 Round 169（333 探针 / 323 报告 / 223 产物目录 / `r3_*`–`r169_*` / progress-log 2–169）。

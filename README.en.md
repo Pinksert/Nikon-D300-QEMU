@@ -7,13 +7,13 @@
 
 > **The only runtime is QEMU 8.2+ `fr-softmmu` (`qemu-system-fr`)**, supporting both Nikon D300 A/B big-endian firmware sections (`-M d300-a` / `-M d300-b`). The early pure-Python implementation `emu/frbox` is kept only as a **read-only Oracle** for generating golden snapshots and verification baselines.
 
-| Area | Status (2026-12-30, Round 168) |
+| Area | Status (2026-12-30, Round 169) |
 | --- | --- |
 | Instructions & semantics | 168/168 encodings covered; A/B golden snapshots **35/35 bit-exact**; checkpoints **13/13**; zero difference in per-instruction PC sequences |
 | Firmware upgrade chain | Full chain runs without ROM substitutes (`0x17AC50` → record area written → main upgrade → image rewritten); fault/power-off/negative-path/timing profiles all covered by regression |
 | Display & operation | 180 real firmware contexts rendered as 640×480 8bpp screens; Web console + live-cmd menu mapping (71 states / 768 bindings); [screen gallery](results/analysis/ui_gallery.html) |
 | Dual-CPU IPC & protocol | A↔B confirmed as a **1-byte full-duplex SPI shift register**; `cmd 0x02` passes naturally on both firmwares (zero synthetic bytes, `D300_A_UART3_TX_ANY_RX=1`); integrated into `d300_ab_bridge.py` as `--spi-duplex` with continuous clocking, B-side TX poll/response and A-side length/check gates dynamically closed |
-| Full acceptance | `qemu-fr/tools/gate_all.sh` **71/71 dimensions pass, 0 SKIP, 0 FAIL** (`SPEC=37 PARITY=8 BASELINE=5 STUB=21`); `audit_assertions.py` audits **332 probes: 0 FAIL / 77 existing WARN** |
+| Full acceptance | `qemu-fr/tools/gate_all.sh` **71/71 dimensions pass, 0 SKIP, 0 FAIL** (`SPEC=37 PARITY=8 BASELINE=5 STUB=21`); `audit_assertions.py` audits **333 probes: 0 FAIL / 77 existing WARN** |
 
 ## Contents
 
@@ -47,7 +47,7 @@ Three hard rules (effective since 2026-12-06):
 
 ## Current status
 
-**Latest commit**: Round 168 (2026-12-30) — P1 §1 Task6 case1 `0xA6A30→0xA7FC6` real TB execution trace: `d300_ab_bridge.py` adds optional read-only `a_debug`/`a_dfilter` (default `None` keeps `-d unimp` and no `-dfilter`); a zero-knob 14 s A/B run with `-d exec -dfilter 0xA6A30..0xA7FE0` captures 60 TB Trace entries along `0xA6A30→0xA6B04→0xA6BC6→…→0xA7F10→0xA7FB6` down to `0xA7FC6 int #0x40 wai_flg(4,0x780,2)`, with no post-wait PCs; `D300_A_DISPATCH=0` counterfactual has 0 Trace and phase=c01. `probe_r168_task6_case1_exec_trace.py` **10 PASS / 0 FAIL**; see [`r168_task6_case1_exec_trace.md`](results/analysis/r168_task6_case1_exec_trace.md).
+**Latest commit**: Round 169 (2026-12-30) — P2 §4 Flash model: default-off SST39VF6401B datasheet Device ID option (`D300_FLASH_SST_ID_6401B=1`, SST profile only): `0x90` ID and CFI `0x02..0x03` mirror switch from legacy `00BF/234A` to the DS20005008B/C Table 3 official `00BF/236D`, while manufacturer high 16 bits, other CFI bytes, timing and command set stay unchanged; with Spansion profile enabled Spansion wins. `probe_r169_flash_sst_id_6401b.py` **10 PASS / 0 FAIL**, existing `probe_flash_model.py` remains 98/98; see [`r169_flash_sst_id_6401b.md`](results/analysis/r169_flash_sst_id_6401b.md).
 
 **Earlier Round 167** (2026-12-30) — default-off FR60 DIM `DICR 0x38` alias model option (`D300_A_DIM_ALIAS38=1`, requires `D300_A_DIM=1`): `d300_dim.c/.h` adds `D300_DIM_DICR38 0x00000038U` and conditional `dicr38_iomem`, sharing the same state, `d300_dim_byte_ops` and IRQ path with `0x44`; the real `address_space` self-test round-trips both ways (write `0x38=1` → read `0x44`/`0x38=1`; write `0x44=0` → read both 0), while without the alias env there are zero `FR-DIM-ALIAS` lines and the original 12 `FR-DIM-TEST` plus `probe_r74_dim.py` 23/23 remain unchanged. `probe_r167_dim_alias38.py` **12 PASS / 0 FAIL** (7 static + 5 dynamic); see [`r167_dim_alias38.md`](results/analysis/r167_dim_alias38.md).
 
