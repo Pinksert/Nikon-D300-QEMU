@@ -1714,7 +1714,7 @@
 - **选点**：承接 R20/R139，核验 `cmd1 -> slot1(0x82572)` 的 `[0x41A66..68]==0xAA` 双分支在真实 A/B 链中实际落点，避开并发 R190/R191 主题。
 - **静态**：`0x82586` 读 `0x41A66` + `0x82592/9C/A6` 三次 `cmp #0xAA`；真支 `0x825AC`/`0x825AE` 置 `[0x3F0EA].bit3` + `[0x3F5D4].bit7` + `flag9 0x2000`，假支 `0x825C6`/`0x825C8` 清两位 + `flag9 0x4000`；全镜像 4 处 `#0x41A66..68` 引用全为读取/转存（`0xA1760..0xA1782` → `[0x3F8FB..FD]`），0 处直接写 0xAA；纯函数三字节判定非恒真。
 - **动态**：g4b + D582 + DMA208 + DELAY=20000 + B tick，60 s × 2 + 5 s 默认关，三 PC reglog + `stw 0x41A66 len=3`；全 `phase=spi`/`b_count=858/856/189`。三字节每次按 `0x0→0x31` 顺序写入（间隔 11 步，ASCII `'1'`），+243 步 `0x82572`、+23 步 `0x825C6`，三组全走假支，真支 `0x825AC` 0 命中、0 笔 0xAA 写。
-- **结论**：`cmd1` 派发正常，P1 缺口收敛为外部 `0xAA AA AA` 帧头写入。纯只读取证，未改 C/H/默认 env、未写自然 RAM、未伪造 IRQ/flag，底座含 g4b 诊断，非自然打通；未跑全量 `gate_all.sh`。`probe_r192_41a66_aa_handshake_branch.py` **8 PASS / 0 FAIL**，见 [`r192_41a66_aa_handshake_branch.md`](../results/analysis/r192_41a66_aa_handshake_branch.md)。
+- **结论（R194 勘误）**：`0x31×3` 是 B-CPU 真实 C01 版本回复 `"111"`（`Ver.1.11`；桥接器 `decode_c01_payload` + `miso_fifo` 实证，`0xA1760..0xA1796` 为版本字段保存），走假支 `0x825C6` 属预期行为；原「外部 `0xAA AA AA` 帧头写入为 P1 阻塞」归因作废，不得硬塞 `0xAA AA AA`。P1 仍开放 4 项：R188/R178 外部 UART1 RX 对端、R189/R182 `[0x560].bit3`+A-vec `0x25`、R191/R184 writer1 双门、KI#191/R185 真机 `0x48/0x4E` 身份/频率。本轮实测为纯只读取证，未改 C/H/默认 env、未写自然 RAM、未伪造 IRQ/flag，底座含 g4b 诊断，非自然打通；未跑全量 `gate_all.sh`。`probe_r192_41a66_aa_handshake_branch.py` **8 PASS / 0 FAIL**，见 [`r192_41a66_aa_handshake_branch.md`](../results/analysis/r192_41a66_aa_handshake_branch.md)。
 
 ## Round 193（2026-12-30，P1 §1 `[0x6]` bit2 / `[0x3F7C9]` bit7 双门取证）
 
