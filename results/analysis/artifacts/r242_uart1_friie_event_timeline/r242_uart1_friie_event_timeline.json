@@ -1,0 +1,122 @@
+{
+  "round": 242,
+  "topic": "uart1_friie_event_timeline",
+  "check": "D300_A_UART_FRIIE_TIMELINE",
+  "pass": 14,
+  "total": 14,
+  "checks": [
+    {
+      "name": "静态:d300_uart_frii.h 连续时间线结构与纯函数声明齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:d300_uart_frii.c 时间线状态机与 18 项自检锚点齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:nikon_d300.c UART1 时间线默认关接线齐全",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_FRIIE_TIMELINE",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:device-env-vars.md(.en) 同步 D300_A_UART_FRIIE_TIMELINE_SELFTEST",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态:独立 Python 规格重放 11 组时间线边界样例 0 失配",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "静态:边界反事实（7 时钟不触发/8 触发、FRIIE=0 不触发、空读清位，非恒真）",
+      "ok": true,
+      "detail": "((7, False, False), (8, True, True), (False, False), (True, True), (False, False, 0))"
+    },
+    {
+      "name": "动态:自检输出 1 条 RESULT 且 PASS/fails=0/cases=18、0 FAIL 标签",
+      "ok": true,
+      "detail": "([('PASS', 0, 18)], [])"
+    },
+    {
+      "name": "动态:自检逐项 PASS 行 18 条",
+      "ok": true,
+      "detail": "18"
+    },
+    {
+      "name": "动态:开启+48 字节注入至少 init+48 rx 且 evcnt 逐字节递增",
+      "ok": true,
+      "detail": "(49, 48, 0)"
+    },
+    {
+      "name": "动态:逐事件状态不变量与计数递进 0 失配（en/rdrf/irq/evcnt）",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:反事实非恒真（关闭并行 0 行；开启计数跨 0..48 且唯一状态>=3）",
+      "ok": true,
+      "detail": "(49, 48)"
+    },
+    {
+      "name": "动态:默认关+同刺激 0 条 FRII-TIMELINE 行（默认路径零改动反事实）",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "动态:默认关仍沿用原 RX 日志路径（legacy rx 行存在）",
+      "ok": true,
+      "detail": "48"
+    }
+  ],
+  "static": {
+    "inject_len": 48
+  },
+  "dynamic": {
+    "on": {
+      "events": 49,
+      "rx": 48,
+      "rdr": 0,
+      "first": {
+        "base": 128,
+        "ev": "init",
+        "fcr1": 0,
+        "fcr0": 0,
+        "target": 0,
+        "cnt": 0,
+        "idle": 0,
+        "rie": 0,
+        "en": 0,
+        "rdrf": 0,
+        "irq": 0,
+        "evcnt": 0
+      },
+      "last": {
+        "base": 128,
+        "ev": "rx",
+        "fcr1": 0,
+        "fcr0": 0,
+        "target": 0,
+        "cnt": 48,
+        "idle": 0,
+        "rie": 0,
+        "en": 0,
+        "rdrf": 0,
+        "irq": 0,
+        "evcnt": 48
+      },
+      "mismatches": []
+    },
+    "off": {
+      "timeline_lines": 0,
+      "legacy_rx_lines": 48
+    }
+  }
+}

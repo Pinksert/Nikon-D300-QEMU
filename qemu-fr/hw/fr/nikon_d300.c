@@ -1493,6 +1493,10 @@ typedef struct D300AUart {
      * 读 RDR / 禁能 FIFO 清 0 重计；默认 frii=0 逐字节零改动。 */
     int frii;
     int64_t frii_last_ns;
+    /* Round 242: FRIIE 连续事件时间线（默认关 D300_A_UART_FRIIE_TIMELINE=1） */
+    int frii_timeline;
+    D300UartFriiTimeline frii_tl;
+    int64_t frii_tl_last_ns;
     /* Round 83: FR80 FCR0:FSET/FLD/FLST 与 FCR1:FLSTE/FDRQ/FTIE/FSEL
      * 发送 FIFO 指针保存/重载/重传丢失模型（默认关 D300_A_UART_RTX=1）。
      * 仅 UART1(reg_size>=16) 在 FCR/TDR 写路径输出 RTX-STATE 诊断并推进
@@ -1757,6 +1761,69 @@ static void d300_a_uart_frii_diag(D300AUart *u, const char *event)
                   (unsigned long long)u->base, event, fcr1, fcr0,
                   cnt, target, idle_clocks, en ? 1 : 0, frii_en ? 1 : 0,
                   match ? 1 : 0, idle_rdrf ? 1 : 0, rdrf ? 1 : 0);
+}
+
+/* Round 242：FRIIE 连续事件时间线诊断。仅在 u->frii_timeline 时调用；
+ * 用虚拟时钟差推进空闲计数，输出全部状态供探针逐事件重放；不改数据路径。 */
+static void d300_a_uart_frii_tl_advance(D300AUart *u)
+{
+    int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+    uint64_t bps = d300_a_uart_bps(u);
+    int64_t bit_ns = (bps > 0) ? (1000000000LL / (int64_t)bps) : 10000LL;
+    int64_t dt = now - u->frii_tl_last_ns;
+    int clocks = (dt > 0 && bit_ns > 0) ? (int)(dt / bit_ns) : 0;
+
+    if (clocks > 255) {
+        clocks = 255;
+    }
+    d300_uart_frii_tl_tick(&u->frii_tl, clocks);
+    u->frii_tl_last_ns = now;
+}
+
+static void d300_a_uart_frii_tl_emit(D300AUart *u, const char *event)
+{
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-A-UART[0x%05llx]: FRII-TIMELINE ev=%s fcr1=0x%02x "
+                  "fcr0=0x%02x target=%d cnt=%d idle=%d rie=%d en=%d "
+                  "rdrf=%d irq=%d evcnt=%u\n",
+                  (unsigned long long)u->base, event,
+                  u->frii_tl.fcr1, u->frii_tl.fcr0, u->frii_tl.target,
+                  u->frii_tl.rx_cnt, u->frii_tl.idle_clocks,
+                  u->frii_tl.rie ? 1 : 0, u->frii_tl.rx_enabled ? 1 : 0,
+                  u->frii_tl.rdrf ? 1 : 0, u->frii_tl.irq ? 1 : 0,
+                  u->frii_tl.events);
+}
+
+static void d300_a_uart_frii_tl_on_rx(D300AUart *u)
+{
+    d300_a_uart_frii_tl_advance(u);
+    d300_uart_frii_tl_rx(&u->frii_tl, d300_a_uart_rx_count(u));
+    u->frii_tl_last_ns = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+    d300_a_uart_frii_tl_emit(u, "rx");
+}
+
+static void d300_a_uart_frii_tl_on_rdr(D300AUart *u)
+{
+    d300_a_uart_frii_tl_advance(u);
+    d300_uart_frii_tl_rdr(&u->frii_tl, d300_a_uart_rx_count(u));
+    d300_a_uart_frii_tl_emit(u, "rdr");
+}
+
+static void d300_a_uart_frii_tl_on_fcr(D300AUart *u, hwaddr a, uint8_t b)
+{
+    uint8_t fcr0 = u->regs[0x0f];
+    uint8_t fcr1 = u->regs[0x0e];
+    int fsel = d300_uart_fcr_rx_fifo(fcr1);
+    int target = fsel ? (int)u->regs[0x0d] : (int)u->regs[0x0c];
+    bool clear = (a == 0x0f)
+        && (b & (u->fifo_fbyte ? 0x0cu : 0x04u)) != 0;
+    bool rie = d300_uart_scr_rie(u->regs[2]);
+
+    d300_a_uart_frii_tl_advance(u);
+    d300_uart_frii_tl_config(&u->frii_tl, fcr0, fcr1, target,
+                             d300_a_uart_rx_count(u), clear);
+    d300_uart_frii_tl_set_rie(&u->frii_tl, rie);
+    d300_a_uart_frii_tl_emit(u, a == 0x0f ? "fcr0" : "fcr1");
 }
 
 /* Round 83：FR80 MB91610 §24.4.7 Table 24-9 / §24.4.8 Table 24-23 /
@@ -2356,6 +2423,9 @@ static void d300_a_uart_rx_poll(D300AUart *u)
         if (u->frii) {
             u->frii_last_ns = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
         }
+        if (u->frii_timeline) {
+            d300_a_uart_frii_tl_on_rx(u);
+        }
         qemu_log_mask(LOG_UNIMP, "FR-A-UART[0x%05llx]: rx 0x%02x (fifo=%d)\n",
                       (unsigned long long)u->base, b, d300_a_uart_rx_count(u));
         d300_a_uart_rxtiming_start(u, b);
@@ -2634,6 +2704,9 @@ static uint64_t d300_a_uart_read(void *opaque, hwaddr off, unsigned size)
                         }
                     }
                 }
+                if (u->frii_timeline && a == u->dr_off) {
+                    d300_a_uart_frii_tl_on_rdr(u);
+                }
             } else {
                 uint8_t rx;
                 ssize_t n = recv(u->sock_fd, &rx, 1, MSG_DONTWAIT);
@@ -2745,6 +2818,12 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
                               (unsigned long long)u->base, b, ssr_now,
                               flags, irq);
             }
+            if (a == 0x02 && u->frii_timeline && u->reg_size >= 16) {
+                d300_a_uart_frii_tl_advance(u);
+                d300_uart_frii_tl_set_rie(&u->frii_tl,
+                                          d300_uart_scr_rie(b));
+                d300_a_uart_frii_tl_emit(u, "scr");
+            }
             if (a == 0x0f && u->dualfifo && u->reg_size >= 16) {
                 uint8_t fcr1 = u->regs[0x0e];
                 uint8_t clr_mask = d300_uart_df_apply_fcr0(&u->df, b, fcr1);
@@ -2854,6 +2933,10 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
             if (u->frii && u->reg_size >= 16 && a >= 0x0c && a <= 0x0f
                 && d300_env_on("D300_A_UART_FRIIE_LOG")) {
                 d300_a_uart_frii_diag(u, "wr");
+            }
+            if (u->frii_timeline && u->reg_size >= 16
+                && a >= 0x0c && a <= 0x0f) {
+                d300_a_uart_frii_tl_on_fcr(u, a, b);
             }
             if (u->rtx && u->reg_size >= 16 && a >= 0x0c && a <= 0x0f) {
                 if (a == 0x0f) {
@@ -3130,6 +3213,18 @@ static D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
     /* Round 82：FR80 FRIIE 8 时钟接收空闲检测，默认关 D300_A_UART_FRIIE=1。 */
     u->frii = d300_env_on("D300_A_UART_FRIIE");
     u->frii_last_ns = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+    /* Round 242：FRIIE 连续事件时间线，默认关 D300_A_UART_FRIIE_TIMELINE=1。 */
+    u->frii_timeline = d300_env_on("D300_A_UART_FRIIE_TIMELINE")
+        && reg_size >= 16;
+    if (u->frii_timeline) {
+        int fsel = d300_uart_fcr_rx_fifo(u->regs[0x0e]);
+        int target = fsel ? (int)u->regs[0x0d] : (int)u->regs[0x0c];
+        d300_uart_frii_tl_init(&u->frii_tl, u->regs[0x0f],
+                               u->regs[0x0e], target, 0,
+                               d300_uart_scr_rie(u->regs[2]));
+        u->frii_tl_last_ns = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+        d300_a_uart_frii_tl_emit(u, "init");
+    }
     /* Round 83：FR80 FSET/FLD/FLST 发送 FIFO 重传控制，默认关 D300_A_UART_RTX=1。 */
     u->rtx = d300_env_on("D300_A_UART_RTX");
     /* Round 84：FR80 逐位 TX NRZ 波形引擎，默认关 D300_A_UART_WAVE=1。 */
@@ -4093,6 +4188,12 @@ static void d300_a_init(MachineState *machine)
     if (d300_env_on("D300_A_UART_FRIIE")
         && d300_env_on("D300_A_UART_FRIIE_SELFTEST")) {
         d300_uart_frii_selftest();
+    }
+    /* Round 242：设备级一次性自检（D300_A_UART_FRIIE_TIMELINE_SELFTEST=1），
+     * 经真实连续时间线纯函数重放 18 条空闲/匹配/清除边界样例。 */
+    if (d300_env_on("D300_A_UART_FRIIE_TIMELINE")
+        && d300_env_on("D300_A_UART_FRIIE_TIMELINE_SELFTEST")) {
+        d300_uart_frii_tl_selftest();
     }
     /* Round 83：设备级一次性自检（D300_A_UART_RTX_SELFTEST=1），
      * 经真实纯函数重放 38 条 FR80 Table 24-9 / 24-23 / 24-46 样例。 */

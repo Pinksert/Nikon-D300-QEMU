@@ -176,3 +176,193 @@ void d300_uart_frii_selftest(void)
                       got == v->expect ? "PASS" : "FAIL");
     }
 }
+
+/* Round 242：连续事件时间线核心；RDRF 粘滞，FIFO 禁能或读到空清除。 */
+static void frii_tl_eval(D300UartFriiTimeline *tl)
+{
+    tl->rx_enabled = d300_uart_fcr_rx_enabled(tl->fcr0, tl->fcr1);
+    if (!tl->rx_enabled) {
+        tl->idle_clocks = 0;
+        tl->rdrf = false;
+    } else if (d300_uart_frii_rdrf(tl->fcr1, tl->rx_cnt, tl->target,
+                                   tl->idle_clocks)) {
+        tl->rdrf = true;
+    }
+    tl->irq = tl->rie && tl->rdrf;
+}
+
+void d300_uart_frii_tl_init(D300UartFriiTimeline *tl, uint8_t fcr0,
+                            uint8_t fcr1, int target, int rx_cnt, bool rie)
+{
+    memset(tl, 0, sizeof(*tl));
+    tl->fcr0 = fcr0;
+    tl->fcr1 = fcr1;
+    tl->target = target;
+    tl->rx_cnt = rx_cnt;
+    tl->rie = rie;
+    frii_tl_eval(tl);
+}
+
+void d300_uart_frii_tl_config(D300UartFriiTimeline *tl, uint8_t fcr0,
+                              uint8_t fcr1, int target, int rx_cnt,
+                              bool clear)
+{
+    tl->fcr0 = fcr0;
+    tl->fcr1 = fcr1;
+    tl->target = target;
+    tl->rx_cnt = clear ? 0 : rx_cnt;
+    if (clear || !d300_uart_fcr_rx_enabled(fcr0, fcr1)) {
+        tl->idle_clocks = 0;
+        tl->rdrf = false;
+    }
+    frii_tl_eval(tl);
+}
+
+void d300_uart_frii_tl_rx(D300UartFriiTimeline *tl, int rx_cnt)
+{
+    tl->rx_cnt = rx_cnt;
+    tl->idle_clocks = 0;
+    tl->events++;
+    frii_tl_eval(tl);
+}
+
+void d300_uart_frii_tl_tick(D300UartFriiTimeline *tl, int delta_clocks)
+{
+    if (delta_clocks > 0 && tl->rx_enabled) {
+        tl->idle_clocks += delta_clocks;
+        if (tl->idle_clocks > 255) {
+            tl->idle_clocks = 255;
+        }
+        frii_tl_eval(tl);
+    }
+}
+
+void d300_uart_frii_tl_rdr(D300UartFriiTimeline *tl, int rx_cnt)
+{
+    tl->rx_cnt = rx_cnt;
+    tl->events++;
+    if (rx_cnt == 0) {
+        /* 空 FIFO 读清 RDRF，并重新开始空闲计数，避免同一静止线路反复置位。 */
+        tl->rdrf = false;
+        tl->idle_clocks = 0;
+    } else if (d300_uart_frii_enabled(tl->fcr1)
+               && tl->idle_clocks < D300_UART_FRII_IDLE_CLKS) {
+        tl->idle_clocks = 0;
+    }
+    frii_tl_eval(tl);
+}
+
+void d300_uart_frii_tl_set_rie(D300UartFriiTimeline *tl, bool rie)
+{
+    tl->rie = rie;
+    frii_tl_eval(tl);
+}
+
+void d300_uart_frii_tl_selftest(void)
+{
+    D300UartFriiTimeline tl;
+    int fails = 0;
+    int cases = 0;
+
+#define TL_CHECK(tag, cond)                                                   \
+    do {                                                                      \
+        bool ok_ = (cond);                                                    \
+        cases++;                                                              \
+        if (!ok_) {                                                           \
+            fails++;                                                          \
+        }                                                                     \
+        qemu_log_mask(LOG_UNIMP, "FR-UART-FRII-TIMELINE-TEST: %s %s\n",       \
+                      (tag), ok_ ? "PASS" : "FAIL");                          \
+    } while (0)
+
+    /* 1: init 无数据、8 时钟计数前不置 RDRF/IRQ */
+    d300_uart_frii_tl_init(&tl, 0x0fu, 0x0cu, 8, 0, true);
+    TL_CHECK("init_idle0", tl.rx_enabled && tl.idle_clocks == 0
+             && !tl.rdrf && !tl.irq);
+    /* 2: 7 时钟仍不足 8 */
+    d300_uart_frii_tl_tick(&tl, 7);
+    TL_CHECK("tick7_no_idle", tl.idle_clocks == 7 && !tl.rdrf && !tl.irq);
+    /* 3: 第 8 时钟置 RDRF 与 IRQ */
+    d300_uart_frii_tl_tick(&tl, 1);
+    TL_CHECK("tick8_rdrf_irq", tl.idle_clocks == 8 && tl.rdrf && tl.irq);
+    /* 4: RIE=0 时 RDRF 保持但 IRQ 拉低 */
+    d300_uart_frii_tl_set_rie(&tl, false);
+    TL_CHECK("rie0_irq_low", tl.rdrf && !tl.irq);
+    d300_uart_frii_tl_set_rie(&tl, true);
+    TL_CHECK("rie1_irq_high", tl.rdrf && tl.irq);
+    /* 5: FIFO 空时读 RDR 清 RDRF、空闲重新计数 */
+    d300_uart_frii_tl_rdr(&tl, 0);
+    TL_CHECK("rdr_empty_clear", !tl.rdrf && !tl.irq && tl.idle_clocks == 0);
+    /* 6: 相等匹配 target=4：前 3 字节不触发，第 4 字节触发 */
+    d300_uart_frii_tl_config(&tl, 0x0fu, 0x0cu, 4, 0, true);
+    d300_uart_frii_tl_rx(&tl, 1);
+    d300_uart_frii_tl_rx(&tl, 2);
+    d300_uart_frii_tl_rx(&tl, 3);
+    TL_CHECK("match_before4_no", !tl.rdrf && !tl.irq);
+    d300_uart_frii_tl_rx(&tl, 4);
+    TL_CHECK("match4_rdrf_irq", tl.rdrf && tl.irq);
+    /* 7: 读后 FIFO 非空，RDRF 粘滞；读到空才清 */
+    d300_uart_frii_tl_rdr(&tl, 3);
+    TL_CHECK("rdr_nonempty_sticky", tl.rx_cnt == 3 && tl.rdrf && tl.irq);
+    d300_uart_frii_tl_rdr(&tl, 0);
+    TL_CHECK("rdr_to_empty_clear", tl.rx_cnt == 0 && !tl.rdrf && !tl.irq);
+    /* 8: 8 时钟计数中读 RDR 清 0 重计（idle 3 -> 0） */
+    d300_uart_frii_tl_config(&tl, 0x0fu, 0x0cu, 8, 0, true);
+    d300_uart_frii_tl_rx(&tl, 1);
+    d300_uart_frii_tl_tick(&tl, 3);
+    d300_uart_frii_tl_rdr(&tl, 0);
+    TL_CHECK("rdr_resets_idle3", tl.idle_clocks == 0 && !tl.rdrf);
+    /* 9: 计数满 8 后读 RDR 保持空闲值，不伪造清零 */
+    d300_uart_frii_tl_config(&tl, 0x0fu, 0x0cu, 8, 1, false);
+    d300_uart_frii_tl_tick(&tl, 8);
+    TL_CHECK("idle8_set", tl.rdrf && tl.idle_clocks == 8);
+    d300_uart_frii_tl_rdr(&tl, 1);
+    TL_CHECK("rdr_keeps_idle8", tl.idle_clocks == 8 && tl.rdrf);
+    /* 10: FIFO 禁能清空闲/ RDRF/IRQ */
+    d300_uart_frii_tl_config(&tl, 0x0du, 0x0cu, 8, 1, false);
+    TL_CHECK("disable_clears", !tl.rx_enabled && tl.idle_clocks == 0
+             && !tl.rdrf && !tl.irq);
+    /* 11: 反事实 FRIIE=0：空闲 12 时钟也不置 RDRF */
+    d300_uart_frii_tl_init(&tl, 0x0fu, 0x04u, 8, 1, true);
+    d300_uart_frii_tl_tick(&tl, 12);
+    TL_CHECK("frii_off_no_idle_rdrf", !tl.rdrf && !tl.irq
+             && tl.idle_clocks == 12);
+    /* 12: FCLx 清除 -> 计数与 RDRF 清 0 */
+    d300_uart_frii_tl_init(&tl, 0x0fu, 0x0cu, 4, 4, true);
+    TL_CHECK("clear_pre_match", tl.rdrf);
+    d300_uart_frii_tl_config(&tl, 0x0fu, 0x0cu, 4, 0, true);
+    TL_CHECK("clear_post_zero", tl.rx_cnt == 0 && !tl.rdrf && !tl.irq);
+    /* 13: 连续 10 次满/读循环不漂移、不误置 */
+    d300_uart_frii_tl_config(&tl, 0x0fu, 0x0cu, 8, 0, true);
+    {
+        int cyc, ok = 1;
+        for (cyc = 0; cyc < 10; cyc++) {
+            int i;
+            for (i = 0; i < 8; i++) {
+                d300_uart_frii_tl_rx(&tl, i + 1);
+            }
+            if (!tl.rdrf || !tl.irq) {
+                ok = 0;
+                break;
+            }
+            for (i = 0; i < 7; i++) {
+                d300_uart_frii_tl_rdr(&tl, 7 - i);
+                if (!tl.rdrf) {
+                    ok = 0;
+                }
+            }
+            d300_uart_frii_tl_rdr(&tl, 0);
+            if (tl.rdrf || tl.irq) {
+                ok = 0;
+                break;
+            }
+        }
+        TL_CHECK("wraploop_sticky_clean", ok);
+    }
+
+#undef TL_CHECK
+
+    qemu_log_mask(LOG_UNIMP,
+                  "FR-UART-FRII-TIMELINE-TEST: RESULT %s (fails=%d cases=%d)\n",
+                  fails == 0 ? "PASS" : "FAIL", fails, cases);
+}
