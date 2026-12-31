@@ -1,0 +1,541 @@
+{
+  "round": 290,
+  "pass": 11,
+  "fail": 0,
+  "results": [
+    {
+      "name": "S1：A ROM `#0x455CC` 直接引用恰 52 条且全为 `ldi:20 #0x455CC,rX`，无 raw 4 字节指针；同函数常量传播得 123 个有效访问站点 = 11 full store + 20 位写者 + 15 位测试 + 77 读取；bits6/7 写者为 `0x82BAA`(bit6=1/bit7=0)、`0x82BC6`(bit7=1/bit6=0)、`0x82BD4 borh #0xC` 置位与 5 处 `bandh #0x3` 清位（`0x8424A/0x842CA/0x854EC/0x85524/0x85556`），其余 9 full store 保留 bits6/7、其余 15 位写者只改 bits2..5、15 测试均不测 bits6/7；三个 setter 入口均无 raw 指针",
+      "pass": true,
+      "detail": "refs=52 starts=52 sites=123 stores=11 bitw=20 tests=15 reads=77 high_tests=[]"
+    },
+    {
+      "name": "S2：启动清零循环 `0x80506..0x80520` 的 `0x80518 st r4,r0` 写 `[0x3F000,0x4592C]` 6732 字，覆盖 `[0x455CC]` 索引 6515；真实 ROM Oracle 后 `[0x455CC]=0x00`、区外哨兵 `0x3EFFC=0x11` 保持；bits6/7 写者指令文本与集合一致",
+      "pass": true,
+      "detail": "boot_hit=6515 oracle_hit=[(6515, 284108, 0)] target=0 outside=0x11 gate={'0x82b9c': 'ldub r0, r1', '0x82baa': 'stb r0, r1', '0x82bb8': 'ldub r0, r1', '0x82bc6': 'stb r0, r1', '0x82bd4': 'borh #0xc, r0', '0x8424a': 'bandh #0x3, r0', '0x842ca': 'bandh #0x3, r8', '0x854ec': 'bandh #0x3, r9', '0x85524': 'bandh #0x3, r9', '0x85556': 'bandh #0x3, r9'}"
+    },
+    {
+      "name": "O1：真实 ROM 零桩执行 `0x82B98..0x82BB2` full store helper 对 256 字节：`(v & 0x3F) | 0x40`（bit6=1/bit7=0），经 `0x82BAA stb`，0 失配",
+      "pass": true,
+      "detail": "bad=0 samples={'0x0': {'target': 64, 'path': ['0x82bac', '0x82bb0', '0x82bb2']}, '0x3f': {'target': 127, 'path': ['0x82bac', '0x82bb0', '0x82bb2']}, '0x40': {'target': 64, 'path': ['0x82bac', '0x82bb0', '0x82bb2']}, '0x80': {'target': 64, 'path': ['0x82bac', '0x82bb0', '0x82bb2']}, '0xc0': {'target': 64, 'path': ['0x82bac', '0x82bb0', '0x82bb2']}, '0xff': {'target': 127, 'path': ['0x82bac', '0x82bb0', '0x82bb2']}}"
+    },
+    {
+      "name": "O2：真实 ROM 零桩执行 `0x82BB4..0x82BCE` full store helper 对 256 字节：`(v & 0x3F) | 0x80`（bit7=1/bit6=0），经 `0x82BC6 stb`，0 失配",
+      "pass": true,
+      "detail": "bad=0 samples={'0x0': {'target': 128, 'path': ['0x82bc8', '0x82bcc', '0x82bce']}, '0x3f': {'target': 191, 'path': ['0x82bc8', '0x82bcc', '0x82bce']}, '0x40': {'target': 128, 'path': ['0x82bc8', '0x82bcc', '0x82bce']}, '0x80': {'target': 128, 'path': ['0x82bc8', '0x82bcc', '0x82bce']}, '0xc0': {'target': 128, 'path': ['0x82bc8', '0x82bcc', '0x82bce']}, '0xff': {'target': 191, 'path': ['0x82bc8', '0x82bcc', '0x82bce']}}"
+    },
+    {
+      "name": "O3：真实 ROM 零桩执行 `0x82BD0..0x82BDC` 置双高位 helper 对 256 字节：`v | 0xC0`（bits6/7 均置 1），路径含 `0x82BD4 borh #0xC`，0 失配",
+      "pass": true,
+      "detail": "bad=0 samples={'0x0': {'target': 192, 'path': ['0x82bd6', '0x82bda', '0x82bdc']}, '0x3f': {'target': 255, 'path': ['0x82bd6', '0x82bda', '0x82bdc']}, '0x40': {'target': 192, 'path': ['0x82bd6', '0x82bda', '0x82bdc']}, '0x80': {'target': 192, 'path': ['0x82bd6', '0x82bda', '0x82bdc']}, '0xc0': {'target': 192, 'path': ['0x82bd6', '0x82bda', '0x82bdc']}, '0xff': {'target': 255, 'path': ['0x82bd6', '0x82bda', '0x82bdc']}}"
+    },
+    {
+      "name": "O4：真实 ROM 零桩执行 5 个 `bandh #0x3` 清位点（r0/r8/r9 指针指向 `0x455CC`）各对 256 字节共 1280 组：`v & 0x3F`（bits6/7 清 0），0 失配",
+      "pass": true,
+      "detail": "n=1280 bad=0"
+    },
+    {
+      "name": "O5：真实 ROM 零桩执行保留型 full store 块 `0x86040..0x8604C` 对 256 字节：`(v & 0xCF) | 0x10` 且 bits6/7 原样保留，0 失配",
+      "pass": true,
+      "detail": "bad=0 samples={'0x0': {'out': 16, 'path': ['0x86048', '0x8604a', '0x8604c', '0x8604e']}, '0x3f': {'out': 31, 'path': ['0x86048', '0x8604a', '0x8604c', '0x8604e']}, '0x40': {'out': 80, 'path': ['0x86048', '0x8604a', '0x8604c', '0x8604e']}, '0x80': {'out': 144, 'path': ['0x86048', '0x8604a', '0x8604c', '0x8604e']}, '0xc0': {'out': 208, 'path': ['0x86048', '0x8604a', '0x8604c', '0x8604e']}, '0xff': {'out': 223, 'path': ['0x86048', '0x8604a', '0x8604c', '0x8604e']}}"
+    },
+    {
+      "name": "P1：纯函数非恒真——自然启动零值 `[0x455CC]=0x00` 高两位 `hi=0` 不走 `hi==1/2` 分派；反事实 `|0x40` 翻 `hi=1`、`|0x80` 翻 `hi=2`、`|0xC0` 得 `hi=3`、`&0x3F` 清回 0，保留型 store 在 `0xC0` 上保持 `hi=3`；256 值高两位四桶各 64，set6/set7/setboth/clear 各改变 192/256 输入，非恒真",
+      "pass": true,
+      "detail": "nat=00 hi=0 cf=40/80/c0->00 preserveC0=d0 hist={0: 64, 1: 64, 2: 64, 3: 64} changes=[192, 192, 192, 192]"
+    },
+    {
+      "name": "D1：真实 A+B 双进程桥只读 `stw [0x455CC]`——桥 phase=spi、settle.ok、tid7 跳板命中；写者日志 1 行全部 PC∈11 store/20 bit writer/启动 0x80518 且 new bits6/7=0；reglog `0x82BD4/0x8424A/0x82C8C` 命中 {'0x82bd4': 0, '0x8424a': 0, '0x82c8c': 0}；A HMP settle/末态 `[0x455CC]`=`0x00`/`0x00`（高两位均为 0）",
+      "pass": true,
+      "detail": "rows=1 PCs=['0x80518'] counts={'0x82bd4': 0, '0x8424a': 0, '0x82c8c': 0} a_bytes={'settle': {'455cc_1': '00', '455c8_8': '0000000000000000'}, 'end': {'455cc_1': '00', '455c8_8': '0000000000090900'}} bridge={'phase': 'spi', 'b_count': 785, 'spi_xfers_n': 405, 'error': None}"
+    },
+    {
+      "name": "D2：零回归对照——线上应答仍含 `0e03400000ae`，B `D44B..D44E=40 00 00 40`、mode=2、t7_state=0x100004、done=0、0x17B15A 唤醒命中 >=1 次，与 R285–R289 基线一致",
+      "pass": true,
+      "detail": "snap_b={'d44b_4': '40000040', 'mode': 2, 't7_state': '0x100004', 'done': '0x0'} wake_n=1 frames_tail=081200060048400000000014209800153c1388009f"
+    },
+    {
+      "name": "D3：动态反事实（纯函数）——以桥末态 `[0x455CC]=0x00` 回灌：自然高两位 `hi=0` 不走 `hi==1/2` 分派；反事实 `|0x40` 得 `hi=1`、`|0x80` 得 `hi=2`、`|0xC0` 得 `hi=3`、清位块得 `hi=0`；保留型 store 保持自然高两位，门非恒真",
+      "pass": true,
+      "detail": "end_cc=00 set_cc=00 nat_hi=0 cf=1/2/3 clear_hi=0 rows=1"
+    }
+  ],
+  "notes": [],
+  "metrics": {
+    "static": {
+      "direct_refs": 52,
+      "ldi_ref_bases": 52,
+      "raw4_le": 0,
+      "raw4_be": 0,
+      "op_sites": 123,
+      "stores": {
+        "0x82baa": "bit6",
+        "0x82bc6": "bit7",
+        "0x8604c": "preserve",
+        "0x86194": "preserve",
+        "0x861e4": "preserve",
+        "0x8622a": "preserve",
+        "0x86270": "preserve",
+        "0x862bc": "preserve",
+        "0x8648e": "preserve",
+        "0x864d4": "preserve",
+        "0x865e4": "preserve"
+      },
+      "bit_writers": {
+        "0x82bd4": "set_hi",
+        "0x8424a": "clear_hi",
+        "0x842ca": "clear_hi",
+        "0x84606": "low",
+        "0x846d8": "low",
+        "0x847e2": "low",
+        "0x8494e": "low",
+        "0x849b0": "low",
+        "0x84b3c": "low",
+        "0x8522c": "low",
+        "0x85292": "low",
+        "0x854ec": "clear_hi",
+        "0x85524": "clear_hi",
+        "0x85556": "clear_hi",
+        "0x86686": "low",
+        "0x86852": "low",
+        "0x86916": "low",
+        "0x86aca": "low",
+        "0x86b7a": "low",
+        "0x86bd2": "low"
+      },
+      "tests": {
+        "0x83e82": "0x8",
+        "0x842f8": "0x8",
+        "0x844f0": "0x8",
+        "0x8452c": "0x8",
+        "0x84572": "0x8",
+        "0x84946": "0x30",
+        "0x849a8": "0x30",
+        "0x84b34": "0x30",
+        "0x84f0e": "0x8",
+        "0x84f16": "0x4",
+        "0x85146": "0x8",
+        "0x851f4": "0x8",
+        "0x851f8": "0x4",
+        "0x85274": "0x8",
+        "0x8528e": "0x8"
+      },
+      "reads": 77,
+      "high_bit_tests": [],
+      "func_ptrs": {
+        "0x82b98": {
+          "ldi_refs": 11,
+          "raw": 0,
+          "pc_range": [
+            "0x83bc6",
+            "0x86e20"
+          ]
+        },
+        "0x82bb4": {
+          "ldi_refs": 10,
+          "raw": 0,
+          "pc_range": [
+            "0x83890",
+            "0x86f62"
+          ]
+        },
+        "0x82bd0": {
+          "ldi_refs": 15,
+          "raw": 0,
+          "pc_range": [
+            "0x838e8",
+            "0x85f96"
+          ]
+        }
+      }
+    },
+    "static_gate": {
+      "boot_model": {
+        "count": "0x1a4c",
+        "word": "0x455cc",
+        "hit": "0x1973",
+        "first": "0x3f000",
+        "last": "0x4592c"
+      },
+      "boot_oracle": {
+        "done": true,
+        "steps": 33665,
+        "stores": 6732,
+        "first": 258048,
+        "last": 284972,
+        "hit": [
+          [
+            6515,
+            284108,
+            0
+          ]
+        ],
+        "target": 0,
+        "outside": 17
+      },
+      "gate_ins": {
+        "0x82b9c": "ldub r0, r1",
+        "0x82baa": "stb r0, r1",
+        "0x82bb8": "ldub r0, r1",
+        "0x82bc6": "stb r0, r1",
+        "0x82bd4": "borh #0xc, r0",
+        "0x8424a": "bandh #0x3, r0",
+        "0x842ca": "bandh #0x3, r8",
+        "0x854ec": "bandh #0x3, r9",
+        "0x85524": "bandh #0x3, r9",
+        "0x85556": "bandh #0x3, r9"
+      }
+    },
+    "oracle_set6": {
+      "n": 256,
+      "bad": [],
+      "samples": {
+        "0x0": {
+          "target": 64,
+          "path": [
+            "0x82bac",
+            "0x82bb0",
+            "0x82bb2"
+          ]
+        },
+        "0x3f": {
+          "target": 127,
+          "path": [
+            "0x82bac",
+            "0x82bb0",
+            "0x82bb2"
+          ]
+        },
+        "0x40": {
+          "target": 64,
+          "path": [
+            "0x82bac",
+            "0x82bb0",
+            "0x82bb2"
+          ]
+        },
+        "0x80": {
+          "target": 64,
+          "path": [
+            "0x82bac",
+            "0x82bb0",
+            "0x82bb2"
+          ]
+        },
+        "0xc0": {
+          "target": 64,
+          "path": [
+            "0x82bac",
+            "0x82bb0",
+            "0x82bb2"
+          ]
+        },
+        "0xff": {
+          "target": 127,
+          "path": [
+            "0x82bac",
+            "0x82bb0",
+            "0x82bb2"
+          ]
+        }
+      }
+    },
+    "oracle_set7": {
+      "n": 256,
+      "bad": [],
+      "samples": {
+        "0x0": {
+          "target": 128,
+          "path": [
+            "0x82bc8",
+            "0x82bcc",
+            "0x82bce"
+          ]
+        },
+        "0x3f": {
+          "target": 191,
+          "path": [
+            "0x82bc8",
+            "0x82bcc",
+            "0x82bce"
+          ]
+        },
+        "0x40": {
+          "target": 128,
+          "path": [
+            "0x82bc8",
+            "0x82bcc",
+            "0x82bce"
+          ]
+        },
+        "0x80": {
+          "target": 128,
+          "path": [
+            "0x82bc8",
+            "0x82bcc",
+            "0x82bce"
+          ]
+        },
+        "0xc0": {
+          "target": 128,
+          "path": [
+            "0x82bc8",
+            "0x82bcc",
+            "0x82bce"
+          ]
+        },
+        "0xff": {
+          "target": 191,
+          "path": [
+            "0x82bc8",
+            "0x82bcc",
+            "0x82bce"
+          ]
+        }
+      }
+    },
+    "oracle_setboth": {
+      "n": 256,
+      "bad": [],
+      "samples": {
+        "0x0": {
+          "target": 192,
+          "path": [
+            "0x82bd6",
+            "0x82bda",
+            "0x82bdc"
+          ]
+        },
+        "0x3f": {
+          "target": 255,
+          "path": [
+            "0x82bd6",
+            "0x82bda",
+            "0x82bdc"
+          ]
+        },
+        "0x40": {
+          "target": 192,
+          "path": [
+            "0x82bd6",
+            "0x82bda",
+            "0x82bdc"
+          ]
+        },
+        "0x80": {
+          "target": 192,
+          "path": [
+            "0x82bd6",
+            "0x82bda",
+            "0x82bdc"
+          ]
+        },
+        "0xc0": {
+          "target": 192,
+          "path": [
+            "0x82bd6",
+            "0x82bda",
+            "0x82bdc"
+          ]
+        },
+        "0xff": {
+          "target": 255,
+          "path": [
+            "0x82bd6",
+            "0x82bda",
+            "0x82bdc"
+          ]
+        }
+      }
+    },
+    "oracle_clears": {
+      "n": 1280,
+      "bad": [],
+      "samples": {
+        "0x8424a:0x0": 0,
+        "0x8424a:0x3f": 63,
+        "0x8424a:0xc0": 0,
+        "0x8424a:0xff": 63,
+        "0x842ca:0x0": 0,
+        "0x842ca:0x3f": 63,
+        "0x842ca:0xc0": 0,
+        "0x842ca:0xff": 63,
+        "0x854ec:0x0": 0,
+        "0x854ec:0x3f": 63,
+        "0x854ec:0xc0": 0,
+        "0x854ec:0xff": 63,
+        "0x85524:0x0": 0,
+        "0x85524:0x3f": 63,
+        "0x85524:0xc0": 0,
+        "0x85524:0xff": 63,
+        "0x85556:0x0": 0,
+        "0x85556:0x3f": 63,
+        "0x85556:0xc0": 0,
+        "0x85556:0xff": 63
+      }
+    },
+    "oracle_preserve": {
+      "n": 256,
+      "bad": [],
+      "samples": {
+        "0x0": {
+          "out": 16,
+          "path": [
+            "0x86048",
+            "0x8604a",
+            "0x8604c",
+            "0x8604e"
+          ]
+        },
+        "0x3f": {
+          "out": 31,
+          "path": [
+            "0x86048",
+            "0x8604a",
+            "0x8604c",
+            "0x8604e"
+          ]
+        },
+        "0x40": {
+          "out": 80,
+          "path": [
+            "0x86048",
+            "0x8604a",
+            "0x8604c",
+            "0x8604e"
+          ]
+        },
+        "0x80": {
+          "out": 144,
+          "path": [
+            "0x86048",
+            "0x8604a",
+            "0x8604c",
+            "0x8604e"
+          ]
+        },
+        "0xc0": {
+          "out": 208,
+          "path": [
+            "0x86048",
+            "0x8604a",
+            "0x8604c",
+            "0x8604e"
+          ]
+        },
+        "0xff": {
+          "out": 223,
+          "path": [
+            "0x86048",
+            "0x8604a",
+            "0x8604c",
+            "0x8604e"
+          ]
+        }
+      }
+    },
+    "pure": {
+      "natural_target": 0,
+      "natural_hi": 0,
+      "cf_bit6": 64,
+      "cf_bit7": 128,
+      "cf_both": 192,
+      "cf_clear": 0,
+      "cf_preserve10_0xc0": 208,
+      "hi_hist": {
+        "0": 64,
+        "1": 64,
+        "2": 64,
+        "3": 64
+      },
+      "change_set6": 192,
+      "change_set7": 192,
+      "change_both": 192,
+      "change_clear": 192,
+      "change_preserve_hi": 0
+    },
+    "dynamic": {
+      "bridge_done": true,
+      "bridge": {
+        "phase": "spi",
+        "b_count": 785,
+        "spi_xfers_n": 405,
+        "error": null
+      },
+      "settle": {
+        "fs": 3,
+        "d442": 224,
+        "f7": "0x50000026",
+        "tick": 356,
+        "ok": true,
+        "wall_after_boot_s": 0.809
+      },
+      "hijack": {
+        "tries": 1,
+        "prev_state": 1048580
+      },
+      "passive": {
+        "wall_s": 12.891,
+        "postwake_loop_seen_s": 12.64
+      },
+      "snap_b": {
+        "d44b_4": "40000040",
+        "mode": 2,
+        "t7_state": "0x100004",
+        "done": "0x0"
+      },
+      "a_bytes": {
+        "settle": {
+          "455cc_1": "00",
+          "455c8_8": "0000000000000000"
+        },
+        "end": {
+          "455cc_1": "00",
+          "455c8_8": "0000000000090900"
+        }
+      },
+      "a_reg": {
+        "0x82bd4": [],
+        "0x8424a": [],
+        "0x82c8c": []
+      },
+      "a_stw": [
+        {
+          "pc": 525592,
+          "addr": 284108,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 42297
+        }
+      ],
+      "b_reg": {
+        "0x17b15a": [
+          {
+            "kind": "REG",
+            "pc": 1552730,
+            "r4": 2675989148,
+            "r5": 3,
+            "r12": 0,
+            "r0": 409
+          }
+        ]
+      },
+      "mosi_frames_hex": [
+        "0206011100000000e5",
+        "0206011100000000e5",
+        "0206011100000000e5",
+        "041600000000000000000000000000000000000000000000e5",
+        "180100e6",
+        "2c0b0000000000000000000000c8",
+        "0314a00001000000000000000000000000000000000047",
+        "110900ff58fc00000000e0b2",
+        "151a0000000000000000000000000000000000000000000000000000d0",
+        "180102e4",
+        "062100010000000000200000036400000508180011002000810039900009090900000095",
+        "081200060048400000000014209800153c1388009f",
+        "0e03400000ae"
+      ],
+      "tramp_done_pc": 2675900466
+    }
+  }
+}
