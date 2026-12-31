@@ -36,6 +36,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(REPO / 'emu'))
+from fr_src_view import read_source  # Round 265 split-module source view
 
 try:
     import probe_ac50_vec25 as pv
@@ -265,7 +266,7 @@ def main():
                 '0x40248..0x40264：ldi:32 r0=SER50 通道寄存器 -> ldi:8 r1=值 -> '
                 'stb [r0]=r1；写 0x50000104=0x7F、0x50000204=0x09、0x50000304=0x00')
     # SER50 模型口径（只读源码文本）
-    ser = (REPO / 'qemu-fr' / 'hw' / 'fr' / 'd300_ser50.c').read_text(
+    ser = read_source(REPO / 'qemu-fr' / 'hw' / 'fr' / 'd300_ser50.c',
         encoding='utf-8', errors='replace')
     check('S6 d300_ser50.c: R_CFG=0x04 且 CFG_STATUS=0x42（读回清 bit1/bit6），'
           'D300_FW_DEV 分支在 R_CFG 分支之前直接返回',

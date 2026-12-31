@@ -19,129 +19,17 @@
  *        0xE0/0xE1  STANDBY / IDLE
  */
 #include "qemu/osdep.h"
-#include "qemu/log.h"
-#include "qemu/timer.h"
-#include "exec/address-spaces.h"
-#include "exec/cpu-common.h"
-#include "sysemu/reset.h"
+#include "d300_cf_internal.h"
 
-#include <fcntl.h>
-#include <sys/stat.h>
-#include <unistd.h>
-
-#include "d300_cf.h"
-#include "d300_ser50.h"
-#include "d300_env.h"
-
-static D300Ser50State *g_cf_ser50;
+D300Ser50State *g_cf_ser50;
 
 void d300_cf_set_ser50(D300Ser50State *ser50)
 {
     g_cf_ser50 = ser50;
 }
 
-#define CF_MMIO_SIZE      0x4000
-#define CF_SECTOR_SIZE    512
-
-/* Slot control/status offsets (verified from B3000111.bin @ 0x1A359C..0x1A425C) */
-#define CF_R_SLOT_STATUS  0x100
-#define CF_R_IRQ_CLR      0x103
-#define CF_R_DMA_TRIG     0x104
-#define CF_R_SLOT_RST     0x109
-#define CF_DMA_BASE       0x400
-/* Real FR30 on-chip DMAC channels (verified from B3000112.bin @ 0x1A4632..0x1A4716) */
-#define CF_DMAC_BASE_A    0x00000DC0u
-#define CF_DMAC_BASE_B    0x00000DE0u
-#define CF_DMAC_SIZE      0x20
-
-/* ATA taskfile register offsets (0x1A422A passes r5=0x27, r6=0x50) */
-#define CF_ATA_DATA       0x2000
-#define CF_ATA_ERR_FEAT   0x2001
-#define CF_ATA_SECCNT     0x2002
-#define CF_ATA_LBA0       0x2003
-#define CF_ATA_LBA1       0x2004
-#define CF_ATA_LBA2       0x2005
-#define CF_ATA_DEVHEAD    0x2006
-#define CF_ATA_CMD_STAT   0x2007
-#define CF_ATA_ALT_CTL    0x200E
-
-/* ATA Status bits */
-#define ATA_SR_ERR        0x01
-#define ATA_SR_DRQ        0x08
-#define ATA_SR_DSC        0x10
-#define ATA_SR_DRDY       0x40
-#define ATA_SR_BSY        0x80
-
-/* ATA Error bits */
-#define ATA_ER_ABRT       0x04
-
-typedef struct D300CFState {
-    MemoryRegion iomem;
-    int ch;
-    bool present;
-    bool rw;
-    bool verbose;
-    uint8_t slot_status;
-    int fd;
-    uint64_t total_sectors;
-
-    /* On-chip DMAC channel (0x0DC0 for the CF slot, 0x0DE0 for the unused channel 1) */
-    MemoryRegion dmac_iomem;
-    uint8_t dmac_regs[CF_DMAC_SIZE];
-
-    /* Raw register backing store (for RMW compatibility across 0x0000..0x3FFF) */
-    uint8_t regs[CF_MMIO_SIZE];
-
-    /* ATA taskfile state */
-    uint8_t ata_err;
-    uint8_t ata_feat;
-    uint8_t ata_seccnt;
-    uint8_t ata_lba0;
-    uint8_t ata_lba1;
-    uint8_t ata_lba2;
-    uint8_t ata_devhead;
-    uint8_t ata_status;
-    uint8_t ata_devctl;
-
-    /* Active PIO transfer state */
-    uint8_t active_cmd;
-    uint64_t xfer_lba;
-    uint32_t xfer_secs_left;
-    uint32_t buf_pos;
-    uint8_t buf[CF_SECTOR_SIZE];
-
-    /* Async IRQ timers & fault injection */
-    bool async_irq;
-    int64_t irq_delay_ns;
-    QEMUTimer *cmd_irq_timer;
-    QEMUTimer *tick_timer;
-    bool tick_on;
-    unsigned tick_vec;
-    unsigned tick_lvl;
-    int64_t tick_ns;
-    int tick_count;
-    int tick_max;
-    int tick_kick;
-    unsigned tick_inject_vec;
-    int tick_inject_at;
-    bool test_pwr;
-    int test_ipc50_at;
-    bool cd_irq_en;
-    int64_t cd_delay_ms_raw;
-    QEMUTimer *dma_irq_timer;
-    uint32_t err_on_write;
-    uint32_t write_cmd_count;
-    uint32_t err_on_read;
-    uint32_t read_cmd_count;
-    bool last_dma_err;
-
-    /* Stats */
-    uint32_t reads;
-    uint32_t writes;
-    uint32_t cmd_count;
-    uint32_t read_sectors;
-    uint32_t write_sectors;
-} D300CFState;
+static uint16_t dmac_read_be16(const D300CFState *s, hwaddr off);
+static void cf_run_dma_if_armed(D300CFState *s);
 
 static void cf_cmd_irq_cb(void *opaque)
 {
@@ -247,94 +135,10 @@ static void cf_schedule_dma_irq(D300CFState *s)
     }
 }
 
-static void ata_put_str(uint8_t *dst, int word_off, int words, const char *s)
-{
-    size_t len = strlen(s);
-    int i;
-
-    for (i = 0; i < words; i++) {
-        uint8_t c0 = (i * 2 < (int)len) ? (uint8_t)s[i * 2] : ' ';
-        uint8_t c1 = (i * 2 + 1 < (int)len) ? (uint8_t)s[i * 2 + 1] : ' ';
-        int o = (word_off + i) * 2;
-        /* ATA IDENTIFY strings are byte-swapped per 16-bit word */
-        dst[o]     = c1;
-        dst[o + 1] = c0;
-    }
-}
-
-static void ata_put_u16(uint8_t *dst, int word_off, uint16_t v)
-{
-    int o = word_off * 2;
-    dst[o]     = (uint8_t)(v & 0xFF);
-    dst[o + 1] = (uint8_t)((v >> 8) & 0xFF);
-}
-
-static void ata_build_identify(D300CFState *s)
-{
-    uint64_t secs = s->total_sectors ? s->total_sectors : (64ull * 1024 * 2);
-    uint32_t lba28 = (secs > 0x0FFFFFFFull) ? 0x0FFFFFFFu : (uint32_t)secs;
-
-    memset(s->buf, 0, sizeof(s->buf));
-    /* Word 0: CompactFlash signature */
-    ata_put_u16(s->buf, 0, 0x848A);
-    /* Default CHS geometry (nominal) */
-    ata_put_u16(s->buf, 1, (uint16_t)(secs > 16383 * 16 * 63 ? 16383 : (secs / (16 * 63) + 1)));
-    ata_put_u16(s->buf, 3, 16);
-    ata_put_u16(s->buf, 6, 63);
-    /* Serial (10-19), Firmware (23-26), Model (27-46) */
-    ata_put_str(s->buf, 10, 10, "QEMU-D300-CF00001");
-    ata_put_str(s->buf, 23, 4, "1.12");
-    ata_put_str(s->buf, 27, 20, "NIKON D300 QEMU CF");
-    /* Capabilities: LBA supported (bit 9) */
-    ata_put_u16(s->buf, 49, 0x0200);
-    /* LBA28 total sectors (words 60-61) */
-    ata_put_u16(s->buf, 60, (uint16_t)(lba28 & 0xFFFF));
-    ata_put_u16(s->buf, 61, (uint16_t)((lba28 >> 16) & 0xFFFF));
-    /* LBA48 supported (word 83 bit 10) + total sectors (words 100-103) */
-    ata_put_u16(s->buf, 83, 0x4400);
-    ata_put_u16(s->buf, 100, (uint16_t)(secs & 0xFFFF));
-    ata_put_u16(s->buf, 101, (uint16_t)((secs >> 16) & 0xFFFF));
-    ata_put_u16(s->buf, 102, (uint16_t)((secs >> 32) & 0xFFFF));
-    ata_put_u16(s->buf, 103, (uint16_t)((secs >> 48) & 0xFFFF));
-}
-
-static uint64_t cf_current_lba(const D300CFState *s)
-{
-    uint64_t lba = ((uint64_t)(s->ata_devhead & 0x0F) << 24) |
-                   ((uint64_t)s->ata_lba2 << 16) |
-                   ((uint64_t)s->ata_lba1 << 8) |
-                   (uint64_t)s->ata_lba0;
-    return lba;
-}
-
-static void cf_load_sector(D300CFState *s, uint64_t lba)
-{
-    memset(s->buf, 0, sizeof(s->buf));
-    if (s->fd >= 0 && lba < s->total_sectors) {
-        off_t off = (off_t)lba * CF_SECTOR_SIZE;
-        ssize_t n = pread(s->fd, s->buf, CF_SECTOR_SIZE, off);
-        (void)n;
-    }
-    s->buf_pos = 0;
-}
-
-static void cf_store_sector(D300CFState *s, uint64_t lba)
-{
-    if (s->fd >= 0 && s->rw && lba < s->total_sectors) {
-        off_t off = (off_t)lba * CF_SECTOR_SIZE;
-        ssize_t n = pwrite(s->fd, s->buf, CF_SECTOR_SIZE, off);
-        (void)n;
-    }
-    s->buf_pos = 0;
-}
-
-static uint16_t dmac_read_be16(const D300CFState *s, hwaddr off);
-static void cf_run_dma_if_armed(D300CFState *s);
-
 static void cf_exec_cmd(D300CFState *s, uint8_t cmd)
 {
     uint32_t cnt = s->ata_seccnt ? s->ata_seccnt : 256;
-    uint64_t lba = cf_current_lba(s);
+    uint64_t lba = d300_cf_current_lba(s);
 
     s->cmd_count++;
     s->active_cmd = cmd;
@@ -356,7 +160,7 @@ static void cf_exec_cmd(D300CFState *s, uint8_t cmd)
 
     switch (cmd) {
     case 0xEC: /* IDENTIFY DEVICE */
-        ata_build_identify(s);
+        d300_cf_ata_build_identify(s);
         s->xfer_secs_left = 1;
         s->buf_pos = 0;
         s->ata_status = ATA_SR_DRDY | ATA_SR_DSC | ATA_SR_DRQ;
@@ -385,7 +189,7 @@ static void cf_exec_cmd(D300CFState *s, uint8_t cmd)
         s->last_dma_err = false;
         s->xfer_lba = lba;
         s->xfer_secs_left = cnt;
-        cf_load_sector(s, lba);
+        d300_cf_load_sector(s, lba);
         s->ata_status = ATA_SR_DRDY | ATA_SR_DSC | ATA_SR_DRQ;
         s->regs[CF_R_IRQ_CLR] |= 0x04;
         if (dmac_read_be16(s, 0x04) & 0x8000u) {
@@ -475,7 +279,7 @@ static uint8_t cf_data_read_byte(D300CFState *s)
         if (s->xfer_secs_left > 0 &&
             (s->active_cmd == 0x20 || s->active_cmd == 0x21)) {
             s->xfer_lba++;
-            cf_load_sector(s, s->xfer_lba);
+            d300_cf_load_sector(s, s->xfer_lba);
         } else {
             s->ata_status = ATA_SR_DRDY | ATA_SR_DSC;
             s->active_cmd = 0;
@@ -492,7 +296,7 @@ static void cf_data_write_byte(D300CFState *s, uint8_t b)
     s->buf[s->buf_pos++] = b;
     if (s->buf_pos >= CF_SECTOR_SIZE) {
         if (s->active_cmd == 0x30 || s->active_cmd == 0x31) {
-            cf_store_sector(s, s->xfer_lba);
+            d300_cf_store_sector(s, s->xfer_lba);
             s->write_sectors++;
             s->xfer_lba++;
         }
@@ -676,7 +480,7 @@ static void cf_run_dma_if_armed(D300CFState *s)
                                  : cf_read_be32(s, CF_DMA_BASE + 0x04);
     uint32_t byte_cnt = use_dmac ? dmac_read_be32(s, 0x18)
                                  : cf_read_be32(s, CF_DMA_BASE + 0x08);
-    uint64_t lba = cf_current_lba(s);
+    uint64_t lba = d300_cf_current_lba(s);
 
     if (!s->present || s->fd < 0 || byte_cnt == 0 || dst_addr == 0) {
         return;
@@ -899,52 +703,6 @@ static const MemoryRegionOps d300_cf_ops = {
  *   condition data0==2 && (data1 & 4)!=0 matches that class of tuple; the
  *   model uses the shorter len=2 payload 02 04 accepted by firmware.
  */
-static void cf_build_cis(D300CFState *s)
-{
-    static const uint8_t cis[] = {
-        /* CISTPL_DEVICE (0x01): DTYPE_FUNCSPEC, 2KB */
-        0x01, 0x04, 0xDF, 0x4A, 0x01, 0xFF,
-        /* CISTPL_VERS_1 (0x15): level 4.1, "Nikon", "D300 CF 64GB" */
-        0x15, 0x16, 0x04, 0x01,
-        'N','i','k','o','n', 0x00,
-        'D','3','0','0',' ','C','F',' ','6','4','G','B', 0x00,
-        0xFF,
-        /* CISTPL_MANFID (0x20): vendor 0x0000, card 0x0000 */
-        0x20, 0x04, 0x00, 0x00, 0x00, 0x00,
-        /* CISTPL_FUNCID (0x21): Fixed Disk (0x04), POST/ROM init */
-        0x21, 0x02, 0x04, 0x01,
-        /* CISTPL_CONFIG (0x1A): config reg base = 0x0200, last idx = 0x03 */
-        0x1A, 0x05, 0x01, 0x03, 0x00, 0x02, 0x0F,
-        /* CISTPL_CFTABLE_ENTRY (0x1B): idx 0xC0 (memory mode) */
-        0x1B, 0x08, 0xC0, 0xC0, 0xA1, 0x01, 0x55, 0x08, 0x00, 0x20,
-        /* CISTPL_END (0xFF) at byte index 57 -> attribute offset 0x72 */
-        0xFF,
-    };
-    size_t i;
-
-    for (i = 0; i < sizeof(cis) && (0x1000 + i * 2) < CF_MMIO_SIZE; i++) {
-        s->regs[0x1000 + i * 2] = cis[i];
-    }
-
-    if (d300_env_on("D300_CF_CIS22")) {
-        /* Replace the END tuple at 0x1072 with CISTPL_FUNCE(0x22) + END. */
-        static const uint8_t funce_end[] = {
-            0x22, 0x02, 0x02, 0x04, 0xFF, 0x00,
-        };
-        hwaddr base = 0x1000 + (sizeof(cis) - 1) * 2; /* 0x1072 */
-
-        for (i = 0; i < sizeof(funce_end); i++) {
-            if (base + i * 2 < CF_MMIO_SIZE) {
-                s->regs[base + i * 2] = funce_end[i];
-            }
-        }
-        qemu_log_mask(LOG_UNIMP,
-                      "FR-CF: ch%d D300_CF_CIS22=1 CISTPL_FUNCE(0x22) @+0x%04"
-                      HWADDR_PRIx " = 22 02 02 04 FF 00 (default OFF)\n",
-                      s->ch, base);
-    }
-}
-
 static void d300_cf_reset(void *opaque)
 {
     D300CFState *s = opaque;
@@ -974,7 +732,7 @@ static void d300_cf_reset(void *opaque)
         timer_mod(s->tick_timer, now + s->tick_ns);
     }
     if (s->present) {
-        cf_build_cis(s);
+        d300_cf_build_cis(s);
         if (s->cd_irq_en) {
             /* +0x103 bit3 (0x08): CF card-detect IRQ checked by 0x001A4902 */
             s->regs[CF_R_IRQ_CLR] |= 0x08;

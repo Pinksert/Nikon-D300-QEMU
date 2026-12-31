@@ -32,6 +32,7 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+from fr_src_view import read_source  # Round 265 split-module source view
 
 HERE = Path(os.path.dirname(os.path.abspath(__file__)))
 REPO = Path(os.environ.get("REPO_ROOT") or HERE.parents[1])
@@ -255,7 +256,7 @@ def static_model():
     if not hw.exists():
         info("模型源码", "hw/fr 目录不存在，模型口径核对跳过")
         return
-    lcd = (hw / "d300_lcd.c").read_text(errors="replace") if (hw / "d300_lcd.c").exists() else ""
+    lcd = read_source(hw / "d300_lcd.c", errors="replace") if (hw / "d300_lcd.c").exists() else ""
     done = (hw / "d300_done.h").read_text(errors="replace") if (hw / "d300_done.h").exists() else ""
 
     for name, base in (("aux1_F", 0x400F0000), ("aux2_1F", 0x401F0000),

@@ -218,4 +218,36 @@ void d300_a_uart_reset(D300AUart *u);
 int d300_a_uart_count(void);
 void d300_a_uart_reset_all(void);
 
+
+/* d300_a_uart.c 内部导出（供 d300_a_uart_diag.c 调用） */
+#define D300_A_UART_RXOVF_POLL_BUDGET 256
+uint64_t d300_a_uart_bps(D300AUart *u);
+bool d300_a_uart_fbyte_rx_fire(D300AUart *u, int cnt);
+int64_t d300_a_uart_frame_ns(D300AUart *u);
+int d300_a_uart_rx_count(D300AUart *u);
+int d300_a_uart_fbyte_target(D300AUart *u);
+
+/* d300_a_uart_diag.c 诊断与时序辅助 */
+void d300_a_uart_fbyte_diag(D300AUart *u, const char *event);
+void d300_a_uart_frii_diag(D300AUart *u, const char *event);
+void d300_a_uart_frii_tl_advance(D300AUart *u);
+void d300_a_uart_frii_tl_emit(D300AUart *u, const char *event);
+void d300_a_uart_frii_tl_on_rx(D300AUart *u);
+void d300_a_uart_frii_tl_on_rdr(D300AUart *u);
+void d300_a_uart_frii_tl_on_fcr(D300AUart *u, hwaddr a, uint8_t b);
+void d300_a_uart_rtx_diag(D300AUart *u, const char *event);
+void d300_a_uart_wave_diag(D300AUart *u, uint8_t data);
+void d300_a_uart_wavetiming_cancel(D300AUart *u);
+void d300_a_uart_wavetiming_cb(void *opaque);
+void d300_a_uart_wavetiming_start(D300AUart *u, uint8_t data);
+void d300_a_uart_rxtiming_cancel(D300AUart *u);
+void d300_a_uart_rxtiming_cb(void *opaque);
+void d300_a_uart_rxtiming_start(D300AUart *u, uint8_t data);
+void d300_a_uart_rxline_diag(D300AUart *u, uint8_t data);
+void d300_a_uart_sync_diag(D300AUart *u, uint8_t data);
+void d300_a_uart_sync_sck_diag(D300AUart *u, uint8_t data);
+void d300_a_uart_rxwave_diag(D300AUart *u, uint8_t data);
+void d300_a_uart_rtx_on_fcr0(D300AUart *u, uint8_t fcr0);
+void d300_a_uart3_rxgate_diag(D300AUart *u, uint8_t b);
+
 #endif /* HW_FR_D300_A_UART_H */

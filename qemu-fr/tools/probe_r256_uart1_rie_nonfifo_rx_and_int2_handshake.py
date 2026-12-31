@@ -325,7 +325,7 @@ def static_checks():
     # S4: 模型源码锚点与默认关契约 + 双语 env 登记
     nc = read_source(NIKON_C, encoding="utf-8")
     sc = SCR_C.read_text(encoding="utf-8")
-    ex = EXT_C.read_text(encoding="utf-8")
+    ex = read_source(EXT_C, encoding="utf-8")
     zh = ENV_ZH.read_text(encoding="utf-8")
     en = ENV_EN.read_text(encoding="utf-8")
     body_irq = _c_func_body(sc, "bool d300_uart_rie_rx_irq(")

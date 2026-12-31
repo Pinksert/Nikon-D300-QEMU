@@ -32,6 +32,7 @@ fr_ss.add(files(
   'd300_itron_abi.c',
   'd300_itron_flg.c',
   'helper.c',
+  'fr_debug.c',
   'fr_live_cmd.c',
   'fr_irq.c',
   'translate.c',

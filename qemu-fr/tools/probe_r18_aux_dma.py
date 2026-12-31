@@ -52,6 +52,7 @@ _D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "
 
 HERE = Path(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, str(HERE))
+from fr_src_view import read_source  # Round 265 split-module source view
 REPO = HERE.parents[1]
 
 QEMU = os.environ.get("QEMU") or os.environ.get("D300_QEMU") or \
@@ -250,7 +251,7 @@ def static_firmware():
 
     # S5：模型源码 / oracle / docs 线索
     hw = REPO / "qemu-fr" / "hw" / "fr"
-    lcd = (hw / "d300_lcd.c").read_text(errors="replace") if (hw / "d300_lcd.c").exists() else ""
+    lcd = read_source(hw / "d300_lcd.c", errors="replace") if (hw / "d300_lcd.c").exists() else ""
     done = (hw / "d300_done.c").read_text(errors="replace") if (hw / "d300_done.c").exists() else ""
     model_bases = [hex(b) for b in AUX_BLOCKS.values()]
     src = (lcd + "\n" + done).lower()

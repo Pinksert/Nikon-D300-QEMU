@@ -131,7 +131,7 @@ def main():
     rep = Reporter()
     fw = FW.read_bytes()
     nikon = read_source(NIKON, encoding="utf-8")
-    lcd = LCD.read_text(encoding="utf-8")
+    lcd = read_source(LCD, encoding="utf-8")
     icr = ICR.read_text(encoding="utf-8")
 
     # ---- 静态 S1..S6 ----

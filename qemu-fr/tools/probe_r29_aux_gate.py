@@ -531,7 +531,7 @@ def main():
     version = fw[pff.VER_FILE_OFF:pff.VER_FILE_OFF + 9]
     check("P0 固件版本串 = Ver.1.12", version == b"Ver.1.12 ", repr(version))
 
-    model_text = MODEL_SRC.read_text(encoding="utf-8", errors="replace")
+    model_text = read_source(MODEL_SRC, encoding="utf-8", errors="replace")
     machine_text = read_source(MODEL_MACHINE, encoding="utf-8", errors="replace")
     bases = ["0x400B0000", "0x400F0000", "0x401F0000"]
     check("P1 模型源码含三块 aux 基址",

@@ -366,8 +366,8 @@ def t_ui():
 
 
 def t_ser50_static():
-    s = open(os.path.join(QEMU_FR, "hw", "fr", "d300_ser50.c"),
-             encoding="utf-8").read()
+    s = read_source(os.path.join(QEMU_FR, "hw", "fr", "d300_ser50.c"),
+                    encoding="utf-8")
     o = open(os.path.join(REPO, "emu", "frbox", "dev_ctrl50.py"),
              encoding="utf-8").read()
     start = s.find("static void ser50_new_txn")

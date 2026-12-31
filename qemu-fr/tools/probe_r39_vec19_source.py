@@ -24,6 +24,8 @@ import re
 import shutil
 import struct
 import sys
+
+from fr_src_view import read_source  # Round 265 split-module source view
 _D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -61,8 +63,7 @@ def static(name, detail):
 
 
 def read_lines(path):
-    with open(path, encoding="utf-8", errors="replace") as f:
-        return f.read().splitlines()
+    return read_source(path, encoding="utf-8", errors="replace").splitlines()
 
 
 def main():

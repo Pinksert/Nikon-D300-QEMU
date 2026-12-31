@@ -41,6 +41,7 @@ import probe_r129_step_state_machine as p129  # noqa: E402
 import probe_r147_flag9_1000_cmd05_g4_81700 as p147  # noqa: E402
 import probe_r154_d582_vec1d_g6_writer2 as p154  # noqa: E402
 from d300_ab_bridge import SpiDuplexBridge  # noqa: E402
+from fr_src_view import read_source  # Round 265 split-module source view
 
 FWB = REPO / "data" / "B3000111.bin"
 CF_C = REPO / "qemu-fr" / "hw" / "fr" / "d300_cf.c"
@@ -110,7 +111,7 @@ def static_checks(rep):
               "与 0x68000118 比较、不等则 borh #1,@0x68000132），不武装硬件定时器",
               ok_tick, "0x040A44 解码不符")
 
-    cf = CF_C.read_text(encoding="utf-8")
+    cf = read_source(CF_C, encoding="utf-8")
     ok_model = ('s->tick_on = (ch == 0) && d300_env_on("D300_TIMER_TICK");' in cf
                 and "s->tick_vec = (vec_s && vec_s[0]) ? (unsigned)strtoul(vec_s, NULL, 0) : 0x18u;" in cf
                 and "s->tick_lvl = (lvl_s && lvl_s[0]) ? (unsigned)strtoul(lvl_s, NULL, 0) : 0x08u;" in cf)

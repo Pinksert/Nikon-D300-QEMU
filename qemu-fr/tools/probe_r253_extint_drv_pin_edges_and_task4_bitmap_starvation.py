@@ -47,6 +47,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = Path(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(REPO, "emu"))
 sys.path.insert(0, HERE)
+from fr_src_view import read_source  # Round 265 split-module source view
 
 import fr_dis  # noqa: E402
 import probe_r243_task2_normal_start_gates_spi_t8_quiescence as r243  # noqa: E402
@@ -193,7 +194,7 @@ rep = Rep()
 # ---------------------------------------------------------------------------
 
 def static_checks():
-    src = CEXT.read_text(encoding="utf-8")
+    src = read_source(CEXT, encoding="utf-8")
     body_tick = _c_func_body(src, "static void d300_extint_drv_tick_cb(void *opaque)")
     body_next = _c_func_body(src, "static uint8_t d300_extint_drv_next_pins(")
     body_reset = _c_func_body(src, "static void d300_extint_reset(void *opaque)")

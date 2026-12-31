@@ -111,7 +111,7 @@ def irq_line(eirr, enir):
 
 
 def static_checks():
-    c = Path(CEXT).read_text(encoding="utf-8")
+    c = read_source(Path(CEXT), encoding="utf-8")
     h = Path(HEXT).read_text(encoding="utf-8")
     meson = Path(MESON).read_text(encoding="utf-8")
     nikon = read_source(Path(NIKON), encoding="utf-8")
