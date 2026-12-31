@@ -1,0 +1,161 @@
+{
+  "round": 283,
+  "pass": 11,
+  "fail": 0,
+  "results": [
+    {
+      "name": "S1：`0xA8A98` 无立即数引用、无直接分支目标，全 ROM 唯一控制转移调用点是 `0xA8A06 call op5=0, *144`（`0xA8A06+2+144=0xA8A98`）；`0xA89EE` 仅有 `0xA6CC0/0xA6D9C` 两处 `ldi #0xA89EE,r12`，紧随 `0xA6CC4/0xA6DA0 call r12`，无其它直接分支入口",
+      "pass": true,
+      "detail": "callee_refs=0 callee_xfer=[('0xa8a06', 'call op5=0, *144')] entry_refs=['0xa6cc0', '0xa6d9c'] entry_xfer=0"
+    },
+    {
+      "name": "S2：`0xA8A02 btstl #0x1,r8` 测 `[0x4561D]` bit0；`0xA8A04 beq *4` 目标 `0xA8A0A` 使 bit0=0 跳过 `0xA8A06 call` 与 `0xA8A08 bandl #0xE`；bit0=1 落入 `0xA8A98` 调用，返回后 `0xA8A08` 按低半字节掩码 `0b1110` 只清 `[0x4561D]` bit0、保留 bits1..7，随后 `0xA8A0A btstl #0x8,r8` 测 bit3",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S3：上游 `[0x45627]` 直接引用 18 处、def-use 18 处、写站点 12 个全部 `stb r12,r0`：10 站（`0xA6AC6/0xA6B88/0xA6BFC/0xA6C5E/0xA6D66/0xA8A92/0xA8B0C/0xA8B98/0xA8C2C/0xA90D6`）由前驱 `ldi:8 #0x0,r0` 恒写 0；`0xA6D78/0xA6D80` 把旧值存栈 `-1`、`0xA6DA2/0xA6DA8` 恒等恢复；`0xA7F30..0xA7F3A` 从 `[0x4562C]` 拷贝；6 处仅读无写",
+      "pass": true,
+      "detail": "refs=18 sites=12 nowrite=['0xa6d78', '0xa7c1c', '0xa805c', '0xa846a', '0xa8df6', '0xa94b8'] zero_ok=True restore=True copy=True"
+    },
+    {
+      "name": "S4：`0xA7C16` 进入后 `0xA7C2E stb #-1,r4` 把 r4 低字节存栈，`0xA7C30 ldub #-1,r0` 读取后 `0xA7C38 beq *6→0xA7C40`；非 0 时 `0xA7C3A ldi #0xA7D62,r12` + `0xA7C3E jmp r12` 直接走旁路，跳过 `0xA7C46 ldub [0x45627]`、`0xA7C48..0xA7D10` 四值比较与 `0xA7D14 call 0xA82E2`；旁路 `0xA7D62` 同样读 `[0x45627]` 并进入另一套分派",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "O1：真实 ROM 入口门 `0xA8A02..0xA8A0A` 对 `[0x4561D]` 全部 256 初值：bit0=0 经 `0xA8A04 beq` 直接到 `0xA8A0A`（不调用），bit0=1 落到 `0xA8A98` 调用入口；0 失配",
+      "pass": true,
+      "detail": "n=256 bad=[]"
+    },
+    {
+      "name": "O2：真实 ROM `0xA8A08 bandl #0xE,r8` 对 `[0x4561D]` 全部 256 初值：按低半字节掩码 0b1110 只清 bit0、保留 bits1..7（`old & 0xFE`）；0 失配",
+      "pass": true,
+      "detail": "n=256 bad=[]"
+    },
+    {
+      "name": "O3：真实 ROM `0xA7F30..0xA7F3A` 对 `[0x4562C]` 全部 256 初值：原样拷贝到 `[0x45627]`；0 失配",
+      "pass": true,
+      "detail": "n=256 bad=[]"
+    },
+    {
+      "name": "O4：真实 ROM `0xA6DA2..0xA6DA8` 对帧槽 `r14-1` 全部 256 初值：`ldub #-1,r0` 后原样恢复 `[0x45627]`（save/restore 恒等）；0 失配",
+      "pass": true,
+      "detail": "n=256 bad=[]"
+    },
+    {
+      "name": "P1：调用门纯函数遍历 `[0x4561D]` 256 初值：bit0=1 的 128 组调用并只清 bit0 为 `old & 0xFE`、bit0=0 的 128 组不调用且原样保留；反事实改门掩码为 bit1 改变 128 组、改清位掩码为 0xFF 改变 128 组，模型非恒真",
+      "pass": true,
+      "detail": "cf_gate=128 cf_clear=128"
+    },
+    {
+      "name": "D1：真实 A+B 桥 D1 中 `0xA8A02` 命中 1 次，但调用点 `0xA8A06` 与清位点 `0xA8A08` 均 0 命中（自然 `[0x4561D]` bit0=0 走 `beq→0xA8A0A` 跳过）；`stw [0x4561D]` 共 8 行全部 old/new bit0=0、PC 落在 42 个静态写站∪启动 `0x80518`，无 `0xA8386/0xA83F8` 置位行；桥末态复现",
+      "pass": true,
+      "detail": "counts={'0xa8a02': 1, '0xa8a06': 0, '0xa8a08': 0} rows=8 pcs={'0x80518': 1, '0xa6c32': 1, '0xa6ed4': 1, '0xa70fc': 2, '0xa829c': 1, '0xa82c4': 1, '0xa92a4': 1} bridge={'phase': 'spi', 'b_count': 988, 'spi_xfers_n': 604, 'error': None}"
+    },
+    {
+      "name": "D2：真实 A+B 桥 D2 中 `0xA7C16/0xA7D64` 各命中 2/2 次、`0xA7D12` 却 0 命中；`0xA7D64` 读到的 `[0x45627]` r0 值 ['0x27', '0x28'] 含四值门值，但自然 `0xA7C30..0xA7C3E` 因 r4 低字节 0x34≠0 已跳到 `0xA7D62` 旁路，不进入 `0xA7C40..0xA7D14` 的 `0xA82E2` 调用路径；`stw [0x45627]` 共 7 行 PC 落在 12 个静态写站∪启动 `0x80518`（含 `0xA7F3A` 的 0x40→0x28→0x27 拷贝行）；桥末态同 D1",
+      "pass": true,
+      "detail": "counts={'0xa7c16': 2, '0xa7d64': 2, '0xa7d12': 0} r0=['0x28', '0x27'] rows=7 pcs={'0x80518': 1, '0xa6ac6': 1, '0xa6b88': 1, '0xa7f3a': 3, '0xa90d6': 1} bridge={'phase': 'spi', 'b_count': 785, 'spi_xfers_n': 405, 'error': None}"
+    }
+  ],
+  "notes": [],
+  "metrics": {
+    "static": {
+      "callee_refs_n": 0,
+      "callee_xfer": [
+        "0xa8a06"
+      ],
+      "entry_refs": [
+        "0xa6cc0",
+        "0xa6d9c"
+      ],
+      "entry_calls": {
+        "0xa6cc0": "0xa6cc4",
+        "0xa6d9c": "0xa6da0"
+      },
+      "refs_45627_n": 18,
+      "writers_45627_n": 12,
+      "nowrite_45627": [
+        "0xa6d78",
+        "0xa7c1c",
+        "0xa805c",
+        "0xa846a",
+        "0xa8df6",
+        "0xa94b8"
+      ],
+      "zero_writers_n": 10,
+      "oracle_o1_n": 256,
+      "oracle_o1_bad": 0,
+      "oracle_o2_bad": 0,
+      "oracle_o3_bad": 0,
+      "oracle_o4_bad": 0,
+      "cf_gate": 128,
+      "cf_clear": 128
+    },
+    "dynamic": {
+      "d1": {
+        "counts": {
+          "0xa8a02": 1,
+          "0xa8a06": 0,
+          "0xa8a08": 0
+        },
+        "stw_n": 8,
+        "stw_pcs": {
+          "0x80518": 1,
+          "0xa6c32": 1,
+          "0xa6ed4": 1,
+          "0xa70fc": 2,
+          "0xa829c": 1,
+          "0xa82c4": 1,
+          "0xa92a4": 1
+        },
+        "bridge": {
+          "phase": "spi",
+          "b_count": 988,
+          "spi_xfers_n": 604,
+          "error": null
+        },
+        "snap_b": {
+          "d44b_4": "40000040",
+          "mode": 2,
+          "t7_state": "0x100004",
+          "done": "0x0"
+        },
+        "b_17b15a_n": 1
+      },
+      "d2": {
+        "counts": {
+          "0xa7c16": 2,
+          "0xa7d64": 2,
+          "0xa7d12": 0
+        },
+        "r0_45627": [
+          39,
+          40
+        ],
+        "stw_n": 7,
+        "stw_pcs": {
+          "0x80518": 1,
+          "0xa6ac6": 1,
+          "0xa6b88": 1,
+          "0xa7f3a": 3,
+          "0xa90d6": 1
+        },
+        "bridge": {
+          "phase": "spi",
+          "b_count": 785,
+          "spi_xfers_n": 405,
+          "error": null
+        },
+        "snap_b": {
+          "d44b_4": "40000040",
+          "mode": 2,
+          "t7_state": "0x100004",
+          "done": "0x0"
+        },
+        "b_17b15a_n": 1
+      }
+    }
+  }
+}
