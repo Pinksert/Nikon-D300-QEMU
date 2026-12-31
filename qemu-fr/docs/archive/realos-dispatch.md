@@ -8315,7 +8315,7 @@ void HELPER(fr_reglog)(CPUArchState *env, uint32_t pc) {
 
 ## 105. vec 0x2C 自然路径打通：gate1 打开后的一次事件就能唤醒任务 21 跑完整第二圈
 
-完整数据见 **[`../../results/analysis/natural_wake.md`](../../results/analysis/natural_wake.md)**。要点：
+完整数据见 **[`../../results/analysis/natural_wake.md`](../../../results/analysis/natural_wake.md)**。要点：
 
 * **条件**：gate1（`0x1A491E` 读 `u8[desc+0x103]&8`）在 step 633,729 被 `0x1A3706` 写成 0xFF；
   之后一次 **vec 0x2C 中断 + `u8[0x6B000034]` bit0=1** 就能走完
@@ -8340,7 +8340,7 @@ void HELPER(fr_reglog)(CPUArchState *env, uint32_t pc) {
 
 ## 106. 任务 21 的等待位分派全表：掩码 6 位（无 bit15）+ bit19/27 的 `u8[0x84A2]` 门
 
-完整数据见 **[`../../results/analysis/wait_bits.md`](../../results/analysis/wait_bits.md)**。
+完整数据见 **[`../../results/analysis/wait_bits.md`](../../../results/analysis/wait_bits.md)**。
 
 * **掩码更正**：`0x88880018` = bits **{3,4,19,23,27,31}**（6 位，不是 7 位）。
   `evtat bit15(0x8000)` 实测 **不唤醒**（新 PC 0、`0x15CFF0`=0）—— 阴性对照。
@@ -8363,7 +8363,7 @@ void HELPER(fr_reglog)(CPUArchState *env, uint32_t pc) {
 
 ## 107. 自然链路补齐：`0x8C` 就绪位 → tick 写 `u8[0x84A2]=1` → bit27 进子系统并返回
 
-完整数据见 **[`../../results/analysis/natural_chain.md`](../../results/analysis/natural_chain.md)**。
+完整数据见 **[`../../results/analysis/natural_chain.md`](../../../results/analysis/natural_chain.md)**。
 
 * **`u8[0x84A2]` 的自然写点 = tick `0x15CB52` 的 `0x15CBB2`**，门是
   `0x1A36DA(ch) != 0`（`u8[desc+0x100]` 的 bits[3:2]==3）。不再需要 poke 0x84A2。
@@ -8409,7 +8409,7 @@ void HELPER(fr_reglog)(CPUArchState *env, uint32_t pc) {
 
 ## 110. `u8[0x9F5A310B]` 的自然写者找到了：`0x19930A`（函数 `0x199272`），但被 flag 14 位挡着
 
-完整报告见 **[`../../results/analysis/record_writer.md`](../../results/analysis/record_writer.md)**。
+完整报告见 **[`../../results/analysis/record_writer.md`](../../../results/analysis/record_writer.md)**。
 
 * **写者**：`0x19930A stb r8,r0`（`r8=0x9F5A310B`，`ldi:8 #1,r0`）在 `0x199272` 里；
   同函数 `0x1992B6`→`u8[0x9F5A310D]`、`0x199306`→`u8[0x9F5A310F]=0`、`0x1993E2`→`u8[0x9F5A310C]=1`。
@@ -8503,7 +8503,7 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 
 ## 112. 修正 §111 + 补 VRAM 映射：`call-on-pc` 走到绘制结束，dump 出真实对话框帧缓冲
 
-完整数据与图片见 **[`../../results/analysis/ui_framebuffer.md`](../../results/analysis/ui_framebuffer.md)**。
+完整数据与图片见 **[`../../results/analysis/ui_framebuffer.md`](../../../results/analysis/ui_framebuffer.md)**。
 
 * **修正 §111 第 2 点**：不是"被 tick 抢占后未返回"，是**绘制没跑完**。新增
   `fr-cpu.call-noint=1`（劫持时清 PS.I，屏蔽节拍中断）后，`0x1629E4` 连续跑
@@ -8528,7 +8528,7 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 
 ## 113. 从真入口 `0x1FB206` 调到完整屏幕（`-- 未登録 [OK]`）
 
-完整数据/图片见 **[`../../results/analysis/ui_framebuffer.md`](../../results/analysis/ui_framebuffer.md)** §六。
+完整数据/图片见 **[`../../results/analysis/ui_framebuffer.md`](../../../results/analysis/ui_framebuffer.md)** §六。
 
 * `probe_call_ui_fb.sh` 增加第 4/5 参 `TARGET/FRAME`。用 **`TARGET=0x1FB206, FRAME=0`**
   （真函数入口：它自己做 `stm1/st dr1/enter #28`，`RP` 由探针给、`ret` 能正常回）
@@ -8546,7 +8546,7 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 
 ## 114. `d300-ui` vram 模式：固件帧缓冲直接进 QEMU 显示表面
 
-完整数据见 **[`../../results/analysis/ui_framebuffer.md`](../../results/analysis/ui_framebuffer.md)** §七。
+完整数据见 **[`../../results/analysis/ui_framebuffer.md`](../../../results/analysis/ui_framebuffer.md)** §七。
 
 * `hw/fr/d300_ui.c` 新增 **vram 模式**（`-global d300-ui.vram=on` / `D300_UI_VRAM=1`，
   默认关）：`gfx_update`/`invalidate`/realize 读客户机 `0x9F3E2B20` 的 640×480 8bpp
@@ -8585,7 +8585,7 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 
 ## 116. VNC 真实画面端到端 + `run-ui.sh --vram`（gate_all #24）
 
-完整数据见 **[`../../results/analysis/ui_framebuffer.md`](../../results/analysis/ui_framebuffer.md)** §九。
+完整数据见 **[`../../results/analysis/ui_framebuffer.md`](../../../results/analysis/ui_framebuffer.md)** §九。
 
 * 新工具 `tools/probe_vram_vnc.sh`（**gate_all #24**）：真起 QEMU `-display none -vnc :47`
   + 探针配置（`D300_UI_VRAM=1`、空闲点伪调 `0x1FB206`、`call-noint=1`），纯 Python RFB 3.8
@@ -8600,7 +8600,7 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 
 ## 117. 多上下文真实屏幕（`probe_ui_ctx.sh`，gate_all #25）
 
-完整数据/图片见 **[`../../results/analysis/ui_framebuffer.md`](../../results/analysis/ui_framebuffer.md)** §十。
+完整数据/图片见 **[`../../results/analysis/ui_framebuffer.md`](../../../results/analysis/ui_framebuffer.md)** §十。
 
 * `0x1FB206` 读全局 `C=u32[0x9F5A3118]` 选屏幕数据；`probe_call_ui_fb.sh` 新增第 6 参
   `CTX` 可换上下文。仍走空闲点 `0x407DC` 伪调用 + `call-noint=1` + 12M 步。
@@ -8618,7 +8618,7 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 
 ## 118. 真实屏幕画廊扩到 11 张（`probe_ui_ctx.sh`）
 
-详见 **[`../../results/analysis/ui_framebuffer.md`](../../results/analysis/ui_framebuffer.md)** §十一。
+详见 **[`../../results/analysis/ui_framebuffer.md`](../../../results/analysis/ui_framebuffer.md)** §十一。
 
 * 第二批 6 张完整界面（C / FB0 非零）：`0x9F5B6ED0` 191,972（設定終了：フォーカスポイント/
   ハイライト/RGBヒストグラム/撮影情報）、`0x9F5B6BC0` 80,484（設定終了：撮影情報/日付）、
@@ -8648,7 +8648,7 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 
 ## 120. 真实屏幕画廊扩到 15 张：中段候选扫出 4 张完整界面
 
-详见 **[`../../results/analysis/ui_framebuffer.md`](../../results/analysis/ui_framebuffer.md)** §十三。
+详见 **[`../../results/analysis/ui_framebuffer.md`](../../../results/analysis/ui_framebuffer.md)** §十三。
 
 * 扫 ROM 中 0x9F5B6500–0x9F5B6AFF 的 57 个 4 字节对齐候选（每候选 timeout 4s、
   12M 步、0x1FB206），9 个产 raw、7 个 FB0 非零、5 张完整（6690/69D0 同图）。
@@ -8661,7 +8661,7 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 
 ## 121. 真实屏幕画廊扩到 26 张：高段上下文新增 11 张
 
-详见 **[`../../results/analysis/ui_framebuffer.md`](../../results/analysis/ui_framebuffer.md)** §十四。
+详见 **[`../../results/analysis/ui_framebuffer.md`](../../../results/analysis/ui_framebuffer.md)** §十四。
 
 * 扫高段 0x9F5B7000–8FFF 候选（238 个对齐指针；并发过高致 WSL 重启，已完前 41 个 raw
   得 21 个唯一画面）；新增 11 张完整界面：folder_select 7030 79007、delete_all 70C0 63720、
@@ -8675,7 +8675,7 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 
 ## 122. 全量屏幕画廊：174 张真实固件界面（RAM 结构扫描 + 安全批扫）
 
-详见 **[`../../results/analysis/ui_framebuffer.md`](../../results/analysis/ui_framebuffer.md)** §十五。
+详见 **[`../../results/analysis/ui_framebuffer.md`](../../../results/analysis/ui_framebuffer.md)** §十五。
 
 * 运行期 dump 0x9F5B0000–0x9F5BFFFF 64KB（step 1.4M）→ 用上下文结构模板
   （16 字节对齐、+0x0c=0、word1 低16位=1、word2 两半相等、idx 在 +0x12、
@@ -8695,7 +8695,7 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 
 ## 123. 画廊扩到 180 张：替代模板 + 其它 step 出图
 
-详见 **[`../../results/analysis/ui_framebuffer.md`](../../results/analysis/ui_framebuffer.md)** §十六。
+详见 **[`../../results/analysis/ui_framebuffer.md`](../../../results/analysis/ui_framebuffer.md)** §十六。
 
 * 替代模板补 4 张：u7bc0/u7c40（クイック調整/輪郭強調 空列表）、u9150（スタンダード空列表）、u9280（SD/NL/VI/MC 图像风格菜单）。
 * 屏幕方法表解完：353 项（idx0..352）、130 个 step（`0x20702A` 占 150 项）；`probe_ui_ctx.sh` 的 ITEMS 支持可选 `step`（第4段）与 `fb1_min`（第5段）。其它 step 出 2 张新完整屏：
@@ -8708,7 +8708,7 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 
 ## 124. 语言机制：15 套语言表 + 设置字段映射 + 切换探针（2026-12-16 凌晨 3）
 
-详见 **[`../../results/analysis/language_blocks.md`](../../results/analysis/language_blocks.md)** 与 `language_switch.md`。
+详见 **[`../../results/analysis/language_blocks.md`](../../../results/analysis/language_blocks.md)** 与 `language_switch.md`。
 
 * 新 `tools/lang_blocks.py`（静态）→ `results/analysis/artifacts/language_blocks.json`：`0x19C3A4` 用 jump table `0x1CFAB0` 15 分支；
   每槽 4 张字符串表基址写入 `u32[0x9F5B65FC+4/+8/+0xC/+0x10]`。槽 0..14 已识别：
@@ -8724,7 +8724,7 @@ TCG 的 `cpu_insn` 不前进）。探索性 poke 一律加外层 `timeout`，别
 
 ## 125. 操作模拟：光标/动作离线验证 + 事件注入 + live-cmd 实时切屏（2026-12-16 凌晨 4）
 
-详见 **[`../../results/analysis/live_operation.md`](../../results/analysis/live_operation.md)**、
+详见 **[`../../results/analysis/live_operation.md`](../../../results/analysis/live_operation.md)**、
 `operation_sim.md`、`key_event_injection.md`、`interactive_ops_design.md`。
 
 * `op_sim.py`（10/10 PASS）：4 个真实上下文 `C+0x0C/C+0x0E` 光标 DOWN 重绘（retouch/display_opts/

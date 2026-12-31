@@ -1,6 +1,6 @@
 # 早期设计记录：EXPEED 串口排查与双实现过渡计划（2026-12-07/08）
 
-> 2026-12-29 整理：将原 `docs/expeed-blocker.md` 与 `docs/transition-plan.md` 合并为同一份历史记录，正文逐字保留、仅调整标题层级。两文反映 2026-12-07/08 的早期状态，后续结论以 [`../../qemu-fr/docs/realos-dispatch.md`](../../qemu-fr/docs/realos-dispatch.md)、[`../../qemu-fr/docs/code-review-handover.md`](../../qemu-fr/docs/code-review-handover.md) 与 [`../../KNOWN_ISSUES.md`](../../KNOWN_ISSUES.md) 为准。
+> 2026-12-29 整理：将原 `docs/expeed-blocker.md` 与 `docs/transition-plan.md` 合并为同一份历史记录，正文逐字保留、仅调整标题层级。两文反映 2026-12-07/08 的早期状态，后续结论以 [`../../qemu-fr/docs/realos-dispatch.md`](../../qemu-fr/docs/archive/realos-dispatch.md)、[`../../qemu-fr/docs/code-review-handover.md`](../../qemu-fr/docs/archive/code-review-handover.md) 与 [`../../KNOWN_ISSUES.md`](../../KNOWN_ISSUES.md) 为准。
 
 ## 一、EXPEED 串口：现状与待定项（原 `expeed-blocker.md`）
 

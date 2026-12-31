@@ -278,7 +278,7 @@
 ## 全量验收
 
 - `qemu-fr/tools/gate_all.sh`：**70 维中 70 通过，0 SKIP，0 失败** + 1 维显式 `KNOWN-FLAKY`（Spansion 故障回归已知非确定，不计通过；含恒真断言审计/自测/夹具边界清点、R2/R3 新探针、负路径、SER50 位时序与 B-CPU CTR5C IPC 帧口/逐字节 RX/TX）。
-- 完整记录见 [`docs/cf-fw-update-chain.md`](../cf-fw-update-chain.md) §6.8–§6.10、[`qemu-fr/docs/code-review-handover.md`](../../qemu-fr/docs/code-review-handover.md) §9.38/§9.39。
+- 完整记录见 [`docs/cf-fw-update-chain.md`](../cf-fw-update-chain.md) §6.8–§6.10、[`qemu-fr/docs/code-review-handover.md`](../../qemu-fr/docs/archive/code-review-handover.md) §9.38/§9.39。
 
 ## Round 28（2026-12-25）
 

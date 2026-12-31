@@ -23,7 +23,7 @@
 | 机器模型 | `d300-a`（A-CPU，512KB+2）与 `d300-b`（B-CPU，7MB 固件；`D300_FLASH=1` 为整颗 8MB flash 模型） | `qemu-fr/hw/fr/` |
 | 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维全绿：71 通过、0 SKIP、0 失败、0 `KNOWN-FLAKY`**（Round 3 后复跑，本机存在 `$HOME/d300work/ctx_*.raw` 故 `多上下文真实屏幕` 实测通过；缺该夹具时该维 SKIP，为 70 通过 + 1 SKIP。`BIOS=data/B3000112.bin`，原 Spansion 故障回归已转硬断言并实测通过） | `gate_all.sh` 2026-12-23 实测（`GATE_TIERS: SPEC=37 PARITY=8 BASELINE=5 STUB=21`）、[`results/analysis/ctr5c_ipc_byte_mode.md`](../../results/analysis/ctr5c_ipc_byte_mode.md) |
 | 指令语义 | 168/168 编码覆盖；A/B 黄金快照 35/35 逐位一致；检查点 13/13（共模契约边界见 README） | [`README.md`](../../README.md)「证据边界」 |
-| 自然启动 | `d300-b` 推荐组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；其余任务处于 dormant/等待外部事件 | [`README.md`](../../README.md)、[`qemu-fr/docs/code-review-handover.md`](../../qemu-fr/docs/code-review-handover.md) |
+| 自然启动 | `d300-b` 推荐组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；其余任务处于 dormant/等待外部事件 | [`README.md`](../../README.md)、[`qemu-fr/docs/code-review-handover.md`](../../qemu-fr/docs/archive/code-review-handover.md) |
 | 屏幕/UI | 180 个真实固件上下文 640×480 8bpp 屏幕、180 张屏幕画廊、Web 控制台 + live-cmd | [`results/analysis/README.md`](../../results/analysis/README.md)、[`ui_gallery.html`](../../results/analysis/ui_gallery.html) |
 | 专题报告 | **120 篇**（`results/analysis/*.md`，不含该目录 README；R5 5 篇、R6 1 篇、R7 1 篇、R8 `r8_wup_bp.md`、R9 `r9_task5_gate.md`、R10 `r10_status_shadow.md`、R11 `r11_uart86_rx_byte.md`、R12 `r12_uart_cycle7.md`、R13 `r13_d592_natural.md`、R14 `r14_flag4_sites.md`、R15 `r15_task1_ipc.md`/`r15_flag4_chain.md`/`r15_a_vec25.md`、R16 `r16_task1_sched.md`/`r16_task1_gates.md`/`r16_flag4_src.md`） | [`results/analysis/README.md`](../../results/analysis/README.md) |
 
@@ -563,7 +563,7 @@ Writer #2（`0x150F66`，`+0x02=0x40A0`）有 1 处调用（**`0x141F3E`**）；
   间接启动路径是否还有其它入口未排除；本轮未做注入式伪唤醒。历史上 V90–V104 的 frbox 任务图谱/
   表驱动启动结论已归档，当前 QEMU 侧仍需逐个用真实外设事件打通；不能用“门控字节可见/探针可达”
   代替自然事件链已验证。参见 [`README.md`](../../README.md) 与
-  [`qemu-fr/docs/code-review-handover.md`](../../qemu-fr/docs/code-review-handover.md)。
+  [`qemu-fr/docs/code-review-handover.md`](../../qemu-fr/docs/archive/code-review-handover.md)。
 
 #### 7. `[BOUNDARY]` 测试夹具、替身与观测口径（不冒充规格证明）
 

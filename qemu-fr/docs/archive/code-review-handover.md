@@ -732,7 +732,7 @@ parity_irq            12/12
 ## 9. 第二维验收：指令分布（2026-12-15 追加）
 
 §7.10 第 2 条（"把 `mnem_hist` 的 mnemonics 接进 `parity_diff`"）的落地版本。
-完整数据与推理见 **[`insn-coverage.md`](insn-coverage.md)**，这里只记结论与状态。
+完整数据与推理见 **[`insn-coverage.md`](../insn-coverage.md)**，这里只记结论与状态。
 
 ### 9.1 关键发现：那份 Oracle 一直在，只是没人比
 
@@ -973,7 +973,7 @@ bash tools/insn_diff_negctl.sh
 
 ## 13. 设备模型：「35/35 看不见谁」的实测矩阵（2026-12-15）
 
-完整内容见 **[`device-acceptance.md`](device-acceptance.md)**，这里只记结论。
+完整内容见 **[`device-acceptance.md`](../device-acceptance.md)**，这里只记结论。
 
 1. **35/35 只覆盖启动路径**（加 `D300_DISPATCH=1` 指令分布一字不变），所以设备模型的回归它抓不到。
 2. `tools/device_sensitivity.py` 用"执行过的 PC + 解码出的立即数"判定，实测：**6 个敏感、4 个盲**。
