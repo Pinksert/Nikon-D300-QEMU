@@ -13,7 +13,7 @@
 | 固件升级链路 | 无 ROM 替身整链跑通（`0x17AC50` → 记录区落盘 → 主升级 → 改写镜像），故障/掉电/负路径/时序 profile 均有回归 |
 | 屏显与操作 | 180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；[屏幕画廊](results/analysis/ui_gallery.html) |
 | 双机 IPC 与协议 | A↔B 确认为 **1 字节全双工 SPI 移位寄存器**；`cmd 0x02` 双固件自然通过（零合成字节），`d300_ab_bridge.py --spi-duplex` 持续供时钟并动态闭环 B 侧 TX 与 A 侧门控 |
-| 全量验收 | `qemu-fr/tools/gate_all.sh` **71/71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **438 个探针文件 0 FAIL** |
+| 全量验收 | `qemu-fr/tools/gate_all.sh` **71/71 通过，0 SKIP，0 失败**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`）；`audit_assertions.py` 审计 **439 个探针文件 0 FAIL** |
 | P1（A↔B 真实 IPC 与 A 侧启动链） | **仍 OPEN**。已闭合多个中间门与勘误旧口径，当前开放缺口收敛为 6 组外部触发源（详见下节与 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) §一.1） |
 | P2 外设与默认关模型 | FR60/FR80 手册锚定的 UART 位时序/FIFO/溢出、DIM↔ICR、Reload Timer（`D300_B_TICK48`）、FRT_BE、SER560 等模型均**默认关**，不影响黄金路径；清单见 [`device-env-vars.md`](qemu-fr/docs/device-env-vars.md) |
 | 构建基线、CI 与提速 | QEMU 锁定 `v8.2.9`（`327f76f`），[`.github/workflows/qemu-fr-build.yml`](.github/workflows/qemu-fr-build.yml) 以 `-Werror` 构建；`gate_all.sh` 支持并行/缓存/分层过滤，12 核实测 `GATE_JOBS=12 GATE_INNER_JOBS=2` **304 s 71/71 全绿**（串行 ~1642 s） |
@@ -64,16 +64,17 @@
 > 2026-12-31 精简：原逐轮长条目与近期轮次速查表已原文迁至 [`docs/archive/readme-milestones-2026-12-31.md`](docs/archive/readme-milestones-2026-12-31.md)（英文版 [`docs/archive/readme-milestones-2026-12-31.en.md`](docs/archive/readme-milestones-2026-12-31.en.md)）；最近轮次速查见 [`results/analysis/README.md`](results/analysis/README.md#逐轮报告索引与最近速查)，逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)。
 
 - **P1 主链（仍 OPEN）**：A↔B 真实 IPC 与 A 侧 Task 1/Task 6 启动链已推进到 Task 1 一次性引导结束、Task 4 mode3 重启与 Task 2 正常启动三通道闭包；剩余缺口收敛为外部触发源与上游协议门（`[0x560].bit3`、A-vec `0x25`/`0x11`、`[0xB1]` bit6/bit7、writer1/Task 9/Task 2 外部门、真机 tick 等），未宣称自然打通。见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) §一.1。
-- **P1 §一.2 最近取证（R271，纯只读零 C/H、零 flag/RAM 写入、零注入）**：承接 R270（T7 入口 `0x175192` 1 次、`0x175270 twai_flg(12,0xA2A05E1C,OR,0xFFFFFFFF)` 2 次、bit23 未置走 `0x17536A` 旁路、bit0 不在掩码不再唤醒），本轮定位两次 flag12 写入均为 T7 自产：入口 `0x17522A set_flg(12,0x80000000)`（bit31）与旁路 `0x1758EC` 内 `0x175904 set_flg(12,0x1)`（bit0）；主路 `0x175290` 需 bit23。全 ROM 568 个规范 `set_flg` 音节中 flag12 立即数站点 32 个，bit23 唯一直接生产者 `0x1201E2`（Task 2，入口 `0x1200AC`）；Task 2 自然被 `0x1203BE wai_flg(3,0x200000,OR)` 阻塞（10M 快照 waiptn=0x200000），`0x1201E2`/`0x1203A8` 0 命中。flag3 bit21 唯一直接生产者 `0x12F1A8`（回调 `0x12F15A`，仅由描述符表 `0x1BC340` 引用、索引 50）6 s 0 命中，T7 仍永久阻塞，P1 仍 OPEN（15 PASS，[`报告`](results/analysis/r271_flag12_bit23_producer_chain.md)）。
+- **P1 §1 最近取证（R272，纯只读零 C/H、零新增 env、零 flag/RAM/IRQ/帧注入）**：承 R271 补全 `0x175876` 轮询门语义——`lsl2 #0xC`/`lsr2 #0xF`（实为 <<28/>>31）精确取 `u8[0x50000107]` bit3，启动 `0x402AA` 写 `0x12` 使 bit3=0，轮询返回 0 使 `0x17541C beq→0x1754D0→0x1754D6→0x1758EC`；`0x17536A` 是旁路入口非出口（bit2 未置→`0x1753FC` bit31 命中→`0x175408 clr_flg`）。`stw` 独立复核 `0→0x80000000`(446653)→`0x41AFE` 清 0(446896)→`0→0x1`(1549123)；全 ROM 直线常量 `set_flg(12,*)` 48 站点中其余 11 个 8 s 全 0 命中且 `stw` 3 次有效写完整；反事实 `D300_SER50_STS107=0x08` 使 `0x1758B8 r4=1`、`0x17541E` 命中并改走 bit24 族，仅证判据非恒真。P1 仍 OPEN（15 PASS，[`报告`](results/analysis/r272_task7_flag12_gate_bit3_and_producer_attribution.md)）。
+- **P1 §1 前轮取证（R271，纯只读零 C/H、零 flag/RAM 写入、零注入）**：定位两次 flag12 写入均为 T7 自产（入口 `0x17522A` bit31、旁路 `0x1758EC/0x175904` bit0），主路 `0x175290` 需 bit23；唯一直接生产者 `0x1201E2` 在 Task 2，Task 2 自然阻塞于 `wai_flg(3,0x200000)`；flag3 bit21 唯一直接生产者 `0x12F1A8`（表 `0x1BC340`/索引 50）6 s 0 命中，P1 仍 OPEN（15 PASS，[`报告`](results/analysis/r271_flag12_bit23_producer_chain.md)）。
 - **P1 §1 最近取证（R269，零 C/H、零 flag/RAM 写入、零协议字节注入，`D300_FW_PEER` 关）**：在 `d300_ab_bridge` 纯透传（`miso_fifo=False`）真实 A+B 双进程上，B 由真实 FAT32 文件经 tid7 入口跳板跑出 `cmd 0x0D`，线上真实出现 `0d018071`（mode 1）/`0d0140b1`（mode 2），驱动 A 的真实分发 `0xAD0B0(r4=13)`、bit14 指令 `0x9EB62` 置位（R262 的 0 命中断点闭合）、`0x880CA`（`sta_tsk(2,0)`）并真实回发 `cmd 0x0E` 帧（`0e038000006e` / `0e03400000ae`）；B 的 `0x12E45A` 写 `D44B` 后执行回调 `0x12EE6A` 的 `set_flg(3,0x4000)`。mode 2 在 B 先阻塞无超时 `wai_flg` 约 12 s 后，被该真实应答按 `D44B` 写→回调→`set_flg`→`wai_flg` 返回严格行序唤醒，随后因 `D44B=0x40` 无低 3 位退出位再阻塞；mode 1 因桥接延迟在 500-tick 预算后超时返回 0 干净退出。坏 CRC 与自然基线负对照全链 0 产出，P1 仍 OPEN（26 PASS，[`报告`](results/analysis/r269_cmd0d_live_ab_bridge_handoff.md)）。
 - **A↔B 双机与协议**：确认 1 字节全双工 SPI 移位寄存器；`cmd 0x0D` RX 帧契约与 B 侧生产者门、`cmd 0x0E`/`0x1F` 会话重启环、bit14→Task 2 链路已闭环（R257–R264）；自然运行仍无 `cmd 0x0D`/`0x0E`/`0x1F`。
 - **P2 默认关外设模型**：FR60 GPIO/外部中断（PDR/DDR/PFR、EIRR/ENIR/ELVR、引脚驱动/HS 握手）、UART1 非 FIFO RIE RX / FRIIE 时间线 / CSIO-FBYTE / RXFIFO-OVF、BSM 一致性、SER50 位时序等均已落地，`_SELFTEST` 与默认关零改动反事实齐全；见 [`device-env-vars.md`](qemu-fr/docs/device-env-vars.md)。
 - **显示与交互**：180 个真实固件上下文 640×480 8bpp 屏幕；Web 控制台 + live-cmd 菜单映射（71 状态 / 768 绑定）；画廊见 [`ui_gallery.html`](results/analysis/ui_gallery.html)。
 - **升级与存储**：无 ROM 替身的整链升级流程、故障/掉电/负路径/时序 profile 与 Spansion 配置均由回归覆盖。
-- **质量与工程**：`gate_all.sh` **71/71**；`audit_assertions.py` 438 文件 0 FAIL；`audit_docs.py` 0 断链；2026-12-31 完成 C/Python 大模块拆分（如 `nikon_d300.c` 5028→1347 行、`helper.c` 2360→1169 行）并以 `fr_src_view.read_source()` 保持历史探针源码锚点可用。
+- **质量与工程**：`gate_all.sh` **71/71**；`audit_assertions.py` 439 文件 0 FAIL；`audit_docs.py` 0 断链；2026-12-31 完成 C/Python 大模块拆分（如 `nikon_d300.c` 5028→1347 行、`helper.c` 2360→1169 行）并以 `fr_src_view.read_source()` 保持历史探针源码锚点可用。
 - **历史勘误**：`0x31×3` 为 B 真实 C01 版本 `"111"`（R192）；A UART1 vec `0x23` 纯底座自然 7 次（R214 勘误 R188/R195）；R220 的 vec `0x19` 78 次来自桥接默认 RLT50 合成周期（R221 勘误）。
 
-**文档分工与每轮整理（README 不随轮次膨胀）**：README 只维护概览状态、使用说明与入口；活跃问题与勘误见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)（早期记录已归档至 `docs/archive/`，索引见 [`docs/README.md`](docs/README.md)），全部 **424 篇**专题报告索引见 [`results/analysis/README.md`](results/analysis/README.md)（逐轮索引为 `round-index-r28-r198.md`、`round-index-r199-r222.md` 与 `round-index-r223-r253.md`，主索引另留最近轮次速查）。定时任务每轮按 [`docs/DOCUMENTATION_GUIDE.md`](docs/DOCUMENTATION_GUIDE.md) 整理文档并运行 `audit_docs.py`（活跃文档 ≤100 KB、0 断链），**不跑全量 `gate_all.sh`**。
+**文档分工与每轮整理（README 不随轮次膨胀）**：README 只维护概览状态、使用说明与入口；活跃问题与勘误见 [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)，逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)（早期记录已归档至 `docs/archive/`，索引见 [`docs/README.md`](docs/README.md)），全部 **425 篇**专题报告索引见 [`results/analysis/README.md`](results/analysis/README.md)（逐轮索引为 `round-index-r28-r198.md`、`round-index-r199-r222.md` 与 `round-index-r223-r253.md`，主索引另留最近轮次速查）。定时任务每轮按 [`docs/DOCUMENTATION_GUIDE.md`](docs/DOCUMENTATION_GUIDE.md) 整理文档并运行 `audit_docs.py`（活跃文档 ≤100 KB、0 断链），**不跑全量 `gate_all.sh`**。
 
 ## 快速开始
 
@@ -147,7 +148,7 @@ Nikon-D300-QEMU/
 ├── emu/                     # 历史原型 / 只读 Oracle（fr30.cpu, fr_emu.py, frbox/）
 ├── data/                    # 固件镜像与资料（firmware-archive/ 收藏 D300 v1.02–v1.11 全版本固件）
 ├── docs/                    # 跨阶段专题、规范与逐轮进展日志（progress-log.md）及历史归档
-├── results/                 # 424 篇专题报告、屏幕画廊与探测产物（analysis/、ptp/、realos/ 等）
+├── results/                 # 425 篇专题报告、屏幕画廊与探测产物（analysis/、ptp/、realos/ 等）
 ├── start-d300.bat           # Windows 一键启动脚本
 ├── KNOWN_ISSUES.md          # 已知问题与 P1/P2 缺口清单
 └── BUILD.md                 # 当前构建入口 + 早期 Python 线历史说明
@@ -213,7 +214,7 @@ qemu-system-fr -M d300-b -bios data/B3000111.bin \
 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) | 当前基线、P1/P2 活跃缺口与历史勘误 | §一.1 P1 主链与开放子项 |
 | [`qemu-fr/docs/`](qemu-fr/docs/README.md) | 工程交接、环境变量全表、工具清单与逆向专题 | [`device-env-vars.md`](qemu-fr/docs/device-env-vars.md) · [`tools-inventory.md`](qemu-fr/docs/tools-inventory.md) · [`realos-dispatch.md`](qemu-fr/docs/archive/realos-dispatch.md) |
 | [`docs/`](docs/README.md) | 跨阶段专题、上传规定与逐轮进展日志（含 `archive/` 归档） | [`progress-log.md`](docs/progress-log.md) · [`cf-fw-update-chain.md`](docs/cf-fw-update-chain.md) · [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md)（每次上传必改 README + 禁本地路径） |
-| [`results/analysis/`](results/analysis/README.md) | **424 篇专题报告**、主题索引 + [屏幕画廊](results/analysis/ui_gallery.html)（243 张 PNG）+ `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) |
+| [`results/analysis/`](results/analysis/README.md) | **425 篇专题报告**、主题索引 + [屏幕画廊](results/analysis/ui_gallery.html)（243 张 PNG）+ `artifacts/` | [`results/analysis/README.md`](results/analysis/README.md) |
 | [`results/`](results/README.md) / 根目录 | 真机 PTP 探测与 RealOS 统计；构建与固件说明 | [`BUILD.md`](BUILD.md) · [`data/README.md`](data/README.md) · [`emu/NOTICE.md`](emu/NOTICE.md) |
 
 ## 合规与延伸阅读

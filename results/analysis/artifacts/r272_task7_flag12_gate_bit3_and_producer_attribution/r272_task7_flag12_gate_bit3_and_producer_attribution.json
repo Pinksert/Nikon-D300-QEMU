@@ -1,0 +1,1159 @@
+{
+  "round": 272,
+  "known_issues": "§一.1 P1 (Task 7 flag12 producer attribution and 0x17536A/0x175876 bypass closure)",
+  "p1_status": "OPEN",
+  "scope": "read-only ROM decode + reglog/stw sampling; no C/H change; no RAM/flag/IRQ/frame injection; counterfactual only switches existing default-off D300_SER50_STS107=0x08",
+  "static": {
+    "s1": {
+      "seq": [
+        {
+          "pc": "0x1751ac",
+          "insn": "ldi:8 #0xC, r4"
+        },
+        {
+          "pc": "0x1751ae",
+          "insn": "ldi:32 #0xFF7FFFFF, r5"
+        },
+        {
+          "pc": "0x1751b4",
+          "insn": "ldi:8 #0xD1, r12"
+        },
+        {
+          "pc": "0x1751b8",
+          "insn": "int #0x40"
+        },
+        {
+          "pc": "0x17521e",
+          "insn": "ldi:8 #0xC, r4"
+        },
+        {
+          "pc": "0x175220",
+          "insn": "ldi:32 #0x80000000, r5"
+        },
+        {
+          "pc": "0x175226",
+          "insn": "ldi:8 #0xD0, r12"
+        },
+        {
+          "pc": "0x17522a",
+          "insn": "int #0x40"
+        },
+        {
+          "pc": "0x175232",
+          "insn": "beq cc=2, *38"
+        }
+      ],
+      "beq_175232_target": "0x17525a"
+    },
+    "s2": {
+      "site_count": 48,
+      "sites": [
+        {
+          "pc": "0x1201e2",
+          "mask": "0x800000"
+        },
+        {
+          "pc": "0x1203a8",
+          "mask": "0x80000000"
+        },
+        {
+          "pc": "0x1268c6",
+          "mask": "0x200000"
+        },
+        {
+          "pc": "0x126be6",
+          "mask": "0x100"
+        },
+        {
+          "pc": "0x12ec80",
+          "mask": "0x20000"
+        },
+        {
+          "pc": "0x12ed80",
+          "mask": "0x2000"
+        },
+        {
+          "pc": "0x12ede2",
+          "mask": "0x100000"
+        },
+        {
+          "pc": "0x12ee62",
+          "mask": "0x40000"
+        },
+        {
+          "pc": "0x12f06a",
+          "mask": "0x80000"
+        },
+        {
+          "pc": "0x12f0e0",
+          "mask": "0x4000"
+        },
+        {
+          "pc": "0x12f1f2",
+          "mask": "0x4000"
+        },
+        {
+          "pc": "0x12f20e",
+          "mask": "0x8000"
+        },
+        {
+          "pc": "0x12f282",
+          "mask": "0x10000000"
+        },
+        {
+          "pc": "0x12f292",
+          "mask": "0x8000000"
+        },
+        {
+          "pc": "0x12f2a2",
+          "mask": "0x4000000"
+        },
+        {
+          "pc": "0x12f2f6",
+          "mask": "0x400"
+        },
+        {
+          "pc": "0x12f642",
+          "mask": "0x800"
+        },
+        {
+          "pc": "0x12f6b2",
+          "mask": "0x40"
+        },
+        {
+          "pc": "0x12f738",
+          "mask": "0x2000000"
+        },
+        {
+          "pc": "0x12f774",
+          "mask": "0x8"
+        },
+        {
+          "pc": "0x1302e8",
+          "mask": "0x1000"
+        },
+        {
+          "pc": "0x1354a2",
+          "mask": "0x1000"
+        },
+        {
+          "pc": "0x15ae4e",
+          "mask": "0x400000"
+        },
+        {
+          "pc": "0x1680a6",
+          "mask": "0x30"
+        },
+        {
+          "pc": "0x1680c8",
+          "mask": "0x10"
+        },
+        {
+          "pc": "0x170a9e",
+          "mask": "0x1000000"
+        },
+        {
+          "pc": "0x170ac2",
+          "mask": "0x1000000"
+        },
+        {
+          "pc": "0x171aec",
+          "mask": "0x4"
+        },
+        {
+          "pc": "0x17522a",
+          "mask": "0x80000000"
+        },
+        {
+          "pc": "0x175338",
+          "mask": "0x80000000"
+        },
+        {
+          "pc": "0x1753a2",
+          "mask": "0x80000000"
+        },
+        {
+          "pc": "0x1753f8",
+          "mask": "0x80000000"
+        },
+        {
+          "pc": "0x17544c",
+          "mask": "0x80000000"
+        },
+        {
+          "pc": "0x1754c4",
+          "mask": "0x80000000"
+        },
+        {
+          "pc": "0x175870",
+          "mask": "0x80000000"
+        },
+        {
+          "pc": "0x175904",
+          "mask": "0x1"
+        },
+        {
+          "pc": "0x175962",
+          "mask": "0x1"
+        },
+        {
+          "pc": "0x175998",
+          "mask": "0x1"
+        },
+        {
+          "pc": "0x175a12",
+          "mask": "0x1"
+        },
+        {
+          "pc": "0x175a7c",
+          "mask": "0x1"
+        },
+        {
+          "pc": "0x17cf62",
+          "mask": "0x200"
+        },
+        {
+          "pc": "0x1924a8",
+          "mask": "0x2"
+        },
+        {
+          "pc": "0x19256e",
+          "mask": "0x2"
+        },
+        {
+          "pc": "0x192790",
+          "mask": "0x2"
+        },
+        {
+          "pc": "0x1927ea",
+          "mask": "0x2"
+        },
+        {
+          "pc": "0x19280a",
+          "mask": "0x2"
+        },
+        {
+          "pc": "0x19633a",
+          "mask": "0x20000000"
+        },
+        {
+          "pc": "0x199392",
+          "mask": "0x200"
+        }
+      ],
+      "bit31": [
+        "0x1203a8",
+        "0x17522a",
+        "0x175338",
+        "0x1753a2",
+        "0x1753f8",
+        "0x17544c",
+        "0x1754c4",
+        "0x175870"
+      ],
+      "bit0": [
+        "0x175904",
+        "0x175962",
+        "0x175998",
+        "0x175a12",
+        "0x175a7c"
+      ]
+    },
+    "s3": {
+      "seq": [
+        {
+          "pc": "0x1753fc",
+          "insn": "ld #-12, r0"
+        },
+        {
+          "pc": "0x1753fe",
+          "insn": "ldi:32 #0x80000000, r1"
+        },
+        {
+          "pc": "0x175404",
+          "insn": "and r1, r0"
+        },
+        {
+          "pc": "0x175406",
+          "insn": "beq cc=2, *246"
+        },
+        {
+          "pc": "0x175408",
+          "insn": "ldi:8 #0xC, r4"
+        },
+        {
+          "pc": "0x17540a",
+          "insn": "ldi:32 #0x7FFFFFFF, r5"
+        },
+        {
+          "pc": "0x175410",
+          "insn": "ldi:8 #0xD1, r12"
+        },
+        {
+          "pc": "0x175414",
+          "insn": "int #0x40"
+        },
+        {
+          "pc": "0x175418",
+          "insn": "call op5=0, *1116"
+        },
+        {
+          "pc": "0x17541c",
+          "insn": "beq cc=2, *178"
+        },
+        {
+          "pc": "0x1754d0",
+          "insn": "mov r10, r0"
+        },
+        {
+          "pc": "0x1754d6",
+          "insn": "call:d op5=1, *1044"
+        }
+      ],
+      "targets": {
+        "beq_175406": "0x1754fe",
+        "call_175418": "0x175876",
+        "beq_17541C": "0x1754d0",
+        "call_1754D6": "0x1758ec"
+      }
+    },
+    "s4": [
+      {
+        "pc": "0x1758ec",
+        "insn": "ldi:32 #0x9F59F7C8, r0"
+      },
+      {
+        "pc": "0x1758f2",
+        "insn": "ldi:8 #0x0, r1"
+      },
+      {
+        "pc": "0x1758f4",
+        "insn": "ldi:8 #0x60, r13"
+      },
+      {
+        "pc": "0x1758f6",
+        "insn": "add2 #-4, r13"
+      },
+      {
+        "pc": "0x1758f8",
+        "insn": "bgt:d cc=13, *-4"
+      },
+      {
+        "pc": "0x1758fa",
+        "insn": "st r0, r1"
+      },
+      {
+        "pc": "0x1758fc",
+        "insn": "ldi:8 #0xC, r4"
+      },
+      {
+        "pc": "0x1758fe",
+        "insn": "ldi:8 #0x1, r5"
+      },
+      {
+        "pc": "0x175900",
+        "insn": "ldi:8 #0xD0, r12"
+      },
+      {
+        "pc": "0x175904",
+        "insn": "int #0x40"
+      }
+    ],
+    "s5": {
+      "seq": [
+        {
+          "pc": "0x175876",
+          "insn": "ldi:32 #0x50000000, r7"
+        },
+        {
+          "pc": "0x175882",
+          "insn": "ldub r7, r6"
+        },
+        {
+          "pc": "0x175884",
+          "insn": "lsl2 #0xC, r6"
+        },
+        {
+          "pc": "0x175886",
+          "insn": "lsr2 #0xF, r6"
+        },
+        {
+          "pc": "0x17588a",
+          "insn": "ldi:8 #0xDB, r12"
+        },
+        {
+          "pc": "0x17588e",
+          "insn": "int #0x40"
+        },
+        {
+          "pc": "0x1758b8",
+          "insn": "cmp #0x0, r4"
+        },
+        {
+          "pc": "0x1758e2",
+          "insn": "cmp #0x0, r4"
+        },
+        {
+          "pc": "0x1758e4",
+          "insn": "bne:d cc=3, *4"
+        }
+      ],
+      "bit3_vectors": [
+        {
+          "byte": "0x12",
+          "bit3": 0,
+          "expect": 0
+        },
+        {
+          "byte": "0x1A",
+          "bit3": 1,
+          "expect": 1
+        },
+        {
+          "byte": "0x00",
+          "bit3": 0,
+          "expect": 0
+        },
+        {
+          "byte": "0x08",
+          "bit3": 1,
+          "expect": 1
+        },
+        {
+          "byte": "0xFF",
+          "bit3": 1,
+          "expect": 1
+        },
+        {
+          "byte": "0x07",
+          "bit3": 0,
+          "expect": 0
+        },
+        {
+          "byte": "0xF7",
+          "bit3": 0,
+          "expect": 0
+        }
+      ]
+    },
+    "s6": [
+      {
+        "pc": "0x1752e4",
+        "insn": "call:d op5=1, *1542",
+        "target": "0x1758ec"
+      },
+      {
+        "pc": "0x175386",
+        "insn": "call:d op5=1, *1380",
+        "target": "0x1758ec"
+      },
+      {
+        "pc": "0x1753c4",
+        "insn": "call:d op5=1, *1318",
+        "target": "0x1758ec"
+      },
+      {
+        "pc": "0x1754d6",
+        "insn": "call:d op5=1, *1044",
+        "target": "0x1758ec"
+      }
+    ],
+    "s7": {
+      "seq": [
+        {
+          "pc": "0x402a2",
+          "insn": "ldi:32 #0x50000107, r0"
+        },
+        {
+          "pc": "0x402a8",
+          "insn": "ldi:8 #0x12, r1"
+        },
+        {
+          "pc": "0x402aa",
+          "insn": "stb r0, r1"
+        },
+        {
+          "pc": "0x402ac",
+          "insn": "ldi:32 #0x50000207, r0"
+        },
+        {
+          "pc": "0x402b2",
+          "insn": "ldi:8 #0x12, r1"
+        },
+        {
+          "pc": "0x402b4",
+          "insn": "stb r0, r1"
+        }
+      ],
+      "boot_val_bit3": 0
+    }
+  },
+  "dynamic": {
+    "D1": {
+      "self_set": 1,
+      "twai12": 2,
+      "after_twai": 1,
+      "self_regs": {
+        "0": "0x1",
+        "1": "0x18",
+        "2": "0x9f5a31fc",
+        "3": "0x0",
+        "4": "0xc",
+        "5": "0x80000000",
+        "6": "0x9f5a0d54",
+        "7": "0x9f5a0cfc",
+        "8": "0xffffffff",
+        "9": "0x9f59ee68",
+        "10": "0x9f595aac",
+        "11": "0x9f5a31e8",
+        "12": "0xffffffd0",
+        "13": "0x260",
+        "14": "0x9f805adc",
+        "15": "0x83f8"
+      },
+      "twai_steps": [
+        446702,
+        1549532
+      ],
+      "after_steps": [
+        446820
+      ],
+      "effective_writes": [
+        {
+          "pc": "0x41a60",
+          "old": "0x0",
+          "new": "0x80000000",
+          "steps": 446653
+        },
+        {
+          "pc": "0x41afe",
+          "old": "0x80000000",
+          "new": "0x0",
+          "steps": 446896
+        },
+        {
+          "pc": "0x41a60",
+          "old": "0x0",
+          "new": "0x1",
+          "steps": 1549123
+        }
+      ]
+    },
+    "D2": {
+      "fallback": [
+        1548983
+      ],
+      "call": [
+        1548986
+      ],
+      "helper": [
+        1548988
+      ]
+    },
+    "D3": {
+      "helper": 1,
+      "set1": 1,
+      "twai12": 2,
+      "set1_regs": {
+        "0": "0x9f59f7c8",
+        "1": "0x0",
+        "2": "0xffffff3f",
+        "3": "0x0",
+        "4": "0xc",
+        "5": "0x1",
+        "6": "0x0",
+        "7": "0x50000000",
+        "8": "0xff",
+        "9": "0x9f59ee68",
+        "10": "0x9f595aac",
+        "11": "0x9f5a31e8",
+        "12": "0xffffffd0",
+        "13": "0x0",
+        "14": "0x9f805adc",
+        "15": "0x83f8"
+      },
+      "bit0_rows": [
+        {
+          "old": "0x0",
+          "new": "0x1",
+          "steps": 1549123
+        }
+      ],
+      "twai_steps": [
+        446702,
+        1549532
+      ]
+    },
+    "D4a": {
+      "hits": {
+        "0x1203a8": 0,
+        "0x175338": 0,
+        "0x1753a2": 0
+      },
+      "stw_control": true,
+      "silent_pcs": [
+        "0x1203a8",
+        "0x175338",
+        "0x1753a2"
+      ]
+    },
+    "D4b": {
+      "hits": {
+        "0x1753f8": 0,
+        "0x17544c": 0,
+        "0x1754c4": 0
+      },
+      "stw_control": true,
+      "silent_pcs": [
+        "0x1753f8",
+        "0x17544c",
+        "0x1754c4"
+      ]
+    },
+    "D4c": {
+      "hits": {
+        "0x175870": 0,
+        "0x175962": 0,
+        "0x175998": 0
+      },
+      "stw_control": true,
+      "silent_pcs": [
+        "0x175870",
+        "0x175962",
+        "0x175998"
+      ]
+    },
+    "D4d": {
+      "hits": {
+        "0x175a12": 0,
+        "0x175a7c": 0,
+        "0x175270": 2
+      },
+      "stw_control": true,
+      "silent_pcs": [
+        "0x175a12",
+        "0x175a7c"
+      ]
+    },
+    "D5": {
+      "poll_cmp": 1,
+      "poll_cmp_r4": "0x1",
+      "nonzero_edge": 1,
+      "fallback": 0,
+      "writes_new_eq_1": 0,
+      "writes_bit24": 19207,
+      "effective_count": 38414
+    }
+  },
+  "checks": [
+    {
+      "name": "S1 Task7 entry clr_flg(12,0xFF7FFFFF) + self set_flg(12,0x80000000)@0x17522A; 0x175232 beq -> 0x17525A loop head",
+      "ok": true,
+      "detail": {
+        "seq": [
+          {
+            "pc": "0x1751ac",
+            "insn": "ldi:8 #0xC, r4"
+          },
+          {
+            "pc": "0x1751ae",
+            "insn": "ldi:32 #0xFF7FFFFF, r5"
+          },
+          {
+            "pc": "0x1751b4",
+            "insn": "ldi:8 #0xD1, r12"
+          },
+          {
+            "pc": "0x1751b8",
+            "insn": "int #0x40"
+          },
+          {
+            "pc": "0x17521e",
+            "insn": "ldi:8 #0xC, r4"
+          },
+          {
+            "pc": "0x175220",
+            "insn": "ldi:32 #0x80000000, r5"
+          },
+          {
+            "pc": "0x175226",
+            "insn": "ldi:8 #0xD0, r12"
+          },
+          {
+            "pc": "0x17522a",
+            "insn": "int #0x40"
+          },
+          {
+            "pc": "0x175232",
+            "insn": "beq cc=2, *38"
+          }
+        ],
+        "beq_175232_target": "0x17525a"
+      }
+    },
+    {
+      "name": "S2 direct constant set_flg(12,*): 48 sites; bit31=8 expected, bit0=5 expected",
+      "ok": true,
+      "detail": {
+        "count": 48,
+        "bit31": [
+          "0x1203a8",
+          "0x17522a",
+          "0x175338",
+          "0x1753a2",
+          "0x1753f8",
+          "0x17544c",
+          "0x1754c4",
+          "0x175870"
+        ],
+        "bit0": [
+          "0x175904",
+          "0x175962",
+          "0x175998",
+          "0x175a12",
+          "0x175a7c"
+        ]
+      }
+    },
+    {
+      "name": "S3 after first wake: bit31 branch -> clr_flg -> call 0x175876 -> beq *178 -> 0x1754D0; call:d->0x1758EC",
+      "ok": true,
+      "detail": {
+        "seq": [
+          {
+            "pc": "0x1753fc",
+            "insn": "ld #-12, r0"
+          },
+          {
+            "pc": "0x1753fe",
+            "insn": "ldi:32 #0x80000000, r1"
+          },
+          {
+            "pc": "0x175404",
+            "insn": "and r1, r0"
+          },
+          {
+            "pc": "0x175406",
+            "insn": "beq cc=2, *246"
+          },
+          {
+            "pc": "0x175408",
+            "insn": "ldi:8 #0xC, r4"
+          },
+          {
+            "pc": "0x17540a",
+            "insn": "ldi:32 #0x7FFFFFFF, r5"
+          },
+          {
+            "pc": "0x175410",
+            "insn": "ldi:8 #0xD1, r12"
+          },
+          {
+            "pc": "0x175414",
+            "insn": "int #0x40"
+          },
+          {
+            "pc": "0x175418",
+            "insn": "call op5=0, *1116"
+          },
+          {
+            "pc": "0x17541c",
+            "insn": "beq cc=2, *178"
+          },
+          {
+            "pc": "0x1754d0",
+            "insn": "mov r10, r0"
+          },
+          {
+            "pc": "0x1754d6",
+            "insn": "call:d op5=1, *1044"
+          }
+        ],
+        "targets": {
+          "beq_175406": "0x1754fe",
+          "call_175418": "0x175876",
+          "beq_17541C": "0x1754d0",
+          "call_1754D6": "0x1758ec"
+        }
+      }
+    },
+    {
+      "name": "S4 0x1758EC zeroes 0x60 bytes @0x9F59F7C8 then set_flg(12,0x1)@0x175904",
+      "ok": true,
+      "detail": [
+        {
+          "pc": "0x1758ec",
+          "insn": "ldi:32 #0x9F59F7C8, r0"
+        },
+        {
+          "pc": "0x1758f2",
+          "insn": "ldi:8 #0x0, r1"
+        },
+        {
+          "pc": "0x1758f4",
+          "insn": "ldi:8 #0x60, r13"
+        },
+        {
+          "pc": "0x1758f6",
+          "insn": "add2 #-4, r13"
+        },
+        {
+          "pc": "0x1758f8",
+          "insn": "bgt:d cc=13, *-4"
+        },
+        {
+          "pc": "0x1758fa",
+          "insn": "st r0, r1"
+        },
+        {
+          "pc": "0x1758fc",
+          "insn": "ldi:8 #0xC, r4"
+        },
+        {
+          "pc": "0x1758fe",
+          "insn": "ldi:8 #0x1, r5"
+        },
+        {
+          "pc": "0x175900",
+          "insn": "ldi:8 #0xD0, r12"
+        },
+        {
+          "pc": "0x175904",
+          "insn": "int #0x40"
+        }
+      ]
+    },
+    {
+      "name": "S5 0x175876 polls u8[0x50000107] bit3 (lsl2=28/lsr2=31); pure extract_bit3 matches 7 vectors",
+      "ok": true,
+      "detail": {
+        "seq": [
+          {
+            "pc": "0x175876",
+            "insn": "ldi:32 #0x50000000, r7"
+          },
+          {
+            "pc": "0x175882",
+            "insn": "ldub r7, r6"
+          },
+          {
+            "pc": "0x175884",
+            "insn": "lsl2 #0xC, r6"
+          },
+          {
+            "pc": "0x175886",
+            "insn": "lsr2 #0xF, r6"
+          },
+          {
+            "pc": "0x17588a",
+            "insn": "ldi:8 #0xDB, r12"
+          },
+          {
+            "pc": "0x17588e",
+            "insn": "int #0x40"
+          },
+          {
+            "pc": "0x1758b8",
+            "insn": "cmp #0x0, r4"
+          },
+          {
+            "pc": "0x1758e2",
+            "insn": "cmp #0x0, r4"
+          },
+          {
+            "pc": "0x1758e4",
+            "insn": "bne:d cc=3, *4"
+          }
+        ],
+        "bit3_vectors": [
+          {
+            "byte": "0x12",
+            "bit3": 0,
+            "expect": 0
+          },
+          {
+            "byte": "0x1A",
+            "bit3": 1,
+            "expect": 1
+          },
+          {
+            "byte": "0x00",
+            "bit3": 0,
+            "expect": 0
+          },
+          {
+            "byte": "0x08",
+            "bit3": 1,
+            "expect": 1
+          },
+          {
+            "byte": "0xFF",
+            "bit3": 1,
+            "expect": 1
+          },
+          {
+            "byte": "0x07",
+            "bit3": 0,
+            "expect": 0
+          },
+          {
+            "byte": "0xF7",
+            "bit3": 0,
+            "expect": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "S6 helper 0x1758EC has 4 direct call:d sites (0x1752E4/0x175386/0x1753C4/0x1754D6)",
+      "ok": true,
+      "detail": [
+        {
+          "pc": "0x1752e4",
+          "insn": "call:d op5=1, *1542",
+          "target": "0x1758ec"
+        },
+        {
+          "pc": "0x175386",
+          "insn": "call:d op5=1, *1380",
+          "target": "0x1758ec"
+        },
+        {
+          "pc": "0x1753c4",
+          "insn": "call:d op5=1, *1318",
+          "target": "0x1758ec"
+        },
+        {
+          "pc": "0x1754d6",
+          "insn": "call:d op5=1, *1044",
+          "target": "0x1758ec"
+        }
+      ]
+    },
+    {
+      "name": "S7 boot init writes 0x12 to 0x50000107 (and 0x50000207); bit3=0",
+      "ok": true,
+      "detail": {
+        "seq": [
+          {
+            "pc": "0x402a2",
+            "insn": "ldi:32 #0x50000107, r0"
+          },
+          {
+            "pc": "0x402a8",
+            "insn": "ldi:8 #0x12, r1"
+          },
+          {
+            "pc": "0x402aa",
+            "insn": "stb r0, r1"
+          },
+          {
+            "pc": "0x402ac",
+            "insn": "ldi:32 #0x50000207, r0"
+          },
+          {
+            "pc": "0x402b2",
+            "insn": "ldi:8 #0x12, r1"
+          },
+          {
+            "pc": "0x402b4",
+            "insn": "stb r0, r1"
+          }
+        ],
+        "boot_val_bit3": 0
+      }
+    },
+    {
+      "name": "D1 natural B 8s: 0x17522A self set_flg(12,0x80000000) -> 0x41A60 0->0x80000000 within 256 steps; 3 effective writes ordered",
+      "ok": true,
+      "detail": {
+        "self_set": 1,
+        "twai12": 2,
+        "after_twai": 1,
+        "self_regs": {
+          "0": "0x1",
+          "1": "0x18",
+          "2": "0x9f5a31fc",
+          "3": "0x0",
+          "4": "0xc",
+          "5": "0x80000000",
+          "6": "0x9f5a0d54",
+          "7": "0x9f5a0cfc",
+          "8": "0xffffffff",
+          "9": "0x9f59ee68",
+          "10": "0x9f595aac",
+          "11": "0x9f5a31e8",
+          "12": "0xffffffd0",
+          "13": "0x260",
+          "14": "0x9f805adc",
+          "15": "0x83f8"
+        },
+        "twai_steps": [
+          446702,
+          1549532
+        ],
+        "after_steps": [
+          446820
+        ],
+        "effective_writes": [
+          {
+            "pc": "0x41a60",
+            "old": "0x0",
+            "new": "0x80000000",
+            "steps": 446653
+          },
+          {
+            "pc": "0x41afe",
+            "old": "0x80000000",
+            "new": "0x0",
+            "steps": 446896
+          },
+          {
+            "pc": "0x41a60",
+            "old": "0x0",
+            "new": "0x1",
+            "steps": 1549123
+          }
+        ]
+      }
+    },
+    {
+      "name": "D2 natural B 8s: 0x1754D0 -> 0x1754D6 call:d -> 0x1758EC ordered in one fallback entry",
+      "ok": true,
+      "detail": {
+        "fallback": [
+          1548983
+        ],
+        "call": [
+          1548986
+        ],
+        "helper": [
+          1548988
+        ]
+      }
+    },
+    {
+      "name": "D3 natural B 8s: 0x175904 set_flg(12,0x1) -> 0x41A60 0->1 within 256 steps; occurs before blocked twai#2",
+      "ok": true,
+      "detail": {
+        "helper": 1,
+        "set1": 1,
+        "twai12": 2,
+        "set1_regs": {
+          "0": "0x9f59f7c8",
+          "1": "0x0",
+          "2": "0xffffff3f",
+          "3": "0x0",
+          "4": "0xc",
+          "5": "0x1",
+          "6": "0x0",
+          "7": "0x50000000",
+          "8": "0xff",
+          "9": "0x9f59ee68",
+          "10": "0x9f595aac",
+          "11": "0x9f5a31e8",
+          "12": "0xffffffd0",
+          "13": "0x0",
+          "14": "0x9f805adc",
+          "15": "0x83f8"
+        },
+        "bit0_rows": [
+          {
+            "old": "0x0",
+            "new": "0x1",
+            "steps": 1549123
+          }
+        ],
+        "twai_steps": [
+          446702,
+          1549532
+        ]
+      }
+    },
+    {
+      "name": "D4a natural B 8s: 0x1203A8/0x175338/0x1753A2 hits=0; stw control 0->1 observed",
+      "ok": true,
+      "detail": {
+        "hits": {
+          "0x1203a8": 0,
+          "0x175338": 0,
+          "0x1753a2": 0
+        },
+        "stw_control": true,
+        "silent_pcs": [
+          "0x1203a8",
+          "0x175338",
+          "0x1753a2"
+        ]
+      }
+    },
+    {
+      "name": "D4b natural B 8s: 0x1753F8/0x17544C/0x1754C4 hits=0; stw control 0->1 observed",
+      "ok": true,
+      "detail": {
+        "hits": {
+          "0x1753f8": 0,
+          "0x17544c": 0,
+          "0x1754c4": 0
+        },
+        "stw_control": true,
+        "silent_pcs": [
+          "0x1753f8",
+          "0x17544c",
+          "0x1754c4"
+        ]
+      }
+    },
+    {
+      "name": "D4c natural B 8s: 0x175870/0x175962/0x175998 hits=0; stw control 0->1 observed",
+      "ok": true,
+      "detail": {
+        "hits": {
+          "0x175870": 0,
+          "0x175962": 0,
+          "0x175998": 0
+        },
+        "stw_control": true,
+        "silent_pcs": [
+          "0x175870",
+          "0x175962",
+          "0x175998"
+        ]
+      }
+    },
+    {
+      "name": "D4d natural B 8s: 0x175A12/0x175A7C hits=0; stw control 0->1 observed and twai control=2",
+      "ok": true,
+      "detail": {
+        "hits": {
+          "0x175a12": 0,
+          "0x175a7c": 0,
+          "0x175270": 2
+        },
+        "stw_control": true,
+        "silent_pcs": [
+          "0x175a12",
+          "0x175a7c"
+        ]
+      }
+    },
+    {
+      "name": "D5 counterfactual STS107=0x08 only: 0x1758B8 r4=1 -> 0x17541E, no 0x1754D0/0->1 path, bit24 write instead",
+      "ok": true,
+      "detail": {
+        "poll_cmp": 1,
+        "poll_cmp_r4": "0x1",
+        "nonzero_edge": 1,
+        "fallback": 0,
+        "writes_new_eq_1": 0,
+        "writes_bit24": 19207,
+        "effective_count": 38414
+      }
+    }
+  ],
+  "summary": {
+    "pass": 15,
+    "fail": 0,
+    "total": 15
+  }
+}
