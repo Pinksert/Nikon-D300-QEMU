@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2027-01-01） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 438 篇（不含本 README 与 `round-index-*.md`） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 439 篇（不含本 README 与 `round-index-*.md`） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r285_*` 子目录） | 337 个子目录（本轮新增 `r285_40008_bit3_writer_chain`；前轮 `r284_a7c16_r4_caller_bypass`、`r283_a8a98_caller_gate`、`r282_3f81c_bit1_writer_chain`） |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r286_*` 子目录） | 338 个子目录（本轮新增 `r286_0007_bit1_natural_value`；前轮 `r285_40008_bit3_writer_chain`、`r284_a7c16_r4_caller_bypass`、`r283_a8a98_caller_gate`） |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -22,10 +22,11 @@
 ## 逐轮报告索引与最近速查
 
 - **完整逐轮索引**：[`round-index-r28-r198.md`](round-index-r28-r198.md)（Round 28–198 逐轮新增表）、[`round-index-r199-r222.md`](round-index-r199-r222.md)（Round 199–222 逐轮报告，已合并原分散索引并去重升序排列）、[`round-index-r223-r253.md`](round-index-r223-r253.md)（Round 223–253 逐轮报告，2026-12-31 自最近速查表迁出并合并原 R249–R250 两行）与 [`round-index-r254-r269.md`](round-index-r254-r269.md)（Round 254–269 逐轮报告，Round 280 整理自最近速查表逐字迁出）。
-- **收录口径**：本页主题分组收录常用专题报告行，未在主题表单列的较早报告全部收录于上述逐轮索引；主题表与上述逐轮索引及最近速查表合计覆盖全部 **438 篇**专题报告。下方按最近 16 轮（R270–R285）保留速查行（R254–R269 已迁入 `round-index-r254-r269.md`），新增轮次按规范追加并定期迁出旧行，不再无限膨胀。
+- **收录口径**：本页主题分组收录常用专题报告行，未在主题表单列的较早报告全部收录于上述逐轮索引；主题表与上述逐轮索引及最近速查表合计覆盖全部 **439 篇**专题报告。下方按最近 17 轮（R270–R286）保留速查行（R254–R269 已迁入 `round-index-r254-r269.md`），新增轮次按规范追加并定期迁出旧行，不再无限膨胀。
 
 | 报告 | 计数 | 结论摘要 |
 | --- | --- | --- |
+| R286 | 纯只读零 C/H、零新增 env、零 flag/RAM/IRQ/帧注入（9 PASS）：A ROM `ldi #7` 303 处经基本块收窄仅 3 处地址读（`0xA7556` 测 bit3、`0xA8AD6/0xA8B58` 测 bit1），同块无写 `[0x7]`；直接寻址 `dmov* #7` 12 处（4 写 8 读），`0x80116/0xF812C` 前接 `ldi:8 #0; mov r0,r13` 恒写 0，`0xE69A6/0xFCF0C` 非到达；澄清 `0x8E982` 经 `int/bra` 跳走、`0x8E99E` 实写 `[0x3FF90]`，`0xCCA92` 经 `mov r4,r13` 为间接索引；O1/O2/O3 各 256 字节 0 失配，P1 与反事实非恒真；真桥 `stw [0x7]` 仅 `0x80116` size=1 old=new=0 steps=2110 去重 1 条、三读点 reglog 0 命中、HMP 末态 `[0x7]=0x00`/bit1=0，`phase=spi`/`b_count=783`/`spi_xfers_n=405`/`settle.ok=true`，B `mode=2`/`t7_state=0x100004`/`done=0`/`D44B=40000040`；P1 OPEN | [`r286_0007_bit1_natural_value.md`](r286_0007_bit1_natural_value.md) |
 | R285 | 纯只读零 C/H、零新增 env、零 flag/RAM/IRQ/帧注入（9 PASS）：A ROM `#0x40008` 18 处直接引用全为 `ldi:20` 装载；下游 11 处 `btstl/btsth #8` 测 bit3、`0x9A406` 测 bit2、`0x8C738/0x91F68` 测 bit1、`0x9AE4E` 测 bit0，其余 3 处为死装载/读复制/传参；启动清零 `0x80506..0x80520` 以 `0x80518` 把 `[0x3F000,0x4592C]` 含端点步长 4 共 6732 次写 0，`0x40008` 在索引 1026/步 5136 单命中；`0xE2FEC` 间接写者为 `(old & 0x3F) | 0x40`（清 bit7、置 bit6、保留 bits0..5 含 bit3）；O1 6732 行/首末址/单命中与哨兵、O2 全 256 字节、O3 读门全 256 字节均 0 失配，P1 与反事实非恒真；真桥 `stw [0x40008]` 仅 `0x80518` 4B old=new=0（step 14852）1 行、`0xDD0F0/0xE2FEC=0`、`0x82E42=1`，末值 0x00/bit3=0、读口 `0x82E54`（反事实 0x08→`0x82E46`），`phase=spi`/`b_count=785`/`spi_xfers_n=405`；P1 OPEN | [`r285_40008_bit3_writer_chain.md`](r285_40008_bit3_writer_chain.md) |
 | R284 | 纯只读零 C/H、零新增 env、零 flag/RAM/IRQ/帧注入（11 PASS）：A ROM `0xA7C16` 仅 3 处立即数引用（`0xA6C08/0xA6C68/0xA6D72` 的 `ldi #0xA7C16,r12`+随后 `call r12`），无直接分支/0 32/24 位指针表项；三点前均紧邻 `ldi #0xA7BBC,r12`+`call r12`，`0xA7BBC` 内仅一处写 r4（`ldi #0x41834,r4`）并以 `0xA7C12 ret:d` 返回，故 `0xA7C16` 入口 r4 恒 `0x41834`（低字节 `0x34`）；门片 `0xA7C2E..0xA7C3E` 仅低字节 0 进 `0xA7C40`，自然走 `0xA7C3A jmp→0xA7D62` 旁路，`[0xA7C40,0xA7D62)` 唯一外部入口是 `0xA7C38 beq`；`0xA7D14 call→0xA82E2` 及 `0xA8386/0xA83F8` bit0 setter 在固件直接调用图静态不可达；O1 384/O2 256/O3 192 组真实 ROM Oracle 0 失配，P1 256 组与反事实非恒真；真桥 D1 `0xA7BBC/0xA7C16/0xA7D14=3/2/0`、r4 恒 0x41834，D2 `0xA7C16/0xA7D62/0xA7C40=2/2/0`；P1 OPEN | [`r284_a7c16_r4_caller_bypass.md`](r284_a7c16_r4_caller_bypass.md) |
 | R283 | 纯只读零 C/H、零新增 env、零 flag/RAM/IRQ/帧注入（11 PASS）：`0xA8A98` 全 ROM 0 立即数引用/0 直接分支，唯一调用点 `0xA8A06 call op5=0,*144→0xA8A98`（`0xA89EE` 内），`0xA89EE` 仅由 `0xA6CC0/0xA6D9C` 两处 `ldi #0xA89EE,r12`+`call r12` 调用；`0xA8A02 btstl #0x1,r8` 测 `[0x4561D]` bit0，bit0=0 经 `0xA8A04 beq *4→0xA8A0A` 跳过调用与 `0xA8A08 bandl #0xE`，bit0=1 调用返回后只清 bit0（保留 bits1..7）再于 `0xA8A0A` 测 bit3；上游 `[0x45627]` 18 引用/18 def-use/12 写站（10 站恒写 0、`0xA6D80/0xA6DA8` 栈槽保存恢复恒等、`0xA7F30..0xA7F3A` 从 `[0x4562C]` 拷贝、6 站只读）；O1–O4 各 256 组真实 ROM Oracle 0 失配，P1 256 组与反事实非恒真；真桥 D1 `0xA8A02/0xA8A06/0xA8A08=1/0/0`、`stw [0x4561D]` 8 行 bit0 全 0，D2 `0xA7C16/0xA7D64/0xA7D12=2/2/0`、`[0x45627]` 经 `0xA7F3A` 0x40→0x28→0x27 且 `0xA7D64` 读到 0x28/0x27，但 r4 低字节 0x34≠0 走 `0xA7D62` 旁路（修正 R281 归因），`stw [0x45627]` 7 行；P1 OPEN（[`r283_a8a98_caller_gate.md`](r283_a8a98_caller_gate.md)） |
@@ -43,7 +44,7 @@
 | R271 | 纯只读零 C/H、零 flag/RAM 写入、零注入（交接文档 §5.2 阶段 2）：R270 两次 flag12 写均为 T7 自产——入口 `0x17522A set_flg(12,0x80000000)` 与旁路 `0x1758EC` 内 `0x175904 set_flg(12,0x1)`（动态各 1 次，steps 446597/1549067；另 0x17544C 0 命中）；主路 `0x175284..0x17528E` 需 bit23。全 ROM 568 个规范 `set_flg` 音节中 flag12 立即数站点 32 个，bit23 唯一直接生产者 `0x1201E2`（Task 2）；Task 2 入口 1 次后于 `0x1203BE wai_flg(3,0x200000,OR)` 阻塞（10M 快照 waiptn=0x200000），`0x1201E2`/`0x1203A8` 0 命中；flag3 站点 22 个，bit21 唯一直接生产者 `0x12F1A8`（回调 `0x12F15A` 仅被表 `0x1BC340` 引用、索引 50，表基 `0x1BC020` 仅派发器 `0x12E26A` 引用）0 命中；T7 仍阻塞，P1 OPEN（15 PASS） | [`r271_flag12_bit23_producer_chain.md`](r271_flag12_bit23_producer_chain.md) |
 | R270 | 纯只读零 C/H、零 flag/RAM 写入、零注入（交接文档 §5.2 阶段 1）：自然 B 6 s 下 T7 入口 `0x175192` 1 次、`0x175270 twai_flg(12,0xA2A05E1C,OR,0xFFFFFFFF)` 2 次；第一次被 `0x41A60` 写 flag12 `0→0x80000000` 立即唤醒（`stw` 行序 446653→446702→`0x41AFE` 清 0@446896），`0x175284` bit23 未置走 `0x17536A` 旁路，回到 `0x17525A`（1549525）第二次等待（1549532）；此后仅 `0x41A60 0→0x1`（bit0 不在掩码）永不再唤醒；`0x1756D8`/`0x1756FE`/`0x17566E`/`0x1961E0`/`0x19636A`/`0x1963AE`/`0x1963EC`/`0x242B92`/`0x242DA0` 6 s 内全 0；10M 步快照 T7 WAITING wfmode=2 waiptn=0xA2A05E1C、flag12 word=0x1 头=T7、T19/T22 dormant；P1 OPEN（15 PASS） | [`r270_task7_twai12_loop_landmarks.md`](r270_task7_twai12_loop_landmarks.md) |
 
-## 主题索引（按主题分组；与上方逐轮索引/速查合计覆盖全部 438 篇专题报告）
+## 主题索引（按主题分组；与上方逐轮索引/速查合计覆盖全部 439 篇专题报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 

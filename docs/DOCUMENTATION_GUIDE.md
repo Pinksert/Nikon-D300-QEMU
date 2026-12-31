@@ -23,6 +23,8 @@
 3. 新专题报告：在主索引只追加**一行**（报告、PASS 数、一句结论、链接），不复制正文。
 
 
+2027-01-01 Round 286 单轮整理：`docs/progress-log.md` 新增 R286 段并把 R274 逐字迁至 [`archive/progress-log-r274.md`](archive/progress-log-r274.md)（活跃日志收敛为 R275–R286 共 12 轮）；`KNOWN_ISSUES.md` 新增 R286 实证段并把 R274 逐字迁至 [`archive/known-issues-p1-chain-detail-r274.md`](archive/known-issues-p1-chain-detail-r274.md)（活跃 §一.1 收敛为 R275–R286 共 12 段），同步最近提交/453 探针/439 报告/338 artifact 计数；`results/analysis/README.md` 新增 R286 速查行（R270–R286 共 17 行）并同步 439 篇报告/338 个 artifact 子目录；`README.md`/`README.en.md` 同步 R286 状态与 439 篇报告/453 个探针计数；`docs/README.md` 同步活跃日志至 R275–R286 共 12 轮并登记两个归档。
+
 2027-01-01 Round 285 单轮整理：`docs/progress-log.md` 新增 R285 段并把 R273 逐字迁至 [`archive/progress-log-r273.md`](archive/progress-log-r273.md)（活跃日志收敛为 R274–R285 共 12 轮）；`results/analysis/README.md` 新增 R285 速查行（R270–R285 共 16 行）并同步 438 篇报告/337 个 artifact 子目录；`KNOWN_ISSUES.md` 增加 R285 实证段并同步最近提交/计数；`README.md`/`README.en.md` 同步 R285 状态与 438 篇报告/452 个探针计数；`docs/README.md` 同步活跃日志至 R274–R285 共 12 轮并登记归档。
 
 2027-01-01 Round 284 单轮整理：`docs/progress-log.md` 新增 R284 段并把 R272 逐字迁至 [`archive/progress-log-r272.md`](archive/progress-log-r272.md)（活跃日志收敛为 R273–R284 共 12 轮）；`results/analysis/README.md` 新增 R284 速查行（R270–R284 共 15 行）并同步 437 篇报告/336 个 artifact 子目录；`KNOWN_ISSUES.md` 增加 R284 实证段并同步最近提交/计数；`README.md`/`README.en.md` 同步 R284 状态与 437 篇报告/451 个探针计数；`docs/README.md` 同步活跃日志至 R273–R284 共 12 轮并登记归档。
