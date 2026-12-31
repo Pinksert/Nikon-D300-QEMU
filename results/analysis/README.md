@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-31） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 434 篇（不含本 README 与 `round-index-*.md`） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 435 篇（不含本 README 与 `round-index-*.md`） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r281_*` 子目录） | 333 个子目录（本轮新增 `r281_4561d_bit0_writer_chain`；前轮 `r280_3f81d_bit0_writer_chain`、`r279_83522_non_tail_branch`、`r278_455d0_bit7_natural_chain`） |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r282_*` 子目录） | 334 个子目录（本轮新增 `r282_3f81c_bit1_writer_chain`；前轮 `r281_4561d_bit0_writer_chain`、`r280_3f81d_bit0_writer_chain`、`r279_83522_non_tail_branch`） |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -22,10 +22,11 @@
 ## 逐轮报告索引与最近速查
 
 - **完整逐轮索引**：[`round-index-r28-r198.md`](round-index-r28-r198.md)（Round 28–198 逐轮新增表）、[`round-index-r199-r222.md`](round-index-r199-r222.md)（Round 199–222 逐轮报告，已合并原分散索引并去重升序排列）、[`round-index-r223-r253.md`](round-index-r223-r253.md)（Round 223–253 逐轮报告，2026-12-31 自最近速查表迁出并合并原 R249–R250 两行）与 [`round-index-r254-r269.md`](round-index-r254-r269.md)（Round 254–269 逐轮报告，Round 280 整理自最近速查表逐字迁出）。
-- **收录口径**：本页主题分组收录常用专题报告行，未在主题表单列的较早报告全部收录于上述逐轮索引；主题表与上述逐轮索引及最近速查表合计覆盖全部 **434 篇**专题报告。下方按最近 12 轮（R270–R281）保留速查行（R254–R269 已迁入 `round-index-r254-r269.md`），新增轮次按规范追加并定期迁出旧行，不再无限膨胀。
+- **收录口径**：本页主题分组收录常用专题报告行，未在主题表单列的较早报告全部收录于上述逐轮索引；主题表与上述逐轮索引及最近速查表合计覆盖全部 **435 篇**专题报告。下方按最近 13 轮（R270–R282）保留速查行（R254–R269 已迁入 `round-index-r254-r269.md`），新增轮次按规范追加并定期迁出旧行，不再无限膨胀。
 
 | 报告 | 计数 | 结论摘要 |
 | --- | --- | --- |
+| R282 | 纯只读零 C/H、零新增 env、零 flag/RAM/IRQ/帧注入（12 PASS）：`[0x3F81C]` 60 引用/27 写站（set 2 `0xA8AC8/0xA8B52 borl #2`、clear 3 `0xA8ADC/0xA8B8C/0xA8F18 bandl #0xD`、store 1 `0xA6E5E`、preserve 21）；`0xA8AA8` 测 bit1，bit1=0 时 `0xA8AB0` 测 `[0x3F411]` bit3，bit3=0 调 `0xA8F10` 清 bit1，bit3=1 按 `[0x41832]` u16==2 跳 `0xA8B2A` 否则置 bit1，再经 `[0x7]` bit1/`0xA7F10` 返回条件清位；`[0x3F411]` 57 引用/45 def-use 写站（直接 set 3 `0x826B4/0x83576/0x8380E`、clear 2 `0x82EF0/0x83812`、假路径 store `0x836D8`、preserve 39）；O1 16/O2 256/O3 256/O4 512 组真实 ROM Oracle 0 失配；真桥 D1 `0xA8A98/0xA8AC8/0xA8B52=0/0/0`、`stw [0x3F81C]` 10 行 bit1 全 0，D2 `0x83576/0x8380E/0x83812=0/98/0`、`0x8380E` 首次把 bit3 0→1（0x13→0x1B）后保持 1、无清位行、`stw [0x3F411]` 377 行并补入运行期写者 `0x8270C`；P1 OPEN | [`r282_3f81c_bit1_writer_chain.md`](r282_3f81c_bit1_writer_chain.md) |
 | R281 | 纯只读零 C/H、零新增 env、零 flag/RAM/IRQ/帧注入（11 PASS）：`[0x4561D]` 直接引用 24 站、写指令 42 站；仅 `0xA8386/0xA83F8` 两处 `borl #1` 置 bit0，`0xA6ED4/0xA838A/0xA83FC/0xA8A08` 四处清 bit0，余 36 站保持 bit0；两处置位块以 `[0x3F81D]` bit0=0 为前置，按 `[0x3F7D3]` bit2（`btstl #4` one-hot）选置/清并同步 `[0x3F829]` bit0；`0xA82E2` 唯一调用点 `0xA7D14` 由 `[0x45627]`∈`{0x22,0x25,0x27,0x28}` 为门；`[0x3F7D3]` 直接引用 21 处均无直接写指令，初始化 56 项表第 9 项经 `0xA6E6E` 清零；O1/O2 各 48 组真实 ROM Oracle 0 失配，P1 42×256 与 M1 非恒真；两桥 D1 `0xA82E2/0xA7D12/0xA7C16=0/0/2`、`stw [0x4561D]` 8 行 bit0 全 0，D2 `0xA8386/0xA83F8/0xA8A08=0/0/0`、`stw [0x3F7D3]` 仅两行 old=new=0，`phase=spi`/B `mode=2`/唤醒 1 次；P1 OPEN | [`r281_4561d_bit0_writer_chain.md`](r281_4561d_bit0_writer_chain.md) |
 | R280 | 纯只读零 C/H、零新增 env、零 flag/RAM/IRQ/帧注入（12 PASS）：`[0x3F81D]` 直接引用 20 站、写者 16 站；`0xA6AB8/0xA769E/0xA834E` 置 bit1/2/3，4 个 `bandl` 与 7 个 `borh/bandh` 保留 bit0；仅 `0xA8B60/0xA987A` 置 bit0，无清位点（粘滞）；`0xA8A98` 需 `[0x4561D]` bit0=1、`[0x3F81C]` bit1=0、`[0x3F411]` bit3=1、`[0x7]` bit1=1；`[0x3F0A4]=0xA986E` 由 `0xA8B40` 安装；向量 `0xFFF3C`→`0x80F8A` 经 `[0x3F0A4]` 间接 call，`0xA986E` 需 `[0x3F81C]` bit1=1；O1 256/O2 1024/O3 768 组 Oracle 0 失配，M1 32 组；两桥 D1 `0xA89EE/0xA8A02/0xA8A98=1/1/0`、D2 `0x80F8A/0x80FD6/0xA986E=0/0/0`，`phase=spi`/B `mode=2`/唤醒 1 次，`stw [0x3F81C..0x3F81D]` 各 12 行无置位行，自然 bit0=0；P1 OPEN | [`r280_3f81d_bit0_writer_chain.md`](r280_3f81d_bit0_writer_chain.md) |
 | R279 | 纯只读零 C/H、零新增 env、零 flag/RAM/IRQ/帧注入（11 PASS）：`0x83522` 内 `stb r10` 写 `[0x4003F]` 13 站、`stb r11` 写 `[0x4003E]` 2 站、提前返回 `ldi #0x8378A` 4 站；三个提前写 5 口门为 `[0x3F81D]` bit0、`[0x3F413]!=0`、`[0x40042]&0x1F==0`，主树 8 个非尾写者全部分支收敛至尾部 `0x836D6`，bit0=1 覆盖写 `(0,5)`、bit0=0 保留末写并取 `[0x455D7]`；O1–O6 共 707 组真实 ROM Oracle 0 失配；两座真实 A+B 桥 `0x83522/0x835BE/0x835CC=84`、`0x835EE/0x8360C=159/159`，`stw` size=1 行仅尾部 `0x836E0`/`0x836E8`；自然 `[0x3F81D]` bit0=0、`[0x3F413]=0`、`[0x40042]&0x1F!=0`、bit0=1；P1 OPEN | [`r279_83522_non_tail_branch.md`](r279_83522_non_tail_branch.md) |
@@ -39,7 +40,7 @@
 | R271 | 纯只读零 C/H、零 flag/RAM 写入、零注入（交接文档 §5.2 阶段 2）：R270 两次 flag12 写均为 T7 自产——入口 `0x17522A set_flg(12,0x80000000)` 与旁路 `0x1758EC` 内 `0x175904 set_flg(12,0x1)`（动态各 1 次，steps 446597/1549067；另 0x17544C 0 命中）；主路 `0x175284..0x17528E` 需 bit23。全 ROM 568 个规范 `set_flg` 音节中 flag12 立即数站点 32 个，bit23 唯一直接生产者 `0x1201E2`（Task 2）；Task 2 入口 1 次后于 `0x1203BE wai_flg(3,0x200000,OR)` 阻塞（10M 快照 waiptn=0x200000），`0x1201E2`/`0x1203A8` 0 命中；flag3 站点 22 个，bit21 唯一直接生产者 `0x12F1A8`（回调 `0x12F15A` 仅被表 `0x1BC340` 引用、索引 50，表基 `0x1BC020` 仅派发器 `0x12E26A` 引用）0 命中；T7 仍阻塞，P1 OPEN（15 PASS） | [`r271_flag12_bit23_producer_chain.md`](r271_flag12_bit23_producer_chain.md) |
 | R270 | 纯只读零 C/H、零 flag/RAM 写入、零注入（交接文档 §5.2 阶段 1）：自然 B 6 s 下 T7 入口 `0x175192` 1 次、`0x175270 twai_flg(12,0xA2A05E1C,OR,0xFFFFFFFF)` 2 次；第一次被 `0x41A60` 写 flag12 `0→0x80000000` 立即唤醒（`stw` 行序 446653→446702→`0x41AFE` 清 0@446896），`0x175284` bit23 未置走 `0x17536A` 旁路，回到 `0x17525A`（1549525）第二次等待（1549532）；此后仅 `0x41A60 0→0x1`（bit0 不在掩码）永不再唤醒；`0x1756D8`/`0x1756FE`/`0x17566E`/`0x1961E0`/`0x19636A`/`0x1963AE`/`0x1963EC`/`0x242B92`/`0x242DA0` 6 s 内全 0；10M 步快照 T7 WAITING wfmode=2 waiptn=0xA2A05E1C、flag12 word=0x1 头=T7、T19/T22 dormant；P1 OPEN（15 PASS） | [`r270_task7_twai12_loop_landmarks.md`](r270_task7_twai12_loop_landmarks.md) |
 
-## 主题索引（按主题分组；与上方逐轮索引/速查合计覆盖全部 434 篇专题报告）
+## 主题索引（按主题分组；与上方逐轮索引/速查合计覆盖全部 435 篇专题报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 

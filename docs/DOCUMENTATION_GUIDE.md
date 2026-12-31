@@ -23,6 +23,8 @@
 3. 新专题报告：在主索引只追加**一行**（报告、PASS 数、一句结论、链接），不复制正文。
 
 
+2026-12-31 Round 282 单轮整理：`docs/progress-log.md` 新增 R282 段并把 R270 逐字迁至 [`archive/progress-log-r270.md`](archive/progress-log-r270.md)（活跃日志收敛为 R271–R282 共 12 轮）；`results/analysis/README.md` 新增 R282 速查行（R270–R282 共 13 行，R254–R269 已在逐轮索引）并同步 435 篇报告/334 个 artifact 子目录；`KNOWN_ISSUES.md` 增加 R282 实证段并同步最近提交/计数；`README.md`/`README.en.md` 同步 R282 状态与 435 篇报告/449 个探针计数；`docs/README.md` 同步活跃日志至 R271–R282 共 12 轮并登记归档。
+
 2026-12-31 Round 281 单轮整理：`results/analysis/README.md` 目录表移除误置的 R280 整行并移回「最近速查」表，新增 R281 行（R270–R281 共 12 行）；`KNOWN_ISSUES.md` 增加 R281 实证段并同步最近提交/计数；`README.md`/`README.en.md` 同步 R281 状态与 434 篇报告/448 个探针计数；`docs/README.md` 同步活跃日志至 R270–R281 共 12 轮。
 
 2026-12-31 Round 280 全项目文档大整理：`KNOWN_ISSUES.md` 把 §一.1 R266–R273 逐轮段落逐字迁至 [`archive/known-issues-p1-chain-detail-r266-r273.md`](archive/known-issues-p1-chain-detail-r266-r273.md)（活跃入口保留 R274–R280）；`docs/progress-log.md` 把 R268–R269 逐字迁至 [`archive/progress-log-r268-r269.md`](archive/progress-log-r268-r269.md)（活跃日志收敛为 R270–R280 共 11 轮）；`results/analysis/README.md` 把 R254–R269 速查行逐字迁至 [`../results/analysis/round-index-r254-r269.md`](../results/analysis/round-index-r254-r269.md)（主索引速查收敛为 R270–R280 共 11 行）；`docs/README.md` 补齐 `progress-log-r267.md` 指针并登记新归档，`README.md`/`README.en.md` 同步 R280 状态与 433 篇报告/447 个探针计数；`audit_docs.py` 全仓 0 断链。

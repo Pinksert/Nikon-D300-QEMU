@@ -1,0 +1,178 @@
+{
+  "round": 282,
+  "pass": 12,
+  "fail": 0,
+  "results": [
+    {
+      "name": "S1：`[0x3F81C]` 直接引用恰 60 处、def-use 60 处、写指令恰 27 站（站点全集与预期一致），其余 45 处无写",
+      "pass": true,
+      "detail": "refs=60 defuse=60 sites=27 unique=27 nowrite=45"
+    },
+    {
+      "name": "S2：27 个写站点分类为 set 2（`0xA8AC8/0xA8B52 borl #2`）、clear 3（`0xA8ADC/0xA8B8C/0xA8F18 bandl #0xD`）、store 1（`0xA6E5E stb` 初始化清零）、preserve 21；无不可解析站点",
+      "pass": true,
+      "detail": "classes={'store': 1, 'preserve': 21, 'set': 2, 'clear': 3} bad=[]"
+    },
+    {
+      "name": "P1：纯函数遍历 27 站点 × 256 初值（6,912 组）：2 个 setter 恒置 bit1=1、3 个 clearer 与 1 个初始化 store 恒清 bit1=0、21 个 preserve 保持 old bit1；反事实 `borl #2`/`bandl #0xD` 各改变 128 个初值，误用 `borl #4`/`bandl #0xE` 均 0 改变，非恒真",
+      "pass": true,
+      "detail": "class_ok=True cf={'borl2': 128, 'bandld': 128, 'borl4': 0, 'bandle': 0}"
+    },
+    {
+      "name": "S3：`0xA8A98` 入口 `0xA8AA8 btstl #2,r9` 测 `[0x3F81C]` bit1，bit1=1 经 `0xA8AAA bne` 早退到 `0xA8B92`（→不写）；bit1=0 时 `0xA8AB0 btstl #8,r0` 测 `[0x3F411]` bit3，0 经 `0xA8AB2 beq` 跳到 `0xA8B90 call 0xA8F10`（其 `0xA8F18` 清 bit1）；bit3=1 时 `0xA8ABA cmp #2` 判 `[0x41832]`，等于 2 经 `0xA8ABC beq` 跳到 `0xA8B2A` 跳过 `0xA8AC8`，否则清 `[0x155]` bit1、`0xA8AC6 st r11,r0` 清 `[0x3F0A4]` 并在 `0xA8AC8 borl #2,r9` 置 bit1；`0xA8AD6 btstl #2,[0x7]` 为 1 时 `0xA8ADC` 先清 bit1；`0xA8B50` 保留 bit1 后 `0xA8B52` 再置 bit1，`0xA8B86 call 0xA7F10` 后 r4 非零由 `0xA8B8C` 清 bit1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S4：上游 `[0x3F411]` 直接引用 57 处、写指令 45 站；bit3 直接位操作置位点仅 `0x826B4/0x83576/0x8380E`（`borl #8`）、清位点仅 `0x82EF0/0x83812`（`bandl #7`），另有 1 处 def-use 过近似 store `0x836D8 stb r9,r0`（到达路径 r9=0x455D7，实际写 `[0x455D7]`，非 0x3F411 写者），其余 39 站保持 bit3",
+      "pass": true,
+      "detail": "refs=57 sites=45 classes={'set': 3, 'preserve': 39, 'clear': 2, 'store': 1} set=['0x826b4', '0x83576', '0x8380e'] clr=['0x82ef0', '0x83812'] store=['0x836d8'] bad=[]"
+    },
+    {
+      "name": "O1：真实 ROM 入口段 `0xA8AA8..0xA8B92` 对 `[0x3F81C]` bit1 × `[0x3F411]` bit3 × `[0x41832]` ∈ {0,2,3,0xFFFF} 共 16 组：bit1=1 早退 `0xA8B92` 不改写；bit1=0 & bit3=0 跳 `0xA8B90`；bit3=1 & u16==2 跳 `0xA8B2A`；仅 bit3=1 & u16!=2 落到 `0xA8AD0` 前置位并清 `[0x3F0A4]`（`[0x155]` 为 emu 低地址 MMIO，静态断言 `0xA8AC2 bandl #0xD` 清 bit1）；0 失配",
+      "pass": true,
+      "detail": "n=16 bad=[]"
+    },
+    {
+      "name": "O2：真实 ROM `0xA8B50 bandh #0xE,r9` + `0xA8B52 borl #2,r9` 对 `[0x3F81C]` 全部 256 初值：清 bit4、置 bit1，其余位保持；0 失配",
+      "pass": true,
+      "detail": "n=256 bad=[]"
+    },
+    {
+      "name": "O3：真实 ROM `0xA8F14..0xA8F22` 对 `[0x3F81C]` 256 初值：`0xA8F18 bandl #0xD` 清 bit1、`0xA8F1A bandh #0xE` 清 bit4，其余位保持；0 失配",
+      "pass": true,
+      "detail": "n=256 bad=[]"
+    },
+    {
+      "name": "O4：真实 ROM `0xA8ADC bandl #0xD,r9` 与 `0xA8B8C bandl #0xD,r9` 两处各对 256 初值清 bit1 并保留其余位（共 512 组）；0 失配",
+      "pass": true,
+      "detail": "n=512 bad=[]"
+    },
+    {
+      "name": "M1：入口门纯函数对 bit1 × bit3 × `[0x41832]` 16 组合给出与真实 ROM 一致的四出口（`0xA8B92`/`0xA8B90`/`0xA8B2A`/`0xA8AD0`）；反例仅 bit3=1 & u16!=2 置位，bit3=0 或 u16=2 或 bit1=1 均不置位，非恒真",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "D1：真实 A+B 桥 D1 中 `[0x3F81C]` bit1 两处置位点 `0xA8AC8/0xA8B52` 均 0 命中；`stw [0x3F81C]` 共 10 行全部 old/new bit1=0、PC 落在静态写者集合∪启动 `0x80518`，含 `0xA6E5E` 初始化 old=new=0 行；桥末态 `phase=spi`、B `mode=2`、`D44B=40000040`、`0x17B15A` 唤醒 1 次",
+      "pass": true,
+      "detail": "counts={'0xa8a98': 0, '0xa8ac8': 0, '0xa8b52': 0} rows=10 pcs={'0x80518': 1, '0xa6e5e': 1, '0xa7f2e': 3, '0xa8016': 3, '0xa8f18': 1, '0xa8f1a': 1} setter=[] bridge={'phase': 'spi', 'b_count': 785, 'spi_xfers_n': 405, 'error': None}"
+    },
+    {
+      "name": "D2：真实 A+B 桥 D2 中 `[0x3F411]` bit3 自然写者 `0x8380E` 命中 98 次，首次把 bit3 从 0 置 1（old 0x13→new 0x1B），其余 376 行保持 bit3；`0x83576/0x83812/0x826B4` 均 0 命中、无 1→0 清位行；`stw [0x3F411]` 共 377 行，PC 落在实际写者∪启动 `0x80518`∪运行期补漏 `0x8270C`（静态 def-use 未收录）；桥末态同 D1",
+      "pass": true,
+      "detail": "counts={'0x83576': 0, '0x8380e': 98, '0x83812': 0} rows=377 sets=1 clr=0 pcs={'0x80518': 1, '0x8270c': 1, '0x82e88': 1, '0x82ed2': 1, '0x837c6': 79, '0x8380e': 98, '0x84c50': 97, '0x84c56': 97, '0x853f4': 1, '0x85428': 1} bridge={'phase': 'spi', 'b_count': 785, 'spi_xfers_n': 405, 'error': None}"
+    }
+  ],
+  "notes": [],
+  "metrics": {
+    "static": {
+      "refs_n": 60,
+      "defuse_n": 60,
+      "sites_n": 27,
+      "nowrite_n": 45,
+      "classes": {
+        "store": 1,
+        "preserve": 21,
+        "set": 2,
+        "clear": 3
+      },
+      "setters": [
+        "0xa8ac8",
+        "0xa8b52"
+      ],
+      "clearers": [
+        "0xa8adc",
+        "0xa8b8c",
+        "0xa8f18"
+      ],
+      "store": [
+        "0xa6e5e"
+      ],
+      "refs_411_n": 57,
+      "sites_411_n": 45,
+      "classes_411": {
+        "set": 3,
+        "preserve": 39,
+        "clear": 2,
+        "store": 1
+      },
+      "oracle_o1_n": 16,
+      "oracle_o1_bad": 0,
+      "oracle_o2_bad": 0,
+      "oracle_o3_bad": 0,
+      "oracle_o4_bad": 0
+    },
+    "dynamic": {
+      "d1": {
+        "counts": {
+          "0xa8a98": 0,
+          "0xa8ac8": 0,
+          "0xa8b52": 0
+        },
+        "stw_n": 10,
+        "stw_pcs": {
+          "0x80518": 1,
+          "0xa6e5e": 1,
+          "0xa7f2e": 3,
+          "0xa8016": 3,
+          "0xa8f18": 1,
+          "0xa8f1a": 1
+        },
+        "bridge": {
+          "phase": "spi",
+          "b_count": 785,
+          "spi_xfers_n": 405,
+          "error": null
+        },
+        "snap_b": {
+          "d44b_4": "40000040",
+          "mode": 2,
+          "t7_state": "0x100004",
+          "done": "0x0"
+        },
+        "b_17b15a_n": 1
+      },
+      "d2": {
+        "counts": {
+          "0x83576": 0,
+          "0x8380e": 98,
+          "0x83812": 0
+        },
+        "stw_n": 377,
+        "stw_pcs": {
+          "0x80518": 1,
+          "0x8270c": 1,
+          "0x82e88": 1,
+          "0x82ed2": 1,
+          "0x837c6": 79,
+          "0x8380e": 98,
+          "0x84c50": 97,
+          "0x84c56": 97,
+          "0x853f4": 1,
+          "0x85428": 1
+        },
+        "bit3_set_rows": 1,
+        "bit3_clr_rows": 0,
+        "bit3_first_set": {
+          "pc": "0x8380e",
+          "old": 19,
+          "new": 27
+        },
+        "bridge": {
+          "phase": "spi",
+          "b_count": 785,
+          "spi_xfers_n": 405,
+          "error": null
+        },
+        "snap_b": {
+          "d44b_4": "40000040",
+          "mode": 2,
+          "t7_state": "0x100004",
+          "done": "0x0"
+        },
+        "b_17b15a_n": 1
+      }
+    }
+  }
+}
