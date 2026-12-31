@@ -42,6 +42,7 @@ import tempfile
 import threading
 import time
 from pathlib import Path
+from fr_src_view import read_source  # Round 265 split-module source view
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -97,7 +98,7 @@ def fbyte_rx_fire(enabled, fcr0, fcr1, fbyte2, fbyte1, cnt):
 
 
 def static_checks():
-    c = open(CSRC, encoding="utf-8").read()
+    c = read_source(CSRC, encoding="utf-8")
     anchors = [
         "int fifo_fbyte;",
         "uint32_t fbyte_fires;",

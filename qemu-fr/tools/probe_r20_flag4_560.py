@@ -44,6 +44,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(REPO, "emu"))
+from fr_src_view import read_source  # Round 265 split-module source view
 
 QEMU = os.environ.get("QEMU") or "<QEMU_BUILD>/qemu-system-fr"
 FWA = os.path.join(REPO, "data", "A3000111.bin")
@@ -260,7 +261,7 @@ def static_analysis(ins):
     check("S6_setflg_sites_ok", not missing, "不符=%s" % missing)
 
     # --- S7 模型侧 MMIO 覆盖普查 ---
-    src = open(MODEL_C, encoding="utf-8", errors="replace").read()
+    src = read_source(MODEL_C, encoding="utf-8", errors="replace")
     region_re = re.compile(
         r"memory_region_add_subregion(?:_overlap)?\([^,]+,\s*(0x[0-9a-fA-F]+)")
     bases = sorted(set(int(m, 16) for m in region_re.findall(src)))

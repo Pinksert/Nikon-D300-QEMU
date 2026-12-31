@@ -42,6 +42,7 @@ import tempfile
 import threading
 import time
 from pathlib import Path
+from fr_src_view import read_source  # Round 265 split-module source view
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -175,7 +176,7 @@ def static_checks():
 
     # 源码检查：D300_A_UART3_TX_ANY_RX 默认关闭开关已落地
     nikon_c = Path(REPO) / "qemu-fr" / "hw" / "fr" / "nikon_d300.c"
-    src = nikon_c.read_text(encoding="utf-8", errors="ignore")
+    src = read_source(nikon_c, encoding="utf-8", errors="ignore")
     rep.check("静态:nikon_d300.c 含默认关开关 D300_A_UART3_TX_ANY_RX",
               'd300_env_on("D300_A_UART3_TX_ANY_RX")' in src and "u->tx_any_rx || rx == 0x00u" in src,
               str(nikon_c))

@@ -29,6 +29,7 @@ import tempfile
 import threading
 import time
 from pathlib import Path
+from fr_src_view import read_source  # Round 265 split-module source view
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -82,7 +83,7 @@ def expected_frame_ns(bps):
 
 
 def static_checks():
-    c = open(CSRC, encoding="utf-8").read()
+    c = read_source(CSRC, encoding="utf-8")
     anchors = [
         'd300_env_on("D300_A_UART_BGR_TIMING")',
         'getenv("D300_A_UART_CLK_HZ")',

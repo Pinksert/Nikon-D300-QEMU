@@ -34,6 +34,7 @@ import tempfile
 import threading
 import time
 from pathlib import Path
+from fr_src_view import read_source  # Round 265 split-module source view
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -418,7 +419,7 @@ def static_checks():
     miss_c = [s for s in anchors_c if s not in c]
     rep.check("静态:d300_uart_txfifo_bind.c 一手手册锚点与纯函数齐全",
               not miss_c, miss_c)
-    n = open(NIKONC, encoding="utf-8").read()
+    n = read_source(NIKONC, encoding="utf-8")
     anchors_n = [
         '#include "d300_uart_txfifo_bind.h"',
         'u->txfifo_bind = d300_env_on("D300_A_UART_TXFIFO_BIND")',

@@ -31,6 +31,7 @@ import probe_r154_d582_vec1d_g6_writer2 as p154  # noqa: E402
 import probe_r155_task4_fe01_flag7_2000_blocker as p155  # noqa: E402
 import probe_r184_writer1_gate_bit1_44c90_audit as p184  # noqa: E402
 from d300_ab_bridge import SpiDuplexBridge  # noqa: E402
+from fr_src_view import read_source  # Round 265 split-module source view
 
 FW = REPO / "data" / "A3000111.bin"
 NIKON = REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c"
@@ -142,7 +143,7 @@ def _run(label, tick48=True, runtime=RUNTIME, boot_knobs=True):
 def main():
     rep = Reporter()
     fw = FW.read_bytes()
-    nikon = NIKON.read_text(encoding="utf-8")
+    nikon = read_source(NIKON, encoding="utf-8")
     callers = _callers(fw, 0xAF372)
 
     rep.check("静态 S1：D300_B_TICK48 独立于 D300_CF/D300_TIMER_TICK；"

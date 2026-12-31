@@ -37,6 +37,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from fr_src_view import read_source  # Round 265 split-module source view
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -187,7 +188,7 @@ def static_checks():
               "void d300_add_tbr(MachineState *machine);" in open(TBRH, encoding="utf-8").read())
     ro = open(FROPS, encoding="utf-8").read()
     ch = open(CPUH, encoding="utf-8").read()
-    he = open(HELPERC, encoding="utf-8").read()
+    he = read_source(HELPERC, encoding="utf-8")
     rep.check("静态:fr_ops.h 默认关取址钩子接线",
               "if (fr_vec_addr_cb != NULL)" in ro
               and "fr_vec_addr_cb(env->tbr, vec & 0xFFu, fr_vec_addr_opaque)" in ro
@@ -197,7 +198,7 @@ def static_checks():
               and "void fr_set_vec_addr_hook(" in ch
               and "fr_vec_addr_fn fr_vec_addr_cb;" in he
               and "void fr_set_vec_addr_hook(fr_vec_addr_fn fn, void *opaque)" in he)
-    n = open(NIKONC, encoding="utf-8").read()
+    n = read_source(NIKONC, encoding="utf-8")
     rep.check("静态:nikon_d300.c A/B 两侧默认关 D300_TBR_VEC 接线",
               n.count('if (d300_env_on("D300_TBR_VEC"))') == 2
               and n.count("d300_add_tbr(machine)") == 2)

@@ -36,6 +36,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from fr_src_view import read_source  # Round 265 split-module source view
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -151,7 +152,7 @@ def static_checks():
               and "#define D300_ICR_SIZE 0x40" in h)
     rep.static["anchors_checked"] = len(anchors)
 
-    n = open(NIKONC, encoding="utf-8").read()
+    n = read_source(NIKONC, encoding="utf-8")
     rep.check("静态:nikon_d300.c 默认关 D300_ICR 接线",
               'd300_env_on("D300_ICR")' in n and "d300_add_icr(machine)" in n)
     m = open(MESON, encoding="utf-8").read()

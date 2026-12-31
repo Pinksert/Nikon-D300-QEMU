@@ -30,6 +30,7 @@ import tempfile
 import threading
 import time
 from pathlib import Path
+from fr_src_view import read_source  # Round 265 split-module source view
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -337,7 +338,7 @@ def parse_timeline(lines):
 def static_checks():
     h = open(FRIIH, encoding="utf-8").read()
     c = open(FRIIC, encoding="utf-8").read()
-    n = open(NIKONC, encoding="utf-8").read()
+    n = read_source(NIKONC, encoding="utf-8")
     anchors_h = [
         "typedef struct D300UartFriiTimeline",
         "void d300_uart_frii_tl_init(D300UartFriiTimeline *tl,",

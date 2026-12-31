@@ -27,6 +27,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "emu"))
 sys.path.insert(0, str(REPO / "qemu-fr" / "tools"))
+from fr_src_view import read_source  # Round 265 split-module source view
 
 import fr_dis  # noqa: E402
 import probe_r209_b1_bit6_external_latch_audit as p209  # noqa: E402
@@ -277,7 +278,7 @@ class Reporter:
 def main():
     rep = Reporter()
     idx, order = p209._decode()
-    nita_src = NITA.read_text(encoding="utf-8", errors="replace")
+    nita_src = read_source(NITA, encoding="utf-8", errors="replace")
     insns_src = INSNS_C.read_text(encoding="utf-8", errors="replace")
     s0 = nita_src.index("/* ---- R208: A-side FRT")
     s1 = nita_src.index("/* ----", s0 + 20)

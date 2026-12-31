@@ -38,6 +38,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+from fr_src_view import read_source  # Round 265 split-module source view
 
 try:
     import probe_ac50_vec25 as pv
@@ -461,7 +462,7 @@ def main():
     check("P0 固件版本串 = Ver.1.12", version == b"Ver.1.12 ", repr(version))
 
     model_text = MODEL_SRC.read_text(encoding="utf-8", errors="replace")
-    machine_text = MODEL_MACHINE.read_text(encoding="utf-8", errors="replace")
+    machine_text = read_source(MODEL_MACHINE, encoding="utf-8", errors="replace")
     bases = ["0x400B0000", "0x400F0000", "0x401F0000"]
     check("P1 模型源码含三块 aux 基址",
           all(b in model_text for b in bases),

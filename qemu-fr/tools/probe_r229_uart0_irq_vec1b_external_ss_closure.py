@@ -47,8 +47,9 @@ import probe_r155_task4_fe01_flag7_2000_blocker as p155  # noqa: E402
 import probe_r208_frtbe_ser560_chain as p208  # noqa: E402
 import probe_r209_b1_bit6_external_latch_audit as p209  # noqa: E402
 from d300_ab_bridge import SpiDuplexBridge  # noqa: E402
+from fr_src_view import read_source  # Round 265 split-module source view
 
-C = (REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c").read_text(encoding="utf-8")
+C = read_source((REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c"), encoding="utf-8")
 FW = REPO / "data" / "A3000111.bin"
 BASE = 0x80000
 ART = REPO / "results" / "analysis" / "artifacts" / "r229_uart0_irq_vec1b_external_ss_closure"

@@ -44,6 +44,7 @@ REPO = HERE.parents[1]
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(REPO / "emu"))
+from fr_src_view import read_source  # Round 265 split-module source view
 from fr_emu import TABLE, sx  # noqa: E402
 
 import probe_natural_fat32 as pnf  # noqa: E402
@@ -446,7 +447,7 @@ def static_checks():
           v38_cmp3_call == 0x172BEA, "target=0x%06X" % (v38_cmp3_call or 0))
 
     # S6. 观测窗口旋钮存在性探测（D300_B_STAT6500）
-    c_text = (REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c").read_text(errors="replace")
+    c_text = read_source((REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c"), errors="replace")
     knob_src = "D300_B_STAT6500" in c_text
     bin_blob = b""
     qemu = find_qemu()

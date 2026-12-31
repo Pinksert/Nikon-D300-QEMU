@@ -36,6 +36,7 @@ import probe_r147_flag9_1000_cmd05_g4_81700 as p147
 import probe_r154_d582_vec1d_g6_writer2 as p154
 import probe_r155_task4_fe01_flag7_2000_blocker as p155
 from d300_ab_bridge import SpiDuplexBridge
+from fr_src_view import read_source  # Round 265 split-module source view
 
 RUNTIME = 90.0
 ART = REPO / "results/analysis/artifacts/r163_task6_case1_vec25_vec11_wake_sources"
@@ -215,7 +216,7 @@ def static_checks(rep, out):
 
     # S6: default A-side IRQ vectors have no 0x11/0x25
     bridge_src = (REPO / "qemu-fr/tools/d300_ab_bridge.py").read_text(errors="replace")
-    c_src = (REPO / "qemu-fr/hw/fr/nikon_d300.c").read_text(errors="replace")
+    c_src = read_source((REPO / "qemu-fr/hw/fr/nikon_d300.c"), errors="replace")
     defaults = {
         "tick": 'D300_TIMER_VEC="0x2B"' in bridge_src,
         "tick2": 'D300_TIMER2_VEC="0x13"' in bridge_src,

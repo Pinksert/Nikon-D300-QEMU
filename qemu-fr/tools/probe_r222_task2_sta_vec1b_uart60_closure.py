@@ -46,6 +46,7 @@ import probe_r155_task4_fe01_flag7_2000_blocker as p155  # noqa: E402
 import probe_r208_frtbe_ser560_chain as p208  # noqa: E402
 import probe_r209_b1_bit6_external_latch_audit as p209  # noqa: E402
 from d300_ab_bridge import SpiDuplexBridge  # noqa: E402
+from fr_src_view import read_source  # Round 265 split-module source view
 
 FW = REPO / "data" / "A3000111.bin"
 BASE = 0x80000
@@ -196,7 +197,7 @@ def static_checks(rep, out):
     es = [word(TBL_BASE + IDX_ES * 12 + 4 * k) for k in range(3)]
     ss = [word(TBL_BASE + IDX_SS * 12 + 4 * k) for k in range(3)]
     bridge = (REPO / "qemu-fr" / "tools" / "d300_ab_bridge.py").read_text(encoding="utf-8")
-    csrc = (REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c").read_text(encoding="utf-8")
+    csrc = read_source((REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c"), encoding="utf-8")
 
     out["static"] = {"sta_sites": [hex(x) for x in sites], "refs": refs,
                      "vec1b": hex(vec1b), "slot_refs": slot_refs,

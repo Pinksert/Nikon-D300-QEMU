@@ -40,6 +40,7 @@ if HERE not in sys.path:
 from d300_ab_bridge import SpiDuplexBridge  # noqa: E402
 
 sys.path.insert(0, os.path.join(REPO, "emu"))
+from fr_src_view import read_source  # Round 265 split-module source view
 from fr_emu import TABLE  # noqa: E402
 
 QEMU = os.environ.get("QEMU", shutil.which("qemu-system-fr")
@@ -114,7 +115,7 @@ def set_bit_model(bitmap, base, idx):
 def static_checks(rep):
     d = open(FWA, "rb").read()
     wc = open(WATCH_C, encoding="utf-8").read()
-    nc = open(NIKON_C, encoding="utf-8").read()
+    nc = read_source(NIKON_C, encoding="utf-8")
 
     # S1：watch.c 读穿透实现 + 仅 D300_WATCH 非空才建窗（默认路径不变）
     tokens = [

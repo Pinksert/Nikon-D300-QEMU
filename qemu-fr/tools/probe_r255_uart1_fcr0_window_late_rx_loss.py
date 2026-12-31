@@ -47,6 +47,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = Path(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(REPO, "emu"))
 sys.path.insert(0, HERE)
+from fr_src_view import read_source  # Round 265 split-module source view
 
 import fr_dis  # noqa: E402
 import fr_emu  # noqa: E402
@@ -307,7 +308,7 @@ def static_checks():
     )
 
     # S3: QEMU 模型与桥接源码核验（仅读仓库内相对路径文件）
-    nc = NIKON_C.read_text(encoding="utf-8")
+    nc = read_source(NIKON_C, encoding="utf-8")
     brs = BRIDGE_PY.read_text(encoding="utf-8")
     ic = INSNS_C.read_text(encoding="utf-8")
     body_fb = _c_func_body(nc, "static bool d300_a_uart_fbyte_rx_fire(")

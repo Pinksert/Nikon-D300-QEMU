@@ -31,6 +31,7 @@ import probe_r147_flag9_1000_cmd05_g4_81700 as p147
 import probe_r154_d582_vec1d_g6_writer2 as p154
 import probe_r155_task4_fe01_flag7_2000_blocker as p155
 from d300_ab_bridge import SpiDuplexBridge
+from fr_src_view import read_source  # Round 265 split-module source view
 
 RUNTIME = 90.0
 LATE = 15
@@ -338,7 +339,7 @@ def static_checks(rep, out):
               s4)
     out["s4_task1_post_wait"] = {"ok": bool(s4)}
 
-    ntxt = NIKON_SRC.read_text(encoding="utf-8", errors="replace")
+    ntxt = read_source(NIKON_SRC, encoding="utf-8", errors="replace")
     s5 = ('uart1->rx_vec = 0x23u;' in ntxt and 'd300_env_on("D300_A_UART1_IRQ")' in ntxt
           and 'u->regs[0x0f] & 0x01u' in ntxt
           and 'u->regs[0x0c] > 0 ? u->regs[0x0c] : 1' in ntxt

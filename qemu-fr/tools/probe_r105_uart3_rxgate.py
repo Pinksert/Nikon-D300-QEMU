@@ -39,6 +39,7 @@ from pathlib import Path
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
+from fr_src_view import read_source  # Round 265 split-module source view
 import d300_ab_bridge  # noqa: E402
 
 QEMU = os.environ.get("QEMU", str(Path.home() / "qemu" / "build-fr" / "qemu-system-fr"))
@@ -229,7 +230,7 @@ def run_bridge(label, watch_a):
 def static_checks(rep):
     h = open(RXGATEH, encoding="utf-8").read()
     c = open(RXGATEC, encoding="utf-8").read()
-    n = open(NIKONC, encoding="utf-8").read()
+    n = read_source(NIKONC, encoding="utf-8")
     m = open(MESON, encoding="utf-8").read()
     d = open(DEVENV, encoding="utf-8").read()
     de = open(DEVENV_EN, encoding="utf-8").read()

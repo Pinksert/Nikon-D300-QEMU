@@ -43,6 +43,7 @@ import probe_r155_task4_fe01_flag7_2000_blocker as p155  # noqa: E402
 import probe_r208_frtbe_ser560_chain as p208  # noqa: E402
 import probe_r209_b1_bit6_external_latch_audit as p209  # noqa: E402
 from d300_ab_bridge import SpiDuplexBridge  # noqa: E402
+from fr_src_view import read_source  # Round 265 split-module source view
 
 FW = REPO / "data" / "A3000111.bin"
 BASE = 0x80000
@@ -151,7 +152,7 @@ def _run(label, runtime, rlt50_on=True):
 def static_checks(rep, out):
     print("== 静态：桥接器默认 RLT50 模型 ↔ A vec 0x19 唯一入口 ==", flush=True)
     bridge = (REPO / "qemu-fr" / "tools" / "d300_ab_bridge.py").read_text(encoding="utf-8")
-    cmake = (REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c").read_text(encoding="utf-8")
+    cmake = read_source((REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c"), encoding="utf-8")
     data = FW.read_bytes()
     vec19 = int.from_bytes(data[0xFFF98 - BASE:0xFFF9C - BASE], "big")
     vec_hits = []

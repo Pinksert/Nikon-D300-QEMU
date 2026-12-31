@@ -22,6 +22,7 @@ import probe_r124_cmd05_payload_chain as p124
 import probe_r147_flag9_1000_cmd05_g4_81700 as p147
 import probe_r129_step_state_machine as p129
 from d300_ab_bridge import SpiDuplexBridge
+from fr_src_view import read_source  # Round 265 split-module source view
 
 QEMU = p147.QEMU
 FWA = p147.FWA
@@ -107,7 +108,7 @@ def _one(label, pc, mode):
 
 
 def static_checks(rep, out):
-    src = SRC.read_text(errors="replace")
+    src = read_source(SRC, errors="replace")
     bridge = BRIDGE_SRC.read_text(errors="replace")
     s1 = all(s in src for s in (
         'D300_A_D582',

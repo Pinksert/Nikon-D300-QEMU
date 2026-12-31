@@ -37,6 +37,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "emu"))
 sys.path.insert(0, str(REPO / "qemu-fr" / "tools"))
+from fr_src_view import read_source  # Round 265 split-module source view
 
 import fr_dis  # noqa: E402
 import probe_r209_b1_bit6_external_latch_audit as p209  # noqa: E402
@@ -52,7 +53,7 @@ ART_DIR = REPO / "results" / "analysis" / "artifacts" / SLUG
 JSON_PATH = ART_DIR / f"{SLUG}.json"
 MD_PATH = REPO / "results" / "analysis" / f"{SLUG}.md"
 BRIDGE_PY = (REPO / "qemu-fr" / "tools" / "d300_ab_bridge.py").read_text(encoding="utf-8")
-C_UART = (REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c").read_text(encoding="utf-8")
+C_UART = read_source((REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c"), encoding="utf-8")
 
 # QEMU target/fr/insns-impl.c 真实位操作与移位公式
 def bandl_mask(u4: int) -> int:

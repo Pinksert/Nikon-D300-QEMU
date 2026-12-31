@@ -46,6 +46,7 @@ import probe_r208_frtbe_ser560_chain as p208  # noqa: E402
 import probe_r209_b1_bit6_external_latch_audit as p209  # noqa: E402
 import probe_r219_flag1_4000_writer_closure_and_af6b6_erratum as p219  # noqa: E402
 from d300_ab_bridge import SpiDuplexBridge  # noqa: E402
+from fr_src_view import read_source  # Round 265 split-module source view
 
 FW = REPO / "data" / "A3000111.bin"
 BASE = 0x80000
@@ -222,7 +223,7 @@ def static_checks(rep, out):
     pos_upd = bridge_src.find("env_a.update(self.watch_a)")
     pos_run = bridge_src.find("class SpiDuplexBridge")
 
-    nik_c = NIKON_C.read_text(encoding="utf-8")
+    nik_c = read_source(NIKON_C, encoding="utf-8")
     ops_h = FR_OPS_H.read_text(encoding="utf-8")
 
     out["static"] = {

@@ -37,6 +37,7 @@ import probe_r154_d582_vec1d_g6_writer2 as p154  # noqa: E402
 import probe_r155_task4_fe01_flag7_2000_blocker as p155  # noqa: E402
 import probe_r208_frtbe_ser560_chain as p208  # noqa: E402
 from d300_ab_bridge import SpiDuplexBridge  # noqa: E402
+from fr_src_view import read_source  # Round 265 split-module source view
 
 FW = REPO / "data" / "A3000111.bin"
 BASE = 0x80000
@@ -272,7 +273,7 @@ def static_checks(rep, out):
               and "0xa67e4" in writes and "0x8ec2a" in writes and "0x8ecec" in writes,
               out["static"]["slot_track"])
 
-    nikon = (REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c").read_text(encoding="utf-8")
+    nikon = read_source((REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c"), encoding="utf-8")
     rep.check("静态 S4：QEMU `D300_A_UART1_IRQ=1` 模型契约 `rx_vec=0x23`、"
               "需 `(regs[0x0f]&1)` 且 `cnt>=max(regs[0x0c],1)`；"
               "纯函数真值表非恒真（`fcr0=0x0F,cnt=1` 触发，`fcr0=0x0E` 不触发）",

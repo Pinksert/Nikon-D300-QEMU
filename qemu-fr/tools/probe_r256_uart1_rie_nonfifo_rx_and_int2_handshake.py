@@ -59,6 +59,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = Path(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(REPO, "emu"))
 sys.path.insert(0, HERE)
+from fr_src_view import read_source  # Round 265 split-module source view
 
 import fr_dis  # noqa: E402
 import fr_emu  # noqa: E402
@@ -322,7 +323,7 @@ def static_checks():
     )
 
     # S4: 模型源码锚点与默认关契约 + 双语 env 登记
-    nc = NIKON_C.read_text(encoding="utf-8")
+    nc = read_source(NIKON_C, encoding="utf-8")
     sc = SCR_C.read_text(encoding="utf-8")
     ex = EXT_C.read_text(encoding="utf-8")
     zh = ENV_ZH.read_text(encoding="utf-8")

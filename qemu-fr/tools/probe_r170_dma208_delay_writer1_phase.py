@@ -31,6 +31,7 @@ import probe_r147_flag9_1000_cmd05_g4_81700 as p147
 import probe_r154_d582_vec1d_g6_writer2 as p154
 import probe_r155_task4_fe01_flag7_2000_blocker as p155
 from d300_ab_bridge import SpiDuplexBridge
+from fr_src_view import read_source  # Round 265 split-module source view
 
 SRC = REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c"
 BRIDGE = REPO / "qemu-fr" / "tools" / "d300_ab_bridge.py"
@@ -78,7 +79,7 @@ def _insn(sites, pc, mnem, **want):
 
 
 def static_checks(rep):
-    src = SRC.read_text(encoding="utf-8", errors="replace")
+    src = read_source(SRC, encoding="utf-8", errors="replace")
     bridge = BRIDGE.read_text(encoding="utf-8", errors="replace")
     sites = _decode()
 

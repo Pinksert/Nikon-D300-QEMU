@@ -35,6 +35,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "emu"))
 sys.path.insert(0, str(REPO / "qemu-fr" / "tools"))
+from fr_src_view import read_source  # Round 265 split-module source view
 
 import fr_dis  # noqa: E402
 import probe_r209_b1_bit6_external_latch_audit as p209  # noqa: E402
@@ -274,7 +275,7 @@ def main():
               and 'c.sendall(b"\\x55\\x57")' in bridge_src
               and 'self.a_uart1_late_start_s + i * self.a_uart1_late_period_s' in bridge_src
               and 'D300_A_UART1_SOCK=u1' in bridge_src and 'D300_A_UART1_IRQ="1"' in bridge_src
-              and 'uart1->rx_vec = 0x23u;' in (REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c").read_text(encoding="utf-8"),
+              and 'uart1->rx_vec = 0x23u;' in read_source((REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c"), encoding="utf-8"),
               {})
 
     # Dynamic runs (7 x 40 s)

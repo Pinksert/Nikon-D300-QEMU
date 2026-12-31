@@ -39,6 +39,7 @@ import probe_r147_flag9_1000_cmd05_g4_81700 as p147  # noqa: E402
 import probe_r154_d582_vec1d_g6_writer2 as p154  # noqa: E402
 import probe_r155_task4_fe01_flag7_2000_blocker as p155  # noqa: E402
 from d300_ab_bridge import SpiDuplexBridge  # noqa: E402
+from fr_src_view import read_source  # Round 265 split-module source view
 
 FWB = REPO / "data" / "B3000111.bin"
 NIKON_C = REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c"
@@ -106,7 +107,7 @@ def static_checks(rep):
               "（纠正 R180“无 MMIO 应答”表述），随后 call 0x040A44",
               ok_isr, "ISR 0x1A 应答序列解码不符")
 
-    c = NIKON_C.read_text(encoding="utf-8")
+    c = read_source(NIKON_C, encoding="utf-8")
     ok_c = (
         'd300_env_on("D300_B_TICK48")' in c
         and "qemu_register_reset(d300_b_tick48_reset, s);" in c

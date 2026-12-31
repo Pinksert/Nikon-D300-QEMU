@@ -38,6 +38,7 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "emu"))
+from fr_src_view import read_source  # Round 265 split-module source view
 from fr_emu import TABLE
 
 QEMU = os.environ.get("QEMU") or "<QEMU_BUILD>/qemu-system-fr"
@@ -261,8 +262,7 @@ def static_analysis():
           8 not in low_set_u4, "low_set_u4=%s high_set_u4=%s" % (low_set_u4, high_set_u4))
 
     # S14 模型侧普查：A 侧 nikon_d300.c 没有请求 vec 0x11 / 0x25 的器件
-    model = open(os.path.join(REPO, "qemu-fr", "hw", "fr", "nikon_d300.c"),
-                 encoding="utf-8", errors="replace").read()
+    model = read_source(os.path.join(REPO, "qemu-fr", "hw", "fr", "nikon_d300.c"), encoding="utf-8", errors="replace")
     req11 = [ln for ln in model.splitlines() if "request_irq" in ln and "0x11" in ln]
     req25 = [ln for ln in model.splitlines() if "request_irq" in ln and "0x25" in ln]
     check("S14 模型 A 侧无 fr_request_irq(vec=0x11) 器件", req11 == [], "hits=%d" % len(req11))

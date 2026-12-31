@@ -54,6 +54,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "emu"))
 sys.path.insert(0, str(REPO / "qemu-fr" / "tools"))
+from fr_src_view import read_source  # Round 265 split-module source view
 
 import fr_dis  # noqa: E402
 import probe_r124_cmd05_payload_chain as p124  # noqa: E402
@@ -67,7 +68,7 @@ from d300_ab_bridge import SpiDuplexBridge  # noqa: E402
 fr_dis.ANNOTATE = True
 BASE = 0x80000
 DATA = (REPO / "data" / "A3000111.bin").read_bytes()
-NIKON_C = (REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c").read_text(encoding="utf-8", errors="replace")
+NIKON_C = read_source((REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c"), encoding="utf-8", errors="replace")
 
 OUT_DIR = REPO / "results" / "analysis" / "artifacts" / "r249_acafe_recovery_port06_gate_and_timer_slot_preemption"
 OUT_JSON = OUT_DIR / "r249_acafe_recovery_port06_gate_and_timer_slot_preemption.json"

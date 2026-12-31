@@ -38,6 +38,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from fr_src_view import read_source  # Round 265 split-module source view
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -403,7 +404,7 @@ def static_checks():
     miss = [s for s in anchors_c if s not in c]
     rep.check("静态:d300_uart_wavetiming.c 一手锚点与纯函数/8 样例自检齐全",
               not miss, miss)
-    n = open(NIKONC, encoding="utf-8").read()
+    n = read_source(NIKONC, encoding="utf-8")
     anchors_n = [
         '#include "d300_uart_wavetiming.h"',
         'u->wave_timing = d300_env_on("D300_A_UART_WAVE_TIMING");',

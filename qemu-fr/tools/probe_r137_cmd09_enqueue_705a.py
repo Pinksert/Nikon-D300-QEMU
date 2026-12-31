@@ -63,6 +63,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(REPO, "emu"))
+from fr_src_view import read_source  # Round 265 split-module source view
 
 import fr_dis  # noqa: E402
 import probe_r124_cmd05_payload_chain as p124  # noqa: E402
@@ -168,7 +169,7 @@ def static_checks(rep, st, fw, sites):
     idx = {s[0]: i for i, s in enumerate(sites)}
 
     # S0 基址与符号
-    csrc = (Path(REPO) / "qemu-fr" / "hw" / "fr" / "nikon_d300.c").read_text(encoding="utf-8", errors="ignore")
+    csrc = read_source((Path(REPO) / "qemu-fr" / "hw" / "fr" / "nikon_d300.c"), encoding="utf-8", errors="ignore")
     has_base = bool(re.search(r"#define\s+D300B_ROM_BASE\s+0x00040000\b", csrc))
     has_size = bool(re.search(r"#define\s+D300B_ROM_SIZE\s+0x00700000\b", csrc))
     st["base"] = {

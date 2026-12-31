@@ -26,6 +26,8 @@ import subprocess
 import sys
 import tempfile
 
+from fr_src_view import read_source  # Round 265 split-module source view
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 HWFR = os.path.join(ROOT, "hw", "fr")
@@ -46,8 +48,8 @@ def run(cmd, **kw):
 
 
 def read(path):
-    with open(path, encoding="utf-8") as f:
-        return f.read()
+    # helper.c / nikon_d300.c 已拆分为多模块（Round 265）：读取组合源码视图
+    return read_source(path, encoding="utf-8")
 
 
 def fail(msg):

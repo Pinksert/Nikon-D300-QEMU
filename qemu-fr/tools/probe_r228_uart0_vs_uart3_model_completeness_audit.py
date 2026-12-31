@@ -44,8 +44,9 @@ import probe_r147_flag9_1000_cmd05_g4_81700 as p147  # noqa: E402
 import probe_r154_d582_vec1d_g6_writer2 as p154  # noqa: E402
 import probe_r208_frtbe_ser560_chain as p208  # noqa: E402
 from d300_ab_bridge import SpiDuplexBridge  # noqa: E402
+from fr_src_view import read_source  # Round 265 split-module source view
 
-C = (REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c").read_text(encoding="utf-8")
+C = read_source((REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c"), encoding="utf-8")
 FW = REPO / "data" / "A3000111.bin"
 BASE = 0x80000
 ART = REPO / "results" / "analysis" / "artifacts" / "r228_uart0_vs_uart3_model_completeness_audit"

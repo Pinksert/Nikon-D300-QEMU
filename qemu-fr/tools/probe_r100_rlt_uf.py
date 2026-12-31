@@ -30,6 +30,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from fr_src_view import read_source  # Round 265 split-module source view
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -175,7 +176,7 @@ def parse_rows(txt):
 def static_checks(rep):
     c = open(UF_C, encoding="utf-8").read()
     h = open(UF_H, encoding="utf-8").read()
-    n = open(NIKONC, encoding="utf-8").read()
+    n = read_source(NIKONC, encoding="utf-8")
     m = open(MESON, encoding="utf-8").read()
     de = open(DEVENV, encoding="utf-8").read()
     de_en = open(DEVENV_EN, encoding="utf-8").read()

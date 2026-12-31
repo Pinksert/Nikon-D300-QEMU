@@ -30,6 +30,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from fr_src_view import read_source  # Round 265 split-module source view
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -134,7 +135,7 @@ def run_case(env_extra, wait_s=3.0):
 def static_checks(rep):
     c = open(CSR_C, encoding="utf-8").read()
     h = open(CSR_H, encoding="utf-8").read()
-    n = open(NIKONC, encoding="utf-8").read()
+    n = read_source(NIKONC, encoding="utf-8")
     m = open(MESON, encoding="utf-8").read()
     de = open(DEVENV, encoding="utf-8").read()
     de_en = open(DEVENV_EN, encoding="utf-8").read()

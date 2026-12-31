@@ -31,6 +31,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from fr_src_view import read_source  # Round 265 split-module source view
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -254,7 +255,7 @@ def static_checks():
     rep.check("静态:d300_uart_smr.c 一手 Table 24-6 锚点与 6 纯函数齐全", not miss, miss)
     rep.check("静态:d300_uart_smr.h 函数声明齐全",
               all(k in h for k in ("d300_uart_smr_msb_first", "d300_uart_smr_selftest")))
-    n = open(NIKONC, encoding="utf-8").read()
+    n = read_source(NIKONC, encoding="utf-8")
     anchors_n = [
         'u->smr_mode = d300_env_on("D300_A_UART_SMR_MODE");',
         "SMR-MODE smr=0x%02x",

@@ -33,6 +33,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from fr_src_view import read_source  # Round 265 split-module source view
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -249,7 +250,7 @@ def static_checks():
     rep.check("静态:d300_uart_fcr.h 函数声明齐全",
               all(k in h for k in ("d300_uart_fcr_rx_enabled",
                                    "d300_uart_fcr_selftest")))
-    n = open(NIKONC, encoding="utf-8").read()
+    n = read_source(NIKONC, encoding="utf-8")
     anchors_n = [
         'u->fcr_ctrl = d300_env_on("D300_A_UART_FCR_CTRL");',
         "d300_uart_fcr_rx_enabled(b, fcr1)",

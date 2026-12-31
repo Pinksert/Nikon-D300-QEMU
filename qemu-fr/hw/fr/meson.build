@@ -1,6 +1,12 @@
 fr_ss = ss.source_set()
 fr_ss.add(when: 'CONFIG_FR_D300', if_true: files(
     'nikon_d300.c',
+    'd300_a_uart.c',
+    'd300_a_frt_be.c',
+    'd300_a_misc_devs.c',
+    'd300_a_rlt50.c',
+    'd300_b_tick48.c',
+    'd300_clk_misc.c',
     'd300_ui.c',
     'd300_ser50.c',
     'd300_watch.c',

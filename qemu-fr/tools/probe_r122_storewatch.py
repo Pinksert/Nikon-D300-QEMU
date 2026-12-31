@@ -51,6 +51,7 @@ if HERE not in sys.path:
 from d300_ab_bridge import SpiDuplexBridge  # noqa: E402
 
 sys.path.insert(0, os.path.join(REPO, "emu"))
+from fr_src_view import read_source  # Round 265 split-module source view
 from fr_emu import TABLE  # noqa: E402
 
 QEMU = os.environ.get("QEMU", shutil.which("qemu-system-fr")
@@ -126,7 +127,7 @@ def sx(v, bits):
 def static_checks(rep):
     d = open(FWA, "rb").read()
     insn = open(INSN_C, encoding="utf-8").read()
-    helper = open(HELPER_C, encoding="utf-8").read()
+    helper = read_source(HELPER_C, encoding="utf-8")
     hh = open(HELPER_H, encoding="utf-8").read()
     cpu_c = open(CPU_C, encoding="utf-8").read()
     cpu_h = open(CPU_H, encoding="utf-8").read()

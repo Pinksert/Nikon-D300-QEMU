@@ -34,6 +34,7 @@ except ImportError:
     sys.modules["PIL"] = _pil
 
 sys.path.insert(0, HERE)
+from fr_src_view import read_source  # Round 265 split-module source view
 import d300_view  # noqa: E402
 
 
@@ -462,7 +463,7 @@ def test_sources_wired():
                   "fetch('/ui'"):
         assert token in console, "d300_console.html 缺少 %s" % token
     base = os.path.join(ROOT, "qemu-fr", "target", "fr")
-    helper_c = open(os.path.join(base, "helper.c"), "r", encoding="utf-8").read()
+    helper_c = read_source(os.path.join(base, "helper.c"), encoding="utf-8")
     for token in ("HELPER(fr_live_cmd)", "FR_LIVE_CMD_MAX",
                   "memory_region_is_ram", "address_space_write"):
         assert token in helper_c, "helper.c 缺少 %s" % token

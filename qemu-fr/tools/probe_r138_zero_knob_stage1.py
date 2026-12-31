@@ -48,6 +48,7 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 from d300_ab_bridge import SpiDuplexBridge  # noqa: E402
+from fr_src_view import read_source  # Round 265 split-module source view
 
 QEMU = os.environ.get("QEMU", shutil.which("qemu-system-fr")
                       or str(Path.home() / "qemu" / "build-fr" / "qemu-system-fr"))
@@ -126,7 +127,7 @@ def payload5_operand_to_pc(operand_addr):
 # ---------------- 静态 ----------------
 
 def static_checks(rep, out, fw):
-    nc = Path(NIKON_C).read_text(encoding="utf-8")
+    nc = read_source(Path(NIKON_C), encoding="utf-8")
     ct = Path(CTR5C_C).read_text(encoding="utf-8")
     zh = Path(ENV_MD).read_text(encoding="utf-8")
     en = Path(ENV_EN).read_text(encoding="utf-8")

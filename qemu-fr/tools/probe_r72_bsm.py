@@ -34,6 +34,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from fr_src_view import read_source  # Round 265 split-module source view
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -146,7 +147,7 @@ def static_checks():
     rep.check("静态:d300_disp.c BSM 纯函数/寄存器/自检锚点齐全", not miss, miss)
     rep.static["anchors_checked"] = len(anchors)
 
-    n = open(NIKONC, encoding="utf-8").read()
+    n = read_source(NIKONC, encoding="utf-8")
     rep.check("静态:nikon_d300.c 默认关 D300_A_BSM 接线且 DISPATCH 独立门控",
               'd300_env_on("D300_A_BSM")' in n
               and 'd300_add_bsm(machine);' in n

@@ -40,6 +40,7 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "emu"))
+from fr_src_view import read_source  # Round 265 split-module source view
 from fr_emu import TABLE
 _D300_WORK = os.environ.get("D300_WORK", os.path.join(os.path.expanduser("~"), "d300work"))
 
@@ -198,7 +199,7 @@ def static_analysis():
           b11_25 == 0x042AD2, "0x%06X" % b11_25)
 
     # S7 模型侧普查：nikon_d300.c 无请求 vec 0x11/0x25 的器件
-    model = open(MODEL_C, encoding="utf-8", errors="replace").read()
+    model = read_source(MODEL_C, encoding="utf-8", errors="replace")
     req_lines = [ln.strip() for ln in model.splitlines() if "fr_request_irq" in ln]
     model_vecs = set()
     for ln in model.splitlines():

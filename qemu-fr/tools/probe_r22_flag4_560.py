@@ -42,6 +42,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(REPO, "emu"))
+from fr_src_view import read_source  # Round 265 split-module source view
 
 QEMU = os.environ.get("QEMU") or "<QEMU_BUILD>/qemu-system-fr"
 FWA = os.path.join(REPO, "data", "A3000111.bin")
@@ -422,7 +423,7 @@ def static_analysis(ins_a, ins_b):
     modeled_hit = [hex(b) for b in model["bases_int"] if b in cand_set]
     info("model_modeled_hit", "既有模型覆盖的候选端口=%s" % modeled_hit)
     main_c = os.path.join(MODEL_DIR, "nikon_d300.c")
-    msrc = open(main_c, encoding="utf-8", errors="replace").read()
+    msrc = read_source(main_c, encoding="utf-8", errors="replace")
     main_vecs = {int(m, 16) for m in re.findall(
         r"fr_request_irq\([^,]+,\s*0x([0-9A-Fa-f]+)", msrc)}
     wanted = {0x11, 0x12, 0x25, 0x26}

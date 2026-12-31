@@ -43,6 +43,7 @@ import probe_r154_d582_vec1d_g6_writer2 as p154  # noqa: E402
 import probe_r155_task4_fe01_flag7_2000_blocker as p155  # noqa: E402
 import probe_r184_writer1_gate_bit1_44c90_audit as p184  # noqa: E402
 from d300_ab_bridge import SpiDuplexBridge  # noqa: E402
+from fr_src_view import read_source  # Round 265 split-module source view
 
 FW = REPO / "data" / "A3000111.bin"
 ART = REPO / "results" / "analysis" / "artifacts" / "r188_uart1_natural_source_closure"
@@ -139,7 +140,7 @@ def _run(label, tx_log=True, runtime=RUNTIME):
 def main():
     rep = Reporter()
     bridge = BRIDGE.read_text(encoding="utf-8")
-    nikon = NIKON.read_text(encoding="utf-8")
+    nikon = read_source(NIKON, encoding="utf-8")
     fw = FW.read_bytes()
     u1 = _serve_u1_body(bridge)
 

@@ -28,6 +28,7 @@ import probe_r147_flag9_1000_cmd05_g4_81700 as p147
 import probe_r154_d582_vec1d_g6_writer2 as p154
 import probe_r155_task4_fe01_flag7_2000_blocker as p155
 from d300_ab_bridge import SpiDuplexBridge
+from fr_src_view import read_source  # Round 265 split-module source view
 
 SRC = REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c"
 FW = REPO / "data" / "A3000111.bin"
@@ -104,7 +105,7 @@ def main():
     def ck(cid, desc, ok, detail):
         checks.append({"id": cid, "desc": desc, "ok": bool(ok), "detail": detail})
 
-    src = SRC.read_text(errors="replace")
+    src = read_source(SRC, errors="replace")
     img = FW.read_bytes()
     sa = p129.load_sites(img, 0x80000)
     d = {pc: (mn, f, sz) for pc, mn, f, sz in sa}

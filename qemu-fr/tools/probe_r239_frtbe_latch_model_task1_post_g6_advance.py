@@ -17,6 +17,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "emu"))
 sys.path.insert(0, str(REPO / "qemu-fr" / "tools"))
+from fr_src_view import read_source  # Round 265 split-module source view
 
 import fr_dis  # noqa: E402
 import probe_r209_b1_bit6_external_latch_audit as p209  # noqa: E402
@@ -137,7 +138,7 @@ def main():
     rep = Reporter()
     idx, order = p209._decode()
     svcs = p219._svc_call_settings(idx, order)
-    nita = NITA.read_text(encoding="utf-8", errors="replace")
+    nita = read_source(NITA, encoding="utf-8", errors="replace")
 
     # S1: latch_mode source isolation (default off; nested inside D300_A_FRT_BE; legacy untouched when off)
     w_pos = nita.index("static void d300_a_frtbe_write(")

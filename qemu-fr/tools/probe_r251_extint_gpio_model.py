@@ -28,6 +28,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from fr_src_view import read_source  # Round 265 split-module source view
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -113,7 +114,7 @@ def static_checks():
     c = Path(CEXT).read_text(encoding="utf-8")
     h = Path(HEXT).read_text(encoding="utf-8")
     meson = Path(MESON).read_text(encoding="utf-8")
-    nikon = Path(NIKON).read_text(encoding="utf-8")
+    nikon = read_source(Path(NIKON), encoding="utf-8")
 
     rep.check("静态:C/H/meson/nikon_d300 接线锚点齐全",
               "d300_extint_pdr_view" in c

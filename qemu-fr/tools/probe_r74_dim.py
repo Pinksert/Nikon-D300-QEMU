@@ -34,6 +34,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from fr_src_view import read_source  # Round 265 split-module source view
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -190,7 +191,7 @@ def static_checks():
               and "#define D300_DIM_VEC   0x3FU" in h)
     rep.static["anchors_checked"] = len(anchors)
 
-    n = open(NIKONC, encoding="utf-8").read()
+    n = read_source(NIKONC, encoding="utf-8")
     rep.check("静态:nikon_d300.c 默认关 D300_A_DIM 接线",
               'd300_env_on("D300_A_DIM")' in n and "d300_add_dim(machine, &cpu->env)" in n)
     rep.check("静态:D300_A_DIM 与 D300_A_DISPATCH 互斥",

@@ -39,6 +39,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from fr_src_view import read_source  # Round 265 split-module source view
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -169,7 +170,7 @@ def run_case(label, env_extra, wait_s=3.0, machine="d300-a", fw=None):
 
 def static_checks():
     c = open(ICRC, encoding="utf-8").read()
-    h = open(HELPERC, encoding="utf-8").read()
+    h = read_source(HELPERC, encoding="utf-8")
     ch = open(CPUH, encoding="utf-8").read()
     anchors_c = [
         "#define ICR_VEC_FIRST 16U",
@@ -197,7 +198,7 @@ def static_checks():
     rep.check("静态:cpu.h 钩子类型声明存在",
               "typedef unsigned (*fr_icr_level_fn)" in ch
               and "void fr_set_icr_level_hook(" in ch)
-    n = open(NIKONC, encoding="utf-8").read()
+    n = read_source(NIKONC, encoding="utf-8")
     rep.check("静态:nikon_d300.c A/B 两侧默认关 D300_ICR 接线",
               n.count('if (d300_env_on("D300_ICR"))') == 2
               and n.count("d300_add_icr(machine)") == 2)

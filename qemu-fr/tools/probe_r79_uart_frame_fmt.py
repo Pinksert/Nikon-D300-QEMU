@@ -33,6 +33,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from fr_src_view import read_source  # Round 265 split-module source view
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -260,7 +261,7 @@ def static_checks():
               not miss, miss)
     rep.check("静态:d300_uart_fmt.h 函数声明齐全",
               all(k in h for k in ("d300_uart_fmt_data_bits", "d300_uart_fmt_selftest")))
-    n = open(NIKONC, encoding="utf-8").read()
+    n = read_source(NIKONC, encoding="utf-8")
     anchors_n = [
         'u->ssr_fmt = d300_env_on("D300_A_UART_FRAME_FMT");',
         "d300_uart_fmt_frame_bits(u->regs[3], u->regs[1])",

@@ -33,6 +33,7 @@ import probe_r147_flag9_1000_cmd05_g4_81700 as p147  # noqa: E402
 import probe_r154_d582_vec1d_g6_writer2 as p154  # noqa: E402
 import probe_r155_task4_fe01_flag7_2000_blocker as p155  # noqa: E402
 from d300_ab_bridge import SpiDuplexBridge  # noqa: E402
+from fr_src_view import read_source  # Round 265 split-module source view
 
 FW = REPO / "data" / "A3000111.bin"
 NIKON = REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c"
@@ -182,7 +183,7 @@ def static_checks(rep, out):
     boot = _disasm(0x0A7F98, 0x0A7FC8)
     cb = _disasm(0x0A92E8, 0x0A93A8)
     isr3e = _disasm(0x08129C, 0x0812D0)
-    nikon = NIKON.read_text(encoding="utf-8")
+    nikon = read_source(NIKON, encoding="utf-8")
     out["static"] = {"boot": boot, "cb": cb[:24], "isr3e": isr3e}
 
     rep.check("静态 S1：开机 `0x0A7F98 dmovh #190` 读 [0xBE]、`0x0A7FA2 dmovh #170` "

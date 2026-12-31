@@ -23,6 +23,7 @@ import probe_r147_flag9_1000_cmd05_g4_81700 as p147
 import probe_r154_d582_vec1d_g6_writer2 as p154
 import probe_r155_task4_fe01_flag7_2000_blocker as p155
 from d300_ab_bridge import SpiDuplexBridge
+from fr_src_view import read_source  # Round 265 split-module source view
 
 RUNTIME = 10.0
 ART = REPO / "results/analysis/artifacts/r164_d582_log_quiet_observability"
@@ -90,7 +91,7 @@ def _one(label, quiet_mode):
 def main():
     rep = Reporter()
     out = {}
-    src = SRC.read_text(errors="replace")
+    src = read_source(SRC, errors="replace")
     doc_cn = DOC_CN.read_text(errors="replace")
     doc_en = DOC_EN.read_text(errors="replace")
 

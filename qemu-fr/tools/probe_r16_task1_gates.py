@@ -40,6 +40,7 @@ import tempfile
 import threading
 import time
 from pathlib import Path
+from fr_src_view import read_source  # Round 265 split-module source view
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -330,7 +331,7 @@ def static_analysis(data):
     info("boundary", "无立即数写者地址 %d 个：%s" % (len(no_writer), " ".join(no_writer)))
 
     # ---- 6. nikon_d300.c 映射方式核对（只读源码文本）----
-    src = open(HDR_C, encoding="utf-8", errors="replace").read()
+    src = read_source(HDR_C, encoding="utf-8", errors="replace")
     STATIC["source"]["ram_base"] = "0x1000" if "FR_RAM_BASE    0x00001000" in src else "?"
     STATIC["source"]["a_ram_size"] = "0x7F000" if "D300A_RAM_SIZE 0x0007F000" in src else "?"
     check("源码 d300-a.ram 基址 FR_RAM_BASE=0x1000",

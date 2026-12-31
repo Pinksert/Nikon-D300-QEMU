@@ -41,6 +41,7 @@ import probe_r147_flag9_1000_cmd05_g4_81700 as p147  # noqa: E402
 import probe_r154_d582_vec1d_g6_writer2 as p154  # noqa: E402
 import probe_r155_task4_fe01_flag7_2000_blocker as p155  # noqa: E402
 from d300_ab_bridge import SpiDuplexBridge  # noqa: E402
+from fr_src_view import read_source  # Round 265 split-module source view
 
 RUNTIME = 60.0
 FLAG6_ADDR = 0x45C90
@@ -77,7 +78,7 @@ def static_checks(rep):
     cpu_h = (WTG / "cpu.h").read_text(encoding="utf-8")
     cpu_c = (WTG / "cpu.c").read_text(encoding="utf-8")
     trans = (WTG / "translate.c").read_text(encoding="utf-8")
-    helper = (WTG / "helper.c").read_text(encoding="utf-8")
+    helper = read_source((WTG / "helper.c"), encoding="utf-8")
     disp = (REPO / "qemu-fr/docs/realos-dispatch.md").read_text(encoding="utf-8")
     hand = (REPO / "qemu-fr/docs/code-review-handover.md").read_text(encoding="utf-8")
 

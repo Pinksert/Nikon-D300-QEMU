@@ -31,6 +31,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from fr_src_view import read_source  # Round 265 split-module source view
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -235,7 +236,7 @@ def static_checks():
     miss = [s for s in anchors_c if s not in c]
     rep.check("静态:d300_uart_scr.c 一手 Table 24-3/24-18/24-12 锚点与纯函数齐全",
               not miss, miss)
-    n = open(NIKONC, encoding="utf-8").read()
+    n = read_source(NIKONC, encoding="utf-8")
     anchors_n = [
         '#include "d300_uart_scr.h"',
         'u->scr = d300_env_on("D300_A_UART_SCR");',

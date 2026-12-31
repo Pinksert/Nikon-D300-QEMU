@@ -33,6 +33,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from fr_src_view import read_source  # Round 265 split-module source view
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -274,7 +275,7 @@ def static_checks():
               all(k in h for k in ("d300_uart_frii_cnt_on_rdr",
                                    "d300_uart_frii_cnt_on_disable",
                                    "d300_uart_frii_selftest")))
-    n = open(NIKONC, encoding="utf-8").read()
+    n = read_source(NIKONC, encoding="utf-8")
     anchors_n = [
         '#include "d300_uart_frii.h"',
         'u->frii = d300_env_on("D300_A_UART_FRIIE");',

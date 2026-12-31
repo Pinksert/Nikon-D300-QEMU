@@ -45,6 +45,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "emu"))
 sys.path.insert(0, str(REPO / "qemu-fr" / "tools"))
+from fr_src_view import read_source  # Round 265 split-module source view
 
 import fr_dis  # noqa: E402
 import probe_r124_cmd05_payload_chain as p124  # noqa: E402
@@ -327,7 +328,7 @@ def run_one(spec):
 def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     rep = Rep()
-    src_c = (REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c").read_text(encoding="utf-8")
+    src_c = read_source((REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c"), encoding="utf-8")
     bridge_py = (REPO / "qemu-fr" / "tools" / "d300_ab_bridge.py").read_text(encoding="utf-8")
 
     # ---------------- S1: INT0..INT7 vector table, ISR slot and EIRR0 W0 clear masks ----------------

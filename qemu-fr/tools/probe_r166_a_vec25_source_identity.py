@@ -50,6 +50,7 @@ import probe_r147_flag9_1000_cmd05_g4_81700 as p147
 import probe_r154_d582_vec1d_g6_writer2 as p154
 import probe_r155_task4_fe01_flag7_2000_blocker as p155
 from d300_ab_bridge import SpiDuplexBridge
+from fr_src_view import read_source  # Round 265 split-module source view
 
 RUNTIME = 90.0
 ART = REPO / "results/analysis/artifacts/r166_a_vec25_source_identity"
@@ -219,7 +220,7 @@ def static_checks(rep, out):
               s6, {"ok": s6})
 
     # S7: D300_DISP_DONE_IRQ is wired only in d300_b_init
-    src = SRC_C.read_text(errors="replace").splitlines(True)
+    src = read_source(SRC_C, errors="replace").splitlines(True)
     ia = ib = ic = -1
     for i, ln in enumerate(src):
         if "static void d300_a_init(" in ln:

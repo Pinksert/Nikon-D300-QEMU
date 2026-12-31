@@ -35,6 +35,7 @@ REPO = HERE.parents[1]
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(REPO / "emu"))
+from fr_src_view import read_source  # Round 265 split-module source view
 from fr_emu import TABLE  # noqa: E402
 
 import probe_natural_fat32 as pnf  # noqa: E402
@@ -219,7 +220,7 @@ def static_checks(data, pcs, mns, vals):
 
     # S5. 默认关源码门控：nikon_d300.c 含 D300_B_DEV700 门控与设备函数
     hw_dir = REPO / "qemu-fr" / "hw" / "fr"
-    c_text = (hw_dir / "nikon_d300.c").read_text(errors="replace")
+    c_text = read_source((hw_dir / "nikon_d300.c"), errors="replace")
     check("S5 nikon_d300.c 含 D300_B_DEV700 默认关门控",
           'd300_env_on("D300_B_DEV700")' in c_text)
     check("S5 nikon_d300.c 含 d300_add_dev700 实现",

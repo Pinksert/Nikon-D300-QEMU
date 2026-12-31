@@ -34,6 +34,7 @@ for p in (HERE,):
         sys.path.insert(0, p)
 
 from d300_ab_bridge import SpiDuplexBridge, verify_ipc_response_frame  # noqa: E402
+from fr_src_view import read_source  # Round 265 split-module source view
 
 QEMU = os.environ.get("QEMU", str(Path.home() / "qemu/build-fr/qemu-system-fr"))
 FWA = os.path.join(REPO, "data", "A3000111.bin")
@@ -98,7 +99,7 @@ def insn_val(d, a):
 
 def static_checks():
     d = open(FWA, "rb").read()
-    c = open(CSRC, encoding="utf-8").read()
+    c = read_source(CSRC, encoding="utf-8")
 
     # 1. 关键指令字逐条核验
     bad = [(hex(a), hex(insn_val(d, a)), hex(w)) for a, w in WORDS.items() if insn_val(d, a) != w]

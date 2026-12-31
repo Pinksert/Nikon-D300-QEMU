@@ -39,6 +39,7 @@ for p in (HERE,):
         sys.path.insert(0, p)
 
 from d300_ab_bridge import SpiDuplexBridge  # noqa: E402
+from fr_src_view import read_source  # Round 265 split-module source view
 
 QEMU = os.environ.get("QEMU", str(Path.home() / "qemu/build-fr/qemu-system-fr"))
 FWA = os.path.join(REPO, "data", "A3000111.bin")
@@ -173,8 +174,7 @@ def static_checks():
               [hw(0x0AD21A, 4), hw(0x0AD258), hw(0x0AD25A)])
 
     # 7. C 侧 TX 重新武装条件（只读源码核验，零改动）
-    csrc = open(os.path.join(REPO, "qemu-fr", "hw", "fr", "nikon_d300.c"),
-                encoding="utf-8", errors="replace").read()
+    csrc = read_source(os.path.join(REPO, "qemu-fr", "hw", "fr", "nikon_d300.c"), encoding="utf-8", errors="replace")
     rep.check("静态:C 侧 TX 重新武装条件只控时序不控命令号（tx_any_rx/rx==0x00 + regs[0x02]&0x10）",
               "(u->tx_any_rx || rx == 0x00u) && (u->regs[0x02] & 0x10u)" in csrc
               and "u->tx_ack_pending = 1;" in csrc

@@ -34,6 +34,7 @@ import tempfile
 import threading
 import time
 from pathlib import Path
+from fr_src_view import read_source  # Round 265 split-module source view
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -357,7 +358,7 @@ def static_checks():
     rep.check("静态:d300_uart_ore.c 一手 Table 24-7/Fig.24-13 锚点与 5 纯函数齐全", not miss, miss)
     rep.check("静态:d300_uart_ore.h 函数声明齐全",
               all(k in h for k in ("d300_uart_ore_on_rx", "d300_uart_ore_selftest")))
-    n = open(NIKONC, encoding="utf-8").read()
+    n = read_source(NIKONC, encoding="utf-8")
     anchors_n = [
         'u->ssr_ore = d300_env_on("D300_A_UART_ORE");',
         "d300_uart_ore_on_rx(prev, was_rdrf)",

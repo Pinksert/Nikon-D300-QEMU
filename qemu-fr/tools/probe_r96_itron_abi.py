@@ -36,6 +36,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from fr_src_view import read_source  # Round 265 split-module source view
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -173,7 +174,7 @@ def static_checks(rep):
     h = open(ABI_H, encoding="utf-8").read()
     fo = open(FR_OPS, encoding="utf-8").read()
     m = open(MESON, encoding="utf-8").read()
-    n = open(NIKONC, encoding="utf-8").read()
+    n = read_source(NIKONC, encoding="utf-8")
     de = open(DEVENV, encoding="utf-8").read()
     de_en = open(DEVENV_EN, encoding="utf-8").read()
     svcs = json.load(open(ORACLE, encoding="utf-8"))["syscalls"]

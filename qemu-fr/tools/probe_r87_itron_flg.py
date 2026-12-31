@@ -41,6 +41,7 @@ for _p in (HERE, os.path.join(REPO, "emu")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 from d300_ab_bridge import SpiDuplexBridge  # noqa: E402
+from fr_src_view import read_source  # Round 265 split-module source view
 
 QEMU = os.environ.get("QEMU", str(Path.home() / "qemu" / "build-fr" / "qemu-system-fr"))
 FWA = os.path.join(REPO, "data", "A3000111.bin")
@@ -271,7 +272,7 @@ def run_bridge_case(label, env_extra, inject_id, inject_bits):
 def static_checks():
     h = open(H_FILE, encoding="utf-8").read()
     c = open(C_FILE, encoding="utf-8").read()
-    helper = open(HELPER, encoding="utf-8").read()
+    helper = read_source(HELPER, encoding="utf-8")
     anchors_h = [
         "uint32_t d300_itron_flg_set(uint32_t flg, uint32_t setptn);",
         "uint32_t d300_itron_flg_clr(uint32_t flg, uint32_t clrptn);",
@@ -302,7 +303,7 @@ def static_checks():
     ]
     miss_hl = [s for s in anchors_hl if s not in helper]
     rep.check("静态:target/fr/helper.c 默认关诊断接线齐全", not miss_hl, miss_hl)
-    nk = open(NIKONC, encoding="utf-8").read()
+    nk = read_source(NIKONC, encoding="utf-8")
     anchors_nk = [
         '#include "d300_itron_flg.h"',
         '"D300_ITRON_FLG"',

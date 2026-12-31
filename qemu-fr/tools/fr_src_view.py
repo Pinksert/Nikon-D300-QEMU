@@ -1,0 +1,47 @@
+# -*- coding: utf-8 -*-
+"""fr_src_view.py —— 拆分模块后的组合源码视图（只读辅助，供探针/工具做源码锚点核验）。
+
+Round 265 将单体 `nikon_d300.c` 拆为 `d300_a_uart.c`、`d300_a_frt_be.c`、
+`d300_a_misc_devs.c`、`d300_a_rlt50.c`、`d300_b_tick48.c`、`d300_clk_misc.c`，
+并将 `target/fr/helper.c` 拆出 `fr_live_cmd.c` 与 `fr_irq.c`。
+历史探针按源码文本做断言（`"..." in src`）时仍传入拆分前的基准路径；
+`read_source()` 对这两个基准路径返回「基准文件 + 拆分模块」的拼接文本，
+使所有锚点无论落在哪个模块都能继续命中；其它路径行为与 `Path.read_text()` 相同。
+"""
+from pathlib import Path
+
+_SPLIT_GROUPS = {
+    "nikon_d300.c": (
+        "nikon_d300.c",
+        "d300_a_uart.c",
+        "d300_a_frt_be.c",
+        "d300_a_misc_devs.c",
+        "d300_a_rlt50.c",
+        "d300_b_tick48.c",
+        "d300_clk_misc.c",
+    ),
+    "helper.c": (
+        "helper.c",
+        "fr_live_cmd.c",
+        "fr_irq.c",
+    ),
+}
+
+
+def split_siblings(path):
+    """返回基准路径对应的源文件列表（基准 + 已存在的拆分模块）。"""
+    p = Path(path)
+    names = _SPLIT_GROUPS.get(p.name)
+    if not names:
+        return [p]
+    files = [p.with_name(n) for n in names]
+    existing = [f for f in files if f.is_file()]
+    return existing if existing else [p]
+
+
+def read_source(path, encoding="utf-8", errors="strict"):
+    """读取源码；基准文件（nikon_d300.c / helper.c）返回含拆分模块的组合文本。"""
+    parts = []
+    for f in split_siblings(path):
+        parts.append(f.read_text(encoding=encoding, errors=errors))
+    return "\n".join(parts)

@@ -34,6 +34,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from fr_src_view import read_source  # Round 265 split-module source view
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -195,7 +196,7 @@ def static_checks():
               and "D300_DIM_ICR47 0x0000046F" in h
               and "D300_DIM_IOS   0x00000C03" in h
               and "D300_DIM_VEC   0x3FU" in h)
-    n = open(NIKONC, encoding="utf-8").read()
+    n = read_source(NIKONC, encoding="utf-8")
     rep.check("静态:nikon_d300.c 中 ICR 先于 DIM 建立（回调注册前提）",
               n.find("d300_icr_set_cpu(&cpu->env)") >= 0
               and n.find("d300_add_icr(machine)") < n.find("d300_add_dim(machine, &cpu->env)"))

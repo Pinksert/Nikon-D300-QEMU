@@ -30,6 +30,7 @@ for p in (HERE,):
         sys.path.insert(0, p)
 
 from d300_ab_bridge import SpiDuplexBridge  # noqa: E402
+from fr_src_view import read_source  # Round 265 split-module source view
 
 QEMU = os.environ.get("QEMU", str(Path.home() / "qemu/build-fr/qemu-system-fr"))
 FWA = os.path.join(REPO, "data", "A3000111.bin")
@@ -68,7 +69,7 @@ rep = Reporter()
 
 
 def static_checks():
-    c = open(CSRC, encoding="utf-8").read()
+    c = read_source(CSRC, encoding="utf-8")
     b = open(BRIDGE, encoding="utf-8").read()
     c_anchors = [
         "int ipc_resp_log;",
