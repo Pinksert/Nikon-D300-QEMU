@@ -1,0 +1,509 @@
+{
+  "round": 263,
+  "known_issues": "§一.1 P1 (R262 next-step ①)",
+  "p1_status": "OPEN",
+  "scope": "pure read-only evidence; no C/H change; no RAM/IRQ/frame injection",
+  "static": {
+    "boot_copy": {
+      "len_load": "0x11c48",
+      "src": "0x26f534",
+      "dst": "0x9f5af7d8",
+      "store_pcs": [
+        263132,
+        263140
+      ],
+      "ram_range": [
+        "0x9f5af7d8",
+        "0x9f5c1420"
+      ],
+      "rom_range": [
+        "0x26f534",
+        "0x28117c"
+      ],
+      "ok": true
+    },
+    "table_relocation": {
+      "table_entries": 1290,
+      "table_rom": [
+        "0x26f9b0",
+        "0x273628"
+      ],
+      "table_ram": [
+        "0x9f5afc54",
+        "0x9f5b38cc"
+      ],
+      "seg_idx_start": 914,
+      "seg_idx_end": 993,
+      "seg_bytes_equal": true,
+      "ref_counts": {
+        "0x272488": 0,
+        "0x9F5B272C": 0,
+        "0x9F5AFC54": 210
+      }
+    },
+    "target_actions": [
+      {
+        "idx": 960,
+        "rom": 2565808,
+        "ram": 2673551700,
+        "category": 1,
+        "action": 24693,
+        "flag": 3,
+        "reserved": 0,
+        "handler": 2395494
+      },
+      {
+        "idx": 961,
+        "rom": 2565820,
+        "ram": 2673551712,
+        "category": 1,
+        "action": 24693,
+        "flag": 1,
+        "reserved": 0,
+        "handler": 2395494
+      },
+      {
+        "idx": 974,
+        "rom": 2565976,
+        "ram": 2673551868,
+        "category": 1,
+        "action": 24693,
+        "flag": 1,
+        "reserved": 0,
+        "handler": 2214700
+      },
+      {
+        "idx": 975,
+        "rom": 2565988,
+        "ram": 2673551880,
+        "category": 1,
+        "action": 24693,
+        "flag": 3,
+        "reserved": 0,
+        "handler": 2214700
+      }
+    ],
+    "context_scan": {
+      "valid_contexts": 187,
+      "hits": [
+        {
+          "ram": "0x9f5bcf20",
+          "rom": "0x27cc7c",
+          "screen": 267,
+          "rowbase": "0x9f5bcf40",
+          "rows": [
+            975,
+            974
+          ]
+        },
+        {
+          "ram": "0x9f5bda50",
+          "rom": "0x27d7ac",
+          "screen": 261,
+          "rowbase": "0x9f5bda70",
+          "rows": [
+            960,
+            961
+          ]
+        }
+      ],
+      "c1_rows_raw": [
+        975,
+        974
+      ],
+      "c2_rows_raw": [
+        960,
+        961
+      ]
+    },
+    "negative_context": {
+      "context": "0x9F5BDD30",
+      "screen": 216,
+      "rowbase": "0x9f5bdd50",
+      "sample_rows": [
+        879,
+        880,
+        881,
+        882,
+        883,
+        884,
+        885,
+        886,
+        887,
+        888
+      ],
+      "handlers": [
+        "0x24a4e6"
+      ]
+    },
+    "screen_entries": {
+      "261": {
+        "idx": 261,
+        "rom": 2572900,
+        "ram": 2673558792,
+        "flags": 3221225472,
+        "init": 2394462,
+        "step": 2394496
+      },
+      "267": {
+        "idx": 267,
+        "rom": 2572972,
+        "ram": 2673558864,
+        "flags": 3221225472,
+        "init": 2213714,
+        "step": 2213748
+      }
+    },
+    "wrapper_gates": {
+      "0x21CB2C": {
+        "compare_ldi": 2214750,
+        "cmp": 2214756,
+        "bne": 2214758,
+        "bne_target": 2214888,
+        "callback_call": 2214860,
+        "callback_ldi": 2214854
+      },
+      "0x248D66": {
+        "compare_ldi": 2395538,
+        "cmp": 2395544,
+        "bne": 2395546,
+        "bne_target": 2395662,
+        "callback_call": 2395660,
+        "callback_ldi": 2395654
+      }
+    }
+  },
+  "pure": {
+    "gate": {
+      "zero_sum_vectors": 65535,
+      "zero_mismatch": 0,
+      "edge_pairs_ok": true,
+      "cross_context_vectors": 65536,
+      "cross_context_false_positive": 0,
+      "negative_context_gate": [
+        false,
+        false
+      ],
+      "rowbase_uniqueness": {
+        "C1": 1,
+        "C2": 1
+      },
+      "matrix": [
+        {
+          "context": "C1/screen267",
+          "row": 0,
+          "action_idx": 975,
+          "handler": "0x21cb2c",
+          "s": 0,
+          "rowptr": "0x9f5bcf40",
+          "target": "0x9f5bcf40",
+          "gate_pass": true
+        },
+        {
+          "context": "C1/screen267",
+          "row": 1,
+          "action_idx": 974,
+          "handler": "0x21cb2c",
+          "s": 1,
+          "rowptr": "0x9f5bcf50",
+          "target": "0x9f5bcf40",
+          "gate_pass": false
+        },
+        {
+          "context": "C2/screen261",
+          "row": 0,
+          "action_idx": 960,
+          "handler": "0x248d66",
+          "s": 0,
+          "rowptr": "0x9f5bda70",
+          "target": "0x9f5bda70",
+          "gate_pass": true
+        },
+        {
+          "context": "C2/screen261",
+          "row": 1,
+          "action_idx": 961,
+          "handler": "0x248d66",
+          "s": 1,
+          "rowptr": "0x9f5bda80",
+          "target": "0x9f5bda70",
+          "gate_pass": false
+        }
+      ]
+    },
+    "dispatch": {
+      "rows": [
+        {
+          "context": "C1/screen267",
+          "row": 0,
+          "idx": 975,
+          "flag": 3,
+          "handler": "0x21cb2c",
+          "gate_pass": true
+        },
+        {
+          "context": "C1/screen267",
+          "row": 1,
+          "idx": 974,
+          "flag": 1,
+          "handler": "0x21cb2c",
+          "gate_pass": false
+        },
+        {
+          "context": "C2/screen261",
+          "row": 0,
+          "idx": 960,
+          "flag": 3,
+          "handler": "0x248d66",
+          "gate_pass": true
+        },
+        {
+          "context": "C2/screen261",
+          "row": 1,
+          "idx": 961,
+          "flag": 1,
+          "handler": "0x248d66",
+          "gate_pass": false
+        }
+      ],
+      "pass_f2": [
+        3
+      ],
+      "fail_f2": [
+        1
+      ],
+      "negative_dialog_handlers": [
+        "0x24a4e6"
+      ]
+    },
+    "identity": {
+      "C1": "0x9f5bcf20",
+      "C1_rowbase": "0x9f5bcf40",
+      "C2": "0x9f5bda50",
+      "C2_rowbase": "0x9f5bda70"
+    }
+  },
+  "dynamic": {
+    "boot_dump": {
+      "regions": {
+        "tab.bin": {
+          "equal": true,
+          "len": 960,
+          "rom_addr": "0x272488"
+        },
+        "big.bin": {
+          "equal": true,
+          "len": 12,
+          "rom_addr": "0x26f9b0"
+        },
+        "c1.bin": {
+          "equal": true,
+          "len": 64,
+          "rom_addr": "0x27cc7c"
+        },
+        "c2.bin": {
+          "equal": true,
+          "len": 64,
+          "rom_addr": "0x27d7ac"
+        }
+      },
+      "boot_pc_0x40384_reglog_hit": true,
+      "boot_log_lines": 247
+    },
+    "natural_b": {
+      "runs": [
+        {
+          "run": 1,
+          "log_lines": 248,
+          "stw_rows": [
+            {
+              "pc": 263044,
+              "addr": 2673488152,
+              "size": 4,
+              "old": 0,
+              "new": 0,
+              "steps": 38411
+            }
+          ],
+          "reglog_pcs": [
+            "0x40384"
+          ]
+        },
+        {
+          "run": 2,
+          "log_lines": 248,
+          "stw_rows": [
+            {
+              "pc": 263044,
+              "addr": 2673488152,
+              "size": 4,
+              "old": 0,
+              "new": 0,
+              "steps": 38411
+            }
+          ],
+          "reglog_pcs": [
+            "0x40384"
+          ]
+        }
+      ],
+      "observed_pcs": [
+        "0x21cb2c",
+        "0x248d66",
+        "0x40384"
+      ]
+    }
+  },
+  "checks": [
+    {
+      "name": "S1 boot copy ROM->SDRAM mapping anchors",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "S2 big table 1290x12 and 0x272488 segment relocation",
+      "ok": true,
+      "detail": {
+        "table_entries": 1290,
+        "table_rom": [
+          "0x26f9b0",
+          "0x273628"
+        ],
+        "table_ram": [
+          "0x9f5afc54",
+          "0x9f5b38cc"
+        ],
+        "seg_idx_start": 914,
+        "seg_idx_end": 993,
+        "seg_bytes_equal": true,
+        "ref_counts": {
+          "0x272488": 0,
+          "0x9F5B272C": 0,
+          "0x9F5AFC54": 210
+        }
+      }
+    },
+    {
+      "name": "S3 four target actions (1,0x6075,1/3) map to wrappers",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "S4 static resource scan finds exactly two 2-row UI contexts",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "S5 negative UI context (screen 216) does not hit target wrappers",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "S6 screen method entries 261/267 match static screens",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "S7 wrapper pointer-equality gates and callback call sites",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "P1 rowptr formula + 65535 zero-sum vectors + cross-context negatives",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "P2 dispatch: row0(f2=3) passes gate, row1(f2=1) fails",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "P3 identity: compared pointers are context+0x1C row table bases",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "D1 QEMU boot: copied SDRAM matches ROM and reglog positive control",
+      "ok": true,
+      "detail": {
+        "regions": {
+          "tab.bin": {
+            "equal": true,
+            "len": 960,
+            "rom_addr": "0x272488"
+          },
+          "big.bin": {
+            "equal": true,
+            "len": 12,
+            "rom_addr": "0x26f9b0"
+          },
+          "c1.bin": {
+            "equal": true,
+            "len": 64,
+            "rom_addr": "0x27cc7c"
+          },
+          "c2.bin": {
+            "equal": true,
+            "len": 64,
+            "rom_addr": "0x27d7ac"
+          }
+        },
+        "boot_pc_0x40384_reglog_hit": true,
+        "boot_log_lines": 247
+      }
+    },
+    {
+      "name": "D2 natural B 12s x2: [0x9F5A3118] only boot write 0; reglog boot hit but 0 wrapper hits",
+      "ok": true,
+      "detail": {
+        "runs": [
+          {
+            "run": 1,
+            "log_lines": 248,
+            "stw_rows": [
+              {
+                "pc": 263044,
+                "addr": 2673488152,
+                "size": 4,
+                "old": 0,
+                "new": 0,
+                "steps": 38411
+              }
+            ],
+            "reglog_pcs": [
+              "0x40384"
+            ]
+          },
+          {
+            "run": 2,
+            "log_lines": 248,
+            "stw_rows": [
+              {
+                "pc": 263044,
+                "addr": 2673488152,
+                "size": 4,
+                "old": 0,
+                "new": 0,
+                "steps": 38411
+              }
+            ],
+            "reglog_pcs": [
+              "0x40384"
+            ]
+          }
+        ],
+        "observed_pcs": [
+          "0x21cb2c",
+          "0x248d66",
+          "0x40384"
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "pass": 12,
+    "fail": 0,
+    "total": 12
+  }
+}

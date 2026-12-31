@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-31） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 415 篇（不含本 README 与 `round-index-*.md`） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 416 篇（不含本 README 与 `round-index-*.md`） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r262_*` 子目录） | 310 个子目录（含 `r258_cmd0d_table_entry_bit13_gate_closure`、`r259_checksum_valid_uart1_frames_task1_task6_gate`、`r260_task1_post_wait_chain_task6_mode4_dispatch`、`r262_cmd0d_rx_contract_b_producer_gates_and_bit14_chain` 与本轮新增 `r261_task1_post_820de_c940_task4_mode3_sleep`） |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r263_*` 子目录） | 311 个子目录（含 `r258_cmd0d_table_entry_bit13_gate_closure`、`r259_checksum_valid_uart1_frames_task1_task6_gate`、`r260_task1_post_wait_chain_task6_mode4_dispatch`、`r262_cmd0d_rx_contract_b_producer_gates_and_bit14_chain`、新增 `r261_task1_post_820de_c940_task4_mode3_sleep` 与本轮 `r263_ui_action_dispatch_source_and_gate_identity`） |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -22,10 +22,11 @@
 ## 逐轮报告索引与最近速查
 
 - **完整逐轮索引**：[`round-index-r28-r198.md`](round-index-r28-r198.md)（Round 28–198 逐轮新增表）、[`round-index-r199-r222.md`](round-index-r199-r222.md)（Round 199–222 逐轮报告，已合并原分散索引并去重升序排列）与 [`round-index-r249-r250.md`](round-index-r249-r250.md)（从最近速查表迁出的 Round 249–250 两行）。
-- **收录口径**：本页主题分组收录常用专题报告行，未在主题表单列的较早报告全部收录于上述逐轮索引；主题表与上述逐轮索引及最近速查表合计覆盖全部 **415 篇**专题报告。下方按最近轮次保留速查行（旧轮次定期迁入上方逐轮索引），新增轮次按规范追加并定期迁出旧行，不再无限膨胀。
+- **收录口径**：本页主题分组收录常用专题报告行，未在主题表单列的较早报告全部收录于上述逐轮索引；主题表与上述逐轮索引及最近速查表合计覆盖全部 **416 篇**专题报告。下方按最近轮次保留速查行（旧轮次定期迁入上方逐轮索引），新增轮次按规范追加并定期迁出旧行，不再无限膨胀。
 
 | 报告 | 计数 | 结论摘要 |
 | --- | --- | --- |
+| [r263_ui_action_dispatch_source_and_gate_identity.md](r263_ui_action_dispatch_source_and_gate_identity.md) | 12 PASS / 0 FAIL | R263 纯只读、零 C/H 改动承接 R262 下一步①：`0x272488` 非独立表，而是 boot 从 ROM `0x26F534` 整块复制到 SDRAM `0x9F5AF7D8`（`0x11C48` B）的 1290×12 B 大动作表索引 914–993 段（`0x272488 -> 0x9F5B272C`；全 ROM `0x272488`/`0x9F5B272C` 立即数引用 0，仅 `0x9F5AFC54` 基址 210 处）。资源块扫描 187 个有效静态 UI context，仅 screen 267/C1 `0x9F5BCF20`（行表 `0x9F5BCF40`，row0/1=975/974→`0x21CB2C`）与 screen 261/C2 `0x9F5BDA50`（行表 `0x9F5BDA70`，row0/1=960/961→`0x248D66`）命中；负对照 screen 216 对话框行 879..888 全指 `0x24A4E6`。两常量实为 context 行表基址（`C+0x1C`）：包装函数算 `rowptr=u32[C+0x1C]+((extsh(u16[C+0x0E])+extsh(u16[C+0x0C]))<<4)` 并与常量比较，仅 row0（S=0、flag=3）通过并调 `0x17AC50`，row1（S=1、flag=1）被 `bne` 短路。真实 QEMU B-only 启动 HMP `pmemsave` 4 区域逐字节等于 ROM；自然 12 s×2 中 `stw [0x9F5A3118]` 仅 boot PC `0x40384` 写 0，`reglog` 同 PC 命中而两包装函数 0 命中，P1 仍 OPEN |
 | [r261_task1_post_820de_c940_task4_mode3_sleep.md](r261_task1_post_820de_c940_task4_mode3_sleep.md) | 15 PASS / 0 FAIL | R261 纯只读、零 C/H 改动承接 R260（叠加于并发 R262 之后）：`0x820DE` 第三段等待 `0x8216A` 返回后 `0x8216E btstl #1` 测 `[0x3F0EA]` bit1 并由 `0x82170 bne` 短路到 `0x821C2`；fallthrough 取 `[0x3F7B5]` bit3、写 `[0x3F410]` 并测 `[0x3F0EB]` bit2 才走 Task 7 路径。汇合后两次 `call:d 0x8C940`（`r4=0` 清 flag1 `0x8000` 并以 `stacd=0x8803` 启动 Task 4 mode3、`r4=1` 等待 flag1 `0x8000`），Task 4 入口 `0x8C486` 末次 `r4=0x8803` 且 `[0x3FF5F]=8`；退出块 `0x8C5EC`→`0x8C600 set_flg(1,0x8000)`→`0x8C602..0x8C60A` 清 `[0x3FF5F]`+`ext_tsk`。可达性闭包：`0x888A2` 仅经 `0x880FE` bit2→`0x88192→0x887A8` 到达，`0x820DE`/`0x8C940` 结构上到不了。纯函数 4 项全枚举/边界 0 失配且正反例非空。真实 QEMU 8 组串行（post/task4 各 2×22 s、bound/neg 各 2×15 s）：`post` 2/2 命中 `0x8216A→0x821C2`、`0x8C942` r4 依次 0/1、`stw [0x3F0EA]` 见 bit1；`task4` 2/2 命中 `0x8C94E`/`0x8C96A`/`0x8C486(r4=0x8803)` 且 `0x8C94C` 写 8；`bound` 2/2 `0x888A2`/`0x9EBE0`/`0x89632` 全 0；`all0` 负对照 2/2 全 0 且 `rx80>0`；8 组 `phase=spi/error=null` 且 `0<rx80<=脚本总字节`。Task 4 mode3 退出 `0x8C600→0x821D2→0x813D4` 受 Task 5 `[0x3F074]` 槽竞争随机，仅作探索性边界；P1 仍 OPEN |
 | [r262_cmd0d_rx_contract_b_producer_gates_and_bit14_chain.md](r262_cmd0d_rx_contract_b_producer_gates_and_bit14_chain.md) | 14 PASS / 0 FAIL | R262 纯只读、零 C/H 改动（并发让号 R261 顺延）：闭包 `cmd 0x0D` 的 B 生产门与 A RX 契约及 bit14 下游。B 侧 payload `0x9F58D44E`（表 `0x1BC020` entry 13，16 B 步长）6 个修改点均经通用槽 poster `0x12E6F8(r4=0x0D)` 入槽，其中仅 `0x17AC50` mode 1/4 产 `0x80`、mode 2 产 `0x40` 满足 A 侧 `0xC0` 掩码（mode 3 与默认支路不产）；`0x17AC50` 全 ROM 仅 2 处指针引用，受 `0x21CB2C`/`0x248D66` 内 `0x9F5BCF40`/`0x9F5BDA70` 指针等式门与描述符表 `0x272488` 4 个 `(1,0x6075,1/3)` 项封闭约束。A 侧真实 ROM 交错 Oracle 证明：须 `[0x41A5C]=0`、首字节 `0x0D` 且全帧加和 `==0xFF`，合法帧（如 `0D 01 80 71`/`0D 01 40 B1`）经 `rem` 归零唤醒后由 `0xAD030`→`0xA1C40`→`0x9EAF2` 置 `0x3F8C7` bit14（`payload=0` 虽过前两步仍不置）；R60 只改首字节 `[0D 03 31 31 31 68]` 因校验和 `!=0xFF` 得 `0x41A56=0x09` 被 bit3 跳过 `0xAD030`；`0x880AC` 自身 0 次 OS SVC，`sta_tsk(2,0)` 属 `0x0E` 链 `0x880CA`。自然 60 s 串行基线 `b_count=765`、`0xAD0B0`/`0xAD0CA` 各 30 且 23 种命令无 13、`(0x3F8D1,0x20)` 写 0、`0x9EB62` 命中 0，P1 仍 OPEN |
 | [r256_uart1_rie_nonfifo_rx_and_int2_handshake.md](r256_uart1_rie_nonfifo_rx_and_int2_handshake.md) | 14 PASS / 0 FAIL | R256 新增默认关 `D300_A_UART_RIE_RX`（UART1 非 FIFO `SCR.RIE` RX，纯函数 C 实编译 166,400 向量与 Python 参考 0 失配，14 项自检全 PASS）与 `D300_A_EXTINT_HS`（`ENIR0` bit2 `0→1` 触发 `+10/+20 µs` 两步引脚响应，只驱 `P62`/`INT2` 经既有 `EIRR0/ELVR0/ENIR0` 中断，零 RAM/槽写），桥接加默认 1 零改动 `a_uart1_late_burst`。静态闭环 `0x8E6FE`→`0x8E87E`→`0x8E91A`→`0x8E954` 四相状态机（仅 `0x8E9C6` 不改槽/极性重开 `ENIR0` bit2）及 200 µs D592 抢跑根因。双因子消融（仅 HS 或仅 RIE_RX）`0x8E91A/0x8E954` 严格全 0；开启后 `act_A` 5 组中 4 组命中 writer A（`0x8E91A` 7、`0x8E954` 6 次，参数 `r4=7/r5=0x2000/r12=0xFFFFFFD0`、IPL `0x1A` 零例外，每次命中后均有 `0x8C5EC` 退出块执行）；同插桩 `act_E` 4 组 `0xEB7C`/`0x9DAAA` 合计各 419（对照 `cf_rie0_E` 为 0），命中 writer A 组有 130/144 次在其后；但 `cmd 0x0E`/`0x1F`/Task 2 仍全 0，P1 仍 OPEN |
@@ -65,7 +66,7 @@
 | [r224_flag1_4000_third_writer_bit7_gate_closure.md](r224_flag1_4000_third_writer_bit7_gate_closure.md) | 14 PASS / 0 FAIL | R224 P1 闭合 Task 1 G6 `flag1 0x4000` 第三写者 `0xB6664`（`0xB65E4`）与 `[0x458F0].bit7` 门控上游：位写者 11 条/bit7 唯一置位 `0xB6560`（`0xB5F2C`），`0xB57F8`/`0xB5F2C` 外部调用者均在 `wai_flg(10,0x4400,2)` 下游、表项 mode 0x1D/0x1E 不在 arm 门内；纯底座全 0，`[0x458F0]` 恒 0（正对照 `0xAF6F6`=18） |
 | [r223_task2_sta_dispatch_closure.md](r223_task2_sta_dispatch_closure.md) | 15 PASS / 0 FAIL | R223 P1 闭合 4 处 `sys_sta_tsk(2,0)` 的开机回调分派链：`0xAD144` 装 20 项 `[0x3F15C+k*4]`（k=7/8/9→`0x880AC`/`0x9EBE0`/`0x89A26`），`0xAD112` 按 `[0x41A5E]`→`0xE6908`→槽值分派；纯底座 11 次自然分派 k∈{0,1,2,3,4,18,19}、k=7/8/9 0 次，槽一次性消费 `0x825C4` 清 `[0x3F160]`，4 处启动点全 0，P1 仍 OPEN |
 
-## 主题索引（按主题分组；与上方逐轮索引/速查合计覆盖全部 415 篇专题报告）
+## 主题索引（按主题分组；与上方逐轮索引/速查合计覆盖全部 416 篇专题报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 
