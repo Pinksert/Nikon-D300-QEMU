@@ -1,0 +1,511 @@
+{
+  "round": 265,
+  "known_issues": "§一.1 P1 (R264 next-step ①)",
+  "p1_status": "OPEN",
+  "scope": "pure read-only evidence; no C/H change; no RAM/IRQ/frame injection",
+  "static": {
+    "screen_entries": {
+      "261": [
+        "0xc0000000",
+        "0x24895e",
+        "0x248980"
+      ],
+      "266": [
+        "0xc0000000",
+        "0x21c1d8",
+        "0x21c224"
+      ],
+      "267": [
+        "0xc0000000",
+        "0x21c752",
+        "0x21c774"
+      ],
+      "260": [
+        "0xc0000000",
+        "0x2484fa",
+        "0x24854a"
+      ]
+    },
+    "func_4b_refs": {
+      "0x24895e": [
+        "0x274268"
+      ],
+      "0x248980": [
+        "0x27426c"
+      ],
+      "0x21c752": [
+        "0x2742b0"
+      ],
+      "0x21c774": [
+        "0x2742b4"
+      ]
+    },
+    "init_sequence": {
+      "261": {
+        "pc": "0x24895e",
+        "rowtbl_field": "0x9f5bda6c",
+        "rowtbl_value": "0x9f5bda70",
+        "sub_operand": "0x9F5BDA80",
+        "value_written_u16_C_0C": 1,
+        "seq_ok": true
+      },
+      "267": {
+        "pc": "0x21c752",
+        "rowtbl_field": "0x9f5bcf3c",
+        "rowtbl_value": "0x9f5bcf40",
+        "sub_operand": "0x9F5BCF50",
+        "value_written_u16_C_0C": 1,
+        "seq_ok": true
+      }
+    },
+    "selection_chain": {
+      "parent_260": {
+        "ctx": "0x9f5bda10",
+        "row1": "0x9f5bda40",
+        "row1_words": [
+          "0xffff03be",
+          "0xffff0000",
+          "0x103bf",
+          "0x9f5bda50"
+        ],
+        "action": 959,
+        "action_cb": "0x24891a",
+        "word3": "0x9f5bda50",
+        "parent_link": "0x9f5bd9c0"
+      },
+      "parent_266": {
+        "ctx": "0x9f5bcf60",
+        "row1": "0x9f5bcf90",
+        "row1_words": [
+          "0xffff0089",
+          "0x40990000",
+          "0x103cd",
+          "0x9f5bcf20"
+        ],
+        "action": 973,
+        "action_cb": "0x21c70c",
+        "word3": "0x9f5bcf20",
+        "parent_link": "0x9f5bcfa0"
+      },
+      "helper_row3": "0x23c772",
+      "callback_else": {
+        "261": "C=u32[C+0x14]",
+        "267": "C=u32[0x9F595ABC]"
+      }
+    },
+    "context_refs": {
+      "c1_refs": [
+        "0x27cc70",
+        "0x27ccf8"
+      ],
+      "c2_refs": [
+        "0x27d7a8"
+      ],
+      "desc_at_9F5BCF00": {
+        "screen": "0xffff",
+        "rowtbl": "0x0",
+        "parent": "0x9f5bcf20"
+      },
+      "c1_row0_word3": "0x9f5bcf00",
+      "classification": {
+        "0x27CCF8": "C266 row1 word3 -> C1",
+        "0x27D7A8": "C260 row1 word3 -> C2",
+        "0x27CC70": "descriptor 0x9F5BCF00 +0x14 -> C1 (non-screen context)"
+      }
+    },
+    "context_global_writers": {
+      "global": "0x9f5a3118",
+      "u32_refs": 741,
+      "bad_ldi": [],
+      "straight_line_store_sites": 89,
+      "immediate_step0": 65,
+      "load_before_rmw": 21,
+      "other_straight_line": 3,
+      "dest_regs": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "key_sites": [
+        "0x1847d4",
+        "0x1fb5d8",
+        "0x209160",
+        "0x2480d0"
+      ],
+      "all_store_pcs": [
+        "0x1847d4",
+        "0x1f0192",
+        "0x1f023c",
+        "0x1f029c",
+        "0x1f6400",
+        "0x1f646a",
+        "0x1f64c2",
+        "0x1f682c",
+        "0x1f689e",
+        "0x1f6ad6",
+        "0x1f6c76",
+        "0x1f6c92",
+        "0x1faa30",
+        "0x1fae72",
+        "0x1faea4",
+        "0x1fafc8",
+        "0x1fb004",
+        "0x1fb5d8",
+        "0x1fc004",
+        "0x1fc016",
+        "0x1fc2a6",
+        "0x1fc476",
+        "0x1fcb16",
+        "0x1fccb2",
+        "0x1fcfc4",
+        "0x1fd136",
+        "0x1fd832",
+        "0x1fd846",
+        "0x1fedde",
+        "0x1fee8e",
+        "0x1feef6",
+        "0x1fefe4",
+        "0x1ff1a0",
+        "0x1ff210",
+        "0x1ff262",
+        "0x1ff2c4",
+        "0x1ff2dc",
+        "0x1ff310",
+        "0x1ff34c",
+        "0x1ff35c",
+        "0x1ff5ca",
+        "0x1ff71a",
+        "0x1ff7b0",
+        "0x200368",
+        "0x20068e",
+        "0x200a44",
+        "0x204dda",
+        "0x204e80",
+        "0x204eaa",
+        "0x204ef8",
+        "0x204f1e",
+        "0x205168",
+        "0x20525c",
+        "0x205c3c",
+        "0x206360",
+        "0x206372",
+        "0x2063a8",
+        "0x209160",
+        "0x215d0e",
+        "0x2180f0",
+        "0x218f6a",
+        "0x21973e",
+        "0x21b18a",
+        "0x21b200",
+        "0x21b21a",
+        "0x21b234",
+        "0x21b24e",
+        "0x21b73c",
+        "0x220754",
+        "0x220f68",
+        "0x22306e",
+        "0x223b92",
+        "0x2245ca",
+        "0x2253b6",
+        "0x2256b4",
+        "0x227758",
+        "0x227b4e",
+        "0x227c02",
+        "0x228c30",
+        "0x22ecbc",
+        "0x22f014",
+        "0x234256",
+        "0x234360",
+        "0x236072",
+        "0x2360be",
+        "0x24590e",
+        "0x2480d0",
+        "0x2481f8",
+        "0x24aa7c"
+      ],
+      "sample_sites": [
+        {
+          "store": "0x1FB5D8",
+          "role": "screen shell event 0x4000000 branch writes C=0x9F5B6C30"
+        },
+        {
+          "store": "0x209160",
+          "role": "event consumer 0x207FC0 path writes C"
+        },
+        {
+          "store": "0x2480D0",
+          "role": "UI context setter example"
+        }
+      ]
+    },
+    "step_entries": {
+      "261": {
+        "entry": "0x248980",
+        "table_refs": [
+          "0x27426c"
+        ]
+      },
+      "267": {
+        "entry": "0x21c774",
+        "table_refs": [
+          "0x2742b4"
+        ]
+      }
+    },
+    "step267_call_targets": [
+      "0x17a868",
+      "0x15fc2c",
+      "0x15fc2c",
+      "0x17a90e",
+      "0x15f89c",
+      "0x161932",
+      "0x15f89c",
+      "0x15f89c",
+      "0x161932",
+      "0x15f89c",
+      "0x15fc2c",
+      "0x160014",
+      "0x15fc2c",
+      "0x138c2c",
+      "0x138d18",
+      "0x14cd98",
+      "0x238670",
+      "0x138d4c",
+      "0x138c2c",
+      "0x17a868"
+    ]
+  },
+  "pure": {
+    "parse_context_header": {
+      "screens": [
+        260,
+        261,
+        266,
+        267
+      ],
+      "parents": {
+        "0x9f5bcf20": "0x9f5bcf60",
+        "0x9f5bda50": "0x9f5bda10"
+      }
+    },
+    "init_cursor_value": {
+      "c261_rowtbl": "0x9f5bda70",
+      "c261_value": 1,
+      "c267_rowtbl": "0x9f5bcf40",
+      "c267_value": 1,
+      "reversed_sub_low16": 65535
+    },
+    "action_gate": {
+      "initial_cursor_0_passes": true,
+      "after_init_cursor_1_passes": false,
+      "rowptr_cursor1": "0x9f5bcf50"
+    },
+    "screen_method_entry": {
+      "261": [
+        "0xc0000000",
+        "0x24895e",
+        "0x248980"
+      ],
+      "267": [
+        "0xc0000000",
+        "0x21c752",
+        "0x21c774"
+      ]
+    },
+    "resolve_selection": {
+      "from_260_row1": 261,
+      "from_266_row1": 267
+    }
+  },
+  "dynamic": {
+    "boot_dump": {
+      "global_hex": "00000000",
+      "regions_match_rom": {
+        "c1": true,
+        "c2": true,
+        "c260": true,
+        "c266": true,
+        "cdesc": true
+      },
+      "reglog_pcs": [
+        "0x40384"
+      ]
+    },
+    "natural_runs": {
+      "screen_init": {
+        "target_pcs": [
+          "0x40384",
+          "0x24895e",
+          "0x21c752"
+        ],
+        "reglog_pcs": [
+          "0x40384"
+        ],
+        "reglog_line_count": 1,
+        "stw_rows": [
+          {
+            "pc": 263044,
+            "addr": 2673488152,
+            "size": 4,
+            "old": 0,
+            "new": 0,
+            "steps": 38411
+          }
+        ]
+      },
+      "screen_step": {
+        "target_pcs": [
+          "0x40384",
+          "0x248980",
+          "0x21c774"
+        ],
+        "reglog_pcs": [
+          "0x40384"
+        ],
+        "reglog_line_count": 1,
+        "stw_rows": [
+          {
+            "pc": 263044,
+            "addr": 2673488152,
+            "size": 4,
+            "old": 0,
+            "new": 0,
+            "steps": 38411
+          }
+        ]
+      },
+      "row3_callbacks": {
+        "target_pcs": [
+          "0x40384",
+          "0x24891a",
+          "0x21c70c"
+        ],
+        "reglog_pcs": [
+          "0x40384"
+        ],
+        "reglog_line_count": 1,
+        "stw_rows": [
+          {
+            "pc": 263044,
+            "addr": 2673488152,
+            "size": 4,
+            "old": 0,
+            "new": 0,
+            "steps": 38411
+          }
+        ]
+      },
+      "row3_helper": {
+        "target_pcs": [
+          "0x40384",
+          "0x23c772",
+          "0x1fb2a4"
+        ],
+        "reglog_pcs": [
+          "0x40384"
+        ],
+        "reglog_line_count": 1,
+        "stw_rows": [
+          {
+            "pc": 263044,
+            "addr": 2673488152,
+            "size": 4,
+            "old": 0,
+            "new": 0,
+            "steps": 38411
+          }
+        ]
+      }
+    },
+    "stw_summary": {
+      "runs": 4,
+      "rows_total": 4,
+      "unique_steps": [
+        38411
+      ],
+      "all_boot_zero_rows": true
+    }
+  },
+  "checks": [
+    {
+      "name": "P1 parse context header for 260/261/266/267 + truncated None",
+      "ok": true
+    },
+    {
+      "name": "P2 init_cursor_value=1 for 261/267; sub order/boundary non-constant",
+      "ok": true
+    },
+    {
+      "name": "P3 row0 passes callback gate; init-selected row1 fails (non-tautology)",
+      "ok": true
+    },
+    {
+      "name": "P4 screen method table lookup 261/267 + invalid None",
+      "ok": true
+    },
+    {
+      "name": "P5 row word3 resolves to screen 261/267; zero/truncated -> None",
+      "ok": true
+    },
+    {
+      "name": "S1 screen table 260/261/266/267 entries + 1 unique 4B ref per init/step",
+      "ok": true
+    },
+    {
+      "name": "S2 init 261/267 exact sequences compute 1 and STH -> u16[C+0x0C]",
+      "ok": true
+    },
+    {
+      "name": "S3 parent 260/266 row1 -> callbacks -> 0x23C772 sets C to C2/C1",
+      "ok": true
+    },
+    {
+      "name": "S4 C1/C2 refs exact; stray 0x9F5BCF00 descriptor is non-screen context",
+      "ok": true
+    },
+    {
+      "name": "S5 [0x9F5A3118] 741 ldi32 refs -> 89 straight-line store sites (65/21/3)",
+      "ok": true
+    },
+    {
+      "name": "S6 step 261/267 table-only refs; step267 calls 0x17A868 twice",
+      "ok": true
+    },
+    {
+      "name": "D1 QEMU boot: C=0; 5 resource regions byte-equal ROM; boot PC hit",
+      "ok": true
+    },
+    {
+      "name": "D2 natural B 12s: screen 261/267 init 0 hits; boot control 1 hit",
+      "ok": true
+    },
+    {
+      "name": "D3 natural B 12s: screen 261/267 step 0 hits; boot control 1 hit",
+      "ok": true
+    },
+    {
+      "name": "D4 natural B 12s: parent callbacks 0x24891A/0x21C70C 0 hits; boot control 1 hit",
+      "ok": true
+    },
+    {
+      "name": "D5 natural B 12s: 0x23C772 and shell 0x1FB2A4 0 hits; boot control 1 hit",
+      "ok": true
+    },
+    {
+      "name": "D6 natural B 12s x4: [0x9F5A3118] only boot write 0->0 (PC 0x40384, steps equal)",
+      "ok": true
+    }
+  ],
+  "summary": {
+    "pass": 17,
+    "fail": 0,
+    "ok": true
+  }
+}

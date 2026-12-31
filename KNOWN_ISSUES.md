@@ -7,8 +7,8 @@
 
 ---
 
-## 当前基线（2026-12-31，Round 264（P1 §1 mode 字节 `[0x9F59F8B8]` 全写者与 mode 1/2/3/4 自然进入路径；纯只读零 C/H 改动））
-| 最近提交 | Round 264（P1 §1 纯只读探针，零 C/H 改动）：B ROM `0x9F59F8B8` 4 B 立即数引用 9 处、6 直接写者（`0x17A61A`/`0x17A6C2`→0、`0x17B852`→1、`0x17B8AC`→2、`0x17B964`→3、`0x17BA4C`→4）与 1 取地址返回器 `0x17A868`；写 0 的 `0x17A60E`/`0x17A6B6` 唯一入口分别为 screen 266 init `0x21C1D8` / screen 260 init `0x2484FA`，经 wildcard `B300/A300/S/_WT4` 与 `[0x9F59F90A+0x14]` 门控进入 mode 1/2/3/4；真实 QEMU B-only 自然 12 s×4 组 `stw` 仅 1 行 PC `0x40384` boot 清零 old=0/new=0（49235 步），screen init 与 6 写者 `reglog` 全 0（同组正对照命中），P1 仍 OPEN（14 PASS） | [`README.md`](README.md)、[`r264_mode_byte_writers_and_natural_entry_paths.md`](results/analysis/r264_mode_byte_writers_and_natural_entry_paths.md) |
+## 当前基线（2026-12-31，Round 265（P1 §1 screen 261/267 选择/初始化链与 `[0x9F5A3118]` 写者审计；纯只读零 C/H 改动））
+| 最近提交 | Round 265（P1 §1 纯只读探针，零 C/H 改动）：screen 261/267 init `0x24895E`/`0x21C752` 均以 `(row1-rowtbl)>>4=1` 写 `u16[C+0x0C]=1` 默认选中 row1，与 R263 回调门 `rowptr==行表基址`（仅 row0 通过）构成 fail-closed；父 260/266 row1 动作 959/973 回调 `0x24891A`/`0x21C70C` 经 `0x23C772` 写 `row->word3`（`0x9F5BDA50`/`0x9F5BCF20`）到全局 C，C1/C2 引用仅 `0x27CC70`/`0x27CCF8`/`0x27D7A8`；`[0x9F5A3118]` 741 处 `ldi:32` 引用得 89 直线 store 写者（65 紧邻/21 RMW/3 其它，10 目的寄存器）；真实 QEMU B-only 自然 12 s×4 组 `stw` 仅 1 行 PC `0x40384` boot 清零 old=0/new=0（38411 步），init/step、父回调、`0x23C772`、shell 全 0（同组正对照命中），5 资源区域等于 ROM，P1 仍 OPEN（17 PASS） | [`README.md`](README.md)、[`r265_screen261_267_selection_init_and_context_writers.md`](results/analysis/r265_screen261_267_selection_init_and_context_writers.md) |
 
 | 项 | 现状 | 依据 |
 |---|---|---|
@@ -16,12 +16,12 @@
 | 上传规范 | 两条硬性规定（2026-12-27 起强制）：① 每次上传必须同步更新 `README.md` 当前状态段；② 全仓禁止本地主机路径（客户机 `A:\` 与 `$HOME/d300work` 可移植变量豁免）。统一由 `check_upload_rules.py` 校验 | [`UPLOAD_RULES.md`](docs/UPLOAD_RULES.md) |
 | 机器模型 | `d300-a`（A-CPU，512KB+2）与 `d300-b`（B-CPU，7MB 固件；`D300_FLASH=1` 为整颗 8MB flash 模型） | `qemu-fr/hw/fr/` |
 | 全量验收 | `qemu-fr/tools/gate_all.sh` **71 维全绿：71 通过、0 SKIP、0 失败、0 `KNOWN-FLAKY`**（`SPEC=37 PARITY=8 BASELINE=5 STUB=21`；`GATE_JOBS=1`/`GATE_INNER_JOBS=1` 向后兼容；12 核实测 `GATE_JOBS=12` **328 s**、`GATE_JOBS=12 GATE_INNER_JOBS=2` **304 s** 均 71/71 全绿，较前 396 s 提速 23%、较串行 ~1642 s 约 5.4×） | `gate_all.sh`、[`README.md`](README.md) |
-| 断言审计 | `audit_assertions.py qemu-fr/tools` **PASS：427 个探针文件 0 FAIL / 76 条既有 WARN**；`audit_boundaries.py` `env_total=694`/`device_vars=320`/`undocumented_device=32`；恒真/伪证据由 AST 扫描拦截，观测记录列为 INFO；`probe_r147` 8 处 f-string 改为 Python 3.11 兼容写法，全仓 0 处 PEP 701 引号嵌套 | `qemu-fr/tools/audit_assertions.py`、`test_tautology_audit.md` |
+| 断言审计 | `audit_assertions.py qemu-fr/tools` **PASS：432 个探针文件 0 FAIL / 76 条既有 WARN**；`audit_boundaries.py` `env_total=694`/`device_vars=320`/`undocumented_device=32`；恒真/伪证据由 AST 扫描拦截，观测记录列为 INFO；`probe_r147` 8 处 f-string 改为 Python 3.11 兼容写法，全仓 0 处 PEP 701 引号嵌套 | `qemu-fr/tools/audit_assertions.py`、`test_tautology_audit.md` |
 | 指令语义 | 168/168 编码覆盖；A/B 黄金快照 35/35 逐位一致；检查点 13/13（共模契约边界见 README） | [`README.md`](README.md)「证据边界」 |
 | 自然启动 | `d300-b` 推荐组合下 RealOS **18/29 任务**运行（17 等待态 + 空闲 Task 29）；其余任务 dormant/等外部事件 | [`README.md`](README.md)、[`qemu-fr/docs/code-review-handover.md`](qemu-fr/docs/archive/code-review-handover.md) |
 | 屏幕/UI | 180 个真实固件上下文 640×480 8bpp 屏幕、Web 控制台 + live-cmd（71 状态 / 768 绑定） | [`results/analysis/README.md`](results/analysis/README.md)、[`ui_gallery.html`](results/analysis/ui_gallery.html) |
-| 专题报告 | **417 篇已提交**（`results/analysis/*.md`，不含该目录 README 与 `round-index-*.md`）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r264_*` 子目录系列，含 `r261_*`、`r262_*`、`r263_*` 与本轮新增 `r264_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
-| 近期轮次（R261–R264） | **R264**（mode 字写者与 mode 1/2/3/4 自然进入：9 引用/6 直接写者、screen 260/266 init 唯一入口、wildcard+size 门链；B-only 12 s×4 组仅 boot PC `0x40384` 写 0→0，P1 OPEN，14 PASS，[`r264_mode_byte_writers_and_natural_entry_paths.md`](results/analysis/r264_mode_byte_writers_and_natural_entry_paths.md)）；**R263**（`0x272488` 属 boot 复制大表索引 914–993 段；187 个有效静态 UI context 仅 screen 267/C1 与 screen 261/C2 命中，指针门比较 context 行表基址 `C+0x1C`，仅 row0 通过调 `0x17AC50`；自然 12 s×2 仅 boot 写 `[0x9F5A3118]`=0，P1 OPEN，12 PASS，[`r263_ui_action_dispatch_source_and_gate_identity.md`](results/analysis/r263_ui_action_dispatch_source_and_gate_identity.md)）；**R262**（`cmd 0x0D` B 生产门与 A RX 契约：`0x17AC50` 仅 mode 1/4 产 `0x80`/mode 2 产 `0x40`，A 合法加和 `0xFF` 帧经 `0xAD030`→`0xA1C40`→`0x9EAF2` 置 bit14，自然无 cmd 13，P1 OPEN，14 PASS，[`r262_cmd0d_rx_contract_b_producer_gates_and_bit14_chain.md`](results/analysis/r262_cmd0d_rx_contract_b_producer_gates_and_bit14_chain.md)） | 纯只读、零 C/H、无外部帧/RAM/IRQ 注入；P1 仍 OPEN |
+| 专题报告 | **418 篇已提交**（`results/analysis/*.md`，不含该目录 README 与 `round-index-*.md`）+ `screens/` 243 张 PNG + `artifacts/`（`r3_*`–`r265_*` 子目录系列，含 `r263_*`、`r264_*` 与本轮新增 `r265_*`） | [`results/analysis/README.md`](results/analysis/README.md) |
+| 近期轮次（R262–R265） | **R265**（screen 261/267 init 默认 row1 与动作门 fail-closed、父 260/266 row1→`0x23C772` 选择边、`[0x9F5A3118]` 741 引用/89 直线写者；B-only 12 s×4 仅 boot PC `0x40384` 写 0→0，P1 OPEN，17 PASS，[`r265_screen261_267_selection_init_and_context_writers.md`](results/analysis/r265_screen261_267_selection_init_and_context_writers.md)）；**R264**（mode 字写者与 mode 1/2/3/4 自然进入：9 引用/6 直接写者、screen 260/266 init 唯一入口、wildcard+size 门链；B-only 12 s×4 仅 boot PC `0x40384` 写 0→0，P1 OPEN，14 PASS，[`r264_mode_byte_writers_and_natural_entry_paths.md`](results/analysis/r264_mode_byte_writers_and_natural_entry_paths.md)）；**R263**（`0x272488` 属 boot 复制大表索引 914–993 段，187 有效 context 中仅 screen 267/C1 与 261/C2 命中，指针门比 `C+0x1C`，仅 row0 通过；P1 OPEN，12 PASS，[`r263_ui_action_dispatch_source_and_gate_identity.md`](results/analysis/r263_ui_action_dispatch_source_and_gate_identity.md)）；**R262**（`cmd 0x0D` B 生产门与 A RX 契约、bit14 链，自然无 cmd 13，P1 OPEN，14 PASS，[`r262_cmd0d_rx_contract_b_producer_gates_and_bit14_chain.md`](results/analysis/r262_cmd0d_rx_contract_b_producer_gates_and_bit14_chain.md)） | 纯只读、零 C/H、无外部帧/RAM/IRQ 注入；P1 仍 OPEN |
 | 更早轮次 | Round 2–232 逐轮进展见 [`docs/progress-log.md`](docs/progress-log.md)；R48–136 逐轮明细与旧「最近提交」长记录见 [`docs/archive/known-issues-open-issue-details-r48-r136.md`](docs/archive/known-issues-open-issue-details-r48-r136.md)；R1–65 其余快照见 §五 | 归档 |
 
 ---
@@ -30,11 +30,13 @@
 
 ### 1. `[OPEN]` A↔B 真实 IPC 与 A 侧 Task1/Task6 启动链尚未闭环（P1）
 
-**断点总览（精简版，2026-12-31 / R264）**：原逐轮链表与关键取证摘要已原文迁至 [`docs/archive/known-issues-p1-chain-detail-r157-r264.md`](docs/archive/known-issues-p1-chain-detail-r157-r264.md)（含 R157–R264 每轮证据级别与下一动作）。
+**断点总览（精简版，2026-12-31 / R265）**：原逐轮链表与关键取证摘要已原文迁至 [`docs/archive/known-issues-p1-chain-detail-r157-r264.md`](docs/archive/known-issues-p1-chain-detail-r157-r264.md)（含 R157–R264 每轮证据级别与下一动作）。
 
 - **已闭合的中间门**：Task 1 内部 `0x81400` 多段等待经默认关 FRT latch 模型走完（R239），Task 1 为一次性引导任务并于 `0x813F6 ext_tsk` 退出（R241）；Task 4 由 `0x8C940` 以 `stacd=0x8803` 重启（R261）；Task 2 三条正常 `sta_tsk(2,0)` 通道与 UART0 `'G'`→`0x89B60` 解铃已定位（R243）；`cmd 0x0D` RX 帧契约/bit14→Task 2 桥与 `cmd 0x0E`/`0x1F` 会话重启环已解码（R257–R264）。
 - **仍开放的主缺口**：A↔B 真实 IPC 与 A 侧启动链仍依赖外部触发源（见下方「当前可直接选点的 P1 子项」与 §一.2–§一.8），P1 仍 OPEN，不宣称自然打通。
 
+
+**R265 新增实证（P1 §1，纯只读零 C/H）**：screen 261/267 的 init `0x24895E`/`0x21C752` 均默认选中 row1（`u16[C+0x0C]=1`），而 R263 动作回调门仅对 row0 (`S=0`) 放行，默认状态 fail-closed；父 screen 260/266 row1（动作 959/973）经回调 `0x24891A`/`0x21C70C` 与 row-word3 载入器 `0x23C772` 把 `row->word3` 写入全局 C，分别选择 screen 261 的 `C2=0x9F5BDA50` 与 267 的 `C1=0x9F5BCF20`，`C1`/`C2` 全 ROM 仅 3 处引用（`0x27CC70` 属非 screen descriptor `0x9F5BCF00`）；`[0x9F5A3118]` 全 ROM 741 处 `ldi:32` 引用解码出 89 个直线 store 写者（65 紧邻、21 先读后写、3 其它，10 目的寄存器）；真实 QEMU B-only 自然 12 s×4 组仅 boot PC `0x40384` 写 `[0x9F5A3118]` 0→0（38411 步），init/step、父回调、`0x23C772`、shell 全 0（同组正对照命中），5 资源区域逐字节等于 ROM（17 PASS）。下一步候选：① screen 260/266 的上游选择源，为非零 mode 写者寻找自然入口；② 在 89 个写者中按事件/外设可达性筛选首个自然可触发站点（如 `0x1FB5D8`/`0x209160`）并审计其上游事件源。详见 [`r265_screen261_267_selection_init_and_context_writers.md`](results/analysis/r265_screen261_267_selection_init_and_context_writers.md)。
 
 **当前可直接选点的 P1 子项**：① Task 1 G6 `0x8195E wai_flg(1,0x4000,2)` 在真机/纯底座下的自然写入源（R219 闭合 3 处 `sys_set_flg(1,0x4000)` 纯底座全 0 并勘误 R170；R220/R221：`0xADFC2` 由常量 `0x3F0EA` 跳过 `wai_flg(4,0x4,2)`，共享槽 `[0x3F040]` 中 `0xAD430` 与 vec `0x19` 窗口互斥，而该 vec `0x19` 完全来自桥接默认诊断 RLT50（500 ms），无自然源；R217 闭合 G6→`0x8C712` 是 `/install` 链唯一可通过 `stacd` 门的通道，R214/R216/R217/R219/R220/R221）；R229 补齐 A UART0 `D300_A_UART0_IRQ=1`→vec `0x1B` 接线后，外部 `"SS"` 可触发 ISR `0x080BD4`，但 `[0x3F048]` 仍为开机回调 `0x88A96`，`0x899A0` 装配 `0x89B60` 上游未证）；② A 侧 `[0x560].bit3` 与 A-vec `0x25` 的自然来源/对端器件（R189）；③ writer1 上游检查门 `[0x44C92].bit7`/`[0x3F3FE].bit1` 的自然解锁与 Task 9 模式分派两道外部门（R215 已闭合 `sel==3` 固件侧唯一武装链 `0xE3CE4→0x8A5CC→0x8A62E sta_tsk(9,0x302)→0xAD74E`，R218 已闭合 `0xE3CE4` 分派器静态激活链（表 53 项、Task2 门、`[0x3FE66]` 1 读 2 写、4 处 `sta_tsk(2,0)` 纯底座全 0），并勘误 `[0x3F4CA]` 存在派生固件写者 `0x8A646=5`、handler 与下游有效 mode 交集唯一 `0x20`；R223 已闭合 4 处 `sta_tsk(2,0)` 的开机回调分派器 `[0x3F15C]`/`0xE6908`/`[0x41A5E]`（k=7/8/9 0 次），下一步追 `[0x41A5E]` 的自然写者与 `0xACC9C` 上游请求来源及两解析器协议帧真机上游，R210/R213/R218/R222/R223；R205 证 `0xB57F8` 三重门非阻塞且两调用者在等待下游、仅 `0xAF750` 稀疏自然可达；R224 闭合第三写者 `0xB6664` 与 `[0x458F0].bit7` 唯一静态置位点 `0xB6560`（`0xB5F2C`）上游，纯底座全 0；R207 证 flag10 `0x4400` 两窗均自然满足而 `0xADEE8` 0 命中，排除等待本身）；④ KI#191 真机 0x68000110 递增频率以校准 `D300_B_TICK48_PERIOD_US`（R196）；⑤ A-vec `0x11` 外设请求线（R201/R202）；⑥ `[0xB1].bit6` 外部锁存位的真机源，并须与 vec `0x3E` 一次性 FRT IRQ 时序一起考虑（R209/R211：bit6 全镜像 0 置位、仅 4 处 `bandh #0xb` 清零，bit4 自然置位 `0xAF470` 晚于唯一 ISR ≈2.46e9 步，故仅补 bit6 不足以打通）。另见 §一.2/§一.3 按键与辅助 DMA 的 P1 边界。
 
@@ -138,10 +140,10 @@
   `results/analysis/artifacts/boundary_audit_round2.json` 与
   [`boundary_audit_round2.md`](results/analysis/boundary_audit_round2.md)；未文档化项以
   `tools/audit_boundaries.py` 为准（当前实测 `env_total=694`/`device_vars=320`/`undocumented_device=32`，其中早期既有未文档化探针 `D300_R5_EXTRA_SCEN` 仍计入）。这些夹具在结论中仍一律带条件限定，不计入独立规格证据。
-  当前 `audit_assertions.py` 覆盖 **425 个已提交探针**（0 FAIL / 76 条既有 WARN）；逐轮审计计数枚举（R23–R40）见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md) §D。
+  当前 `audit_assertions.py` 覆盖 **432 个已提交探针**（0 FAIL / 76 条既有 WARN）；逐轮审计计数枚举（R23–R40）见 [`docs/archive/known-issues-round-log-r18-r65.md`](docs/archive/known-issues-round-log-r18-r65.md) §D。
 - **观测替代 PASS**：`probe_aux_dma_semantics.py` 的 10 条 reglog 统计是 INFO；恒真断言
   `check(..., True)`/`or True`/`assert True`/自比较/`assertTrue(True)` 已由
-  `audit_assertions.py` 拦截（当前 `qemu-fr/tools` **417 个已提交 `.py` 探针 PASS，0 FAIL / 76 条既有 WARN**，
+  `audit_assertions.py` 拦截（当前 `qemu-fr/tools` **432 个已提交 `.py` 探针 PASS，0 FAIL / 76 条既有 WARN**，
   WARN 为清理/轮询/误报等待复核）；`audit_assertions_selftest.py` 以 13 条坏样例 + 7 条合法样例做
   负/正对照；不得再以恒真记录充数。
 - **屏幕证据**：180 个上下文/画廊像素用于回归与展示，不代表固件全部约 7MB 代码路径已覆盖；
