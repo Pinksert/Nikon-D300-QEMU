@@ -1,0 +1,710 @@
+{
+  "round": 267,
+  "known_issues": "§一.1 P1 (root state block offset semantics + ancestor method natural baseline cross-check)",
+  "p1_status": "OPEN",
+  "scope": "pure read-only evidence; no C/H change; no RAM/IRQ/frame injection",
+  "static": {
+    "context_scanner_count": 186,
+    "chain_edges": {
+      "192->214": [
+        {
+          "row": 13,
+          "rowp": 2673594512,
+          "word2": 66348,
+          "action": 812,
+          "word3": 2673596480
+        }
+      ],
+      "192->266": [
+        {
+          "row": 20,
+          "rowp": 2673594624,
+          "word2": 66349,
+          "action": 813,
+          "word3": 2673594208
+        }
+      ],
+      "214->257": [
+        {
+          "row": 2,
+          "rowp": 2673596544,
+          "word2": 66409,
+          "action": 873,
+          "word3": 2673596864
+        }
+      ],
+      "257->260": [
+        {
+          "row": 2,
+          "rowp": 2673596928,
+          "word2": 66493,
+          "action": 957,
+          "word3": 2673596944
+        }
+      ],
+      "260->261": [
+        {
+          "row": 1,
+          "rowp": 2673596992,
+          "word2": 66495,
+          "action": 959,
+          "word3": 2673597008
+        }
+      ],
+      "266->267": [
+        {
+          "row": 1,
+          "rowp": 2673594256,
+          "word2": 66509,
+          "action": 973,
+          "word3": 2673594144
+        }
+      ]
+    },
+    "edges_to_C260": [
+      {
+        "parent_ctx": 2673596864,
+        "parent_screen": 257,
+        "row": 2,
+        "rowp": 2673596928,
+        "word2": 66493,
+        "action": 957
+      }
+    ],
+    "edges_to_C266": [
+      {
+        "parent_ctx": 2673594272,
+        "parent_screen": 192,
+        "row": 20,
+        "rowp": 2673594624,
+        "word2": 66349,
+        "action": 813
+      }
+    ],
+    "action_entries": {
+      "812": [
+        "0x1ffff",
+        "0x10000",
+        "0x217426"
+      ],
+      "813": [
+        "0x1ffff",
+        "0x10000",
+        "0x217426"
+      ],
+      "873": [
+        "0x1ffff",
+        "0x10000",
+        "0x246618"
+      ],
+      "957": [
+        "0x16076",
+        "0x10000",
+        "0x247dc6"
+      ],
+      "959": [
+        "0x16076",
+        "0x10000",
+        "0x24891a"
+      ],
+      "973": [
+        "0x16076",
+        "0x10000",
+        "0x21c70c"
+      ]
+    },
+    "screen_methods": {
+      "192": [
+        "0xc0000000",
+        "0x21710e",
+        "0x20736c"
+      ],
+      "214": [
+        "0xc0000000",
+        "0x24614c",
+        "0x246370"
+      ],
+      "257": [
+        "0xc0000000",
+        "0x247d3e",
+        "0x247aea"
+      ],
+      "260": [
+        "0xc0000000",
+        "0x2484fa",
+        "0x24854a"
+      ],
+      "261": [
+        "0xc0000000",
+        "0x24895e",
+        "0x248980"
+      ],
+      "266": [
+        "0xc0000000",
+        "0x21c1d8",
+        "0x21c224"
+      ],
+      "267": [
+        "0xc0000000",
+        "0x21c752",
+        "0x21c774"
+      ]
+    },
+    "callbacks": {
+      "root_wrapper": {
+        "pc": "0x217426",
+        "mnemonics": [
+          "st",
+          "ldi:32",
+          "call",
+          "call",
+          "ld",
+          "ret"
+        ],
+        "row3_ldi": [
+          "0x217428"
+        ],
+        "rel12_call": [
+          "0x217430"
+        ],
+        "rel12_target": "0x217436"
+      },
+      "screen257_wrapper": {
+        "pc": "0x247dc6",
+        "mnemonics": [
+          "st",
+          "ldi:32",
+          "call",
+          "ld",
+          "ret"
+        ],
+        "row3_ldi": [
+          "0x247dc8"
+        ]
+      },
+      "screen214_gate": {
+        "pc": "0x246618",
+        "gate_ldi": [
+          "0x246644"
+        ],
+        "compare_pcs": [
+          "0x246650",
+          "0x246664",
+          "0x246670",
+          "0x246692",
+          "0x2466b2",
+          "0x2466d2",
+          "0x24670a",
+          "0x246716",
+          "0x24674e"
+        ],
+        "gate_bne": [
+          "0x246652"
+        ],
+        "aux_state_fn_ldi": [
+          "0x24665c",
+          "0x246668",
+          "0x24668a"
+        ],
+        "row3_ldi": [
+          "0x246654",
+          "0x246752"
+        ],
+        "compare_targets": [
+          "0x9f5bd860",
+          "0x9f5bd870",
+          "0x9f5bd880"
+        ]
+      },
+      "enter_helper_head_ldi": [
+        "0x9f5bcf60",
+        "0x9f595aac",
+        "0x9f5bd740",
+        "0x9f5a3118",
+        "0x9f5afc54",
+        "0x9f5be250"
+      ]
+    },
+    "refs": {
+      "C266": {
+        "total": 3,
+        "code": [
+          "0x217436"
+        ],
+        "data": [
+          "0x27cc90",
+          "0x27ce68"
+        ]
+      },
+      "C260": {
+        "total": 2,
+        "code": [],
+        "data": [
+          "0x27d768",
+          "0x27d7c0"
+        ]
+      },
+      "R192": {
+        "total": 29,
+        "code": [
+          "0x207a5a",
+          "0x207b40",
+          "0x207b50",
+          "0x208d7c",
+          "0x216d00",
+          "0x21e824",
+          "0x24312c"
+        ],
+        "data_count": 22
+      }
+    },
+    "install_site": {
+      "head_ldi": [
+        [
+          "0x21e81e",
+          "0x9f595aac"
+        ],
+        [
+          "0x21e824",
+          "0x9f5bcfa0"
+        ],
+        [
+          "0x21e82a",
+          "0x9f5bcfc0"
+        ]
+      ],
+      "r13_offsets": {
+        "st16": 16,
+        "sth20": 20,
+        "stb22": 22
+      },
+      "store_pcs": {
+        "st": "0x21e832",
+        "sth": "0x21e838",
+        "stb": "0x21e854"
+      },
+      "addresses": {
+        "base": "0x9f595aac",
+        "ptr": "0x9f595abc",
+        "flag": "0x9f595ac0",
+        "kind": "0x9f595ac2"
+      },
+      "caller": {
+        "ldi_pc": "0x178832",
+        "call_pc": "0x178838"
+      }
+    }
+  },
+  "pure": {
+    "parse_context_header": {
+      "screens": {
+        "R192": 192,
+        "C214": 214,
+        "C257": 257,
+        "C260": 260,
+        "C266": 266,
+        "C2": 261,
+        "C1": 267
+      },
+      "parents": {
+        "R192": "0x0",
+        "C214": "0x9f5bcfa0",
+        "C257": "0x9f5bd840",
+        "C260": "0x9f5bd9c0",
+        "C266": "0x9f5bcfa0",
+        "C2": "0x9f5bda10",
+        "C1": "0x9f5bcf60"
+      }
+    },
+    "call_target": {
+      "rel12=2": "0x217436",
+      "rel12=1": "0x217434",
+      "rel12=-1": "0x217430"
+    },
+    "gate_246618_three_rows": {
+      "row0_rowptr": "0x9f5bd860",
+      "row1_rowptr": "0x9f5bd870",
+      "row2_rowptr": "0x9f5bd880",
+      "targets": [
+        "0x9f5bd860",
+        "0x9f5bd870",
+        "0x9f5bd880"
+      ]
+    },
+    "screen_method_entry": {
+      "192": [
+        "0xc0000000",
+        "0x21710e",
+        "0x20736c"
+      ],
+      "214": [
+        "0xc0000000",
+        "0x24614c",
+        "0x246370"
+      ],
+      "257": [
+        "0xc0000000",
+        "0x247d3e",
+        "0x247aea"
+      ],
+      "260": [
+        "0xc0000000",
+        "0x2484fa",
+        "0x24854a"
+      ],
+      "261": [
+        "0xc0000000",
+        "0x24895e",
+        "0x248980"
+      ],
+      "266": [
+        "0xc0000000",
+        "0x21c1d8",
+        "0x21c224"
+      ],
+      "267": [
+        "0xc0000000",
+        "0x21c752",
+        "0x21c774"
+      ]
+    },
+    "parent_edges": {
+      "192->214": [
+        {
+          "row": 13,
+          "rowp": 2673594512,
+          "word2": 66348,
+          "action": 812,
+          "word3": 2673596480
+        }
+      ],
+      "192->266": [
+        {
+          "row": 20,
+          "rowp": 2673594624,
+          "word2": 66349,
+          "action": 813,
+          "word3": 2673594208
+        }
+      ],
+      "214->257": [
+        {
+          "row": 2,
+          "rowp": 2673596544,
+          "word2": 66409,
+          "action": 873,
+          "word3": 2673596864
+        }
+      ],
+      "257->260": [
+        {
+          "row": 2,
+          "rowp": 2673596928,
+          "word2": 66493,
+          "action": 957,
+          "word3": 2673596944
+        }
+      ],
+      "260->261": [
+        {
+          "row": 1,
+          "rowp": 2673596992,
+          "word2": 66495,
+          "action": 959,
+          "word3": 2673597008
+        }
+      ],
+      "266->267": [
+        {
+          "row": 1,
+          "rowp": 2673594256,
+          "word2": 66509,
+          "action": 973,
+          "word3": 2673594144
+        }
+      ]
+    }
+  },
+  "dynamic": {
+    "boot_dump": {
+      "global_hex": "0000000000000000",
+      "rootstate_first": "0x4000000",
+      "rootptr_first": "0x0",
+      "rootptr_equals_R192": false,
+      "rootstate_ptr_slice_matches": true,
+      "rootctx_matches_rom": true,
+      "reglog_pcs": [
+        "0x40384"
+      ]
+    },
+    "natural_runs": {
+      "root_methods": {
+        "target_pcs": [
+          "0x40384",
+          "0x21710e",
+          "0x20736c"
+        ],
+        "reglog_pcs": [
+          "0x40384"
+        ],
+        "reglog_line_count": 1,
+        "stw_rows": [
+          {
+            "pc": 263044,
+            "addr": 2673488152,
+            "size": 4,
+            "old": 0,
+            "new": 0,
+            "steps": 38411
+          }
+        ]
+      },
+      "screen214_methods": {
+        "target_pcs": [
+          "0x40384",
+          "0x24614c",
+          "0x246370"
+        ],
+        "reglog_pcs": [
+          "0x40384"
+        ],
+        "reglog_line_count": 1,
+        "stw_rows": [
+          {
+            "pc": 263044,
+            "addr": 2673488152,
+            "size": 4,
+            "old": 0,
+            "new": 0,
+            "steps": 38411
+          }
+        ]
+      },
+      "screen257_methods": {
+        "target_pcs": [
+          "0x40384",
+          "0x247d3e",
+          "0x247aea"
+        ],
+        "reglog_pcs": [
+          "0x40384"
+        ],
+        "reglog_line_count": 1,
+        "stw_rows": [
+          {
+            "pc": 263044,
+            "addr": 2673488152,
+            "size": 4,
+            "old": 0,
+            "new": 0,
+            "steps": 38411
+          }
+        ]
+      },
+      "screen260_methods": {
+        "target_pcs": [
+          "0x40384",
+          "0x2484fa",
+          "0x24854a"
+        ],
+        "reglog_pcs": [
+          "0x40384"
+        ],
+        "reglog_line_count": 1,
+        "stw_rows": [
+          {
+            "pc": 263044,
+            "addr": 2673488152,
+            "size": 4,
+            "old": 0,
+            "new": 0,
+            "steps": 38411
+          }
+        ]
+      },
+      "screen266_methods": {
+        "target_pcs": [
+          "0x40384",
+          "0x21c1d8",
+          "0x21c224"
+        ],
+        "reglog_pcs": [
+          "0x40384"
+        ],
+        "reglog_line_count": 1,
+        "stw_rows": [
+          {
+            "pc": 263044,
+            "addr": 2673488152,
+            "size": 4,
+            "old": 0,
+            "new": 0,
+            "steps": 38411
+          }
+        ]
+      },
+      "callbacks_root_mid": {
+        "target_pcs": [
+          "0x40384",
+          "0x217426",
+          "0x246618"
+        ],
+        "reglog_pcs": [
+          "0x40384"
+        ],
+        "reglog_line_count": 1,
+        "stw_rows": [
+          {
+            "pc": 263044,
+            "addr": 2673488152,
+            "size": 4,
+            "old": 0,
+            "new": 0,
+            "steps": 38411
+          }
+        ]
+      },
+      "callback257_enter_helper": {
+        "target_pcs": [
+          "0x40384",
+          "0x247dc6",
+          "0x217436"
+        ],
+        "reglog_pcs": [
+          "0x40384"
+        ],
+        "reglog_line_count": 1,
+        "stw_rows": [
+          {
+            "pc": 263044,
+            "addr": 2673488152,
+            "size": 4,
+            "old": 0,
+            "new": 0,
+            "steps": 38411
+          }
+        ]
+      },
+      "install_callsite": {
+        "target_pcs": [
+          "0x40384",
+          "0x178838",
+          "0x21e832"
+        ],
+        "reglog_pcs": [
+          "0x40384"
+        ],
+        "reglog_line_count": 1,
+        "stw_rows": [
+          {
+            "pc": 263044,
+            "addr": 2673488152,
+            "size": 4,
+            "old": 0,
+            "new": 0,
+            "steps": 38411
+          }
+        ]
+      }
+    },
+    "stw_summary": {
+      "runs": 8,
+      "rows_total": 8,
+      "unique_steps": [
+        38411
+      ],
+      "all_boot_zero_rows": true
+    }
+  },
+  "checks": [
+    {
+      "name": "P1 ancestor context headers 192/214/257/260/266/261/267 + truncated None",
+      "ok": true
+    },
+    {
+      "name": "P2 rel12 call target 0x217430+2 -> 0x217436; sign/offset non-constant",
+      "ok": true
+    },
+    {
+      "name": "P3 0x246618 three rowptr compares (base,+0x10,+0x20): row0/1/2 hit, mismatches fail",
+      "ok": true
+    },
+    {
+      "name": "P4 screen method table 192/214/257/260/261/266/267 + invalid None",
+      "ok": true
+    },
+    {
+      "name": "P5 row-word3 parent->child edge lookup exact for 6 chain edges; non-edge empty",
+      "ok": true
+    },
+    {
+      "name": "S1 full 6-edge chain via parent+word3; C260/C266 each have exactly 1 scanner edge",
+      "ok": true
+    },
+    {
+      "name": "S2 action table 812/813/873/957/959/973 callbacks exact",
+      "ok": true
+    },
+    {
+      "name": "S3 screen method table entries for 192/214/257/260/261/266/267 exact",
+      "ok": true
+    },
+    {
+      "name": "S4 callbacks: 0x217426->0x23C772+0x217436; 0x247DC6->0x23C772; 0x246618 three-row compare; helper head",
+      "ok": true
+    },
+    {
+      "name": "S5 refs: C266 3 (only code 0x217436); C260 2 (no code); R192 29 (7 code exact, 22 data)",
+      "ok": true
+    },
+    {
+      "name": "S6 install site r13 offsets: [AAC+16]=[ABC] root, [AC0] zero, [AC2] kind; caller 0x178838",
+      "ok": true
+    },
+    {
+      "name": "D1 boot dump: C=0; [0x9F595AAC]=0x04000000; [0x9F595ABC]=0 != R192; R192=ROM; boot control",
+      "ok": true
+    },
+    {
+      "name": "D2 natural B 10s: root screen192 init/step 0 hits; boot control 1 hit",
+      "ok": true
+    },
+    {
+      "name": "D3 natural B 10s: screen214 init/step 0 hits; boot control 1 hit",
+      "ok": true
+    },
+    {
+      "name": "D4 natural B 10s: screen257 init/step 0 hits; boot control 1 hit",
+      "ok": true
+    },
+    {
+      "name": "D5 natural B 10s: screen260 init/step 0 hits; boot control 1 hit",
+      "ok": true
+    },
+    {
+      "name": "D6 natural B 10s: screen266 init/step 0 hits; boot control 1 hit",
+      "ok": true
+    },
+    {
+      "name": "D7 natural B 10s: callbacks 0x217426/0x246618 0 hits; boot control 1 hit",
+      "ok": true
+    },
+    {
+      "name": "D8 natural B 10s: callback 0x247DC6 + enter helper 0x217436 0 hits; boot control 1 hit",
+      "ok": true
+    },
+    {
+      "name": "D9 natural B 10s: root init call 0x178838 / store 0x21E832 0 hits; boot control 1 hit",
+      "ok": true
+    },
+    {
+      "name": "D10 natural B 10s x8: [0x9F5A3118] only boot write 0->0 (PC 0x40384, steps equal)",
+      "ok": true
+    }
+  ],
+  "summary": {
+    "pass": 21,
+    "fail": 0,
+    "total": 21
+  }
+}
