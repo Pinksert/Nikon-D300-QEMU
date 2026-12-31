@@ -1,0 +1,187 @@
+{
+  "round": 280,
+  "pass": 12,
+  "fail": 0,
+  "results": [
+    {
+      "name": "S1：`[0x3F81D]` 直接引用恰 20 站、写者恰 16 站，写者集合与逐站指令均匹配预期（无漏站/多站）",
+      "pass": true,
+      "detail": "refs=20 defuse=20 writes=16"
+    },
+    {
+      "name": "S2：16 个写站点指令逐一匹配（2 个 `borl #1`、4 个 `bandl` 保 bit0 掩码、7 个半字节高半部 `borh/bandh`、bit1/bit2/bit3 置位各 1）",
+      "pass": true,
+      "detail": "bad=[] classes={'bit1_set': 1, 'bit0_preserve': 4, 'high_nibble': 7, 'bit2_set': 1, 'bit3_set': 1, 'bit0_set': 2}"
+    },
+    {
+      "name": "P1：纯函数模型遍历 16 站点 × 256 初值：两个 `borl #1` 站点恒有 new=old|1，其余 14 站点 bit0 恒保持不变；全 16 站点均无清 bit0 情形（bit0 粘滞）",
+      "pass": true,
+      "detail": "set_ok=True preserve_ok=True clear=[]"
+    },
+    {
+      "name": "P2：反事实 `bandl #0xE` 在 old bit0=1 的 128 个初值上全部清零，模型会判为清 bit0 站点；证明 P1 的“无清位者”结论非恒真",
+      "pass": true,
+      "detail": "cf_clears=128 sample=[1, 3, 5, 7]"
+    },
+    {
+      "name": "S3：调用门 `0xA8A02`、入口门 `0xA8AAA/0xA8AB2`、终门 `0xA8B5A`、`0xA987A` 门 `0xA9878` 与 `[0x3F829]` bit3 写 `0xA8B74/0xA988E` 指令锚点齐全",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S4：向量表 `0xFFF3C` 字指向 `0x80F8A`；ISR 以 `[0x154]`/`[0x155]` bit0 与 `[0x3F0A4]` 非空门控间接 call",
+      "pass": true,
+      "detail": "vec=0x80f8a"
+    },
+    {
+      "name": "O1：`0xA8A02` 真实 ROM Oracle 对 `[0x4561D]` 0..255 全覆盖：bit0=1 落调用口 `0xA8A06`（128 值），bit0=0 落跳过口 `0xA8A0A`（128 值），0 失配",
+      "pass": true,
+      "detail": "bad=[]"
+    },
+    {
+      "name": "O2：`0xA8B54..0xA8B76` 真实 ROM Oracle 对 `[0x7]` 0..255 × 4 组初值（1024 组）：bit1=1 时 `[0x3F81D]|=1`、`[0x3F81C]|=0x10`、`[0x3F829]|=8`；bit1=0 时三字节原样；0 失配",
+      "pass": true,
+      "detail": "bad=[]"
+    },
+    {
+      "name": "O3：`0xA986E` 真实 ROM Oracle 对 `[0x3F81C]` 0..255 × 3 组初值（768 组）：bit1=1 时 `[0x3F81D]|=1`、`[0x3F81C]|=0x10`、`[0x3F829]|=8`；bit1=0 时原样返回；0 失配",
+      "pass": true,
+      "detail": "bad=[]"
+    },
+    {
+      "name": "M1：`0xA8A98` 五门路径模型 32 组布尔组合一致：置 bit0 仅当调用门=1、入口 bit1=0、`[0x3F411]` bit3=1、`[0x7]` bit1=1；四个单门反例均不置位，证明非恒真",
+      "pass": true,
+      "detail": "cf=[True, True, True, True, True]"
+    },
+    {
+      "name": "D1：真实 A+B 桥 D1 中调用方 `0xA89EE`=1 次、调用门 `0xA8A02`=1 次、被调 `0xA8A98`=0 次；自然 `[0x4561D]` bit0=0 在调用门跳过；`stw [0x3F81C..0x3F81D]` 无 bit0 置位行，仅启动 `0x80518` size4 与 `0xA6ED6` old=new=0 触及 `[0x3F81D]`；桥末态 `phase=spi`、B `mode=2`、`0x17B15A` 唤醒 1 次",
+      "pass": true,
+      "detail": "counts={'0xa89ee': 1, '0xa8a02': 1, '0xa8a98': 0} stw=12 meta={'pcs': {'0x80518': 2, '0xa6e5e': 1, '0xa6ed6': 1, '0xa7f2e': 3, '0xa8016': 3, '0xa8f18': 1, '0xa8f1a': 1}, 'rows_n': 12, 'bad81d': [], 'setter_rows': []} bridge={'phase': 'spi', 'b_count': 785, 'spi_xfers_n': 405, 'error': None}"
+    },
+    {
+      "name": "D2：真实 A+B 桥 D2 中向量 ISR `0x80F8A`、间接 call 点 `0x80FD6`、指针目标 `0xA986E` 均 0 次；`[0x3F0A4]` 未安装且该 ISR 未被自然分派，`stw` 无 bit0 置位行；桥末态 `phase=spi`、B `mode=2`、`0x17B15A` 唤醒 1 次",
+      "pass": true,
+      "detail": "counts={'0x80f8a': 0, '0x80fd6': 0, '0xa986e': 0} stw=12 meta={'pcs': {'0x80518': 2, '0xa6e5e': 1, '0xa6ed6': 1, '0xa7f2e': 3, '0xa8016': 3, '0xa8f18': 1, '0xa8f1a': 1}, 'rows_n': 12, 'bad81d': [], 'setter_rows': []} bridge={'phase': 'spi', 'b_count': 1017, 'spi_xfers_n': 634, 'error': None}"
+    }
+  ],
+  "notes": [],
+  "metrics": {
+    "static": {
+      "refs_n": 20,
+      "ref_pcs": [
+        "0x835ba",
+        "0x9a680",
+        "0xa6ab4",
+        "0xa6e2e",
+        "0xa7264",
+        "0xa732c",
+        "0xa769a",
+        "0xa76a2",
+        "0xa76a8",
+        "0xa76f2",
+        "0xa8342",
+        "0xa837a",
+        "0xa83ec",
+        "0xa8b5c",
+        "0xa8c0e",
+        "0xa8ff0",
+        "0xa9148",
+        "0xa9872",
+        "0xc0ed2",
+        "0xdab5e"
+      ],
+      "write_sites_n": 16,
+      "write_pcs": [
+        "0xa6ab8",
+        "0xa6ed6",
+        "0xa7292",
+        "0xa72a0",
+        "0xa7386",
+        "0xa73d4",
+        "0xa769e",
+        "0xa76a6",
+        "0xa7772",
+        "0xa7798",
+        "0xa834e",
+        "0xa8352",
+        "0xa8b60",
+        "0xa8c12",
+        "0xa9002",
+        "0xa987a"
+      ],
+      "bit0_setters": [
+        "0xa8b60",
+        "0xa987a"
+      ],
+      "oracle_o1_n": 256,
+      "oracle_o1_bad": 0,
+      "oracle_o2_n": 1024,
+      "oracle_o2_bad": 0,
+      "oracle_o3_n": 768,
+      "oracle_o3_bad": 0,
+      "counterfactual_bandl_0e_clears": 128
+    },
+    "dynamic": {
+      "d1": {
+        "counts": {
+          "0xa89ee": 1,
+          "0xa8a02": 1,
+          "0xa8a98": 0
+        },
+        "stw_n": 12,
+        "stw_pcs": {
+          "0x80518": 2,
+          "0xa6e5e": 1,
+          "0xa6ed6": 1,
+          "0xa7f2e": 3,
+          "0xa8016": 3,
+          "0xa8f18": 1,
+          "0xa8f1a": 1
+        },
+        "bridge": {
+          "phase": "spi",
+          "b_count": 785,
+          "spi_xfers_n": 405,
+          "error": null
+        },
+        "snap_b": {
+          "d44b_4": "40000040",
+          "mode": 2,
+          "t7_state": "0x100004",
+          "done": "0x0"
+        },
+        "b_17b15a_n": 1
+      },
+      "d2": {
+        "counts": {
+          "0x80f8a": 0,
+          "0x80fd6": 0,
+          "0xa986e": 0
+        },
+        "stw_n": 12,
+        "stw_pcs": {
+          "0x80518": 2,
+          "0xa6e5e": 1,
+          "0xa6ed6": 1,
+          "0xa7f2e": 3,
+          "0xa8016": 3,
+          "0xa8f18": 1,
+          "0xa8f1a": 1
+        },
+        "bridge": {
+          "phase": "spi",
+          "b_count": 1017,
+          "spi_xfers_n": 634,
+          "error": null
+        },
+        "snap_b": {
+          "d44b_4": "40000040",
+          "mode": 2,
+          "t7_state": "0x100004",
+          "done": "0x0"
+        },
+        "b_17b15a_n": 1
+      }
+    }
+  }
+}
