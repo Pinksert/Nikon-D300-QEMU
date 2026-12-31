@@ -1,0 +1,5321 @@
+{
+  "round": 275,
+  "pass": 11,
+  "fail": 0,
+  "results": [
+    {
+      "name": "静态 S1：全 ROM 直接调用 `0x83522` 共 7 个站点；实际自然调用者是 `0x84900` 函数内的 `0x84F2A`（`0x84F26 ldi #0x83522`，主分派 `0x80864` 条件进入），而非 R274 推断的 `0x8542C`（`0x8544A`）或表项 handler `0x8ACB2`；`0x84900` 尾部在 `0x84926 btstl #2,r0` 为 1 时经 `0x8492A bandl #0xE,r8` 清 `[0x40042]` bit0、`0x8492C borl #1,r10` 置 `[0x455D4]` bit0",
+      "pass": true,
+      "detail": "sites=['0x8449a', '0x8466c', '0x8484e', '0x84f2a', '0x8544a', '0x85e2c', '0x85f24'] anchor=True/True"
+    },
+    {
+      "name": "静态 S2：helper `0x82F2E`（由 `0x82E2A` 在 `0x82E5A` 调用）在 `0x82FF6 btstl #1,r5` 测 `[0x455D4]` bit0：0→`0x82FFA borl #1,r4` 置 `[0x40042]` bit0，1→`0x82FFE bandl #0xE,r4` 清 bit0",
+      "pass": true,
+      "detail": "helper_anchors=True"
+    },
+    {
+      "name": "静态 S3：`[0x3F7B7]` 的两个 copy 写者 `0x99712/0x99792` 均先以 `ldi #3,r13; ldub r5` 读 `[0x3FDF6+3]=[0x3FDF9]`，再以 `ldi #2,r13; stb r4` 写入 `[0x3F7B5+2]=[0x3F7B7]`（不改变来源字节）",
+      "pass": true,
+      "detail": "copy_anchors=True"
+    },
+    {
+      "name": "零桩 Oracle O1：真实 ROM 从 `0x82FF6` 执行到 `0x83000`，12 组 `([0x455D4] bit0, [0x40042] 初值)` 与纯函数 `model_82ff6` 0 失配——`[0x40042]` bit0 等于 `[0x455D4]` bit0 取反，其余位保留",
+      "pass": true,
+      "detail": "vectors=12 mismatches=0 sample=[('0x0', '0x0', '0x1'), ('0x0', '0x1', '0x1'), ('0x0', '0xa5', '0xa5'), ('0x1', '0x0', '0x0')]"
+    },
+    {
+      "name": "零桩 Oracle O2：真实 ROM 从 `0x84922` 执行到 `0x8492E`，5 组 `[0x3F7B7]` 字节与 `model_84926` 0 失配——仅 bit1=1 时 `[0x40042]` 0x01→0x00 且 `[0x455D4]` 0x00→0x01，bit1=0 时二者不变",
+      "pass": true,
+      "detail": "vectors=5 mismatches=0 sample=[('0x0', '0x1', '0x0'), ('0x1', '0x1', '0x0'), ('0x2', '0x0', '0x1'), ('0x3', '0x0', '0x1'), ('0xff', '0x0', '0x1')]"
+    },
+    {
+      "name": "零桩 Oracle O3：`0x836DA..0x836EA` 在 `[0x40042]` bit0=0、`[0x455D7]=0` 时把 `[0x4003E]` 写成 0 且不改 `[0x4003F]`（初值 0xAA）；但自然 `[0x4003F]=0`，`gate_880ac(0,0)=0`——仅清 bit0 仍不满足第二条件 `>2`",
+      "pass": true,
+      "detail": "writer_bit0zero={'out3e': 0, 'out3f': 170, 'done': True, 'steps': 4} gate(5,0)=0 gate(0,0)=0 gate(0,3)=4"
+    },
+    {
+      "name": "动态 D1：真实 A+B 桥 C1 中函数 `0x84900` 与内部 `0x84F2A` 命中相等且 `>=5`，`0x8544A` 0 次（修正 R274 调用者归因）；`stw [0x40042]` 非启动首次置 bit0 为 `0x82FFA` 0→1（`[0x455D4]` bit0=0），此后全部写保留 bit0=1，`0x8492A` 清位 0 次",
+      "pass": true,
+      "detail": "counts={0x84900:82,0x84f2a:82,0x8544a:0} first_set={'pc': 536570, 'target': 262210, 'addr': 262210, 'size': 1, 'old': 0, 'new': 1, 'steps': 4968024176} nonboot=496 pcs=['0x82fd6', '0x82fd8', '0x82ff4', '0x82ffa', '0x831e6', '0x831ec', '0x84962', '0x84964', '0x849ba', '0x849bc']"
+    },
+    {
+      "name": "动态 D2：真实 A+B 桥 C2 中 `0x82F2E` 恰 1 次、`0x84900`/`0x83522` 反复成对调用（`>=5`）；`stw [0x455D4]` 全程 bit0=0（故 `0x82FFA` 必然把 `[0x40042]` bit0 置 1），`[0x455D7]` 全程写 0，`[0x455D6]` 由 `0x8358C` 写 5（不是 `[0x455D7]`）",
+      "pass": true,
+      "detail": "counts={0x82f2e:1,0x84900:98,0x83522:99} d4=477(d4_bit0_all0=True) d7=100(all0=True) d6_pc8358c=[('0x8358c', 0, 0), ('0x8358c', 0, 5)]"
+    },
+    {
+      "name": "动态 D3：真实 A+B 桥 C3 中 `0x8492A`（`[0x3F7B7]` bit1=1 时的清位分支）0 次；`stw [0x3F7B7]` 全部来自 copy 写者 `0x99712/0x99792` 且 old=new=0，证自然 `[0x3F7B7]` bit1 保持 0（源 `[0x3FDF9]` 全零）",
+      "pass": true,
+      "detail": "counts={0x8492a:0,0x99712:1,0x99792:4} stw_nonboot=5 vals=[('0x99712', 0, 0), ('0x99792', 0, 0)]"
+    },
+    {
+      "name": "动态 D4：C1/C2/C3 三次真实 A+B 桥均复现 R273/R274 末态（`phase=spi`、`0d0140b1`/`0e03400000ae`、B `D44B` 首字节 0x40、`mode=2`、唤醒 `0x17B15A` 且末态 `STATE_WAITING(0x100004)`）——本轮只读观测未改变自然语义",
+      "pass": true,
+      "detail": "snaps=[{'case': 'c1', 'phase': 'spi', 'b_count': 785, 'frames_ok': True, 'b44_0': 64, 'mode': 2, 't7_state': '0x100004', 'wake_n': 1}, {'case': 'c2', 'phase': 'spi', 'b_count': 785, 'frames_ok': True, 'b44_0': 64, 'mode': 2, 't7_state': '0x100004', 'wake_n': 1}, {'case': 'c3', 'phase': 'spi', 'b_count': 785, 'frames_ok': True, 'b44_0': 64, 'mode': 2, 't7_state': '0x100004', 'wake_n': 1}]"
+    },
+    {
+      "name": "反事实 D5（纯函数，不写真实 RAM）：自然 `(e=5,f=0)` -> `gate_880ac=0` -> `apply_9eaf2(0x40,0)=0x40` -> B `wait_loop`；即使按 O1/O2 清 `[0x40042]` bit0 使 `e=0`，因自然 `f=0` 仍 `gate_880ac(0,0)=0`；只有同时 `(0,3)` 才 `0x04` -> `0x44` -> `success_bit2`——两级条件均非恒真",
+      "pass": true,
+      "detail": "nat=(5,0) gate=0 cleared_e0_gate=0 e0_f3_gate=4"
+    }
+  ],
+  "notes": [],
+  "metrics": {
+    "s1_static": {
+      "a_decoded": 233183,
+      "caller_sites_83522": [
+        "0x8449a",
+        "0x8466c",
+        "0x8484e",
+        "0x84f2a",
+        "0x8544a",
+        "0x85e2c",
+        "0x85f24"
+      ],
+      "actual_caller_0x84F2A": "in function 0x84900 called from 0x80864",
+      "not_called_0x8544A": "wrapper 0x8542C (R274 assumption)",
+      "not_called_0x8ACB2": "table 0xE3C5C index 30 handler",
+      "anchors_caller": true,
+      "anchors_helper": true,
+      "anchors_copy": true
+    },
+    "o1_82ff6": [
+      {
+        "d4": 0,
+        "init42": 0,
+        "out42": 1,
+        "done": true,
+        "steps": 4,
+        "expected": 1,
+        "pass": true
+      },
+      {
+        "d4": 0,
+        "init42": 1,
+        "out42": 1,
+        "done": true,
+        "steps": 4,
+        "expected": 1,
+        "pass": true
+      },
+      {
+        "d4": 0,
+        "init42": 165,
+        "out42": 165,
+        "done": true,
+        "steps": 4,
+        "expected": 165,
+        "pass": true
+      },
+      {
+        "d4": 1,
+        "init42": 0,
+        "out42": 0,
+        "done": true,
+        "steps": 3,
+        "expected": 0,
+        "pass": true
+      },
+      {
+        "d4": 1,
+        "init42": 1,
+        "out42": 0,
+        "done": true,
+        "steps": 3,
+        "expected": 0,
+        "pass": true
+      },
+      {
+        "d4": 1,
+        "init42": 165,
+        "out42": 164,
+        "done": true,
+        "steps": 3,
+        "expected": 164,
+        "pass": true
+      },
+      {
+        "d4": 2,
+        "init42": 0,
+        "out42": 1,
+        "done": true,
+        "steps": 4,
+        "expected": 1,
+        "pass": true
+      },
+      {
+        "d4": 2,
+        "init42": 1,
+        "out42": 1,
+        "done": true,
+        "steps": 4,
+        "expected": 1,
+        "pass": true
+      },
+      {
+        "d4": 2,
+        "init42": 165,
+        "out42": 165,
+        "done": true,
+        "steps": 4,
+        "expected": 165,
+        "pass": true
+      },
+      {
+        "d4": 3,
+        "init42": 0,
+        "out42": 0,
+        "done": true,
+        "steps": 3,
+        "expected": 0,
+        "pass": true
+      },
+      {
+        "d4": 3,
+        "init42": 1,
+        "out42": 0,
+        "done": true,
+        "steps": 3,
+        "expected": 0,
+        "pass": true
+      },
+      {
+        "d4": 3,
+        "init42": 165,
+        "out42": 164,
+        "done": true,
+        "steps": 3,
+        "expected": 164,
+        "pass": true
+      }
+    ],
+    "o2_84926": [
+      {
+        "b7": 0,
+        "out42": 1,
+        "outd4": 0,
+        "done": true,
+        "steps": 4,
+        "expected42": 1,
+        "expectedd4": 0,
+        "pass": true
+      },
+      {
+        "b7": 1,
+        "out42": 1,
+        "outd4": 0,
+        "done": true,
+        "steps": 4,
+        "expected42": 1,
+        "expectedd4": 0,
+        "pass": true
+      },
+      {
+        "b7": 2,
+        "out42": 0,
+        "outd4": 1,
+        "done": true,
+        "steps": 6,
+        "expected42": 0,
+        "expectedd4": 1,
+        "pass": true
+      },
+      {
+        "b7": 3,
+        "out42": 0,
+        "outd4": 1,
+        "done": true,
+        "steps": 6,
+        "expected42": 0,
+        "expectedd4": 1,
+        "pass": true
+      },
+      {
+        "b7": 255,
+        "out42": 0,
+        "outd4": 1,
+        "done": true,
+        "steps": 6,
+        "expected42": 0,
+        "expectedd4": 1,
+        "pass": true
+      }
+    ],
+    "o3_writer_bit0zero": {
+      "out3e": 0,
+      "out3f": 170,
+      "done": true,
+      "steps": 4
+    },
+    "dynamic": {
+      "c1": {
+        "bridge": {
+          "phase": "spi",
+          "b_count": 785,
+          "spi_xfers_n": 405,
+          "error": null
+        },
+        "settle": {
+          "fs": 3,
+          "d442": 224,
+          "f7": "0x50000026",
+          "tick": 357,
+          "ok": true,
+          "wall_after_boot_s": 0.81
+        },
+        "hijack": {
+          "tries": 1,
+          "prev_state": 1048580
+        },
+        "passive": {
+          "wall_s": 12.891,
+          "postwake_loop_seen_s": 12.64
+        },
+        "snap_b": {
+          "d44b_4": "40000040",
+          "mode": 2,
+          "t7_state": "0x100004",
+          "done": "0x0"
+        },
+        "a_reg_counts": {
+          "0x84900": 82,
+          "0x84f2a": 82,
+          "0x8544a": 0
+        },
+        "a_stw_count": 497,
+        "a_stw": [
+          {
+            "pc": 525592,
+            "target": 262210,
+            "addr": 262208,
+            "size": 4,
+            "old": 0,
+            "new": 0,
+            "steps": 14922
+          },
+          {
+            "pc": 536534,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 0,
+            "new": 0,
+            "steps": 4968024166
+          },
+          {
+            "pc": 536536,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 0,
+            "new": 0,
+            "steps": 4968024167
+          },
+          {
+            "pc": 536564,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 0,
+            "new": 0,
+            "steps": 4968024173
+          },
+          {
+            "pc": 536570,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 0,
+            "new": 1,
+            "steps": 4968024176
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 11728150478
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 11728150479
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 11728150502
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 11728150503
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 11728150675
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 11728150678
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 11974873572
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 11974873573
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 11974873596
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 11974873597
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 11974873769
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 11974873772
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12246143201
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12246143202
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12246143225
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12246143226
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12246143398
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12246143401
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12510721743
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12510721744
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12510721767
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12510721768
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12510721940
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12510721943
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12779820542
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12779820543
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12779820566
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12779820567
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12779820739
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12779820742
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12907001148
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12907001149
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12907001172
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12907001173
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12907001345
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12907001348
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12966497165
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12966497166
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12966497189
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12966497190
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12966497362
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 12966497365
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13027112223
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13027112224
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13027112247
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13027112248
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13027112420
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13027112423
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13084931854
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13084931855
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13084931878
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13084931879
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13084932061
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13084932064
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13143222270
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13143222271
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13143222294
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13143222295
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13143222476
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13143222479
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13201787651
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13201787652
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13201787675
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13201787676
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13201787857
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13201787860
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13262057890
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13262057891
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13262057914
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13262057915
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13262058096
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13262058099
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13318793465
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13318793466
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13318793489
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13318793490
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13318793671
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13318793674
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13378095592
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13378095593
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13378095616
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13378095617
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13378095798
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13378095801
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13437103465
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13437103466
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13437103489
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13437103490
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13437103671
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13437103674
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13495039309
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13495039310
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13495039333
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13495039334
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13495039515
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13495039518
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13551579248
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13551579249
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13551579272
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13551579273
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13551579454
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13551579457
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13609042236
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13609042237
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13609042260
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13609042261
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13609042442
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13609042445
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13668122698
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13668122699
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13668122722
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13668122723
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13668122904
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13668122907
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13726400016
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13726400017
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13726400040
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13726400041
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13726400222
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13726400225
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13782506256
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13782506257
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13782506280
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13782506281
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13782506462
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 13782506465
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 14010934615
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 14010934616
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 14010934639
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 14010934640
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 14010934821
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 14010934824
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 14278514407
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 14278514408
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 14278514431
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 14278514432
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 14278514613
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 14278514616
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 14539498910
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 14539498911
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 14539498934
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 14539498935
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 14539499116
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 14539499119
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 14807321712
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 14807321713
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 14807321736
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 14807321737
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 14807321918
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 14807321921
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 15070068006
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 15070068007
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 15070068030
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 15070068031
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 15070068212
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 15070068215
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 15331711595
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 15331711596
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 15331711619
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 15331711620
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 15331711801
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 15331711804
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 15593021275
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 15593021276
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 15593021299
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 15593021300
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 15593021481
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 15593021484
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 15862619736
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 15862619737
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 15862619760
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 15862619761
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 15862619942
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 15862619945
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 16128172537
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 16128172538
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 16128172561
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 16128172562
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 16128172743
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 16128172746
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 16399278379
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 16399278380
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 16399278403
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 16399278404
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 16399278585
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 16399278588
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 16656260930
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 16656260931
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 16656260954
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 16656260955
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 16656261136
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 16656261139
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 16894088063
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 16894088064
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 16894088087
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 16894088088
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 16894088269
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 16894088272
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 17157092722
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 17157092723
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 17157092746
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 17157092747
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 17157092928
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 17157092931
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 17412532746
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 17412532747
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 17412532770
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 17412532771
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 17412532952
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 17412532955
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 17672066734
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 17672066735
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 17672066758
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 17672066759
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 17672066940
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 17672066943
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 17912990850
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 17912990851
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 17912990874
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 17912990875
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 17912991056
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 17912991059
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 18153146609
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 18153146610
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 18153146633
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 18153146634
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 18153146815
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 18153146818
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 18396158016
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 18396158017
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 18396158040
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 18396158041
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 18396158222
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 18396158225
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 18629468419
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 18629468420
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 18629468443
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 18629468444
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 18629468625
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 18629468628
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 18869158136
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 18869158137
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 18869158160
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 18869158161
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 18869158342
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 18869158345
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 19103392138
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 19103392139
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 19103392162
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 19103392163
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 19103392344
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 19103392347
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 19348299341
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 19348299342
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 19348299365
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 19348299366
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 19348299547
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 19348299550
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 19587888742
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 19587888743
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 19587888766
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 19587888767
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 19587888948
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 19587888951
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 19829751250
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 19829751251
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 19829751274
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 19829751275
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 19829751456
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 19829751459
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 20080216180
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 20080216181
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 20080216204
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 20080216205
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 20080216386
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 20080216389
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 20327922507
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 20327922508
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 20327922531
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 20327922532
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 20327922713
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 20327922716
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 20571363870
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 20571363871
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 20571363894
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 20571363895
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 20571364076
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 20571364079
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 20819968160
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 20819968161
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 20819968184
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 20819968185
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 20819968366
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 20819968369
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 21060704762
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 21060704763
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 21060704786
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 21060704787
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 21060704968
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 21060704971
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 21305949883
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 21305949884
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 21305949907
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 21305949908
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 21305950089
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 21305950092
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 21551799953
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 21551799954
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 21551799977
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 21551799978
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 21551800159
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 21551800162
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 21788139857
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 21788139858
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 21788139881
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 21788139882
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 21788140063
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 21788140066
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22016681063
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22016681064
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22016681087
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22016681088
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22016681269
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22016681272
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22249788298
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22249788299
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22249788322
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22249788323
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22249788504
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22249788507
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22489326345
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22489326346
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22489326369
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22489326370
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22489326551
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22489326554
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22733280065
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22733280066
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22733280089
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22733280090
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22733280271
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22733280274
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22978146560
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22978146561
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22978146584
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22978146585
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22978146766
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 22978146769
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 23215344297
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 23215344298
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 23215344321
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 23215344322
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 23215344503
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 23215344506
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 23459115273
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 23459115274
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 23459115297
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 23459115298
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 23459115479
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 23459115482
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 23699958251
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 23699958252
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 23699958275
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 23699958276
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 23699958457
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 23699958460
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 23944754357
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 23944754358
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 23944754381
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 23944754382
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 23944754563
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 23944754566
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 24180558802
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 24180558803
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 24180558826
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 24180558827
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 24180559008
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 24180559011
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 24427079974
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 24427079975
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 24427079998
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 24427079999
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 24427080180
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 24427080183
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 24669983744
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 24669983745
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 24669983768
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 24669983769
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 24669983950
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 24669983953
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 24911908537
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 24911908538
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 24911908561
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 24911908562
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 24911908743
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 24911908746
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 25145793167
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 25145793168
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 25145793191
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 25145793192
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 25145793373
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 25145793376
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 25393872747
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 25393872748
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 25393872771
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 25393872772
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 25393872953
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 25393872956
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 25653646256
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 25653646257
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 25653646280
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 25653646281
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 25653646462
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 25653646465
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 25918485448
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 25918485449
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 25918485472
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 25918485473
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 25918485654
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 25918485657
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 26182969323
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 26182969324
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 26182969347
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 26182969348
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 26182969529
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 26182969532
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 26445005332
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 26445005333
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 26445005356
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 26445005357
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 26445005538
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 26445005541
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 26710286328
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 26710286329
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 26710286352
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 26710286353
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 26710286534
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 26710286537
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 26979328034
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 26979328035
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 26979328058
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 26979328059
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 26979328240
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 26979328243
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 27243175311
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 27243175312
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 27243175335
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 27243175336
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 27243175517
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 27243175520
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 27505963127
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 27505963128
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 27505963151
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 27505963152
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 27505963333
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 27505963336
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 27776627283
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 27776627284
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 27776627307
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 27776627308
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 27776627489
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 27776627492
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 28036262769
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 28036262770
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 28036262793
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 28036262794
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 28036262975
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 28036262978
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 28304445975
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 28304445976
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 28304445999
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 28304446000
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 28304446181
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 28304446184
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 28565805309
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 28565805310
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 28565805333
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 28565805334
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 28565805515
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 28565805518
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 28830719270
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 28830719271
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 28830719294
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 28830719295
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 28830719476
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 28830719479
+          },
+          {
+            "pc": 543074,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 29099530134
+          },
+          {
+            "pc": 543076,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 29099530135
+          },
+          {
+            "pc": 543162,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 29099530158
+          },
+          {
+            "pc": 543164,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 29099530159
+          },
+          {
+            "pc": 537062,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 29099530340
+          },
+          {
+            "pc": 537068,
+            "target": 262210,
+            "addr": 262210,
+            "size": 1,
+            "old": 1,
+            "new": 1,
+            "steps": 29099530343
+          }
+        ],
+        "miso_frames_hex": [
+          "fe010000",
+          "fe010000",
+          "fe010000",
+          "fe010000",
+          "010331313168",
+          "071200060048400000000014209800153c138800a0",
+          "2903000001d2",
+          "052100010000000000200000036400000508180011002000810039900009090900000096",
+          "4532000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000088",
+          "0b050000000000ef",
+          "1001fef0",
+          "1208e0060004a100002535",
+          "090600ffff000000f2",
+          "0d0140b1"
+        ],
+        "mosi_frames_hex": [
+          "0206011100000000e5",
+          "0206011100000000e5",
+          "0206011100000000e5",
+          "041600000000000000000000000000000000000000000000e5",
+          "180100e6",
+          "2c0b0000000000000000000000c8",
+          "0314a00001000000000000000000000000000000000047",
+          "110900ff58fc00000000e0b2",
+          "151a0000000000000000000000000000000000000000000000000000d0",
+          "180102e4",
+          "062100010000000000200000036400000508180011002000810039900009090900000095",
+          "081200060048400000000014209800153c1388009f",
+          "0e03400000ae"
+        ],
+        "b_reg_counts": {
+          "0x17b15a": 1
+        },
+        "b_stws": [
+          {
+            "kind": "STW",
+            "pc": 263044,
+            "addr": 2673398860,
+            "size": 4,
+            "old": 0,
+            "new": 0,
+            "steps": 1069952
+          },
+          {
+            "kind": "STW",
+            "pc": 1552166,
+            "addr": 2673398861,
+            "size": 1,
+            "old": 0,
+            "new": 0,
+            "steps": 39062635381
+          },
+          {
+            "kind": "STW",
+            "pc": 1552166,
+            "addr": 2673398860,
+            "size": 1,
+            "old": 0,
+            "new": 0,
+            "steps": 39062635384
+          },
+          {
+            "kind": "STW",
+            "pc": 1552166,
+            "addr": 2673398859,
+            "size": 1,
+            "old": 0,
+            "new": 0,
+            "steps": 39062635393
+          },
+          {
+            "kind": "STW",
+            "pc": 1552174,
+            "addr": 2673398862,
+            "size": 1,
+            "old": 0,
+            "new": 64,
+            "steps": 39062635395
+          },
+          {
+            "kind": "STW",
+            "pc": 1238106,
+            "addr": 2673398861,
+            "size": 1,
+            "old": 0,
+            "new": 0,
+            "steps": 1547924221984
+          },
+          {
+            "kind": "STW",
+            "pc": 1238106,
+            "addr": 2673398860,
+            "size": 1,
+            "old": 0,
+            "new": 0,
+            "steps": 1547924221988
+          },
+          {
+            "kind": "STW",
+            "pc": 1238106,
+            "addr": 2673398859,
+            "size": 1,
+            "old": 0,
+            "new": 64,
+            "steps": 1547924221992
+          }
+        ]
+      },
+      "c2": {
+        "bridge": {
+          "phase": "spi",
+          "b_count": 785,
+          "spi_xfers_n": 405,
+          "error": null
+        },
+        "settle": {
+          "fs": 3,
+          "d442": 224,
+          "f7": "0x50000026",
+          "tick": 357,
+          "ok": true,
+          "wall_after_boot_s": 0.808
+        },
+        "hijack": {
+          "tries": 1,
+          "prev_state": 1048580
+        },
+        "passive": {
+          "wall_s": 12.888,
+          "postwake_loop_seen_s": 12.637
+        },
+        "snap_b": {
+          "d44b_4": "40000040",
+          "mode": 2,
+          "t7_state": "0x100004",
+          "done": "0x0"
+        },
+        "a_reg_counts": {
+          "0x82f2e": 1,
+          "0x84900": 98,
+          "0x83522": 99
+        },
+        "a_stw_count": 682,
+        "a_stw_summary": {
+          "0x455d4": [
+            [
+              "0x80518",
+              0,
+              0
+            ],
+            [
+              "0x82f4a",
+              0,
+              0
+            ],
+            [
+              "0x82f58",
+              0,
+              0
+            ],
+            [
+              "0x83066",
+              0,
+              0
+            ],
+            [
+              "0x830d2",
+              0,
+              0
+            ],
+            [
+              "0x830e4",
+              0,
+              0
+            ],
+            [
+              "0x84976",
+              0,
+              0
+            ],
+            [
+              "0x84a54",
+              0,
+              0
+            ]
+          ],
+          "0x455d5": [
+            [
+              "0x80518",
+              0,
+              0
+            ],
+            [
+              "0x82810",
+              0,
+              0
+            ],
+            [
+              "0x8281e",
+              0,
+              0
+            ],
+            [
+              "0x8284c",
+              0,
+              0
+            ]
+          ],
+          "0x455d6": [
+            [
+              "0x80518",
+              0,
+              0
+            ],
+            [
+              "0x82758",
+              0,
+              0
+            ],
+            [
+              "0x8358c",
+              0,
+              0
+            ],
+            [
+              "0x8358c",
+              0,
+              5
+            ],
+            [
+              "0x8358c",
+              5,
+              5
+            ]
+          ],
+          "0x455d7": [
+            [
+              "0x80518",
+              0,
+              0
+            ],
+            [
+              "0x836d8",
+              0,
+              0
+            ]
+          ]
+        },
+        "miso_frames_hex": [
+          "fe010000",
+          "fe010000",
+          "fe010000",
+          "fe010000",
+          "010331313168",
+          "071200060048400000000014209800153c138800a0",
+          "2903000001d2",
+          "052100010000000000200000036400000508180011002000810039900009090900000096",
+          "4532000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000088",
+          "0b050000000000ef",
+          "1001fef0",
+          "1208e0060004a100002535",
+          "090600ffff000000f2",
+          "0d0140b1"
+        ],
+        "mosi_frames_hex": [
+          "0206011100000000e5",
+          "0206011100000000e5",
+          "0206011100000000e5",
+          "041600000000000000000000000000000000000000000000e5",
+          "180100e6",
+          "2c0b0000000000000000000000c8",
+          "0314a00001000000000000000000000000000000000047",
+          "110900ff58fc00000000e0b2",
+          "151a0000000000000000000000000000000000000000000000000000d0",
+          "180102e4",
+          "062100010000000000200000036400000508180011002000810039900009090900000095",
+          "081200060048400000000014209800153c1388009f",
+          "0e03400000ae"
+        ],
+        "b_reg_counts": {
+          "0x17b15a": 1
+        },
+        "b_stws": [
+          {
+            "kind": "STW",
+            "pc": 263044,
+            "addr": 2673398860,
+            "size": 4,
+            "old": 0,
+            "new": 0,
+            "steps": 1069952
+          },
+          {
+            "kind": "STW",
+            "pc": 1552166,
+            "addr": 2673398861,
+            "size": 1,
+            "old": 0,
+            "new": 0,
+            "steps": 39013585957
+          },
+          {
+            "kind": "STW",
+            "pc": 1552166,
+            "addr": 2673398860,
+            "size": 1,
+            "old": 0,
+            "new": 0,
+            "steps": 39013585960
+          },
+          {
+            "kind": "STW",
+            "pc": 1552166,
+            "addr": 2673398859,
+            "size": 1,
+            "old": 0,
+            "new": 0,
+            "steps": 39013585969
+          },
+          {
+            "kind": "STW",
+            "pc": 1552174,
+            "addr": 2673398862,
+            "size": 1,
+            "old": 0,
+            "new": 64,
+            "steps": 39013585971
+          },
+          {
+            "kind": "STW",
+            "pc": 1238106,
+            "addr": 2673398861,
+            "size": 1,
+            "old": 0,
+            "new": 0,
+            "steps": 1547399496550
+          },
+          {
+            "kind": "STW",
+            "pc": 1238106,
+            "addr": 2673398860,
+            "size": 1,
+            "old": 0,
+            "new": 0,
+            "steps": 1547399496560
+          },
+          {
+            "kind": "STW",
+            "pc": 1238106,
+            "addr": 2673398859,
+            "size": 1,
+            "old": 0,
+            "new": 64,
+            "steps": 1547399496564
+          }
+        ]
+      },
+      "c3": {
+        "bridge": {
+          "phase": "spi",
+          "b_count": 785,
+          "spi_xfers_n": 405,
+          "error": null
+        },
+        "settle": {
+          "fs": 3,
+          "d442": 224,
+          "f7": "0x50000026",
+          "tick": 358,
+          "ok": true,
+          "wall_after_boot_s": 0.808
+        },
+        "hijack": {
+          "tries": 1,
+          "prev_state": 1048580
+        },
+        "passive": {
+          "wall_s": 12.888,
+          "postwake_loop_seen_s": 12.637
+        },
+        "snap_b": {
+          "d44b_4": "40000040",
+          "mode": 2,
+          "t7_state": "0x100004",
+          "done": "0x0"
+        },
+        "a_reg_counts": {
+          "0x8492a": 0,
+          "0x99712": 1,
+          "0x99792": 4
+        },
+        "a_stw_count": 6,
+        "a_stw": [
+          {
+            "pc": 525592,
+            "target": 260023,
+            "addr": 260020,
+            "size": 4,
+            "old": 0,
+            "new": 0,
+            "steps": 12187
+          },
+          {
+            "pc": 628498,
+            "target": 260023,
+            "addr": 260023,
+            "size": 1,
+            "old": 0,
+            "new": 0,
+            "steps": 4557454503
+          },
+          {
+            "pc": 628626,
+            "target": 260023,
+            "addr": 260023,
+            "size": 1,
+            "old": 0,
+            "new": 0,
+            "steps": 4998412369
+          },
+          {
+            "pc": 628626,
+            "target": 260023,
+            "addr": 260023,
+            "size": 1,
+            "old": 0,
+            "new": 0,
+            "steps": 11806331782
+          },
+          {
+            "pc": 628626,
+            "target": 260023,
+            "addr": 260023,
+            "size": 1,
+            "old": 0,
+            "new": 0,
+            "steps": 12893896273
+          },
+          {
+            "pc": 628626,
+            "target": 260023,
+            "addr": 260023,
+            "size": 1,
+            "old": 0,
+            "new": 0,
+            "steps": 13791903792
+          }
+        ],
+        "miso_frames_hex": [
+          "fe010000",
+          "fe010000",
+          "fe010000",
+          "fe010000",
+          "010331313168",
+          "071200060048400000000014209800153c138800a0",
+          "2903000001d2",
+          "052100010000000000200000036400000508180011002000810039900009090900000096",
+          "4532000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000088",
+          "0b050000000000ef",
+          "1001fef0",
+          "1208e0060004a100002535",
+          "090600ffff000000f2",
+          "0d0140b1"
+        ],
+        "mosi_frames_hex": [
+          "0206011100000000e5",
+          "0206011100000000e5",
+          "0206011100000000e5",
+          "041600000000000000000000000000000000000000000000e5",
+          "180100e6",
+          "2c0b0000000000000000000000c8",
+          "0314a00001000000000000000000000000000000000047",
+          "110900ff58fc00000000e0b2",
+          "151a0000000000000000000000000000000000000000000000000000d0",
+          "180102e4",
+          "062100010000000000200000036400000508180011002000810039900009090900000095",
+          "081200060048400000000014209800153c1388009f",
+          "0e03400000ae"
+        ],
+        "b_reg_counts": {
+          "0x17b15a": 1
+        },
+        "b_stws": [
+          {
+            "kind": "STW",
+            "pc": 263044,
+            "addr": 2673398860,
+            "size": 4,
+            "old": 0,
+            "new": 0,
+            "steps": 1069952
+          },
+          {
+            "kind": "STW",
+            "pc": 1552166,
+            "addr": 2673398861,
+            "size": 1,
+            "old": 0,
+            "new": 0,
+            "steps": 39015454305
+          },
+          {
+            "kind": "STW",
+            "pc": 1552166,
+            "addr": 2673398860,
+            "size": 1,
+            "old": 0,
+            "new": 0,
+            "steps": 39015454308
+          },
+          {
+            "kind": "STW",
+            "pc": 1552166,
+            "addr": 2673398859,
+            "size": 1,
+            "old": 0,
+            "new": 0,
+            "steps": 39015454311
+          },
+          {
+            "kind": "STW",
+            "pc": 1552174,
+            "addr": 2673398862,
+            "size": 1,
+            "old": 0,
+            "new": 64,
+            "steps": 39015454313
+          },
+          {
+            "kind": "STW",
+            "pc": 1238106,
+            "addr": 2673398861,
+            "size": 1,
+            "old": 0,
+            "new": 0,
+            "steps": 1548084270086
+          },
+          {
+            "kind": "STW",
+            "pc": 1238106,
+            "addr": 2673398860,
+            "size": 1,
+            "old": 0,
+            "new": 0,
+            "steps": 1548084270096
+          },
+          {
+            "kind": "STW",
+            "pc": 1238106,
+            "addr": 2673398859,
+            "size": 1,
+            "old": 0,
+            "new": 64,
+            "steps": 1548084270100
+          }
+        ]
+      }
+    }
+  }
+}
