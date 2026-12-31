@@ -23,6 +23,8 @@
 3. 新专题报告：在主索引只追加**一行**（报告、PASS 数、一句结论、链接），不复制正文。
 
 
+2027-01-01 Round 285 单轮整理：`docs/progress-log.md` 新增 R285 段并把 R273 逐字迁至 [`archive/progress-log-r273.md`](archive/progress-log-r273.md)（活跃日志收敛为 R274–R285 共 12 轮）；`results/analysis/README.md` 新增 R285 速查行（R270–R285 共 16 行）并同步 438 篇报告/337 个 artifact 子目录；`KNOWN_ISSUES.md` 增加 R285 实证段并同步最近提交/计数；`README.md`/`README.en.md` 同步 R285 状态与 438 篇报告/452 个探针计数；`docs/README.md` 同步活跃日志至 R274–R285 共 12 轮并登记归档。
+
 2027-01-01 Round 284 单轮整理：`docs/progress-log.md` 新增 R284 段并把 R272 逐字迁至 [`archive/progress-log-r272.md`](archive/progress-log-r272.md)（活跃日志收敛为 R273–R284 共 12 轮）；`results/analysis/README.md` 新增 R284 速查行（R270–R284 共 15 行）并同步 437 篇报告/336 个 artifact 子目录；`KNOWN_ISSUES.md` 增加 R284 实证段并同步最近提交/计数；`README.md`/`README.en.md` 同步 R284 状态与 437 篇报告/451 个探针计数；`docs/README.md` 同步活跃日志至 R273–R284 共 12 轮并登记归档。
 
 2026-12-31 Round 283 单轮整理：`docs/progress-log.md` 新增 R283 段并把 R271 逐字迁至 [`archive/progress-log-r271.md`](archive/progress-log-r271.md)（活跃日志收敛为 R272–R283 共 12 轮）；`results/analysis/README.md` 新增 R283 速查行（R270–R283 共 14 行）并同步 436 篇报告/335 个 artifact 子目录；`KNOWN_ISSUES.md` 增加 R283 实证段并同步最近提交/计数；`README.md`/`README.en.md` 同步 R283 状态与 436 篇报告/450 个探针计数；`docs/README.md` 同步活跃日志至 R272–R283 共 12 轮并登记归档。

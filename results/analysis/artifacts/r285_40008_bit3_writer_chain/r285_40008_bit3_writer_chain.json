@@ -1,0 +1,409 @@
+{
+  "round": 285,
+  "pass": 9,
+  "fail": 0,
+  "results": [
+    {
+      "name": "S1：A ROM 常量 `0x40008` 引用共 18 处，全部为 `ldi:20 #0x40008,rX` 装载而非写指令；下游 11 处 `btstl/btsth #8` 测 bit3、1 处测 bit2、2 处测 bit1、1 处测 bit0，另 3 处为 `0x92AC6`/`0x9DBF4`/`0xDD0F0`",
+      "pass": true,
+      "detail": "refs=18 bit3=11 bit2=1 bit1=2 bit0=1 other={'92ac6': True, '9dbf4': True, 'dd0f0': True}"
+    },
+    {
+      "name": "S2：间接写者已定位——启动清零循环 `0x80506..0x80520` 经 `0x80518 st r4,r0` 覆盖 `[0x3F000,0x4592C]`（32 位步长 4，含 0x40008）；`0xDD0F0` 把 `0x40008` 装入 r8 并 call `0xE2F66`，后者 `0xE2FDA ldub r8,r0`→`and 0xFFFFFF3F`→`or 0x40`→`0xE2FEC stb r8,r0` 回写 `(old & 0x3F) | 0x40`（保留 bit3）；`0x92AC6` 的 r7/r2 装载在 `0x92AC6..0x92EC0` 无后续引用，不构成写者",
+      "pass": true,
+      "detail": "boot=True e2=True r7_r2_after=0"
+    },
+    {
+      "name": "O1：真实 ROM 零桩执行 `0x80506..0x80520`：`0x80518` 共写 6732 个 32 位 0，覆盖 `0x3F000..0x4592C`（含端点），索引 1026（步 5136）恰命中 `0x40008` 写 0；哨兵 `0x40008/0x3F000/0x45928/0x4592C` 归零、区外 `0x3EFFC` 保持 `0x11`，与纯函数 0 失配",
+      "pass": true,
+      "detail": "stores=6732 hit=[{'index': 1026, 'addr': 262152, 'val': 0, 'step': 5136}] bytes={'0x3effc': 17, '0x3f000': 0, '0x40008': 0, '0x45928': 0, '0x4592c': 0}"
+    },
+    {
+      "name": "O2：真实 ROM 零桩执行 `0xE2FDA..0xE2FEC` 全 256 字节输入：输出恒等于 `(old & 0x3F) | 0x40`，bit3 在全部 256 组保持原值（`0x00→0x40`、`0x08→0x48`、`0xFF→0x7F`）；0 失配",
+      "pass": true,
+      "detail": "bad=0 bit3_preserved=True"
+    },
+    {
+      "name": "O3：真实 ROM 零桩执行 `0x82E3E..0x82E44` 全 256 字节输入：`btstl #0x8` 恰在 bit3=1 时跳到 `0x82E46`，否则到 `0x82E54`（`0x00/0x40→0x82E54`、`0x08/0x48→0x82E46`）；0 失配",
+      "pass": true,
+      "detail": "bad=0 samples={'0x0': '0x82e54', '0x8': '0x82e46', '0x40': '0x82e54', '0x48': '0x82e46', '0xff': '0x82e46'}"
+    },
+    {
+      "name": "P1：纯函数边界非恒真——启动循环对 5 个目标地址给出 3 命中/2 不命中且命中索引各异；自然 `0x08→启动清零 0→E2FEC 0x40→bit3=0`，反事实去掉启动清零得 `0x48→bit3=1`、去掉 E2FEC 得 `0x08→bit3=1`；若 E2FEC 掩码改清 bit3 会改变 128 组输入结果",
+      "pass": true,
+      "detail": "natural=(64, False) cf_no_boot=(72, True) mask_alt_diff=128"
+    },
+    {
+      "name": "动态 D1：真实 A+B 双进程桥只读 `stw [0x40008]` 抓到写者 PC 仅为 `0x80518`（1 次写 0）与 `0xE2FEC`（若有，每次满足 `(old & 0x3F) | 0x40`）；无其他写者，且末值 bit3=0；桥 phase=spi、settle.ok、tid7 跳板命中",
+      "pass": true,
+      "detail": "rows=1 pcs=['0x80518'] boot=[{'pc': 525592, 'addr': 262152, 'size': 4, 'old': 0, 'new': 0, 'steps': 14852}] e2=0 counts={'0xdd0f0': 0, '0xe2fec': 0, '0x82e42': 1} bridge={'phase': 'spi', 'b_count': 785, 'spi_xfers_n': 405, 'error': None}"
+    },
+    {
+      "name": "动态 D2：零回归对照——线上应答仍 `0e03400000ae`，B `D44B..D44E=40 00 00 40`、`mode=2`、`t7_state=0x100004`、`done=0`、`0x17B15A` 唤醒命中 >=1 次，与 R273/R274 基线一致",
+      "pass": true,
+      "detail": "snap_b={'d44b_4': '40000040', 'mode': 2, 't7_state': '0x100004', 'done': '0x0'} wake_n=1 frames=081200060048400000000014209800153c1388009f"
+    },
+    {
+      "name": "动态 D3 反事实（纯函数）：以桥末次写后的 `[0x40008]=0x00` 回灌读口模型得 `0x82E54`（bit3=0 路径），只把 bit3 置 1 的 `0x08` 回灌得 `0x82E46`（bit3=1 路径）——两者不同，读口模型非恒真；自然末值 bit3=0",
+      "pass": true,
+      "detail": "final=0x00 rev=0x82E54 cf=0x82E46"
+    }
+  ],
+  "notes": [],
+  "metrics": {
+    "static": {
+      "refs_count": 18,
+      "ref_pcs": [
+        "0x82688",
+        "0x827ce",
+        "0x82a54",
+        "0x82e3e",
+        "0x83546",
+        "0x83838",
+        "0x84376",
+        "0x855ba",
+        "0x8c734",
+        "0x91f64",
+        "0x92ac6",
+        "0x94974",
+        "0x987ac",
+        "0x987c4",
+        "0x9a402",
+        "0x9ae4a",
+        "0x9dbf4",
+        "0xdd0f0"
+      ],
+      "bit3_sites": [
+        "0x8268c",
+        "0x827d2",
+        "0x82a58",
+        "0x82e42",
+        "0x8354a",
+        "0x8383c",
+        "0x8437a",
+        "0x855be",
+        "0x94978",
+        "0x987b0",
+        "0x987c8"
+      ],
+      "bit2_sites": [
+        "0x9a406"
+      ],
+      "bit1_sites": [
+        "0x8c738",
+        "0x91f68"
+      ],
+      "bit0_sites": [
+        "0x9ae4e"
+      ],
+      "other_sites": [
+        {
+          "ref_pc": "0x92ac6",
+          "next_pc": "0x92aca",
+          "next": "00092aca 9b42000a ldi:20 #0x4000a, r2"
+        },
+        {
+          "ref_pc": "0x9dbf4",
+          "next_pc": "0x9dbf8",
+          "next": "0009dbf8 06c0 ldub r12, r0 ; r0 <- [r12]"
+        },
+        {
+          "ref_pc": "0xdd0f0",
+          "next_pc": "0xdd0f4",
+          "next": "000dd0f4 9b4900a8 ldi:20 #0x400a8, r9"
+        }
+      ],
+      "other_oks": {
+        "92ac6": true,
+        "9dbf4": true,
+        "dd0f0": true
+      }
+    },
+    "static_writers": {
+      "boot_anchors": true,
+      "e2_anchors": true,
+      "r7_r2_after_entry": []
+    },
+    "oracle_boot": {
+      "oracle": {
+        "done": true,
+        "steps": 33665,
+        "stores": 6732,
+        "first_addr": 258048,
+        "last_addr": 284972,
+        "hit_40008": [
+          {
+            "index": 1026,
+            "addr": 262152,
+            "val": 0,
+            "step": 5136
+          }
+        ],
+        "bytes_after": {
+          "0x3effc": 17,
+          "0x3f000": 0,
+          "0x40008": 0,
+          "0x45928": 0,
+          "0x4592c": 0
+        },
+        "outside_3effc": 17
+      },
+      "model": {
+        "count": 6732,
+        "hit": 1026,
+        "first": 258048,
+        "last": 284972,
+        "target_word": 262152
+      },
+      "ok": true
+    },
+    "oracle_e2fec": {
+      "n": 256,
+      "bad": [],
+      "bit3_preserved": true,
+      "samples": {
+        "0x0": "0x40",
+        "0x8": "0x48",
+        "0x40": "0x40",
+        "0x7f": "0x7f",
+        "0x80": "0x40",
+        "0xff": "0x7f"
+      }
+    },
+    "oracle_reader": {
+      "n": 256,
+      "bad": [],
+      "samples": {
+        "0x0": "0x82e54",
+        "0x8": "0x82e46",
+        "0x40": "0x82e54",
+        "0x48": "0x82e46",
+        "0xff": "0x82e46"
+      }
+    },
+    "pure": {
+      "boot_vectors": {
+        "0x40008": {
+          "count": 6732,
+          "hit": 1026,
+          "first": 258048,
+          "last": 284972,
+          "target_word": 262152
+        },
+        "0x3f000": {
+          "count": 6732,
+          "hit": 0,
+          "first": 258048,
+          "last": 284972,
+          "target_word": 258048
+        },
+        "0x4592c": {
+          "count": 6732,
+          "hit": 6731,
+          "first": 258048,
+          "last": 284972,
+          "target_word": 284972
+        },
+        "0x3effc": {
+          "count": 6732,
+          "hit": null,
+          "first": 258048,
+          "last": 284972,
+          "target_word": null
+        },
+        "0x45930": {
+          "count": 6732,
+          "hit": null,
+          "first": 258048,
+          "last": 284972,
+          "target_word": null
+        }
+      },
+      "natural": [
+        64,
+        false
+      ],
+      "cf_no_boot": [
+        72,
+        true
+      ],
+      "cf_no_e2fec": [
+        8,
+        true
+      ],
+      "mask_alt_diff": 128
+    },
+    "dynamic": {
+      "bridge_done": true,
+      "bridge": {
+        "phase": "spi",
+        "b_count": 785,
+        "spi_xfers_n": 405,
+        "error": null
+      },
+      "settle": {
+        "fs": 3,
+        "d442": 224,
+        "f7": "0x50000026",
+        "tick": 355,
+        "ok": true,
+        "wall_after_boot_s": 0.809
+      },
+      "hijack": {
+        "tries": 1,
+        "prev_state": 1048580
+      },
+      "passive": {
+        "wall_s": 12.892,
+        "postwake_loop_seen_s": 12.641
+      },
+      "snap_b": {
+        "d44b_4": "40000040",
+        "mode": 2,
+        "t7_state": "0x100004",
+        "done": "0x0"
+      },
+      "a_reg": {
+        "0xdd0f0": [],
+        "0xe2fec": [],
+        "0x82e42": [
+          {
+            "steps": 5020461279,
+            "r0": 262152,
+            "r4": 1,
+            "r8": 262210,
+            "r12": 536106
+          }
+        ]
+      },
+      "a_stw": [
+        {
+          "pc": 525592,
+          "addr": 262152,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 14852
+        }
+      ],
+      "b_reg": {
+        "0x17b15a": [
+          {
+            "kind": "REG",
+            "pc": 1552730,
+            "r4": 2675989148,
+            "r5": 3,
+            "r12": 0,
+            "r0": 409
+          }
+        ]
+      },
+      "b_stws": [
+        {
+          "kind": "STW",
+          "pc": 263044,
+          "addr": 2673398860,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 1069952
+        },
+        {
+          "kind": "STW",
+          "pc": 1552166,
+          "addr": 2673398861,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 39198929552
+        },
+        {
+          "kind": "STW",
+          "pc": 1552166,
+          "addr": 2673398860,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 39198929555
+        },
+        {
+          "kind": "STW",
+          "pc": 1552166,
+          "addr": 2673398859,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 39198929558
+        },
+        {
+          "kind": "STW",
+          "pc": 1552174,
+          "addr": 2673398862,
+          "size": 1,
+          "old": 0,
+          "new": 64,
+          "steps": 39198929560
+        },
+        {
+          "kind": "STW",
+          "pc": 1238106,
+          "addr": 2673398861,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 1538425641270
+        },
+        {
+          "kind": "STW",
+          "pc": 1238106,
+          "addr": 2673398860,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 1538425641280
+        },
+        {
+          "kind": "STW",
+          "pc": 1238106,
+          "addr": 2673398859,
+          "size": 1,
+          "old": 0,
+          "new": 64,
+          "steps": 1538425641284
+        }
+      ],
+      "miso_frames_hex": [
+        "fe010000",
+        "fe010000",
+        "fe010000",
+        "fe010000",
+        "010331313168",
+        "071200060048400000000014209800153c138800a0",
+        "2903000001d2",
+        "052100010000000000200000036400000508180011002000810039900009090900000096",
+        "4532000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000088",
+        "0b050000000000ef",
+        "1001fef0",
+        "1208e0060004a100002535",
+        "090600ffff000000f2",
+        "0d0140b1"
+      ],
+      "mosi_frames_hex": [
+        "0206011100000000e5",
+        "0206011100000000e5",
+        "0206011100000000e5",
+        "041600000000000000000000000000000000000000000000e5",
+        "180100e6",
+        "2c0b0000000000000000000000c8",
+        "0314a00001000000000000000000000000000000000047",
+        "110900ff58fc00000000e0b2",
+        "151a0000000000000000000000000000000000000000000000000000d0",
+        "180102e4",
+        "062100010000000000200000036400000508180011002000810039900009090900000095",
+        "081200060048400000000014209800153c1388009f",
+        "0e03400000ae"
+      ],
+      "tramp_done_pc": 2675900466
+    }
+  }
+}
