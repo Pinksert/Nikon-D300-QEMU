@@ -596,7 +596,7 @@ class SpiDuplexBridge:
                  b_tx_irq_spi_gate=False,
                  a_uart1_late_pairs=0, a_uart1_late_start_s=40.0,
                  a_uart1_late_period_s=2.0, a_debug=None, a_dfilter=None,
-                 a_uart1_late_burst=1):
+                 a_uart1_late_burst=1, a_uart1_custom_script=None):
         self.qemu = qemu
         self.fwa = fwa
         self.fwb = fwb
@@ -640,6 +640,10 @@ class SpiDuplexBridge:
         # Round 256 可选：每次晚期发送 tick 连续发送 burst 对 "\x55\x57"（默认 1 逐字节零改动），
         # 用于在 50 ms sleep 粒度下提供持续外部 UART1 字节流而不改变字节内容与先后顺序。
         self.a_uart1_late_burst = max(1, int(a_uart1_late_burst or 1))
+        # Round 258 可选：自定义外部 UART1 socket 发送脚本（元素为 (相对连接后秒数偏移, bytes) 升序列表）。
+        # 默认 None 时完全走原有 7 对早期字节 + 晚期对字节分支，逐字节零改动；非 None 时只向 UART1
+        # 外部 socket 按脚本时序写外部串口字节（绝不写 RAM、不注 IRQ/flag），用于发送带真实校验和的外部协议帧。
+        self.a_uart1_custom_script = a_uart1_custom_script
         # Round 168 只读观测（默认 None = 原 -d unimp 零改动）：允许探针增强 A
         # 侧日志项/地址过滤（例如 -d unimp,exec + -dfilter 取函数内 TB 序列）。
         self.a_debug = a_debug
@@ -671,6 +675,23 @@ class SpiDuplexBridge:
             try:
                 c, _ = srv.accept()
                 t_acc = time.time()
+                if self.a_uart1_custom_script is not None:
+                    for offset_s, payload in self.a_uart1_custom_script:
+                        if stop.is_set():
+                            break
+                        due = t_acc + float(offset_s)
+                        while not stop.is_set() and time.time() < due:
+                            time.sleep(min(0.005, max(0.0005, due - time.time())))
+                        if stop.is_set():
+                            break
+                        try:
+                            c.sendall(bytes(payload))
+                        except OSError:
+                            break
+                    while not stop.is_set():
+                        time.sleep(0.1)
+                    c.close()
+                    return
                 time.sleep(1.0)
                 for _ in range(7):
                     if stop.is_set():
