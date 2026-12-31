@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-31） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 423 篇（不含本 README 与 `round-index-*.md`） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 424 篇（不含本 README 与 `round-index-*.md`） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r270_*` 子目录） | 318 个子目录（含 `r258_cmd0d_table_entry_bit13_gate_closure`、`r259_checksum_valid_uart1_frames_task1_task6_gate`、`r260_task1_post_wait_chain_task6_mode4_dispatch`、`r262_cmd0d_rx_contract_b_producer_gates_and_bit14_chain`、新增 `r261_task1_post_820de_c940_task4_mode3_sleep`、`r264_mode_byte_writers_and_natural_entry_paths` `r267_root_state_offsets_and_ancestor_method_baseline` 上轮 `r269_cmd0d_live_ab_bridge_handoff`、本轮 `r270_task7_twai12_loop_landmarks`） |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r271_*` 子目录） | 319 个子目录（含 `r258_cmd0d_table_entry_bit13_gate_closure`、`r259_checksum_valid_uart1_frames_task1_task6_gate`、`r260_task1_post_wait_chain_task6_mode4_dispatch`、`r262_cmd0d_rx_contract_b_producer_gates_and_bit14_chain`、新增 `r261_task1_post_820de_c940_task4_mode3_sleep`、`r264_mode_byte_writers_and_natural_entry_paths` `r267_root_state_offsets_and_ancestor_method_baseline` 上轮 `r270_task7_twai12_loop_landmarks`、本轮 `r271_flag12_bit23_producer_chain`） |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -22,10 +22,11 @@
 ## 逐轮报告索引与最近速查
 
 - **完整逐轮索引**：[`round-index-r28-r198.md`](round-index-r28-r198.md)（Round 28–198 逐轮新增表）、[`round-index-r199-r222.md`](round-index-r199-r222.md)（Round 199–222 逐轮报告，已合并原分散索引并去重升序排列）与 [`round-index-r223-r253.md`](round-index-r223-r253.md)（Round 223–253 逐轮报告，2026-12-31 自最近速查表迁出并合并原 R249–R250 两行）。
-- **收录口径**：本页主题分组收录常用专题报告行，未在主题表单列的较早报告全部收录于上述逐轮索引；主题表与上述逐轮索引及最近速查表合计覆盖全部 **423 篇**专题报告。下方按最近轮次保留速查行（旧轮次定期迁入上方逐轮索引），新增轮次按规范追加并定期迁出旧行，不再无限膨胀。
+- **收录口径**：本页主题分组收录常用专题报告行，未在主题表单列的较早报告全部收录于上述逐轮索引；主题表与上述逐轮索引及最近速查表合计覆盖全部 **424 篇**专题报告。下方按最近轮次保留速查行（旧轮次定期迁入上方逐轮索引），新增轮次按规范追加并定期迁出旧行，不再无限膨胀。
 
 | 报告 | 计数 | 结论摘要 |
 | --- | --- | --- |
+| R271 | 纯只读零 C/H、零 flag/RAM 写入、零注入（交接文档 §5.2 阶段 2）：R270 两次 flag12 写均为 T7 自产——入口 `0x17522A set_flg(12,0x80000000)` 与旁路 `0x1758EC` 内 `0x175904 set_flg(12,0x1)`（动态各 1 次，steps 446597/1549067；另 0x17544C 0 命中）；主路 `0x175284..0x17528E` 需 bit23。全 ROM 568 个规范 `set_flg` 音节中 flag12 立即数站点 32 个，bit23 唯一直接生产者 `0x1201E2`（Task 2）；Task 2 入口 1 次后于 `0x1203BE wai_flg(3,0x200000,OR)` 阻塞（10M 快照 waiptn=0x200000），`0x1201E2`/`0x1203A8` 0 命中；flag3 站点 22 个，bit21 唯一直接生产者 `0x12F1A8`（回调 `0x12F15A` 仅被表 `0x1BC340` 引用、索引 50，表基 `0x1BC020` 仅派发器 `0x12E26A` 引用）0 命中；T7 仍阻塞，P1 OPEN（15 PASS） | [`r271_flag12_bit23_producer_chain.md`](r271_flag12_bit23_producer_chain.md) |
 | R270 | 纯只读零 C/H、零 flag/RAM 写入、零注入（交接文档 §5.2 阶段 1）：自然 B 6 s 下 T7 入口 `0x175192` 1 次、`0x175270 twai_flg(12,0xA2A05E1C,OR,0xFFFFFFFF)` 2 次；第一次被 `0x41A60` 写 flag12 `0→0x80000000` 立即唤醒（`stw` 行序 446653→446702→`0x41AFE` 清 0@446896），`0x175284` bit23 未置走 `0x17536A` 旁路，回到 `0x17525A`（1549525）第二次等待（1549532）；此后仅 `0x41A60 0→0x1`（bit0 不在掩码）永不再唤醒；`0x1756D8`/`0x1756FE`/`0x17566E`/`0x1961E0`/`0x19636A`/`0x1963AE`/`0x1963EC`/`0x242B92`/`0x242DA0` 6 s 内全 0；10M 步快照 T7 WAITING wfmode=2 waiptn=0xA2A05E1C、flag12 word=0x1 头=T7、T19/T22 dormant；P1 OPEN（15 PASS） | [`r270_task7_twai12_loop_landmarks.md`](r270_task7_twai12_loop_landmarks.md) |
 | R269 | 零 C/H、零 flag/RAM 写入、零协议注入（`miso_fifo=False` 纯透传真实 A+B 双进程桥）：B 真实 FAT32/CRC 链发 `cmd 0x0D`（线上 `0d018071`/`0d0140b1`）→ A 真实分发 `cmd 13`、bit14 `0x9EB62` 置位、`0x880CA` `sta_tsk(2,0)` 并回发 `cmd 0x0E`（`0e038000006e`/`0e03400000ae`）→ B 写 `D44B` 并跑 `0x12EE6A` `set_flg(3,0x4000)`；mode 2 B 先阻塞无超时 `wai_flg` 后被 A 真实应答严格按行序唤醒，随后因 `D44B=0x40` 无低 3 位退出位再阻塞；mode 1 `0x17AE82` 超时返回 0 干净退出；坏 CRC/自然基线全链 0；P1 OPEN（26 PASS） | [`r269_cmd0d_live_ab_bridge_handoff.md`](r269_cmd0d_live_ab_bridge_handoff.md) |
 | R268 | 零 C/H、零 flag/门 RAM 注入：在非磁盘 I/O 任务 tid7（`STATE_WAITING` 时切换）纯函数跳板下，真实固件从 FAT32 文件经 `0x17A60E` 扫描签名/大小与 `0x17AC50`→`0x17AE04` 真实读取→`0x125A42` CRC=0→真实生产者 `0x17AE82`/`0x17AF0A` 到 poster `r4=0xD`（mode 1 `D44E=0x80`、mode 2 `0x40`，槽标志 `0x80`）；无 CIS22/空卡/差 1 字节大小/正文坏 CRC（余数 `0xE9B2`）/自然基线 5 类对照全 0 产出；补测 `pol_flg(7,2,2)` 实测非零失败并定位 flag 7 `0x2` 自然生产点 `0x15D2DA`（`0x9F5AFB31==0` 门），查明 tid1 磁盘 I/O 线程持 `sem 24` 自死锁根因；外部卡 CIS22 与入口跳板仍为显式替身，B 停在 flag3 `0x4000` 等 A 应答，P1 OPEN（24 PASS） | [`r268_cmd0d_fs_crc_producer_chain.md`](r268_cmd0d_fs_crc_producer_chain.md) |
@@ -44,7 +45,7 @@
 | [r255_uart1_fcr0_window_late_rx_loss.md](r255_uart1_fcr0_window_late_rx_loss.md) | 14 PASS / 0 FAIL | R255 纯只读、零模型改动闭环纯 INT3 引脚驱动下晚期外部 UART1 字节到 `vec 0x23` 的 FCR0 窗口损耗：11 组运行中 socket 字节全部到达模型（`rx80 == 14+2*late_pairs`）、`raise RX IRQ == CPU 受理 vec 0x23`、每次 `vec 0x23` 到达时 `FCR0.FE1=1`。早期槽回调 `0xA6938` 在 `0xA6958` 写 `FCR0=0` 关窗，桥接默认前 2 对晚期字节（`rx_fe_off=4` 字节）撞进关闭间隙后被唯一武装函数 `0x8EBA0` 的 `0x8EBBE` 写 `FCR0=0x0C` FCL 冲刷，仅 4 对在开 `0x01` 窗口触发 `vec 0x23`→`0x8ED40`（自关 FCR0）→`0x8ECCC`（自清两槽）→`0x8ECFE` 唤醒 Task 4 4 次，第 5 次 `0x8EB7A` 在 FCR0/槽均已重装就绪下因外部字节耗尽而永久阻塞（5 进 4 出）。推迟起始至 13s 的 8 对组实现 0 字节撞关窗、8/8 对触发 IRQ（`vec 0x23` 总 15 次、FCR0 分布 `{0x0F:7,0x01:8}`）、Task 4 醒 8 次、`0x9DAAA` 8 次（独立链组 8:8:8）；12 对加密组把有效晚期 IRQ/唤醒/`0x9DAAA` 推至 11 次（独立链组 11:11:11），但 `cmd 0x0E`/`0x1F`/Task 2 仍全 0，位图 10 字节末值全 0、生产者末写 0.58344 ≤ 清位末写 0.59088 而 picker 空转到 0.99883。另记录 `dmov` MMIO 写 `FR-STW` 双发口径及相邻去重方法 |
 | [r254_extint_p6_gate_and_int2_callback_phase.md](r254_extint_p6_gate_and_int2_callback_phase.md) | 11 PASS / 0 FAIL | R254 落地默认关独立 P6 定时器 `D300_A_EXTINT_DRV_P6_HALF_US`（仅改 `d300_extint.c` 双语开关文档，不改 `nikon_d300.c`）：须 `EXTINT=1`+`DRV=1`+`P6_MASK!=0`，`>0` 时按钳位 `1..1000000` us 半周期只翻 `ext_pins6`（不触 `int_pins`/PDR 锁存/IRQ、同步路径 NULL 守卫、复位双停、17 项自检先于 timer、默认 0 逐字节不变）。闭包 `0x8E60A`/`0x8E780`/`0x8E87E`/`0x8E91A` 的 `PDR6` bit2（`P62`）相反相位门控：`P62=1` 才配 `0x8E780`，`0x8E87E` 在 `P62=1` 早返回、`P62=0` 才清 ENIR0/装 `[0x3F024]=0x8E91A`，`0x8E91A` 需 `P62=1` 才经 `0x8E954` 置 `flag7 0x2000`；`0x8E60A` 等的 `0xE000` 另由 `0x8E9CA`（`0x4000`）与 `0x8E958`（`0x8000`，重开 ENIR0 bit2）产生。纯函数 55,296 `drv_next`/110,080 `pdr` 向量 0 失配、256 PDR6 两签名；四组 40 s bridge：`P6_MASK=0` 反事实 `0x8E60A=7` 但 `0x8E780/0x8E87E/vec0x12` 全 0，`P6_MASK=0x04`+初始 `P6=0x04`+`P6_HALF_US=1e6` 使 `0x8E780=4`、`0x8E87E=1`、`vec0x12=1`，分支组 `0x8E88C==0x8E916=3`、`0x8E8A8=0`（`early_p62_1_only`），后段组 `0x8E91A/0x8E954/0x8E958` 仍全 0（`vec0x12=1`），未到二次换槽/置 flag |
 
-## 主题索引（按主题分组；与上方逐轮索引/速查合计覆盖全部 423 篇专题报告）
+## 主题索引（按主题分组；与上方逐轮索引/速查合计覆盖全部 424 篇专题报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 

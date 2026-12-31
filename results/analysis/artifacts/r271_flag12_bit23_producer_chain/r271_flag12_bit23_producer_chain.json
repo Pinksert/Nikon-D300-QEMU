@@ -1,0 +1,983 @@
+{
+  "round": 271,
+  "known_issues": "§一.2 P1 (handoff §5.2 phase 2: flag12 bit23 producer chain via B Task 2 / flag3 bit21 callback)",
+  "p1_status": "OPEN",
+  "scope": "read-only ROM decode + fast canonical set_flg scan + reglog sampling + kernel snapshot; no C/H change; no RAM/flag/IRQ injection",
+  "static": {
+    "task_table": {
+      "2": {
+        "tcb": "0x68000168",
+        "entry": "0x1200ac"
+      },
+      "7": {
+        "tcb": "0x68000244",
+        "entry": "0x175192"
+      },
+      "19": {
+        "tcb": "0x68000454",
+        "entry": "0x1963ec"
+      },
+      "22": {
+        "tcb": "0x680004d8",
+        "entry": "0x242da0"
+      }
+    },
+    "t7_init_setflg": [
+      {
+        "pc": "0x17521e",
+        "insn": "ldi:8 #0xC, r4"
+      },
+      {
+        "pc": "0x175220",
+        "insn": "ldi:32 #0x80000000, r5"
+      },
+      {
+        "pc": "0x175226",
+        "insn": "ldi:8 #0xD0, r12"
+      },
+      {
+        "pc": "0x175228",
+        "insn": "extsb r12"
+      },
+      {
+        "pc": "0x17522a",
+        "insn": "int #0x40"
+      }
+    ],
+    "gate": {
+      "0x175284": "ld #-12, r0",
+      "0x175286": "ldi:32 #0x800000, r1",
+      "0x17528c": "and r1, r0",
+      "0x17528e": "beq cc=2, *218",
+      "0x17536a": "ld #-12, r0"
+    },
+    "bypass": [
+      {
+        "pc": "0x1753fc",
+        "insn": "ld #-12, r0"
+      },
+      {
+        "pc": "0x1753fe",
+        "insn": "ldi:32 #0x80000000, r1"
+      },
+      {
+        "pc": "0x175404",
+        "insn": "and r1, r0"
+      },
+      {
+        "pc": "0x175406",
+        "insn": "beq cc=2, *246"
+      },
+      {
+        "pc": "0x175408",
+        "insn": "ldi:8 #0xC, r4"
+      },
+      {
+        "pc": "0x17540a",
+        "insn": "ldi:32 #0x7FFFFFFF, r5"
+      },
+      {
+        "pc": "0x175410",
+        "insn": "ldi:8 #0xD1, r12"
+      },
+      {
+        "pc": "0x175412",
+        "insn": "extsb r12"
+      },
+      {
+        "pc": "0x175414",
+        "insn": "int #0x40"
+      },
+      {
+        "pc": "0x175416",
+        "insn": "nop"
+      },
+      {
+        "pc": "0x175418",
+        "insn": "call op5=0, *1116"
+      },
+      {
+        "pc": "0x17541a",
+        "insn": "cmp #0x0, r4"
+      },
+      {
+        "pc": "0x17541c",
+        "insn": "beq cc=2, *178"
+      },
+      {
+        "pc": "0x1754d0",
+        "insn": "mov r10, r0"
+      },
+      {
+        "pc": "0x1754d6",
+        "insn": "call:d op5=1, *1044"
+      },
+      {
+        "pc": "0x1758ec",
+        "insn": "ldi:32 #0x9F59F7C8, r0"
+      },
+      {
+        "pc": "0x1758fc",
+        "insn": "ldi:8 #0xC, r4"
+      },
+      {
+        "pc": "0x1758fe",
+        "insn": "ldi:8 #0x1, r5"
+      },
+      {
+        "pc": "0x175900",
+        "insn": "ldi:8 #0xD0, r12"
+      },
+      {
+        "pc": "0x175902",
+        "insn": "extsb r12"
+      },
+      {
+        "pc": "0x175904",
+        "insn": "int #0x40"
+      },
+      {
+        "pc": "0x175906",
+        "insn": "ret"
+      },
+      {
+        "pc": "0x1754da",
+        "insn": "ldi:32 #0x17087E, r12"
+      },
+      {
+        "pc": "0x1754e0",
+        "insn": "call:d r12"
+      },
+      {
+        "pc": "0x1754e4",
+        "insn": "ldi:8 #0xE, r4"
+      },
+      {
+        "pc": "0x1754e6",
+        "insn": "ldi:32 #0x80000000, r5"
+      },
+      {
+        "pc": "0x1754ec",
+        "insn": "ldi:8 #0xD0, r12"
+      },
+      {
+        "pc": "0x1754f0",
+        "insn": "int #0x40"
+      },
+      {
+        "pc": "0x1754f4",
+        "insn": "ldi:32 #0x17525A, r12"
+      },
+      {
+        "pc": "0x1754fa",
+        "insn": "jmp:d r12"
+      }
+    ],
+    "scan": {
+      "syllable_total": 568,
+      "parsed_total": 54,
+      "flag12_count": 32,
+      "flag3_count": 22,
+      "flag12_masks": [
+        "0x1",
+        "0x4",
+        "0x8",
+        "0x100",
+        "0x200",
+        "0x400",
+        "0x1000",
+        "0x2000",
+        "0x4000",
+        "0x8000",
+        "0x100000",
+        "0x200000",
+        "0x400000",
+        "0x800000",
+        "0x1000000",
+        "0x4000000",
+        "0x8000000",
+        "0x10000000",
+        "0x20000000",
+        "0x80000000"
+      ],
+      "flag12_bit23_sites": [
+        {
+          "cd": "0x1201de",
+          "int": "0x1201e2",
+          "mask": "0x800000"
+        }
+      ]
+    },
+    "flag12_bit23_seq": [
+      {
+        "pc": "0x1201d6",
+        "insn": "ldi:8 #0xC, r4"
+      },
+      {
+        "pc": "0x1201d8",
+        "insn": "ldi:32 #0x800000, r5"
+      },
+      {
+        "pc": "0x1201de",
+        "insn": "ldi:8 #0xD0, r12"
+      },
+      {
+        "pc": "0x1201e0",
+        "insn": "extsb r12"
+      },
+      {
+        "pc": "0x1201e2",
+        "insn": "int #0x40"
+      }
+    ],
+    "flag3_bit21_sites": [
+      {
+        "cd": "0x12f1a4",
+        "int": "0x12f1a8",
+        "mask": "0x200000"
+      }
+    ],
+    "flag3_bit21_seq": [
+      {
+        "pc": "0x12f19c",
+        "insn": "ldi:8 #0x3, r4"
+      },
+      {
+        "pc": "0x12f19e",
+        "insn": "ldi:32 #0x200000, r5"
+      },
+      {
+        "pc": "0x12f1a4",
+        "insn": "ldi:8 #0xD0, r12"
+      },
+      {
+        "pc": "0x12f1a6",
+        "insn": "extsb r12"
+      },
+      {
+        "pc": "0x12f1a8",
+        "insn": "int #0x40"
+      },
+      {
+        "pc": "0x12f1aa",
+        "insn": "ret"
+      }
+    ],
+    "descriptor": {
+      "entry_0x1BC340": [
+        "0x9f58d098",
+        "0x3",
+        "0x0",
+        "0x12f15a"
+      ],
+      "index": 50,
+      "table_imm_count": 1,
+      "cb_const_count": 1,
+      "dispatcher_insn": "ldi:32 #0x1BC020, r12"
+    },
+    "callback": [
+      {
+        "pc": "0x12f15a",
+        "insn": "ldi:32 #0x9F58D098, r6"
+      },
+      {
+        "pc": "0x12f160",
+        "insn": "ldi:32 #0x9F58D873, r7"
+      },
+      {
+        "pc": "0x12f174",
+        "insn": "btsth #0x8, r6"
+      },
+      {
+        "pc": "0x12f17a",
+        "insn": "ldi:32 #0x9F58D08F, r12"
+      },
+      {
+        "pc": "0x12f180",
+        "insn": "stb r12, r0"
+      },
+      {
+        "pc": "0x12f184",
+        "insn": "ldi:8 #0x1, r4"
+      },
+      {
+        "pc": "0x12f186",
+        "insn": "ldi:20 #0x10000, r5"
+      },
+      {
+        "pc": "0x12f18e",
+        "insn": "int #0x40"
+      },
+      {
+        "pc": "0x12f192",
+        "insn": "btsth #0x8, r6"
+      },
+      {
+        "pc": "0x12f196",
+        "insn": "borh #0x1, r7"
+      },
+      {
+        "pc": "0x12f19c",
+        "insn": "ldi:8 #0x3, r4"
+      },
+      {
+        "pc": "0x12f19e",
+        "insn": "ldi:32 #0x200000, r5"
+      },
+      {
+        "pc": "0x12f1a4",
+        "insn": "ldi:8 #0xD0, r12"
+      },
+      {
+        "pc": "0x12f1a8",
+        "insn": "int #0x40"
+      },
+      {
+        "pc": "0x12f1aa",
+        "insn": "ret"
+      }
+    ],
+    "task2": [
+      {
+        "pc": "0x120302",
+        "insn": "btsth #0x8, r8"
+      },
+      {
+        "pc": "0x120304",
+        "insn": "bne cc=3, *166"
+      },
+      {
+        "pc": "0x1203ac",
+        "insn": "mov r14, r4"
+      },
+      {
+        "pc": "0x1203ae",
+        "insn": "add2 #-4, r4"
+      },
+      {
+        "pc": "0x1203b0",
+        "insn": "ldi:8 #0x3, r5"
+      },
+      {
+        "pc": "0x1203b2",
+        "insn": "ldi:32 #0x200000, r6"
+      },
+      {
+        "pc": "0x1203b8",
+        "insn": "ldi:8 #0x2, r7"
+      },
+      {
+        "pc": "0x1203ba",
+        "insn": "ldi:8 #0xD2, r12"
+      },
+      {
+        "pc": "0x1203be",
+        "insn": "int #0x40"
+      },
+      {
+        "pc": "0x1201ce",
+        "insn": "ldi:8 #0x15, r4"
+      },
+      {
+        "pc": "0x1201d0",
+        "insn": "ldi:8 #0xCB, r12"
+      },
+      {
+        "pc": "0x1201d4",
+        "insn": "int #0x40"
+      },
+      {
+        "pc": "0x12039c",
+        "insn": "ldi:8 #0xC, r4"
+      },
+      {
+        "pc": "0x12039e",
+        "insn": "ldi:32 #0x80000000, r5"
+      },
+      {
+        "pc": "0x1203a4",
+        "insn": "ldi:8 #0xD0, r12"
+      },
+      {
+        "pc": "0x1203a8",
+        "insn": "int #0x40"
+      }
+    ]
+  },
+  "dynamic": {
+    "D1": {
+      "boot": 1,
+      "init_site": [
+        {
+          "r4": "0xc",
+          "r5": "0x80000000",
+          "r12": "0xffffffd0",
+          "steps": 446597
+        }
+      ],
+      "bit0_site": [
+        {
+          "r4": "0xc",
+          "r5": "0x1",
+          "r12": "0xffffffd0",
+          "steps": 1549067
+        }
+      ]
+    },
+    "D2": {
+      "boot": 1,
+      "tail_0x1754D0": [
+        1548983
+      ],
+      "alt_0x17544C": 0
+    },
+    "D3": {
+      "boot": 1,
+      "t2_entry": 1,
+      "waiflg": [
+        {
+          "r4": "0x9f800ad8",
+          "r5": 3,
+          "r6": "0x200000",
+          "r7": 2,
+          "r12": "0xffffffd2",
+          "steps": 459216
+        }
+      ]
+    },
+    "D4": {
+      "boot": 1,
+      "t2_bit23_site": 0,
+      "cb_bit21_site": 0
+    },
+    "D5": {
+      "boot": 1,
+      "t2_bit31_site": 0,
+      "flag3_callback": 0
+    },
+    "D6": {
+      "kern_len": 49163,
+      "t2_state": "0x100004",
+      "t2_wfmode": 2,
+      "t2_waiptn": "0x200000",
+      "t7_state": "0x100004",
+      "t7_wfmode": 2,
+      "t7_waiptn": "0xa2a05e1c",
+      "t19_state": "0x10",
+      "t22_state": "0x10",
+      "flag12_word": "0x1",
+      "flag12_head": "0x68000244"
+    }
+  },
+  "checks": [
+    {
+      "name": "S1 task table: T2 tcb=0x68000168 entry=0x1200AC; T7 tcb=0x68000244 entry=0x175192",
+      "ok": true,
+      "detail": {
+        "2": {
+          "tcb": "0x68000168",
+          "entry": "0x1200ac"
+        },
+        "7": {
+          "tcb": "0x68000244",
+          "entry": "0x175192"
+        },
+        "19": {
+          "tcb": "0x68000454",
+          "entry": "0x1963ec"
+        },
+        "22": {
+          "tcb": "0x680004d8",
+          "entry": "0x242da0"
+        }
+      }
+    },
+    {
+      "name": "S2 T7 entry self-producer 0x17521E..0x17522A: set_flg(12,0x80000000) immediate form",
+      "ok": true,
+      "detail": [
+        {
+          "pc": "0x17521e",
+          "insn": "ldi:8 #0xC, r4"
+        },
+        {
+          "pc": "0x175220",
+          "insn": "ldi:32 #0x80000000, r5"
+        },
+        {
+          "pc": "0x175226",
+          "insn": "ldi:8 #0xD0, r12"
+        },
+        {
+          "pc": "0x175228",
+          "insn": "extsb r12"
+        },
+        {
+          "pc": "0x17522a",
+          "insn": "int #0x40"
+        }
+      ]
+    },
+    {
+      "name": "S3 T7 gate 0x175284 test bit23; zero -> beq *218 -> 0x17536A; main path 0x175290 needs bit23",
+      "ok": true,
+      "detail": {
+        "0x175284": "ld #-12, r0",
+        "0x175286": "ldi:32 #0x800000, r1",
+        "0x17528c": "and r1, r0",
+        "0x17528e": "beq cc=2, *218",
+        "0x17536a": "ld #-12, r0"
+      }
+    },
+    {
+      "name": "S4 bypass: 0x1753FC bit31 -> clr31 -> call 0x175876 -> beq 0x1754D0 -> call 0x1758EC -> memset+set_flg(12,0x1)@0x175904 -> set_flg(14,0x80000000) -> jmp 0x17525A",
+      "ok": true,
+      "detail": [
+        {
+          "pc": "0x1753fc",
+          "insn": "ld #-12, r0"
+        },
+        {
+          "pc": "0x1753fe",
+          "insn": "ldi:32 #0x80000000, r1"
+        },
+        {
+          "pc": "0x175404",
+          "insn": "and r1, r0"
+        },
+        {
+          "pc": "0x175406",
+          "insn": "beq cc=2, *246"
+        },
+        {
+          "pc": "0x175408",
+          "insn": "ldi:8 #0xC, r4"
+        },
+        {
+          "pc": "0x17540a",
+          "insn": "ldi:32 #0x7FFFFFFF, r5"
+        },
+        {
+          "pc": "0x175410",
+          "insn": "ldi:8 #0xD1, r12"
+        },
+        {
+          "pc": "0x175412",
+          "insn": "extsb r12"
+        },
+        {
+          "pc": "0x175414",
+          "insn": "int #0x40"
+        },
+        {
+          "pc": "0x175416",
+          "insn": "nop"
+        },
+        {
+          "pc": "0x175418",
+          "insn": "call op5=0, *1116"
+        },
+        {
+          "pc": "0x17541a",
+          "insn": "cmp #0x0, r4"
+        },
+        {
+          "pc": "0x17541c",
+          "insn": "beq cc=2, *178"
+        },
+        {
+          "pc": "0x1754d0",
+          "insn": "mov r10, r0"
+        },
+        {
+          "pc": "0x1754d6",
+          "insn": "call:d op5=1, *1044"
+        },
+        {
+          "pc": "0x1758ec",
+          "insn": "ldi:32 #0x9F59F7C8, r0"
+        },
+        {
+          "pc": "0x1758fc",
+          "insn": "ldi:8 #0xC, r4"
+        },
+        {
+          "pc": "0x1758fe",
+          "insn": "ldi:8 #0x1, r5"
+        },
+        {
+          "pc": "0x175900",
+          "insn": "ldi:8 #0xD0, r12"
+        },
+        {
+          "pc": "0x175902",
+          "insn": "extsb r12"
+        },
+        {
+          "pc": "0x175904",
+          "insn": "int #0x40"
+        },
+        {
+          "pc": "0x175906",
+          "insn": "ret"
+        },
+        {
+          "pc": "0x1754da",
+          "insn": "ldi:32 #0x17087E, r12"
+        },
+        {
+          "pc": "0x1754e0",
+          "insn": "call:d r12"
+        },
+        {
+          "pc": "0x1754e4",
+          "insn": "ldi:8 #0xE, r4"
+        },
+        {
+          "pc": "0x1754e6",
+          "insn": "ldi:32 #0x80000000, r5"
+        },
+        {
+          "pc": "0x1754ec",
+          "insn": "ldi:8 #0xD0, r12"
+        },
+        {
+          "pc": "0x1754f0",
+          "insn": "int #0x40"
+        },
+        {
+          "pc": "0x1754f4",
+          "insn": "ldi:32 #0x17525A, r12"
+        },
+        {
+          "pc": "0x1754fa",
+          "insn": "jmp:d r12"
+        }
+      ]
+    },
+    {
+      "name": "S5 canonical set_flg scan: 568 syllables, 32 immediate flag12 sites; unique bit23 mask 0x800000 at 0x1201DE (int 0x1201E2) in Task 2",
+      "ok": true,
+      "detail": {
+        "syllable_total": 568,
+        "parsed_total": 54,
+        "flag12_count": 32,
+        "flag3_count": 22,
+        "flag12_masks": [
+          "0x1",
+          "0x4",
+          "0x8",
+          "0x100",
+          "0x200",
+          "0x400",
+          "0x1000",
+          "0x2000",
+          "0x4000",
+          "0x8000",
+          "0x100000",
+          "0x200000",
+          "0x400000",
+          "0x800000",
+          "0x1000000",
+          "0x4000000",
+          "0x8000000",
+          "0x10000000",
+          "0x20000000",
+          "0x80000000"
+        ],
+        "flag12_bit23_sites": [
+          {
+            "cd": "0x1201de",
+            "int": "0x1201e2",
+            "mask": "0x800000"
+          }
+        ]
+      }
+    },
+    {
+      "name": "S6 canonical set_flg scan: 22 immediate flag3 sites; unique bit21 mask 0x200000 producer at 0x12F1A4 (int 0x12F1A8)",
+      "ok": true,
+      "detail": {
+        "flag3_count": 22,
+        "flag3_bit21_sites": [
+          {
+            "cd": "0x12f1a4",
+            "int": "0x12f1a8",
+            "mask": "0x200000"
+          }
+        ],
+        "seq": [
+          {
+            "pc": "0x12f19c",
+            "insn": "ldi:8 #0x3, r4"
+          },
+          {
+            "pc": "0x12f19e",
+            "insn": "ldi:32 #0x200000, r5"
+          },
+          {
+            "pc": "0x12f1a4",
+            "insn": "ldi:8 #0xD0, r12"
+          },
+          {
+            "pc": "0x12f1a6",
+            "insn": "extsb r12"
+          },
+          {
+            "pc": "0x12f1a8",
+            "insn": "int #0x40"
+          },
+          {
+            "pc": "0x12f1aa",
+            "insn": "ret"
+          }
+        ],
+        "ok": true
+      }
+    },
+    {
+      "name": "S7 flag3 bit21 callback 0x12F15A referenced only by table entry 0x1BC340 (idx 50); table base 0x1BC020 only referenced by dispatcher 0x12E26A",
+      "ok": true,
+      "detail": {
+        "entry_0x1BC340": [
+          "0x9f58d098",
+          "0x3",
+          "0x0",
+          "0x12f15a"
+        ],
+        "index": 50,
+        "table_imm_count": 1,
+        "cb_const_count": 1,
+        "dispatcher_insn": "ldi:32 #0x1BC020, r12"
+      }
+    },
+    {
+      "name": "S8 callback 0x12F15A body: reads 0x9F58D098/0x9F58D873, sets 0x9F58D08F=1, conditional set_flg(3,0x10000), ends set_flg(3,0x200000)",
+      "ok": true,
+      "detail": [
+        {
+          "pc": "0x12f15a",
+          "insn": "ldi:32 #0x9F58D098, r6"
+        },
+        {
+          "pc": "0x12f160",
+          "insn": "ldi:32 #0x9F58D873, r7"
+        },
+        {
+          "pc": "0x12f174",
+          "insn": "btsth #0x8, r6"
+        },
+        {
+          "pc": "0x12f17a",
+          "insn": "ldi:32 #0x9F58D08F, r12"
+        },
+        {
+          "pc": "0x12f180",
+          "insn": "stb r12, r0"
+        },
+        {
+          "pc": "0x12f184",
+          "insn": "ldi:8 #0x1, r4"
+        },
+        {
+          "pc": "0x12f186",
+          "insn": "ldi:20 #0x10000, r5"
+        },
+        {
+          "pc": "0x12f18e",
+          "insn": "int #0x40"
+        },
+        {
+          "pc": "0x12f192",
+          "insn": "btsth #0x8, r6"
+        },
+        {
+          "pc": "0x12f196",
+          "insn": "borh #0x1, r7"
+        },
+        {
+          "pc": "0x12f19c",
+          "insn": "ldi:8 #0x3, r4"
+        },
+        {
+          "pc": "0x12f19e",
+          "insn": "ldi:32 #0x200000, r5"
+        },
+        {
+          "pc": "0x12f1a4",
+          "insn": "ldi:8 #0xD0, r12"
+        },
+        {
+          "pc": "0x12f1a8",
+          "insn": "int #0x40"
+        },
+        {
+          "pc": "0x12f1aa",
+          "insn": "ret"
+        }
+      ]
+    },
+    {
+      "name": "S9 Task 2: 0x120302 btsth #8,r8 -> bne *166 -> 0x1203AC -> 0x1203BE wai_flg(3,0x200000,OR); wai_sem(0x15)@0x1201CE precedes 0x1201E2; 0x1203A8 writes flag12 bit31",
+      "ok": true,
+      "detail": [
+        {
+          "pc": "0x120302",
+          "insn": "btsth #0x8, r8"
+        },
+        {
+          "pc": "0x120304",
+          "insn": "bne cc=3, *166"
+        },
+        {
+          "pc": "0x1203ac",
+          "insn": "mov r14, r4"
+        },
+        {
+          "pc": "0x1203ae",
+          "insn": "add2 #-4, r4"
+        },
+        {
+          "pc": "0x1203b0",
+          "insn": "ldi:8 #0x3, r5"
+        },
+        {
+          "pc": "0x1203b2",
+          "insn": "ldi:32 #0x200000, r6"
+        },
+        {
+          "pc": "0x1203b8",
+          "insn": "ldi:8 #0x2, r7"
+        },
+        {
+          "pc": "0x1203ba",
+          "insn": "ldi:8 #0xD2, r12"
+        },
+        {
+          "pc": "0x1203be",
+          "insn": "int #0x40"
+        },
+        {
+          "pc": "0x1201ce",
+          "insn": "ldi:8 #0x15, r4"
+        },
+        {
+          "pc": "0x1201d0",
+          "insn": "ldi:8 #0xCB, r12"
+        },
+        {
+          "pc": "0x1201d4",
+          "insn": "int #0x40"
+        },
+        {
+          "pc": "0x12039c",
+          "insn": "ldi:8 #0xC, r4"
+        },
+        {
+          "pc": "0x12039e",
+          "insn": "ldi:32 #0x80000000, r5"
+        },
+        {
+          "pc": "0x1203a4",
+          "insn": "ldi:8 #0xD0, r12"
+        },
+        {
+          "pc": "0x1203a8",
+          "insn": "int #0x40"
+        }
+      ]
+    },
+    {
+      "name": "D1 natural B 6s: T7 self-producers 0x17522A (r4=12,r5=0x80000000) x1 and 0x175904 (r4=12,r5=0x1) x1, ordered",
+      "ok": true,
+      "detail": {
+        "boot": 1,
+        "init_site": [
+          {
+            "r4": "0xc",
+            "r5": "0x80000000",
+            "r12": "0xffffffd0",
+            "steps": 446597
+          }
+        ],
+        "bit0_site": [
+          {
+            "r4": "0xc",
+            "r5": "0x1",
+            "r12": "0xffffffd0",
+            "steps": 1549067
+          }
+        ]
+      }
+    },
+    {
+      "name": "D2 natural B 6s: bypass tail 0x1754D0 x1 (r4=0); alternate set_flg site 0x17544C hit=0",
+      "ok": true,
+      "detail": {
+        "boot": 1,
+        "tail_0x1754D0": [
+          1548983
+        ],
+        "alt_0x17544C": 0
+      }
+    },
+    {
+      "name": "D3 natural B 6s: Task 2 entry 0x1200AC x1 -> 0x1203BE wai_flg(flag3=3,0x200000,OR=2) x1, ordered",
+      "ok": true,
+      "detail": {
+        "boot": 1,
+        "t2_entry": 1,
+        "waiflg": [
+          {
+            "r4": "0x9f800ad8",
+            "r5": 3,
+            "r6": "0x200000",
+            "r7": 2,
+            "r12": "0xffffffd2",
+            "steps": 459216
+          }
+        ]
+      }
+    },
+    {
+      "name": "D4 natural B 6s: 0x1201E2 (flag12 bit23 producer) hit=0; 0x12F1A8 (flag3 bit21 producer) hit=0",
+      "ok": true,
+      "detail": {
+        "boot": 1,
+        "t2_bit23_site": 0,
+        "cb_bit21_site": 0
+      }
+    },
+    {
+      "name": "D5 natural B 6s: 0x1203A8 (Task 2 flag12 bit31 site) hit=0; callback 0x12F15A hit=0",
+      "ok": true,
+      "detail": {
+        "boot": 1,
+        "t2_bit31_site": 0,
+        "flag3_callback": 0
+      }
+    },
+    {
+      "name": "D6 snapshot 10M steps: Task 2 WAITING waiptn=0x200000 OR; T7 WAITING waiptn=0xA2A05E1C; flag12 word=0x1 head=T7; T19/T22 dormant",
+      "ok": true,
+      "detail": {
+        "kern_len": 49163,
+        "t2_state": "0x100004",
+        "t2_wfmode": 2,
+        "t2_waiptn": "0x200000",
+        "t7_state": "0x100004",
+        "t7_wfmode": 2,
+        "t7_waiptn": "0xa2a05e1c",
+        "t19_state": "0x10",
+        "t22_state": "0x10",
+        "flag12_word": "0x1",
+        "flag12_head": "0x68000244"
+      }
+    }
+  ],
+  "summary": {
+    "pass": 15,
+    "fail": 0,
+    "total": 15
+  }
+}
