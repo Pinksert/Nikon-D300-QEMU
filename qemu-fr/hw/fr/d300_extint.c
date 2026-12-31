@@ -10,7 +10,8 @@
  *   - DDR6 0x406 / DDRB 0x40b：方向寄存器（1=输出，0=输入）。
  *   - PFR6 0x606 / PFRB 0x60b：复用寄存器（存读回；本最小模型不接具体外设复用功能）。
  *   - EIRR0 0x040：外部中断请求触发器。引脚事件按 ELVR0 检测后置 1；CPU 写 0 清位、
- *     写 1 无效（W0C）。
+ *     写 1 无效（W0C）。W0C 清位后立即按当前引脚电平重新采样：电平触发通道若引脚
+ *     仍处于有效电平会马上重新置位（无需等下次跳变或写 ELVR0），边沿触发通道保持清除。
  *   - ENIR0 0x041：外部中断输出使能（EIRR0 & ENIR0 才向 CPU 请求 INT0..INT7）。
  *   - ELVR0 0x042..0x043：16 位大端半字，通道 k 使用 bits[2k+1:2k]（低字节 0x043 对应
  *     INT0..INT3，高字节 0x042 对应 INT4..INT7）；LB:LA 00=L 电平、01=H 电平、
@@ -480,6 +481,7 @@ static void d300_extint_int_write(void *opaque, hwaddr off, uint64_t val,
 {
     D300ExtInt *s = opaque;
     bool elvr_dirty = false;
+    bool eirr_dirty = false;
     unsigned i;
 
     if (off + size > 4u) {
@@ -488,9 +490,9 @@ static void d300_extint_int_write(void *opaque, hwaddr off, uint64_t val,
     for (i = 0; i < size; i++) {
         uint8_t b = (uint8_t)((val >> (8u * (size - 1u - i))) & 0xFFu);
         switch (off + i) {
-        case 0u: /* EIRR0: W0C, write 1 has no effect */
+        case 0u: /* EIRR0: W0C, write 1 has no effect; re-sample levels below */
             s->eirr0 &= b;
-            d300_extint_irq_sync(s);
+            eirr_dirty = true;
             break;
         case 1u: { /* ENIR0 */
             uint8_t prev_enir = s->enir0;
@@ -512,7 +514,7 @@ static void d300_extint_int_write(void *opaque, hwaddr off, uint64_t val,
             break;
         }
     }
-    if (elvr_dirty) {
+    if (elvr_dirty || eirr_dirty) {
         d300_extint_sample_levels(s);
     }
 }
@@ -693,8 +695,11 @@ static void d300_extint_selftest(D300ExtInt *s)
     expect = 0x0Bu; /* output latch bit3=1 | input pins bit1:0=11 */
     extint_test_line("pdrb_mixed", got, expect, &fails, &total);
 
-    /* 6. EIRR0 W0C: writing 1 cannot set, writing 0 cannot be undone by writing 1. */
+    /* 6. EIRR0 W0C: writing 1 cannot set. Program all channels rising-edge first
+     * so the post-W0C level re-sample cannot latch from active-low default pins. */
     d300_extint_reset_regs(s);
+    d300_extint_int_write(s, 2, 0xAAAAu, 2); /* all channels rising edge */
+    d300_extint_set_int_pins(s, 0x00);
     w8(s, 0, 0xFF);
     extint_test_line("eirr_write1_no_set", r8(s, 0), 0x00u, &fails, &total);
 
@@ -716,13 +721,17 @@ static void d300_extint_selftest(D300ExtInt *s)
     extint_test_line("enir_gate_on", d300_extint_irq_line(s),
                      0x08u, &fails, &total);
 
-    /* 9. W0C selective clear: 0xF7 clears bit3, leaves other latched bits. */
+    /* 9. W0C clear re-samples pin levels: live low-level ch3 immediately re-latches,
+     * while rising-edge ch1 stays cleared; W0C itself cannot set bits. */
     d300_extint_int_write(s, 2, 0x0000u, 2); /* all channels low-level */
     got = r8(s, 0);
     /* pin3=0 active low; other pins all 0 active low -> 0xFF expected. */
     extint_test_line("level_low_all", got, 0xFFu, &fails, &total);
-    w8(s, 0, 0xF7);
-    extint_test_line("eirr_w0c_selective", r8(s, 0), 0xF7u, &fails, &total);
+    d300_extint_int_write(s, 2, 0xAA2Au, 2); /* ch3 low-level, others rising edge */
+    w8(s, 0, 0x00);                          /* clear all; live ch3 re-latches only */
+    d300_extint_set_int_pins(s, 0x02);       /* rising edge on ch1 latches bit1 */
+    w8(s, 0, 0xFD);                          /* W0C bit1; live level ch3 re-latches */
+    extint_test_line("eirr_w0c_selective", r8(s, 0), 0x08u, &fails, &total);
 
     /* 10. INT2 falling edge (firmware 0x8E780 ELVR0 bits5:4=11). */
     d300_extint_reset_regs(s);
