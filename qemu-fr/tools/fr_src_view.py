@@ -3,9 +3,11 @@
 
 Round 265 将单体 `nikon_d300.c` 拆为 `d300_a_uart.c`、`d300_a_frt_be.c`、
 `d300_a_misc_devs.c`、`d300_a_rlt50.c`、`d300_b_tick48.c`、`d300_clk_misc.c`，
-并将 `target/fr/helper.c` 拆出 `fr_live_cmd.c` 与 `fr_irq.c`。
+将 `target/fr/helper.c` 拆出 `fr_live_cmd.c` 与 `fr_irq.c`；
+后续又把 `d300_flash.c` 拆出 `d300_flash_cfg.c`、把 `d300_ui.c` 拆出
+`d300_ui_draw.c` 与 `d300_ui_dump.c`。
 历史探针按源码文本做断言（`"..." in src`）时仍传入拆分前的基准路径；
-`read_source()` 对这两个基准路径返回「基准文件 + 拆分模块」的拼接文本，
+`read_source()` 对这些基准路径返回「基准文件 + 拆分模块」的拼接文本，
 使所有锚点无论落在哪个模块都能继续命中；其它路径行为与 `Path.read_text()` 相同。
 """
 from pathlib import Path
@@ -24,6 +26,17 @@ _SPLIT_GROUPS = {
         "helper.c",
         "fr_live_cmd.c",
         "fr_irq.c",
+    ),
+    "d300_flash.c": (
+        "d300_flash.c",
+        "d300_flash_cfg.c",
+        "d300_flash_internal.h",
+    ),
+    "d300_ui.c": (
+        "d300_ui.c",
+        "d300_ui_draw.c",
+        "d300_ui_dump.c",
+        "d300_ui_internal.h",
     ),
 }
 

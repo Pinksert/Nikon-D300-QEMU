@@ -34,6 +34,8 @@ import subprocess
 import sys
 import time
 
+from fr_src_view import read_source  # Round 265 split-module source view
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 QEMU_FR = os.path.dirname(HERE)
 REPO = os.path.dirname(QEMU_FR)
@@ -338,8 +340,8 @@ def t_reset():
 
 
 def t_ui():
-    src = open(os.path.join(QEMU_FR, "hw", "fr", "d300_ui.c"),
-               encoding="utf-8").read()
+    src = read_source(os.path.join(QEMU_FR, "hw", "fr", "d300_ui.c"),
+                      encoding="utf-8")
     bad = ("s->desc_type" in src) or ("s->desc_fn" in src) or ("slot %u" in src)
     check("5a. d300_ui.c 不再用 sel 索引 desc_type/desc_fn", not bad)
     check("5b. d300_ui.c 浮层改为显示 row/desc 规模",

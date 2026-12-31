@@ -36,6 +36,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 sys.path.insert(0, str(REPO / 'emu'))
 from fr_emu import TABLE  # noqa: E402
+from fr_src_view import read_source  # Round 265 split-module source view
 
 B_BASE = 0x40000
 CHK = {'pass': 0, 'fail': 0}
@@ -637,8 +638,8 @@ def main():
           and IB(0x14EB5E, 'cmp', u4=0, ri=4) and tgt(0x14EB60) == 0x14EBA2)
     cf_doc = (REPO / 'docs' / 'cf-fw-update-chain.md').read_text(
         encoding='utf-8', errors='replace')
-    flash_c = (REPO / 'qemu-fr' / 'hw' / 'fr' / 'd300_flash.c').read_text(
-        encoding='utf-8', errors='replace')
+    flash_c = read_source(REPO / 'qemu-fr' / 'hw' / 'fr' / 'd300_flash.c',
+                          encoding='utf-8', errors='replace')
     ac50_probe = (REPO / 'qemu-fr' / 'tools' / 'probe_fw_update_ac50.py').read_text(
         encoding='utf-8', errors='replace')
     ac50_rep = (REPO / 'results' / 'analysis' / 'fw_update_ac50_context.md').read_text(

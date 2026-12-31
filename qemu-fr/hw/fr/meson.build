@@ -8,6 +8,8 @@ fr_ss.add(when: 'CONFIG_FR_D300', if_true: files(
     'd300_b_tick48.c',
     'd300_clk_misc.c',
     'd300_ui.c',
+    'd300_ui_draw.c',
+    'd300_ui_dump.c',
     'd300_ser50.c',
     'd300_watch.c',
     'd300_ctr5c.c',
@@ -48,6 +50,7 @@ fr_ss.add(when: 'CONFIG_FR_D300', if_true: files(
     'd300_lcd.c',
     'd300_dev5c.c',
     'd300_flash.c',
+    'd300_flash_cfg.c',
     'd300_fwpeer.c',
     'd300_key.c',
 ))

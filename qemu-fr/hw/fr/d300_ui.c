@@ -20,92 +20,17 @@
  */
 
 #include "qemu/osdep.h"
-#include "qemu/log.h"
-#include "qemu/error-report.h"
-#include "qapi/error.h"
-#include "hw/boards.h"
-#include "hw/qdev-properties.h"
-#include "ui/console.h"
-#include "ui/surface.h"
-#include "exec/address-spaces.h"
+#include "d300_ui_internal.h"
 
-#include "font7x12.h"
-#include "d300_help.h"
-#include "d300_lcd.h"
-#include "d300_cam.h"
-#include "sysemu/reset.h"
-#include "d300_ui.h"
-
-#define D300_UI_W 640
-#define D300_UI_H 480
-
-#define RGB(r, g, b) (((r) << 16) | ((g) << 8) | (b))
-#define COL_BG      RGB(16, 18, 22)
-#define COL_BAR     RGB(28, 31, 38)
-#define COL_INK     RGB(232, 234, 240)
-#define COL_DIM     RGB(120, 128, 140)
-#define COL_ACCENT  RGB(29, 111, 184)
-#define COL_EDGE    RGB(60, 64, 72)
-#define COL_SEL     RGB(236, 238, 242)  /* 实机选中行是反白：浅底黑字 */
-
-#define MAX_ITEMS 24
-/*
- * 280 来自实测：MY MENU 的色温词条是整串数字（"Choose color temp."
- * 后面跟着 2500 K..10000 K 的取值表），oracle 不截断，这里也不能截。
- * 48 字节时 CUSTOM/MY 两个菜单会在第 5/9 条上差出几十个字符。
- */
-#define ITEM_MAX  320
-
-struct D300UIState {
-    DeviceState parent_obj;
-
-    QemuConsole *con;
-
-    /* 固件数据的位置（d300-b：描述符表 0x1BC020、文案池 0x3A7FC0–0x3AD000） */
-    uint32_t desc_base;
-    uint32_t desc_count;
-    uint32_t pool_base;
-    uint32_t pool_end;
-
-    char *menu;         /* 默认 "PLAYBACK MENU"（命令行可改） */
-    char *dump_file;    /* 非空则在 realize 时导出 PPM + .txt */
-
-    /* 运行态：键盘导航改的是这两个 + cur_menu */
-    char cur_menu[32];
-    QEMUPutKbdEntry *kbd;
-    int tab;            /* 0..4，对应五个选项卡 */
-    uint32_t sel;       /* 当前选中行（property sel，默认 0） */
-    int scroll;         /* 列表首行索引：让 sel 始终落在可见区内 */
-    bool popup;         /* Enter 打开的子选项浮层（浅底黑字） */
-    bool help;          /* ? 键打开的帮助浮层（正文来自固件帮助表） */
-    bool cam_hud;       /* Tab 键打开的相机控制与镜头模拟浮层 */
-    uint32_t init_lens; /* 启动预设镜头索引（0..D300_LENS_COUNT-1） */
-    uint32_t init_mode; /* 启动预设曝光模式（0=P 1=S 2=A 3=M） */
-    uint32_t init_focal;/* 启动预设焦距（mm，0=默认） */
-    int32_t init_iso;   /* 启动预设 ISO 索引（-1=默认，0..D300_ISO_COUNT-1） */
-    int32_t init_shutter; /* 启动预设快门索引（-1=默认，0..D300_SHUTTER_COUNT-1） */
-    int32_t init_aperture;/* 启动预设光圈索引（-1=默认，0..D300_APERTURE_COUNT-1） */
-    int32_t init_vr;    /* 启动预设防抖开关（-1=默认，0=关，1=开） */
-    D300CamState cam;   /* 机身全部按键与 F 卡口镜头仿真状态 */
-
-    /* 解析结果 */
-    char items[MAX_ITEMS][ITEM_MAX];
-    int n_items;
-    uint32_t nonempty;  /* 描述符表里文本长度非 0 的条目数 */
-    uint32_t text_bytes;
-
-    /* 固件帧缓冲镜像模式：读 fb_w×fb_h 8bpp 缓冲（默认 640x480）→ 640x480 表面 */
-    bool vram;
-    uint32_t fb_addr;
-    uint32_t fb_w;      /* 源帧缓冲宽度（property fb-w，默认 640） */
-    uint32_t fb_h;      /* 源帧缓冲高度（property fb-h，默认 480） */
-    uint8_t *fb;        /* 源帧缓冲快照，长度 fb_w * fb_h */
-    uint8_t *fb_prev;   /* 上一帧快照，用于脏帧跳过重复重绘 */
-    bool fb_dirty;      /* true 时强制刷新显示表面（如 realize/reset） */
-    bool realized_reset_skipped; /* 首次启动 reset 保留命令行 -global 初值 */
+#define D300_UI_TABS 6
+static const char *const d300_ui_tabs[D300_UI_TABS] = {
+    "PLAY", "SHOOT", "CUSTOM", "SETUP", "RETOUCH", "MY",
+};
+static const char *const d300_ui_menus[D300_UI_TABS] = {
+    "PLAYBACK MENU", "SHOOTING MENU", "CUSTOM SETTING MENU",
+    "SETUP MENU", "RETOUCH MENU", "MY MENU",
 };
 
-OBJECT_DECLARE_SIMPLE_TYPE(D300UIState, D300_UI)
 
 /* ------------------------------- 取客户机内存 ------------------------------- */
 
@@ -351,200 +276,6 @@ static bool d300_ui_render_vram(D300UIState *s)
     return true;
 }
 
-/* -------------------------------- 画图 -------------------------------- */
-
-static void fill_rect(DisplaySurface *sf, int x, int y, int w, int h,
-                      uint32_t color)
-{
-    int width = surface_width(sf);
-    int height = surface_height(sf);
-    int stride = surface_stride(sf);
-    uint8_t *base = surface_data(sf);
-    int cx, cy;
-
-    for (cy = y; cy < y + h; cy++) {
-        uint32_t *row;
-
-        if (cy < 0 || cy >= height) {
-            continue;
-        }
-        row = (uint32_t *)(base + (size_t)cy * stride);
-        for (cx = x; cx < x + w; cx++) {
-            if (cx >= 0 && cx < width) {
-                row[cx] = color;
-            }
-        }
-    }
-}
-
-/*
- * 无 alpha 通道的"压暗"：逐像素把 RGB 各通道按 num/den 缩。
- * 浮层弹出时用来压暗背景 —— 否则底下的列表文字会从浮层左右边缘"漏"出来，
- * 看起来像文字叠字。QEMU 的 DisplaySurface 没有 alpha 混合，只能这么做。
- */
-static void dim_rect(DisplaySurface *sf, int x, int y, int w, int h,
-                     int num, int den)
-{
-    int width = surface_width(sf);
-    int height = surface_height(sf);
-    int stride = surface_stride(sf);
-    uint8_t *base = surface_data(sf);
-    int cx, cy;
-
-    for (cy = y; cy < y + h; cy++) {
-        uint32_t *row;
-
-        if (cy < 0 || cy >= height) {
-            continue;
-        }
-        row = (uint32_t *)(base + (size_t)cy * stride);
-        for (cx = x; cx < x + w; cx++) {
-            uint32_t p;
-            int r, g, b;
-
-            if (cx < 0 || cx >= width) {
-                continue;
-            }
-            p = row[cx];
-            r = (int)((p >> 16) & 0xFF) * num / den;
-            g = (int)((p >> 8) & 0xFF) * num / den;
-            b = (int)(p & 0xFF) * num / den;
-            row[cx] = ((uint32_t)r << 16) | ((uint32_t)g << 8) | (uint32_t)b;
-        }
-    }
-}
-
-static void draw_text_clip(DisplaySurface *sf, int x, int y, const char *text,
-                           int scale, uint32_t color, int max_x)
-{
-    int i;
-
-    for (i = 0; text[i]; i++) {
-        unsigned char c = text[i];
-        const uint8_t *glyph;
-        int gx, gy;
-
-        if (x + FR_FONT_W * scale > max_x) {
-            break;
-        }
-        if (c < FR_FONT_FIRST || c > FR_FONT_LAST) {
-            x += (FR_FONT_W + 1) * scale;
-            continue;
-        }
-        glyph = fr_font7x12[c - FR_FONT_FIRST];
-        for (gy = 0; gy < FR_FONT_H; gy++) {
-            uint8_t bits = glyph[gy];
-
-            for (gx = 0; gx < FR_FONT_W; gx++) {
-                if (bits & (1 << (FR_FONT_W - 1 - gx))) {
-                    fill_rect(sf, x + gx * scale, y + gy * scale,
-                              scale, scale, color);
-                }
-            }
-        }
-        x += (FR_FONT_W + 1) * scale;
-    }
-}
-
-static void draw_text(DisplaySurface *sf, int x, int y, const char *text,
-                      int scale, uint32_t color)
-{
-    draw_text_clip(sf, x, y, text, scale, color, D300_UI_W);
-}
-
-/*
- * 左侧页签图标。实机是 EXPEED 画的点阵图元，固件里没有图元数据 —— 这里是
- * **合成图形**：形状按实机页签的语义画（播放=三角、拍摄=相机、个人设定=滑杆、
- * 设定=齿轮、润饰=笔、我的菜单=文件夹），不是还原原图。
- * 之前六个页签画的是同一个方框，等于没有图标。
- */
-static void draw_tab_icon(DisplaySurface *sf, int x, int y, int idx, uint32_t c)
-{
-    int i;
-
-    switch (idx) {
-    case 0:                     /* PLAY：右向三角 */
-        for (i = 0; i < 7; i++) {
-            fill_rect(sf, x + 4 + i, y + 1 + i, 1, 13 - 2 * i, c);
-        }
-        break;
-    case 1:                     /* SHOOT：机身 + 镜头 + 顶部凸起 */
-        fill_rect(sf, x + 1, y + 5, 14, 9, c);
-        fill_rect(sf, x + 5, y + 2, 6, 3, c);
-        fill_rect(sf, x + 5, y + 8, 6, 5, COL_BAR);
-        fill_rect(sf, x + 7, y + 10, 2, 2, c);
-        break;
-    case 2:                     /* CUSTOM：三条滑杆，滑块位置不同 */
-        for (i = 0; i < 3; i++) {
-            int ky = y + 2 + i * 5;
-            fill_rect(sf, x + 1, ky + 1, 14, 1, c);
-            fill_rect(sf, x + 3 + i * 4, ky, 3, 3, c);
-        }
-        break;
-    case 3:                     /* SETUP：齿轮（细环 + 四向齿） */
-        fill_rect(sf, x + 3, y + 3, 10, 10, c);
-        fill_rect(sf, x + 5, y + 5, 6, 6, COL_BAR);
-        fill_rect(sf, x + 7, y + 1, 2, 2, c);
-        fill_rect(sf, x + 7, y + 13, 2, 2, c);
-        fill_rect(sf, x + 1, y + 7, 2, 2, c);
-        fill_rect(sf, x + 13, y + 7, 2, 2, c);
-        break;
-    case 4:                     /* RETOUCH：笔杆 + 笔尖 */
-        for (i = 0; i < 8; i++) {
-            fill_rect(sf, x + 3 + i, y + 11 - i, 2, 2, c);
-        }
-        fill_rect(sf, x + 2, y + 12, 3, 3, c);
-        fill_rect(sf, x + 11, y + 2, 3, 3, c);
-        break;
-    default:                    /* MY：文件夹 */
-        fill_rect(sf, x + 1, y + 4, 14, 9, c);
-        fill_rect(sf, x + 1, y + 2, 6, 2, c);
-        fill_rect(sf, x + 3, y + 7, 10, 4, COL_BAR);
-        break;
-    }
-}
-
-/*
- * 五个选项卡：名字来自固件文案池（与 bdisp.MENUS 同五段）。实机选项卡是
- * EXPEED 画的点阵图标，固件里没有图元数据 —— 图标是合成的方框，
- * 列里的短名是固件字符串的截断。
- */
-/*
- * 六个选项卡，顺序按实机：播放 / 拍摄 / 个人设定 / 设定 / 润饰 / 我的菜单。
- * 六段都能在固件文案池里定位到（RETOUCH MENU 也在池里，24 条）。
- */
-#define D300_UI_TABS 6
-static const char *const d300_ui_tabs[D300_UI_TABS] = {
-    "PLAY", "SHOOT", "CUSTOM", "SETUP", "RETOUCH", "MY",
-};
-static const char *const d300_ui_menus[D300_UI_TABS] = {
-    "PLAYBACK MENU", "SHOOTING MENU", "CUSTOM SETTING MENU",
-    "SETUP MENU", "RETOUCH MENU", "MY MENU",
-};
-
-/*
- * 右侧"当前设定值"栏：实机上这一列是右对齐的短值（--、AUTO、OFF、A、简 …）。
- * 值不在描述符表里（描述符只有 文本指针/长度/样式/绘制函数），也不在文案池里
- * 可归属，所以这里只画占位 "--" —— 这是实机"该项当前无值"的合法显示，
- * 不是编造的具体设定。等 EXPEED 帧解出来后再填真值。
- */
-static void draw_value(DisplaySurface *sf, int x_right, int y, const char *v)
-{
-    int w = (int)strlen(v) * (FR_FONT_W + 1);
-
-    draw_text_clip(sf, x_right - w, y, v, 1, COL_DIM, x_right);
-}
-
-/*
- * 布局常量：一处定义，render 与翻页键共用 —— 否则"翻一页"和"画一页"
- * 各算各的行数，迟早对不上。
- *
- *   0 .. 44      标题栏（菜单名来自固件文案池 + 选中位置 n/N）
- *   44 .. 432    主体：左 68px 页签列，右侧列表（12 行）
- *   432 .. 480   底栏（? 帮助、按键提示、重建声明）
- */
-#define TITLE_H   44
-#define FOOT_H    48
 #define TAB_W     68
 #define ROW_H     30
 #define LIST_X    (TAB_W + 12)
@@ -583,150 +314,6 @@ static const char *d300_help_lookup(const char *label)
     return NULL;
 }
 
-/* 按字符数折行。字体等宽推进（FR_FONT_W + 1），所以字符数就是版面宽度。 */
-static int wrap_text(const char *text, int max_chars, char lines[][160],
-                     int max_lines)
-{
-    int n = 0;
-
-    while (*text && n < max_lines) {
-        int len = (int)strlen(text);
-        int take = len;
-        int i;
-
-        if (take > max_chars) {
-            take = max_chars;
-            for (i = take; i > 0; i--) {
-                if (text[i] == ' ') {
-                    take = i;
-                    break;
-                }
-            }
-            if (take <= 0) {
-                take = max_chars;
-            }
-        }
-        if (take > 159) {
-            take = 159;
-        }
-        memcpy(lines[n], text, take);
-        lines[n][take] = '\0';
-        n++;
-        text += take;
-        while (*text == ' ') {
-            text++;
-        }
-    }
-    return n;
-}
-
-static void d300_ui_draw_cam_hud(DisplaySurface *sf, const D300UIState *s)
-{
-    char line[160];
-    const D300LensSpec *lens = &d300_lenses[s->cam.lens_idx];
-    double ev100 = d300_cam_ev100(&s->cam);
-    double hf = 0.0, dn = 0.0, df = 0.0;
-    char dof_buf[64];
-    int px = 28, py = 54, pw = 584, ph = 372;
-
-    d300_cam_dof(&s->cam, &hf, &dn, &df);
-    if (df < 0.0) {
-        snprintf(dof_buf, sizeof(dof_buf), "%.2fm - INF (H=%.1fm)", dn, hf);
-    } else {
-        snprintf(dof_buf, sizeof(dof_buf), "%.2fm - %.2fm (H=%.1fm)", dn, df, hf);
-    }
-
-    dim_rect(sf, 0, TITLE_H, D300_UI_W, D300_UI_H - FOOT_H - TITLE_H, 1, 3);
-    fill_rect(sf, px - 4, py - 4, pw + 8, ph + 8, COL_BG);
-    fill_rect(sf, px, py, pw, ph, COL_BAR);
-    fill_rect(sf, px, py, pw, 36, COL_ACCENT);
-    fill_rect(sf, px, py, pw, 2, COL_EDGE);
-    fill_rect(sf, px, py + ph - 2, pw, 2, COL_EDGE);
-
-    draw_text_clip(sf, px + 14, py + 8,
-                   "NIKON D300  CAMERA & LENS SIMULATOR", 2, COL_SEL, px + pw - 14);
-
-    /* 曝光三要素与主要机身参数 */
-    snprintf(line, sizeof(line),
-             "MODE: %s    SHUTTER: %s    APERTURE: f/%.1f    ISO: %s",
-             d300_mode_names[s->cam.mode],
-             d300_shutter_names[s->cam.shutter_idx],
-             (double)d300_aperture_x10[s->cam.aperture_idx] / 10.0,
-             d300_iso_names[s->cam.iso_idx]);
-    draw_text_clip(sf, px + 16, py + 52, line, 1, COL_SEL, px + pw - 16);
-
-    snprintf(line, sizeof(line),
-             "EV COMP: %+.1f    EV100: %.1f    WB: %s    QUAL: %s",
-             (double)s->cam.ev_comp_third / 3.0, ev100,
-             d300_wb_names[s->cam.wb_idx],
-             d300_qual_names[s->cam.qual_idx]);
-    draw_text_clip(sf, px + 16, py + 76, line, 1, COL_INK, px + pw - 16);
-
-    snprintf(line, sizeof(line),
-             "RELEASE: %s    METER: %s    AF: %s (%s)    %s%s",
-             d300_rel_names[s->cam.rel_idx],
-             d300_meter_names[s->cam.meter_idx],
-             d300_af_names[s->cam.af_idx],
-             d300_af_area_names[s->cam.af_area_idx],
-             s->cam.ae_af_lock ? "[AE/AF-L] " : "",
-             s->cam.af_locked ? "[AF-OK]" : "[AF---]");
-    draw_text_clip(sf, px + 16, py + 100, line, 1, COL_INK, px + pw - 16);
-
-    snprintf(line, sizeof(line),
-             "FLASH: %s    BKT: %s    LV: %s    ZOOM: %dx    %s%s",
-             d300_flash_names[s->cam.flash_idx],
-             d300_bkt_names[s->cam.bkt_idx],
-             s->cam.live_view ? "ON" : "OFF",
-             s->cam.zoom_level,
-             s->cam.protect_img ? "[LOCK] " : "",
-             s->cam.del_confirm ? "[DEL?]" : "");
-    draw_text_clip(sf, px + 16, py + 124, line, 1, COL_INK, px + pw - 16);
-
-    /* 分隔线 + 镜头仿真区 */
-    fill_rect(sf, px + 16, py + 150, pw - 32, 1, COL_EDGE);
-    snprintf(line, sizeof(line), "LENS: %s", lens->name);
-    draw_text_clip(sf, px + 16, py + 162, line, 1, COL_SEL, px + pw - 16);
-
-    snprintf(line, sizeof(line),
-             "FOCAL: %umm (DX 35mm eq %umm)    MAX AP: f/%.1f    VR: %s",
-             (unsigned)s->cam.focal_mm,
-             (unsigned)(s->cam.focal_mm * 3 / 2),
-             (double)d300_lens_max_ap_x10(lens, s->cam.focal_mm) / 10.0,
-             lens->has_vr ? (s->cam.vr_on ? "ON" : "OFF") : "N/A");
-    draw_text_clip(sf, px + 16, py + 186, line, 1, COL_INK, px + pw - 16);
-
-    if (d300_focus_dist_m[s->cam.focus_idx] <= 0.0) {
-        snprintf(line, sizeof(line),
-                 "FOCUS: INF (min %.2fm)    DoF: %s",
-                 lens->min_focus_m, dof_buf);
-    } else {
-        snprintf(line, sizeof(line),
-                 "FOCUS: %.2fm (min %.2fm)    DoF: %s",
-                 d300_focus_dist_m[s->cam.focus_idx], lens->min_focus_m,
-                 dof_buf);
-    }
-    draw_text_clip(sf, px + 16, py + 210, line, 1, COL_INK, px + pw - 16);
-
-    snprintf(line, sizeof(line), "SHUTTER COUNT: %u    LAST: %s",
-             s->cam.shutter_count, s->cam.last_event);
-    draw_text_clip(sf, px + 16, py + 236, line, 1, COL_SEL, px + pw - 16);
-
-    /* 按键操作说明 */
-    fill_rect(sf, px + 16, py + 266, pw - 32, 1, COL_EDGE);
-    draw_text_clip(sf, px + 16, py + 278,
-                   "M:Mode  [/]:Shutter  ,/.:Aperture  -/=:EV  I:ISO  W:WB  Q:Qual",
-                   1, COL_DIM, px + pw - 16);
-    draw_text_clip(sf, px + 16, py + 298,
-                   "R:Release  E:Meter  A:AF  F:AF-Area  L:AE/AF-L  B:Flash  N:BKT",
-                   1, COL_DIM, px + pw - 16);
-    draw_text_clip(sf, px + 16, py + 318,
-                   "P:LV  K:Lock  BS/Del:Del  Z:Zoom  S:Half  Space:Shutter",
-                   1, COL_DIM, px + pw - 16);
-    draw_text_clip(sf, px + 16, py + 338,
-                   "G:Lens  ;/':ZoomRing  //\\:FocusRing  V:VR  Tab/Esc:Close",
-                   1, COL_DIM, px + pw - 16);
-}
-
 static void d300_ui_render(D300UIState *s)
 {
     DisplaySurface *sf = qemu_console_surface(s->con);
@@ -740,7 +327,7 @@ static void d300_ui_render(D300UIState *s)
     if (!sf) {
         return;
     }
-    fill_rect(sf, 0, 0, D300_UI_W, D300_UI_H, COL_BG);
+    d300_ui_fill_rect(sf, 0, 0, D300_UI_W, D300_UI_H, COL_BG);
 
     cur = s->tab;
     if (cur < 0 || cur >= D300_UI_TABS) {
@@ -774,14 +361,14 @@ static void d300_ui_render(D300UIState *s)
     s->scroll = first;
 
     /* ---- 标题栏：菜单名是固件字符串，不是我们起的名字 ---- */
-    fill_rect(sf, 0, 0, D300_UI_W, TITLE_H, COL_BAR);
-    fill_rect(sf, 0, TITLE_H - 2, D300_UI_W, 2, COL_ACCENT);
-    draw_text_clip(sf, 14, (TITLE_H - FONT_INK_ROWS * 2) / 2 - FONT_INK_TOP * 2,
+    d300_ui_fill_rect(sf, 0, 0, D300_UI_W, TITLE_H, COL_BAR);
+    d300_ui_fill_rect(sf, 0, TITLE_H - 2, D300_UI_W, 2, COL_ACCENT);
+    d300_ui_draw_text_clip(sf, 14, (TITLE_H - FONT_INK_ROWS * 2) / 2 - FONT_INK_TOP * 2,
                    s->cur_menu, 2, COL_INK, D300_UI_W - 120);
     if (s->n_items) {
         snprintf(line, sizeof(line), "%d/%d", (int)s->sel + 1, s->n_items);
         tw = (int)strlen(line) * (FR_FONT_W + 1);
-        draw_text(sf, D300_UI_W - 14 - tw, 16, line, 1, COL_DIM);
+        d300_ui_draw_text(sf, D300_UI_W - 14 - tw, 16, line, 1, COL_DIM);
     }
 
     /* 左侧六个选项卡：选中项反白 + 左缘强调线，其余暗色 */
@@ -789,17 +376,17 @@ static void d300_ui_render(D300UIState *s)
         int ty = body_y + i * tab_h;
 
         if (i == cur) {
-            fill_rect(sf, 0, ty, TAB_W, tab_h - 4, COL_SEL);
-            fill_rect(sf, 0, ty, 3, tab_h - 4, COL_ACCENT);
-            draw_tab_icon(sf, 24, ty + 8, i, COL_BG);
-            draw_text(sf, 6, ty + 28, d300_ui_tabs[i], 1, COL_BG);
+            d300_ui_fill_rect(sf, 0, ty, TAB_W, tab_h - 4, COL_SEL);
+            d300_ui_fill_rect(sf, 0, ty, 3, tab_h - 4, COL_ACCENT);
+            d300_ui_draw_tab_icon(sf, 24, ty + 8, i, COL_BG);
+            d300_ui_draw_text(sf, 6, ty + 28, d300_ui_tabs[i], 1, COL_BG);
         } else {
-            fill_rect(sf, 2, ty, TAB_W - 4, tab_h - 6, COL_BAR);
-            draw_tab_icon(sf, 24, ty + 8, i, COL_DIM);
-            draw_text(sf, 6, ty + 28, d300_ui_tabs[i], 1, COL_DIM);
+            d300_ui_fill_rect(sf, 2, ty, TAB_W - 4, tab_h - 6, COL_BAR);
+            d300_ui_draw_tab_icon(sf, 24, ty + 8, i, COL_DIM);
+            d300_ui_draw_text(sf, 6, ty + 28, d300_ui_tabs[i], 1, COL_DIM);
         }
     }
-    fill_rect(sf, TAB_W - 2, body_y, 2, body_h, COL_EDGE);
+    d300_ui_fill_rect(sf, TAB_W - 2, body_y, 2, body_h, COL_EDGE);
 
     /* 右侧列表：从 first 开始画，选中行反白，右端是设定值栏 */
     for (i = first; i < s->n_items && i < first + visible; i++) {
@@ -815,15 +402,15 @@ static void d300_ui_render(D300UIState *s)
         ty = y + (ROW_H - FONT_INK_ROWS * 2) / 2 - FONT_INK_TOP * 2;
 
         if (i == (int)s->sel) {
-            fill_rect(sf, LIST_X - 4, y, D300_UI_W - LIST_X - 24,
+            d300_ui_fill_rect(sf, LIST_X - 4, y, D300_UI_W - LIST_X - 24,
                       ROW_H - 1, COL_SEL);
-            fill_rect(sf, LIST_X - 4, y, D300_UI_W - LIST_X - 24, 1, COL_EDGE);
-            fill_rect(sf, LIST_X - 4, y + ROW_H - 1,
+            d300_ui_fill_rect(sf, LIST_X - 4, y, D300_UI_W - LIST_X - 24, 1, COL_EDGE);
+            d300_ui_fill_rect(sf, LIST_X - 4, y + ROW_H - 1,
                       D300_UI_W - LIST_X - 24, 1, COL_EDGE);
         }
-        draw_text_clip(sf, LIST_X + 4, ty, s->items[i], 2,
+        d300_ui_draw_text_clip(sf, LIST_X + 4, ty, s->items[i], 2,
                        i == (int)s->sel ? COL_BG : COL_INK, D300_UI_W - 96);
-        draw_value(sf, D300_UI_W - 30, ty + 8, "--");
+        d300_ui_draw_value(sf, D300_UI_W - 30, ty + 8, "--");
     }
 
     /* 滚动条：滑块位置跟 first 走（不是跟 sel 走 —— 一屏内移动时它不该动） */
@@ -834,12 +421,12 @@ static void d300_ui_render(D300UIState *s)
         int span = MAX(1, s->n_items - visible);
         int off = (track_h - thumb) * MIN(first, span) / span;
 
-        fill_rect(sf, SB_X, track_y, SB_W, track_h, COL_BAR);
-        fill_rect(sf, SB_X, track_y + off, SB_W, thumb, COL_DIM);
+        d300_ui_fill_rect(sf, SB_X, track_y, SB_W, track_h, COL_BAR);
+        d300_ui_fill_rect(sf, SB_X, track_y + off, SB_W, thumb, COL_DIM);
         /* 两端箭头：还有内容的那一端点亮 */
-        fill_rect(sf, SB_X, track_y - 6, SB_W, 4,
+        d300_ui_fill_rect(sf, SB_X, track_y - 6, SB_W, 4,
                   first > 0 ? COL_INK : COL_EDGE);
-        fill_rect(sf, SB_X, track_y + track_h + 2, SB_W, 4,
+        d300_ui_fill_rect(sf, SB_X, track_y + track_h + 2, SB_W, 4,
                   (first + visible < s->n_items) ? COL_INK : COL_EDGE);
     }
 
@@ -858,34 +445,34 @@ static void d300_ui_render(D300UIState *s)
         uint32_t idx = s->sel;
 
         /* 先把主体压暗，浮层才是视觉焦点；否则列表文字会从两侧漏出来 */
-        dim_rect(sf, 0, TITLE_H, D300_UI_W, D300_UI_H - FOOT_H - TITLE_H, 1, 3);
+        d300_ui_dim_rect(sf, 0, TITLE_H, D300_UI_W, D300_UI_H - FOOT_H - TITLE_H, 1, 3);
 
         /* 浮层外再压一圈更暗的边，做出"抬起来"的层次 */
-        fill_rect(sf, px - 6, py - 6, pw + 12, ph + 12, COL_BG);
-        fill_rect(sf, px, py, pw, ph, COL_SEL);
-        fill_rect(sf, px, py, pw, 2, COL_EDGE);
-        fill_rect(sf, px, py + ph - 2, pw, 2, COL_EDGE);
+        d300_ui_fill_rect(sf, px - 6, py - 6, pw + 12, ph + 12, COL_BG);
+        d300_ui_fill_rect(sf, px, py, pw, ph, COL_SEL);
+        d300_ui_fill_rect(sf, px, py, pw, 2, COL_EDGE);
+        d300_ui_fill_rect(sf, px, py + ph - 2, pw, 2, COL_EDGE);
 
-        draw_text_clip(sf, px + 14, py + 14, s->items[idx], 2, COL_BG, px + pw - 14);
+        d300_ui_draw_text_clip(sf, px + 14, py + 14, s->items[idx], 2, COL_BG, px + pw - 14);
         snprintf(line, sizeof(line), "row %u/%d   desc table: %u slots, %u non-empty",
                  (unsigned)idx + 1, s->n_items,
                  (unsigned)s->desc_count, (unsigned)s->nonempty);
-        draw_text_clip(sf, px + 14, py + 56, line, 1, COL_BG, px + pw - 14);
-        draw_text_clip(sf, px + 14, py + 76,
+        d300_ui_draw_text_clip(sf, px + 14, py + 56, line, 1, COL_BG, px + pw - 14);
+        d300_ui_draw_text_clip(sf, px + 14, py + 76,
                        "submenu contents live on the EXPEED side",
                        1, COL_DIM, px + pw - 14);
-        draw_text_clip(sf, px + 14, py + 96,
+        d300_ui_draw_text_clip(sf, px + 14, py + 96,
                        "not in the descriptor table or the text pool",
                        1, COL_DIM, px + pw - 14);
-        draw_text(sf, px + 14, py + ph - 30,
+        d300_ui_draw_text(sf, px + 14, py + ph - 30,
                   "OK / ESC to close", 1, COL_BG);
     }
 
     /* 底部：分隔线 + 左下角 ? 帮助图标 + 提示 */
-    fill_rect(sf, 0, D300_UI_H - FOOT_H, D300_UI_W, 1, COL_EDGE);
-    fill_rect(sf, 10, D300_UI_H - 40, 14, 14, COL_EDGE);
-    draw_text(sf, 14, D300_UI_H - 39, "?", 1, COL_BG);
-    draw_text(sf, 32, D300_UI_H - 38,
+    d300_ui_fill_rect(sf, 0, D300_UI_H - FOOT_H, D300_UI_W, 1, COL_EDGE);
+    d300_ui_fill_rect(sf, 10, D300_UI_H - 40, 14, 14, COL_EDGE);
+    d300_ui_draw_text(sf, 14, D300_UI_H - 39, "?", 1, COL_BG);
+    d300_ui_draw_text(sf, 32, D300_UI_H - 38,
               "up/down select   left/right tab   PgUp/PgDn page   OK: open   ESC: back",
               1, COL_DIM);
 
@@ -893,7 +480,7 @@ static void d300_ui_render(D300UIState *s)
              "reconstruction: synth font+icons | desc %u/%u, %u bytes",
              (unsigned)s->nonempty, (unsigned)s->desc_count,
              (unsigned)s->text_bytes);
-    draw_text(sf, 12, D300_UI_H - 20, line, 1, COL_DIM);
+    d300_ui_draw_text(sf, 12, D300_UI_H - 20, line, 1, COL_DIM);
 
     /*
      * 开了 D300_LCD=1 时显示固件真正编程的几何（显示控制器 +0x14/+0x16）。
@@ -903,7 +490,7 @@ static void d300_ui_render(D300UIState *s)
     if (d300_lcd_width() && d300_lcd_height()) {
         snprintf(line, sizeof(line), "fw %ux%u",
                  (unsigned)d300_lcd_width(), (unsigned)d300_lcd_height());
-        draw_text(sf, D300_UI_W - 12 - 8 * (int)strlen(line), D300_UI_H - 20,
+        d300_ui_draw_text(sf, D300_UI_W - 12 - 8 * (int)strlen(line), D300_UI_H - 20,
                   line, 1, COL_DIM);
     }
 
@@ -917,14 +504,14 @@ static void d300_ui_render(D300UIState *s)
         char lines[15][160];
         int nl, li;
 
-        dim_rect(sf, 0, 0, D300_UI_W, D300_UI_H, 1, 3);
-        fill_rect(sf, px - 3, py - 3, pw + 6, ph + 6, COL_EDGE);
-        fill_rect(sf, px, py, pw, ph, COL_BAR);
+        d300_ui_dim_rect(sf, 0, 0, D300_UI_W, D300_UI_H, 1, 3);
+        d300_ui_fill_rect(sf, px - 3, py - 3, pw + 6, ph + 6, COL_EDGE);
+        d300_ui_fill_rect(sf, px, py, pw, ph, COL_BAR);
 
-        draw_text(sf, px + 16, py + 12, "HELP", 1, COL_ACCENT);
-        draw_text_clip(sf, px + 16, py + 26, s->items[s->sel], 2, COL_INK,
+        d300_ui_draw_text(sf, px + 16, py + 12, "HELP", 1, COL_ACCENT);
+        d300_ui_draw_text_clip(sf, px + 16, py + 26, s->items[s->sel], 2, COL_INK,
                        px + pw - 16);
-        fill_rect(sf, px + 16, py + 54, pw - 32, 1, COL_EDGE);
+        d300_ui_fill_rect(sf, px + 16, py + 54, pw - 32, 1, COL_EDGE);
 
         if (text) {
             /*
@@ -934,31 +521,31 @@ static void d300_ui_render(D300UIState *s)
             int sc = 2, lh = 24;
             int maxc = (pw - 32) / ((FR_FONT_W + 1) * 2);
 
-            nl = wrap_text(text, maxc, lines, 12);
+            nl = d300_ui_wrap_text(text, maxc, lines, 12);
             if (nl >= 11) {
                 sc = 1;
                 lh = 16;
                 maxc = (pw - 32) / (FR_FONT_W + 1);
-                nl = wrap_text(text, maxc, lines, 15);
+                nl = d300_ui_wrap_text(text, maxc, lines, 15);
             }
             for (li = 0; li < nl; li++) {
-                draw_text_clip(sf, px + 16, py + 70 + li * lh, lines[li],
+                d300_ui_draw_text_clip(sf, px + 16, py + 70 + li * lh, lines[li],
                                sc, COL_INK, px + pw - 16);
             }
         } else {
-            draw_text(sf, px + 16, py + 70,
+            d300_ui_draw_text(sf, px + 16, py + 70,
                       "No help text for this item.", 1, COL_INK);
-            draw_text(sf, px + 16, py + 92,
+            d300_ui_draw_text(sf, px + 16, py + 92,
                       "The firmware ships help for 263 entries; this build links",
                       1, COL_DIM);
-            draw_text(sf, px + 16, py + 108,
+            d300_ui_draw_text(sf, px + 16, py + 108,
                       "only the ones whose text begins with the item name.",
                       1, COL_DIM);
-            draw_text(sf, px + 16, py + 124,
+            d300_ui_draw_text(sf, px + 16, py + 124,
                       "Unlinked does not mean unsupported.", 1, COL_DIM);
         }
 
-        draw_text(sf, px + 16, py + ph - 26,
+        d300_ui_draw_text(sf, px + 16, py + ph - 26,
                   "H / ESC to close      text: firmware help table", 1, COL_DIM);
     }
 
@@ -1341,88 +928,6 @@ static void d300_ui_kbd(void *opaque, int keycode)
         return;
     }
     d300_ui_repaint(s);
-}
-
-/* ------------------------------- 导出 ------------------------------- */
-
-static void d300_ui_dump_ppm(D300UIState *s, const char *path)
-{
-    DisplaySurface *sf = qemu_console_surface(s->con);
-    int width;
-
-    if (!sf) {
-        return;
-    }
-    width = surface_width(sf);
-    int height = surface_height(sf);
-    int stride = surface_stride(sf);
-    uint8_t *base = surface_data(sf);
-    FILE *f;
-    int x, y;
-
-    f = fopen(path, "wb");
-    if (!f) {
-        warn_report("D300-UI: 无法写 %s", path);
-        return;
-    }
-    if (width <= 0 || height <= 0) {
-        fclose(f);
-        return;
-    }
-    fprintf(f, "P6\n%d %d\n255\n", width, height);
-    {
-        size_t row_bytes = (size_t)width * 3;
-        g_autofree uint8_t *rgb = g_malloc(row_bytes);
-
-        for (y = 0; y < height; y++) {
-            uint32_t *row = (uint32_t *)(base + (size_t)y * stride);
-
-            for (x = 0; x < width; x++) {
-                uint32_t p = row[x];
-
-                rgb[x * 3]     = (uint8_t)((p >> 16) & 0xFF);
-                rgb[x * 3 + 1] = (uint8_t)((p >> 8) & 0xFF);
-                rgb[x * 3 + 2] = (uint8_t)(p & 0xFF);
-            }
-            fwrite(rgb, 1, row_bytes, f);
-        }
-    }
-    fclose(f);
-}
-
-/*
- * 同时写一份 .txt：解析出的条目清单（含描述符统计）。
- * `tools/parity_ui.py` 拿它跟 oracle 的 bdisp.menu_items() 逐条比 ——
- * 像素无法逐点对齐（字体是我们补的），但「屏上该有哪几行字」必须一致。
- */
-static void d300_ui_dump_txt(D300UIState *s, const char *ppm_path)
-{
-    g_autofree char *txt = g_strdup_printf("%s.txt", ppm_path);
-    FILE *f = fopen(txt, "w");
-    int i;
-
-    if (!f) {
-        return;
-    }
-    fprintf(f, "menu=%s\n", s->cur_menu[0] ? s->cur_menu : "PLAYBACK MENU");
-    fprintf(f, "desc_count=%u\n", (unsigned)s->desc_count);
-    fprintf(f, "nonempty=%u\n", (unsigned)s->nonempty);
-    fprintf(f, "text_bytes=%u\n", (unsigned)s->text_bytes);
-    fprintf(f, "items=%d\n", s->n_items);
-    for (i = 0; i < s->n_items; i++) {
-        fprintf(f, "item %d %s\n", i, s->items[i]);
-    }
-    fclose(f);
-    qemu_log_mask(LOG_UNIMP,
-                  "D300-UI: %d 条菜单项（描述符 %u/%u 非空 / %u 字节文本）-> %s\n",
-                  s->n_items, (unsigned)s->nonempty, (unsigned)s->desc_count,
-                  (unsigned)s->text_bytes, txt);
-}
-
-static void d300_ui_dump(D300UIState *s, const char *path)
-{
-    d300_ui_dump_ppm(s, path);
-    d300_ui_dump_txt(s, path);
 }
 
 /* ------------------------------ 设备生命周期 ------------------------------ */
