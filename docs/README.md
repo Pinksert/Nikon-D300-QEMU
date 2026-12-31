@@ -10,7 +10,7 @@
 | [`natural-boot-cf-trace.md`](natural-boot-cf-trace.md) | 零 `call-on-pc`、零手工改写 RAM 的自然启动到 CF 卡检握手、FAT32 挂载与 `tid=2`/`tid=21` 上电任务门控追踪 | 活跃 |
 | [`d300-open-source-references.md`](d300-open-source-references.md) | 可完善本模拟器的外部开源项目汇总：三梯队分级、按缺口速查、已集成/已排除清单与一手手册依据 | 活跃维护 |
 | [`ghidra-reconstruction.md`](ghidra-reconstruction.md) | 仓库外 `<WORKSPACE>/gh` 的 Ghidra 11.3.2 重建映射：FR 基址 `0x80000`/`0x40000`、11 个持久项目、函数表与模拟器地址锚点对照 | 工具参考 |
-| [`progress-log.md`](progress-log.md) | **Round 261 起**活跃逐轮进展日志（只保留最近约 11–12 轮）；R27–170、R171–180、R181–222、R223–235、R236–249、R250–254、**R255–259、R260** 原文归档至 `archive/progress-log-*.md`（见下表；当前状态以根目录 [`README.md`](../README.md) 为准） | 活跃维护 |
+| [`progress-log.md`](progress-log.md) | **Round 263 起**活跃逐轮进展日志（只保留最近约 11–12 轮）；R27–170、R171–180、R181–222、R223–235、R236–249、R250–254、R255–259、R260、**R261–262** 原文归档至 `archive/progress-log-*.md`（见下表；当前状态以根目录 [`README.md`](../README.md) 为准） | 活跃维护 |
 | [`DOCUMENTATION_GUIDE.md`](DOCUMENTATION_GUIDE.md) | **文档整理与精简规范**：活跃/归档分层、100 KB 上限、逐字迁出手法与定时任务每轮整理清单 | 强制规范 |
 | [`UPLOAD_RULES.md`](UPLOAD_RULES.md) | **两条上传硬性规定全文**：规定 1 每次上传必须同步更新 README；规定 2 全仓禁止本地路径（含完整口径、替代写法、豁免与历史清理记录；原 `NO_LOCAL_PATHS.md` 已合并入本文件） | 强制规范 |
 | [`03-frbox.md`](03-frbox.md) | frbox 0.34.0 全系统模拟器手册（纯 Python 历史实现、monitor/断点/快照/命令行；frbox 现仅作只读 Oracle，当前运行时为 QEMU `qemu-fr`） | 历史参考（Oracle） |
@@ -37,6 +37,7 @@
 | [`archive/progress-log-r250-r254.md`](archive/progress-log-r250-r254.md) | `progress-log.md` 2026-12-31 精简迁出的 Round 250–254 逐轮进展原文（逐字保留，仅调整相对链接前缀并加归档头） |
 | [`archive/progress-log-r255-r259.md`](archive/progress-log-r255-r259.md) | `progress-log.md` 2026-12-31 精简迁出的 Round 255–259 逐轮进展原文（逐字保留，仅调整相对链接前缀并加归档头） |
 | [`archive/progress-log-r260.md`](archive/progress-log-r260.md) | 2026-12-31 精简迁出的 `docs/progress-log.md` Round 260 原文（逐字保留） |
+| [`archive/progress-log-r261-r262.md`](archive/progress-log-r261-r262.md) | 2026-12-31 精简迁出的 `docs/progress-log.md` Round 261–262 原文（逐字保留，仅调整相对链接前缀） |
 
 ## 相关入口
 
