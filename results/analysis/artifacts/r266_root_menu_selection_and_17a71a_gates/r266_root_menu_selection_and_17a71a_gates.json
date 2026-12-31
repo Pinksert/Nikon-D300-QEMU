@@ -1,0 +1,888 @@
+{
+  "round": 266,
+  "known_issues": "§一.1 P1 (R265 next-step ①②)",
+  "p1_status": "OPEN",
+  "scope": "zero C/H changes; zero guest RAM/IRQ/flag/frame injection; natural QEMU read-only; CF sections toggle only pre-existing default-off model env vars (D300_B_TICK48, D300_DUAL60_DEV/_STATUS); Oracle stubs explicitly bounded",
+  "static": {
+    "screen_table": {
+      "192": [
+        "0xc0000000",
+        "0x21710e",
+        "0x20736c"
+      ],
+      "214": [
+        "0xc0000000",
+        "0x24614c",
+        "0x246370"
+      ],
+      "257": [
+        "0xc0000000",
+        "0x247d3e",
+        "0x247aea"
+      ],
+      "260": [
+        "0xc0000000",
+        "0x2484fa",
+        "0x24854a"
+      ],
+      "261": [
+        "0xc0000000",
+        "0x24895e",
+        "0x248980"
+      ],
+      "266": [
+        "0xc0000000",
+        "0x21c1d8",
+        "0x21c224"
+      ],
+      "267": [
+        "0xc0000000",
+        "0x21c752",
+        "0x21c774"
+      ]
+    },
+    "context_rowtbls": {
+      "P266": "0x9f5bcfc0",
+      "C266": "0x9f5bcf80",
+      "GP260": "0x9f5bd860",
+      "P260": "0x9f5bd9e0",
+      "C260": "0x9f5bda30",
+      "C1": "0x9f5bcf40",
+      "C2": "0x9f5bda70"
+    },
+    "word3_in_edges": {
+      "P266": [],
+      "C266": [
+        {
+          "ctx": 2673594272,
+          "screen": 192,
+          "ri": 20,
+          "row": "0x9f5bd100",
+          "action_idx": 813,
+          "word3": "0x9f5bcf60"
+        }
+      ],
+      "C260": [
+        {
+          "ctx": 2673596864,
+          "screen": 257,
+          "ri": 2,
+          "row": "0x9f5bda00",
+          "action_idx": 957,
+          "word3": "0x9f5bda10"
+        }
+      ],
+      "GP260": [
+        {
+          "ctx": 2673594272,
+          "screen": 192,
+          "ri": 13,
+          "row": "0x9f5bd090",
+          "action_idx": 812,
+          "word3": "0x9f5bd840"
+        }
+      ],
+      "P260": [
+        {
+          "ctx": 2673596480,
+          "screen": 214,
+          "ri": 2,
+          "row": "0x9f5bd880",
+          "action_idx": 873,
+          "word3": "0x9f5bd9c0"
+        }
+      ],
+      "C1": [
+        {
+          "ctx": 2673594208,
+          "screen": 266,
+          "ri": 1,
+          "row": "0x9f5bcf90",
+          "action_idx": 973,
+          "word3": "0x9f5bcf20"
+        }
+      ],
+      "C2": [
+        {
+          "ctx": 2673596944,
+          "screen": 260,
+          "ri": 1,
+          "row": "0x9f5bda40",
+          "action_idx": 959,
+          "word3": "0x9f5bda50"
+        }
+      ]
+    }
+  },
+  "pure": {
+    "row_pointer": {
+      "row20": "0x9f5bd100"
+    },
+    "gate_pass_counts": {
+      "n_vectors": 1024,
+      "true_17a71a": 2,
+      "true_17a78c": 4
+    }
+  },
+  "oracle": {
+    "gate_diff_1024": {
+      "vectors": 1024,
+      "mismatches": 0,
+      "rom_true_71": 2,
+      "rom_true_78": 4
+    },
+    "dual60_diff_256": {
+      "mismatches": 0
+    },
+    "root_init": {
+      "0": [
+        2673594272,
+        0,
+        6
+      ],
+      "1": [
+        2673594272,
+        0,
+        7
+      ],
+      "256": [
+        2673594272,
+        0,
+        7
+      ]
+    },
+    "path_a_hops": {
+      "hop1": 2673594208,
+      "hop2": 2673594144,
+      "c266_row0_C": 2673594272,
+      "p266_row0_C": 2673600208
+    },
+    "path_b_hops": {
+      "hops": [
+        2673596480,
+        2673596864,
+        2673596944,
+        2673597008
+      ],
+      "gp_row0_C": 2673597552,
+      "c260_row0_C": 2673596864
+    },
+    "init_failclosed": {
+      "init267_cl": 1,
+      "init261_cl": 1,
+      "c1_fail_C_rootP266": 2673594272,
+      "c1_fail_C_altroot": 2673568816,
+      "c2_fail_C": 2673596864
+    },
+    "cursor_events": {
+      "0x100000_cl": 0,
+      "0x200000_cl": 0,
+      "0x400000_C": "0x9f5bcf60",
+      "inert": {
+        "0x100": [
+          2673594144,
+          1
+        ],
+        "0x200": [
+          2673594144,
+          1
+        ],
+        "0x400": [
+          2673594144,
+          1
+        ],
+        "0x800": [
+          2673594144,
+          1
+        ],
+        "0x1000000": [
+          2673594144,
+          1
+        ]
+      }
+    },
+    "ui_c1_chain": {
+      "pos": {
+        "pc_end": "0x17aeb6",
+        "ok": true,
+        "halted": false,
+        "halt_reason": "",
+        "steps": 387,
+        "C": 2673594144,
+        "buf0D": 128,
+        "slot_flag": 128,
+        "cl": 0,
+        "poster_pcs": [
+          1552050
+        ],
+        "n_17AC50": 1,
+        "n_wrap_c1": 1,
+        "n_wrap_c2": 0,
+        "n_17A71A": 1,
+        "n_17A78C": 0,
+        "n_17AE82": 1,
+        "n_17AF0A": 0,
+        "fs_calls": [
+          7340032
+        ],
+        "fw_calls": [
+          [
+            7340032,
+            2147483648
+          ]
+        ],
+        "svcs_d0": [
+          [
+            17,
+            8
+          ],
+          [
+            17,
+            8
+          ],
+          [
+            17,
+            8
+          ],
+          [
+            3,
+            8
+          ]
+        ],
+        "stubbed_calls": 13
+      },
+      "neg_mode0": {
+        "pc_end": "0xf00000",
+        "ok": true,
+        "halted": false,
+        "halt_reason": "",
+        "steps": 287,
+        "C": 2673594272,
+        "buf0D": 0,
+        "slot_flag": 0,
+        "cl": 0,
+        "poster_pcs": [],
+        "n_17AC50": 1,
+        "n_wrap_c1": 1,
+        "n_wrap_c2": 0,
+        "n_17A71A": 0,
+        "n_17A78C": 0,
+        "n_17AE82": 0,
+        "n_17AF0A": 0,
+        "fs_calls": [],
+        "fw_calls": [],
+        "svcs_d0": [
+          [
+            17,
+            8
+          ],
+          [
+            17,
+            8
+          ],
+          [
+            17,
+            8
+          ],
+          [
+            10,
+            268435456
+          ],
+          [
+            17,
+            8
+          ]
+        ],
+        "stubbed_calls": 11
+      },
+      "neg_b442": {
+        "pc_end": "0xf00000",
+        "ok": true,
+        "halted": false,
+        "halt_reason": "",
+        "steps": 347,
+        "C": 2673594272,
+        "buf0D": 0,
+        "slot_flag": 0,
+        "cl": 0,
+        "poster_pcs": [],
+        "n_17AC50": 1,
+        "n_wrap_c1": 1,
+        "n_wrap_c2": 0,
+        "n_17A71A": 1,
+        "n_17A78C": 0,
+        "n_17AE82": 0,
+        "n_17AF0A": 0,
+        "fs_calls": [],
+        "fw_calls": [],
+        "svcs_d0": [
+          [
+            17,
+            8
+          ],
+          [
+            17,
+            8
+          ],
+          [
+            17,
+            8
+          ],
+          [
+            10,
+            268435456
+          ],
+          [
+            17,
+            8
+          ]
+        ],
+        "stubbed_calls": 11
+      },
+      "neg_svc96": {
+        "pc_end": "0xf00000",
+        "ok": true,
+        "halted": false,
+        "halt_reason": "",
+        "steps": 344,
+        "C": 2673594272,
+        "buf0D": 0,
+        "slot_flag": 0,
+        "cl": 0,
+        "poster_pcs": [],
+        "n_17AC50": 1,
+        "n_wrap_c1": 1,
+        "n_wrap_c2": 0,
+        "n_17A71A": 1,
+        "n_17A78C": 0,
+        "n_17AE82": 0,
+        "n_17AF0A": 0,
+        "fs_calls": [],
+        "fw_calls": [],
+        "svcs_d0": [
+          [
+            17,
+            8
+          ],
+          [
+            17,
+            8
+          ],
+          [
+            17,
+            8
+          ],
+          [
+            10,
+            268435456
+          ],
+          [
+            17,
+            8
+          ]
+        ],
+        "stubbed_calls": 11
+      }
+    },
+    "chain_b_and_mode34": {
+      "m2_pos": {
+        "pc_end": "0x17af3a",
+        "ok": true,
+        "halted": false,
+        "halt_reason": "",
+        "steps": 391,
+        "C": 2673597008,
+        "buf0D": 64,
+        "slot_flag": 128,
+        "cl": 0,
+        "poster_pcs": [
+          1552182
+        ],
+        "n_17AC50": 1,
+        "n_wrap_c1": 0,
+        "n_wrap_c2": 1,
+        "n_17A71A": 1,
+        "n_17A78C": 0,
+        "n_17AE82": 0,
+        "n_17AF0A": 1,
+        "fs_calls": [
+          524290
+        ],
+        "fw_calls": [
+          [
+            524290,
+            2147483648
+          ]
+        ],
+        "svcs_d0": [
+          [
+            17,
+            8
+          ],
+          [
+            17,
+            8
+          ],
+          [
+            17,
+            8
+          ],
+          [
+            3,
+            8
+          ]
+        ],
+        "stubbed_calls": 13
+      },
+      "m2_no_fw_check": {
+        "pc_end": "0x17af3a",
+        "ok": true,
+        "halted": false,
+        "halt_reason": "",
+        "steps": 385,
+        "C": 2673597008,
+        "buf0D": 64,
+        "slot_flag": 128,
+        "cl": 0,
+        "poster_pcs": [
+          1552182
+        ],
+        "n_17AC50": 1,
+        "n_wrap_c1": 0,
+        "n_wrap_c2": 1,
+        "n_17A71A": 1,
+        "n_17A78C": 0,
+        "n_17AE82": 0,
+        "n_17AF0A": 1,
+        "fs_calls": [
+          74565
+        ],
+        "fw_calls": [],
+        "svcs_d0": [
+          [
+            17,
+            8
+          ],
+          [
+            17,
+            8
+          ],
+          [
+            17,
+            8
+          ],
+          [
+            3,
+            8
+          ]
+        ],
+        "stubbed_calls": 12
+      },
+      "m2_fs0": {
+        "pc_end": "0xf00000",
+        "ok": true,
+        "halted": false,
+        "halt_reason": "",
+        "steps": 347,
+        "C": 2673596864,
+        "buf0D": 0,
+        "slot_flag": 0,
+        "cl": 0,
+        "poster_pcs": [],
+        "n_17AC50": 1,
+        "n_wrap_c1": 0,
+        "n_wrap_c2": 1,
+        "n_17A71A": 1,
+        "n_17A78C": 0,
+        "n_17AE82": 0,
+        "n_17AF0A": 0,
+        "fs_calls": [
+          524290
+        ],
+        "fw_calls": [],
+        "svcs_d0": [
+          [
+            17,
+            8
+          ],
+          [
+            17,
+            8
+          ],
+          [
+            17,
+            8
+          ],
+          [
+            10,
+            268435456
+          ]
+        ],
+        "stubbed_calls": 11
+      },
+      "m4_pos": {
+        "pc_end": "0x17aeb6",
+        "ok": true,
+        "halted": false,
+        "halt_reason": "",
+        "steps": 160,
+        "C": 0,
+        "buf0D": 128,
+        "slot_flag": 128,
+        "cl": null,
+        "poster_pcs": [
+          1552050
+        ],
+        "n_17AC50": 0,
+        "n_wrap_c1": 0,
+        "n_wrap_c2": 0,
+        "n_17A71A": 0,
+        "n_17A78C": 1,
+        "n_17AE82": 1,
+        "n_17AF0A": 0,
+        "fs_calls": [
+          524290
+        ],
+        "fw_calls": [
+          [
+            524290,
+            2147483648
+          ]
+        ],
+        "svcs_d0": [
+          [
+            17,
+            8
+          ],
+          [
+            3,
+            8
+          ]
+        ],
+        "stubbed_calls": 3
+      },
+      "m4_neg": {
+        "pc_end": "0xf00000",
+        "ok": true,
+        "halted": false,
+        "halt_reason": "",
+        "steps": 54,
+        "C": 0,
+        "buf0D": 0,
+        "slot_flag": 0,
+        "cl": null,
+        "poster_pcs": [],
+        "n_17AC50": 0,
+        "n_wrap_c1": 0,
+        "n_wrap_c2": 0,
+        "n_17A71A": 0,
+        "n_17A78C": 1,
+        "n_17AE82": 0,
+        "n_17AF0A": 0,
+        "fs_calls": [],
+        "fw_calls": [],
+        "svcs_d0": [
+          [
+            17,
+            8
+          ],
+          [
+            10,
+            268435456
+          ]
+        ],
+        "stubbed_calls": 0
+      },
+      "m3": {
+        "pc_end": "0x125f78",
+        "ok": false,
+        "halted": false,
+        "halt_reason": "",
+        "steps": 8000,
+        "C": 0,
+        "buf0D": 0,
+        "slot_flag": 0,
+        "cl": null,
+        "n_17AC50": 0,
+        "n_wrap_c1": 0,
+        "n_wrap_c2": 0,
+        "n_17A71A": 1,
+        "n_17A78C": 0,
+        "n_17AE82": 0,
+        "n_17AF0A": 0,
+        "fs_calls": [
+          524290
+        ],
+        "fw_calls": [
+          [
+            524290,
+            2147483648
+          ]
+        ],
+        "svcs_d0": [
+          [
+            17,
+            8
+          ]
+        ],
+        "stubbed_calls": 2
+      }
+    }
+  },
+  "dynamic": {
+    "natural_boot_dump": {
+      "c_hex": "00000000",
+      "root8_hex": "0000000000000000",
+      "mode8_hex": "0000000000000000",
+      "gate_v": {
+        "w31f8": 0,
+        "w31f4": 0,
+        "w31ec": 0,
+        "mmio107": 18,
+        "b_d453": 0,
+        "b_84a2": 0,
+        "b_d442": 0,
+        "b_106b": 0,
+        "b_10ee": 0,
+        "svc96_r12": 0
+      },
+      "gate_120f44": true,
+      "gate_71_full_opt_svc": false,
+      "gate_78_full_opt_svc": false,
+      "failed71_byte_conditions": [
+        "c_84a2_nonzero",
+        "c_d442_bit20_set"
+      ],
+      "failed78_byte_conditions": [
+        "c_106b_eq2",
+        "c_84a2_nonzero"
+      ],
+      "mmio107": 18,
+      "xp_60000100_unmapped": true,
+      "p266_matches_blob": true,
+      "n1_reg": {
+        "0x40384": 1
+      },
+      "n1_stw_root": 1
+    },
+    "natural_ui_groups": {
+      "n2_dispatch_ring": {
+        "0x40384": 1
+      },
+      "n3_select_cb_84a2": {
+        "0x40384": 1
+      },
+      "n4_wrap_prod": {
+        "0x40384": 1
+      }
+    },
+    "natural_gate_stw": {
+      "d442_pcs": [
+        "0x15c91c"
+      ],
+      "d442_new": [
+        0
+      ],
+      "84a2_pcs": [
+        "0x15c86e"
+      ],
+      "84a2_new": [
+        0
+      ]
+    },
+    "natural_task21_block": {
+      "n5a_t21_entry": {
+        "0x40384": 1,
+        "0x15c89a": 1
+      },
+      "n5b_dly10": {
+        "0x40384": 1,
+        "0x1a369c": 1
+      },
+      "n5c_set1_and_init904": {
+        "0x40384": 1,
+        "0x15c904": 1
+      }
+    },
+    "cf_A_tick_only": {
+      "reg": {
+        "0x40384": 1,
+        "0x15cb52": 1,
+        "0x1a369e": 1
+      },
+      "b84": 0,
+      "b442": 128,
+      "stw_84_pcs": [
+        "0x15c86e",
+        "0x15cdd4"
+      ],
+      "stw_84_new_values": [
+        0
+      ],
+      "xp_60000100_unmapped": true
+    },
+    "cf_B1_84a2": {
+      "reg": {
+        "0x40384": 1,
+        "0x15cb52": 1,
+        "0x15cbba": 1
+      },
+      "b84": 1,
+      "has_stw_15cbba_new1": true
+    },
+    "cf_B2_remains_blocked": {
+      "reg": {
+        "0x40384": 1
+      },
+      "b84": 1,
+      "b442": 200,
+      "C": 0,
+      "mode": 0,
+      "root_ptr": 0
+    },
+    "cf_B3_ring_wrap_and_remaining_gate": {
+      "reg": {
+        "0x40384": 1
+      },
+      "gate_v": {
+        "w31f8": 0,
+        "w31f4": 0,
+        "w31ec": 0,
+        "mmio107": 18,
+        "b_d453": 0,
+        "b_84a2": 1,
+        "b_d442": 200,
+        "b_106b": 0,
+        "svc96_r12": 0
+      },
+      "failed_byte_conditions": [
+        "c_d442_bit20_set"
+      ],
+      "only_d442_bit20_fails": true
+    }
+  },
+  "checks": [
+    {
+      "name": "S1 root P266 header, chain rowtbls & 7 screen method entries",
+      "ok": true
+    },
+    {
+      "name": "S2 187 static contexts: unique word3 in-edges on both chains (P266 root 0 in)",
+      "ok": true
+    },
+    {
+      "name": "S3 12 chain action entries exact; row word3 targets match chain",
+      "ok": true
+    },
+    {
+      "name": "S4 root init 0x21E81E instruction anchors & unique call site 0x178832",
+      "ok": true
+    },
+    {
+      "name": "S5 0x207FC0 entry/OK call anchors, 2 direct + 113 ldi callers; 0x17AC50 closed",
+      "ok": true
+    },
+    {
+      "name": "S6 0x17AC50 jump table 1..4, mode-specific gates, borh payload and mode3 absence",
+      "ok": true
+    },
+    {
+      "name": "S7 0x17A71A/0x17A78C/0x120F44/0x1A36DA bit masks and branches exact",
+      "ok": true
+    },
+    {
+      "name": "S8 Task 21 entry, sole 0x15CB52 caller, dly_tsk PCs & ITRON SVC names",
+      "ok": true
+    },
+    {
+      "name": "P1 rowptr formula sign-extension & cancellation non-trivial",
+      "ok": true
+    },
+    {
+      "name": "P2 pure_120f44 truth table: 1 of 16 passing (non-constant)",
+      "ok": true
+    },
+    {
+      "name": "P3 pure gate pass counts (2/1024, 4/1024) and all factors necessary",
+      "ok": true
+    },
+    {
+      "name": "P4 dual60 status (b>>2)&3==3 has exactly 64 true values in 0..255",
+      "ok": true
+    },
+    {
+      "name": "P5 root init byte (r4==0 full width) & mode route census on 0..255",
+      "ok": true
+    },
+    {
+      "name": "O1 1024-vector x2 pure-vs-ROM gate differential (2048 runs, 0 mismatch)",
+      "ok": true
+    },
+    {
+      "name": "O2 0x1A36DA 256-byte exhaustive diff + real 0x21E81E root init",
+      "ok": true
+    },
+    {
+      "name": "O3 Path A real 0x207FC0 OK hops P266r20->C266->C1 + row0 negatives",
+      "ok": true
+    },
+    {
+      "name": "O4 Path B real 0x207FC0 OK hops P266r13->GP260->P260->C260->C2 + negatives",
+      "ok": true
+    },
+    {
+      "name": "O5 init row1 fail-closed; C1 bounce to root_ptr vs C2 to grandparent",
+      "ok": true
+    },
+    {
+      "name": "O6 0x207FC0 cursor bits 0x100000/0x200000 move 1->0, Back=0x400000, 5 inert",
+      "ok": true
+    },
+    {
+      "name": "O7 UI C1 row0 OK end-to-end mode1->0x80+poster plus 3 single-gate negatives",
+      "ok": true
+    },
+    {
+      "name": "O8 UI C2 mode2->0x40, 0x80002 conditional verify, mode4 own gate, mode3 silent",
+      "ok": true
+    },
+    {
+      "name": "D1 natural boot: C/root/mode=0, 120F44 pass, 71/78 byte gates fail exact bits",
+      "ok": true
+    },
+    {
+      "name": "D2 natural 12s x3 UI groups: boot control hits; dispatcher/ring/cb/wrap/prod all 0",
+      "ok": true
+    },
+    {
+      "name": "D3 natural gate byte stw: 0x9F58D442 only PC 0x15C91C=0, 0x84A2 only PC 0x15C86E=0",
+      "ok": true
+    },
+    {
+      "name": "D4 natural Task 21 reaches 0x1A369C dly_tsk(10) but 0 return; 0x15CB52/BA never",
+      "ok": true
+    },
+    {
+      "name": "D5 CF-A tick-only: dly returns & 0x15CB52 hit, 0x1A36DA gate diverts via 0x15CDD4 (84A2=0)",
+      "ok": true
+    },
+    {
+      "name": "D6 CF-B dual60+tick models: real store 0x15CBBA sets [0x84A2]=1 (no RAM poke)",
+      "ok": true
+    },
+    {
+      "name": "D7 CF-B end state: 0x84A2=1 and 0x9F58D442=0xC8 but bit0x20=0; C/mode=0 and UI/prod 0",
+      "ok": true
+    },
+    {
+      "name": "D8 CF-B cb3: ring/wrap still 0; sole remaining RAM/MMIO 0x17A71A byte gate is 0x9F58D442 bit0x20",
+      "ok": true
+    }
+  ],
+  "summary": {
+    "pass": 29,
+    "fail": 0,
+    "total": 29,
+    "elapsed_s": 177.4
+  }
+}
