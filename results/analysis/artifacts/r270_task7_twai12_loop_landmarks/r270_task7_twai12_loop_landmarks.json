@@ -1,0 +1,575 @@
+{
+  "round": 270,
+  "known_issues": "§一.1 P1 (handoff §5.2 phase 1: zero-injection Task 7 twai_flg loop landmark localization)",
+  "p1_status": "OPEN",
+  "scope": "read-only ROM decode + reglog/stw sampling + kernel snapshot; no C/H change; no RAM/flag/IRQ injection",
+  "static": {
+    "task_table": {
+      "7": {
+        "tcb": "0x68000244",
+        "entry": "0x175192"
+      },
+      "19": {
+        "tcb": "0x68000454",
+        "entry": "0x1963ec"
+      },
+      "22": {
+        "tcb": "0x680004d8",
+        "entry": "0x242da0"
+      }
+    },
+    "loop_head_seq": [
+      {
+        "pc": "0x17525a",
+        "insn": "mov r14, r4"
+      },
+      {
+        "pc": "0x17525c",
+        "insn": "add2 #-12, r4"
+      },
+      {
+        "pc": "0x17525e",
+        "insn": "ldi:8 #0xC, r5"
+      },
+      {
+        "pc": "0x175260",
+        "insn": "ldi:32 #0xA2A05E1C, r6"
+      },
+      {
+        "pc": "0x175266",
+        "insn": "ldi:8 #0x2, r7"
+      },
+      {
+        "pc": "0x175268",
+        "insn": "mov r8, r13"
+      },
+      {
+        "pc": "0x17526a",
+        "insn": "ldi:32 #0xFFFFFF56, r12"
+      },
+      {
+        "pc": "0x175270",
+        "insn": "int #0x40"
+      }
+    ],
+    "after_twai": {
+      "0x175284": "ld #-12, r0",
+      "0x175286": "ldi:32 #0x800000, r1",
+      "0x17528c": "and r1, r0",
+      "0x17528e": "beq cc=2, *218",
+      "0x17536a": "ld #-12, r0"
+    },
+    "twai14_600": [
+      {
+        "pc": "0x1756c6",
+        "insn": "ldi:32 #0x80800000, r6"
+      },
+      {
+        "pc": "0x1756ce",
+        "insn": "ldi:20 #0x258, r13"
+      },
+      {
+        "pc": "0x1756d8",
+        "insn": "int #0x40"
+      },
+      {
+        "pc": "0x1756dc",
+        "insn": "ldi:32 #0x196236, r12"
+      },
+      {
+        "pc": "0x1756e2",
+        "insn": "call:d r12"
+      }
+    ],
+    "launcher_callsites": [
+      {
+        "pc": "0x17570a",
+        "insn": "ldi:32 #0x196222, r12"
+      },
+      {
+        "pc": "0x175710",
+        "insn": "call r12"
+      },
+      {
+        "pc": "0x175714",
+        "insn": "ldi:32 #0x1961E0, r12"
+      },
+      {
+        "pc": "0x17571a",
+        "insn": "call r12"
+      }
+    ],
+    "launcher_sites": [
+      {
+        "pc": "0x1961e0",
+        "insn": "ldi:32 #0x9F5A0284, r4"
+      },
+      {
+        "pc": "0x1961f6",
+        "insn": "cmp #0x2, r0"
+      },
+      {
+        "pc": "0x19620a",
+        "insn": "call r12"
+      },
+      {
+        "pc": "0x19636a",
+        "insn": "st r8"
+      },
+      {
+        "pc": "0x1963a6",
+        "insn": "ldi:8 #0xE9, r12"
+      },
+      {
+        "pc": "0x1963a8",
+        "insn": "ldi:8 #0x13, r4"
+      },
+      {
+        "pc": "0x1963ae",
+        "insn": "int #0x40"
+      },
+      {
+        "pc": "0x1963ec",
+        "insn": "stm1 {r14,r15}"
+      },
+      {
+        "pc": "0x242b8c",
+        "insn": "ldi:8 #0x16, r4"
+      },
+      {
+        "pc": "0x242b92",
+        "insn": "int #0x40"
+      },
+      {
+        "pc": "0x242da0",
+        "insn": "st r4"
+      }
+    ],
+    "kernel_store": {
+      "set": "st #8, r5",
+      "clr": "st #8, r5"
+    }
+  },
+  "dynamic": {
+    "D1": {
+      "boot": 1,
+      "t7_entry": 1,
+      "twai12": [
+        {
+          "pc": "0x175270",
+          "ps": "0x1f0009",
+          "nth": "0x3",
+          "steps": "0x6d0ee",
+          "r5": "0xc",
+          "r6": "0xa2a05e1c",
+          "r7": "0x2",
+          "r13": "0xffffffff"
+        },
+        {
+          "pc": "0x175270",
+          "ps": "0x1f0009",
+          "nth": "0x4",
+          "steps": "0x17a4dc",
+          "r5": "0xc",
+          "r6": "0xa2a05e1c",
+          "r7": "0x2",
+          "r13": "0xffffffff"
+        }
+      ]
+    },
+    "D2": {
+      "boot": 1,
+      "loop_head_steps": [
+        446695,
+        1549525
+      ],
+      "after_twai_steps": [
+        446820
+      ]
+    },
+    "D3": {
+      "boot": 1,
+      "hits": {
+        "0x1756d8": 0,
+        "0x1756fe": 0
+      }
+    },
+    "D4": {
+      "boot": 1,
+      "hits": {
+        "0x17566e": 0,
+        "0x1961e0": 0
+      }
+    },
+    "D5": {
+      "boot": 1,
+      "hits": {
+        "0x19636a": 0,
+        "0x1963ec": 0
+      }
+    },
+    "D6": {
+      "boot": 1,
+      "hits": {
+        "0x242b92": 0,
+        "0x242da0": 0
+      }
+    },
+    "D7": {
+      "stw_rows_total": 6,
+      "stw_rows_effective": [
+        {
+          "pc": "0x41a60",
+          "old": "0x0",
+          "new": "0x80000000",
+          "size": 4,
+          "steps": 446653
+        },
+        {
+          "pc": "0x41afe",
+          "old": "0x80000000",
+          "new": "0x0",
+          "size": 4,
+          "steps": 446896
+        },
+        {
+          "pc": "0x41a60",
+          "old": "0x0",
+          "new": "0x1",
+          "size": 4,
+          "steps": 1549123
+        }
+      ],
+      "twai_steps": [
+        446702,
+        1549532
+      ]
+    },
+    "D8": {
+      "kern_len": 49163,
+      "t7_state": "0x100004",
+      "t7_wfmode": 2,
+      "t7_waiptn": "0xa2a05e1c",
+      "t19_state": "0x10",
+      "t22_state": "0x10",
+      "flag12_word": "0x1",
+      "flag12_head": "0x68000244"
+    }
+  },
+  "checks": [
+    {
+      "name": "S1 task table: T7 tcb=0x68000244 entry=0x175192; T19 entry=0x1963EC; T22 entry=0x242DA0",
+      "ok": true,
+      "detail": {
+        "7": {
+          "tcb": "0x68000244",
+          "entry": "0x175192"
+        },
+        "19": {
+          "tcb": "0x68000454",
+          "entry": "0x1963ec"
+        },
+        "22": {
+          "tcb": "0x680004d8",
+          "entry": "0x242da0"
+        }
+      }
+    },
+    {
+      "name": "S2 0x17525A..0x175270: twai_flg(12,0xA2A05E1C,OR,timeout=r13) (svc 0xFFFFFF56)",
+      "ok": true,
+      "detail": [
+        {
+          "pc": "0x17525a",
+          "insn": "mov r14, r4"
+        },
+        {
+          "pc": "0x17525c",
+          "insn": "add2 #-12, r4"
+        },
+        {
+          "pc": "0x17525e",
+          "insn": "ldi:8 #0xC, r5"
+        },
+        {
+          "pc": "0x175260",
+          "insn": "ldi:32 #0xA2A05E1C, r6"
+        },
+        {
+          "pc": "0x175266",
+          "insn": "ldi:8 #0x2, r7"
+        },
+        {
+          "pc": "0x175268",
+          "insn": "mov r8, r13"
+        },
+        {
+          "pc": "0x17526a",
+          "insn": "ldi:32 #0xFFFFFF56, r12"
+        },
+        {
+          "pc": "0x175270",
+          "insn": "int #0x40"
+        }
+      ]
+    },
+    {
+      "name": "S3 0x175284 test bit23; not set -> beq target 0x175290+218=0x17536A (ld #-12,r0)",
+      "ok": true,
+      "detail": {
+        "0x175284": "ld #-12, r0",
+        "0x175286": "ldi:32 #0x800000, r1",
+        "0x17528c": "and r1, r0",
+        "0x17528e": "beq cc=2, *218",
+        "0x17536a": "ld #-12, r0"
+      }
+    },
+    {
+      "name": "S4 0x1756CE..#0x1756D8 twai_flg(12,0x80800000,timeout=0x258=600) then call 0x196236",
+      "ok": true,
+      "detail": [
+        {
+          "pc": "0x1756c6",
+          "insn": "ldi:32 #0x80800000, r6"
+        },
+        {
+          "pc": "0x1756ce",
+          "insn": "ldi:20 #0x258, r13"
+        },
+        {
+          "pc": "0x1756d8",
+          "insn": "int #0x40"
+        },
+        {
+          "pc": "0x1756dc",
+          "insn": "ldi:32 #0x196236, r12"
+        },
+        {
+          "pc": "0x1756e2",
+          "insn": "call:d r12"
+        }
+      ]
+    },
+    {
+      "name": "S5 0x17570A/0x175710 -> 0x196222; 0x175714/0x17571A -> 0x1961E0",
+      "ok": true,
+      "detail": [
+        {
+          "pc": "0x17570a",
+          "insn": "ldi:32 #0x196222, r12"
+        },
+        {
+          "pc": "0x175710",
+          "insn": "call r12"
+        },
+        {
+          "pc": "0x175714",
+          "insn": "ldi:32 #0x1961E0, r12"
+        },
+        {
+          "pc": "0x17571a",
+          "insn": "call r12"
+        }
+      ]
+    },
+    {
+      "name": "S6 0x1961E0 launcher / 0x19636A starter / 0x1963AE sta_tsk(19) / 0x242B92 sta_tsk(22) decode",
+      "ok": true,
+      "detail": [
+        {
+          "pc": "0x1961e0",
+          "insn": "ldi:32 #0x9F5A0284, r4"
+        },
+        {
+          "pc": "0x1961f6",
+          "insn": "cmp #0x2, r0"
+        },
+        {
+          "pc": "0x19620a",
+          "insn": "call r12"
+        },
+        {
+          "pc": "0x19636a",
+          "insn": "st r8"
+        },
+        {
+          "pc": "0x1963a6",
+          "insn": "ldi:8 #0xE9, r12"
+        },
+        {
+          "pc": "0x1963a8",
+          "insn": "ldi:8 #0x13, r4"
+        },
+        {
+          "pc": "0x1963ae",
+          "insn": "int #0x40"
+        },
+        {
+          "pc": "0x1963ec",
+          "insn": "stm1 {r14,r15}"
+        },
+        {
+          "pc": "0x242b8c",
+          "insn": "ldi:8 #0x16, r4"
+        },
+        {
+          "pc": "0x242b92",
+          "insn": "int #0x40"
+        },
+        {
+          "pc": "0x242da0",
+          "insn": "st r4"
+        }
+      ]
+    },
+    {
+      "name": "S7 kernel flag-word stores 0x41A60 (st #8,r5) and 0x41AFE (st #8,r5) decode",
+      "ok": true,
+      "detail": {
+        "set": "st #8, r5",
+        "clr": "st #8, r5"
+      }
+    },
+    {
+      "name": "D1 natural B 6s: boot=1, T7 entry=1, twai_flg@0x175270=2 (r5=12,r6=0xA2A05E1C,r7=2,r13=0xFFFFFFFF)",
+      "ok": true,
+      "detail": {
+        "boot": 1,
+        "t7_entry": 1,
+        "twai12": [
+          {
+            "pc": "0x175270",
+            "ps": "0x1f0009",
+            "nth": "0x3",
+            "steps": "0x6d0ee",
+            "r5": "0xc",
+            "r6": "0xa2a05e1c",
+            "r7": "0x2",
+            "r13": "0xffffffff"
+          },
+          {
+            "pc": "0x175270",
+            "ps": "0x1f0009",
+            "nth": "0x4",
+            "steps": "0x17a4dc",
+            "r5": "0xc",
+            "r6": "0xa2a05e1c",
+            "r7": "0x2",
+            "r13": "0xffffffff"
+          }
+        ]
+      }
+    },
+    {
+      "name": "D2 natural B 6s: 0x17525A x2, 0x175284 x1 with steps(25A#1)<steps(284)<steps(25A#2)",
+      "ok": true,
+      "detail": {
+        "boot": 1,
+        "loop_head_steps": [
+          446695,
+          1549525
+        ],
+        "after_twai_steps": [
+          446820
+        ]
+      }
+    },
+    {
+      "name": "D3 natural B 6s: 0x1756D8/0x1756FE hits=0 (boot control=1)",
+      "ok": true,
+      "detail": {
+        "boot": 1,
+        "hits": {
+          "0x1756d8": 0,
+          "0x1756fe": 0
+        }
+      }
+    },
+    {
+      "name": "D4 natural B 6s: 0x17566E/0x1961E0 hits=0 (boot control=1)",
+      "ok": true,
+      "detail": {
+        "boot": 1,
+        "hits": {
+          "0x17566e": 0,
+          "0x1961e0": 0
+        }
+      }
+    },
+    {
+      "name": "D5 natural B 6s: 0x19636A/0x1963EC hits=0 (boot control=1)",
+      "ok": true,
+      "detail": {
+        "boot": 1,
+        "hits": {
+          "0x19636a": 0,
+          "0x1963ec": 0
+        }
+      }
+    },
+    {
+      "name": "D6 natural B 6s: 0x242B92/0x242DA0 hits=0 (boot control=1)",
+      "ok": true,
+      "detail": {
+        "boot": 1,
+        "hits": {
+          "0x242b92": 0,
+          "0x242da0": 0
+        }
+      }
+    },
+    {
+      "name": "D7 stw@0x68000970: exactly 3 effective writes 0->0x80000000 / 0x80000000->0 / 0->0x1, before twai hits",
+      "ok": true,
+      "detail": {
+        "stw_rows_total": 6,
+        "stw_rows_effective": [
+          {
+            "pc": "0x41a60",
+            "old": "0x0",
+            "new": "0x80000000",
+            "size": 4,
+            "steps": 446653
+          },
+          {
+            "pc": "0x41afe",
+            "old": "0x80000000",
+            "new": "0x0",
+            "size": 4,
+            "steps": 446896
+          },
+          {
+            "pc": "0x41a60",
+            "old": "0x0",
+            "new": "0x1",
+            "size": 4,
+            "steps": 1549123
+          }
+        ],
+        "twai_steps": [
+          446702,
+          1549532
+        ]
+      }
+    },
+    {
+      "name": "D8 snapshot 10M steps: T7 WAITING waiptn=0xA2A05E1C OR; flag12 word=0x1 head=T7; T19/T22 dormant",
+      "ok": true,
+      "detail": {
+        "kern_len": 49163,
+        "t7_state": "0x100004",
+        "t7_wfmode": 2,
+        "t7_waiptn": "0xa2a05e1c",
+        "t19_state": "0x10",
+        "t22_state": "0x10",
+        "flag12_word": "0x1",
+        "flag12_head": "0x68000244"
+      }
+    }
+  ],
+  "summary": {
+    "pass": 15,
+    "fail": 0,
+    "total": 15
+  }
+}
