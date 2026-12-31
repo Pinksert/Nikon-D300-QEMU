@@ -80,7 +80,7 @@ def _insn(sites, pc, mnem, **want):
 
 def static_checks(rep):
     src = read_source(SRC, encoding="utf-8", errors="replace")
-    bridge = BRIDGE.read_text(encoding="utf-8", errors="replace")
+    bridge = read_source(BRIDGE, encoding="utf-8", errors="replace")
     sites = _decode()
 
     rep.check("静态 S1：nikon_d300.c 含 D300_A_DMA208_DELAY_US 默认 200us、"

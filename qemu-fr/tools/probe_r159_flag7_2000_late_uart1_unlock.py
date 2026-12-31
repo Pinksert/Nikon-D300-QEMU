@@ -276,7 +276,7 @@ def static_checks(rep, out):
         except Exception:
             return None
 
-    btxt = BRIDGE_SRC.read_text(encoding="utf-8", errors="replace")
+    btxt = read_source(BRIDGE_SRC, encoding="utf-8", errors="replace")
     s1 = ('D300_A_UART1="1", D300_A_UART1_IRQ="1"' in btxt
           and 'D300_A_D592="1"' in btxt
           and 'a_uart1_late_pairs=0' in btxt

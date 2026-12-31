@@ -52,7 +52,7 @@ SLUG = "r252_int3_pin_gate_and_cmd_source_starvation"
 ART_DIR = REPO / "results" / "analysis" / "artifacts" / SLUG
 JSON_PATH = ART_DIR / f"{SLUG}.json"
 MD_PATH = REPO / "results" / "analysis" / f"{SLUG}.md"
-BRIDGE_PY = (REPO / "qemu-fr" / "tools" / "d300_ab_bridge.py").read_text(encoding="utf-8")
+BRIDGE_PY = read_source((REPO / "qemu-fr" / "tools" / "d300_ab_bridge.py"), encoding="utf-8")
 C_UART = read_source((REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c"), encoding="utf-8")
 
 # QEMU target/fr/insns-impl.c 真实位操作与移位公式

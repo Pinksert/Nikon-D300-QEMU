@@ -131,7 +131,7 @@ def static_checks(rep, out, fw):
     ct = Path(CTR5C_C).read_text(encoding="utf-8")
     zh = Path(ENV_MD).read_text(encoding="utf-8")
     en = Path(ENV_EN).read_text(encoding="utf-8")
-    br = Path(BRIDGE).read_text(encoding="utf-8")
+    br = read_source(Path(BRIDGE), encoding="utf-8")
     p111 = Path(PROBE111).read_text(encoding="utf-8")
 
     # S0 UART3 默认关保护

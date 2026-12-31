@@ -35,6 +35,7 @@ if HERE not in sys.path:
 from d300_ab_bridge import SpiDuplexBridge  # noqa: E402
 
 sys.path.insert(0, os.path.join(REPO, "emu"))
+from fr_src_view import read_source  # Round 265 split-module source view
 from fr_dis import disasm_addr  # noqa: E402
 from fr_emu import TABLE  # noqa: E402
 
@@ -211,7 +212,7 @@ def static_checks(rep):
               {"bad": bad3[:6]})
 
     # --- 4) 三份实现的源码行 + oracle 元数据 ---
-    emu_src = open(os.path.join(REPO, "emu", "fr_emu.py"), encoding="utf-8").read()
+    emu_src = read_source(os.path.join(REPO, "emu", "fr_emu.py"), encoding="utf-8")
     qemu_src = open(os.path.join(REPO, "qemu-fr", "target", "fr", "insns-impl.c"), encoding="utf-8").read()
     emu_tokens = ['if mn == "bandh":', "mask = ((mask << 4) | 0x0F) & 0xFF",
                   'elif mn == "bandl":', "mask = mask | 0xF0", 'elif mn.endswith("h"):']

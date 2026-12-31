@@ -139,7 +139,7 @@ def _run(label, tx_log=True, runtime=RUNTIME):
 
 def main():
     rep = Reporter()
-    bridge = BRIDGE.read_text(encoding="utf-8")
+    bridge = read_source(BRIDGE, encoding="utf-8")
     nikon = read_source(NIKON, encoding="utf-8")
     fw = FW.read_bytes()
     u1 = _serve_u1_body(bridge)

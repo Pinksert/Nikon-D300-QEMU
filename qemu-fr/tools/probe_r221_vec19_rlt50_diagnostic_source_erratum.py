@@ -151,7 +151,7 @@ def _run(label, runtime, rlt50_on=True):
 
 def static_checks(rep, out):
     print("== 静态：桥接器默认 RLT50 模型 ↔ A vec 0x19 唯一入口 ==", flush=True)
-    bridge = (REPO / "qemu-fr" / "tools" / "d300_ab_bridge.py").read_text(encoding="utf-8")
+    bridge = read_source((REPO / "qemu-fr" / "tools" / "d300_ab_bridge.py"), encoding="utf-8")
     cmake = read_source((REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c"), encoding="utf-8")
     data = FW.read_bytes()
     vec19 = int.from_bytes(data[0xFFF98 - BASE:0xFFF9C - BASE], "big")

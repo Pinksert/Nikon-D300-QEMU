@@ -218,7 +218,7 @@ def static_checks(rep, out):
 
     slp_svcs = [hex(pc) for pc, v in svcs if v.get(12) == 0xDA and 0x0A6686 <= pc < 0x0A66DA]
 
-    bridge_src = BRIDGE_PY.read_text(encoding="utf-8")
+    bridge_src = read_source(BRIDGE_PY, encoding="utf-8")
     pos_def = bridge_src.find('D300_A_D592="1"')
     pos_upd = bridge_src.find("env_a.update(self.watch_a)")
     pos_run = bridge_src.find("class SpiDuplexBridge")

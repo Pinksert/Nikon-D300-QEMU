@@ -78,7 +78,7 @@ B_BASE = 0x40000
 DATA = (REPO / "data" / "A3000111.bin").read_bytes()
 B_DATA = (REPO / "data" / "B3000111.bin").read_bytes()
 NIKON_C = read_source((REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c"), encoding="utf-8", errors="replace")
-BRIDGE_PY = (REPO / "qemu-fr" / "tools" / "d300_ab_bridge.py").read_text(encoding="utf-8", errors="replace")
+BRIDGE_PY = read_source((REPO / "qemu-fr" / "tools" / "d300_ab_bridge.py"), encoding="utf-8", errors="replace")
 
 OUT_DIR = REPO / "results" / "analysis" / "artifacts" / "r247_a_tx_irq_starvation_bridge_spi_latch_deadlock"
 OUT_JSON = OUT_DIR / "r247_a_tx_irq_starvation_bridge_spi_latch_deadlock.json"

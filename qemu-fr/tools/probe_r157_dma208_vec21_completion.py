@@ -116,7 +116,7 @@ def main():
         checks.append({"id": cid, "desc": desc, "ok": bool(ok), "detail": detail})
 
     src = read_source(SRC, errors="replace")
-    bridge_src = BRIDGE.read_text(errors="replace")
+    bridge_src = read_source(BRIDGE, errors="replace")
     img = FW.read_bytes()
     sites = p129.load_sites(img, 0x80000)
     idx = {pc: (m, f, z) for pc, m, f, z in sites}

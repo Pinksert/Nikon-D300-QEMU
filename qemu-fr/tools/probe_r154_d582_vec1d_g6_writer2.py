@@ -109,7 +109,7 @@ def _one(label, pc, mode):
 
 def static_checks(rep, out):
     src = read_source(SRC, errors="replace")
-    bridge = BRIDGE_SRC.read_text(errors="replace")
+    bridge = read_source(BRIDGE_SRC, errors="replace")
     s1 = all(s in src for s in (
         'D300_A_D582',
         'd300_env_on("D300_A_D582")',

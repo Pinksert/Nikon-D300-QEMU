@@ -170,7 +170,7 @@ def oracle_census():
                 "0x%s" % m.group(1).upper())
     mp = os.path.join(ORACLE_DIR, "machine.py")
     if os.path.isfile(mp):
-        msrc = open(mp, encoding="utf-8", errors="replace").read()
+        msrc = read_source(mp, encoding="utf-8", errors="replace")
         for m in re.finditer(r"dp\.attach\((0x[0-9A-Fa-f]+),\s*(0x[0-9A-Fa-f]+),\s*self\.(\w+)", msrc):
             out["dp_children"].append(
                 {"lo": m.group(1).upper(), "hi": m.group(2).upper(),

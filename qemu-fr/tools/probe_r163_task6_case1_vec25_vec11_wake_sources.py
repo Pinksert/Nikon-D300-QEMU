@@ -215,7 +215,7 @@ def static_checks(rep, out):
     out["s5_80_branch_handlers"] = {"slot_3F0E4": "0xA9616", "slot_3F020": "0xA963A"}
 
     # S6: default A-side IRQ vectors have no 0x11/0x25
-    bridge_src = (REPO / "qemu-fr/tools/d300_ab_bridge.py").read_text(errors="replace")
+    bridge_src = read_source((REPO / "qemu-fr/tools/d300_ab_bridge.py"), errors="replace")
     c_src = read_source((REPO / "qemu-fr/hw/fr/nikon_d300.c"), errors="replace")
     defaults = {
         "tick": 'D300_TIMER_VEC="0x2B"' in bridge_src,

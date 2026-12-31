@@ -196,7 +196,7 @@ def static_checks(rep, out):
         return int.from_bytes(data[a - BASE:a + 4 - BASE], "big")
     es = [word(TBL_BASE + IDX_ES * 12 + 4 * k) for k in range(3)]
     ss = [word(TBL_BASE + IDX_SS * 12 + 4 * k) for k in range(3)]
-    bridge = (REPO / "qemu-fr" / "tools" / "d300_ab_bridge.py").read_text(encoding="utf-8")
+    bridge = read_source((REPO / "qemu-fr" / "tools" / "d300_ab_bridge.py"), encoding="utf-8")
     csrc = read_source((REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c"), encoding="utf-8")
 
     out["static"] = {"sta_sites": [hex(x) for x in sites], "refs": refs,

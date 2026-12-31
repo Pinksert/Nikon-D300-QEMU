@@ -29,6 +29,7 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 from d300_ab_bridge import SpiDuplexBridge  # noqa: E402
+from fr_src_view import read_source  # Round 265 split-module source view
 
 QEMU = os.environ.get("QEMU", shutil.which("qemu-system-fr")
                       or str(Path.home() / "qemu" / "build-fr" / "qemu-system-fr"))
@@ -66,7 +67,7 @@ class Reporter:
 
 def static_checks(rep):
     ct = open(CTR5C, encoding="utf-8").read()
-    br = open(BRIDGE, encoding="utf-8").read()
+    br = read_source(BRIDGE, encoding="utf-8")
     env = open(ENV_MD, encoding="utf-8").read()
     rep.check("静态:ctr5c 含 tx_irq_spi_gate 字段 / tx_bytes_sent 计数 / env 解析",
               "bool tx_irq_spi_gate;" in ct and "uint32_t tx_bytes_sent;" in ct

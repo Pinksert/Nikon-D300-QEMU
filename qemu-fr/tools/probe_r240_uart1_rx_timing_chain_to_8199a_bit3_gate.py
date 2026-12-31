@@ -178,7 +178,7 @@ def main():
     idx, order = p209._decode()
     svcs = p219._svc_call_settings(idx, order)
     svc_map = {pc: v for pc, v in svcs}
-    bridge_src = BRIDGE_PY.read_text(encoding="utf-8", errors="replace")
+    bridge_src = read_source(BRIDGE_PY, encoding="utf-8", errors="replace")
     insns_src = INSNS_C.read_text(encoding="utf-8", errors="replace")
 
     # S1: 0x8C712 r4-dependent doorbell protocol

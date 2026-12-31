@@ -66,6 +66,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "emu"))
 sys.path.insert(0, str(REPO / "qemu-fr" / "tools"))
+from fr_src_view import read_source  # Round 265 split-module source view
 
 import fr_dis  # noqa: E402
 import probe_r209_b1_bit6_external_latch_audit as p209  # noqa: E402
@@ -83,7 +84,7 @@ BASE = 0x80000
 B_BASE = 0x40000
 DATA = (REPO / "data" / "A3000111.bin").read_bytes()
 B_DATA = (REPO / "data" / "B3000111.bin").read_bytes()
-BRIDGE_SRC = (REPO / "qemu-fr" / "tools" / "d300_ab_bridge.py").read_text(encoding="utf-8")
+BRIDGE_SRC = read_source((REPO / "qemu-fr" / "tools" / "d300_ab_bridge.py"), encoding="utf-8")
 
 OUT_DIR = REPO / "results" / "analysis" / "artifacts" / "r244_task8_oneshot_restart_and_ipc_quiescence"
 OUT_JSON = OUT_DIR / "r244_task8_oneshot_restart_and_ipc_quiescence.json"

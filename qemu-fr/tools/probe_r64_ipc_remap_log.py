@@ -70,7 +70,7 @@ rep = Reporter()
 
 def static_checks():
     c = read_source(CSRC, encoding="utf-8")
-    b = open(BRIDGE, encoding="utf-8").read()
+    b = read_source(BRIDGE, encoding="utf-8")
     c_anchors = [
         "int ipc_resp_log;",
         "uint32_t ipc_resp_frames;",

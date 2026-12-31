@@ -24,6 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(REPO, "emu"))
+from fr_src_view import read_source  # Round 265 split-module source view
 
 from d300_ab_bridge import SpiDuplexBridge  # noqa: E402
 import probe_r129_step_state_machine as p129  # noqa: E402
@@ -121,7 +122,7 @@ def static_checks():
               by_pc[0xA6A52][0] == "cmp" and by_pc[0xA6A52][1].get("u4") == 3
               and by_pc[0xA6A54][0] == "bne" and by_pc[0xA6B04][0] == "cmp"
               and by_pc[0xA6B04][1].get("u4") == 4 and by_pc[0xA6B06][0] == "bne")
-    c = open(BRIDGE, encoding="utf-8").read()
+    c = read_source(BRIDGE, encoding="utf-8")
     rep.check("静态 S5：bridge 仅新增默认 None 的只读观测参数 a_debug/a_dfilter，"
               "默认 -d 仍为 self.a_debug or \"unimp\" 且无 dfilter 时不加参数",
               "a_debug=None, a_dfilter=None" in c

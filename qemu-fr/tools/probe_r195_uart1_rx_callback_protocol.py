@@ -110,7 +110,7 @@ def main():
     rep = Reporter()
     fw = FW.read_bytes()
     nikon = read_source(NIKON, encoding="utf-8")
-    bridge = BRIDGE.read_text(encoding="utf-8")
+    bridge = read_source(BRIDGE, encoding="utf-8")
     cb = [x.lower() for x in fr_dis.disasm_addr(fw, PC_CB, 0x8ED70, 0x80000)]
     setter = [x.lower() for x in fr_dis.disasm_addr(fw, 0x8ECCC, 0x8ED02, 0x80000)]
 

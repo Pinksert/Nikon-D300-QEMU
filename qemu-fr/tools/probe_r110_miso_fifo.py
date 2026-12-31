@@ -32,6 +32,7 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 from d300_ab_bridge import SpiDuplexBridge, SpiDuplexShiftRegister, spi_duplex_selftest  # noqa: E402
+from fr_src_view import read_source  # Round 265 split-module source view
 
 QEMU = os.environ.get("QEMU", shutil.which("qemu-system-fr")
                       or str(Path.home() / "qemu" / "build-fr" / "qemu-system-fr"))
@@ -68,7 +69,7 @@ class Reporter:
 
 
 def static_checks(rep):
-    br = open(BRIDGE, encoding="utf-8").read()
+    br = read_source(BRIDGE, encoding="utf-8")
     ct = open(CTR5C, encoding="utf-8").read()
     rep.check("静态:桥接器含 miso_fifo 开关 / deque 队列 / pop_miso 消费",
               "miso_fifo=False" in br and "self.miso_q = deque()" in br

@@ -329,7 +329,7 @@ def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     rep = Rep()
     src_c = read_source((REPO / "qemu-fr" / "hw" / "fr" / "nikon_d300.c"), encoding="utf-8")
-    bridge_py = (REPO / "qemu-fr" / "tools" / "d300_ab_bridge.py").read_text(encoding="utf-8")
+    bridge_py = read_source((REPO / "qemu-fr" / "tools" / "d300_ab_bridge.py"), encoding="utf-8")
 
     # ---------------- S1: INT0..INT7 vector table, ISR slot and EIRR0 W0 clear masks ----------------
     exp_tgts = [0x809BE, 0x809F0, 0x80A22, 0x80A54, 0x80A86, 0x80AB8, 0x80AEA, 0x80B1C]

@@ -95,7 +95,7 @@ def _one(label, pc, d582=True):
 
 def static_checks(rep, out):
     src = read_source(SRC, errors="replace")
-    bridge = BRIDGE_SRC.read_text(errors="replace")
+    bridge = read_source(BRIDGE_SRC, errors="replace")
 
     cb_start = src.index("static void d300_a_d582_timer_cb")
     cb_end = src.index("static void d300_a_d582_update", cb_start)

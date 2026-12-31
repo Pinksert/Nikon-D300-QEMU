@@ -309,7 +309,7 @@ def static_checks():
 
     # S3: QEMU 模型与桥接源码核验（仅读仓库内相对路径文件）
     nc = read_source(NIKON_C, encoding="utf-8")
-    brs = BRIDGE_PY.read_text(encoding="utf-8")
+    brs = read_source(BRIDGE_PY, encoding="utf-8")
     ic = INSNS_C.read_text(encoding="utf-8")
     body_fb = _c_func_body(nc, "static bool d300_a_uart_fbyte_rx_fire(")
     body_cb = _c_func_body(nc, "static void d300_a_uart_rx_cb(void *opaque)")

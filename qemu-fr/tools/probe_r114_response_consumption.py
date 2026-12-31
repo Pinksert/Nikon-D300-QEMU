@@ -32,6 +32,7 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 from d300_ab_bridge import SpiDuplexBridge  # noqa: E402
+from fr_src_view import read_source  # Round 265 split-module source view
 
 QEMU = os.environ.get("QEMU", shutil.which("qemu-system-fr")
                       or str(Path.home() / "qemu" / "build-fr" / "qemu-system-fr"))
@@ -93,7 +94,7 @@ def static_checks(rep):
               all(k in env for k in ("D300_A_UART3_FRAME=1", "D300_A_UART3_RXGATE=1",
                                      "D300_A_UART3_TX_ZERO_ACK=1")))
     rep.check("静态:桥接器支持 miso_fifo 与 b_tx_irq_spi_gate 两方案开关",
-              all(k in open(os.path.join(HERE, "d300_ab_bridge.py"), encoding="utf-8").read()
+              all(k in read_source(os.path.join(HERE, "d300_ab_bridge.py"), encoding="utf-8")
                   for k in ("miso_fifo=False", "b_tx_irq_spi_gate=False")))
 
 
