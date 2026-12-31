@@ -596,7 +596,8 @@ class SpiDuplexBridge:
                  b_tx_irq_spi_gate=False,
                  a_uart1_late_pairs=0, a_uart1_late_start_s=40.0,
                  a_uart1_late_period_s=2.0, a_debug=None, a_dfilter=None,
-                 a_uart1_late_burst=1, a_uart1_custom_script=None):
+                 a_uart1_late_burst=1, a_uart1_custom_script=None,
+                 a_uart1_preload_pause=False):
         self.qemu = qemu
         self.fwa = fwa
         self.fwb = fwb
@@ -644,6 +645,9 @@ class SpiDuplexBridge:
         # 默认 None 时完全走原有 7 对早期字节 + 晚期对字节分支，逐字节零改动；非 None 时只向 UART1
         # 外部 socket 按脚本时序写外部串口字节（绝不写 RAM、不注 IRQ/flag），用于发送带真实校验和的外部协议帧。
         self.a_uart1_custom_script = a_uart1_custom_script
+        # Round 260 可选：配合 a_uart1_custom_script 在启动 A 时加 -S 暂停 CPU，待脚本首帧（offset<=0）
+        # 真正写入 UART1 socket 后再经 HMP `cont` 放行，消除宿主调度导致的外部字节到达竞态；默认 False 零改动。
+        self.a_uart1_preload_pause = bool(a_uart1_preload_pause)
         # Round 168 只读观测（默认 None = 原 -d unimp 零改动）：允许探针增强 A
         # 侧日志项/地址过滤（例如 -d unimp,exec + -dfilter 取函数内 TB 序列）。
         self.a_debug = a_debug
@@ -659,6 +663,7 @@ class SpiDuplexBridge:
         stop = threading.Event()
         a_sent_00 = threading.Event()
         b_tx_ev = threading.Event()
+        u1_preloaded = threading.Event()
         lock = threading.Lock()
         conn_a, conn_b = [None], [None]
         sr = SpiDuplexShiftRegister(cmd_b=0x01, miso_fifo=self.miso_fifo)
@@ -686,6 +691,8 @@ class SpiDuplexBridge:
                             break
                         try:
                             c.sendall(bytes(payload))
+                            if offset_s <= 0.0:
+                                u1_preloaded.set()
                         except OSError:
                             break
                     while not stop.is_set():
@@ -894,17 +901,44 @@ class SpiDuplexBridge:
         if self.watch_b:
             env_b.update(self.watch_b)
 
+        mon_preload = os.path.join(td, "preload_mon.sock")
+        a_pause_args = (["-S", "-monitor", f"unix:{mon_preload},server,nowait"]
+                        if self.a_uart1_preload_pause else [])
         pa = subprocess.Popen(
             [self.qemu, "-M", "d300-a", "-bios", self.fwa, "-display", "none", "-serial", "none",
              "-D", la, "-d", self.a_debug or "unimp"] + (
                  ["-dfilter", self.a_dfilter] if self.a_dfilter else []) + [
              "-global", f"fr-cpu.reglog-on-pc={self.reg_pc}",
-             "-global", "fr-cpu.reglog-max=16"] + self.a_globals,
+             "-global", "fr-cpu.reglog-max=16"] + self.a_globals + a_pause_args,
             env=env_a, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL)
         pb = None
         err = None
         try:
+            if self.a_uart1_preload_pause:
+                if not u1_preloaded.wait(timeout=8.0):
+                    raise RuntimeError("a_uart1_preload_pause: timeout waiting for UART1 first payload")
+                deadline = time.time() + 5.0
+                while True:
+                    try:
+                        ms = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+                        ms.settimeout(2.0)
+                        ms.connect(mon_preload)
+                        buf = b""
+                        end = time.time() + 2.0
+                        while b"(qemu)" not in buf and time.time() < end:
+                            buf += ms.recv(4096)
+                        ms.sendall(b"cont\n")
+                        buf = b""
+                        end = time.time() + 2.0
+                        while b"(qemu)" not in buf and time.time() < end:
+                            buf += ms.recv(4096)
+                        ms.close()
+                        break
+                    except OSError:
+                        if time.time() >= deadline:
+                            raise
+                        time.sleep(0.01)
             time.sleep(self.runtime_a)
             pb = subprocess.Popen(
                 [self.qemu, "-M", "d300-b", "-bios", self.fwb, "-display", "none", "-serial", "none",

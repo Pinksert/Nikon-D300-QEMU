@@ -1,0 +1,887 @@
+{
+  "round": 260,
+  "probe": "probe_r260_task1_post_wait_chain_task6_mode4_dispatch.py",
+  "pass": 16,
+  "fail": 0,
+  "total": 16,
+  "checks": [
+    {
+      "name": "静态 S1：0x81BF4 在 sta_tsk(6,3) 后依次发起两次 wai_flg（0x81C8E 参数 r5=4/r6=0x2000/r7=2/r12=0xD2，0x81C9C 参数 r5=9/r6=0x1B/r7=2/r12=0xD2），第二次返回点 0x81C9E 后经 0x81CA4 对 [0x3F0EC] 置 bit7(0x80)，并调 0x81BDE/0x8C658/0x8C8F4、读栈返回到 0x81D28 分支",
+      "ok": true,
+      "detail": {
+        "sta6_3_args": [
+          6,
+          3,
+          233
+        ],
+        "wait1_args": [
+          4,
+          8192,
+          2,
+          210
+        ],
+        "wait2_args": [
+          9,
+          27,
+          2,
+          210
+        ],
+        "wait2_return": "ldi:20   #0x3F0EC, r0",
+        "set_bit7": "borh     #0x8, r0",
+        "call_81bde": true,
+        "calls": [
+          575064,
+          575732
+        ],
+        "stack_ret": "ld       #-8, r0",
+        "branch_a": true,
+        "branch_b": true
+      }
+    },
+    {
+      "name": "静态 S2：0x81CB8 分支深路径 0x81D14 调用 0x81D62、0x81D1E 调用 0x81DD6，并汇合到 0x81D28 的 leave/ld dr1/ldm1/ret 返回序列（确认后段返回值经两条子函数处理而非直接退出）",
+      "ok": true,
+      "detail": {
+        "call_81d62": true,
+        "call_81dd6": true,
+        "epilogue": [
+          "leave",
+          "ld       dr1",
+          "ldm1     {r8,r9}",
+          "ret"
+        ],
+        "d62_entry": "st       r8",
+        "dd6_entry": "ldi:20   #0x3F7B0, r5"
+      }
+    },
+    {
+      "name": "静态 S3：Task 1 在 0x81388 调用 0x81B2A，返回后以 r8 比较 2 循环回 0x81388、比较 1 分支到 0x81398，否则经 0x81396 跳到 0x813BC 调用 0x820DE（本轮实测走该路径）",
+      "ok": true,
+      "detail": {
+        "call_b2a": true,
+        "ret_cmp2": "cmp      #0x2, r8",
+        "beq_loop": true,
+        "ret_cmp1": "cmp      #0x1, r8",
+        "bne_813bc": true,
+        "ldi_820de": "ldi:20   #0x820DE, r12",
+        "call_r12": "call     r12"
+      }
+    },
+    {
+      "name": "静态 S4：0x820DE 于 0x8211C 执行 sta_tsk(6,4)，随后三段等待 0x82130(flag4,0x2000,mode2)/0x82140(flag9,0x80,mode2)/0x8216A(flag3,0x2000,mode2)；Task 6 mode3 与 mode4 分别于 0xA6AFC/0xA6BBE 以 set_flg(4,0x2000) 应答（r12=0xD0）",
+      "ok": true,
+      "detail": {
+        "sta6_4_args": [
+          6,
+          4,
+          233
+        ],
+        "wait_a": [
+          4,
+          8192,
+          2,
+          210
+        ],
+        "wait_b": [
+          9,
+          128,
+          2,
+          210
+        ],
+        "wait_c": [
+          3,
+          8192,
+          2,
+          210
+        ],
+        "t6_mode3_args": [
+          4,
+          8192,
+          208
+        ],
+        "t6_mode4_args": [
+          4,
+          8192,
+          208
+        ]
+      }
+    },
+    {
+      "name": "静态 S5：位图 bit14 的独立生产者 0x888A2（0x8889E 装 0x3F8C7、0x888A2 borh #0x4）上游 0x887A8 仅由 0x88192 调用，不在 Task 1 本轮 0x820DE 路径上（边界锚点）",
+      "ok": true,
+      "detail": {
+        "ldi_3f8c7": "ldi:20   #0x3F8C7, r0",
+        "borh_bit14": "borh     #0x4, r0",
+        "upstream_callers_887a8": [
+          "0x88192"
+        ],
+        "task1_calls_820de": []
+      }
+    },
+    {
+      "name": "纯函数 P1：mode=2 OR-wait 判定 wait_flg_or_returns(flag_word,pattern) 对 4 种 pattern×0..255 共 1024 组与独立逐位枚举参考 0 失配，正例/反例均非空，且 0x2000/0x001B 边界样例全部正确",
+      "ok": true,
+      "detail": {
+        "mismatches": 0,
+        "true_n": 368,
+        "false_n": 656,
+        "explicit_ok": true
+      }
+    },
+    {
+      "name": "纯函数 P2：task1_post_81b2a(r8) 在 0..255 全域与独立参考 0 失配，三类结果均非空（r8=2 循环回 0x81388、r8=1 分支 0x81398、其余 254 个值走 0x813BC 调 0x820DE）",
+      "ok": true,
+      "detail": {
+        "mismatches": 0,
+        "classes": {
+          "call_820DE": 254,
+          "branch_81398": 1,
+          "loop_81388": 1
+        }
+      }
+    },
+    {
+      "name": "纯函数 P3：simulate_task1_post_chain 与独立真值表参考在 8 个显式正反场景与 3×4×4=48 组小域穷举上 0 失配；flags4=0 或 flags9 无 0x1B 交集或 r8=1/2 均使链在到达 0x820DE 之前改道，证明场景断言非恒真",
+      "ok": true,
+      "detail": {
+        "scenarios": 8,
+        "bad": [],
+        "domain_mismatch": 0
+      }
+    },
+    {
+      "name": "动态 D1：post_all8 2 组（外部 UART1 socket 首帧 14B 全 0x08+末 0x98 合法校验帧经 preload pause 于 CPU 放行前送达，后续每 2 ms 一帧流）每组 0x81C7C→0x81C90→0x81C9E 各命中恰好 1 次且步数严格递增，同时 stw [0x3F0EC] 观测到 0x80（bit7=1），证明 Task 1 越过 sta_tsk(6,3) 后的两次等待均返回并写 [0x3F0EC] bit7",
+      "ok": true,
+      "detail": {
+        "post_all8_r0": {
+          "c": {
+            "0x81c7c": 1,
+            "0x81c90": 1,
+            "0x81c9e": 1
+          },
+          "first": {
+            "0x81c7c": 267475184,
+            "0x81c90": 267486672,
+            "0x81c9e": 727425927
+          },
+          "stw": [
+            0,
+            128
+          ]
+        },
+        "post_all8_r1": {
+          "c": {
+            "0x81c7c": 1,
+            "0x81c90": 1,
+            "0x81c9e": 1
+          },
+          "first": {
+            "0x81c7c": 270381122,
+            "0x81c90": 270393217,
+            "0x81c9e": 750122160
+          },
+          "stw": [
+            0,
+            128
+          ]
+        }
+      }
+    },
+    {
+      "name": "动态 D2：deep_all8 2 组每组在 0x81D28 返回前均执行 0x81D62（1 次）与 0x81DD6（1 次）并最终命中 0x81D28（1 次），证明 0x81CB8 之后的深路径真实运行且返回，不是首条分支短路",
+      "ok": true,
+      "detail": {
+        "deep_all8_r0": {
+          "c": {
+            "0x81d62": 1,
+            "0x81dd6": 1,
+            "0x81d28": 1
+          },
+          "first": {
+            "0x81d62": 726634949,
+            "0x81dd6": 726634967,
+            "0x81d28": 726634987
+          }
+        },
+        "deep_all8_r1": {
+          "c": {
+            "0x81d62": 1,
+            "0x81dd6": 1,
+            "0x81d28": 1
+          },
+          "first": {
+            "0x81d62": 771367236,
+            "0x81dd6": 771367254,
+            "0x81d28": 771367274
+          }
+        }
+      }
+    },
+    {
+      "name": "动态 D3：t1loop_all8 2 组每组 0x8138A（0x81B2A 返回）→0x813BC（调 0x820DE）→0x8211C（sta_tsk(6,4)）各恰好 1 次且步数有序，证明 Task 1 返回后沿 r8≠1 路径进入 0x820DE 并发出 Task 6 mode 4 启动",
+      "ok": true,
+      "detail": {
+        "t1loop_all8_r0": {
+          "c": {
+            "0x8138a": 1,
+            "0x813bc": 1,
+            "0x8211c": 1
+          },
+          "first": {
+            "0x8138a": 783306565,
+            "0x813bc": 783306576,
+            "0x8211c": 783306892
+          }
+        },
+        "t1loop_all8_r1": {
+          "c": {
+            "0x8138a": 1,
+            "0x813bc": 1,
+            "0x8211c": 1
+          },
+          "first": {
+            "0x8138a": 757685278,
+            "0x813bc": 757685289,
+            "0x8211c": 757685605
+          }
+        }
+      }
+    },
+    {
+      "name": "动态 D4：t6both_all8 2 组每组 0xA6AFC（Task 6 mode3 set_flg(4,0x2000)）与 0xA6BBE（Task 6 mode4 set_flg(4,0x2000)）及 0x8216A（0x820DE 第三段等待返回）各恰好 1 次，证明两次等待返回均对应真实 Task 6 mode3/mode4 应答而非超时，且 0x820DE 后续等待链继续推进",
+      "ok": true,
+      "detail": {
+        "t6both_all8_r0": {
+          "c": {
+            "0xa6afc": 1,
+            "0xa6bbe": 1,
+            "0x8216a": 1
+          },
+          "first": {
+            "0xa6afc": 268134239,
+            "0xa6bbe": 8717459982,
+            "0x8216a": 8717468239
+          }
+        },
+        "t6both_all8_r1": {
+          "c": {
+            "0xa6afc": 1,
+            "0xa6bbe": 1,
+            "0x8216a": 1
+          },
+          "first": {
+            "0xa6afc": 283531027,
+            "0xa6bbe": 8775667094,
+            "0x8216a": 8775668284
+          }
+        }
+      }
+    },
+    {
+      "name": "动态 D5：诚实边界——bound_all8 2 组中独立 bit14 生产者 0x888A2、cmd 0x0E 处理 0x9EBE0 与 Task 2 入口 0x89632 命中仍严格全 0；即使 Task 1 已推进到 sta_tsk(6,4) 并跑完三段等待，也未自动进入 0x888A2/bit14 或命令会话环，P1 仍 OPEN",
+      "ok": true,
+      "detail": {
+        "bound_all8_r0": {
+          "c": {
+            "0x888a2": 0,
+            "0x9ebe0": 0,
+            "0x89632": 0
+          },
+          "b": 231
+        },
+        "bound_all8_r1": {
+          "c": {
+            "0x888a2": 0,
+            "0x9ebe0": 0,
+            "0x89632": 0
+          },
+          "b": 233
+        }
+      }
+    },
+    {
+      "name": "动态 D6：单变量负对照 neg_all0 2 组（与 post_all8 同样的 preload 首帧/2 ms 帧周期/14B 帧长/加和恒合法，仅载荷 0x08 改为 0x00 使 bit3 全 0）中 0x81C7C/0x81C90/0x81C9E 严格全 0，而 rx80>0 且 b_count>100；与 post_all8 全 1 对照，证明推进由外部帧 bit3 内容因果驱动而非流量/时序偶然",
+      "ok": true,
+      "detail": {
+        "neg_all0_r0": {
+          "c": {
+            "0x81c7c": 0,
+            "0x81c90": 0,
+            "0x81c9e": 0
+          },
+          "rx80": 692,
+          "cap": 84000,
+          "b": 229
+        },
+        "neg_all0_r1": {
+          "c": {
+            "0x81c7c": 0,
+            "0x81c90": 0,
+            "0x81c9e": 0
+          },
+          "rx80": 794,
+          "cap": 84000,
+          "b": 418
+        }
+      }
+    },
+    {
+      "name": "动态 D7：全部 12 组外部 UART1 帧脚本运行（post/deep/t1loop/t6both/bound all8 与 neg_all0）均满足 phase=spi、error=null、b_count>100，且 QEMU UART1 实收字节 rx80 严格满足 0 < rx80 <= 脚本实际发送总字节数（按每个 payload 真实长度求和），证明外部字节物理守恒、无 RAM/内部假字节注入",
+      "ok": true,
+      "detail": {
+        "post_all8_r0": {
+          "rx80": 4370,
+          "cap": 84000,
+          "b": 234
+        },
+        "post_all8_r1": {
+          "rx80": 4404,
+          "cap": 84000,
+          "b": 233
+        },
+        "deep_all8_r0": {
+          "rx80": 4008,
+          "cap": 84000,
+          "b": 231
+        },
+        "deep_all8_r1": {
+          "rx80": 4146,
+          "cap": 84000,
+          "b": 229
+        },
+        "t1loop_all8_r0": {
+          "rx80": 4053,
+          "cap": 84000,
+          "b": 229
+        },
+        "t1loop_all8_r1": {
+          "rx80": 4002,
+          "cap": 84000,
+          "b": 231
+        },
+        "t6both_all8_r0": {
+          "rx80": 4366,
+          "cap": 84000,
+          "b": 232
+        },
+        "t6both_all8_r1": {
+          "rx80": 4395,
+          "cap": 84000,
+          "b": 231
+        },
+        "bound_all8_r0": {
+          "rx80": 4100,
+          "cap": 84000,
+          "b": 231
+        },
+        "bound_all8_r1": {
+          "rx80": 4258,
+          "cap": 84000,
+          "b": 233
+        },
+        "neg_all0_r0": {
+          "rx80": 692,
+          "cap": 84000,
+          "b": 229
+        },
+        "neg_all0_r1": {
+          "rx80": 794,
+          "cap": 84000,
+          "b": 418
+        }
+      }
+    },
+    {
+      "name": "动态 D8：四个正例组（post/deep/t1loop/t6both all8）各 2 个重复共 8 组运行全部 2/2 命中本组三个采样 PC，证明 preload pause 首帧 + 2 ms 帧周期方案在串行 15s 运行下对 post-sta_tsk(6,3) 等待链与 mode4 推进具有可重复性",
+      "ok": true,
+      "detail": {
+        "post_all8": {
+          "post_all8_r0": {
+            "0x81c7c": 1,
+            "0x81c90": 1,
+            "0x81c9e": 1
+          },
+          "post_all8_r1": {
+            "0x81c7c": 1,
+            "0x81c90": 1,
+            "0x81c9e": 1
+          }
+        },
+        "deep_all8": {
+          "deep_all8_r0": {
+            "0x81d62": 1,
+            "0x81dd6": 1,
+            "0x81d28": 1
+          },
+          "deep_all8_r1": {
+            "0x81d62": 1,
+            "0x81dd6": 1,
+            "0x81d28": 1
+          }
+        },
+        "t1loop_all8": {
+          "t1loop_all8_r0": {
+            "0x8138a": 1,
+            "0x813bc": 1,
+            "0x8211c": 1
+          },
+          "t1loop_all8_r1": {
+            "0x8138a": 1,
+            "0x813bc": 1,
+            "0x8211c": 1
+          }
+        },
+        "t6both_all8": {
+          "t6both_all8_r0": {
+            "0xa6afc": 1,
+            "0xa6bbe": 1,
+            "0x8216a": 1
+          },
+          "t6both_all8_r1": {
+            "0xa6afc": 1,
+            "0xa6bbe": 1,
+            "0x8216a": 1
+          }
+        }
+      }
+    }
+  ],
+  "static": {
+    "s1": {
+      "sta6_3_args": [
+        6,
+        3,
+        233
+      ],
+      "wait1_args": [
+        4,
+        8192,
+        2,
+        210
+      ],
+      "wait2_args": [
+        9,
+        27,
+        2,
+        210
+      ],
+      "wait2_return": "ldi:20   #0x3F0EC, r0",
+      "set_bit7": "borh     #0x8, r0",
+      "call_81bde": true,
+      "calls": [
+        575064,
+        575732
+      ],
+      "stack_ret": "ld       #-8, r0",
+      "branch_a": true,
+      "branch_b": true
+    },
+    "s2": {
+      "call_81d62": true,
+      "call_81dd6": true,
+      "epilogue": [
+        "leave",
+        "ld       dr1",
+        "ldm1     {r8,r9}",
+        "ret"
+      ],
+      "d62_entry": "st       r8",
+      "dd6_entry": "ldi:20   #0x3F7B0, r5"
+    },
+    "s3": {
+      "call_b2a": true,
+      "ret_cmp2": "cmp      #0x2, r8",
+      "beq_loop": true,
+      "ret_cmp1": "cmp      #0x1, r8",
+      "bne_813bc": true,
+      "ldi_820de": "ldi:20   #0x820DE, r12",
+      "call_r12": "call     r12"
+    },
+    "s4": {
+      "sta6_4_args": [
+        6,
+        4,
+        233
+      ],
+      "wait_a": [
+        4,
+        8192,
+        2,
+        210
+      ],
+      "wait_b": [
+        9,
+        128,
+        2,
+        210
+      ],
+      "wait_c": [
+        3,
+        8192,
+        2,
+        210
+      ],
+      "t6_mode3_args": [
+        4,
+        8192,
+        208
+      ],
+      "t6_mode4_args": [
+        4,
+        8192,
+        208
+      ]
+    },
+    "s5": {
+      "ldi_3f8c7": "ldi:20   #0x3F8C7, r0",
+      "borh_bit14": "borh     #0x4, r0",
+      "upstream_callers_887a8": [
+        "0x88192"
+      ],
+      "task1_calls_820de": []
+    },
+    "p1": {
+      "mismatches": 0,
+      "true_n": 368,
+      "false_n": 656,
+      "explicit_ok": true
+    },
+    "p2": {
+      "mismatches": 0,
+      "classes": {
+        "call_820DE": 254,
+        "branch_81398": 1,
+        "loop_81388": 1
+      }
+    },
+    "p3": {
+      "scenarios": 8,
+      "bad": [],
+      "domain_mismatch": 0
+    }
+  },
+  "dynamic": {
+    "runs": {
+      "post_all8_r0": {
+        "label": "post_all8_r0",
+        "group": "post_all8",
+        "mode": "all8",
+        "phase": "spi",
+        "error": null,
+        "b_count": 234,
+        "amax": 30495348620,
+        "rx80": 4370,
+        "script_total_bytes": 84000,
+        "counts": {
+          "0x81c7c": 1,
+          "0x81c90": 1,
+          "0x81c9e": 1
+        },
+        "first_steps": {
+          "0x81c7c": 267475184,
+          "0x81c90": 267486672,
+          "0x81c9e": 727425927
+        },
+        "last_ratios": {
+          "0x81c7c": 0.00877,
+          "0x81c90": 0.00877,
+          "0x81c9e": 0.02385
+        },
+        "stw_vals": [
+          0,
+          128
+        ]
+      },
+      "post_all8_r1": {
+        "label": "post_all8_r1",
+        "group": "post_all8",
+        "mode": "all8",
+        "phase": "spi",
+        "error": null,
+        "b_count": 233,
+        "amax": 30691347496,
+        "rx80": 4404,
+        "script_total_bytes": 84000,
+        "counts": {
+          "0x81c7c": 1,
+          "0x81c90": 1,
+          "0x81c9e": 1
+        },
+        "first_steps": {
+          "0x81c7c": 270381122,
+          "0x81c90": 270393217,
+          "0x81c9e": 750122160
+        },
+        "last_ratios": {
+          "0x81c7c": 0.00881,
+          "0x81c90": 0.00881,
+          "0x81c9e": 0.02444
+        },
+        "stw_vals": [
+          0,
+          128
+        ]
+      },
+      "deep_all8_r0": {
+        "label": "deep_all8_r0",
+        "group": "deep_all8",
+        "mode": "all8",
+        "phase": "spi",
+        "error": null,
+        "b_count": 231,
+        "amax": 30144491425,
+        "rx80": 4008,
+        "script_total_bytes": 84000,
+        "counts": {
+          "0x81d62": 1,
+          "0x81dd6": 1,
+          "0x81d28": 1
+        },
+        "first_steps": {
+          "0x81d62": 726634949,
+          "0x81dd6": 726634967,
+          "0x81d28": 726634987
+        },
+        "last_ratios": {
+          "0x81d62": 0.02411,
+          "0x81dd6": 0.02411,
+          "0x81d28": 0.02411
+        }
+      },
+      "deep_all8_r1": {
+        "label": "deep_all8_r1",
+        "group": "deep_all8",
+        "mode": "all8",
+        "phase": "spi",
+        "error": null,
+        "b_count": 229,
+        "amax": 31876208845,
+        "rx80": 4146,
+        "script_total_bytes": 84000,
+        "counts": {
+          "0x81d62": 1,
+          "0x81dd6": 1,
+          "0x81d28": 1
+        },
+        "first_steps": {
+          "0x81d62": 771367236,
+          "0x81dd6": 771367254,
+          "0x81d28": 771367274
+        },
+        "last_ratios": {
+          "0x81d62": 0.0242,
+          "0x81dd6": 0.0242,
+          "0x81d28": 0.0242
+        }
+      },
+      "t1loop_all8_r0": {
+        "label": "t1loop_all8_r0",
+        "group": "t1loop_all8",
+        "mode": "all8",
+        "phase": "spi",
+        "error": null,
+        "b_count": 229,
+        "amax": 31856044706,
+        "rx80": 4053,
+        "script_total_bytes": 84000,
+        "counts": {
+          "0x8138a": 1,
+          "0x813bc": 1,
+          "0x8211c": 1
+        },
+        "first_steps": {
+          "0x8138a": 783306565,
+          "0x813bc": 783306576,
+          "0x8211c": 783306892
+        },
+        "last_ratios": {
+          "0x8138a": 0.02459,
+          "0x813bc": 0.02459,
+          "0x8211c": 0.02459
+        }
+      },
+      "t1loop_all8_r1": {
+        "label": "t1loop_all8_r1",
+        "group": "t1loop_all8",
+        "mode": "all8",
+        "phase": "spi",
+        "error": null,
+        "b_count": 231,
+        "amax": 30770606878,
+        "rx80": 4002,
+        "script_total_bytes": 84000,
+        "counts": {
+          "0x8138a": 1,
+          "0x813bc": 1,
+          "0x8211c": 1
+        },
+        "first_steps": {
+          "0x8138a": 757685278,
+          "0x813bc": 757685289,
+          "0x8211c": 757685605
+        },
+        "last_ratios": {
+          "0x8138a": 0.02462,
+          "0x813bc": 0.02462,
+          "0x8211c": 0.02462
+        }
+      },
+      "t6both_all8_r0": {
+        "label": "t6both_all8_r0",
+        "group": "t6both_all8",
+        "mode": "all8",
+        "phase": "spi",
+        "error": null,
+        "b_count": 232,
+        "amax": 31253562094,
+        "rx80": 4366,
+        "script_total_bytes": 84000,
+        "counts": {
+          "0xa6afc": 1,
+          "0xa6bbe": 1,
+          "0x8216a": 1
+        },
+        "first_steps": {
+          "0xa6afc": 268134239,
+          "0xa6bbe": 8717459982,
+          "0x8216a": 8717468239
+        },
+        "last_ratios": {
+          "0xa6afc": 0.00858,
+          "0xa6bbe": 0.27893,
+          "0x8216a": 0.27893
+        }
+      },
+      "t6both_all8_r1": {
+        "label": "t6both_all8_r1",
+        "group": "t6both_all8",
+        "mode": "all8",
+        "phase": "spi",
+        "error": null,
+        "b_count": 231,
+        "amax": 31288625939,
+        "rx80": 4395,
+        "script_total_bytes": 84000,
+        "counts": {
+          "0xa6afc": 1,
+          "0xa6bbe": 1,
+          "0x8216a": 1
+        },
+        "first_steps": {
+          "0xa6afc": 283531027,
+          "0xa6bbe": 8775667094,
+          "0x8216a": 8775668284
+        },
+        "last_ratios": {
+          "0xa6afc": 0.00906,
+          "0xa6bbe": 0.28047,
+          "0x8216a": 0.28047
+        }
+      },
+      "bound_all8_r0": {
+        "label": "bound_all8_r0",
+        "group": "bound_all8",
+        "mode": "all8",
+        "phase": "spi",
+        "error": null,
+        "b_count": 231,
+        "amax": 31944922258,
+        "rx80": 4100,
+        "script_total_bytes": 84000,
+        "counts": {
+          "0x888a2": 0,
+          "0x9ebe0": 0,
+          "0x89632": 0
+        },
+        "first_steps": {
+          "0x888a2": null,
+          "0x9ebe0": null,
+          "0x89632": null
+        },
+        "last_ratios": {
+          "0x888a2": null,
+          "0x9ebe0": null,
+          "0x89632": null
+        }
+      },
+      "bound_all8_r1": {
+        "label": "bound_all8_r1",
+        "group": "bound_all8",
+        "mode": "all8",
+        "phase": "spi",
+        "error": null,
+        "b_count": 233,
+        "amax": 29497752575,
+        "rx80": 4258,
+        "script_total_bytes": 84000,
+        "counts": {
+          "0x888a2": 0,
+          "0x9ebe0": 0,
+          "0x89632": 0
+        },
+        "first_steps": {
+          "0x888a2": null,
+          "0x9ebe0": null,
+          "0x89632": null
+        },
+        "last_ratios": {
+          "0x888a2": null,
+          "0x9ebe0": null,
+          "0x89632": null
+        }
+      },
+      "neg_all0_r0": {
+        "label": "neg_all0_r0",
+        "group": "neg_all0",
+        "mode": "all0",
+        "phase": "spi",
+        "error": null,
+        "b_count": 229,
+        "amax": 31270328064,
+        "rx80": 692,
+        "script_total_bytes": 84000,
+        "counts": {
+          "0x81c7c": 0,
+          "0x81c90": 0,
+          "0x81c9e": 0
+        },
+        "first_steps": {
+          "0x81c7c": null,
+          "0x81c90": null,
+          "0x81c9e": null
+        },
+        "last_ratios": {
+          "0x81c7c": null,
+          "0x81c90": null,
+          "0x81c9e": null
+        }
+      },
+      "neg_all0_r1": {
+        "label": "neg_all0_r1",
+        "group": "neg_all0",
+        "mode": "all0",
+        "phase": "spi",
+        "error": null,
+        "b_count": 418,
+        "amax": 4501141612,
+        "rx80": 794,
+        "script_total_bytes": 84000,
+        "counts": {
+          "0x81c7c": 0,
+          "0x81c90": 0,
+          "0x81c9e": 0
+        },
+        "first_steps": {
+          "0x81c7c": null,
+          "0x81c90": null,
+          "0x81c9e": null
+        },
+        "last_ratios": {
+          "0x81c7c": null,
+          "0x81c90": null,
+          "0x81c9e": null
+        }
+      }
+    }
+  }
+}
