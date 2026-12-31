@@ -529,8 +529,6 @@ static uint64_t d300_extint_reg_read(void *opaque, hwaddr off, unsigned size)
 {
     D300ExtIntReg *r = opaque;
     D300ExtInt *s = r->s;
-    uint64_t v = 0;
-    unsigned i;
 
     if (size != 1u || off != 0u) {
         return 0;
@@ -551,10 +549,7 @@ static uint64_t d300_extint_reg_read(void *opaque, hwaddr off, unsigned size)
     default:
         break;
     }
-    for (i = 0; i < size; i++) {
-        v = 0;
-    }
-    return v;
+    return 0;
 }
 
 static void d300_extint_reg_write(void *opaque, hwaddr off, uint64_t val,
@@ -911,7 +906,7 @@ void d300_add_extint(MachineState *machine, CPUArchState *env)
         s->init_pins6 |= 0x04u;
         s->init_int_pins |= 0x04u;
         s->ext_pins6 |= 0x04u;
-        d300_extint_set_int_pins(s, (uint8_t)(s->int_pins | 0x04u));
+        s->int_pins |= 0x04u;
         qemu_log_mask(LOG_UNIMP,
                       "FR-EXTINT-HS: start enabled=1 idle_p62=1 idle_int2=1\n");
     }

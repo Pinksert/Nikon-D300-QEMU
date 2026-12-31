@@ -1690,7 +1690,8 @@ static int d300_a_uart_rx_count(D300AUart *u)
 /* Round 256：非 FIFO RIE RX 开启时同步 SSR.RDRF 为当前 RX 非空状态（不写其他位、不写 RAM）。 */
 static void d300_a_uart_rie_rx_refresh_rdrf(D300AUart *u)
 {
-    if (!u->rie_rx || u->reg_size < 16) {
+    if (!u->rie_rx || u->reg_size < 16 ||
+        d300_uart_fcr_rx_enabled(u->regs[0x0f], u->regs[0x0e])) {
         return;
     }
     u->regs[0] = d300_uart_rie_rx_ssr_rdrf(u->regs[0],
@@ -2757,12 +2758,13 @@ static uint64_t d300_a_uart_read(void *opaque, hwaddr off, unsigned size)
                         }
                     }
                 }
-                if (u->rie_rx && u->reg_size >= 16) {
+                if (u->rie_rx && u->reg_size >= 16 &&
+                    !d300_uart_fcr_rx_enabled(u->regs[0x0f], u->regs[0x0e])) {
                     u->regs[0] = d300_uart_rie_rx_ssr_rdrf(
                         u->regs[0], d300_a_uart_rx_count(u), 1);
                     u->rx_pending_irq = 0;
                 }
-                if (u->frii_timeline && a == u->dr_off) {
+                if (u->frii_timeline) {
                     d300_a_uart_frii_tl_on_rdr(u);
                 }
             } else {
