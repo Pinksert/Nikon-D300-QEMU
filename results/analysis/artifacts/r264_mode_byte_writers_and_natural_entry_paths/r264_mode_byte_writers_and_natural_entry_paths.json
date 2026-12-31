@@ -1,0 +1,498 @@
+{
+  "round": 264,
+  "known_issues": "§一.1 P1 (R263 next-step ①)",
+  "p1_status": "OPEN",
+  "scope": "pure read-only evidence; no C/H change; no RAM/IRQ/frame injection",
+  "static": {
+    "mode_immediates": {
+      "count": 9,
+      "ldi32_pcs": [
+        "0x17a614",
+        "0x17a6bc",
+        "0x17a868",
+        "0x17a91e",
+        "0x17ac80",
+        "0x17b84c",
+        "0x17b8a6",
+        "0x17b95e",
+        "0x17ba2a"
+      ],
+      "direct_stores": {
+        "0x17a61a": 0,
+        "0x17a6c2": 0,
+        "0x17b852": 1,
+        "0x17b8ac": 2,
+        "0x17b964": 3,
+        "0x17ba4c": 4
+      },
+      "getter_pc": "0x17a868",
+      "reader_load_pcs": [
+        "0x17a924",
+        "0x17ac86"
+      ],
+      "const_store_bytes_ok": true
+    },
+    "wildcards": [
+      {
+        "kind": 1,
+        "addr": "0x1cad74",
+        "literal": "B300????.BIN",
+        "ptr_ref": "0x17a634",
+        "ok": true
+      },
+      {
+        "kind": 2,
+        "addr": "0x1cad64",
+        "literal": "A300????.BIN",
+        "ptr_ref": "0x17a65c",
+        "ok": true
+      },
+      {
+        "kind": 3,
+        "addr": "0x1cad54",
+        "literal": "S???????.BIN",
+        "ptr_ref": "0x17a67e",
+        "ok": true
+      },
+      {
+        "kind": 4,
+        "addr": "0x1cad44",
+        "literal": "_WT4????.BIN",
+        "ptr_ref": "0x17a6dc",
+        "ok": true
+      }
+    ],
+    "entry_graph": {
+      "screen260": {
+        "entry": "0x274258",
+        "flags": "0xc0000000",
+        "init": "0x2484fa",
+        "step": "0x24854a"
+      },
+      "screen266": {
+        "entry": "0x2742a0",
+        "flags": "0xc0000000",
+        "init": "0x21c1d8",
+        "step": "0x21c224"
+      },
+      "zero1_refs": [
+        "0x21c1f6"
+      ],
+      "zero2_refs": [
+        "0x248506"
+      ],
+      "step266_relative_call": "0x21c2e8",
+      "sub_setters": [
+        {
+          "setter": "0x17b52e",
+          "setter_ref": "0x17a64e",
+          "call_pc": "0x17b584",
+          "writer": "0x17b71a",
+          "writer_4b_refs": 0,
+          "ok": true
+        },
+        {
+          "setter": "0x17b59e",
+          "setter_ref": "0x17a670",
+          "call_pc": "0x17b5f2",
+          "writer": "0x17b85e",
+          "writer_4b_refs": 0,
+          "ok": true
+        },
+        {
+          "setter": "0x17b60c",
+          "setter_ref": "0x17a692",
+          "call_pc": "0x17b660",
+          "writer": "0x17b8b8",
+          "writer_4b_refs": 0,
+          "ok": true
+        },
+        {
+          "setter": "0x17b67a",
+          "setter_ref": "0x17a6f6",
+          "call_pc": "0x17b6f2",
+          "writer": "0x17b970",
+          "writer_4b_refs": 0,
+          "ok": true
+        }
+      ]
+    },
+    "gate_anchors": {
+      "mode1": {
+        "eq": "0x00700000",
+        "ldi_pc": "0x17b53e",
+        "cmp_pc": "0x17b544"
+      },
+      "mode2": {
+        "eq": "0x00080002",
+        "ldi_pc": "0x17b5ae",
+        "cmp_pc": "0x17b5b2"
+      },
+      "mode3": {
+        "le": "0x00040000",
+        "ldi_pc": "0x17b61c",
+        "bls_pc": "0x17b622"
+      },
+      "mode4": {
+        "sys36b_eq": 2,
+        "sys3ee_eq": 0,
+        "field14_le": "0x01000000"
+      }
+    },
+    "zero2_precondition": {
+      "sys36b": "0x9f5a106b",
+      "sys3ee": "0x9f5a10ee",
+      "call_120f44_pc": "0x17a7b2",
+      "byte_84a2_pc": "0x17a7c2",
+      "ok": true
+    },
+    "boot_clear_loop": {
+      "pc": "0x40384",
+      "base": "0x9f58c470",
+      "span": "0x23368",
+      "last_offset": "0x23364",
+      "mode_offset": "0x13448",
+      "context_ptr_offset": "0x16ca8",
+      "covered": true,
+      "opcodes_ok": true
+    }
+  },
+  "pure": {
+    "direct_writers": {
+      "store_pc_to_value": {
+        "0x17a61a": 0,
+        "0x17a6c2": 0,
+        "0x17b852": 1,
+        "0x17b8ac": 2,
+        "0x17b964": 3,
+        "0x17ba4c": 4
+      },
+      "unknown_pc": null
+    },
+    "wildcard": {
+      "patterns": [
+        "B300????.BIN",
+        "A300????.BIN",
+        "S???????.BIN",
+        "_WT4????.BIN"
+      ],
+      "positive_pairs": [
+        [
+          "A300????.BIN",
+          "A3000111.BIN"
+        ],
+        [
+          "B300????.BIN",
+          "B3000111.BIN"
+        ],
+        [
+          "S???????.BIN",
+          "S1234567.BIN"
+        ],
+        [
+          "_WT4????.BIN",
+          "_WT40001.BIN"
+        ]
+      ],
+      "boundary": [
+        {
+          "pattern": "B300????.BIN",
+          "name": "C3000111.BIN",
+          "got": false
+        },
+        {
+          "pattern": "B300????.BIN",
+          "name": "B3000110.BIN",
+          "got": true
+        },
+        {
+          "pattern": "B300????.BIN",
+          "name": "B300111.BIN",
+          "got": false
+        },
+        {
+          "pattern": "B300????.BIN",
+          "name": "B30001111.BIN",
+          "got": false
+        },
+        {
+          "pattern": "S???????.BIN",
+          "name": "S1234567.BIN",
+          "got": true
+        },
+        {
+          "pattern": "S???????.BIN",
+          "name": "S123456.BIN",
+          "got": false
+        },
+        {
+          "pattern": "_WT4????.BIN",
+          "name": "?WT40001.BIN",
+          "got": false
+        },
+        {
+          "pattern": "_WT4????.BIN",
+          "name": "_WT40001.BIN",
+          "got": true
+        }
+      ]
+    },
+    "size_gate": {
+      "vectors": [
+        {
+          "kind": 1,
+          "field14": "0x6fffff",
+          "got": false
+        },
+        {
+          "kind": 1,
+          "field14": "0x700000",
+          "got": true
+        },
+        {
+          "kind": 1,
+          "field14": "0x700001",
+          "got": false
+        },
+        {
+          "kind": 2,
+          "field14": "0x80001",
+          "got": false
+        },
+        {
+          "kind": 2,
+          "field14": "0x80002",
+          "got": true
+        },
+        {
+          "kind": 2,
+          "field14": "0x80003",
+          "got": false
+        },
+        {
+          "kind": 3,
+          "field14": "0x0",
+          "got": true
+        },
+        {
+          "kind": 3,
+          "field14": "0x3ffff",
+          "got": true
+        },
+        {
+          "kind": 3,
+          "field14": "0x40000",
+          "got": true
+        },
+        {
+          "kind": 3,
+          "field14": "0x40001",
+          "got": false
+        },
+        {
+          "kind": 3,
+          "field14": "0xffffffff",
+          "got": false
+        }
+      ],
+      "overlap_count": 0,
+      "cmp_bls_boundary_mismatch": 0
+    },
+    "dispatch_route": {
+      "counts": {
+        "17AE82": 2,
+        "17AF0A": 1,
+        "none": 253
+      },
+      "boundaries": {
+        "0": null,
+        "1": "17AE82",
+        "2": "17AF0A",
+        "3": null,
+        "4": "17AE82",
+        "5": null,
+        "255": null
+      }
+    }
+  },
+  "dynamic": {
+    "boot_dump": {
+      "mode_addr": "0x9f59f8b8",
+      "mode_bytes_hex": "00000000",
+      "reglog_pcs": [
+        "0x40384"
+      ]
+    },
+    "natural_runs": {
+      "screen_init": {
+        "reglog_pcs": [
+          "0x40384"
+        ],
+        "reglog_line_count": 1,
+        "stw_rows": [
+          {
+            "pc": 263044,
+            "addr": 2673473720,
+            "size": 4,
+            "old": 0,
+            "new": 0,
+            "steps": 49235
+          }
+        ],
+        "target_pcs": [
+          "0x40384",
+          "0x21c1d8",
+          "0x2484fa"
+        ]
+      },
+      "zero_writers": {
+        "reglog_pcs": [
+          "0x40384"
+        ],
+        "reglog_line_count": 1,
+        "stw_rows": [
+          {
+            "pc": 263044,
+            "addr": 2673473720,
+            "size": 4,
+            "old": 0,
+            "new": 0,
+            "steps": 49235
+          }
+        ],
+        "target_pcs": [
+          "0x40384",
+          "0x17a61a",
+          "0x17a6c2"
+        ]
+      },
+      "mode12_writers": {
+        "reglog_pcs": [
+          "0x40384"
+        ],
+        "reglog_line_count": 1,
+        "stw_rows": [
+          {
+            "pc": 263044,
+            "addr": 2673473720,
+            "size": 4,
+            "old": 0,
+            "new": 0,
+            "steps": 49235
+          }
+        ],
+        "target_pcs": [
+          "0x40384",
+          "0x17b852",
+          "0x17b8ac"
+        ]
+      },
+      "mode34_writers": {
+        "reglog_pcs": [
+          "0x40384"
+        ],
+        "reglog_line_count": 1,
+        "stw_rows": [
+          {
+            "pc": 263044,
+            "addr": 2673473720,
+            "size": 4,
+            "old": 0,
+            "new": 0,
+            "steps": 49235
+          }
+        ],
+        "target_pcs": [
+          "0x40384",
+          "0x17b964",
+          "0x17ba4c"
+        ]
+      }
+    },
+    "stw_summary": {
+      "runs": 4,
+      "rows_total": 4,
+      "unique_steps": [
+        49235
+      ],
+      "all_boot_zero_rows": true
+    }
+  },
+  "checks": [
+    {
+      "name": "P1 direct-writer value model: 6 stores = {0,0,1,2,3,4}, unknown None",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "P2 wildcard model: 4 patterns exact positives + length/literal negatives",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "P3 size gate model: exclusivity + inclusive 0x40000 BLS boundary",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "P4 dispatch-route model: 256 modes => {1,4}->AE82, 2->AF0A, rest none",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "S1 static: 9 immediates = 6 stores(0/0/1/2/3/4) + getter + 2 readers",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "S2 static: B300/A300/S/_WT4 wildcard literals + single pointer refs",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "S3 static: screen 260/266 init are sole 4B entry refs; setters/writers chained",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "S4 static: setter gate opcodes/immediates match mode1/2/3 AND mode4 predicates",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "S5 static: zero2 readiness gate reads 0x9F5A106B==2 / 0x9F5A10EE==0",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "S6 static: boot zero-fill loop 0x40384 covers [0x9F59F8B8] (offset 0x13448)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "D1 QEMU boot: mode word reads 0; reglog boot PC 0x40384 positive control hits",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "D2 natural B 12s: screen 260/266 init 0 hits; boot PC positive control 1 hit",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "D3 natural B 12s: 6 direct writer PCs 0 hits; boot PC positive control 1 hit",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "D4 natural B 12s x4: mode word only boot write 0->0 at 0x40384 (steps equal)",
+      "ok": true,
+      "detail": null
+    }
+  ],
+  "summary": {
+    "pass": 14,
+    "fail": 0,
+    "ok": true
+  }
+}
