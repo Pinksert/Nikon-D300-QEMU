@@ -1,0 +1,999 @@
+{
+  "round": 268,
+  "title": "cmd 0x0D FS/CRC/producer end-to-end on real QEMU + FUNCE/pol_flg/FUNCE-oracle closures",
+  "pass": 24,
+  "fail": 0,
+  "total": 24,
+  "checks": [
+    {
+      "name": "S1 CIS 缓冲指针 desc+4=base+0x1000、消费者 0x1A1C16 与写入口 0x1A1CD8(entry+0x3E) 锚点",
+      "ok": true,
+      "detail": "desc+4 由 0x1A3602 ldi:20 #0x1000 加基址得到；写 0x843E 用 r13=0x3E"
+    },
+    {
+      "name": "S2 CIS tuple 分发码 0x21/0x1A/0x22 与 0x22 分支 (0x1A1CC0)、0x1A1DD4 比较常量核验",
+      "ok": true,
+      "detail": "0x22 命中跳 0x1A1CC0 -> 调 0x1A1DD4 -> 写 entry+0x3E"
+    },
+    {
+      "name": "S3 0x17AC50 mode 1 分支链 0x17A71A→0x17AE04(0x700000)→0x125A42→CRC==0 才调 0x17AE82→0x14E614 锚点",
+      "ok": true,
+      "detail": {
+        "jump_table": [
+          "0x17acaa",
+          "0x17ad06",
+          "0x17ad58",
+          "0x17ada0"
+        ],
+        "crc_pass_target": "0x17acec"
+      }
+    },
+    {
+      "name": "S4 FS 门 0x17AE04 对路径 0x9F59F90A 做 fs_open/读入 0x80000000/fs_close 并受 0x15DC3A/0x15DC7C 包裹",
+      "ok": true,
+      "detail": "0x17AE34 装入目的地址 0x80000000；0x17AE44 为 fs_read(0x14F59A)"
+    },
+    {
+      "name": "S5 生产者锚点：mode 1/4 的 0x17AEAA 置 D44E bit7(0x80)、mode 2 的 0x17AF2E 置 bit6(0x40)，均经 poster 0x12E6F8(r4=0xD)",
+      "ok": true,
+      "detail": "0x17AEB4 / 0x17AF38 延迟槽均为 ldi:8 #0xD, r4；0x17AF0A 尾部经 SVC 0xD2 等 flag3"
+    },
+    {
+      "name": "S6 任务表 tid1(0x150D1A 磁盘 I/O 线程)/tid7(TCB 0x68000244, prio 6)、flag 7 对象 0x68000918 与 0x15D21E 调用锚点",
+      "ok": true,
+      "detail": {
+        "t1": {
+          "tcb": 1744830780,
+          "prio": 14,
+          "entry": 1379610
+        },
+        "t7": {
+          "tcb": 1744831044,
+          "prio": 6,
+          "entry": 1528210
+        },
+        "flag7_obj": "0x68000918",
+        "17A60E_direct_calls": []
+      }
+    },
+    {
+      "name": "P1 CRC16/XMODEM 表(0x1B8C90)与 poly=0x1021 生成完全一致；三固件全长 CRC=0、正文翻转非 0（B111 翻转精确 0xE9B2）",
+      "ok": true,
+      "detail": {
+        "full": {
+          "B111": 0,
+          "B112": 0,
+          "A111": 0
+        },
+        "flipped": {
+          "B111": "0xe9b2",
+          "B112": "0xe9b2",
+          "A111": "0x7b61"
+        }
+      }
+    },
+    {
+      "name": "P2 FUNCE 值纯函数（data0==2 且 data1&4!=0 → 1；data1&4==0 → 0；data0!=2 属未定义 r5 返回路径）",
+      "ok": true,
+      "detail": 6
+    },
+    {
+      "name": "P3 通配符 0x17BA58 语义（'?' 仅匹配单字符，长度须相等；B300/A300 前缀互不混淆）",
+      "ok": true,
+      "detail": "6 个通配符正反例"
+    },
+    {
+      "name": "P4 0x17AE82 500ms 循环纯模型（while (now-t0) < 500）：步进 100/250/600 对应循环 5/2/1 次",
+      "ok": true,
+      "detail": {
+        "50": 10,
+        "100": 5,
+        "250": 2,
+        "600": 1
+      }
+    },
+    {
+      "name": "O1 0x1A1DD4 真实 ROM 真值表（24 组）：data0==2 时按 (data1&4)!=0 返回 1/0；data0!=2 时原样返回调用者 r5（寄存器怪癖实证）",
+      "ok": true,
+      "detail": "mismatches=[]"
+    },
+    {
+      "name": "O2 完整 CIS 遍历 0x1A1C16 真实 ROM：默认 CIS 不写 0x843E；模型 CIS22 与 SanDisk 02 0C 0F 经 0x1A1CD8 写 1；坏 02 00 写 0",
+      "ok": true,
+      "detail": {
+        "def": {
+          "final_843e": 0,
+          "w_vals": [],
+          "w_pcs": [],
+          "ok": true,
+          "steps": 1293
+        },
+        "pos": {
+          "final_843e": 1,
+          "w_vals": [
+            1
+          ],
+          "w_pcs": [
+            1711320
+          ],
+          "ok": true,
+          "steps": 1408
+        },
+        "san": {
+          "final_843e": 1,
+          "w_vals": [
+            1
+          ],
+          "w_pcs": [
+            1711320
+          ],
+          "ok": true,
+          "steps": 1418
+        },
+        "neg": {
+          "final_843e": 0,
+          "w_vals": [
+            0
+          ],
+          "w_pcs": [
+            1711320
+          ],
+          "ok": true,
+          "steps": 1409
+        }
+      }
+    },
+    {
+      "name": "O3 0x125A42 真实 ROM 循环在 6 组随机 1KB 缓冲上与纯 CRC16/XMODEM 逐位一致（返回余数在 r4）",
+      "ok": true,
+      "detail": "mismatches=0"
+    },
+    {
+      "name": "O4 0x17AE82 生产者 Oracle：先发 poster(r4=0x0D) 并把 D44E 置 0x80；无对端时循环 twai_flg 5 次（500ms）后干净返回 r4=0",
+      "ok": true,
+      "detail": {
+        "r4": 0,
+        "posters": [
+          [
+            1552050,
+            13
+          ]
+        ],
+        "twai_cnt": 5,
+        "steps": 157
+      }
+    },
+    {
+      "name": "O5 0x15D21E 门控 Oracle：u8[0x9F5AFB31]==0 才产生 set_flg(7,0x2)；!=0 时只发 set_flg(7,0x4)（解释 R266 pol_flg 门上游）",
+      "ok": true,
+      "detail": {
+        "fb31_0": [
+          [
+            7,
+            2
+          ]
+        ],
+        "fb31_1": [
+          [
+            7,
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "name": "D1 自然基线（CIS22 模型开但零入口触发，10s）：mode=0、D44E=0、0x17A60E/0x17AC50 全 0 命中（0x40384 正对照命中）",
+      "ok": true,
+      "detail": {
+        "settle": {
+          "tick": 820,
+          "fs": 3,
+          "d442": 224,
+          "b843e": 1
+        },
+        "reg_hits": {
+          "0x40384": 1
+        },
+        "mode": 0
+      }
+    },
+    {
+      "name": "D2 纯跳板（零 SVC/零 RAM 门注入）mode 1 正例：扫描写 mode=1 与路径→0x17AE04(0x700000)→CRC 余数 0→D44E=0x80、槽标志 0x80（flag 7 bit0x2 亦自然为 1）",
+      "ok": true,
+      "detail": {
+        "passive": {
+          "done_seen": true,
+          "reason": "tramp_done_seen",
+          "wall_s": 1.41
+        },
+        "mode": 1,
+        "path_hex": "413a5c42333030303131312e42494e",
+        "crc_r4": [
+          [
+            0,
+            2310574680
+          ]
+        ],
+        "cmd": 128,
+        "f7": "0x26"
+      }
+    },
+    {
+      "name": "D3 mode 1 生产者与 poster 因果链：0x17AE82 命中 1 次，真实指令 0x17AEAA 把 D44E 从 0 写为 0x80（stw 实证），随后 poster 0x12E6F8 以 r4=0x0D 调用",
+      "ok": true,
+      "detail": {
+        "stw_17aeaa": [
+          [
+            1552042,
+            2673398862,
+            1,
+            0,
+            128,
+            152361838352
+          ]
+        ],
+        "poster_cmd0d_hits": [
+          [
+            13,
+            2379792715
+          ]
+        ],
+        "poster_all_r4": [
+          "0x10",
+          "0x9",
+          "0x12",
+          "0x12",
+          "0x12",
+          "0x12",
+          "0x12",
+          "0x12",
+          "0xd"
+        ]
+      }
+    },
+    {
+      "name": "D4 mode 2 正例（A3000111.BIN）：扫描写 mode=2 与路径→0x17AE04(0x80002)→生产者 0x17AF0A→真实 0x17AF2E 写 D44E=0x40、poster 调用与槽标志 0x80（随后按设计停在 flag3 握手等待）",
+      "ok": true,
+      "detail": {
+        "mode": 2,
+        "path_hex": "413a5c41333030303131312e42494e",
+        "fs_arg": [
+          [
+            524290,
+            2043063178
+          ]
+        ],
+        "stw_17af2e": [
+          [
+            1552174,
+            2673398862,
+            1,
+            0,
+            64,
+            138790908167
+          ]
+        ],
+        "poster": [
+          [
+            13,
+            2050953112
+          ]
+        ]
+      }
+    },
+    {
+      "name": "D5 单变量负例（不设 D300_CF_CIS22，文件仍在卡上）：D442 bit5=0 导致 0x17A71A 预检失败 → mode=0、FS 门与生产者全 0",
+      "ok": true,
+      "detail": {
+        "d442": 192,
+        "843e": 0,
+        "precheck_r4": [
+          [
+            0,
+            2156960631
+          ]
+        ]
+      }
+    },
+    {
+      "name": "D6 单变量负例（CIS22 开、预检过，但 FAT32 卡上无 B300????.BIN）：通配符扫描不命中 setter → mode=0、无 cmd 0x0D",
+      "ok": true,
+      "detail": {
+        "d442": 224,
+        "setter_hits": 0,
+        "mode": 0
+      }
+    },
+    {
+      "name": "D7 单变量负例（文件名匹配但大小为 0x6FFFFF）：进 0x17B52E 但在 size 门被拒，0x17B71A(fs_open/签名) 0 命中，mode=0",
+      "ok": true,
+      "detail": {
+        "setter_hits": 1,
+        "sig_inner_hits": 0,
+        "mode": 0
+      }
+    },
+    {
+      "name": "D8 单变量负例（正文偏移 0x20000 翻转 1 bit）：mode=1 照写、0x17AE04 真读 7MB 到 staging（改动字节已落盘），但 CRC 余数=0xE9B2≠0 使生产者 0x17AE82 0 命中、D44E 保持 0",
+      "ok": true,
+      "detail": {
+        "crc_r4": [
+          [
+            59826,
+            2255002251
+          ]
+        ],
+        "mid_staged": "feff",
+        "mid_expect": "feff",
+        "prod_hits": 0
+      }
+    },
+    {
+      "name": "D9 mode 1 无对端边界：生产者 0x17AE82 执行后超时返回，0x14E614(SDRAM Flash 擦写例程跳转) 0 命中，0x17AC50 干净返回（P1 握手仍 OPEN）",
+      "ok": true,
+      "detail": {
+        "prod_hits": 1,
+        "flash_jump_hits": 0,
+        "done_seen": true
+      }
+    }
+  ],
+  "cleanup_notes": [],
+  "dynamic": {
+    "D1_natural_baseline": {
+      "tag": "d1_natural_baseline",
+      "settle": {
+        "tick": 820,
+        "fs": 3,
+        "d442": 224,
+        "b843e": 1
+      },
+      "hijack": {
+        "tries": 0,
+        "prev_state": 0
+      },
+      "passive": {
+        "done_seen": false,
+        "reason": "natural_window",
+        "wall_s": 10.0
+      },
+      "snap": {
+        "mode": 0,
+        "path_hex": "",
+        "ret_slots": [],
+        "done": 0,
+        "d442": 224,
+        "b84": 1,
+        "b843e": 1,
+        "b106b": 0,
+        "cmd_d44e": 0,
+        "d44b_e": "00000000",
+        "slot_flag": 0,
+        "f7_word": 1342177318,
+        "stage_head_ok": false,
+        "stage_tail_ok": false,
+        "stage_mid_actual_hex": "0000"
+      },
+      "reg_hits": {
+        "0x40384": 1
+      },
+      "reg_r4_steps": {
+        "0x40384": [
+          [
+            0,
+            108426
+          ]
+        ]
+      },
+      "stw_d44e": [],
+      "ticks_max": 5583,
+      "log_mb": 4.028,
+      "stderr_tail": "qemu-system-fr: terminating on signal 15 from pid 348 (python3)\n"
+    },
+    "D2_pos_fs_crc": {
+      "tag": "d2_pos_fs_crc",
+      "settle": {
+        "tick": 815,
+        "fs": 3,
+        "d442": 224,
+        "b843e": 1
+      },
+      "hijack": {
+        "tries": 1,
+        "prev_state": 1048580
+      },
+      "passive": {
+        "done_seen": true,
+        "reason": "tramp_done_seen",
+        "wall_s": 1.41
+      },
+      "snap": {
+        "mode": 1,
+        "path_hex": "413a5c42333030303131312e42494e",
+        "ret_slots": [
+          1,
+          10
+        ],
+        "done": 3735928559,
+        "d442": 224,
+        "b84": 1,
+        "b843e": 1,
+        "b106b": 0,
+        "cmd_d44e": 128,
+        "d44b_e": "00000080",
+        "slot_flag": 128,
+        "f7_word": 38,
+        "stage_head_ok": true,
+        "stage_tail_ok": true,
+        "stage_mid_actual_hex": "ffff"
+      },
+      "reg_hits": {
+        "0x17ace0": 1,
+        "0x17ae04": 1,
+        "0x9f7f0032": 1
+      },
+      "reg_r4_steps": {
+        "0x17ace0": [
+          [
+            0,
+            2310574680
+          ]
+        ],
+        "0x17ae04": [
+          [
+            7340032,
+            2200265547
+          ]
+        ],
+        "0x9f7f0032": [
+          [
+            10,
+            3637514886
+          ]
+        ]
+      },
+      "stw_d44e": [
+        [
+          1552042,
+          2673398862,
+          1,
+          0,
+          128,
+          150598010629
+        ]
+      ],
+      "ticks_max": 1474,
+      "log_mb": 1.161,
+      "stderr_tail": "qemu-system-fr: terminating on signal 15 from pid 348 (python3)\n"
+    },
+    "D3_pos_prod_poster": {
+      "tag": "d3_pos_prod_poster",
+      "settle": {
+        "tick": 819,
+        "fs": 3,
+        "d442": 224,
+        "b843e": 1
+      },
+      "hijack": {
+        "tries": 1,
+        "prev_state": 1048580
+      },
+      "passive": {
+        "done_seen": true,
+        "reason": "tramp_done_seen",
+        "wall_s": 1.409
+      },
+      "snap": {
+        "mode": 1,
+        "path_hex": "413a5c42333030303131312e42494e",
+        "ret_slots": [
+          1,
+          10
+        ],
+        "done": 3735928559,
+        "d442": 224,
+        "b84": 1,
+        "b843e": 1,
+        "b106b": 0,
+        "cmd_d44e": 128,
+        "d44b_e": "00000080",
+        "slot_flag": 128,
+        "f7_word": 38,
+        "stage_head_ok": true,
+        "stage_tail_ok": true,
+        "stage_mid_actual_hex": "ffff"
+      },
+      "reg_hits": {
+        "0x12e6f8": 9,
+        "0x17ae82": 1,
+        "0x9f7f0032": 1
+      },
+      "reg_r4_steps": {
+        "0x12e6f8": [
+          [
+            16,
+            1279224
+          ],
+          [
+            9,
+            1285352
+          ],
+          [
+            18,
+            82712986
+          ],
+          [
+            18,
+            203185751
+          ],
+          [
+            18,
+            203187155
+          ],
+          [
+            18,
+            203194925
+          ],
+          [
+            18,
+            2269486272
+          ],
+          [
+            18,
+            2269685970
+          ],
+          [
+            13,
+            2379792715
+          ]
+        ],
+        "0x17ae82": [
+          [
+            0,
+            2379792688
+          ]
+        ],
+        "0x9f7f0032": [
+          [
+            10,
+            3790888459
+          ]
+        ]
+      },
+      "stw_d44e": [
+        [
+          1552042,
+          2673398862,
+          1,
+          0,
+          128,
+          152361838352
+        ]
+      ],
+      "ticks_max": 1468,
+      "log_mb": 1.163,
+      "stderr_tail": "qemu-system-fr: terminating on signal 15 from pid 348 (python3)\n"
+    },
+    "D4_pos_mode2": {
+      "tag": "d4_pos_mode2",
+      "settle": {
+        "tick": 818,
+        "fs": 3,
+        "d442": 224,
+        "b843e": 1
+      },
+      "hijack": {
+        "tries": 1,
+        "prev_state": 1048580
+      },
+      "passive": {
+        "done_seen": false,
+        "reason": "post_stw_grace_done",
+        "wall_s": 2.817
+      },
+      "snap": {
+        "mode": 2,
+        "path_hex": "413a5c41333030303131312e42494e",
+        "ret_slots": [
+          1,
+          0
+        ],
+        "done": 0,
+        "d442": 224,
+        "b84": 1,
+        "b843e": 1,
+        "b106b": 0,
+        "cmd_d44e": 64,
+        "d44b_e": "00000040",
+        "slot_flag": 128,
+        "f7_word": 38,
+        "stage_head_ok": false,
+        "stage_tail_ok": false,
+        "stage_mid_actual_hex": "9bac"
+      },
+      "reg_hits": {
+        "0x12e6f8": 9,
+        "0x17ae04": 1,
+        "0x17af0a": 1
+      },
+      "reg_r4_steps": {
+        "0x12e6f8": [
+          [
+            16,
+            3483160
+          ],
+          [
+            9,
+            3489352
+          ],
+          [
+            18,
+            75202002
+          ],
+          [
+            18,
+            182662327
+          ],
+          [
+            18,
+            182663731
+          ],
+          [
+            18,
+            182671576
+          ],
+          [
+            18,
+            2043063291
+          ],
+          [
+            18,
+            2043087878
+          ],
+          [
+            13,
+            2050953112
+          ]
+        ],
+        "0x17ae04": [
+          [
+            524290,
+            2043063178
+          ]
+        ],
+        "0x17af0a": [
+          [
+            0,
+            2050953090
+          ]
+        ]
+      },
+      "stw_d44e": [
+        [
+          1552174,
+          2673398862,
+          1,
+          0,
+          64,
+          138790908167
+        ]
+      ],
+      "ticks_max": 2140,
+      "log_mb": 1.932,
+      "stderr_tail": "qemu-system-fr: terminating on signal 15 from pid 348 (python3)\n"
+    },
+    "D5_neg_nocis22": {
+      "tag": "d5_neg_nocis22",
+      "settle": {
+        "tick": 814,
+        "fs": 3,
+        "d442": 192,
+        "b843e": 0
+      },
+      "hijack": {
+        "tries": 1,
+        "prev_state": 1048580
+      },
+      "passive": {
+        "done_seen": true,
+        "reason": "tramp_done_seen",
+        "wall_s": 0.208
+      },
+      "snap": {
+        "mode": 0,
+        "path_hex": "",
+        "ret_slots": [
+          0,
+          10
+        ],
+        "done": 3735928559,
+        "d442": 192,
+        "b84": 1,
+        "b843e": 0,
+        "b106b": 0,
+        "cmd_d44e": 0,
+        "d44b_e": "00000000",
+        "slot_flag": 0,
+        "f7_word": 1342177318,
+        "stage_head_ok": false,
+        "stage_tail_ok": false,
+        "stage_mid_actual_hex": "0000"
+      },
+      "reg_hits": {
+        "0x17a61e": 1,
+        "0x9f7f0032": 1
+      },
+      "reg_r4_steps": {
+        "0x17a61e": [
+          [
+            0,
+            2156960631
+          ]
+        ],
+        "0x9f7f0032": [
+          [
+            10,
+            2156960968
+          ]
+        ]
+      },
+      "stw_d44e": [],
+      "ticks_max": 893,
+      "log_mb": 0.784,
+      "stderr_tail": "qemu-system-fr: terminating on signal 15 from pid 348 (python3)\n"
+    },
+    "D6_neg_emptycard": {
+      "tag": "d6_neg_emptycard",
+      "settle": {
+        "tick": 817,
+        "fs": 3,
+        "d442": 224,
+        "b843e": 1
+      },
+      "hijack": {
+        "tries": 1,
+        "prev_state": 1048580
+      },
+      "passive": {
+        "done_seen": true,
+        "reason": "tramp_done_seen",
+        "wall_s": 0.205
+      },
+      "snap": {
+        "mode": 0,
+        "path_hex": "",
+        "ret_slots": [
+          0,
+          10
+        ],
+        "done": 3735928559,
+        "d442": 224,
+        "b84": 1,
+        "b843e": 1,
+        "b106b": 0,
+        "cmd_d44e": 0,
+        "d44b_e": "00000000",
+        "slot_flag": 0,
+        "f7_word": 38,
+        "stage_head_ok": false,
+        "stage_tail_ok": false,
+        "stage_mid_actual_hex": "0000"
+      },
+      "reg_hits": {
+        "0x9f7f0032": 1
+      },
+      "reg_r4_steps": {
+        "0x9f7f0032": [
+          [
+            10,
+            2148628318
+          ]
+        ]
+      },
+      "stw_d44e": [],
+      "ticks_max": 894,
+      "log_mb": 0.784,
+      "stderr_tail": "qemu-system-fr: terminating on signal 15 from pid 348 (python3)\n"
+    },
+    "D7_neg_badsize": {
+      "tag": "d7_neg_badsize",
+      "settle": {
+        "tick": 827,
+        "fs": 3,
+        "d442": 224,
+        "b843e": 1
+      },
+      "hijack": {
+        "tries": 1,
+        "prev_state": 1048580
+      },
+      "passive": {
+        "done_seen": true,
+        "reason": "tramp_done_seen",
+        "wall_s": 0.207
+      },
+      "snap": {
+        "mode": 0,
+        "path_hex": "",
+        "ret_slots": [
+          0,
+          10
+        ],
+        "done": 3735928559,
+        "d442": 224,
+        "b84": 1,
+        "b843e": 1,
+        "b106b": 0,
+        "cmd_d44e": 0,
+        "d44b_e": "00000000",
+        "slot_flag": 0,
+        "f7_word": 38,
+        "stage_head_ok": false,
+        "stage_tail_ok": false,
+        "stage_mid_actual_hex": "0000"
+      },
+      "reg_hits": {
+        "0x17b52e": 1,
+        "0x9f7f0032": 1
+      },
+      "reg_r4_steps": {
+        "0x17b52e": [
+          [
+            2673473696,
+            2202690843
+          ]
+        ],
+        "0x9f7f0032": [
+          [
+            10,
+            2202691293
+          ]
+        ]
+      },
+      "stw_d44e": [],
+      "ticks_max": 907,
+      "log_mb": 0.788,
+      "stderr_tail": "qemu-system-fr: terminating on signal 15 from pid 348 (python3)\n"
+    },
+    "D8_neg_badcrc": {
+      "tag": "d8_neg_badcrc",
+      "settle": {
+        "tick": 826,
+        "fs": 3,
+        "d442": 224,
+        "b843e": 1
+      },
+      "hijack": {
+        "tries": 1,
+        "prev_state": 1048580
+      },
+      "passive": {
+        "done_seen": false,
+        "reason": "fixed_window_done",
+        "wall_s": 6.004
+      },
+      "snap": {
+        "mode": 1,
+        "path_hex": "413a5c42333030303131312e42494e",
+        "ret_slots": [
+          1,
+          10
+        ],
+        "done": 3735928559,
+        "d442": 224,
+        "b84": 1,
+        "b843e": 1,
+        "b106b": 0,
+        "cmd_d44e": 0,
+        "d44b_e": "00000000",
+        "slot_flag": 0,
+        "f7_word": 38,
+        "stage_head_ok": true,
+        "stage_tail_ok": true,
+        "stage_mid_actual_hex": "feff"
+      },
+      "reg_hits": {
+        "0x17ace0": 1,
+        "0x17ae04": 1
+      },
+      "reg_r4_steps": {
+        "0x17ace0": [
+          [
+            59826,
+            2255002251
+          ]
+        ],
+        "0x17ae04": [
+          [
+            7340032,
+            2144693724
+          ]
+        ]
+      },
+      "stw_d44e": [],
+      "ticks_max": 3668,
+      "log_mb": 1.151,
+      "stderr_tail": "qemu-system-fr: terminating on signal 15 from pid 348 (python3)\n"
+    },
+    "D9_peerless_no_flash": {
+      "tag": "d9_peerless_no_flash",
+      "settle": {
+        "tick": 822,
+        "fs": 3,
+        "d442": 224,
+        "b843e": 1
+      },
+      "hijack": {
+        "tries": 1,
+        "prev_state": 1048580
+      },
+      "passive": {
+        "done_seen": true,
+        "reason": "tramp_done_seen",
+        "wall_s": 1.407
+      },
+      "snap": {
+        "mode": 1,
+        "path_hex": "413a5c42333030303131312e42494e",
+        "ret_slots": [
+          1,
+          10
+        ],
+        "done": 3735928559,
+        "d442": 224,
+        "b84": 1,
+        "b843e": 1,
+        "b106b": 0,
+        "cmd_d44e": 128,
+        "d44b_e": "00000080",
+        "slot_flag": 128,
+        "f7_word": 38,
+        "stage_head_ok": true,
+        "stage_tail_ok": true,
+        "stage_mid_actual_hex": "ffff"
+      },
+      "reg_hits": {
+        "0x17ae82": 1,
+        "0x9f7f0032": 1
+      },
+      "reg_r4_steps": {
+        "0x17ae82": [
+          [
+            0,
+            2203368271
+          ]
+        ],
+        "0x9f7f0032": [
+          [
+            10,
+            3621621673
+          ]
+        ]
+      },
+      "stw_d44e": [
+        [
+          1552042,
+          2673398862,
+          1,
+          0,
+          128,
+          146082792083
+        ]
+      ],
+      "ticks_max": 1470,
+      "log_mb": 1.187,
+      "stderr_tail": "qemu-system-fr: terminating on signal 15 from pid 348 (python3)\n"
+    }
+  },
+  "crc_full_values": {
+    "B111": 0,
+    "B112": 0,
+    "A111": 0
+  },
+  "crc_flipped_values": {
+    "B111": "0xe9b2",
+    "B112": "0xe9b2",
+    "A111": "0x7b61"
+  },
+  "elapsed_s": 62.48
+}
