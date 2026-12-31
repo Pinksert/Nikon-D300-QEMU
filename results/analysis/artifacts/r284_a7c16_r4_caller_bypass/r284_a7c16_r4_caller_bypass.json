@@ -1,0 +1,154 @@
+{
+  "round": 284,
+  "pass": 11,
+  "fail": 0,
+  "results": [
+    {
+      "name": "S1：`0xA7C16` 在 A ROM 仅 3 处立即数引用（`0xA6C08/0xA6C68/0xA6D72` 各 `ldi:20 #0xA7C16,r12`，紧随 `0xA6C0C/0xA6C6C/0xA6D76 call r12`），无直接分支目标，无 32/24 位原始指针表项",
+      "pass": true,
+      "detail": "refs=['0xa6c08', '0xa6c68', '0xa6d72'] xfer=0 raw4=0 raw3=0"
+    },
+    {
+      "name": "S2：三个 `0xA7C16` 调用点前均紧邻 `ldi #0xA7BBC,r12` + `call r12`（`0xA6C02/0xA6C06`、`0xA6C62/0xA6C66`、`0xA6D6C/0xA6D70`），前置调用到 `0xA7C16` 调用之间无分支入口、无 r4 写者",
+      "pass": true,
+      "detail": "pre_ok=True gap_writers=[] gap_xfer=[]"
+    },
+    {
+      "name": "S3：`0xA7BBC` 入口 `0xA7BBC ldi:20 #0x41834,r4` 设置 r4；其后至 `0xA7C16` 之间仅 `0xA7BBC` 自身写 r4，无第二个 r4 写者；函数以 `0xA7C12 ret:d` 返回，故三个调用点到达 `0xA7C16` 时 r4 恒为 `0x41834`",
+      "pass": true,
+      "detail": "r4_writers=['0xa7bbc']"
+    },
+    {
+      "name": "S4：`0xA7C16` 入口 `0xA7C2E stb #-1,r4`/`0xA7C30 ldub #-1,r0`/`0xA7C36 cmp #0x0,r0`/`0xA7C38 beq *6→0xA7C40` 仅在 r4 低字节为 0 进入 `0xA7C40..0xA7D60`；否则 `0xA7C3A ldi #0xA7D62,r12` + `0xA7C3E jmp r12` 旁路到 `0xA7D62`。区间 `[0xA7C40,0xA7D62)` 的外部控制转移入口仅 `0xA7C38` 的 beq，前一条 `0xA7C3E` 是无条件 jmp，无顺序落空入口",
+      "pass": true,
+      "detail": "s4a=True ext_edges=[('0xa7c38', '0xa7c40')] prev_jmp=True"
+    },
+    {
+      "name": "S5：`0xA7D12 bandh #0xE,r9` 与 `0xA7D14 call op5=0,*1484→0xA82E2` 位于 `[0xA7C40,0xA7D62)` 不可达区间；`0xA82E2` 全 ROM 唯一控制转移入口为 `0xA7D14`（无立即数引用、无 32/24 位原始指针表项），其内 `[0x4561D]` bit0 两个 setter `0xA8386/0xA83F8 borl #1` 在固件直接调用图中无其他可达路径",
+      "pass": true,
+      "detail": "xfer_82e2=[('0xa7d14', 'call op5=0, *1484')] refs=0 raw4=0 raw3=0"
+    },
+    {
+      "name": "O1：真实 ROM `0xA7BBC` 在 `[0x45669]`(0..3)×`[0x3F81C]`(0..15)×`[0x3F7E3]`(0x00/0x21/0x22/0x23/0x40/0xFF) 共 384 组返回后，r4 恒为 `0x41834`、无组卡死；0 失配",
+      "pass": true,
+      "detail": "n=384 bad=[]"
+    },
+    {
+      "name": "O2：真实 ROM 门片 `0xA7C2E..0xA7C3E` 对 r4 低字节 0..255 全部 256 组：仅低字节 0 进入 `0xA7C40`，其余 255 组进入旁路 `0xA7D62`；帧槽 `r14-1` 保存 r4 低字节；0 失配",
+      "pass": true,
+      "detail": "n=256 bad=[]"
+    },
+    {
+      "name": "O3：组合 Oracle——`0xA7BBC` 共 192 组输出 r4 直接送入 `0xA7C2E..0xA7C3E` 全部走 `0xA7D62` 旁路；反事实 r4=`0x41800` 时走 `0xA7C40`（0xa7c40），非恒真",
+      "pass": true,
+      "detail": "bad=[] cf=0xa7c40"
+    },
+    {
+      "name": "P1：门片纯函数遍历 r4 低字节 256 组：1 组进入 `0xA7C40`、255 组走 `0xA7D62` 旁路；反事实把比较常量改为 `0x34` 改变 2 组的结果、把调用者指针低字节异或 `0x34` 改变 2 组（自然 `0x41834`→旁路，`0x41800`→进入），模型非恒真",
+      "pass": true,
+      "detail": "then=1 bypass=255 cf_cmp=2 cf_ptr=2"
+    },
+    {
+      "name": "D1：真实 A+B 桥 D1 中 `0xA7BBC` 命中 3 次、`0xA7C16` 命中 2 次且两次事件 r4 均 `0x41834`、`0xA7D14` 0 命中；`stw [0x41834]` 共 4 行PC 仅启动 `0x80518` 与 `0xA7BBC` 内写站（含 `0xA7C0E`），无 `0xA7C40..0xA7D60` 写行；桥末态复现",
+      "pass": true,
+      "detail": "counts={'0xa7bbc': 3, '0xa7c16': 2, '0xa7d14': 0} r4_7c16=['0x41834', '0x41834'] r4_7bbc=['0x41834', '0x41834', '0x41834'] rows=4 pcs={'0x80518': 1, '0xa7c0e': 3} bridge={'phase': 'spi', 'b_count': 785, 'spi_xfers_n': 405, 'error': None}"
+    },
+    {
+      "name": "D2：真实 A+B 桥 D2 中 `0xA7C16` 命中 2 次、旁路目标 `0xA7D62` 命中 2 次（与调用次数相等）、被跳过的 `0xA7C40` 0 命中；两次 `0xA7C16` 事件 r4 均 `0x41834`；桥末态复现",
+      "pass": true,
+      "detail": "counts={'0xa7c16': 2, '0xa7d62': 2, '0xa7c40': 0} r4_7c16=['0x41834', '0x41834'] rows=4 bridge={'phase': 'spi', 'b_count': 785, 'spi_xfers_n': 405, 'error': None}"
+    }
+  ],
+  "notes": [],
+  "metrics": {
+    "static": {
+      "refs_0xa7c16": [
+        "0xa6c08",
+        "0xa6c68",
+        "0xa6d72"
+      ],
+      "xfer_0xa7c16": [],
+      "raw4": [],
+      "raw3": [],
+      "helper_r4_writers": [
+        "0xa7bbc"
+      ],
+      "region_external_edges": [
+        [
+          "0xa7c38",
+          "0xa7c40"
+        ]
+      ],
+      "xfer_0xa82e2": [
+        [
+          "0xa7d14",
+          "call op5=0, *1484"
+        ]
+      ],
+      "oracle_7bbc_n": 384,
+      "oracle_7bbc_bad": 0,
+      "oracle_gate_bad": 0,
+      "oracle_combo_bad": 0,
+      "oracle_cf_gate_pc": "0xa7c40",
+      "cf_cmp": 2,
+      "cf_ptr": 2
+    },
+    "dynamic": {
+      "d1": {
+        "counts": {
+          "0xa7bbc": 3,
+          "0xa7c16": 2,
+          "0xa7d14": 0
+        },
+        "r4_7c16": [
+          268340
+        ],
+        "r4_7bbc": [
+          268340
+        ],
+        "stw_n": 4,
+        "stw_pcs": {
+          "0x80518": 1,
+          "0xa7c0e": 3
+        },
+        "bridge": {
+          "phase": "spi",
+          "b_count": 785,
+          "spi_xfers_n": 405,
+          "error": null
+        },
+        "snap_b": {
+          "d44b_4": "40000040",
+          "mode": 2,
+          "t7_state": "0x100004",
+          "done": "0x0"
+        },
+        "b_17b15a_n": 1
+      },
+      "d2": {
+        "counts": {
+          "0xa7c16": 2,
+          "0xa7d62": 2,
+          "0xa7c40": 0
+        },
+        "r4_7c16": [
+          268340
+        ],
+        "stw_n": 4,
+        "bridge": {
+          "phase": "spi",
+          "b_count": 785,
+          "spi_xfers_n": 405,
+          "error": null
+        },
+        "snap_b": {
+          "d44b_4": "40000040",
+          "mode": 2,
+          "t7_state": "0x100004",
+          "done": "0x0"
+        },
+        "b_17b15a_n": 1
+      }
+    }
+  }
+}
