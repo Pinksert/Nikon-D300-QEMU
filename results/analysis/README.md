@@ -6,10 +6,10 @@
 
 | 路径 | 内容 | 当前数量（2026-12-31） |
 | --- | --- | --- |
-| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 431 篇（不含本 README 与 `round-index-*.md`） |
+| `*.md` | 专题报告：逆向结论、模型合入记录、探针与实测报告 | 432 篇（不含本 README 与 `round-index-*.md`） |
 | `ui_gallery.html` | 三语（中 / 英 / 日）单文件 HTML 画廊，内嵌 180 条屏幕索引与 metadata；图片以相对路径 `screens/...` 引用，浏览器离线直接打开 | 1 |
 | `screens/` | 640×480 8bpp 灰度 PNG：每张固件屏幕 `ui_ctx_<name>_fb0.png`，以及拼图总览 `ui_gallery_contact_sheet.png`、分页总览 `ui_gallery_page_01..09.png` | 243 张 |
-| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r278_*` 子目录） | 330 个子目录（本轮新增 `r278_455d0_bit7_natural_chain`；上轮 `r277_40042_bit7_455d4_bit1_natural_chain`、`r276_40040_natural_writer_5level_gate`、`r275_84900_caller_40042_bit0`） |
+| `artifacts/` | 机器可读产物：屏幕清单、自检 JSON、语言表 JSON、初始化日志、gate 日志等（含 `r3_*`–`r279_*` 子目录） | 331 个子目录（本轮新增 `r279_83522_non_tail_branch`；上轮 `r278_455d0_bit7_natural_chain`、`r277_40042_bit7_455d4_bit1_natural_chain`、`r276_40040_natural_writer_5level_gate`、`r275_84900_caller_40042_bit0`） |
 
 > 报告正文里提到图片/JSON 时，相对本目录的路径为 `screens/<名字>.png`、`artifacts/<名字>.json`；从仓库根写全路径即 `results/analysis/screens/...`、`results/analysis/artifacts/...`。
 
@@ -22,10 +22,11 @@
 ## 逐轮报告索引与最近速查
 
 - **完整逐轮索引**：[`round-index-r28-r198.md`](round-index-r28-r198.md)（Round 28–198 逐轮新增表）、[`round-index-r199-r222.md`](round-index-r199-r222.md)（Round 199–222 逐轮报告，已合并原分散索引并去重升序排列）与 [`round-index-r223-r253.md`](round-index-r223-r253.md)（Round 223–253 逐轮报告，2026-12-31 自最近速查表迁出并合并原 R249–R250 两行）。
-- **收录口径**：本页主题分组收录常用专题报告行，未在主题表单列的较早报告全部收录于上述逐轮索引；主题表与上述逐轮索引及最近速查表合计覆盖全部 **431 篇**专题报告。下方按最近轮次保留速查行（旧轮次定期迁入上方逐轮索引），新增轮次按规范追加并定期迁出旧行，不再无限膨胀。
+- **收录口径**：本页主题分组收录常用专题报告行，未在主题表单列的较早报告全部收录于上述逐轮索引；主题表与上述逐轮索引及最近速查表合计覆盖全部 **432 篇**专题报告。下方按最近轮次保留速查行（旧轮次定期迁入上方逐轮索引），新增轮次按规范追加并定期迁出旧行，不再无限膨胀。
 
 | 报告 | 计数 | 结论摘要 |
 | --- | --- | --- |
+| R279 | 纯只读零 C/H、零新增 env、零 flag/RAM/IRQ/帧注入（11 PASS）：`0x83522` 内 `stb r10` 写 `[0x4003F]` 13 站、`stb r11` 写 `[0x4003E]` 2 站、提前返回 `ldi #0x8378A` 4 站；三个提前写 5 口门为 `[0x3F81D]` bit0、`[0x3F413]!=0`、`[0x40042]&0x1F==0`，主树 8 个非尾写者全部分支收敛至尾部 `0x836D6`，bit0=1 覆盖写 `(0,5)`、bit0=0 保留末写并取 `[0x455D7]`；O1–O6 共 707 组真实 ROM Oracle 0 失配；两座真实 A+B 桥 `0x83522/0x835BE/0x835CC=84`、`0x835EE/0x8360C=159/159`，`stw` size=1 行仅尾部 `0x836E0`/`0x836E8`；自然 `[0x3F81D]` bit0=0、`[0x3F413]=0`、`[0x40042]&0x1F!=0`、bit0=1；P1 OPEN | [`r279_83522_non_tail_branch.md`](r279_83522_non_tail_branch.md) |
 | R278 | 纯只读零 C/H、零新增 env、零 flag/RAM/IRQ/帧注入（13 PASS）：`[0x455D0]` 直接引用 8 条、8 个 RMW 写者、无 full-byte 写者；bit7 置位仅 `0x8293A/0x82960`（均在唯一调用点 `0x81554` 的 `0x827BA` 内；前者需 `[0x3F7B6]` bit5 且 `[0x3F7C0]` bit7/3 或 `[0x40042]` bit7=0，后者需 `[0x3F7B6]` bit6+bit5、`[0x3F7B8]` bits4/5=2、`[0x3F7C0]` bit7），清位 `0x82C9C/0x82CB2/0x86032/0x8603E`；O1 512、O2 8、O3 48、O4 128 组 Oracle 全 0 失配。三座真实 A+B 桥复现 `phase=spi`、`0d0140b1`/`0e03400000ae`、B `mode=2`、唤醒 1 次、末态 `0x100004`；`0x827BA` 启动仅 1 次、`0x84E60` 读门全走 bit7=0 分支、`[0x455D0]` bit7 恒 0（`stw` 仅 2 行 `old=new=0`）；P1 OPEN | [`r278_455d0_bit7_natural_chain.md`](r278_455d0_bit7_natural_chain.md) |
 | R277 | 纯只读零 C/H、零新增 env、零 flag/RAM/IRQ/帧注入（17 PASS）：`[0x40042]` 直接引用 36 条，bit7 置位点仅 `0x82C96/0x82E02`（`[0x40010]` bit6+`[0x455CC]>>6==1`；`[0x455CC]>>6==1`+`[0x3F413]` bit7/bit3=0），清位点 `0x83D28/0x84964/0x867EA/0x86DC2`（`[0x455ED]` bit2=1；`[0x3F7B6]` bit5=0；`[0x455CC]>>6==1`；`[0x455C1]>=2`），另有自门控空操作 `0x8286A`，无 full-byte 写者；O1 192、O2 270、O3 12、O4 12、O8 30、O9 36 组 Oracle 全 0 失配。`[0x455D4]` 直接引用 18 条，bit1 置位点 `0x82F54/0x830CE/0x84CE6/0x84E6E`、清位点 `0x82F58/0x830D2/0x84976`，full-store 6 处均以 `0xF3` 保留 bit1；O5 112、O6 144、O7 45 组 Oracle 0 失配。三座真实 A+B 桥 C1/C2/C3 均复现 `phase=spi`、`0d0140b1`/`0e03400000ae`、B `mode=2`、唤醒 1 次、末态 `0x100004`；自然 `[0x40042]` bit7 恒 0（C1 497 行、C2 503 行），`[0x455D4]` bit1/bit0 恒 0（C3 397 行），全部置位点 0 命中；反事实独开 bit7 或 bit1 仍 `0x83208` 门关，同时打开才得 `0x83`；P1 OPEN | [`r277_40042_bit7_455d4_bit1_natural_chain.md`](r277_40042_bit7_455d4_bit1_natural_chain.md) |
 | R276 | 纯只读零 C/H、零新增 env、零 flag/RAM/IRQ/帧注入（11 PASS）：`[0x40040]` 全 ROM 8 处直接引用仅 `0x8324E` 写，6 个 `stb r4,r0` 站点写 0..5，阈值表 `[0xF42B8..0xF42BC]=80,60,40,20,0`、`[0xF42B7]=0`，输入 `[0x3F41C]`；320 组真实 ROM Oracle 与 `model_8324e` 0 失配、输出覆盖 0..5。`0x8324E` 仅调用者 `0x82E04/0x83208`，`0x83208` 经 `0x831F8` 的 `0x83204 btstl #2,r8` 测 `[0x40042]` bit1；bit1 唯一置位点 `0x82F2E` 的 `0x82FF0` 需 `[0x455D4].bit1 && [0x40042].bit7`（24 组 Oracle 0 失配）。`0x87686` 的 `0x87708` 拷贝 `[0x40040]`→`[0x4003F]`（更正 R275 方向笔误），需 `[0x45582]` bit4、`[0x40042]` bit0+1、`[0x3F7B7]` bit1 三重门（7 组 Oracle 0 失配）。真实 A+B 桥 C1：`0x8324E/0x83208/0x87686` 0 命中、`[0x40040]` 仅启动清零；C2：`0x82FF0/0x83208/0x87708` 0 命中、`[0x40042]` 863 行 bit1 恒 0；两桥复现 `0d0140b1`/`0e03400000ae`、B `mode=2`、唤醒 1 次、末态 `0x100004`；反事实非恒真；P1 OPEN | [`r276_40040_natural_writer_5level_gate.md`](r276_40040_natural_writer_5level_gate.md) |
@@ -52,7 +53,7 @@
 | [r255_uart1_fcr0_window_late_rx_loss.md](r255_uart1_fcr0_window_late_rx_loss.md) | 14 PASS / 0 FAIL | R255 纯只读、零模型改动闭环纯 INT3 引脚驱动下晚期外部 UART1 字节到 `vec 0x23` 的 FCR0 窗口损耗：11 组运行中 socket 字节全部到达模型（`rx80 == 14+2*late_pairs`）、`raise RX IRQ == CPU 受理 vec 0x23`、每次 `vec 0x23` 到达时 `FCR0.FE1=1`。早期槽回调 `0xA6938` 在 `0xA6958` 写 `FCR0=0` 关窗，桥接默认前 2 对晚期字节（`rx_fe_off=4` 字节）撞进关闭间隙后被唯一武装函数 `0x8EBA0` 的 `0x8EBBE` 写 `FCR0=0x0C` FCL 冲刷，仅 4 对在开 `0x01` 窗口触发 `vec 0x23`→`0x8ED40`（自关 FCR0）→`0x8ECCC`（自清两槽）→`0x8ECFE` 唤醒 Task 4 4 次，第 5 次 `0x8EB7A` 在 FCR0/槽均已重装就绪下因外部字节耗尽而永久阻塞（5 进 4 出）。推迟起始至 13s 的 8 对组实现 0 字节撞关窗、8/8 对触发 IRQ（`vec 0x23` 总 15 次、FCR0 分布 `{0x0F:7,0x01:8}`）、Task 4 醒 8 次、`0x9DAAA` 8 次（独立链组 8:8:8）；12 对加密组把有效晚期 IRQ/唤醒/`0x9DAAA` 推至 11 次（独立链组 11:11:11），但 `cmd 0x0E`/`0x1F`/Task 2 仍全 0，位图 10 字节末值全 0、生产者末写 0.58344 ≤ 清位末写 0.59088 而 picker 空转到 0.99883。另记录 `dmov` MMIO 写 `FR-STW` 双发口径及相邻去重方法 |
 | [r254_extint_p6_gate_and_int2_callback_phase.md](r254_extint_p6_gate_and_int2_callback_phase.md) | 11 PASS / 0 FAIL | R254 落地默认关独立 P6 定时器 `D300_A_EXTINT_DRV_P6_HALF_US`（仅改 `d300_extint.c` 双语开关文档，不改 `nikon_d300.c`）：须 `EXTINT=1`+`DRV=1`+`P6_MASK!=0`，`>0` 时按钳位 `1..1000000` us 半周期只翻 `ext_pins6`（不触 `int_pins`/PDR 锁存/IRQ、同步路径 NULL 守卫、复位双停、17 项自检先于 timer、默认 0 逐字节不变）。闭包 `0x8E60A`/`0x8E780`/`0x8E87E`/`0x8E91A` 的 `PDR6` bit2（`P62`）相反相位门控：`P62=1` 才配 `0x8E780`，`0x8E87E` 在 `P62=1` 早返回、`P62=0` 才清 ENIR0/装 `[0x3F024]=0x8E91A`，`0x8E91A` 需 `P62=1` 才经 `0x8E954` 置 `flag7 0x2000`；`0x8E60A` 等的 `0xE000` 另由 `0x8E9CA`（`0x4000`）与 `0x8E958`（`0x8000`，重开 ENIR0 bit2）产生。纯函数 55,296 `drv_next`/110,080 `pdr` 向量 0 失配、256 PDR6 两签名；四组 40 s bridge：`P6_MASK=0` 反事实 `0x8E60A=7` 但 `0x8E780/0x8E87E/vec0x12` 全 0，`P6_MASK=0x04`+初始 `P6=0x04`+`P6_HALF_US=1e6` 使 `0x8E780=4`、`0x8E87E=1`、`vec0x12=1`，分支组 `0x8E88C==0x8E916=3`、`0x8E8A8=0`（`early_p62_1_only`），后段组 `0x8E91A/0x8E954/0x8E958` 仍全 0（`vec0x12=1`），未到二次换槽/置 flag |
 
-## 主题索引（按主题分组；与上方逐轮索引/速查合计覆盖全部 431 篇专题报告）
+## 主题索引（按主题分组；与上方逐轮索引/速查合计覆盖全部 432 篇专题报告）
 
 ### 固件升级、Flash 模型与 D442 门控
 

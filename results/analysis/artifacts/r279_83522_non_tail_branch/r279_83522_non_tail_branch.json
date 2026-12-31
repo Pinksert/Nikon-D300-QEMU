@@ -1,0 +1,210 @@
+{
+  "round": 279,
+  "pass": 11,
+  "fail": 0,
+  "results": [
+    {
+      "name": "S1：`0x83522` 写者全集锚定（`stb r10` 13 站、`stb r11` 2 站、提前口 `ldi #0x8378A` 4 站）且尾部 `0x836D6/0x836DA/0x836E0/0x836E8` 语义锚定",
+      "pass": true,
+      "detail": "stb10=['0x8355e', '0x835ca', '0x835dc', '0x8360a', '0x83626', '0x83642', '0x8364e', '0x83674', '0x8367c', '0x8369a', '0x836a2', '0x836be', '0x836e0'] stb11=['0x83554', '0x836e8'] ep=['0x83580', '0x835c4', '0x835e6', '0x83604']"
+    },
+    {
+      "name": "S2：三个提前返回口门锚定——`0x835BE` 测 `[0x3F81D]` bit0、`0x835CC` 测 `[0x3F413]!=0`、`0x835EE` 测 `[0x40042]` bits0..4 全 0（`btstl #1/#2/#4/#8` + `btsth #1`）",
+      "pass": true,
+      "detail": "gates=0x835BE/0x835CC/0x835EE"
+    },
+    {
+      "name": "S3：主树 `0x8360C..0x836D6` 全部分支目标收敛在 `[0x8360C,0x836D6]` 内，无提前 `jmp`/`#0x8378A`，主树 8 个非尾写者必经尾部 `0x836D6`",
+      "pass": true,
+      "detail": "targets=36 bad=[] main_high_pcs=[]"
+    },
+    {
+      "name": "O1：`0x835BE` 门零桩 Oracle 4 组 0 失配（仅 `[0x3F81D]` bit0=1 走 `0x835CA` 写 `[0x4003F]=5` 并提前返回）",
+      "pass": true,
+      "detail": "mismatches=[]"
+    },
+    {
+      "name": "O2：`0x835CC` 门零桩 Oracle 4 组 0 失配（`[0x3F413]!=0` 走 `0x835DC` 写 5 并置 `[0x3F460]=[0x3F4AE]=100` 后提前返回）",
+      "pass": true,
+      "detail": "mismatches=[]"
+    },
+    {
+      "name": "O3：`0x835EE` 掩码门零桩 Oracle 256 组（`[0x40042]` 低 5 位全 0 -> `0x8360A` 写 5 提前返回；否则进 `0x8360C`）0 失配",
+      "pass": true,
+      "detail": "n=256 mismatches=[]"
+    },
+    {
+      "name": "O4：`0x836DA` 尾部零桩 Oracle 36 组 0 失配（bit0=1 -> `(0x4003F,0x4003E)=(0,5)` 覆盖；bit0=0 -> `[0x4003F]` 保持、`[0x4003E]=[0x455D7]`）",
+      "pass": true,
+      "detail": "n=36 mismatches=[]"
+    },
+    {
+      "name": "O5：整函数 `0x83522` 7 组门/特例向量 0 失配（`[0x40008]` bit3 特例、三个提前返回口、主树 bit0=1 尾部覆盖与自然输入）",
+      "pass": true,
+      "detail": "n=7 mismatches=[]"
+    },
+    {
+      "name": "O6：整函数随机扫描 400 组 0 失配（200 组 bit0=1 均被尾部覆盖为 `(0x4003E,0x4003F)=(5,0)` 且扫描命中主树非尾写；200 组 bit0=0 保留末次主树写入并置 `[0x4003E]=[0x455D7]`，覆盖全部 8 个主树非尾写站点）",
+      "pass": true,
+      "detail": "odd_bad=0 even_bad=0 odd_cov=['0x83626', '0x8364e', '0x83674', '0x8367c', '0x8369a', '0x836a2', '0x836be', '0x836e0', '0x836e8'] even_cov=['0x83626', '0x83642', '0x8364e', '0x83674', '0x8367c', '0x8369a', '0x836a2', '0x836be', '0x836e8'] odd_pre=130 even_pre=200 even_fs=[0, 1, 2, 3, 4, 5]"
+    },
+    {
+      "name": "D1：真实 A+B 桥 C1 中 `0x83522`/`0x835BE`/`0x835CC` 均自然命中 84 次（`[0x3F81D]` bit0=0）；`stw` size=1 行仅 `0x836E0`（`[0x4003F]` old=new=0）与 `0x836E8`（`[0x4003E]` new=5），四个提前口写站点与主树 8 个非尾写站点均 0 行；桥末态 `phase=spi`、B `mode=2`、`0x17B15A` 唤醒 1 次",
+      "pass": true,
+      "detail": "counts={'0x83522': 84, '0x835be': 84, '0x835cc': 84} stw=170 meta={'size1_pcs': {'0x836e0': 84, '0x836e8': 84}, 'size4_n': 2, 'n_f': 84, 'n_e': 84} bridge={'phase': 'spi', 'b_count': 785, 'spi_xfers_n': 405, 'error': None}"
+    },
+    {
+      "name": "D2：真实 A+B 桥 C2 中 `0x835EE` 与 `0x8360C` 均自然命中 159 次（`[0x40042] & 0x1F != 0`，进入主树而非 `0x8360A` 提前口）；主树非尾写站点 `0x83626` 0 命中，`stw` size=1 行仍仅尾部两站",
+      "pass": true,
+      "detail": "counts={'0x835ee': 159, '0x8360c': 159, '0x83626': 0} stw=320 meta={'size1_pcs': {'0x836e0': 159, '0x836e8': 159}, 'size4_n': 2, 'n_f': 159, 'n_e': 159} bridge={'phase': 'spi', 'b_count': 1018, 'spi_xfers_n': 634, 'error': None}"
+    }
+  ],
+  "notes": [],
+  "metrics": {
+    "static_oracle": {
+      "stb_r10": [
+        "0x8355e",
+        "0x835ca",
+        "0x835dc",
+        "0x8360a",
+        "0x83626",
+        "0x83642",
+        "0x8364e",
+        "0x83674",
+        "0x8367c",
+        "0x8369a",
+        "0x836a2",
+        "0x836be",
+        "0x836e0"
+      ],
+      "stb_r11": [
+        "0x83554",
+        "0x836e8"
+      ],
+      "epilogue_ldi": [
+        "0x83580",
+        "0x835c4",
+        "0x835e6",
+        "0x83604"
+      ],
+      "main_tree_targets_n": 36,
+      "o1_n": 4,
+      "o1_mismatch": 0,
+      "o2_n": 4,
+      "o2_mismatch": 0,
+      "o3_n": 256,
+      "o3_mismatch": 0,
+      "o4_n": 36,
+      "o4_mismatch": 0,
+      "o5_n": 7,
+      "o5_mismatch": 0,
+      "o6_n": 400,
+      "o6_odd_bad": 0,
+      "o6_even_bad": 0,
+      "o6_odd_cov": [
+        "0x83626",
+        "0x8364e",
+        "0x83674",
+        "0x8367c",
+        "0x8369a",
+        "0x836a2",
+        "0x836be",
+        "0x836e0",
+        "0x836e8"
+      ],
+      "o6_even_cov": [
+        "0x83626",
+        "0x83642",
+        "0x8364e",
+        "0x83674",
+        "0x8367c",
+        "0x8369a",
+        "0x836a2",
+        "0x836be",
+        "0x836e8"
+      ],
+      "o6_odd_pre_hits": 130,
+      "o6_even_pre_hits": 200,
+      "o6_even_finals": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "dynamic": {
+      "c1": {
+        "counts": {
+          "0x83522": 84,
+          "0x835be": 84,
+          "0x835cc": 84
+        },
+        "stw_n": 170,
+        "stw_pcs": {
+          "0x80518": 2,
+          "0x836e0": 84,
+          "0x836e8": 84
+        },
+        "tail_meta": {
+          "size1_pcs": {
+            "0x836e0": 84,
+            "0x836e8": 84
+          },
+          "size4_n": 2,
+          "n_f": 84,
+          "n_e": 84
+        },
+        "bridge": {
+          "phase": "spi",
+          "b_count": 785,
+          "spi_xfers_n": 405,
+          "error": null
+        },
+        "snap_b": {
+          "d44b_4": "40000040",
+          "mode": 2,
+          "t7_state": "0x100004",
+          "done": "0x0"
+        },
+        "b_17b15a_n": 1
+      },
+      "c2": {
+        "counts": {
+          "0x835ee": 159,
+          "0x8360c": 159,
+          "0x83626": 0
+        },
+        "stw_n": 320,
+        "stw_pcs": {
+          "0x80518": 2,
+          "0x836e0": 159,
+          "0x836e8": 159
+        },
+        "tail_meta": {
+          "size1_pcs": {
+            "0x836e0": 159,
+            "0x836e8": 159
+          },
+          "size4_n": 2,
+          "n_f": 159,
+          "n_e": 159
+        },
+        "bridge": {
+          "phase": "spi",
+          "b_count": 1018,
+          "spi_xfers_n": 634,
+          "error": null
+        },
+        "snap_b": {
+          "d44b_4": "40000040",
+          "mode": 2,
+          "t7_state": "0x100004",
+          "done": "0x0"
+        },
+        "b_17b15a_n": 1
+      }
+    }
+  }
+}
