@@ -1,0 +1,584 @@
+{
+  "round": 291,
+  "pass": 12,
+  "fail": 0,
+  "results": [
+    {
+      "name": "S1：A 侧向量 0x30 身份——`TBR=0xFFC00`、`vctadr=0xFFF3C` 4B 大端字 `0x00080F8A`；`0x80F8A` 无 `ldi` 直接引用、raw 指针仅 `0xFFF3C` 一处；stub 检查 `[0x154]`/`[0x155]` bits0/1、清 pending、取 `[0x3F0A0]/[0x3F0A4]` 间接 call、空槽回退 `0x81336` 并 `reti`",
+      "pass": true,
+      "detail": "slot=0xfff3c word=0x00080F8A raw_be=['0xfff3c'] raw_le=[] ldi=[] bad_ins={}"
+    },
+    {
+      "name": "S2：ICR `[0x460]=0x1A`（vec 0x30 level 26）仅两处初始化 `0x802DC`/`0xF82F2` 写入；启动块 `0x8035C..0x80368`/`0xF8372..0xF837E` 将 `[0x154]`/`[0x155]` 清零；直接 `ldi` 引用分别 7/10 处且集合与 stub/启动/Task6 清零一致",
+      "pass": true,
+      "detail": "ldi460=['0x802dc', '0xf82f2'] ldi154=7 ldi155=10 icr_ctx=True startup_zero=True"
+    },
+    {
+      "name": "S3：槽 `[0x3F0A0]`（vec 0x30 bit0 分支）全镜像仅 stub `0x80F94` 一处 `ldi` 读取，无 raw 4B 指针（大小端 0）、无任何写者 → 自然恒为 0，触发时走回退 `0x81336`",
+      "pass": true,
+      "detail": "ldi=['0x80f94'] raw=[]"
+    },
+    {
+      "name": "S4：槽 `[0x3F0A4]` 生命周期——6 处 `ldi`（stub 读 + Task6 五处）、无 raw 指针；5 清零点 `0xA6B7A/0xA7E72/0xA8AC6/0xA9186/0xA96B0` 写 0，唯一安装点 `0xA8B40` 写 `0xA986E`（`ldi #0xA986E` 仅 `0xA8B3C`）；全部位于 Task6 且受 `[0x3F81C]` bit1 / `[0x3F411]` bit3 门控",
+      "pass": true,
+      "detail": "ldi=['0x80f98', '0xa6b76', '0xa7e6e', '0xa8aa4', '0xa9182', '0xa96ac'] raw=[] writer_bad={} task6=True cb_bad={} gate=True"
+    },
+    {
+      "name": "O1：真实 A ROM 启动清零 Oracle（`0x80506..0x80520`）——6732 字 store（首 `0x3F000` 末 `0x4592C`），覆盖 `[0x3F0A0]` 索引 40 / `[0x3F0A4]` 索引 41，两槽归 0 且区外哨兵保持 `0x11`",
+      "pass": true,
+      "detail": "done=True steps=33665 stores=6732 hit0=[(40, 258208, 0)] hit4=[(41, 258212, 0)] slot0=0 slot4=0 out=11"
+    },
+    {
+      "name": "O2：真实 ROM 零桩执行 `0x80F8A` stub 5 组——自然（无 pending）0 调用；bit0 空槽回退 `0x81336` 并清 bit0；bit1 调 `[0x3F0A4]=0xA986E` 并清 bit1；双 pending 依次调槽 0/槽 4；`[0x155]=0` 反事实不清 pending 不调用，0 失配",
+      "pass": true,
+      "detail": "n=5 bad=[] rows={'natural': {'pc': '0x80fee', 'calls': [], '154': '0x0', '155': '0x0', 'ok': True}, 'bit0_fallback': {'pc': '0x80fee', 'calls': [['0x80fbe', '0x81336']], '154': '0x0', '155': '0x1', 'ok': True}, 'bit1_callback': {'pc': '0x80fee', 'calls': [['0x80fde', '0xa986e']], '154': '0x0', '155': '0x2', 'ok': True}, 'both_slots': {'pc': '0x80fee', 'calls': [['0x80fba', '0x812346'], ['0x80fde', '0xa986e']], '154': '0x0', '155': '0x3', 'ok': True}, 'disabled_cf': {'pc': '0x80fee', 'calls': [], '154': '0x3', '155': '0x0', 'ok': True}}"
+    },
+    {
+      "name": "O3：真实 ROM 零桩执行回调 `0xA986E` 512 组（256 个 `[0x3F81C]` × `[0x3F81D]=0` + `[0x3F81C]=2` × 256 个 `[0x3F81D]`）——bit1=0 原样返回；bit1=1 置 `[0x3F81D]` bit0、`[0x3F81C]` bit4 与 `[0x3F829]` bit3，0 失配",
+      "pass": true,
+      "detail": "n=512 bad=0 samples={'00:00': {'got': ['0x0', '0x0', '0x0'], 'exp': ['0x0', '0x0', '0x0']}, '02:00': {'got': ['0x12', '0x1', '0x8'], 'exp': ['0x12', '0x1', '0x8']}, 'ff:00': {'got': ['0xff', '0x1', '0x8'], 'exp': ['0xff', '0x1', '0x8']}, '02:fe': {'got': ['0x12', '0xff', '0x8'], 'exp': ['0x12', '0xff', '0x8']}, '02:ff': {'got': ['0x12', '0xff', '0x8'], 'exp': ['0x12', '0xff', '0x8']}}"
+    },
+    {
+      "name": "S5：QEMU IRQ 请求源审计——全 qemu-fr `.c` 去注释后 35 个 `fr_request_irq` 调用，参数模式全部在 25 条已核默认分支内、0 处字面量 `0x30`；25 条默认向量域（含 CF ch0/1→0x3C/0x3D、EXTINT ch0..7→0x10..0x17、诊断 helper 默认关闭）均不含 0x30",
+      "pass": true,
+      "detail": "calls=35 unknown=[] missing=[] lit30=0 snip_missing=0 defs=True vec30_dom=[]"
+    },
+    {
+      "name": "P1：纯函数 dispatch 非恒真——64 组组合中 28 组改变 pending 且产生调用（至少一次回退的 15 组、至少一次回调的 8 组，结果 64 组互异）；自然 0/0/空槽 0 调用；反事实双 pending 且使能=3：空槽→`[0x81336,0x81336]`、仅槽4→`[0x81336,0xA986E]`、双槽→`[0x812346,0xA986E]`；使能=0 反事实不清 pending 不调用",
+      "pass": true,
+      "detail": "cases=64 changed=28 calls=28 fallback=15 cb=8 distinct=64 nat=(0, []) cf0=(0, [529206, 529206]) cf4=(0, [529206, 694382]) cfb=(0, [8463174, 694382])"
+    },
+    {
+      "name": "D1：真实 A+B 双进程桥只读——phase=spi、settle.ok、tid7 跳板命中；reglog `0x80F8A/0xA8B40/0xA986E` 命中 {'0x80f8a': 0, '0xa8b40': 0, '0xa986e': 0}；HMP settle/末态 `[0x3F0A0..0x3F0A7]`=`0000000000000000`/`0000000000000000`（两槽均 0，回调未安装、ISR 未进入）；桥环境无 *_VEC=0x30 覆盖",
+      "pass": true,
+      "detail": "counts={'0x80f8a': 0, '0xa8b40': 0, '0xa986e': 0} settle_slots={'bytes': '0000000000000000', 'slot0': 0, 'slot4': 0, 'slot4_high': 0} end_slots={'bytes': '0000000000000000', 'slot0': 0, 'slot4': 0, 'slot4_high': 0} bridge={'phase': 'spi', 'b_count': 988, 'spi_xfers_n': 604, 'error': None} a_bytes={'settle': {'3f0a0_8': '0000000000000000', '154_2': '0000', '3f81c_2': '0000'}, 'end': {'3f0a0_8': '0000000000000000', '154_2': '0000', '3f81c_2': '0000'}} hmp154_end=0000 3f81c_end=0000"
+    },
+    {
+      "name": "D2：零回归对照——线上应答仍含 `0e03400000ae`，B `D44B..D44E=40 00 00 40`、mode=2、t7_state=0x100004、done=0、0x17B15A 唤醒命中 >=1 次，与 R285–R290 基线一致",
+      "pass": true,
+      "detail": "snap_b={'d44b_4': '40000040', 'mode': 2, 't7_state': '0x100004', 'done': '0x0'} wake_n=1 frames_tail=2a03000001d1"
+    },
+    {
+      "name": "D3：动态反事实（纯函数）——末态 `[0x154]`/`[0x155]`=`0x00`/`0x00`、槽=`0x0`/`0x0` 回灌自然 0 调用；反事实 pending|3/enable|3 时空槽→`[0x81336,0x81336]`、仅槽4=0xA986E→`[0x81336,0xA986E]`、双槽→`[0x812346,0xA986E]`；enable=0 反事实不清 pending 不调用",
+      "pass": true,
+      "detail": "p154=0x0 e155=0x0 s0=0x0 s4=0x0 nat=[] cf0=(0, [529206, 529206]) cf4=(0, [529206, 694382]) cfb=(0, [8463174, 694382]) cf_dis=(3, [])"
+    }
+  ],
+  "notes": [],
+  "metrics": {
+    "S1": {
+      "vec": 48,
+      "vec_slot": "0xfff3c",
+      "word": "0x00080F8A",
+      "raw_be": [
+        "0xfff3c"
+      ],
+      "raw_le": [],
+      "ldi_stub": [],
+      "bad_ins": {}
+    },
+    "S2": {
+      "ldi460": [
+        "0x802dc",
+        "0xf82f2"
+      ],
+      "ldi154": [
+        "0x80364",
+        "0x80f9c",
+        "0x80fac",
+        "0x80fc0",
+        "0x80fd0",
+        "0xa8b36",
+        "0xf837a"
+      ],
+      "ldi155": [
+        "0x8035e",
+        "0x80fa4",
+        "0x80fc8",
+        "0xa6b6e",
+        "0xa7e66",
+        "0xa8abe",
+        "0xa8b42",
+        "0xa917a",
+        "0xa96a4",
+        "0xf8374"
+      ],
+      "icr_ctx_ok": true,
+      "startup_zero_ok": true
+    },
+    "S3": {
+      "ldi_slot0": [
+        "0x80f94"
+      ],
+      "raw_slot0": []
+    },
+    "S4": {
+      "ldi_slot4": [
+        "0x80f98",
+        "0xa6b76",
+        "0xa7e6e",
+        "0xa8aa4",
+        "0xa9182",
+        "0xa96ac"
+      ],
+      "raw_slot4": [],
+      "writers": {
+        "0xa6b7a": {
+          "pc": "0xa6b7a",
+          "value": "0x0"
+        },
+        "0xa7e72": {
+          "pc": "0xa7e72",
+          "value": "0x0"
+        },
+        "0xa8ac6": {
+          "pc": "0xa8ac6",
+          "value": "0x0"
+        },
+        "0xa8b40": {
+          "pc": "0xa8b40",
+          "value": "0xa986e"
+        },
+        "0xa9186": {
+          "pc": "0xa9186",
+          "value": "0x0"
+        },
+        "0xa96b0": {
+          "pc": "0xa96b0",
+          "value": "0x0"
+        }
+      },
+      "writer_bad": {},
+      "in_task6": true,
+      "cb_ldi": [
+        "0xa8b3c"
+      ],
+      "cb_raw": [],
+      "cb_bad": {},
+      "gate_ok": true
+    },
+    "O1": {
+      "done": true,
+      "steps": 33665,
+      "stores": 6732,
+      "first": 258048,
+      "last": 284972,
+      "hit0": [
+        [
+          40,
+          258208,
+          0
+        ]
+      ],
+      "hit4": [
+        [
+          41,
+          258212,
+          0
+        ]
+      ],
+      "slot0": 0,
+      "slot4": 0,
+      "outside": 17
+    },
+    "O2": {
+      "n": 5,
+      "bad": [],
+      "rows": {
+        "natural": {
+          "pc": "0x80fee",
+          "calls": [],
+          "154": "0x0",
+          "155": "0x0",
+          "ok": true
+        },
+        "bit0_fallback": {
+          "pc": "0x80fee",
+          "calls": [
+            [
+              "0x80fbe",
+              "0x81336"
+            ]
+          ],
+          "154": "0x0",
+          "155": "0x1",
+          "ok": true
+        },
+        "bit1_callback": {
+          "pc": "0x80fee",
+          "calls": [
+            [
+              "0x80fde",
+              "0xa986e"
+            ]
+          ],
+          "154": "0x0",
+          "155": "0x2",
+          "ok": true
+        },
+        "both_slots": {
+          "pc": "0x80fee",
+          "calls": [
+            [
+              "0x80fba",
+              "0x812346"
+            ],
+            [
+              "0x80fde",
+              "0xa986e"
+            ]
+          ],
+          "154": "0x0",
+          "155": "0x3",
+          "ok": true
+        },
+        "disabled_cf": {
+          "pc": "0x80fee",
+          "calls": [],
+          "154": "0x3",
+          "155": "0x0",
+          "ok": true
+        }
+      }
+    },
+    "O3": {
+      "n": 512,
+      "bad": [],
+      "rows": {
+        "00:00": {
+          "got": [
+            "0x0",
+            "0x0",
+            "0x0"
+          ],
+          "exp": [
+            "0x0",
+            "0x0",
+            "0x0"
+          ]
+        },
+        "02:00": {
+          "got": [
+            "0x12",
+            "0x1",
+            "0x8"
+          ],
+          "exp": [
+            "0x12",
+            "0x1",
+            "0x8"
+          ]
+        },
+        "ff:00": {
+          "got": [
+            "0xff",
+            "0x1",
+            "0x8"
+          ],
+          "exp": [
+            "0xff",
+            "0x1",
+            "0x8"
+          ]
+        },
+        "02:fe": {
+          "got": [
+            "0x12",
+            "0xff",
+            "0x8"
+          ],
+          "exp": [
+            "0x12",
+            "0xff",
+            "0x8"
+          ]
+        },
+        "02:ff": {
+          "got": [
+            "0x12",
+            "0xff",
+            "0x8"
+          ],
+          "exp": [
+            "0x12",
+            "0xff",
+            "0x8"
+          ]
+        }
+      }
+    },
+    "S5": {
+      "call_count": 35,
+      "unknown_args": [],
+      "missing_args": [],
+      "literal_0x30_calls": [],
+      "snip_missing": [],
+      "defs_ok": true,
+      "vec30_in_domains": [],
+      "calls": [
+        {
+          "file": "qemu-fr/hw/fr/d300_a_frt_be.c",
+          "args": "d->env, d->vec, d->level"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_a_frt_be.c",
+          "args": "d->env, d->vec, d->level"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_a_misc_devs.c",
+          "args": "d->env, 0x1E, 0x10"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_a_misc_devs.c",
+          "args": "d->env, 0x1D, 0x10"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_a_misc_devs.c",
+          "args": "d->env, 0x25, 0x17"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_a_misc_devs.c",
+          "args": "d->env, 0x21, 0x10"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_a_rlt50.c",
+          "args": "s->env, s->vec, s->level"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_a_rlt50.c",
+          "args": "s->env, s->vec, s->level"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_a_uart.c",
+          "args": "u->env, u->rx_vec, u->rx_lvl"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_a_uart.c",
+          "args": "u->env, u->rx_vec, u->rx_lvl"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_a_uart.c",
+          "args": "u->env, u->rx_vec, u->rx_lvl"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_a_uart.c",
+          "args": "u->env, u->rx_vec, u->rx_lvl"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_a_uart.c",
+          "args": "u->env, u->tx_vec, u->tx_lvl"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_b_tick48.c",
+          "args": "s->env, s->vec, s->level"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_cf.c",
+          "args": "g_cf_ser50->env, 0x3Cu + (unsigned)s->ch, 0x08u"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_cf.c",
+          "args": "g_cf_ser50->env, vec, s->tick_lvl"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_clk_misc.c",
+          "args": "s->env, s->vec37, s->level"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_clk_misc.c",
+          "args": "s->env, s->vec38, s->level"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_clk_misc.c",
+          "args": "t->env, t->vec, t->lvl"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_ctr5c.c",
+          "args": "cpu_env(cs), ctr5c_sock.irq_vec, ctr5c_sock.irq_lvl"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_ctr5c.c",
+          "args": "cpu_env(cs), 0x20u, ctr5c_sock.vec20_lvl"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_dev5c.c",
+          "args": "s->env, s->vec, s->level"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_dim.c",
+          "args": "s->env, D300_DIM_VEC, level"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_dim.c",
+          "args": "s->env, D300_DIM_VEC, level"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_disp.c",
+          "args": "s->env, DISP_VEC, DISP_LEVEL"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_extint.c",
+          "args": "s->env, 0x10u + ch, 0x1Au"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_lcd_dispdone.c",
+          "args": "s->env, s->vec, s->level"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_lcd_dispdone.c",
+          "args": "s->env, s->vec, s->level"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_lcd_dispdone.c",
+          "args": "s->env, s->dma_vec, s->dma_level"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_ser50.c",
+          "args": "s->env, s->irq_vec, s->irq_level"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_ser50.c",
+          "args": "s->env, SER50_EDGE_VEC_1E, s->edge_lvl"
+        },
+        {
+          "file": "qemu-fr/hw/fr/d300_ser50.c",
+          "args": "s->env, SER50_EDGE_VEC_1F, s->edge_lvl"
+        },
+        {
+          "file": "qemu-fr/target/fr/helper.c",
+          "args": "env, 0x1B, 0x12"
+        },
+        {
+          "file": "qemu-fr/target/fr/helper.c",
+          "args": "env, fr_evt2_n_vecs ? fr_evt2_vecs[fr_evt2_idx % fr_evt2_n_vecs] : env->evt2_vec, 0x12"
+        },
+        {
+          "file": "qemu-fr/target/fr/helper.c",
+          "args": "env, 0x18, 0x12"
+        }
+      ]
+    },
+    "P1": {
+      "cases": 64,
+      "changed_pending": 28,
+      "call_cases": 28,
+      "fallback_cases": 15,
+      "callback_cases": 8,
+      "nat": [
+        0,
+        []
+      ],
+      "cf0": [
+        0,
+        [
+          "0x81336",
+          "0x81336"
+        ]
+      ],
+      "cf4": [
+        0,
+        [
+          "0x81336",
+          "0xa986e"
+        ]
+      ],
+      "cfb": [
+        0,
+        [
+          "0x812346",
+          "0xa986e"
+        ]
+      ],
+      "cf_disabled": [
+        3,
+        []
+      ]
+    },
+    "dynamic": {
+      "bridge_done": true,
+      "bridge": {
+        "phase": "spi",
+        "b_count": 988,
+        "spi_xfers_n": 604,
+        "error": null
+      },
+      "settle": {
+        "fs": 3,
+        "d442": 224,
+        "f7": "0x50000026",
+        "tick": 354,
+        "ok": true,
+        "wall_after_boot_s": 0.807
+      },
+      "hijack": {
+        "tries": 1,
+        "prev_state": 1048580
+      },
+      "passive": {
+        "wall_s": 21.881,
+        "postwake_loop_seen_s": 21.63
+      },
+      "snap_b": {
+        "d44b_4": "40000040",
+        "mode": 2,
+        "t7_state": "0x100004",
+        "done": "0x0"
+      },
+      "a_bytes": {
+        "settle": {
+          "3f0a0_8": "0000000000000000",
+          "154_2": "0000",
+          "3f81c_2": "0000"
+        },
+        "end": {
+          "3f0a0_8": "0000000000000000",
+          "154_2": "0000",
+          "3f81c_2": "0000"
+        }
+      },
+      "a_reg": {
+        "0x80f8a": [],
+        "0xa8b40": [],
+        "0xa986e": []
+      },
+      "b_reg": {
+        "0x17b15a": [
+          {
+            "kind": "REG",
+            "pc": 1552730,
+            "r4": 2675989148,
+            "r5": 3,
+            "r12": 0,
+            "r0": 409
+          }
+        ]
+      },
+      "mosi_frames_hex": [
+        "0206011100000000e5",
+        "0206011100000000e5",
+        "0206011100000000e5",
+        "041600000000000000000000000000000000000000000000e5",
+        "180100e6",
+        "2c0b0000000000000000000000c8",
+        "0314a00001000000000000000000000000000000000047",
+        "110900ff58fc00000000e0b2",
+        "151a0000000000000000000000000000000000000000000000000000d0",
+        "180102e4",
+        "062100010000000000200000036400000508180011002000810039900009090900000095",
+        "081200060048400000000014209800153c1388009f",
+        "0c03000400ec",
+        "140b05100000000000005000007b",
+        "151a800024302480000000480000000000000000000000000000000010",
+        "1604c040500590",
+        "241500800000000000000000000000000000000000000046",
+        "0c03000000f0",
+        "151a82002430248000000048000000000000000000000000000000000e",
+        "1604c0401005d0",
+        "2a03000001d1",
+        "0e03400000ae"
+      ],
+      "tramp_done_pc": 2675900466,
+      "wb_has_vec30": []
+    }
+  }
+}
