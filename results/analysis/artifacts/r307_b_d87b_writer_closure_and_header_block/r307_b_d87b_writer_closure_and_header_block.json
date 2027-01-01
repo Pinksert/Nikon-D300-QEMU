@@ -1,0 +1,729 @@
+{
+  "round": 307,
+  "name": "r307_b_d87b_writer_closure_and_header_block",
+  "pass": 10,
+  "fail": 0,
+  "results": [
+    {
+      "name": "P1：纯模型 `pure_cb(d44e,d44b)` 全 65536 组枚举与真值表抽样——写 1=9216（B 组 6144@0x12EEBC、C 组 3072@0x12EED4）、写 0=27648（18432@0x12EEC2、9216@0x12EED8）、不改=28672；`0x40/0x40`→写 1、bit2 置位 `0x40/0x44`→写 0、`0x80/0x80`→不改且额外 EB 1 次；D87B=1 使 slot31 头字节强制 0（非恒真）",
+      "pass": true,
+      "detail": "{'counts': {'write0': 27648, 'write1': 9216, 'unchanged': 28672}, 'pc_counts': {'0x12eebc': 6144, '0x12eec2': 18432, '0x12eed4': 3072, '0x12eed8': 9216}, 'extra_counts': {0: 12288, 1: 40960, 2: 12288}, 'rows': [{'d44e': '0x0', 'd44b': '0x0', 'write': None, 'pc': None, 'extra': 0, 'header_d87b0_slot31': '0x31', 'header_d87b1_slot31': '0x0'}, {'d44e': '0x40', 'd44b': '0x40', 'write': 1, 'pc': '0x12eebc', 'extra': 0, 'header_d87b0_slot31': '0x31', 'header_d87b1_slot31': '0x0'}, {'d44e': '0x40', 'd44b': '0x44', 'write': 0, 'pc': '0x12eec2', 'extra': 0, 'header_d87b0_slot31': '0x31', 'header_d87b1_slot31': '0x0'}, {'d44e': '0x40', 'd44b': '0x80', 'write': 0, 'pc': '0x12eec2', 'extra': 0, 'header_d87b0_slot31': '0x31', 'header_d87b1_slot31': '0x0'}, {'d44e': '0x10', 'd44b': '0x10', 'write': 1, 'pc': '0x12eed4', 'extra': 0, 'header_d87b0_slot31': '0x31', 'header_d87b1_slot31': '0x0'}, {'d44e': '0x10', 'd44b': '0x14', 'write': 0, 'pc': '0x12eed8', 'extra': 0, 'header_d87b0_slot31': '0x31', 'header_d87b1_slot31': '0x0'}, {'d44e': '0x80', 'd44b': '0x80', 'write': None, 'pc': None, 'extra': 1, 'header_d87b0_slot31': '0x31', 'header_d87b1_slot31': '0x0'}, {'d44e': '0x80', 'd44b': '0x81', 'write': None, 'pc': None, 'extra': 2, 'header_d87b0_slot31': '0x31', 'header_d87b1_slot31': '0x0'}, {'d44e': '0x0', 'd44b': '0x3', 'write': None, 'pc': None, 'extra': 1, 'header_d87b0_slot31': '0x31', 'header_d87b1_slot31': '0x0'}, {'d44e': '0x50', 'd44b': '0x50', 'write': 1, 'pc': '0x12eebc', 'extra': 0, 'header_d87b0_slot31': '0x31', 'header_d87b1_slot31': '0x0'}], 'bad': []}"
+    },
+    {
+      "name": "S1：全 B ROM 直接 `ldi:32 #0x9F58D87B` 引用仅 2 处 `0x12E0FE`（读）与 `0x12EE70`（写基），raw BE 2（均为 ldi+2）/LE 0；唯一读点 `0x12E104 ldub`；全部写点仅回调 `0x12EE6A` 内 4 条 `stb r7,r0`（`BC/C2/D4/D8`）",
+      "pass": true,
+      "detail": "{'refs': ['0x12e0fe', '0x12ee70'], 'raw_be': ['0x12e100', '0x12ee72'], 'raw_le': [], 'stores': ['0x12eebc', '0x12eec2', '0x12eed4', '0x12eed8'], 'reads': ['0x12e104']}"
+    },
+    {
+      "name": "S2：回调 `0x12EE6A` 锚点闭合——首 SVC `set_flg(3,0x4000)`（`0x12EE86..0x12EE90`）；A 组 `btsth #8` 测 D44E/D44B bit7 双 1 走 `0x12EEA6` 额外 SVC EB+`borh #1` 置 `0x7000000A` bit4 且不改 D87B；B 组 `btsth #4` 测 D44E/D44B bit6，C 组 `btsth #1` 测 D44E/D44B bit4，两组均再测 D44B bit2（`btstl #4`）决定写 1/0；尾部 `btstl #1/#2` 测 D44B bit0/bit1 也会触发额外 SVC EB",
+      "pass": true,
+      "detail": "{'bad': {}}"
+    },
+    {
+      "name": "S3：读者 `0x12E0F8` 锚点——`0x12E0FE` 取 D87B 地址、`0x12E104` 读字节、`0x12E10C cmp #0`/`beq ->0x12E12A`；非 0 走 `0x12E110 ldi #0`+`0x12E112 stb` 写 DA84=0 并发 `0x12E122` SVC（r12=0xD2）后 `0x12E126 bra ->0x12E15A`，完全绕过 `0x12E138` 队列读取；D87B=0 才走 `0x12E138`→`0x12E140`/`0x12E158`",
+      "pass": true,
+      "detail": "{'bad': {}}"
+    },
+    {
+      "name": "S4：写者身份——命令描述表项 14 `0x1BC100`（表基 `0x1BC020`）四字大端为 [D44B, len=3, dir=0, 0x12EE6A]，回调指针 raw BE 仅表项 `+0xC`=`0x1BC10C`、LE 0、无直接 `ldi` 引用；即 D87B 写者是 cmd 0x0E RX 完成回调",
+      "pass": true,
+      "detail": "{'ent14': ['0x9f58d44b', '0x3', '0x0', '0x12ee6a'], 'raw_cb_be': ['0x1bc10c'], 'raw_cb_le': [], 'direct_cb': []}"
+    },
+    {
+      "name": "O1：真实 B ROM 零桩 Oracle 回调 `0x12EE6A` 13 组（D44E×D44B 覆盖 A/B/C/尾部分支，含 mode2 自然 `0x40/0x40`、`0x40/0x44`、`0x10/0x10`、`0x80/0x81` 双 EB）——写点 PC 与写值精确匹配纯模型，未写组保持哨兵 0xAA，首 SVC 恒 `(0xD0,r4=3,r5=0x4000)`，额外 EB 次数与 `0x7000000A` bit4 对照一致；0 失配",
+      "pass": true,
+      "detail": "{'rows': [{'d44e': '0x0', 'd44b': '0x0', 'exp_write': None, 'exp_pc': None, 'exp_extra': 0, 'ok': True, 'steps': 21, 'writes': [], 'got_write': None, 'got_pc': None, 'final_d87b': '0xaa', 'extra': 0, 'first_svc': ['0xd0', 3, '0x4000'], 'port70000a': '0x0', 'match': True}, {'d44e': '0x40', 'd44b': '0x40', 'exp_write': 1, 'exp_pc': '0x12eebc', 'exp_extra': 0, 'ok': True, 'steps': 26, 'writes': [['0x9f58d87b', 1, '0x1', '0x12eebc']], 'got_write': 1, 'got_pc': '0x12eebc', 'final_d87b': '0x1', 'extra': 0, 'first_svc': ['0xd0', 3, '0x4000'], 'port70000a': '0x0', 'match': True}, {'d44e': '0x40', 'd44b': '0x44', 'exp_write': 0, 'exp_pc': '0x12eec2', 'exp_extra': 0, 'ok': True, 'steps': 27, 'writes': [['0x9f58d87b', 1, '0x0', '0x12eec2']], 'got_write': 0, 'got_pc': '0x12eec2', 'final_d87b': '0x0', 'extra': 0, 'first_svc': ['0xd0', 3, '0x4000'], 'port70000a': '0x0', 'match': True}, {'d44e': '0x40', 'd44b': '0x0', 'exp_write': 0, 'exp_pc': '0x12eec2', 'exp_extra': 0, 'ok': True, 'steps': 24, 'writes': [['0x9f58d87b', 1, '0x0', '0x12eec2']], 'got_write': 0, 'got_pc': '0x12eec2', 'final_d87b': '0x0', 'extra': 0, 'first_svc': ['0xd0', 3, '0x4000'], 'port70000a': '0x0', 'match': True}, {'d44e': '0x40', 'd44b': '0x80', 'exp_write': 0, 'exp_pc': '0x12eec2', 'exp_extra': 0, 'ok': True, 'steps': 24, 'writes': [['0x9f58d87b', 1, '0x0', '0x12eec2']], 'got_write': 0, 'got_pc': '0x12eec2', 'final_d87b': '0x0', 'extra': 0, 'first_svc': ['0xd0', 3, '0x4000'], 'port70000a': '0x0', 'match': True}, {'d44e': '0x10', 'd44b': '0x10', 'exp_write': 1, 'exp_pc': '0x12eed4', 'exp_extra': 0, 'ok': True, 'steps': 28, 'writes': [['0x9f58d87b', 1, '0x1', '0x12eed4']], 'got_write': 1, 'got_pc': '0x12eed4', 'final_d87b': '0x1', 'extra': 0, 'first_svc': ['0xd0', 3, '0x4000'], 'port70000a': '0x0', 'match': True}, {'d44e': '0x10', 'd44b': '0x14', 'exp_write': 0, 'exp_pc': '0x12eed8', 'exp_extra': 0, 'ok': True, 'steps': 28, 'writes': [['0x9f58d87b', 1, '0x0', '0x12eed8']], 'got_write': 0, 'got_pc': '0x12eed8', 'final_d87b': '0x0', 'extra': 0, 'first_svc': ['0xd0', 3, '0x4000'], 'port70000a': '0x0', 'match': True}, {'d44e': '0x10', 'd44b': '0x0', 'exp_write': 0, 'exp_pc': '0x12eed8', 'exp_extra': 0, 'ok': True, 'steps': 25, 'writes': [['0x9f58d87b', 1, '0x0', '0x12eed8']], 'got_write': 0, 'got_pc': '0x12eed8', 'final_d87b': '0x0', 'extra': 0, 'first_svc': ['0xd0', 3, '0x4000'], 'port70000a': '0x0', 'match': True}, {'d44e': '0x80', 'd44b': '0x80', 'exp_write': None, 'exp_pc': None, 'exp_extra': 1, 'ok': True, 'steps': 28, 'writes': [], 'got_write': None, 'got_pc': None, 'final_d87b': '0xaa', 'extra': 1, 'first_svc': ['0xd0', 3, '0x4000'], 'port70000a': '0x10', 'match': True}, {'d44e': '0x80', 'd44b': '0x0', 'exp_write': None, 'exp_pc': None, 'exp_extra': 0, 'ok': True, 'steps': 23, 'writes': [], 'got_write': None, 'got_pc': None, 'final_d87b': '0xaa', 'extra': 0, 'first_svc': ['0xd0', 3, '0x4000'], 'port70000a': '0x0', 'match': True}, {'d44e': '0x0', 'd44b': '0x3', 'exp_write': None, 'exp_pc': None, 'exp_extra': 1, 'ok': True, 'steps': 26, 'writes': [], 'got_write': None, 'got_pc': None, 'final_d87b': '0xaa', 'extra': 1, 'first_svc': ['0xd0', 3, '0x4000'], 'port70000a': '0x10', 'match': True}, {'d44e': '0x80', 'd44b': '0x81', 'exp_write': None, 'exp_pc': None, 'exp_extra': 2, 'ok': True, 'steps': 33, 'writes': [], 'got_write': None, 'got_pc': None, 'final_d87b': '0xaa', 'extra': 2, 'first_svc': ['0xd0', 3, '0x4000'], 'port70000a': '0x10', 'match': True}, {'d44e': '0x50', 'd44b': '0x50', 'exp_write': 1, 'exp_pc': '0x12eebc', 'exp_extra': 0, 'ok': True, 'steps': 26, 'writes': [['0x9f58d87b', 1, '0x1', '0x12eebc']], 'got_write': 1, 'got_pc': '0x12eebc', 'final_d87b': '0x1', 'extra': 0, 'first_svc': ['0xd0', 3, '0x4000'], 'port70000a': '0x0', 'match': True}], 'bad': []}"
+    },
+    {
+      "name": "O2：真实 B ROM Oracle `0x12E0F8` 6 组——D87B=0 时队列 slot `0x31/0x32` 原样写入 DA84 并调用 `0x12E636`；D87B=0x01/0x02/0x80/0xFF 任意非 0 时全部走 `0x12E112` 强制写 0、跳过 `0x12E138` 并首 SVC 为 0xD2；0 失配",
+      "pass": true,
+      "detail": "{'rows': [{'d87b': '0x0', 'slot': '0x31', 'got': '0x31', 'exp': '0x31', 'forced': False, 'stop': '0x12e15a', 'has_12e112': False, 'has_12e138': True, 'first_svc': ['0xd1', 3, 4294967287], 'ok': True}, {'d87b': '0x0', 'slot': '0x32', 'got': '0x32', 'exp': '0x32', 'forced': False, 'stop': '0x12e15a', 'has_12e112': False, 'has_12e138': True, 'first_svc': ['0xd1', 3, 4294967287], 'ok': True}, {'d87b': '0x1', 'slot': '0x31', 'got': '0x0', 'exp': '0x0', 'forced': True, 'stop': '0x12e15a', 'has_12e112': True, 'has_12e138': False, 'first_svc': ['0xd2', 2673340400, 3], 'ok': True}, {'d87b': '0x2', 'slot': '0x45', 'got': '0x0', 'exp': '0x0', 'forced': True, 'stop': '0x12e15a', 'has_12e112': True, 'has_12e138': False, 'first_svc': ['0xd2', 2673340400, 3], 'ok': True}, {'d87b': '0x80', 'slot': '0x0', 'got': '0x0', 'exp': '0x0', 'forced': True, 'stop': '0x12e15a', 'has_12e112': True, 'has_12e138': False, 'first_svc': ['0xd2', 2673340400, 3], 'ok': True}, {'d87b': '0xff', 'slot': '0x32', 'got': '0x0', 'exp': '0x0', 'forced': True, 'stop': '0x12e15a', 'has_12e112': True, 'has_12e138': False, 'first_svc': ['0xd2', 2673340400, 3], 'ok': True}], 'bad': []}"
+    },
+    {
+      "name": "D1：真实 A+B 桥零回归 + D87B 自然写者——phase=spi/settle.ok/hijack≥1/应答含 `0e03400000ae`/B D44B 首字节 40/mode=2/t7_state=0x100004/done=0；settle 时 D87B=0、末态 D87B=1；回调 `0x12EE6A` 命中 1 次（r4=['0x11']），`stw [0x9F58D87B]` 写点 PC 仅 ['0x40384', '0x12eebc']，写 1 命中 1 次（PC=['0x12eebc']），写 0 0 次",
+      "pass": true,
+      "detail": "{'bridge': {'phase': 'spi', 'b_count': 820, 'spi_xfers_n': 469, 'error': None}, 'settle': {'fs': 3, 'd442': 224, 'f7': '0x50000026', 'tick': 355, 'd87b': 0, 'ok': True, 'wall_after_boot_s': 0.808}, 'hijack': {'tries': 1, 'prev_state': 1048580}, 'snap_b': {'d44b_4': '40000040', 'd87b': 1, 'mode': 2, 't7_state': '0x100004', 'done': '0x0'}, 'cb_n': 1, 'cb_r4': ['0x11'], 'force_n': 106, 'first_n': 24, 'stw_pcs': ['0x40384', '0x12eebc'], 'write1': [{'pc': '0x12eebc', 'new': '0x1', 'steps': 19127379033}], 'write0_n': 0, 'stw_n': 2}"
+    },
+    {
+      "name": "D2：D87B 0→1 与头字节生产路径时序——首次回调 `0x12EE6A` 步 19127378774 < 首次 D87B=1 写入步 19127379033 < 首次强制 0 路径 `0x12E112` 步 19128415209；`0x12E112` 共 106 次且全部晚于 D87B=1 写入；正常首读路径 `0x12E140` 共 24 次且首次步 13553849884 早于 D87B=1 写入",
+      "pass": true,
+      "detail": "{'first_cb_step': 19127378774, 'first_d87b_write1_step': 19127379033, 'force_n': 106, 'min_force_step': 19128415209, 'first_n': 24, 'min_first_step': 13553849884, 'force_all_after_write1': True, 'first_before_write1': True}"
+    },
+    {
+      "name": "D3：自然末态回灌与反事实——末态 D44E=0x40/D44B=0x40 纯模型预测写 1@0x12EEBC（与 D1 写 1 实测一致）；若 D44B bit2 置位（0x44）则改写 0@0x12EEC2，若清 D44E bit6 则不改 D87B；D87B=1 时 `0x12E0F8` 对 slot 0x31/0x32 均强制 0，D87B=0 时原样写出 0x31/0x32（非恒真）",
+      "pass": true,
+      "detail": "{'d44b': '0x40', 'd44e': '0x40', 'nat': [1, '0x12eebc', 0], 'cf_bit2': [0, '0x12eec2', 0], 'cf_d44e_bit6_clear': [None, None, 0], 'header': {'d87b1_slot31': '0x0', 'd87b0_slot31': '0x31', 'd87b1_slot32': '0x0', 'd87b0_slot32': '0x32'}}"
+    }
+  ],
+  "notes": [],
+  "metrics": {
+    "P1": {
+      "counts": {
+        "write0": 27648,
+        "write1": 9216,
+        "unchanged": 28672
+      },
+      "pc_counts": {
+        "0x12eebc": 6144,
+        "0x12eec2": 18432,
+        "0x12eed4": 3072,
+        "0x12eed8": 9216
+      },
+      "extra_counts": {
+        "0": 12288,
+        "1": 40960,
+        "2": 12288
+      },
+      "rows": [
+        {
+          "d44e": "0x0",
+          "d44b": "0x0",
+          "write": null,
+          "pc": null,
+          "extra": 0,
+          "header_d87b0_slot31": "0x31",
+          "header_d87b1_slot31": "0x0"
+        },
+        {
+          "d44e": "0x40",
+          "d44b": "0x40",
+          "write": 1,
+          "pc": "0x12eebc",
+          "extra": 0,
+          "header_d87b0_slot31": "0x31",
+          "header_d87b1_slot31": "0x0"
+        },
+        {
+          "d44e": "0x40",
+          "d44b": "0x44",
+          "write": 0,
+          "pc": "0x12eec2",
+          "extra": 0,
+          "header_d87b0_slot31": "0x31",
+          "header_d87b1_slot31": "0x0"
+        },
+        {
+          "d44e": "0x40",
+          "d44b": "0x80",
+          "write": 0,
+          "pc": "0x12eec2",
+          "extra": 0,
+          "header_d87b0_slot31": "0x31",
+          "header_d87b1_slot31": "0x0"
+        },
+        {
+          "d44e": "0x10",
+          "d44b": "0x10",
+          "write": 1,
+          "pc": "0x12eed4",
+          "extra": 0,
+          "header_d87b0_slot31": "0x31",
+          "header_d87b1_slot31": "0x0"
+        },
+        {
+          "d44e": "0x10",
+          "d44b": "0x14",
+          "write": 0,
+          "pc": "0x12eed8",
+          "extra": 0,
+          "header_d87b0_slot31": "0x31",
+          "header_d87b1_slot31": "0x0"
+        },
+        {
+          "d44e": "0x80",
+          "d44b": "0x80",
+          "write": null,
+          "pc": null,
+          "extra": 1,
+          "header_d87b0_slot31": "0x31",
+          "header_d87b1_slot31": "0x0"
+        },
+        {
+          "d44e": "0x80",
+          "d44b": "0x81",
+          "write": null,
+          "pc": null,
+          "extra": 2,
+          "header_d87b0_slot31": "0x31",
+          "header_d87b1_slot31": "0x0"
+        },
+        {
+          "d44e": "0x0",
+          "d44b": "0x3",
+          "write": null,
+          "pc": null,
+          "extra": 1,
+          "header_d87b0_slot31": "0x31",
+          "header_d87b1_slot31": "0x0"
+        },
+        {
+          "d44e": "0x50",
+          "d44b": "0x50",
+          "write": 1,
+          "pc": "0x12eebc",
+          "extra": 0,
+          "header_d87b0_slot31": "0x31",
+          "header_d87b1_slot31": "0x0"
+        }
+      ],
+      "bad": []
+    },
+    "S1": {
+      "refs": [
+        "0x12e0fe",
+        "0x12ee70"
+      ],
+      "raw_be": [
+        "0x12e100",
+        "0x12ee72"
+      ],
+      "raw_le": [],
+      "stores": [
+        "0x12eebc",
+        "0x12eec2",
+        "0x12eed4",
+        "0x12eed8"
+      ],
+      "reads": [
+        "0x12e104"
+      ]
+    },
+    "S2": {
+      "bad": {}
+    },
+    "S3": {
+      "bad": {}
+    },
+    "S4": {
+      "ent14": [
+        "0x9f58d44b",
+        "0x3",
+        "0x0",
+        "0x12ee6a"
+      ],
+      "raw_cb_be": [
+        "0x1bc10c"
+      ],
+      "raw_cb_le": [],
+      "direct_cb": []
+    },
+    "O1": {
+      "rows": [
+        {
+          "d44e": "0x0",
+          "d44b": "0x0",
+          "exp_write": null,
+          "exp_pc": null,
+          "exp_extra": 0,
+          "ok": true,
+          "steps": 21,
+          "writes": [],
+          "got_write": null,
+          "got_pc": null,
+          "final_d87b": "0xaa",
+          "extra": 0,
+          "first_svc": [
+            "0xd0",
+            3,
+            "0x4000"
+          ],
+          "port70000a": "0x0",
+          "match": true
+        },
+        {
+          "d44e": "0x40",
+          "d44b": "0x40",
+          "exp_write": 1,
+          "exp_pc": "0x12eebc",
+          "exp_extra": 0,
+          "ok": true,
+          "steps": 26,
+          "writes": [
+            [
+              "0x9f58d87b",
+              1,
+              "0x1",
+              "0x12eebc"
+            ]
+          ],
+          "got_write": 1,
+          "got_pc": "0x12eebc",
+          "final_d87b": "0x1",
+          "extra": 0,
+          "first_svc": [
+            "0xd0",
+            3,
+            "0x4000"
+          ],
+          "port70000a": "0x0",
+          "match": true
+        },
+        {
+          "d44e": "0x40",
+          "d44b": "0x44",
+          "exp_write": 0,
+          "exp_pc": "0x12eec2",
+          "exp_extra": 0,
+          "ok": true,
+          "steps": 27,
+          "writes": [
+            [
+              "0x9f58d87b",
+              1,
+              "0x0",
+              "0x12eec2"
+            ]
+          ],
+          "got_write": 0,
+          "got_pc": "0x12eec2",
+          "final_d87b": "0x0",
+          "extra": 0,
+          "first_svc": [
+            "0xd0",
+            3,
+            "0x4000"
+          ],
+          "port70000a": "0x0",
+          "match": true
+        },
+        {
+          "d44e": "0x40",
+          "d44b": "0x0",
+          "exp_write": 0,
+          "exp_pc": "0x12eec2",
+          "exp_extra": 0,
+          "ok": true,
+          "steps": 24,
+          "writes": [
+            [
+              "0x9f58d87b",
+              1,
+              "0x0",
+              "0x12eec2"
+            ]
+          ],
+          "got_write": 0,
+          "got_pc": "0x12eec2",
+          "final_d87b": "0x0",
+          "extra": 0,
+          "first_svc": [
+            "0xd0",
+            3,
+            "0x4000"
+          ],
+          "port70000a": "0x0",
+          "match": true
+        },
+        {
+          "d44e": "0x40",
+          "d44b": "0x80",
+          "exp_write": 0,
+          "exp_pc": "0x12eec2",
+          "exp_extra": 0,
+          "ok": true,
+          "steps": 24,
+          "writes": [
+            [
+              "0x9f58d87b",
+              1,
+              "0x0",
+              "0x12eec2"
+            ]
+          ],
+          "got_write": 0,
+          "got_pc": "0x12eec2",
+          "final_d87b": "0x0",
+          "extra": 0,
+          "first_svc": [
+            "0xd0",
+            3,
+            "0x4000"
+          ],
+          "port70000a": "0x0",
+          "match": true
+        },
+        {
+          "d44e": "0x10",
+          "d44b": "0x10",
+          "exp_write": 1,
+          "exp_pc": "0x12eed4",
+          "exp_extra": 0,
+          "ok": true,
+          "steps": 28,
+          "writes": [
+            [
+              "0x9f58d87b",
+              1,
+              "0x1",
+              "0x12eed4"
+            ]
+          ],
+          "got_write": 1,
+          "got_pc": "0x12eed4",
+          "final_d87b": "0x1",
+          "extra": 0,
+          "first_svc": [
+            "0xd0",
+            3,
+            "0x4000"
+          ],
+          "port70000a": "0x0",
+          "match": true
+        },
+        {
+          "d44e": "0x10",
+          "d44b": "0x14",
+          "exp_write": 0,
+          "exp_pc": "0x12eed8",
+          "exp_extra": 0,
+          "ok": true,
+          "steps": 28,
+          "writes": [
+            [
+              "0x9f58d87b",
+              1,
+              "0x0",
+              "0x12eed8"
+            ]
+          ],
+          "got_write": 0,
+          "got_pc": "0x12eed8",
+          "final_d87b": "0x0",
+          "extra": 0,
+          "first_svc": [
+            "0xd0",
+            3,
+            "0x4000"
+          ],
+          "port70000a": "0x0",
+          "match": true
+        },
+        {
+          "d44e": "0x10",
+          "d44b": "0x0",
+          "exp_write": 0,
+          "exp_pc": "0x12eed8",
+          "exp_extra": 0,
+          "ok": true,
+          "steps": 25,
+          "writes": [
+            [
+              "0x9f58d87b",
+              1,
+              "0x0",
+              "0x12eed8"
+            ]
+          ],
+          "got_write": 0,
+          "got_pc": "0x12eed8",
+          "final_d87b": "0x0",
+          "extra": 0,
+          "first_svc": [
+            "0xd0",
+            3,
+            "0x4000"
+          ],
+          "port70000a": "0x0",
+          "match": true
+        },
+        {
+          "d44e": "0x80",
+          "d44b": "0x80",
+          "exp_write": null,
+          "exp_pc": null,
+          "exp_extra": 1,
+          "ok": true,
+          "steps": 28,
+          "writes": [],
+          "got_write": null,
+          "got_pc": null,
+          "final_d87b": "0xaa",
+          "extra": 1,
+          "first_svc": [
+            "0xd0",
+            3,
+            "0x4000"
+          ],
+          "port70000a": "0x10",
+          "match": true
+        },
+        {
+          "d44e": "0x80",
+          "d44b": "0x0",
+          "exp_write": null,
+          "exp_pc": null,
+          "exp_extra": 0,
+          "ok": true,
+          "steps": 23,
+          "writes": [],
+          "got_write": null,
+          "got_pc": null,
+          "final_d87b": "0xaa",
+          "extra": 0,
+          "first_svc": [
+            "0xd0",
+            3,
+            "0x4000"
+          ],
+          "port70000a": "0x0",
+          "match": true
+        },
+        {
+          "d44e": "0x0",
+          "d44b": "0x3",
+          "exp_write": null,
+          "exp_pc": null,
+          "exp_extra": 1,
+          "ok": true,
+          "steps": 26,
+          "writes": [],
+          "got_write": null,
+          "got_pc": null,
+          "final_d87b": "0xaa",
+          "extra": 1,
+          "first_svc": [
+            "0xd0",
+            3,
+            "0x4000"
+          ],
+          "port70000a": "0x10",
+          "match": true
+        },
+        {
+          "d44e": "0x80",
+          "d44b": "0x81",
+          "exp_write": null,
+          "exp_pc": null,
+          "exp_extra": 2,
+          "ok": true,
+          "steps": 33,
+          "writes": [],
+          "got_write": null,
+          "got_pc": null,
+          "final_d87b": "0xaa",
+          "extra": 2,
+          "first_svc": [
+            "0xd0",
+            3,
+            "0x4000"
+          ],
+          "port70000a": "0x10",
+          "match": true
+        },
+        {
+          "d44e": "0x50",
+          "d44b": "0x50",
+          "exp_write": 1,
+          "exp_pc": "0x12eebc",
+          "exp_extra": 0,
+          "ok": true,
+          "steps": 26,
+          "writes": [
+            [
+              "0x9f58d87b",
+              1,
+              "0x1",
+              "0x12eebc"
+            ]
+          ],
+          "got_write": 1,
+          "got_pc": "0x12eebc",
+          "final_d87b": "0x1",
+          "extra": 0,
+          "first_svc": [
+            "0xd0",
+            3,
+            "0x4000"
+          ],
+          "port70000a": "0x0",
+          "match": true
+        }
+      ],
+      "bad": []
+    },
+    "O2": {
+      "rows": [
+        {
+          "d87b": "0x0",
+          "slot": "0x31",
+          "got": "0x31",
+          "exp": "0x31",
+          "forced": false,
+          "stop": "0x12e15a",
+          "has_12e112": false,
+          "has_12e138": true,
+          "first_svc": [
+            "0xd1",
+            3,
+            4294967287
+          ],
+          "ok": true
+        },
+        {
+          "d87b": "0x0",
+          "slot": "0x32",
+          "got": "0x32",
+          "exp": "0x32",
+          "forced": false,
+          "stop": "0x12e15a",
+          "has_12e112": false,
+          "has_12e138": true,
+          "first_svc": [
+            "0xd1",
+            3,
+            4294967287
+          ],
+          "ok": true
+        },
+        {
+          "d87b": "0x1",
+          "slot": "0x31",
+          "got": "0x0",
+          "exp": "0x0",
+          "forced": true,
+          "stop": "0x12e15a",
+          "has_12e112": true,
+          "has_12e138": false,
+          "first_svc": [
+            "0xd2",
+            2673340400,
+            3
+          ],
+          "ok": true
+        },
+        {
+          "d87b": "0x2",
+          "slot": "0x45",
+          "got": "0x0",
+          "exp": "0x0",
+          "forced": true,
+          "stop": "0x12e15a",
+          "has_12e112": true,
+          "has_12e138": false,
+          "first_svc": [
+            "0xd2",
+            2673340400,
+            3
+          ],
+          "ok": true
+        },
+        {
+          "d87b": "0x80",
+          "slot": "0x0",
+          "got": "0x0",
+          "exp": "0x0",
+          "forced": true,
+          "stop": "0x12e15a",
+          "has_12e112": true,
+          "has_12e138": false,
+          "first_svc": [
+            "0xd2",
+            2673340400,
+            3
+          ],
+          "ok": true
+        },
+        {
+          "d87b": "0xff",
+          "slot": "0x32",
+          "got": "0x0",
+          "exp": "0x0",
+          "forced": true,
+          "stop": "0x12e15a",
+          "has_12e112": true,
+          "has_12e138": false,
+          "first_svc": [
+            "0xd2",
+            2673340400,
+            3
+          ],
+          "ok": true
+        }
+      ],
+      "bad": []
+    },
+    "D1": {
+      "bridge": {
+        "phase": "spi",
+        "b_count": 820,
+        "spi_xfers_n": 469,
+        "error": null
+      },
+      "settle": {
+        "fs": 3,
+        "d442": 224,
+        "f7": "0x50000026",
+        "tick": 355,
+        "d87b": 0,
+        "ok": true,
+        "wall_after_boot_s": 0.808
+      },
+      "hijack": {
+        "tries": 1,
+        "prev_state": 1048580
+      },
+      "snap_b": {
+        "d44b_4": "40000040",
+        "d87b": 1,
+        "mode": 2,
+        "t7_state": "0x100004",
+        "done": "0x0"
+      },
+      "cb_n": 1,
+      "cb_r4": [
+        "0x11"
+      ],
+      "force_n": 106,
+      "first_n": 24,
+      "stw_pcs": [
+        "0x40384",
+        "0x12eebc"
+      ],
+      "write1": [
+        {
+          "pc": "0x12eebc",
+          "new": "0x1",
+          "steps": 19127379033
+        }
+      ],
+      "write0_n": 0,
+      "stw_n": 2
+    },
+    "D2": {
+      "first_cb_step": 19127378774,
+      "first_d87b_write1_step": 19127379033,
+      "force_n": 106,
+      "min_force_step": 19128415209,
+      "first_n": 24,
+      "min_first_step": 13553849884,
+      "force_all_after_write1": true,
+      "first_before_write1": true
+    },
+    "D3": {
+      "d44b": "0x40",
+      "d44e": "0x40",
+      "nat": [
+        1,
+        "0x12eebc",
+        0
+      ],
+      "cf_bit2": [
+        0,
+        "0x12eec2",
+        0
+      ],
+      "cf_d44e_bit6_clear": [
+        null,
+        null,
+        0
+      ],
+      "header": {
+        "d87b1_slot31": "0x0",
+        "d87b0_slot31": "0x31",
+        "d87b1_slot32": "0x0",
+        "d87b0_slot32": "0x32"
+      }
+    }
+  },
+  "scope": "P1 §一.1 B 侧 D87B 写者/读者全集与头字节强制 0 门（纯只读零注入）"
+}
