@@ -1,4 +1,4 @@
-# 进展日志（Round 281 起）
+# 进展日志（Round 282 起）
 
 > 当前活跃逐轮进展日志，只保留最近约 12 轮。历史归档（原文逐字保留、仅调整相对链接前缀）见 [`docs/README.md`](README.md) 归档表：
 > - Round 2–170：[`archive/progress-log-r27-r170.md`](archive/progress-log-r27-r170.md)
@@ -26,8 +26,16 @@
 > - Round 278（2027-01-01 Round 290 十轮整理迁出）：[`archive/progress-log-r278.md`](archive/progress-log-r278.md)
 - Round 279（2027-01-01 Round 291 单轮整理迁出）：[`archive/progress-log-r279.md`](archive/progress-log-r279.md)
 - Round 280（2027-01-01 Round 292 单轮整理迁出）：[`archive/progress-log-r280.md`](archive/progress-log-r280.md)
+- Round 281（2027-01-01 Round 293 单轮整理迁出）：[`archive/progress-log-r281.md`](archive/progress-log-r281.md)
 
 > **维护约定**：按 [`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md) §六与 [`DOCUMENTATION_GUIDE.md`](DOCUMENTATION_GUIDE.md) 每轮整理；超出最近约 11 轮或接近 100 KB 软上限时把旧段逐字迁往 `docs/archive/` 并在上方留指针。当前状态与入口见根目录 [`README.md`](../README.md)，未决问题以 [`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md) 为准。
+
+## Round 293（2027-01-01，P1 §1 `[0x3F0EA]` bit1 writer1 下游门写者全集与自然零值：52 直接引用、62 站点、两个 setter/一个清位/21 位测试、O1 启动清零索引 58 与 O2/O3 Oracle、真实桥只读；纯只读零 C/H 改动）
+- **选点与边界**：承接 R292 下一步保留的 `[0x3F0EA]` bit1 writer1 下游门，本轮闭合该字节同页别名/全 bit1 写者、setter/clear 门与自然值，并在真实 A+B 双进程桥上只读观测；零 C/H、零新增 env、零 flag/RAM/IRQ/帧注入；真实桥沿用 R285–R292 配置与 B tid7 纯函数入口跳板（显式替身），P1 §1 仍 `[OPEN]`。
+- **静态与 Oracle（S1–S3、O1–O3、P1 PASS）**：A ROM `#0x3F0EA` 直接引用 52 条全为 `ldi:20 #0x3F0EA,rX`、同页常量起点 426 条、raw 4B 指针大小端均 0；同函数常量传播 62 站点 = 19 位写者 + 43 位测试，无 full-byte store/load；bit1 置位仅 `0x81BC6/0x822F8`（`borl #0x2`）、清位仅 `0x8257E`（`bandl #0xd`，掩码 `0xFD`）、bit1 位测试 21 处（含 `0xADF80` writer1 读门）；setter1 门 `0x81BB8..0x81BC6` 仅在 `[r14-4]` bit4=1 时置位，setter2 `0x822F2..0x822F8` 为 task 入口相关回调并无条件 `|2`；O1 启动清零 `0x80518` 写 6732 字覆盖字 `0x3F0E8` 索引 58、目标与整字归 0、哨兵 `0x3EFFC=0x11` 保持；O2 setter 768 组与 O3 clear 256 组 0 失配；P1 1024 组纯函数中 384 组改变 bit1、结果互异，反事实非恒真。
+- **真实 A+B 动态（D1–D3 PASS）**：桥 `phase=spi`/`b_count=785`/`spi_xfers_n=405`/`error=None`/`settle.ok=true`，hijack 命中；`stw [0x3F0EA]` 仅 5 行 PC ∈ `{0x80518,0x8257E,0x825C6,0x825E0,0x82600}` 且末行 bit1=0，HMP settle/末态 `[0x3F0EA]=0x00/0x30`、字 `0x3F0E8=0x00710068/0x00B03063`，reglog `0x81BC6/0x822F8/0xADF80` 0/0/0，严格只读；D2 零回归：应答含 `0e03400000ae`，B `D44B..D44E=40000040`/`mode=2`/`t7_state=0x100004`/`done=0`/`0x17B15A` 唤醒 1 次；D3 末态 `0x30` 回灌 `gate=0` 保持、`gate=1`/setter2 得 `0x32`、clear 得 `0x30`，非恒真。
+- **边界与下一步**：静态为同页常量传播窗口，不证明外部 DMA/未触发间接写者不可写；自然窗口末态 `0x30` 的 bit1=0 且两个 setter/读门 0 命中，不宣称自然双固件联动打通。P1 §1 仍 `[OPEN]`；下一步保留 `[0x44C92]` bit7/`[0x3F3FE]` bit1 等 P1 §1 上游，以及 §一.2 按键事件环与 §一.3 辅助 DMA。见 [`r293_3f0ea_bit1_writer_chain.md`](../results/analysis/r293_3f0ea_bit1_writer_chain.md)。
+- **验证**：`probe_r293_3f0ea_bit1_writer_chain.py` **10 PASS / 0 FAIL**；`wsl_build.sh`（`-Werror`）通过；`d300_ab_bridge.py --spi-selftest` 30/30 PASS、`--spi-duplex` PASS、`probe_acpu_uarts.py` 7/7 PASS、`probe_r292_40042_bit1_writer_chain.py` 10/10 PASS；未跑全量 `gate_all.sh`。
 
 ## Round 292（2027-01-01，P1 §1 `[0x40042]` bit1 主树首门写者/读门全集与自然零值：36 直接引用、183 访问站点、两个 setter/八个清位/31 测试/5 读取、O1 启动清零 6732 字与 O2/O3 分派 Oracle、真实桥只读；纯只读零 C/H 改动）
 - **选点与边界**：承接 R291 下一步「`[0x40042]` bit1 主树首门」，本轮闭合 `[0x40042]` bit1 写者/测试/读取全集、两个置位门与启动零值，并在真实 A+B 双进程桥上只读观测；零 C/H、零新增 env、零 flag/RAM/IRQ/帧注入；真实桥沿用 R285–R291 配置与 B tid7 纯函数入口跳板（显式替身），P1 §1 仍 `[OPEN]`。
@@ -104,9 +112,3 @@
 - **静态、纯函数与 Oracle（S1–S4、P1、O1–O4、M1 PASS）**：`[0x3F81C]` 直接引用 60 站、27 写站（set 2 `0xA8AC8/0xA8B52 borl #2`、clear 3 `0xA8ADC/0xA8B8C/0xA8F18 bandl #0xD`、store 1 `0xA6E5E` 初始化清零、preserve 21）；P1 6,912 组与反事实非恒真。`0xA8AA8 btstl #2` 测 bit1=1 早退 `0xA8B92`；bit1=0 且 `[0x3F411]` bit3=0 经 `0xA8B90 call 0xA8F10` 清 bit1；bit3=1 时 `[0x41832]` u16==2 经 `0xA8ABC` 跳 `0xA8B2A` 跳过 `0xA8AC8`，不等则清 `[0x155]` bit1、清 `[0x3F0A4]` 并在 `0xA8AC8` 置 bit1，再经 `[0x7]` bit1 与 `0xA7F10` 返回 `r4` 条件清位。`[0x3F411]` 57 引用/45 def-use 写站：直接 set 3（`0x826B4/0x83576/0x8380E`）、clear 2（`0x82EF0/0x83812`）、假路径 store `0x836D8`（到达路径 r9=`0x455D7`）、preserve 39；静态 def-use 漏收运行期写者 `0x8270C bandl #0xD,r5`。O1 16/O2 256/O3 256/O4 512 组真实 ROM Oracle 0 失配；M1 非恒真。
 - **真实 A+B 动态（D1–D2 PASS）**：D1 `0xA8A98/0xA8AC8/0xA8B52=0/0/0`，`stw [0x3F81C]` 10 行 PC `{0x80518:1,0xA6E5E:1,0xA7F2E:3,0xA8016:3,0xA8F18:1,0xA8F1A:1}` 全 old/new bit1=0、无置位行，含 `0xA6E5E` 初始化 old=new=0；D2 `0x83576/0x8380E/0x83812=0/98/0`，`stw [0x3F411]` 377 行，PC 含运行期补漏 `0x8270C`，`0x8380E` 首次把 bit3 从 0 置 1（0x13→0x1B）后保持 1、无 1→0 清位行；两桥均 `phase=spi`、B `mode=2`、`0x17B15A` 唤醒 1 次、末态 `t7_state=0x100004`、`done=0`、`D44B=40000040`（`b_count=785, spi_xfers_n=405`）。
 - **下一步**：追 `0xA8A98` 调用者/进入门（D1 0 命中）、`[0x7]` bit1 与 `0x80F8A` 向量 IRQ 自然源；保留 `[0x3F413]` 非 0、`[0x40008]` bit3、`[0x40042]` bit1 主树首门。探针 **12 PASS / 0 FAIL**；见 [`r282_3f81c_bit1_writer_chain.md`](../results/analysis/r282_3f81c_bit1_writer_chain.md)。
-
-## Round 281（2026-12-31，P1 §1 `[0x4561D]` bit0 写者全集与 `0xA82E2`/`[0x3F7D3]` 门控链闭合；纯只读零 C/H 改动）
-- **选点与边界**：承接 R280 下一步「`[0x4561D]` bit0 自然写者」，本轮闭合该位写者全集、`0xA82E2` 门控链与上游 `[0x3F7D3]`，并在两座真实 A+B 桥上只读观测；零 C/H、零新增 env、零 RAM/flag/IRQ/帧注入；真实桥沿用 R274–R280 配置与 B tid7 纯函数入口跳板（显式替身），P1 §1 仍 `[OPEN]`。
-- **静态、纯函数与 Oracle（S1–S5、P1、O1–O2、M1 PASS）**：`[0x4561D]` 直接引用恰 24 站、写指令 42 站（21 个 def-use 引用，3 站仅读：`0xA7350/0xA8BBE/0xA9402`）；仅 `0xA8386/0xA83F8` 两处 `borl #1` 可置 bit0，`0xA6ED4 bandl #0` 与 `0xA838A/0xA83FC/0xA8A08 bandl #0xE` 四处可清 bit0，余 36 站保持 bit0；P1 42×256=10,752 组与 P2 反事实非恒真。两处置位块均在 `0xA82E2` 内，前置 `[0x3F81D]` bit0=0 guard，随后以 `[0x3F7D3]` bit2（`0xA8382/0xA83F4 btstl #4,r9`，`#4` 为 one-hot 掩码）选置/清并同步 `[0x3F829]` bit0；`0xA82E2` 入口 `[0x4562B]`∈{1,2,3} 早退，唯一调用点 `0xA7D14 call`（`0xA7D16+1484=0xA82E2`）由 `[0x45627]`∈`{0x22,0x25,0x27,0x28}` 门控；`[0x3F7D3]` 直接引用 21 站均无直接写指令，初始化 56 项表 `0xE67F8` 第 9 项 `0xE681C=0x3F7D3` 经 `0xA6E6E stb r0,r1`（r1=0）清零；O1/O2 各 48 组真实 ROM Oracle 0 失配；M1 调用门 256 值仅 4 命中、共享块非恒真。
-- **真实 A+B 动态（D1–D2 PASS）**：D1 `0xA82E2/0xA7D12/0xA7C16=0/0/2`，`stw [0x4561D]` 8 行 PC `{0x80518:1,0xA6ED4:1,0xA70FC:2,0xA6C32:1,0xA829C:1,0xA82C4:1,0xA92A4:1}` 全 old/new bit0=0、无 `0xA8386/0xA83F8` 行（`b_count=987, spi_xfers_n=603`）；D2 `0xA8386/0xA83F8/0xA8A08=0/0/0`，`stw [0x3F7D3]` 仅 `0x80518`（4B）与 `0xA6E6E`（1B）两行 old=new=0（`b_count=785, spi_xfers_n=405`）。两桥均 `phase=spi`、B `mode=2`、`0x17B15A` 唤醒 1 次、末态 `t7_state=0x100004`、`done=0`、`D44B=40000040`。
-- **下一步**：追 `[0x3F81C]` bit1、`[0x3F411]` bit3、`[0x7]` bit1 自然值及 `0x80F8A` 向量 IRQ 自然源；保留 `[0x3F413]` 非 0、`[0x40008]` bit3、`[0x40042]` bit1 主树首门。探针 **11 PASS / 0 FAIL**；见 [`r281_4561d_bit0_writer_chain.md`](../results/analysis/r281_4561d_bit0_writer_chain.md)。

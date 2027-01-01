@@ -1,0 +1,576 @@
+{
+  "round": 293,
+  "pass": 10,
+  "fail": 0,
+  "results": [
+    {
+      "name": "S1：A ROM `#0x3F0EA` 直接引用 52 条且全部为 `ldi #0x3F0EA,rX`；同页 `0x3F000..0x3F0FF` 常量起点 426 条；big/little-endian raw 4B 指针均 0",
+      "pass": true,
+      "detail": "page_starts=426 all_direct=52 direct_ldi=52 raw_be=[] raw_le=[]"
+    },
+    {
+      "name": "S2：同页常量传播得 62 个有效访问站点 = 19 位写者 + 43 位测试，无 full-byte store/load；bit1 置位点仅 `0x81BC6`/`0x822F8`（`borl #0x2`），清位点仅 `0x8257E`（`bandl #0xd`），位测试 21 处（含 writer1 门 `0xADF80 btstl #2,r0`），其余 16 个位写者不触及 bit1",
+      "pass": true,
+      "detail": "sites=62 kinds={'test': 43, 'bit': 19} set1=['0x81bc6', '0x822f8'] clr1=['0x8257e'] tests=21 reads=[] other=16"
+    },
+    {
+      "name": "S3：写者/读门锚定——setter1 `0x81BC6` 由 `[r14-4]` bit4 决定（bit4=1 置位、0 跳过），setter2 `0x822F8` 位于无条件 task 入口 `0x822F2`，清除点 `0x8257E bandl #0xd`，writer1 门 `0xADF7C ldi #0x3F0EA,r0` + `0xADF80 btstl #2,r0`",
+      "pass": true,
+      "detail": "bad={}"
+    },
+    {
+      "name": "O1：真实 A ROM 启动清零 Oracle（`0x80506..0x80520`）——6732 字 store（首 `0x3F000` 末 `0x4592C`），覆盖 `[0x3F0EA]` 所在字 `0x3F0E8` 索引 58，目标与整字归 0 且区外哨兵保持",
+      "pass": true,
+      "detail": "done=True steps=33665 stores=6732 first=3f000 last=4592c hit=[(58, 258280, 0)] target=00 word=00000000 out=11 upper=22"
+    },
+    {
+      "name": "O2：真实 ROM 零桩执行 setter1 门片段 `0x81BB8..0x81BD6`（局部 bit4×256 字节 = 512 组）与 setter2 片段 `0x822F2..0x822FA`（256 组）共 768 组——setter1 仅 bit4=1 置 bit1，setter2 恒置 bit1；0 失配",
+      "pass": true,
+      "detail": "n=768 bad=0 samples={'S1:g0:00': {'got': 0, 'exp': 0, 'path': ['0x81bb8', '0x81bba', '0x81bbc', '0x81bbe', '0x81bc0', '0x81bca', '0x81bcc', '0x81bce', '0x81bd0', '0x81bd2', '0x81bd4']}, 'S1:g0:01': {'got': 1, 'exp': 1, 'path': ['0x81bb8', '0x81bba', '0x81bbc', '0x81bbe', '0x81bc0', '0x81bca', '0x81bcc', '0x81bce', '0x81bd0', '0x81bd2', '0x81bd4']}, 'S1:g0:02': {'got': 2, 'exp': 2, 'path': ['0x81bb8', '0x81bba', '0x81bbc', '0x81bbe', '0x81bc0', '0x81bca', '0x81bcc', '0x81bce', '0x81bd0', '0x81bd2', '0x81bd4']}, 'S1:g0:81': {'got': 129, 'exp': 129, 'path': ['0x81bb8', '0x81bba', '0x81bbc', '0x81bbe', '0x81bc0', '0x81bca', '0x81bcc', '0x81bce', '0x81bd0', '0x81bd2', '0x81bd4']}, 'S1:g0:82': {'got': 130, 'exp': 130, 'path': ['0x81bb8', '0x81bba', '0x81bbc', '0x81bbe', '0x81bc0', '0x81bca', '0x81bcc', '0x81bce', '0x81bd0', '0x81bd2', '0x81bd4']}, 'S1:g0:fe': {'got': 254, 'exp': 254, 'path': ['0x81bb8', '0x81bba', '0x81bbc', '0x81bbe', '0x81bc0', '0x81bca', '0x81bcc', '0x81bce', '0x81bd0', '0x81bd2', '0x81bd4']}, 'S1:g0:ff': {'got': 255, 'exp': 255, 'path': ['0x81bb8', '0x81bba', '0x81bbc', '0x81bbe', '0x81bc0', '0x81bca', '0x81bcc', '0x81bce', '0x81bd0', '0x81bd2', '0x81bd4']}, 'S1:g1:00': {'got': 2, 'exp': 2, 'path': ['0x81bb8', '0x81bba', '0x81bbc', '0x81bbe', '0x81bc0', '0x81bc2', '0x81bc6', '0x81bc8', '0x81bd6']}, 'S1:g1:01': {'got': 3, 'exp': 3, 'path': ['0x81bb8', '0x81bba', '0x81bbc', '0x81bbe', '0x81bc0', '0x81bc2', '0x81bc6', '0x81bc8', '0x81bd6']}, 'S1:g1:02': {'got': 2, 'exp': 2, 'path': ['0x81bb8', '0x81bba', '0x81bbc', '0x81bbe', '0x81bc0', '0x81bc2', '0x81bc6', '0x81bc8', '0x81bd6']}, 'S1:g1:81': {'got': 131, 'exp': 131, 'path': ['0x81bb8', '0x81bba', '0x81bbc', '0x81bbe', '0x81bc0', '0x81bc2', '0x81bc6', '0x81bc8', '0x81bd6']}, 'S1:g1:82': {'got': 130, 'exp': 130, 'path': ['0x81bb8', '0x81bba', '0x81bbc', '0x81bbe', '0x81bc0', '0x81bc2', '0x81bc6', '0x81bc8', '0x81bd6']}, 'S1:g1:fe': {'got': 254, 'exp': 254, 'path': ['0x81bb8', '0x81bba', '0x81bbc', '0x81bbe', '0x81bc0', '0x81bc2', '0x81bc6', '0x81bc8', '0x81bd6']}, 'S1:g1:ff': {'got': 255, 'exp': 255, 'path': ['0x81bb8', '0x81bba', '0x81bbc', '0x81bbe', '0x81bc0', '0x81bc2', '0x81bc6', '0x81bc8', '0x81bd6']}, 'S2:00': {'got': 2, 'exp': 2, 'path': ['0x822f2', '0x822f6', '0x822f8', '0x822fa']}, 'S2:01': {'got': 3, 'exp': 3, 'path': ['0x822f2', '0x822f6', '0x822f8', '0x822fa']}, 'S2:02': {'got': 2, 'exp': 2, 'path': ['0x822f2', '0x822f6', '0x822f8', '0x822fa']}, 'S2:81': {'got': 131, 'exp': 131, 'path': ['0x822f2', '0x822f6', '0x822f8', '0x822fa']}, 'S2:82': {'got': 130, 'exp': 130, 'path': ['0x822f2', '0x822f6', '0x822f8', '0x822fa']}, 'S2:fe': {'got': 254, 'exp': 254, 'path': ['0x822f2', '0x822f6', '0x822f8', '0x822fa']}, 'S2:ff': {'got': 255, 'exp': 255, 'path': ['0x822f2', '0x822f6', '0x822f8', '0x822fa']}}"
+    },
+    {
+      "name": "O3：真实 ROM 零桩执行唯一 bit1 清位点 `0x8257E bandl #0xd,r8` 256 字节——清 bit1 并保持其余位、目标 bit1 恒 0，0 失配",
+      "pass": true,
+      "detail": "n=256 bad=0 samples={'0x8257e:00': 0, '0x8257e:02': 0, '0x8257e:03': 1, '0x8257e:06': 4, '0x8257e:80': 128, '0x8257e:82': 128, '0x8257e:fe': 252, '0x8257e:ff': 253}"
+    },
+    {
+      "name": "P1：纯函数 `setter1(v,gate)=v|2 if gate else v`、`setter2(v)=v|2`、`clear(v)=v&~2` 非恒真——1024 组中 384 组改变 bit1；反事实 gate=0 不置位、gate=1 置位、setter2 无条件置位、clear 后仅 gate=1/setter2 可再置位",
+      "pass": true,
+      "detail": "n=1024 changed=384 distinct=1024 cf={'s1_off_00': '0x0', 's1_on_00': '0x2', 's1_off_03': '0x3', 's2_00': '0x2', 'clr_03': '0x1', 's1_on_after_clr': '0x3', 's1_off_after_clr': '0x1', 's2_after_clr': '0x3'}"
+    },
+    {
+      "name": "D1：真实 A+B 双进程桥只读 `stw [0x3F0EA]`——桥 phase=spi、settle.ok、tid7 跳板命中；写者日志 5 行全部 PC∈静态 62 访问站点+启动 0x80518，末行 bit1=0x0 与 A HMP 末态 `[0x3F0EA]`=`0x30` 一致；reglog `0x81BC6/0x822F8/0xADF80` 命中 {'0x81bc6': 0, '0x822f8': 0, '0xadf80': 0}",
+      "pass": true,
+      "detail": "rows=5 PCs=['0x80518', '0x8257e', '0x825c6', '0x825e0', '0x82600'] counts={'0x81bc6': 0, '0x822f8': 0, '0xadf80': 0} a_bytes={'settle': {'3f0ea_1': '00', '3f0e8_4': '00710068'}, 'end': {'3f0ea_1': '30', '3f0e8_4': '00b03063'}} bridge={'phase': 'spi', 'b_count': 785, 'spi_xfers_n': 405, 'error': None}"
+    },
+    {
+      "name": "D2：零回归对照——线上应答仍含 `0e03400000ae`，B `D44B..D44E=40 00 00 40`、mode=2、t7_state=0x100004、done=0、0x17B15A 唤醒命中 >=1 次，与 R285–R292 基线一致",
+      "pass": true,
+      "detail": "snap_b={'d44b_4': '40000040', 'mode': 2, 't7_state': '0x100004', 'done': '0x0'} wake_n=1 frames_tail=081200060048400000000014209800153c1388009f"
+    },
+    {
+      "name": "D3：动态反事实（纯函数）——A HMP settle/末态 `[0x3F0EA]=0x00/0x30`（字 `0x00710068/0x00B03063`）；末态回灌：gate=0 保持、gate=1/setter2 置位、clear 清位后 gate=0 保持清位、gate=1/setter2 再置位，置位与清位结果 bit1 相反非恒真",
+      "pass": true,
+      "detail": "p_end=0x30 s1_off=0x30 s1_on=0x32 s2=0x32 clr=0x30 clr_s1_on=0x32 clr_s1_off=0x30 clr_s2=0x32"
+    }
+  ],
+  "notes": [],
+  "metrics": {
+    "S1": {
+      "page_starts": 426,
+      "all_direct": 52,
+      "direct_ldi": 52,
+      "raw_be": [],
+      "raw_le": [],
+      "aligned_le": [],
+      "aligned_be": []
+    },
+    "S2": {
+      "sites": 62,
+      "kinds": {
+        "test": 43,
+        "bit": 19
+      },
+      "set1": [
+        "0x81bc6",
+        "0x822f8"
+      ],
+      "clr1": [
+        "0x8257e"
+      ],
+      "tests1_n": 21,
+      "tests1": [
+        "0x81604",
+        "0x81626",
+        "0x816da",
+        "0x81c0e",
+        "0x81cf6",
+        "0x81e40",
+        "0x81ebe",
+        "0x8b560",
+        "0x8c87e",
+        "0x8f19e",
+        "0x8f1d8",
+        "0x8f340",
+        "0x92f06",
+        "0x93d64",
+        "0x93fac",
+        "0x9882c",
+        "0x9ae46",
+        "0x9bcda",
+        "0xa15c4",
+        "0xa61f0",
+        "0xadf80"
+      ],
+      "reads": [],
+      "other_bits1_n": 16
+    },
+    "S3": {
+      "bad_ins": {},
+      "exp_n": 18
+    },
+    "O1": {
+      "done": true,
+      "steps": 33665,
+      "stores": 6732,
+      "first": 258048,
+      "last": 284972,
+      "hit": [
+        [
+          58,
+          258280,
+          0
+        ]
+      ],
+      "target": 0,
+      "word": 0,
+      "outside": 17,
+      "upper": 34
+    },
+    "O2": {
+      "n": 768,
+      "bad": [],
+      "rows": {
+        "S1:g0:00": {
+          "got": 0,
+          "exp": 0,
+          "path": [
+            "0x81bb8",
+            "0x81bba",
+            "0x81bbc",
+            "0x81bbe",
+            "0x81bc0",
+            "0x81bca",
+            "0x81bcc",
+            "0x81bce",
+            "0x81bd0",
+            "0x81bd2",
+            "0x81bd4"
+          ]
+        },
+        "S1:g0:01": {
+          "got": 1,
+          "exp": 1,
+          "path": [
+            "0x81bb8",
+            "0x81bba",
+            "0x81bbc",
+            "0x81bbe",
+            "0x81bc0",
+            "0x81bca",
+            "0x81bcc",
+            "0x81bce",
+            "0x81bd0",
+            "0x81bd2",
+            "0x81bd4"
+          ]
+        },
+        "S1:g0:02": {
+          "got": 2,
+          "exp": 2,
+          "path": [
+            "0x81bb8",
+            "0x81bba",
+            "0x81bbc",
+            "0x81bbe",
+            "0x81bc0",
+            "0x81bca",
+            "0x81bcc",
+            "0x81bce",
+            "0x81bd0",
+            "0x81bd2",
+            "0x81bd4"
+          ]
+        },
+        "S1:g0:81": {
+          "got": 129,
+          "exp": 129,
+          "path": [
+            "0x81bb8",
+            "0x81bba",
+            "0x81bbc",
+            "0x81bbe",
+            "0x81bc0",
+            "0x81bca",
+            "0x81bcc",
+            "0x81bce",
+            "0x81bd0",
+            "0x81bd2",
+            "0x81bd4"
+          ]
+        },
+        "S1:g0:82": {
+          "got": 130,
+          "exp": 130,
+          "path": [
+            "0x81bb8",
+            "0x81bba",
+            "0x81bbc",
+            "0x81bbe",
+            "0x81bc0",
+            "0x81bca",
+            "0x81bcc",
+            "0x81bce",
+            "0x81bd0",
+            "0x81bd2",
+            "0x81bd4"
+          ]
+        },
+        "S1:g0:fe": {
+          "got": 254,
+          "exp": 254,
+          "path": [
+            "0x81bb8",
+            "0x81bba",
+            "0x81bbc",
+            "0x81bbe",
+            "0x81bc0",
+            "0x81bca",
+            "0x81bcc",
+            "0x81bce",
+            "0x81bd0",
+            "0x81bd2",
+            "0x81bd4"
+          ]
+        },
+        "S1:g0:ff": {
+          "got": 255,
+          "exp": 255,
+          "path": [
+            "0x81bb8",
+            "0x81bba",
+            "0x81bbc",
+            "0x81bbe",
+            "0x81bc0",
+            "0x81bca",
+            "0x81bcc",
+            "0x81bce",
+            "0x81bd0",
+            "0x81bd2",
+            "0x81bd4"
+          ]
+        },
+        "S1:g1:00": {
+          "got": 2,
+          "exp": 2,
+          "path": [
+            "0x81bb8",
+            "0x81bba",
+            "0x81bbc",
+            "0x81bbe",
+            "0x81bc0",
+            "0x81bc2",
+            "0x81bc6",
+            "0x81bc8",
+            "0x81bd6"
+          ]
+        },
+        "S1:g1:01": {
+          "got": 3,
+          "exp": 3,
+          "path": [
+            "0x81bb8",
+            "0x81bba",
+            "0x81bbc",
+            "0x81bbe",
+            "0x81bc0",
+            "0x81bc2",
+            "0x81bc6",
+            "0x81bc8",
+            "0x81bd6"
+          ]
+        },
+        "S1:g1:02": {
+          "got": 2,
+          "exp": 2,
+          "path": [
+            "0x81bb8",
+            "0x81bba",
+            "0x81bbc",
+            "0x81bbe",
+            "0x81bc0",
+            "0x81bc2",
+            "0x81bc6",
+            "0x81bc8",
+            "0x81bd6"
+          ]
+        },
+        "S1:g1:81": {
+          "got": 131,
+          "exp": 131,
+          "path": [
+            "0x81bb8",
+            "0x81bba",
+            "0x81bbc",
+            "0x81bbe",
+            "0x81bc0",
+            "0x81bc2",
+            "0x81bc6",
+            "0x81bc8",
+            "0x81bd6"
+          ]
+        },
+        "S1:g1:82": {
+          "got": 130,
+          "exp": 130,
+          "path": [
+            "0x81bb8",
+            "0x81bba",
+            "0x81bbc",
+            "0x81bbe",
+            "0x81bc0",
+            "0x81bc2",
+            "0x81bc6",
+            "0x81bc8",
+            "0x81bd6"
+          ]
+        },
+        "S1:g1:fe": {
+          "got": 254,
+          "exp": 254,
+          "path": [
+            "0x81bb8",
+            "0x81bba",
+            "0x81bbc",
+            "0x81bbe",
+            "0x81bc0",
+            "0x81bc2",
+            "0x81bc6",
+            "0x81bc8",
+            "0x81bd6"
+          ]
+        },
+        "S1:g1:ff": {
+          "got": 255,
+          "exp": 255,
+          "path": [
+            "0x81bb8",
+            "0x81bba",
+            "0x81bbc",
+            "0x81bbe",
+            "0x81bc0",
+            "0x81bc2",
+            "0x81bc6",
+            "0x81bc8",
+            "0x81bd6"
+          ]
+        },
+        "S2:00": {
+          "got": 2,
+          "exp": 2,
+          "path": [
+            "0x822f2",
+            "0x822f6",
+            "0x822f8",
+            "0x822fa"
+          ]
+        },
+        "S2:01": {
+          "got": 3,
+          "exp": 3,
+          "path": [
+            "0x822f2",
+            "0x822f6",
+            "0x822f8",
+            "0x822fa"
+          ]
+        },
+        "S2:02": {
+          "got": 2,
+          "exp": 2,
+          "path": [
+            "0x822f2",
+            "0x822f6",
+            "0x822f8",
+            "0x822fa"
+          ]
+        },
+        "S2:81": {
+          "got": 131,
+          "exp": 131,
+          "path": [
+            "0x822f2",
+            "0x822f6",
+            "0x822f8",
+            "0x822fa"
+          ]
+        },
+        "S2:82": {
+          "got": 130,
+          "exp": 130,
+          "path": [
+            "0x822f2",
+            "0x822f6",
+            "0x822f8",
+            "0x822fa"
+          ]
+        },
+        "S2:fe": {
+          "got": 254,
+          "exp": 254,
+          "path": [
+            "0x822f2",
+            "0x822f6",
+            "0x822f8",
+            "0x822fa"
+          ]
+        },
+        "S2:ff": {
+          "got": 255,
+          "exp": 255,
+          "path": [
+            "0x822f2",
+            "0x822f6",
+            "0x822f8",
+            "0x822fa"
+          ]
+        }
+      }
+    },
+    "O3": {
+      "n": 256,
+      "bad": [],
+      "rows": {
+        "0x8257e:00": 0,
+        "0x8257e:02": 0,
+        "0x8257e:03": 1,
+        "0x8257e:06": 4,
+        "0x8257e:80": 128,
+        "0x8257e:82": 128,
+        "0x8257e:fe": 252,
+        "0x8257e:ff": 253
+      }
+    },
+    "P1": {
+      "cases": 1024,
+      "changed": 384,
+      "distinct": 1024,
+      "cf": {
+        "s1_off_00": 0,
+        "s1_on_00": 2,
+        "s1_off_03": 3,
+        "s2_00": 2,
+        "clr_03": 1,
+        "s1_on_after_clr": 3,
+        "s1_off_after_clr": 1,
+        "s2_after_clr": 3
+      }
+    },
+    "dynamic": {
+      "bridge_done": true,
+      "bridge": {
+        "phase": "spi",
+        "b_count": 785,
+        "spi_xfers_n": 405,
+        "error": null
+      },
+      "settle": {
+        "fs": 3,
+        "d442": 224,
+        "f7": "0x50000026",
+        "tick": 358,
+        "ok": true,
+        "wall_after_boot_s": 0.805
+      },
+      "hijack": {
+        "tries": 1,
+        "prev_state": 1048580
+      },
+      "passive": {
+        "wall_s": 12.891,
+        "postwake_loop_seen_s": 12.64
+      },
+      "snap_b": {
+        "d44b_4": "40000040",
+        "mode": 2,
+        "t7_state": "0x100004",
+        "done": "0x0"
+      },
+      "a_bytes": {
+        "settle": {
+          "3f0ea_1": "00",
+          "3f0e8_4": "00710068"
+        },
+        "end": {
+          "3f0ea_1": "30",
+          "3f0e8_4": "00b03063"
+        }
+      },
+      "a_reg": {
+        "0x81bc6": [],
+        "0x822f8": [],
+        "0xadf80": []
+      },
+      "a_stw": [
+        {
+          "pc": 525592,
+          "addr": 258280,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 10012
+        },
+        {
+          "pc": 533886,
+          "addr": 258282,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 4594270581
+        },
+        {
+          "pc": 533958,
+          "addr": 258282,
+          "size": 1,
+          "old": 0,
+          "new": 0,
+          "steps": 4594270600
+        },
+        {
+          "pc": 533984,
+          "addr": 258282,
+          "size": 1,
+          "old": 0,
+          "new": 16,
+          "steps": 4923440305
+        },
+        {
+          "pc": 534016,
+          "addr": 258282,
+          "size": 1,
+          "old": 16,
+          "new": 48,
+          "steps": 4991028063
+        }
+      ],
+      "b_reg": {
+        "0x17b15a": [
+          {
+            "kind": "REG",
+            "pc": 1552730,
+            "r4": 2675989148,
+            "r5": 3,
+            "r12": 0,
+            "r0": 409
+          }
+        ]
+      },
+      "mosi_frames_hex": [
+        "0206011100000000e5",
+        "0206011100000000e5",
+        "0206011100000000e5",
+        "041600000000000000000000000000000000000000000000e5",
+        "180100e6",
+        "2c0b0000000000000000000000c8",
+        "0314a00001000000000000000000000000000000000047",
+        "110900ff58fc00000000e0b2",
+        "151a0000000000000000000000000000000000000000000000000000d0",
+        "180102e4",
+        "062100010000000000200000036400000508180011002000810039900009090900000095",
+        "081200060048400000000014209800153c1388009f",
+        "0e03400000ae"
+      ],
+      "tramp_done_pc": 2675900466
+    }
+  }
+}
