@@ -25,7 +25,7 @@
 
 ### 整理记录
 
-- 2026-12-30 首次整理、2026-12-31 精简、2027-01-01 Round 302 后全项目专项及 Round 280–R308 逐轮/十轮整理记录，原文归档至 [`archive/documentation-cleanup-log-2026-2027.md`](archive/documentation-cleanup-log-2026-2027.md)。
+- 2026-12-30 首次整理、2026-12-31 精简、2027-01-01 Round 302 后全项目专项及 Round 280–R309 逐轮/十轮整理记录，原文归档至 [`archive/documentation-cleanup-log-2026-2027.md`](archive/documentation-cleanup-log-2026-2027.md)。
 - 2027-01-01 全项目文档整理：将 `KNOWN_ISSUES.md` §一.1 R297–R304 逐字迁至 `docs/archive/known-issues-p1-chain-detail-r297-r304.md`（KNOWN_ISSUES 85.5→59.5 KB），`results/analysis/README.md` 的 R297–R304 速查行迁至 `results/analysis/round-index-r297-r304.md`（62.9→52.9 KB），`docs/DOCUMENTATION_GUIDE.md` 历史整理记录迁至 `docs/archive/documentation-cleanup-log-2026-2027.md`（14.9→4.3 KB），README.md 24.8→22.8 KB、README.en.md 26.4→24.2 KB 合并重复近期段并统一 Round 308/475 探针/461 报告/360 artifact/`source_sites=2679` 口径；修正 KNOWN_ISSUES §四 `r3_*`–`r308_*` 与 qemu-fr/README Round 308 表述；全仓 `audit_docs.py`: 596 文件 / 2279 相对链接 / 0 断链 / 0 oversized / 0 重复标题；无代码、探针或环境变量改动。
 
 ## 3. 每一轮定时任务的文档整理清单
