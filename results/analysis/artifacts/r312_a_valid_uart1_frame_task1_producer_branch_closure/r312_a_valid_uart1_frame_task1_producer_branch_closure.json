@@ -1,0 +1,246 @@
+{
+  "name": "r312_a_valid_uart1_frame_task1_producer_branch_closure",
+  "pass": 9,
+  "fail": 0,
+  "results": [
+    {
+      "name": "P1：合法加和帧属性——all8=`13×0x08+0x98`（14B，全字节 bit3=1，和 mod 256=0）与 all0=`14×0x00`（全字节 bit3=0，和 mod 256=0）均校验通过；all8 末字节翻 1 位即失败",
+      "pass": true,
+      "detail": "{'f8': [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 152], 'f0': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'sum8': 0, 'sum0': 0, 'bad': False, 'ok': True, 'rom_len': 524290}"
+    },
+    {
+      "name": "P2：四段因果链纯模型穷举 64 组（sum_ok×frame_bit3×sticky7×ea∈{0,2,8,0xA}×bitmap bit2∈{0,4}）0 失配；仅 sum_ok=1∧sticky7=0∧frame_bit3=1∧EA bit1/3=0∧bitmap bit2=0 的 1 组触发 producer 并置 bitmap/f252 bit2；5 项反事实均非恒真",
+      "pass": true,
+      "detail": "{'total': 64, 'bad': [], 'producer': 1, 'cf': True, 'ok': True}"
+    },
+    {
+      "name": "S1：A ROM 有效帧拷贝门与位3搬运锚点全中——`0x8E646 btstl #4,[0x6]` 失败经 `0x8E692 borh #8,r9`/`0x8E694/696 bne→0x8E6AE` 跳过 `0x8E6AA call:d 0x8E83C`；`0x8E83C` 经 `[0x3FF94]` 逐字节写 0x3FDF6；`0x99776..0x99782` 把 `[0x3FDF6+1]` 复制到 `[0x3F7B5]`",
+      "pass": true,
+      "detail": "{'anchors': 26, 'miss': []}"
+    },
+    {
+      "name": "S2：Task 1 bit3 门到 bit2 门锚点全中——`0x8155A ldi 0x3F7B5`/`0x8155E btstl #8`/`0x81560 bne:d→0x8156A`，延迟槽 `0x81562 mov r8,r0`；bit3=1 走 `0x8156A add #1`/`0x8156C borl #4` 置 `[0x3F0EB]` bit2；`0x81366 btstl #4`/`0x81368 bne→0x81374`/`0x81374 call:d→0x81A2C`（延迟槽 r8=1）/`0x81388 call→0x81B2A`",
+      "pass": true,
+      "detail": "{'anchors': 19, 'miss': []}"
+    },
+    {
+      "name": "S3：生产分支与返回路径静态闭包——`0x81B4A call 0x81BF4`→EA bit1/3 旁路或 `0x81C36 btstl #4`→清零 `0x81C52 call:d 0x81874`（延迟槽 r4=1）→`0x8189C/0x818A0` 按 arg 置清 EA bit6→`0x818A2 ldi 0xA142C,r12; 0x818A6 call:d`（延迟槽 `0x818A8 ldi #1,r4`）→`0xA14CC/0xA14D2` 置 `[0x3F8CC]`/`[0x3F252]` bit2→返回 `0x81C5E bandl/0x81C64 call r12`→`0x81C7C int #0x40`；`0x81874` 直接调用点仅 `0x81C52/0x81EDC`，`0x818A2` 为 `0xA142C` 唯一 `ldi` 引用点，`[0x3F0EB]` 无 32 位 raw 指针",
+      "pass": true,
+      "detail": "{'anchors': 40, 's3_ok': True, 'd_ok': True, 'calls_81874': ['0x81c52', '0x81edc'], 'calls_a142c': ['0x818a2'], 'raw_ptr_3f0eb': {'be': 0, 'le': 0}}"
+    },
+    {
+      "name": "O1：真实 A ROM Oracle 从 `0x8155A` 执行 4 组（bit3∈{0,8}×[0x3F0EB]初值∈{0x00,0x68}）——bit3=0 走 `0x81566 bandl #0xB` 清 bit2（0x00/0x68 保持或清后不变），bit3=1 走 `0x8156C borl #4` 置 bit2（0x04/0x6C），全停 `0x8156E`；反事实 bit3 翻转输出不同=%s",
+      "pass": true,
+      "detail": "{'rows': [{'bit3': '0x0', 'eb_init': '0x0', 'pc': '0x8156e', 'out': '0x0', 'exp': '0x0', 'has_8156c': False, 'has_81566': True, 'ok': True}, {'bit3': '0x0', 'eb_init': '0x68', 'pc': '0x8156e', 'out': '0x68', 'exp': '0x68', 'has_8156c': False, 'has_81566': True, 'ok': True}, {'bit3': '0x8', 'eb_init': '0x0', 'pc': '0x8156e', 'out': '0x4', 'exp': '0x4', 'has_8156c': True, 'has_81566': False, 'ok': True}, {'bit3': '0x8', 'eb_init': '0x68', 'pc': '0x8156e', 'out': '0x6c', 'exp': '0x6c', 'has_8156c': True, 'has_81566': False, 'ok': True}], 'bad': [], 'cf': True, 'ok': True}"
+    },
+    {
+      "name": "D1：真实双机桥默认 CF/CIS22/TIMER 窗口（无外部帧脚本、零 RAM/flag/IRQ 注入）——phase=spi、b_count=769>100；`0x81366`=1 次≥1（Task 1 到达 bit2 门）、`0x81C36`=0 次=0、`0xA14CC`=0 次=0；STW `[0x3F8CC]` 命中 1 条但 bit2 从未置位=True（set_pcs=[]），证明默认窗口卡在 `[0x3F0EB]` bit2=0 而到不了 R311 生产分支",
+      "pass": true,
+      "detail": "{'label': 'd1_default_cf', 'mode': 'default_cf', 'phase': 'spi', 'error': None, 'b_count': 769, 'rx80': 30, 'script_total_bytes': None, 'counts': {'0x81366': 1, '0x81c36': 0, '0xa14cc': 0}, 'first_steps': {'0x81366': 6324448908, '0x81c36': None, '0xa14cc': None}, 'stw_addr': '0x3f8cc', 'stw_n': 1, 'stw_bit2_set_pcs': [], 'stw_any_bit2_set': False, 'ok': True}"
+    },
+    {
+      "name": "D2：当前 HEAD 用 R260 preload-pause 外部 UART1 all8 合法帧脚本复测历史成功配方——实际 phase=c01、b_count=3<20、rx80=342>0（外部帧确已进入 UART 模型）；`0x8156C`=0、`0x81374`=0、`0x81C36`=0 全 0，STW `[0x3F8CC]` bit2 从未置位；历史 R260 artifact `post_all8_r0/r1` 记录为 phase=spi b=234/233 且三 PC 各 1 次，当前不可复现，如实登记为边界而非成功",
+      "pass": true,
+      "detail": "{'label': 'd2_r260_all8', 'mode': 'r260_all8', 'phase': 'c01', 'error': None, 'b_count': 3, 'rx80': 342, 'script_total_bytes': 84000, 'counts': {'0x8156c': 0, '0x81374': 0, '0x81c36': 0}, 'first_steps': {'0x8156c': None, '0x81374': None, '0x81c36': None}, 'stw_addr': '0x3f8cc', 'stw_n': 1, 'stw_bit2_set_pcs': [], 'stw_any_bit2_set': False, 'historical_r260': {'post_all8_r0': {'phase': 'spi', 'b_count': 234, 'rx80': 4370, 'counts': {'0x81c7c': 1, '0x81c90': 1, '0x81c9e': 1}}, 'post_all8_r1': {'phase': 'spi', 'b_count': 233, 'rx80': 4404, 'counts': {'0x81c7c': 1, '0x81c90': 1, '0x81c9e': 1}}}, 'ok': True}"
+    },
+    {
+      "name": "CF：反事实非恒真——纯模型 P2 的 sum_ok/frame_bit3/EA/bitmap/sticky 切换、ROM Oracle O1 的 bit3 翻转均改变输出；动态 D1 默认窗口 `0x81366`=1≥1 且 b_count=769 vs D2 外部 all8 窗口 `0x81366`=None=0 且 phase=c01/b_count=3/rx80=342>0，证明两组对照有区分力",
+      "pass": true,
+      "detail": "{'pure': True, 'oracle': True, 'dynamic': True}"
+    }
+  ],
+  "metrics": {
+    "P1": {
+      "f8": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        152
+      ],
+      "f0": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sum8": 0,
+      "sum0": 0,
+      "bad": false,
+      "ok": true,
+      "rom_len": 524290
+    },
+    "P2": {
+      "total": 64,
+      "bad": [],
+      "producer": 1,
+      "cf": true,
+      "ok": true
+    },
+    "S1": {
+      "anchors": 26,
+      "miss": []
+    },
+    "S2": {
+      "anchors": 19,
+      "miss": []
+    },
+    "S3": {
+      "anchors": 40,
+      "s3_ok": true,
+      "d_ok": true,
+      "calls_81874": [
+        "0x81c52",
+        "0x81edc"
+      ],
+      "calls_a142c": [
+        "0x818a2"
+      ],
+      "raw_ptr_3f0eb": {
+        "be": 0,
+        "le": 0
+      }
+    },
+    "O1": {
+      "rows": [
+        {
+          "bit3": "0x0",
+          "eb_init": "0x0",
+          "pc": "0x8156e",
+          "out": "0x0",
+          "exp": "0x0",
+          "has_8156c": false,
+          "has_81566": true,
+          "ok": true
+        },
+        {
+          "bit3": "0x0",
+          "eb_init": "0x68",
+          "pc": "0x8156e",
+          "out": "0x68",
+          "exp": "0x68",
+          "has_8156c": false,
+          "has_81566": true,
+          "ok": true
+        },
+        {
+          "bit3": "0x8",
+          "eb_init": "0x0",
+          "pc": "0x8156e",
+          "out": "0x4",
+          "exp": "0x4",
+          "has_8156c": true,
+          "has_81566": false,
+          "ok": true
+        },
+        {
+          "bit3": "0x8",
+          "eb_init": "0x68",
+          "pc": "0x8156e",
+          "out": "0x6c",
+          "exp": "0x6c",
+          "has_8156c": true,
+          "has_81566": false,
+          "ok": true
+        }
+      ],
+      "bad": [],
+      "cf": true,
+      "ok": true
+    },
+    "D2": {
+      "label": "d2_r260_all8",
+      "mode": "r260_all8",
+      "phase": "c01",
+      "error": null,
+      "b_count": 3,
+      "rx80": 342,
+      "script_total_bytes": 84000,
+      "counts": {
+        "0x8156c": 0,
+        "0x81374": 0,
+        "0x81c36": 0
+      },
+      "first_steps": {
+        "0x8156c": null,
+        "0x81374": null,
+        "0x81c36": null
+      },
+      "stw_addr": "0x3f8cc",
+      "stw_n": 1,
+      "stw_bit2_set_pcs": [],
+      "stw_any_bit2_set": false,
+      "historical_r260": {
+        "post_all8_r0": {
+          "phase": "spi",
+          "b_count": 234,
+          "rx80": 4370,
+          "counts": {
+            "0x81c7c": 1,
+            "0x81c90": 1,
+            "0x81c9e": 1
+          }
+        },
+        "post_all8_r1": {
+          "phase": "spi",
+          "b_count": 233,
+          "rx80": 4404,
+          "counts": {
+            "0x81c7c": 1,
+            "0x81c90": 1,
+            "0x81c9e": 1
+          }
+        }
+      },
+      "ok": true
+    },
+    "CF": {
+      "pure": true,
+      "oracle": true,
+      "dynamic": true
+    },
+    "D1": {
+      "label": "d1_default_cf",
+      "mode": "default_cf",
+      "phase": "spi",
+      "error": null,
+      "b_count": 769,
+      "rx80": 30,
+      "script_total_bytes": null,
+      "counts": {
+        "0x81366": 1,
+        "0x81c36": 0,
+        "0xa14cc": 0
+      },
+      "first_steps": {
+        "0x81366": 6324448908,
+        "0x81c36": null,
+        "0xa14cc": null
+      },
+      "stw_addr": "0x3f8cc",
+      "stw_n": 1,
+      "stw_bit2_set_pcs": [],
+      "stw_any_bit2_set": false,
+      "ok": true
+    }
+  }
+}
