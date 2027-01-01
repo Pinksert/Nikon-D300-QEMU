@@ -1,0 +1,244 @@
+{
+  "probe": "r313_r260_dynamic_uart_rdr_compat_root_cause",
+  "round": 313,
+  "p1_item": "KNOWN_ISSUES §一.1",
+  "env": "D300_A_UART_R260_RDR_COMPAT",
+  "results": [
+    {
+      "name": "P1：16 组（8 基础组合×compat 开关）纯函数穷举——当前默认 R262 守卫与 R260 旧行为仅在 `rie_rx=1, reg_size>=16, fcr_enabled=1` 这 1 个基础组合不同（[{'rie_rx': True, 'sz': True, 'fcr': True, 'legacy': True, 'current': False}]）；`compat=1` 与旧行为 16/16 行完全一致（失配 0 行）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "P1b：SSR.RDRF 位模型 20 组（bit2 依剩余计数置/清、其余位保持=True）且反事实 `compat`/`rie_rx`/`reg_size` 翻转使分支/命中改变",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S1：静态锚点——`d300_a_uart.c` 中 `D300_A_UART_R260_RDR_COMPAT` 仅 1 处位于 RDR 读路径且带 `!d300_uart_fcr_rx_enabled(...)` 守卫（snippet=True）；R256 刷新函数仍保留 R262 守卫=True；旧临时 env 残留=0；中英文档=True",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "D0：真实双机桥 R260 all8 合法帧、默认 env 关——实际 phase=c01、b_count=3<20、rx80=398>0、三 PC={'0x81c7c': 0, '0x81c90': 0, '0x81c9e': 0} 全 0，复现 R312 当前边界",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "D1：同脚本仅打开 `D300_A_UART_R260_RDR_COMPAT=1`——实际 phase=spi、b_count=231>100、rx80=4313>1500、`0x81C7C/0x81C90/0x81C9E`={'0x81c7c': 1, '0x81c90': 1, '0x81c9e': 1} 各 1 次、STW>=2 条；对齐 R260 历史 all8 phase=spi b=234/233 与三 PC 各 1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "D2：同 compat 开但改用 all0 非目标帧——实际 phase=spi、b_count=231、rx80=680>0 且 <4313，三 PC={'0x81c7c': 0, '0x81c90': 0, '0x81c9e': 0} 仍全 0（兼容开关不伪造深处 PC）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "CF：反事实非恒真——D0 vs D1 仅 compat env 不同即 phase/三 PC/STW 改变；D1 vs D2 仅帧内容不同即三 PC 1→0；P1 纯模型反事实同步成立",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "pass": 7,
+  "fail": 0,
+  "metrics": {
+    "P1": {
+      "vectors": 16,
+      "base_combos": 8,
+      "current_vs_legacy_mismatches": [
+        {
+          "rie_rx": true,
+          "sz": true,
+          "fcr": true,
+          "legacy": true,
+          "current": false
+        }
+      ],
+      "compat_vs_legacy_mismatches": [],
+      "ok": true,
+      "ssr_cases": 20,
+      "counterexamples": {
+        "fcr1_compat0": false,
+        "fcr1_compat1": true,
+        "compat1_rie0": false,
+        "compat1_sz0": false
+      }
+    },
+    "S1": {
+      "env_call_n": 1,
+      "has_rdr_snippet": true,
+      "temp_env_left": 0,
+      "refresh_guard_intact": true,
+      "docs_bilingual": true,
+      "ok": true
+    },
+    "D0": {
+      "label": "d0_r260_all8_default",
+      "mode": "r260_all8",
+      "phase": "c01",
+      "error": null,
+      "b_count": 3,
+      "rx80": 398,
+      "script_total_bytes": 84000,
+      "counts": {
+        "0x81c7c": 0,
+        "0x81c90": 0,
+        "0x81c9e": 0
+      },
+      "first_steps": {
+        "0x81c7c": null,
+        "0x81c90": null,
+        "0x81c9e": null
+      },
+      "stw_addr": "0x3f0ec",
+      "stw_n": 1,
+      "stw_rows": [
+        {
+          "pc": "0x80518",
+          "addr": "0x3f0ec",
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 10017
+        }
+      ],
+      "stw_bit2_set_pcs": [],
+      "stw_any_bit2_set": false,
+      "historical_r260": {
+        "post_all8_r0": {
+          "phase": "spi",
+          "b_count": 234,
+          "rx80": 4370,
+          "counts": {
+            "0x81c7c": 1,
+            "0x81c90": 1,
+            "0x81c9e": 1
+          },
+          "stw_vals": [
+            0,
+            128
+          ]
+        },
+        "post_all8_r1": {
+          "phase": "spi",
+          "b_count": 233,
+          "rx80": 4404,
+          "counts": {
+            "0x81c7c": 1,
+            "0x81c90": 1,
+            "0x81c9e": 1
+          },
+          "stw_vals": [
+            0,
+            128
+          ]
+        },
+        "neg_all0_r0": {
+          "phase": "spi",
+          "b_count": 229,
+          "rx80": 692,
+          "counts": {
+            "0x81c7c": 0,
+            "0x81c90": 0,
+            "0x81c9e": 0
+          },
+          "stw_vals": null
+        },
+        "neg_all0_r1": {
+          "phase": "spi",
+          "b_count": 418,
+          "rx80": 794,
+          "counts": {
+            "0x81c7c": 0,
+            "0x81c90": 0,
+            "0x81c9e": 0
+          },
+          "stw_vals": null
+        }
+      },
+      "ok": true
+    },
+    "D1": {
+      "label": "d1_r260_all8_compat",
+      "mode": "r260_all8",
+      "phase": "spi",
+      "error": null,
+      "b_count": 231,
+      "rx80": 4313,
+      "script_total_bytes": 84000,
+      "counts": {
+        "0x81c7c": 1,
+        "0x81c90": 1,
+        "0x81c9e": 1
+      },
+      "first_steps": {
+        "0x81c7c": 255178856,
+        "0x81c90": 255191247,
+        "0x81c9e": 702559373
+      },
+      "stw_addr": "0x3f0ec",
+      "stw_n": 2,
+      "stw_rows": [
+        {
+          "pc": "0x80518",
+          "addr": "0x3f0ec",
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 10017
+        },
+        {
+          "pc": "0x81ca4",
+          "addr": "0x3f0ec",
+          "size": 1,
+          "old": 0,
+          "new": 128,
+          "steps": 702559374
+        }
+      ],
+      "stw_bit2_set_pcs": [],
+      "stw_any_bit2_set": false,
+      "ok": true
+    },
+    "D2": {
+      "label": "d2_r260_all0_compat",
+      "mode": "r260_all0",
+      "phase": "spi",
+      "error": null,
+      "b_count": 231,
+      "rx80": 680,
+      "script_total_bytes": 84000,
+      "counts": {
+        "0x81c7c": 0,
+        "0x81c90": 0,
+        "0x81c9e": 0
+      },
+      "first_steps": {
+        "0x81c7c": null,
+        "0x81c90": null,
+        "0x81c9e": null
+      },
+      "stw_addr": "0x3f0ec",
+      "stw_n": 1,
+      "stw_rows": [
+        {
+          "pc": "0x80518",
+          "addr": "0x3f0ec",
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 10017
+        }
+      ],
+      "stw_bit2_set_pcs": [],
+      "stw_any_bit2_set": false,
+      "ok": true
+    },
+    "CF": {
+      "ok": true,
+      "d0_vs_d1_diff": true,
+      "d1_vs_d2_diff": true
+    }
+  }
+}

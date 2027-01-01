@@ -562,8 +562,12 @@ static uint64_t d300_a_uart_read(void *opaque, hwaddr off, unsigned size)
                         }
                     }
                 }
+                /* Round 313：R262 在 RX FIFO 使能时跳过下面的 RDRF 刷新是默认
+                 * 语义；D300_A_UART_R260_RDR_COMPAT=1 仅供复现 R260 历史动态轨迹
+                 * （R262 之前的刷新行为），默认关时条件与输出逐字节不变。 */
                 if (u->rie_rx && u->reg_size >= 16 &&
-                    !d300_uart_fcr_rx_enabled(u->regs[0x0f], u->regs[0x0e])) {
+                    (!d300_uart_fcr_rx_enabled(u->regs[0x0f], u->regs[0x0e]) ||
+                     d300_env_on("D300_A_UART_R260_RDR_COMPAT"))) {
                     u->regs[0] = d300_uart_rie_rx_ssr_rdrf(
                         u->regs[0], d300_a_uart_rx_count(u), 1);
                     u->rx_pending_irq = 0;
