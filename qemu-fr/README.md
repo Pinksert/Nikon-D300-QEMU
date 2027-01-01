@@ -72,7 +72,7 @@ tests/golden/
 > 本目录不携带 `scripts/decodetree.py` 的副本（那是 QEMU 的 GPL-2.0 文件），
 > 自检脚本会去 `--qemu` / `$QEMU_DECODETREE` / `<QEMU_SRC>/scripts/decodetree.py` 找。
 
-> **当前扩展（阶段 2–Round 307）**：除上表阶段 1 文件外，`hw/fr/` 已累加 `d300_disp.c/.h`（BSM/调度）、`d300_icr.c/.h`（ICR）、显示/EXPEED/CF/SER50 等设备模型， `tools/` 已累加 `probe_rXX_*.py` 系列探针、`gate_all.sh`、`audit_assertions.py`、 `audit_boundaries.py`、`check_upload_rules.py`、`check_local_paths.py` 等； 详见 [`docs/README.md`](docs/README.md) 与 [`docs/tools-inventory.md`](docs/tools-inventory.md)。
+> **当前扩展（阶段 2–Round 308）**：除上表阶段 1 文件外，`hw/fr/` 已累加 `d300_disp.c/.h`（BSM/调度）、`d300_icr.c/.h`（ICR）、显示/EXPEED/CF/SER50 等设备模型， `tools/` 已累加 `probe_rXX_*.py` 系列探针、`gate_all.sh`、`audit_assertions.py`、 `audit_boundaries.py`、`check_upload_rules.py`、`check_local_paths.py` 等； 详见 [`docs/README.md`](docs/README.md) 与 [`docs/tools-inventory.md`](docs/tools-inventory.md)。
 
 
 ---
@@ -1126,7 +1126,7 @@ D300_DEV5C=1 ./build/qemu-system-fr -M d300-b -bios ../data/B3000111.bin \
 
 ## 15. 当前状态与阅读指引（2027-01-01）
 
-以上 §0–§14 为阶段 1–14 的历史技术实证，保留原貌。项目现已推进至 **Round 307**，最新状态与入口统一维护在根目录（遵循「README 不随轮次膨胀」）：
+以上 §0–§14 为阶段 1–14 的历史技术实证，保留原貌。项目现已推进至 **Round 308**，最新状态与入口统一维护在根目录（遵循「README 不随轮次膨胀」）：
 
 - 总览与最新提交：[`../README.md`](../README.md) · [English](../README.en.md)
 - 活跃问题与验证边界：[`../KNOWN_ISSUES.md`](../KNOWN_ISSUES.md)
