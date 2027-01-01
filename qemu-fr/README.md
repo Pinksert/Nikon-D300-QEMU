@@ -7,7 +7,7 @@
 
 仓库内位置：`qemu-fr/`（阶段 1 早期快照已移出仓库；当前代码在本目录持续累加）。
 
-> **当前状态（2027-01-01，Round 305）**：唯一运行时是 WSL Debian 的 `qemu-system-fr`（QEMU 8.2.9 `fr-softmmu`，`-M d300-a` / `-M d300-b`），71 维 `gate_all.sh` 为验收基线；`emu/frbox` 仅作只读 Oracle。阶段 1–14（2026-12-06 至 2026-12-09）历史记录保留在本文下方；当前轮次（Round 305）主线为 `KNOWN_ISSUES.md` §一.1 P1 A↔B 真实 IPC 与 A 侧 Task1/Task6 启动链，最近证据为 A 侧 UART3 RX 记录缓冲到选择器来源闭合：自然记录首字节不含 0x31/0x32，0x31/0x32 仅在非零偏移，选择器 26 值=c∪d 无 0x31/0x32（12 PASS，P1 仍 OPEN）。新增 `D300_*` 旋钮全部登记在 [`docs/device-env-vars.md`](docs/device-env-vars.md)，探针清单见 [`docs/tools-inventory.md`](docs/tools-inventory.md)。活跃问题与验证边界见 [`../KNOWN_ISSUES.md`](../KNOWN_ISSUES.md)，逐轮进展见 [`../docs/progress-log.md`](../docs/progress-log.md)。**上传硬性规定（写死）**：每次向 GitHub 上传必须同步更新根 README、全仓禁止本地主机路径（见 [`../docs/UPLOAD_RULES.md`](../docs/UPLOAD_RULES.md)，提交前跑 `check_upload_rules.py` 至 PASS）。
+> **当前状态（2027-01-01，Round 306）**：唯一运行时是 WSL Debian 的 `qemu-system-fr`（QEMU 8.2.9 `fr-softmmu`，`-M d300-a` / `-M d300-b`），71 维 `gate_all.sh` 为验收基线；`emu/frbox` 仅作只读 Oracle。阶段 1–14（2026-12-06 至 2026-12-09）历史记录保留在本文下方；当前轮次（Round 306）主线为 `KNOWN_ISSUES.md` §一.1 P1 A↔B 真实 IPC 与 A 侧 Task1/Task6 启动链，最近证据为 B 侧帧首字节 `[0x9F58DA84]`→`0x12E162`→A 侧 UART3 段首来源闭合：自然入队槽 10 值（无 0x31/0x32）精确等于 DA84 非零写值与段首，B TX 中 0x31/0x32 仅在协议载荷非帧首（13 PASS，P1 仍 OPEN）。新增 `D300_*` 旋钮全部登记在 [`docs/device-env-vars.md`](docs/device-env-vars.md)，探针清单见 [`docs/tools-inventory.md`](docs/tools-inventory.md)。活跃问题与验证边界见 [`../KNOWN_ISSUES.md`](../KNOWN_ISSUES.md)，逐轮进展见 [`../docs/progress-log.md`](../docs/progress-log.md)。**上传硬性规定（写死）**：每次向 GitHub 上传必须同步更新根 README、全仓禁止本地主机路径（见 [`../docs/UPLOAD_RULES.md`](../docs/UPLOAD_RULES.md)，提交前跑 `check_upload_rules.py` 至 PASS）。
 
 > **2026-12-06 起：运行时只保留 QEMU。** `emu/frbox` 降级为「出题器 / oracle」，
 > 只负责产出黄金快照；`qemu-system-fr` 是唯一被维护的模拟器。判定标准见 §7。
@@ -72,7 +72,7 @@ tests/golden/
 > 本目录不携带 `scripts/decodetree.py` 的副本（那是 QEMU 的 GPL-2.0 文件），
 > 自检脚本会去 `--qemu` / `$QEMU_DECODETREE` / `<QEMU_SRC>/scripts/decodetree.py` 找。
 
-> **当前扩展（阶段 2–Round 305）**：除上表阶段 1 文件外，`hw/fr/` 已累加 `d300_disp.c/.h`（BSM/调度）、`d300_icr.c/.h`（ICR）、显示/EXPEED/CF/SER50 等设备模型， `tools/` 已累加 `probe_rXX_*.py` 系列探针、`gate_all.sh`、`audit_assertions.py`、 `audit_boundaries.py`、`check_upload_rules.py`、`check_local_paths.py` 等； 详见 [`docs/README.md`](docs/README.md) 与 [`docs/tools-inventory.md`](docs/tools-inventory.md)。
+> **当前扩展（阶段 2–Round 306）**：除上表阶段 1 文件外，`hw/fr/` 已累加 `d300_disp.c/.h`（BSM/调度）、`d300_icr.c/.h`（ICR）、显示/EXPEED/CF/SER50 等设备模型， `tools/` 已累加 `probe_rXX_*.py` 系列探针、`gate_all.sh`、`audit_assertions.py`、 `audit_boundaries.py`、`check_upload_rules.py`、`check_local_paths.py` 等； 详见 [`docs/README.md`](docs/README.md) 与 [`docs/tools-inventory.md`](docs/tools-inventory.md)。
 
 
 ---
@@ -1126,7 +1126,7 @@ D300_DEV5C=1 ./build/qemu-system-fr -M d300-b -bios ../data/B3000111.bin \
 
 ## 15. 当前状态与阅读指引（2027-01-01）
 
-以上 §0–§14 为阶段 1–14 的历史技术实证，保留原貌。项目现已推进至 **Round 305**，最新状态与入口统一维护在根目录（遵循「README 不随轮次膨胀」）：
+以上 §0–§14 为阶段 1–14 的历史技术实证，保留原貌。项目现已推进至 **Round 306**，最新状态与入口统一维护在根目录（遵循「README 不随轮次膨胀」）：
 
 - 总览与最新提交：[`../README.md`](../README.md) · [English](../README.en.md)
 - 活跃问题与验证边界：[`../KNOWN_ISSUES.md`](../KNOWN_ISSUES.md)
