@@ -1,0 +1,764 @@
+{
+  "probe": "r315_uart1_supply_rate_gate_boundary",
+  "round": 315,
+  "p1_item": "KNOWN_ISSUES §一.1",
+  "env": "D300_A_UART_RDRF_FIFO_CONTRACT",
+  "results": [
+    {
+      "name": "P1：纯函数脚本/供给率守恒——0.5/2/5 ms 同 12 s 帧数 24000/6000/2400、总字节 336000/84000/33600、每帧 14B 加和 mod256=0 且全 bit3=1、时刻唯一有序=True；速率 28000>7000>2800 B/s，0.5ms 为 5ms 的 10.0 倍=True",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "P1b：all8 观测包络分类器（early<=1200，deep>=3800，中间 gap=unknown）——历史/本轮 all8 early 12 值全 early=True、deep 14 值全 deep=True、gap 4 值全 unknown=True；1200/1201/3800 三档反事实分别 early/unknown/deep（非恒真/恒假）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S1：静态闭包——R314 契约 env/4 分支/4 调用与 R262 守卫+兼容 env 仍完整=True；`0x8155A` ldi 0x3F7B5→`0x8155E` btstl #8→`0x81560` bne 0x8156A→`0x81566` bandl 0xB / `0x8156C` borl #4=True；`0x81366` btstl #4→`0x81368` bne 0x81374 与 `0x81C7C` int #0x40=True",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "D1：契约 env=1 + 0.5 ms 外部帧周期 all8 ×2——统一门控不变量 2/2（模式=['deep', 'deep']：phase=spi、b_count>100、字节守恒、0x8155A=1、检查位 bit3 ⇔ 0x8156C/0x81C7C 同值，deep rx80≥3800 / early 只核字节守恒）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "D2：同 0.5 ms 周期/env 仅载荷换 all0 合法帧（校验和=0、全字节 bit3=0）×2——early 2/2：phase=spi、b_count>100、rx80=[939, 1048]、0x8155A=1 而 0x8156C=0/0x81C7C=0、检查时刻 [0x3F7B5]=0、STW=[0]",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "D3：同配置改 5 ms 周期 all8 ×2——统一门控不变量 2/2（模式=['deep', 'early']；不假设固定周期对应单一模式，逐次记录 early/deep 并核验检查位 bit3 ⇔ 0x8156C/0x81C7C、相位/字节守恒/值域封闭）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "CF：反事实非恒真——同 env/同帧长/同校验合法/同 0.5 ms 周期，仅载荷 bit3 1→0（all8→all0）：rx80 [4671, 4519]→[939, 1048]、0x8156C 1→0、检查位 bit3 1→0；all8 本轮模式 fast=['deep', 'deep'] slow=['deep', 'early']（同一 5 ms 配置逐次可变）；已提交 R314 D1 deep 交叉核对=True（rx80=4413/三 PC 各 1）；字节守恒=True；P1/P1b 同步成立",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "pass": 7,
+  "fail": 0,
+  "metrics": {
+    "P1": {
+      "scripts": {
+        "0.0005": {
+          "entries": 24000,
+          "total_bytes": 336000,
+          "first_time": 0.0,
+          "last_time": 11.9995,
+          "frame_len": [
+            14
+          ],
+          "sum_mod256": 0,
+          "bit3_all": true,
+          "unique_times": true,
+          "sorted": true,
+          "rate_bps": 28000.0
+        },
+        "0.0020": {
+          "entries": 6000,
+          "total_bytes": 84000,
+          "first_time": 0.0,
+          "last_time": 11.998,
+          "frame_len": [
+            14
+          ],
+          "sum_mod256": 0,
+          "bit3_all": true,
+          "unique_times": true,
+          "sorted": true,
+          "rate_bps": 7000.0
+        },
+        "0.0050": {
+          "entries": 2400,
+          "total_bytes": 33600,
+          "first_time": 0.0,
+          "last_time": 11.995,
+          "frame_len": [
+            14
+          ],
+          "sum_mod256": 0,
+          "bit3_all": true,
+          "unique_times": true,
+          "sorted": true,
+          "rate_bps": 2800.0
+        }
+      },
+      "script_ok": true,
+      "rate_monotonic": true,
+      "counts_ok": true,
+      "fast_slow_rate_ratio_10x": true,
+      "ok": true
+    },
+    "P1b": {
+      "early_hist": [
+        403,
+        431,
+        452,
+        469,
+        504,
+        539,
+        562,
+        611,
+        632,
+        756,
+        917,
+        919
+      ],
+      "deep_hist": [
+        3834,
+        3892,
+        4030,
+        4150,
+        4161,
+        4296,
+        4316,
+        4404,
+        4413,
+        4519,
+        4594,
+        4669,
+        4718,
+        4827
+      ],
+      "gap_probe": [
+        1201,
+        1500,
+        2000,
+        3799
+      ],
+      "early_ok": true,
+      "deep_ok": true,
+      "gap_ok": true,
+      "counterexamples": {
+        "at_1200": "early",
+        "at_1201": "unknown",
+        "at_3800": "deep"
+      },
+      "ok": true
+    },
+    "S1": {
+      "r314_contract_anchors_intact": true,
+      "gate_anchors": {
+        "0x8155A": "ldi:20   #0x3F7B5, r0",
+        "0x8155E": "btstl    #0x8, r0",
+        "0x81560": "bne:d    cc=3, *8   ; -> 0x08156A",
+        "0x81566": "bandl    #0xB, r0",
+        "0x8156C": "borl     #0x4, r0",
+        "0x81366": "btstl    #0x4, r0",
+        "0x81368": "bne      cc=3, *10   ; -> 0x081374",
+        "0x81C7C": "int      #0x40"
+      },
+      "gate_ok": true,
+      "task_branch_ok": true,
+      "ok": true
+    },
+    "D1": {
+      "runs": [
+        {
+          "label": "d1_fast_0p5ms_r0",
+          "mode": "r260_all8",
+          "phase": "spi",
+          "error": null,
+          "b_count": 229,
+          "rx80": 4671,
+          "script_total_bytes": 336000,
+          "counts": {
+            "0x8155a": 1,
+            "0x8156c": 1,
+            "0x81c7c": 1
+          },
+          "first_steps": {
+            "0x8155a": 1089413,
+            "0x8156c": 1089418,
+            "0x81c7c": 269146098
+          },
+          "stw_addr": "0x3f7b5",
+          "stw_n": 7,
+          "stw_rows": [
+            {
+              "pc": "0x80518",
+              "addr": "0x3f7b4",
+              "size": 4,
+              "old": 0,
+              "new": 0,
+              "steps": 12187
+            },
+            {
+              "pc": "0x99702",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 0,
+              "new": 8,
+              "steps": 1085774
+            },
+            {
+              "pc": "0x99782",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 8,
+              "new": 8,
+              "steps": 268835455
+            },
+            {
+              "pc": "0x99782",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 8,
+              "new": 8,
+              "steps": 269140564
+            },
+            {
+              "pc": "0x99782",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 8,
+              "new": 8,
+              "steps": 269147845
+            },
+            {
+              "pc": "0x99782",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 8,
+              "new": 8,
+              "steps": 761612889
+            },
+            {
+              "pc": "0x99782",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 8,
+              "new": 8,
+              "steps": 8659229688
+            }
+          ],
+          "stw_bit2_set_pcs": [],
+          "stw_any_bit2_set": false,
+          "period_s": 0.0005,
+          "period_ms": 0.5,
+          "payload": "all8",
+          "stw_vals": [
+            0,
+            8
+          ],
+          "stw_val_at_8155A": 8,
+          "gate_step": 1089413,
+          "observed_mode": "deep"
+        },
+        {
+          "label": "d1_fast_0p5ms_r1",
+          "mode": "r260_all8",
+          "phase": "spi",
+          "error": null,
+          "b_count": 229,
+          "rx80": 4519,
+          "script_total_bytes": 336000,
+          "counts": {
+            "0x8155a": 1,
+            "0x8156c": 1,
+            "0x81c7c": 1
+          },
+          "first_steps": {
+            "0x8155a": 1035059,
+            "0x8156c": 1035064,
+            "0x81c7c": 271067913
+          },
+          "stw_addr": "0x3f7b5",
+          "stw_n": 7,
+          "stw_rows": [
+            {
+              "pc": "0x80518",
+              "addr": "0x3f7b4",
+              "size": 4,
+              "old": 0,
+              "new": 0,
+              "steps": 12187
+            },
+            {
+              "pc": "0x99702",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 0,
+              "new": 8,
+              "steps": 1030847
+            },
+            {
+              "pc": "0x99782",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 8,
+              "new": 8,
+              "steps": 270803869
+            },
+            {
+              "pc": "0x99782",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 8,
+              "new": 8,
+              "steps": 271062379
+            },
+            {
+              "pc": "0x99782",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 8,
+              "new": 8,
+              "steps": 271069660
+            },
+            {
+              "pc": "0x99782",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 8,
+              "new": 8,
+              "steps": 759469705
+            },
+            {
+              "pc": "0x99782",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 8,
+              "new": 8,
+              "steps": 8684376418
+            }
+          ],
+          "stw_bit2_set_pcs": [],
+          "stw_any_bit2_set": false,
+          "period_s": 0.0005,
+          "period_ms": 0.5,
+          "payload": "all8",
+          "stw_vals": [
+            0,
+            8
+          ],
+          "stw_val_at_8155A": 8,
+          "gate_step": 1035059,
+          "observed_mode": "deep"
+        }
+      ],
+      "modes": [
+        "deep",
+        "deep"
+      ],
+      "ok": true
+    },
+    "D2": {
+      "runs": [
+        {
+          "label": "d2_fast_0p5ms_all0_r0",
+          "mode": "r260_all8",
+          "phase": "spi",
+          "error": null,
+          "b_count": 418,
+          "rx80": 939,
+          "script_total_bytes": 336000,
+          "counts": {
+            "0x8155a": 1,
+            "0x8156c": 0,
+            "0x81c7c": 0
+          },
+          "first_steps": {
+            "0x8155a": 440422,
+            "0x8156c": null,
+            "0x81c7c": null
+          },
+          "stw_addr": "0x3f7b5",
+          "stw_n": 6,
+          "stw_rows": [
+            {
+              "pc": "0x80518",
+              "addr": "0x3f7b4",
+              "size": 4,
+              "old": 0,
+              "new": 0,
+              "steps": 12187
+            },
+            {
+              "pc": "0x99702",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 0,
+              "new": 0,
+              "steps": 424671
+            },
+            {
+              "pc": "0x99782",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 0,
+              "new": 0,
+              "steps": 260107664
+            },
+            {
+              "pc": "0x99782",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 0,
+              "new": 0,
+              "steps": 356016170
+            },
+            {
+              "pc": "0x99782",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 0,
+              "new": 0,
+              "steps": 356454700
+            },
+            {
+              "pc": "0x99782",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 0,
+              "new": 0,
+              "steps": 367785962
+            }
+          ],
+          "stw_bit2_set_pcs": [],
+          "stw_any_bit2_set": false,
+          "period_s": 0.0005,
+          "period_ms": 0.5,
+          "payload": "all0",
+          "stw_vals": [
+            0
+          ],
+          "stw_val_at_8155A": 0,
+          "gate_step": 440422,
+          "observed_mode": "early"
+        },
+        {
+          "label": "d2_fast_0p5ms_all0_r1",
+          "mode": "r260_all8",
+          "phase": "spi",
+          "error": null,
+          "b_count": 229,
+          "rx80": 1048,
+          "script_total_bytes": 336000,
+          "counts": {
+            "0x8155a": 1,
+            "0x8156c": 0,
+            "0x81c7c": 0
+          },
+          "first_steps": {
+            "0x8155a": 919035,
+            "0x8156c": null,
+            "0x81c7c": null
+          },
+          "stw_addr": "0x3f7b5",
+          "stw_n": 4,
+          "stw_rows": [
+            {
+              "pc": "0x80518",
+              "addr": "0x3f7b4",
+              "size": 4,
+              "old": 0,
+              "new": 0,
+              "steps": 12187
+            },
+            {
+              "pc": "0x99702",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 0,
+              "new": 0,
+              "steps": 902932
+            },
+            {
+              "pc": "0x99782",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 0,
+              "new": 0,
+              "steps": 273357340
+            },
+            {
+              "pc": "0x99782",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 0,
+              "new": 0,
+              "steps": 364118698
+            }
+          ],
+          "stw_bit2_set_pcs": [],
+          "stw_any_bit2_set": false,
+          "period_s": 0.0005,
+          "period_ms": 0.5,
+          "payload": "all0",
+          "stw_vals": [
+            0
+          ],
+          "stw_val_at_8155A": 0,
+          "gate_step": 919035,
+          "observed_mode": "early"
+        }
+      ],
+      "ok": true
+    },
+    "D3": {
+      "runs": [
+        {
+          "label": "d3_slow_5ms_r0",
+          "mode": "r260_all8",
+          "phase": "spi",
+          "error": null,
+          "b_count": 439,
+          "rx80": 3974,
+          "script_total_bytes": 33600,
+          "counts": {
+            "0x8155a": 1,
+            "0x8156c": 1,
+            "0x81c7c": 1
+          },
+          "first_steps": {
+            "0x8155a": 140648648,
+            "0x8156c": 140648653,
+            "0x81c7c": 267357070
+          },
+          "stw_addr": "0x3f7b5",
+          "stw_n": 8,
+          "stw_rows": [
+            {
+              "pc": "0x80518",
+              "addr": "0x3f7b4",
+              "size": 4,
+              "old": 0,
+              "new": 0,
+              "steps": 12187
+            },
+            {
+              "pc": "0x99702",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 0,
+              "new": 8,
+              "steps": 140645474
+            },
+            {
+              "pc": "0x99782",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 8,
+              "new": 8,
+              "steps": 267077064
+            },
+            {
+              "pc": "0x99782",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 8,
+              "new": 8,
+              "steps": 267351534
+            },
+            {
+              "pc": "0x99782",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 8,
+              "new": 8,
+              "steps": 267358817
+            },
+            {
+              "pc": "0x99782",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 8,
+              "new": 8,
+              "steps": 631789690
+            },
+            {
+              "pc": "0x99782",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 8,
+              "new": 8,
+              "steps": 723489085
+            },
+            {
+              "pc": "0x99782",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 8,
+              "new": 8,
+              "steps": 8614650320
+            }
+          ],
+          "stw_bit2_set_pcs": [],
+          "stw_any_bit2_set": false,
+          "period_s": 0.005,
+          "period_ms": 5.0,
+          "payload": "all8",
+          "stw_vals": [
+            0,
+            8
+          ],
+          "stw_val_at_8155A": 8,
+          "gate_step": 140648648,
+          "observed_mode": "deep"
+        },
+        {
+          "label": "d3_slow_5ms_r1",
+          "mode": "r260_all8",
+          "phase": "spi",
+          "error": null,
+          "b_count": 229,
+          "rx80": 501,
+          "script_total_bytes": 33600,
+          "counts": {
+            "0x8155a": 1,
+            "0x8156c": 0,
+            "0x81c7c": 0
+          },
+          "first_steps": {
+            "0x8155a": 143694439,
+            "0x8156c": null,
+            "0x81c7c": null
+          },
+          "stw_addr": "0x3f7b5",
+          "stw_n": 4,
+          "stw_rows": [
+            {
+              "pc": "0x80518",
+              "addr": "0x3f7b4",
+              "size": 4,
+              "old": 0,
+              "new": 0,
+              "steps": 12187
+            },
+            {
+              "pc": "0x99702",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 0,
+              "new": 0,
+              "steps": 143691499
+            },
+            {
+              "pc": "0x99782",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 0,
+              "new": 0,
+              "steps": 266465339
+            },
+            {
+              "pc": "0x99782",
+              "addr": "0x3f7b5",
+              "size": 1,
+              "old": 0,
+              "new": 0,
+              "steps": 359827850
+            }
+          ],
+          "stw_bit2_set_pcs": [],
+          "stw_any_bit2_set": false,
+          "period_s": 0.005,
+          "period_ms": 5.0,
+          "payload": "all8",
+          "stw_vals": [
+            0
+          ],
+          "stw_val_at_8155A": 0,
+          "gate_step": 143694439,
+          "observed_mode": "early"
+        }
+      ],
+      "modes": [
+        "deep",
+        "early"
+      ],
+      "ok": true
+    },
+    "CF": {
+      "ok": true,
+      "fast_modes": [
+        "deep",
+        "deep"
+      ],
+      "slow_modes": [
+        "deep",
+        "early"
+      ],
+      "fast_rx80": [
+        4671,
+        4519
+      ],
+      "zero_rx80": [
+        939,
+        1048
+      ],
+      "slow_rx80": [
+        3974,
+        501
+      ],
+      "fast_counts": [
+        {
+          "0x8155a": 1,
+          "0x8156c": 1,
+          "0x81c7c": 1
+        },
+        {
+          "0x8155a": 1,
+          "0x8156c": 1,
+          "0x81c7c": 1
+        }
+      ],
+      "zero_counts": [
+        {
+          "0x8155a": 1,
+          "0x8156c": 0,
+          "0x81c7c": 0
+        },
+        {
+          "0x8155a": 1,
+          "0x8156c": 0,
+          "0x81c7c": 0
+        }
+      ],
+      "slow_counts": [
+        {
+          "0x8155a": 1,
+          "0x8156c": 1,
+          "0x81c7c": 1
+        },
+        {
+          "0x8155a": 1,
+          "0x8156c": 0,
+          "0x81c7c": 0
+        }
+      ],
+      "fast_val_at_gate": [
+        8,
+        8
+      ],
+      "zero_val_at_gate": [
+        0,
+        0
+      ],
+      "slow_val_at_gate": [
+        8,
+        0
+      ],
+      "r314_committed_deep": {
+        "mode": "deep",
+        "rx80": 4413,
+        "counts": {
+          "0x81c7c": 1,
+          "0x81c90": 1,
+          "0x81c9e": 1
+        },
+        "phase": "spi",
+        "b_count": 232,
+        "stw_n": 2
+      },
+      "r314_deep_matches": true,
+      "physical_conservation": true
+    }
+  }
+}
