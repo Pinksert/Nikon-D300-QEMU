@@ -1,0 +1,1061 @@
+{
+  "round": 303,
+  "pass": 9,
+  "fail": 0,
+  "results": [
+    {
+      "name": "P1：纯函数 cmd32 接收拷贝模型——entry_len∈0..5 × n_in∈0..7 共 56 组，拷贝字节数=min(entry_len,n_in)、前缀等于 payload、尾字节保持初值=True；固定 3 字节窗口序列 short/full/overlong→[(1, 1, '80bbcc'), (2, 2, '0040cc'), (3, 3, '0000c3'), (7, 3, '80ff01')]（尾部不被短帧清零、超长帧截到 3）；六组反事实（交换字节序/不截断/恒覆盖初值/漏尾字节/错 len=4/零长仍写）全非恒真=True",
+      "pass": true,
+      "detail": "{'combos': 56, 'combos_ok': True, 'seq': [(1, 1, '80bbcc'), (2, 2, '0040cc'), (3, 3, '0000c3'), (7, 3, '80ff01')], 'lifecycle_ok': True, 'cf': [True, True, True, True, True, True]}"
+    },
+    {
+      "name": "S1：cmd32 表项与 D098 写者闭包——18 个 `0x12E412` 锚点缺 0、分支目标 0x12E434/0x12E44A/0x12E48A=True；全 B ROM 对 `0x12E412` 的唯一直接调用=`0x12DFF0`=True；`0x1BC340`=9f58d09800000003000000000012f15a（{D098,3,0,0x12F15A}=True）；全 B ROM `ldi #D098`=14 条、原始 BE 指针=16（含入口/辅助表 ['0x1bc340', '0x1ca9c8', '0x218348']）、LE=0，而 D099/D09A 直接 ldi/原始指针均 0（0/0，BE/LE=[]/[]）——证 3 字节窗口只经基址 D098 的通用拷贝写入",
+      "pass": true,
+      "detail": "{'anchors_missing': [], 'br_ok': True, 'calls_12e412': ['0012DFF0 da10 call:d op5=1, *1056 ; -> 0x12E412'], 'entry32_hex': '9f58d09800000003000000000012f15a', 'entry_ok': True, 'd098_ldi_pcs': ['0x1200b2', '0x1203ce', '0x1222b2', '0x12244a', '0x12f15a', '0x1386ec', '0x138864', '0x1389e0', '0x15d416', '0x16c358', '0x17ac88', '0x19624a', '0x19ea36', '0x218346'], 'd098_raw_be': ['0x1200b4', '0x1203d0', '0x1222b4', '0x12244c', '0x12f15c', '0x1386ee', '0x138866', '0x1389e2', '0x15d418', '0x16c35a', '0x17ac8a', '0x19624c', '0x19ea38', '0x1bc340', '0x1ca9c8', '0x218348'], 'd098_raw_le': [], 'd099_ldi': [], 'd099_raw': {'be': [], 'le': [], 'be_aligned': [], 'le_aligned': []}, 'd09a_ldi': [], 'd09a_raw': {'be': [], 'le': [], 'be_aligned': [], 'le_aligned': []}}"
+    },
+    {
+      "name": "S2：协议主循环写后即回调链——`0x12DFAE → 0x12DFF0 call 0x12E412（RX 拷贝）→ 0x12DFFE call 0x12E674（取值+0xC 回调）→ 0x12E6F0 call r0` 锚点 14 个缺 0；直接目标 `0x12E412`=0012DFF0 da10 call:d op5=1, *1056 ; -> 0x12E412、`0x12E674`=0012DFFE d33a call op5=0, *1652 ; -> 0x12E674、末尾 `call r0`=0012E6F0 9710 call r0；接收源缓冲 D87C 全 B ROM 直接 ldi=4 条（['0x12e312', '0x12e424', '0x12fbe0', '0x12fd10']），原始 BE=['0x12e314', '0x12e426', '0x12fbe2', '0x12fd12']/LE=[]=True",
+      "pass": true,
+      "detail": "{'anchors_missing': [], 't_ok': True, 'd87c_ldi_pcs': ['0x12e312', '0x12e424', '0x12fbe0', '0x12fd10'], 'd87c_raw': {'be': ['0x12e314', '0x12e426', '0x12fbe2', '0x12fd12'], 'le': [], 'be_aligned': ['0x12e314'], 'le_aligned': []}, 'd87c_ok': True, 'call_rx_disasm': '0012DFF0 da10 call:d op5=1, *1056 ; -> 0x12E412', 'call_dispatch_disasm': '0012DFFE d33a call op5=0, *1652 ; -> 0x12E674', 'callback_call_disasm': '0012E6F0 9710 call r0'}"
+    },
+    {
+      "name": "S3：Task 2 侧 D098 双位消费只读锚点——入口/中段共 3 处 `btsth #0x8`（bit7）=True；末段 `0x1203CE` 载 D098 后 `0x12043E btsth #0x4`（bit6）=0 走无参 `0x19EDB0`、bit6=1 走 `mov r8,r4; call 0x19ED26` 传 D098 指针=True；仅静态引用锚点，不将外设发送链表述为已动态验证",
+      "pass": true,
+      "detail": "{'consumer_anchors': {'bit7@0x1201f4': True, 'bit7@0x120258': True, 'bit7@0x120302': True, 'bit6@0x12043e': True}, 'bit6_window': '001203CC 1708 st r8\\n001203CE 9f889f58d098 ldi:32 #0x9F58D098, r8\\n001203D4 9f859f596dec ldi:32 #0x9F596DEC, r5\\n001203DA 9f849f596ec6 ldi:32 #0x9F596EC6, r4\\n001203E0 1781 st dr1\\n001203E2 c01d ldi:8 #0x1, r13\\n001203E4 0240 ldub r4, r0 ; r0 <- [r13+r4]\\n001203E6 c031 ldi:8 #0x3, r1\\n001203E8 8210 and r1, r0\\n001203EA c381 ldi:8 #0x38, r1\\n001203EC af10 mul r1, r0\\n001203EE b750 mov dr5, r0\\n001203F0 a424 add #0x2, r4\\n001203F2 a604 add r0, r4\\n001203F4 c1dc ldi:8 #0x1D, r12\\n001203F6 a6c4 add r12, r4\\n001203F8 9f809f58d475 ldi:32 #0x9F58D475, r0\\n001203FE c12d ldi:8 #0x12, r13\\n00120400 a5fd add2 #-1, r13\\n00120402 020c ldub r0, r12 ; r12 <- [r13+r0]\\n00120404 fdfd bgt:d cc=13, *-6 ; -> 0x120400\\n00120406 124c stb r4, r12 ; [r13+r4] <- r12\\n00120408 c01d ldi:8 #0x1, r13\\n0012040A 0250 ldub r5, r0 ; r0 <- [r13+r5]\\n0012040C c031 ldi:8 #0x3, r1\\n0012040E 8210 and r1, r0\\n00120410 c361 ldi:8 #0x36, r1\\n00120412 af10 mul r1, r0\\n00120414 b750 mov dr5, r0\\n00120416 a425 add #0x2, r5\\n00120418 a605 add r0, r5\\n0012041A c15c ldi:8 #0x15, r12\\n0012041C a6c5 add r12, r5\\n0012041E 9f809f58d4a8 ldi:32 #0x9F58D4A8, r0\\n00120424 c21d ldi:8 #0x21, r13\\n00120426 a5fd add2 #-1, r13\\n00120428 020c ldub r0, r12 ; r12 <- [r13+r0]\\n0012042A fdfd bgt:d cc=13, *-6 ; -> 0x120426\\n0012042C 125c stb r5, r12 ; [r13+r5] <- r12\\n0012042E 9f8c0014e8f2 ldi:32 #0x14E8F2, r12\\n00120434 971c call r12\\n00120436 9f8c0014ffb0 ldi:32 #0x14FFB0, r12\\n0012043C 971c call r12\\n0012043E 8948 btsth #0x4, r8\\n00120440 e305 bne cc=3, *10 ; -> 0x12044C\\n00120442 9f8c0019edb0 ldi:32 #0x19EDB0, r12\\n00120448 971c call r12\\n0012044A e006 bra cc=0, *12 ; -> 0x120458\\n0012044C 8b84 mov r8, r4\\n0012044E 9f8c0019ed26 ldi:32 #0x19ED26, r12\\n00120454 9f1c call:d r12\\n00120456 a414 add #0x1, r4\\n00120458 9f8c9f5a321e ldi:32 #0x9F5A321E, r12\\n0012045E 06c4 ldub r12, r4 ; r4 <- [r12]\\n00120460 a414 add #0x1, r4\\n00120462 9f8c0019ee70 ldi:32 #0x19EE70, r12\\n00120468 9f1c call:d r12\\n0012046A 9794 extub r4\\n0012046C 0781 ld dr1', 'bit6_ok': True, 'b6_targets_ok': True}"
+    },
+    {
+      "name": "O1：真实 ROM Oracle `0x12E412` 7 组入站长度（0/1/2/3/4/7/255）——零失配=True；D098 精确等于纯模型（3 字节表项截断、短帧保留尾字节），D87C 源 8 字节未被修改，全部经过 `0x12E44A` 拷贝循环、停 `0x12E48A` 且零 SVC；样本 [(0, 'aabbcc'), (1, '80bbcc'), (2, '0040cc'), (3, '80ff01'), (4, '7f40c3'), (7, '008055'), (255, '800000')]",
+      "pass": true,
+      "detail": "{'n': 7, 'bad': [], 'rows': [{'n_in': 0, 'initial': 'aabbcc', 'payload': '1122334455667788', 'got': 'aabbcc', 'exp': 'aabbcc', 'copied': 0, 'src_unchanged': True, 'svcs_n': 0, 'path_has_loop': True, 'stop': '0x12e48a', 'path_len': 22, 'ok': True}, {'n_in': 1, 'initial': 'aabbcc', 'payload': '8022334455667788', 'got': '80bbcc', 'exp': '80bbcc', 'copied': 1, 'src_unchanged': True, 'svcs_n': 0, 'path_has_loop': True, 'stop': '0x12e48a', 'path_len': 26, 'ok': True}, {'n_in': 2, 'initial': 'aabbcc', 'payload': '0040334455667788', 'got': '0040cc', 'exp': '0040cc', 'copied': 2, 'src_unchanged': True, 'svcs_n': 0, 'path_has_loop': True, 'stop': '0x12e48a', 'path_len': 30, 'ok': True}, {'n_in': 3, 'initial': 'aabbcc', 'payload': '80ff014455667788', 'got': '80ff01', 'exp': '80ff01', 'copied': 3, 'src_unchanged': True, 'svcs_n': 0, 'path_has_loop': True, 'stop': '0x12e48a', 'path_len': 34, 'ok': True}, {'n_in': 4, 'initial': 'aabbcc', 'payload': '7f40c39955667788', 'got': '7f40c3', 'exp': '7f40c3', 'copied': 3, 'src_unchanged': True, 'svcs_n': 0, 'path_has_loop': True, 'stop': '0x12e48a', 'path_len': 38, 'ok': True}, {'n_in': 7, 'initial': 'aabbcc', 'payload': '008055aa12345678', 'got': '008055', 'exp': '008055', 'copied': 3, 'src_unchanged': True, 'svcs_n': 0, 'path_has_loop': True, 'stop': '0x12e48a', 'path_len': 38, 'ok': True}, {'n_in': 255, 'initial': '112233', 'payload': '8000001122334455', 'got': '800000', 'exp': '800000', 'copied': 3, 'src_unchanged': True, 'svcs_n': 0, 'path_has_loop': True, 'stop': '0x12e48a', 'path_len': 38, 'ok': True}]}"
+    },
+    {
+      "name": "O2：真实 ROM Oracle `0x12E412` 动态表项/方向反事实——RAM 伪表项 2673402112 五组：dir0 len3→拷3、len5+n2→拷2且保留尾3字节、len2+n4→截断拷2，dir1/dir3 均不改 buf=True；证代码按 `[entry+0]=bufptr / +4=len / +8=dir` 动态执行且长度上限不是硬编码 3；五组全停 `0x12E48A` 零 SVC（0 bad）",
+      "pass": true,
+      "detail": "{'n': 5, 'bad': [], 'rows': [{'label': 'dir0_len3', 'dir': 0, 'len': 3, 'n_in': 3, 'got': '112233ddee', 'exp': '112233ddee', 'expect_write': True, 'stop': '0x12e48a', 'svcs_n': 0, 'loop': True, 'ok': True}, {'label': 'dir0_len5_n2', 'dir': 0, 'len': 5, 'n_in': 2, 'got': '1122ccddee', 'exp': '1122ccddee', 'expect_write': True, 'stop': '0x12e48a', 'svcs_n': 0, 'loop': True, 'ok': True}, {'label': 'dir0_len2_n4_clamp', 'dir': 0, 'len': 2, 'n_in': 4, 'got': '1122ccddee', 'exp': '1122ccddee', 'expect_write': True, 'stop': '0x12e48a', 'svcs_n': 0, 'loop': True, 'ok': True}, {'label': 'dir1_skip', 'dir': 1, 'len': 3, 'n_in': 3, 'got': 'aabbccddee', 'exp': 'aabbccddee', 'expect_write': False, 'stop': '0x12e48a', 'svcs_n': 0, 'loop': False, 'ok': True}, {'label': 'dir3_skip', 'dir': 3, 'len': 3, 'n_in': 3, 'got': 'aabbccddee', 'exp': 'aabbccddee', 'expect_write': False, 'stop': '0x12e48a', 'svcs_n': 0, 'loop': False, 'ok': True}]}"
+    },
+    {
+      "name": "D1：真实 A+B 双进程桥零回归（既有默认关 CF/CIS22/TIMER 模型组合 + B tid7 跳板，零注入）——桥 `phase=spi`、settle.ok=True、hijack tries=1、应答含 `0e03400000ae`、B `D44B..D44E=40000040`、mode=2、t7_state=0x100004、done=0；A reglog {'0x82632': 0, '0x81eb4': 0, '0x81874': 0}，B reglog {'0x12e412': 31, '0x12e674': 31, '0x12f15a': 0}；HMP settle/末态 B `[D098..D09A]=000000/000000` `[D87C..D87F]=01110000/40000005` `[D858]=001bc040/001bc100` `[DA80]=06/03` `[DA82]=02/0e` `[D08F]=00/00` `[D873]=00/c4` `[D09B]=00/00` cmd32 描述符 `[D760..D76B]=000000000000000032000000/000000000000000032000000`",
+      "pass": true,
+      "detail": "bridge={'phase': 'spi', 'b_count': 987, 'spi_xfers_n': 603, 'error': None} settle={'fs': 3, 'd442': 224, 'f7': '0x50000026', 'tick': 354, 'ok': True, 'wall_after_boot_s': 0.806} hijack={'tries': 1, 'prev_state': 1048580} a_counts={'0x82632': 0, '0x81eb4': 0, '0x81874': 0} b_counts={'0x12e412': 31, '0x12e674': 31, '0x12f15a': 0} snap_b={'settle': {'d098_3': '000000', 'd87c_4': '01110000', 'd858_4': '001bc040', 'da80_1': '06', 'da82_1': '02', 'd08f_1': '00', 'd873_1': '00', 'd09b_1': '00', 'd44b_4': '00000000', 'desc32_12': '000000000000000032000000'}, 'end': {'d44b_4': '40000040', 'mode': 2, 't7_state': '0x100004', 'done': '0x0', 'd098_3': '000000', 'd87c_4': '40000005', 'd858_4': '001bc100', 'da80_1': '03', 'da82_1': '0e', 'd08f_1': '00', 'd873_1': 'c4', 'd09b_1': '00', 'desc32_12': '000000000000000032000000'}} a_bytes={'settle': {'41ca3_1': '00', '3f8cc_1': '00', '3f0ea_1': '00', '3f0ec_1': '00'}, 'end': {'41ca3_1': '00', '3f8cc_1': '00', '3f0ea_1': '30', '3f0ec_1': '00'}}"
+    },
+    {
+      "name": "D2：真实桥 B 侧 cmd32 写者/派发/回调只读观测——B reglog `0x12E412`（D098 接收拷贝）31 次、`0x12E674`（表项回调派发）31 次、`0x12F15A`（cmd32 回调）0 次；A reglog `0x82632`/`0x81EB4`/`0x81874`=0/0/0；HMP settle/末态 `[D098..D09A]=000000/000000`、`[D858]` 选中的表项指针=0x1bc040/0x1bc100（cmd32 入口 0x1BC340 被选中=False）；B `stw` 命中 D098 重叠窗口 1 条且全 old=new=0=True；写者/派发已活跃且回调 0 时仅当未选中 cmd32 入口、D098 不变且 stw 全 0=True",
+      "pass": true,
+      "detail": "{'n_rx_writer': 31, 'n_dispatch': 31, 'n_cb32': 0, 'n_a_82632': 0, 'n_a_81eb4': 0, 'n_a_81874': 0, 'd098_settle': '000000', 'd098_end': '000000', 'd858_settle': '0x1bc040', 'd858_end': '0x1bc100', 'active': True, 'cmd32_selected': False, 'b_stw': [{'pc': 263044, 'addr': 2673397912, 'size': 4, 'old': 0, 'new': 0, 'steps': 1073297}], 'stw_ok': True, 'closure_ok': True}"
+    },
+    {
+      "name": "D3：动态观测非恒真核对——当前窗口 D098=000000（与 settle 000000 相同）、D87C=40000005、D858=0x1bc040→0x1bc100，写者/派发/回调命中=31/31/0，A 0x82632/0x81874=0/0；五项反事实（恒等不变=True、短帧清尾=True、不截断=True、零长清空=True、全零变体=True）全非恒真=True；写者/派发活跃但 cmd32 未选中，D098 不变且回调 0=True",
+      "pass": true,
+      "detail": "{'b098_settle': '000000', 'b098_end': '000000', 'd87c_end': '40000005', 'd858_settle': '0x1bc040', 'd858_end': '0x1bc100', 'cf': [True, True, True, True, True], 'active': True, 'model_cur': '000000', 'model_n': 3, 'ok': True}"
+    }
+  ],
+  "notes": [],
+  "metrics": {
+    "P1": {
+      "combos": 56,
+      "combos_ok": true,
+      "seq": [
+        [
+          1,
+          1,
+          "80bbcc"
+        ],
+        [
+          2,
+          2,
+          "0040cc"
+        ],
+        [
+          3,
+          3,
+          "0000c3"
+        ],
+        [
+          7,
+          3,
+          "80ff01"
+        ]
+      ],
+      "lifecycle_ok": true,
+      "cf": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "S1": {
+      "anchors_missing": [],
+      "br_ok": true,
+      "calls_12e412": [
+        "0012DFF0 da10 call:d op5=1, *1056 ; -> 0x12E412"
+      ],
+      "entry32_hex": "9f58d09800000003000000000012f15a",
+      "entry_ok": true,
+      "d098_ldi_pcs": [
+        "0x1200b2",
+        "0x1203ce",
+        "0x1222b2",
+        "0x12244a",
+        "0x12f15a",
+        "0x1386ec",
+        "0x138864",
+        "0x1389e0",
+        "0x15d416",
+        "0x16c358",
+        "0x17ac88",
+        "0x19624a",
+        "0x19ea36",
+        "0x218346"
+      ],
+      "d098_raw_be": [
+        "0x1200b4",
+        "0x1203d0",
+        "0x1222b4",
+        "0x12244c",
+        "0x12f15c",
+        "0x1386ee",
+        "0x138866",
+        "0x1389e2",
+        "0x15d418",
+        "0x16c35a",
+        "0x17ac8a",
+        "0x19624c",
+        "0x19ea38",
+        "0x1bc340",
+        "0x1ca9c8",
+        "0x218348"
+      ],
+      "d098_raw_le": [],
+      "d099_ldi": [],
+      "d099_raw": {
+        "be": [],
+        "le": [],
+        "be_aligned": [],
+        "le_aligned": []
+      },
+      "d09a_ldi": [],
+      "d09a_raw": {
+        "be": [],
+        "le": [],
+        "be_aligned": [],
+        "le_aligned": []
+      }
+    },
+    "S2": {
+      "anchors_missing": [],
+      "t_ok": true,
+      "d87c_ldi_pcs": [
+        "0x12e312",
+        "0x12e424",
+        "0x12fbe0",
+        "0x12fd10"
+      ],
+      "d87c_raw": {
+        "be": [
+          "0x12e314",
+          "0x12e426",
+          "0x12fbe2",
+          "0x12fd12"
+        ],
+        "le": [],
+        "be_aligned": [
+          "0x12e314"
+        ],
+        "le_aligned": []
+      },
+      "d87c_ok": true,
+      "call_rx_disasm": "0012DFF0 da10 call:d op5=1, *1056 ; -> 0x12E412",
+      "call_dispatch_disasm": "0012DFFE d33a call op5=0, *1652 ; -> 0x12E674",
+      "callback_call_disasm": "0012E6F0 9710 call r0"
+    },
+    "S3": {
+      "consumer_anchors": {
+        "bit7@0x1201f4": true,
+        "bit7@0x120258": true,
+        "bit7@0x120302": true,
+        "bit6@0x12043e": true
+      },
+      "bit6_window": "001203CC 1708 st r8\n001203CE 9f889f58d098 ldi:32 #0x9F58D098, r8\n001203D4 9f859f596dec ldi:32 #0x9F596DEC, r5\n001203DA 9f849f596ec6 ldi:32 #0x9F596EC6, r4\n001203E0 1781 st dr1\n001203E2 c01d ldi:8 #0x1, r13\n001203E4 0240 ldub r4, r0 ; r0 <- [r13+r4]\n001203E6 c031 ldi:8 #0x3, r1\n001203E8 8210 and r1, r0\n001203EA c381 ldi:8 #0x38, r1\n001203EC af10 mul r1, r0\n001203EE b750 mov dr5, r0\n001203F0 a424 add #0x2, r4\n001203F2 a604 add r0, r4\n001203F4 c1dc ldi:8 #0x1D, r12\n001203F6 a6c4 add r12, r4\n001203F8 9f809f58d475 ldi:32 #0x9F58D475, r0\n001203FE c12d ldi:8 #0x12, r13\n00120400 a5fd add2 #-1, r13\n00120402 020c ldub r0, r12 ; r12 <- [r13+r0]\n00120404 fdfd bgt:d cc=13, *-6 ; -> 0x120400\n00120406 124c stb r4, r12 ; [r13+r4] <- r12\n00120408 c01d ldi:8 #0x1, r13\n0012040A 0250 ldub r5, r0 ; r0 <- [r13+r5]\n0012040C c031 ldi:8 #0x3, r1\n0012040E 8210 and r1, r0\n00120410 c361 ldi:8 #0x36, r1\n00120412 af10 mul r1, r0\n00120414 b750 mov dr5, r0\n00120416 a425 add #0x2, r5\n00120418 a605 add r0, r5\n0012041A c15c ldi:8 #0x15, r12\n0012041C a6c5 add r12, r5\n0012041E 9f809f58d4a8 ldi:32 #0x9F58D4A8, r0\n00120424 c21d ldi:8 #0x21, r13\n00120426 a5fd add2 #-1, r13\n00120428 020c ldub r0, r12 ; r12 <- [r13+r0]\n0012042A fdfd bgt:d cc=13, *-6 ; -> 0x120426\n0012042C 125c stb r5, r12 ; [r13+r5] <- r12\n0012042E 9f8c0014e8f2 ldi:32 #0x14E8F2, r12\n00120434 971c call r12\n00120436 9f8c0014ffb0 ldi:32 #0x14FFB0, r12\n0012043C 971c call r12\n0012043E 8948 btsth #0x4, r8\n00120440 e305 bne cc=3, *10 ; -> 0x12044C\n00120442 9f8c0019edb0 ldi:32 #0x19EDB0, r12\n00120448 971c call r12\n0012044A e006 bra cc=0, *12 ; -> 0x120458\n0012044C 8b84 mov r8, r4\n0012044E 9f8c0019ed26 ldi:32 #0x19ED26, r12\n00120454 9f1c call:d r12\n00120456 a414 add #0x1, r4\n00120458 9f8c9f5a321e ldi:32 #0x9F5A321E, r12\n0012045E 06c4 ldub r12, r4 ; r4 <- [r12]\n00120460 a414 add #0x1, r4\n00120462 9f8c0019ee70 ldi:32 #0x19EE70, r12\n00120468 9f1c call:d r12\n0012046A 9794 extub r4\n0012046C 0781 ld dr1",
+      "bit6_ok": true,
+      "b6_targets_ok": true
+    },
+    "O1": {
+      "n": 7,
+      "bad": [],
+      "rows": [
+        {
+          "n_in": 0,
+          "initial": "aabbcc",
+          "payload": "1122334455667788",
+          "got": "aabbcc",
+          "exp": "aabbcc",
+          "copied": 0,
+          "src_unchanged": true,
+          "svcs_n": 0,
+          "path_has_loop": true,
+          "stop": "0x12e48a",
+          "path_len": 22,
+          "ok": true
+        },
+        {
+          "n_in": 1,
+          "initial": "aabbcc",
+          "payload": "8022334455667788",
+          "got": "80bbcc",
+          "exp": "80bbcc",
+          "copied": 1,
+          "src_unchanged": true,
+          "svcs_n": 0,
+          "path_has_loop": true,
+          "stop": "0x12e48a",
+          "path_len": 26,
+          "ok": true
+        },
+        {
+          "n_in": 2,
+          "initial": "aabbcc",
+          "payload": "0040334455667788",
+          "got": "0040cc",
+          "exp": "0040cc",
+          "copied": 2,
+          "src_unchanged": true,
+          "svcs_n": 0,
+          "path_has_loop": true,
+          "stop": "0x12e48a",
+          "path_len": 30,
+          "ok": true
+        },
+        {
+          "n_in": 3,
+          "initial": "aabbcc",
+          "payload": "80ff014455667788",
+          "got": "80ff01",
+          "exp": "80ff01",
+          "copied": 3,
+          "src_unchanged": true,
+          "svcs_n": 0,
+          "path_has_loop": true,
+          "stop": "0x12e48a",
+          "path_len": 34,
+          "ok": true
+        },
+        {
+          "n_in": 4,
+          "initial": "aabbcc",
+          "payload": "7f40c39955667788",
+          "got": "7f40c3",
+          "exp": "7f40c3",
+          "copied": 3,
+          "src_unchanged": true,
+          "svcs_n": 0,
+          "path_has_loop": true,
+          "stop": "0x12e48a",
+          "path_len": 38,
+          "ok": true
+        },
+        {
+          "n_in": 7,
+          "initial": "aabbcc",
+          "payload": "008055aa12345678",
+          "got": "008055",
+          "exp": "008055",
+          "copied": 3,
+          "src_unchanged": true,
+          "svcs_n": 0,
+          "path_has_loop": true,
+          "stop": "0x12e48a",
+          "path_len": 38,
+          "ok": true
+        },
+        {
+          "n_in": 255,
+          "initial": "112233",
+          "payload": "8000001122334455",
+          "got": "800000",
+          "exp": "800000",
+          "copied": 3,
+          "src_unchanged": true,
+          "svcs_n": 0,
+          "path_has_loop": true,
+          "stop": "0x12e48a",
+          "path_len": 38,
+          "ok": true
+        }
+      ]
+    },
+    "O2": {
+      "n": 5,
+      "bad": [],
+      "rows": [
+        {
+          "label": "dir0_len3",
+          "dir": 0,
+          "len": 3,
+          "n_in": 3,
+          "got": "112233ddee",
+          "exp": "112233ddee",
+          "expect_write": true,
+          "stop": "0x12e48a",
+          "svcs_n": 0,
+          "loop": true,
+          "ok": true
+        },
+        {
+          "label": "dir0_len5_n2",
+          "dir": 0,
+          "len": 5,
+          "n_in": 2,
+          "got": "1122ccddee",
+          "exp": "1122ccddee",
+          "expect_write": true,
+          "stop": "0x12e48a",
+          "svcs_n": 0,
+          "loop": true,
+          "ok": true
+        },
+        {
+          "label": "dir0_len2_n4_clamp",
+          "dir": 0,
+          "len": 2,
+          "n_in": 4,
+          "got": "1122ccddee",
+          "exp": "1122ccddee",
+          "expect_write": true,
+          "stop": "0x12e48a",
+          "svcs_n": 0,
+          "loop": true,
+          "ok": true
+        },
+        {
+          "label": "dir1_skip",
+          "dir": 1,
+          "len": 3,
+          "n_in": 3,
+          "got": "aabbccddee",
+          "exp": "aabbccddee",
+          "expect_write": false,
+          "stop": "0x12e48a",
+          "svcs_n": 0,
+          "loop": false,
+          "ok": true
+        },
+        {
+          "label": "dir3_skip",
+          "dir": 3,
+          "len": 3,
+          "n_in": 3,
+          "got": "aabbccddee",
+          "exp": "aabbccddee",
+          "expect_write": false,
+          "stop": "0x12e48a",
+          "svcs_n": 0,
+          "loop": false,
+          "ok": true
+        }
+      ]
+    },
+    "dynamic": {
+      "bridge_done": true,
+      "bridge": {
+        "phase": "spi",
+        "b_count": 987,
+        "spi_xfers_n": 603,
+        "error": null
+      },
+      "settle": {
+        "fs": 3,
+        "d442": 224,
+        "f7": "0x50000026",
+        "tick": 354,
+        "ok": true,
+        "wall_after_boot_s": 0.806
+      },
+      "hijack": {
+        "tries": 1,
+        "prev_state": 1048580
+      },
+      "passive": {
+        "wall_s": 25.009
+      },
+      "snap_b": {
+        "settle": {
+          "d098_3": "000000",
+          "d87c_4": "01110000",
+          "d858_4": "001bc040",
+          "da80_1": "06",
+          "da82_1": "02",
+          "d08f_1": "00",
+          "d873_1": "00",
+          "d09b_1": "00",
+          "d44b_4": "00000000",
+          "desc32_12": "000000000000000032000000"
+        },
+        "end": {
+          "d44b_4": "40000040",
+          "mode": 2,
+          "t7_state": "0x100004",
+          "done": "0x0",
+          "d098_3": "000000",
+          "d87c_4": "40000005",
+          "d858_4": "001bc100",
+          "da80_1": "03",
+          "da82_1": "0e",
+          "d08f_1": "00",
+          "d873_1": "c4",
+          "d09b_1": "00",
+          "desc32_12": "000000000000000032000000"
+        }
+      },
+      "a_bytes": {
+        "settle": {
+          "41ca3_1": "00",
+          "3f8cc_1": "00",
+          "3f0ea_1": "00",
+          "3f0ec_1": "00"
+        },
+        "end": {
+          "41ca3_1": "00",
+          "3f8cc_1": "00",
+          "3f0ea_1": "30",
+          "3f0ec_1": "00"
+        }
+      },
+      "a_reg": {
+        "0x82632": [],
+        "0x81eb4": [],
+        "0x81874": []
+      },
+      "b_reg": {
+        "0x12e412": [
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          },
+          {
+            "kind": "REG",
+            "pc": 1238034,
+            "r4": 2673400448,
+            "r5": 3,
+            "r12": 0,
+            "r0": 16
+          }
+        ],
+        "0x12e674": [
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 1,
+            "r0": 2673399029
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 1,
+            "r0": 2673399029
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 0,
+            "r0": 2673399007
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 0,
+            "r0": 2673398796
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 0,
+            "r0": 2673397954
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 0,
+            "r0": 1
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 0,
+            "r0": 1
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 0,
+            "r0": 1
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 0,
+            "r0": 1
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 160,
+            "r0": 2673397880
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 0,
+            "r0": 2673397804
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 0,
+            "r0": 2673398802
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 0,
+            "r0": 1
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 0,
+            "r0": 1
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 0,
+            "r0": 1
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 0,
+            "r0": 1
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 0,
+            "r0": 1
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 2,
+            "r0": 2673398796
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 0,
+            "r0": 2673398919
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 0,
+            "r0": 2673398883
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 0,
+            "r0": 2673398863
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 5,
+            "r0": 2673398828
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 128,
+            "r0": 2673398802
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 192,
+            "r0": 2673398798
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 0,
+            "r0": 2673398096
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 0,
+            "r0": 2673398863
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 130,
+            "r0": 2673398802
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 192,
+            "r0": 2673398798
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 0,
+            "r0": 2673397976
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 0,
+            "r0": 1
+          },
+          {
+            "kind": "REG",
+            "pc": 1238644,
+            "r4": 1,
+            "r5": 2673399896,
+            "r12": 64,
+            "r0": 2673398859
+          }
+        ],
+        "0x12f15a": []
+      },
+      "a_stw": [
+        {
+          "pc": 525592,
+          "addr": 260300,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 12537
+        }
+      ],
+      "b_stw": [
+        {
+          "pc": 263044,
+          "addr": 2673397912,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 1073297
+        }
+      ],
+      "mosi_frames_hex": [
+        "0206011100000000e5",
+        "0206011100000000e5",
+        "0206011100000000e5",
+        "041600000000000000000000000000000000000000000000e5",
+        "180100e6",
+        "2c0b0000000000000000000000c8",
+        "0314a00001000000000000000000000000000000000047",
+        "110900ff58fc00000000e0b2",
+        "151a0000000000000000000000000000000000000000000000000000d0",
+        "180102e4",
+        "062100010000000000200000036400000508180011002000810039900009090900000095",
+        "081200060048400000000014209800153c1388009f",
+        "0c03000400ec",
+        "140b05100000000000005000007b",
+        "151a800024302480000000480000000000000000000000000000000010",
+        "1604c040500590",
+        "241500800000000000000000000000000000000000000046",
+        "0c03000000f0",
+        "151a82002430248000000048000000000000000000000000000000000e",
+        "1604c0401005d0",
+        "2a03000001d1",
+        "0e03400000ae"
+      ],
+      "tramp_done_pc": 2675900466
+    },
+    "D1": {
+      "a_counts": {
+        "0x82632": 0,
+        "0x81eb4": 0,
+        "0x81874": 0
+      },
+      "b_counts": {
+        "0x12e412": 31,
+        "0x12e674": 31,
+        "0x12f15a": 0
+      },
+      "a_stw_n": 1,
+      "b_stw_n": 1,
+      "a_bytes_end": {
+        "41ca3_1": "00",
+        "3f8cc_1": "00",
+        "3f0ea_1": "30",
+        "3f0ec_1": "00"
+      },
+      "b_bytes_end": {
+        "d44b_4": "40000040",
+        "mode": 2,
+        "t7_state": "0x100004",
+        "done": "0x0",
+        "d098_3": "000000",
+        "d87c_4": "40000005",
+        "d858_4": "001bc100",
+        "da80_1": "03",
+        "da82_1": "0e",
+        "d08f_1": "00",
+        "d873_1": "c4",
+        "d09b_1": "00",
+        "desc32_12": "000000000000000032000000"
+      }
+    },
+    "D2": {
+      "n_rx_writer": 31,
+      "n_dispatch": 31,
+      "n_cb32": 0,
+      "n_a_82632": 0,
+      "n_a_81eb4": 0,
+      "n_a_81874": 0,
+      "d098_settle": "000000",
+      "d098_end": "000000",
+      "d858_settle": "0x1bc040",
+      "d858_end": "0x1bc100",
+      "active": true,
+      "cmd32_selected": false,
+      "b_stw": [
+        {
+          "pc": 263044,
+          "addr": 2673397912,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 1073297
+        }
+      ],
+      "stw_ok": true,
+      "closure_ok": true
+    },
+    "D3": {
+      "b098_settle": "000000",
+      "b098_end": "000000",
+      "d87c_end": "40000005",
+      "d858_settle": "0x1bc040",
+      "d858_end": "0x1bc100",
+      "cf": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "active": true,
+      "model_cur": "000000",
+      "model_n": 3,
+      "ok": true
+    }
+  },
+  "scope": "pure read-only P1 §1 B-side cmd32 3-byte window natural writer 0x12E412 and main-loop writer->callback linkage; dynamic D1-D3 uses existing default-off CF/CIS22/TIMER model combination + B tid7 trampoline on A+B bridge; not a natural-boot or natural dual-firmware link-up claim"
+}

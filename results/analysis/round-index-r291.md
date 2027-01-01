@@ -1,0 +1,5 @@
+# Round 291 逐轮报告索引
+
+| 报告 | 计数 | 结论摘要 |
+| --- | --- | --- |
+| R291 | 纯只读零 C/H、零新增 env、零 flag/RAM/IRQ/帧注入（12 PASS）：A 侧 `TBR=0xFFC00`、`vctadr=0xFFF3C` 4B 大端字 `0x00080F8A`，无 `ldi` 直引、raw 指针仅向量槽一处；ICR `[0x460]=0x1A`（vec 0x30 level 26）仅 `0x802DC`/`0xF82F2` 两处初始化；stub 依 `[0x154]`/`[0x155]` bits0/1 清 pending 并间接 call 槽 `[0x3F0A0]`/`[0x3F0A4]`，空槽回退 `0x81336`；槽 0 仅 stub `0x80F94` 读取、无写者恒 0；槽 4 五清零点 `0xA6B7A/0xA7E72/0xA8AC6/0xA9186/0xA96B0` 写 0，唯一安装点 `0xA8B40` 写 `0xA986E`（`ldi #0xA986E` 仅 `0xA8B3C`，受 `[0x3F81C]` bit1/`[0x3F411]` bit3 门控）；回调在 bit1=1 时置 `[0x3F81D]` bit0、`[0x3F81C]` bit4、`[0x3F829]` bit3；O1 启动清零 `0x80518` 写 6732 字覆盖索引 40/41 两槽归 0、哨兵 `0x3EFFC=0x11` 保持，O2 stub 5 组与 O3 回调 512 组 0 失配；S5 全 qemu-fr 35 个 `fr_request_irq` 调用默认向量域均不含 `0x30`；P1 64 组纯函数中 28 组改 pending 并调用、结果互异；真桥 `phase=spi`/`b_count=988`/`spi_xfers_n=604`/`settle.ok=true`，reglog `0x80F8A/0xA8B40/0xA986E` 0/0/0，HMP settle/末态槽/pending/门位全 0，B `mode=2`/`t7_state=0x100004`/`done=0`/`D44B=40000040`/应答含 `0e03400000ae`；P1 OPEN | [`r291_vec30_80f8a_natural_source.md`](r291_vec30_80f8a_natural_source.md) |
