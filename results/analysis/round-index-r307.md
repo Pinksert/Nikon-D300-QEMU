@@ -1,0 +1,5 @@
+# Round 307 逐轮报告索引
+
+| 报告 | 计数 | 结论摘要 |
+| --- | --- | --- |
+| R307 | 纯只读零 C/H、零新增 env、零 flag/RAM/IRQ/帧注入（10 PASS）：§一.1 B 侧 `[0x9F58D87B]` 写者/读者全集与 `0x12E0F8` 强制 0 门闭合——`ldi:32 #0x9F58D87B` 仅 `0x12E0FE/0x12EE70`、raw BE 2/LE 0，唯一读点 `0x12E104 ldub`，写点仅 cmd 0x0E RX 回调 `0x12EE6A`（表项 14 `0x1BC100`，raw BE 仅 `0x1BC10C`）内 4 条 `stb`：`0x12EEBC→1/0x12EEC2→0/0x12EED4→1/0x12EED8→0`；回调首 SVC `set_flg(3,0x4000)`，A 组测 D44E/D44B bit7，B/C 组测 bit6/bit4 并以 D44B bit2 决定写 1/0，尾部测 bit0/bit1 触发额外 SVC EB；`0x12E0F8` 读 D87B 非 0 经 `0x12E112` 强制 `DA84=0` 并 `0x12E126 bra→0x12E15A` 绕过 `0x12E636`，D87B=0 才走队列；P1 `pure_cb` 65536 组写 1=9216/写 0=27648/不改=28672，O1 `0x12EE6A` 13 组 + O2 `0x12E0F8` 6 组 0 失配；真桥 `phase=spi/b_count=820/spi_xfers_n=469/settle.ok=true`，应答含 `0e03400000ae`、B `D44B..D44E=40000040/mode=2/t7_state=0x100004/done=0`，settle D87B=0/末态 1，`stw [0x9F58D87B]` PC 仅 `{0x40384,0x12EEBC}`，回调 1 次后 106 次 `0x12E112` 全晚于写 1、此前 24 次 `0x12E140` 正常槽读；P1 §一.1 仍 OPEN | [`r307_b_d87b_writer_closure_and_header_block.md`](r307_b_d87b_writer_closure_and_header_block.md) |

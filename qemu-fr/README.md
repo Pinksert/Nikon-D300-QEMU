@@ -7,7 +7,7 @@
 
 仓库内位置：`qemu-fr/`（阶段 1 早期快照已移出仓库；当前代码在本目录持续累加）。
 
-> **当前状态（2027-01-02，Round 310）**：唯一运行时是 WSL Debian 的 `qemu-system-fr`（QEMU 8.2.9 `fr-softmmu`，`-M d300-a` / `-M d300-b`），71 维 `gate_all.sh` 为验收基线；`emu/frbox` 仅作只读 Oracle。阶段 1–14 历史记录保留在本文下方；当前主线为 `KNOWN_ISSUES.md` §一.1 P1 A↔B 真实 IPC 与 A 侧 Task1/Task6 启动链，最近证据为 A 侧 UART3 TX 响应缓冲 `0x4184E`→TDR `0xAD64E`→B CTR5C `0x61` RX 605 字节逐字节守恒，且 TX/RX/handler1 三处 `0x32` 计数 0（B 入口无 `0x32` 源于 A 响应构建不产生 `0x32`）。
+> **当前状态（2027-01-02，Round 311）**：唯一运行时是 WSL Debian 的 `qemu-system-fr`（QEMU 8.2.9 `fr-softmmu`，`-M d300-a` / `-M d300-b`），71 维 `gate_all.sh` 为验收基线；`emu/frbox` 仅作只读 Oracle。阶段 1–14 历史记录保留在本文下方；当前主线为 `KNOWN_ISSUES.md` §一.1 P1 A↔B 真实 IPC 与 A 侧 Task1/Task6 启动链，最近证据为 A 侧 Task 1 门 `0x81366`→`0x81BF4/0x81C36`→`0x81874(1)`→`0xA142C(r4=1)`→`0xA14CC` 的 cmd0x32 位图位生产分支闭包；真桥默认 `0x81366/0x813D6/0x81A2C=1/1/0`、`[0x3F0EB]` bit2=0 导致位图位保持 0。
 
 > **2026-12-06 起：运行时只保留 QEMU。** `emu/frbox` 降级为「出题器 / oracle」，
 > 只负责产出黄金快照；`qemu-system-fr` 是唯一被维护的模拟器。判定标准见 §7。
@@ -72,7 +72,7 @@ tests/golden/
 > 本目录不携带 `scripts/decodetree.py` 的副本（那是 QEMU 的 GPL-2.0 文件），
 > 自检脚本会去 `--qemu` / `$QEMU_DECODETREE` / `<QEMU_SRC>/scripts/decodetree.py` 找。
 
-> **当前扩展（阶段 2–Round 310）**：除上表阶段 1 文件外，`hw/fr/` 已累加 `d300_disp.c/.h`（BSM/调度）、`d300_icr.c/.h`（ICR）、显示/EXPEED/CF/SER50 等设备模型， `tools/` 已累加 `probe_rXX_*.py` 系列探针、`gate_all.sh`、`audit_assertions.py`、 `audit_boundaries.py`、`check_upload_rules.py`、`check_local_paths.py` 等； 详见 [`docs/README.md`](docs/README.md) 与 [`docs/tools-inventory.md`](docs/tools-inventory.md)。
+> **当前扩展（阶段 2–Round 311）**：除上表阶段 1 文件外，`hw/fr/` 已累加 `d300_disp.c/.h`（BSM/调度）、`d300_icr.c/.h`（ICR）、显示/EXPEED/CF/SER50 等设备模型， `tools/` 已累加 `probe_rXX_*.py` 系列探针、`gate_all.sh`、`audit_assertions.py`、 `audit_boundaries.py`、`check_upload_rules.py`、`check_local_paths.py` 等； 详见 [`docs/README.md`](docs/README.md) 与 [`docs/tools-inventory.md`](docs/tools-inventory.md)。
 
 
 ---
@@ -1126,7 +1126,7 @@ D300_DEV5C=1 ./build/qemu-system-fr -M d300-b -bios ../data/B3000111.bin \
 
 ## 15. 当前状态与阅读指引（2027-01-01）
 
-以上 §0–§14 为阶段 1–14 的历史技术实证，保留原貌。项目现已推进至 **Round 310**，最新状态与入口统一维护在根目录（遵循「README 不随轮次膨胀」）：
+以上 §0–§14 为阶段 1–14 的历史技术实证，保留原貌。项目现已推进至 **Round 311**，最新状态与入口统一维护在根目录（遵循「README 不随轮次膨胀」）：
 
 - 总览与最新提交：[`../README.md`](../README.md) · [English](../README.en.md)
 - 活跃问题与验证边界：[`../KNOWN_ISSUES.md`](../KNOWN_ISSUES.md)

@@ -1,0 +1,560 @@
+{
+  "round": 311,
+  "pass": 10,
+  "fail": 0,
+  "results": [
+    {
+      "name": "P1：Task 1 门 `0x81366 btstl #4,[0x3F0EB]` 路由纯模型——512 组 (eb,arg) 全一致（0 bad）；arg=0 时 bit2 清零 128 组走 `0x818C4/0x8199A/0x819EA→0x813D6`，置位 128 组走 `0x81A2C(r8=1)→0x81388→0x81B2A→0x81BF4`；4 项反事实（错掩码 0x08、arg=1、清零路径、置位≠清零）全成立=True",
+      "pass": true,
+      "detail": "{'n': 512, 'bad': [], 'cf': [True, True, True, True], 'ok': True}"
+    },
+    {
+      "name": "P2：`0x81BF4` 生产分支纯模型——穷举 256×256=65536 组 (EA,bitmap)：旁路 0x81C58=49152、已置位回 0x81C18=8192、清零落入 0x81C52→0x81874并置 bit2=8192（合计=65536，0 bad）；5 项反事实（bit2 清/置、EA bit1、bitmap bit3 错掩码、旁路等价）全非恒真=True",
+      "pass": true,
+      "detail": "{'n': 65536, 'bad': [], 'counts': {'bypass': 49152, 'already': 8192, 'producer': 8192}, 'cf': [True, True, True, True, True], 'ok': True}"
+    },
+    {
+      "name": "P3：`0x81874(arg)`→`0xA142C` 参数/门控纯模型——arg×gate×payload=8 组全一致：延迟槽 `0x818A8 ldi #1,r4` 恒传 r4=1（与 arg 无关），arg&1 只决定 `[0x3F0EA]` bit6 0x30/0x70；gate bit2 已置位时早退 `0xA14D6` 不写 `0xA14CC`/`[0x3F252]`；gate=0 且 r4=1 恒置 `[0x3F8CC]`/`[0x3F252]` bit2；4 项反事实（漏传延迟槽 r4=1 在 arg=0/等载荷时退化为不置位、r4=0 等/异载荷分叉、已置位早退、EA bit6 两分支）全非恒真=True",
+      "pass": true,
+      "detail": "{'rows': 8, 'bad': [], 'cf': [True, True, True, True], 'ok': True}"
+    },
+    {
+      "name": "S1：Task 1 门静态锚点——`0x81342 ldi #0x3F0EA,r9`、`0x81362 mov r9,r0`、`0x81364 add #1,r0`（得 0x3F0EB）、`0x81366 btstl #4,r0`（测 bit2 0x04）、`0x81368 bne→0x81374`、`0x81374 call:d→0x81A2C`（延迟槽 `0x81376 ldi #1,r8`）、清零路径 `0x8136A→0x818C4 / 0x8136C→0x8199A / 0x8136E→0x819EA / 0x81372 bra→0x81378 / 0x8137A bne→0x813D6`、`0x81388 call→0x81B2A` 且 `0x8138E beq→0x81388`；27 项锚点/分支目标全中=True；无 0x3F0EB 32 位指针字面量=True",
+      "pass": true,
+      "detail": "{'anchors': [True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True], 'ok': True, 'b2a_calls': ['0x81388']}"
+    },
+    {
+      "name": "S2：`0x81BF4` EA/位图门静态锚点——`0x81C0E btstl #2,r8`（EA bit1）与 `0x81C12 btstl #8,r8`（EA bit3）任一命中 `bne→0x81C58`；否则 `0x81C16 bra→0x81C36`：`ldi #0x3F8CC,r0`、`btstl #4,r0`（bit2）、`bne:d→0x81C18`（延迟槽 `ldi #1,r4`）；清零落入 `0x81C3E ldi #1,r4`/`0x81C40 ldi #0x6DDD,r5`/`0x81C44 call→0x81BDE`/清 flag9 0xF7（D1 id9）后 `0x81C52 call:d→0x81874`，延迟槽 `0x81C54 ldi #1,r4`；`0x81C56 bra→0x81C5E`；32 项锚点/目标全中=True；`0x81874` 直接调用点=['0x81c52', '0x81edc']",
+      "pass": true,
+      "detail": "{'anchors': [True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True], 'ok': True, 'helper_calls': ['0x81c52', '0x81edc']}"
+    },
+    {
+      "name": "S3：`0x81874`→`0xA142C`→`0xA14CC` 与 cmd0x32 回调静态锚点——`0x81888 ldi #1,r4; 0x81890 call→0x81858`；`0x81896 r13=1; and r8,r13; beq→0x818A0` 分叉，置位 `borh #4`/清零 `bandh #0xB` 作用于 `0x3F0EA` bit6；`0x818A2 ldi #0xA142C,r12; 0x818A6 call:d r12` 延迟槽 `0x818A8 ldi #1,r4`；`0xA1430 btstl #4,[0x3F8CC]`、`0xA1494 cmp #0,r4; 0xA1496 bne→0xA14C8`、`0xA14CC borl #4,[0x3F8CC]`、`0xA14D2 borl #4,[0x3F252]`；cmd0x32 描述符 `0xE6908+0x32*12` 的 k=6，`0x82650` 回调 `0x8265A call→0x81858(0,...)` 并 `D0 id9 mask 0x20`；55 项锚点/目标全中=True",
+      "pass": true,
+      "detail": "{'anchors': [True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True], 'ok': True, 'cmd32_k': 6, 'cb_calls': []}"
+    },
+    {
+      "name": "O1：真实 A ROM Oracle `0x81BF4` 8 组（EA∈{0x30,0x32,0x38,0x3A}×gate∈{0,4}）——旁路 6 组停 0x81C5E、只写 EA bit6/清 f40d=0x08 且 bitmap 保持；EA 清零+gate 已置位 1 组停 0x81C18、路径含 0x81C3E 但不含 0x81C52/0x81874/0xA142C/0xA14CC；EA 清零+gate=0 1 组停 0x81C5E、路径含 0x81C52→0x81874→0x818A8→0xA142C→0xA14CC 且延迟槽位于 0xA142C 前、末态 bitmap=4/f252=4/EA|0x40/f40d=0x0C、SVC 依次 含 D1 id9 0xEC（0x81C0C）→D1 id9 0xF7（0x81C50）→D1 id9 0x9F（0x81886）→D2 id9 0x60（0x818B8）；0 失配=True，与纯模型 8/8 一致=True",
+      "pass": true,
+      "detail": "{'cases': [{'ea': '0x30', 'gate': 0, 'stop': '0x81c5e', 'n': 125, 'bitmap': '0x4', 'f252': '0x4', 'ea_out': '0x70', 'f40d': '0xc', 'svc_n': 4, 'ok': True}, {'ea': '0x30', 'gate': 4, 'stop': '0x81c18', 'n': 21, 'bitmap': '0x4', 'f252': '0x0', 'ea_out': '0x30', 'f40d': '0x0', 'svc_n': 1, 'ok': True}, {'ea': '0x32', 'gate': 0, 'stop': '0x81c5e', 'n': 25, 'bitmap': '0x0', 'f252': '0x0', 'ea_out': '0x32', 'f40d': '0x8', 'svc_n': 1, 'ok': True}, {'ea': '0x32', 'gate': 4, 'stop': '0x81c5e', 'n': 25, 'bitmap': '0x4', 'f252': '0x0', 'ea_out': '0x32', 'f40d': '0x8', 'svc_n': 1, 'ok': True}, {'ea': '0x38', 'gate': 0, 'stop': '0x81c5e', 'n': 27, 'bitmap': '0x0', 'f252': '0x0', 'ea_out': '0x38', 'f40d': '0x8', 'svc_n': 1, 'ok': True}, {'ea': '0x38', 'gate': 4, 'stop': '0x81c5e', 'n': 27, 'bitmap': '0x4', 'f252': '0x0', 'ea_out': '0x38', 'f40d': '0x8', 'svc_n': 1, 'ok': True}, {'ea': '0x3a', 'gate': 0, 'stop': '0x81c5e', 'n': 25, 'bitmap': '0x0', 'f252': '0x0', 'ea_out': '0x3a', 'f40d': '0x8', 'svc_n': 1, 'ok': True}, {'ea': '0x3a', 'gate': 4, 'stop': '0x81c5e', 'n': 25, 'bitmap': '0x4', 'f252': '0x0', 'ea_out': '0x3a', 'f40d': '0x8', 'svc_n': 1, 'ok': True}], 'bad': [], 'model_bad': [], 'ok': True}"
+    },
+    {
+      "name": "O2：真实 A ROM Oracle `0x81874` 8 次——(a) 停 `0x818C0` 4 组：arg∈{0,1}×gate∈{0,4} 全含 0x818A8/0xA142C，EA bit6 按 arg 置位（0x70/0x30）、f40d=0x04，gate=0 含 0xA14CC 且 bitmap=4/f252=4，gate=4 不含 0xA14CC 且 bitmap=4/f252=0；SVC 恰为 D1 id9 0x9F 与 D2 id9 0x60；(b) 停 `0xA142C` 4 组（arg×gate）：到达前一步恒为 `0x818A8` 延迟槽且 r4=1，arg=1 路径含 `0x8189C borh` 不含 `0x818A0 bandh`，arg=0 反之；0 失配=True；反事实：漏传延迟槽 r4=1 时 arg=0/等载荷不置 bit2 而真实 Oracle r4=1=True",
+      "pass": true,
+      "detail": "{'rows': [{'stop': '0x818c0', 'arg': 0, 'gate': 0, 'pc': '0x818c0', 'n': 82, 'r4_at_stop': 520176, 'bitmap': '0x4', 'f252': '0x4', 'ea': '0x30', 'f40d': '0x4', 'has_818a8': True, 'has_a142c': True, 'has_setter': True, 'n_svc': 2, 'ok': True}, {'stop': '0x818c0', 'arg': 0, 'gate': 4, 'pc': '0x818c0', 'n': 48, 'r4_at_stop': 520176, 'bitmap': '0x4', 'f252': '0x0', 'ea': '0x30', 'f40d': '0x4', 'has_818a8': True, 'has_a142c': True, 'has_setter': False, 'n_svc': 2, 'ok': True}, {'stop': '0x818c0', 'arg': 1, 'gate': 0, 'pc': '0x818c0', 'n': 84, 'r4_at_stop': 520176, 'bitmap': '0x4', 'f252': '0x4', 'ea': '0x70', 'f40d': '0x4', 'has_818a8': True, 'has_a142c': True, 'has_setter': True, 'n_svc': 2, 'ok': True}, {'stop': '0x818c0', 'arg': 1, 'gate': 4, 'pc': '0x818c0', 'n': 49, 'r4_at_stop': 520176, 'bitmap': '0x4', 'f252': '0x0', 'ea': '0x70', 'f40d': '0x4', 'has_818a8': True, 'has_a142c': True, 'has_setter': False, 'n_svc': 2, 'ok': True}, {'stop': '0xa142c', 'arg': 0, 'gate': 0, 'pc': '0xa142c', 'n': 33, 'r4_at_stop': 1, 'bitmap': '0x0', 'f252': '0x0', 'ea': '0x30', 'f40d': '0x4', 'has_818a8': True, 'has_a142c': True, 'has_setter': False, 'n_svc': 1, 'ok': True}, {'stop': '0xa142c', 'arg': 0, 'gate': 4, 'pc': '0xa142c', 'n': 33, 'r4_at_stop': 1, 'bitmap': '0x4', 'f252': '0x0', 'ea': '0x30', 'f40d': '0x4', 'has_818a8': True, 'has_a142c': True, 'has_setter': False, 'n_svc': 1, 'ok': True}, {'stop': '0xa142c', 'arg': 1, 'gate': 0, 'pc': '0xa142c', 'n': 34, 'r4_at_stop': 1, 'bitmap': '0x0', 'f252': '0x0', 'ea': '0x70', 'f40d': '0x4', 'has_818a8': True, 'has_a142c': True, 'has_setter': False, 'n_svc': 1, 'ok': True}, {'stop': '0xa142c', 'arg': 1, 'gate': 4, 'pc': '0xa142c', 'n': 34, 'r4_at_stop': 1, 'bitmap': '0x4', 'f252': '0x0', 'ea': '0x70', 'f40d': '0x4', 'has_818a8': True, 'has_a142c': True, 'has_setter': False, 'n_svc': 1, 'ok': True}], 'bad': [], 'cf': True, 'ok': True}"
+    },
+    {
+      "name": "D1：真实 QEMU A+B 桥默认只读窗口（既有默认关 CF/CIS22/TIMER 模型+B tid7 跳板）采样 Task 1 门——`0x81366`=1 次、`0x813D6`=1 次、`0x81A2C`=0 次（清零分支命中并退出、替代路径未达）；HMP `[0x3F0EB]` settle=0x68/end=0x63 的 bit2=0=True/True；桥 phase=spi、settle.ok=True、A TX 407 字节/B RX 407 字节、A STW 0x3F0EB=10 条；反事实错掩码/arg=1 路由不同=True",
+      "pass": true,
+      "detail": "{'counts': {'0x81366': 1, '0x813d6': 1, '0x81a2c': 0}, 'eb_settle': '0x68', 'eb_end': '0x63', 'ea_settle': '00', 'ea_end': '30', 'bridge': {'phase': 'spi', 'b_count': 783, 'spi_xfers_n': 405, 'error': None}, 'settle': {'fs': 3, 'd442': 224, 'f7': '0x50000026', 'tick': 355, 'ok': True, 'wall_after_boot_s': 0.811}, 'hijack': {'tries': 1, 'prev_state': 1048580}, 'a_tx_n': 407, 'b_rx_n': 407, 'a_stw_n': 10, 'cf': True, 'ok': True}"
+    },
+    {
+      "name": "D2：真实 QEMU 同窗口采样 cmd0x32 位图生产者入口——`0x81C36`=0 次、`0x81C52`=0 次、`0x82650`=0 次；HMP `[0x3F8CC]` settle=0x0/end=0x0 的 bit2 均 0=True/True；STW 0x3F8CC 命中 1 条（全 old=new=0 启动零写）；桥 phase=spi、settle.ok=True、A TX 407/B RX 407；反事实同一 EA=0x30/bitmap=0 若达 0x81C52 纯模型会置 bit2=4 与实际 0 不同且 A142C r4=1 vs r4=0 分化=True",
+      "pass": true,
+      "detail": "{'counts': {'0x81c36': 0, '0x81c52': 0, '0x82650': 0}, 'bitmap_settle': '0x0', 'bitmap_end': '0x0', 'bridge': {'phase': 'spi', 'b_count': 783, 'spi_xfers_n': 405, 'error': None}, 'settle': {'fs': 3, 'd442': 224, 'f7': '0x50000026', 'tick': 358, 'ok': True, 'wall_after_boot_s': 0.808}, 'hijack': {'tries': 1, 'prev_state': 1048580}, 'a_tx_n': 407, 'b_rx_n': 407, 'a_stw_n': 1, 'a_stw': [{'pc': 525592, 'addr': 260300, 'size': 4, 'old': 0, 'new': 0, 'steps': 12537}], 'cf': True, 'ok': True}"
+    }
+  ],
+  "notes": [],
+  "metrics": {
+    "P1": {
+      "n": 512,
+      "bad": [],
+      "cf": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "ok": true
+    },
+    "P2": {
+      "n": 65536,
+      "bad": [],
+      "counts": {
+        "bypass": 49152,
+        "already": 8192,
+        "producer": 8192
+      },
+      "cf": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "ok": true
+    },
+    "P3": {
+      "rows": 8,
+      "bad": [],
+      "cf": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "ok": true
+    },
+    "S1": {
+      "anchors": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "ok": true,
+      "b2a_calls": [
+        "0x81388"
+      ]
+    },
+    "S2": {
+      "anchors": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "ok": true,
+      "helper_calls": [
+        "0x81c52",
+        "0x81edc"
+      ]
+    },
+    "S3": {
+      "anchors": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "ok": true,
+      "cmd32_k": 6,
+      "cb_calls": []
+    },
+    "O1": {
+      "cases": [
+        {
+          "ea": "0x30",
+          "gate": 0,
+          "stop": "0x81c5e",
+          "n": 125,
+          "bitmap": "0x4",
+          "f252": "0x4",
+          "ea_out": "0x70",
+          "f40d": "0xc",
+          "svc_n": 4,
+          "ok": true
+        },
+        {
+          "ea": "0x30",
+          "gate": 4,
+          "stop": "0x81c18",
+          "n": 21,
+          "bitmap": "0x4",
+          "f252": "0x0",
+          "ea_out": "0x30",
+          "f40d": "0x0",
+          "svc_n": 1,
+          "ok": true
+        },
+        {
+          "ea": "0x32",
+          "gate": 0,
+          "stop": "0x81c5e",
+          "n": 25,
+          "bitmap": "0x0",
+          "f252": "0x0",
+          "ea_out": "0x32",
+          "f40d": "0x8",
+          "svc_n": 1,
+          "ok": true
+        },
+        {
+          "ea": "0x32",
+          "gate": 4,
+          "stop": "0x81c5e",
+          "n": 25,
+          "bitmap": "0x4",
+          "f252": "0x0",
+          "ea_out": "0x32",
+          "f40d": "0x8",
+          "svc_n": 1,
+          "ok": true
+        },
+        {
+          "ea": "0x38",
+          "gate": 0,
+          "stop": "0x81c5e",
+          "n": 27,
+          "bitmap": "0x0",
+          "f252": "0x0",
+          "ea_out": "0x38",
+          "f40d": "0x8",
+          "svc_n": 1,
+          "ok": true
+        },
+        {
+          "ea": "0x38",
+          "gate": 4,
+          "stop": "0x81c5e",
+          "n": 27,
+          "bitmap": "0x4",
+          "f252": "0x0",
+          "ea_out": "0x38",
+          "f40d": "0x8",
+          "svc_n": 1,
+          "ok": true
+        },
+        {
+          "ea": "0x3a",
+          "gate": 0,
+          "stop": "0x81c5e",
+          "n": 25,
+          "bitmap": "0x0",
+          "f252": "0x0",
+          "ea_out": "0x3a",
+          "f40d": "0x8",
+          "svc_n": 1,
+          "ok": true
+        },
+        {
+          "ea": "0x3a",
+          "gate": 4,
+          "stop": "0x81c5e",
+          "n": 25,
+          "bitmap": "0x4",
+          "f252": "0x0",
+          "ea_out": "0x3a",
+          "f40d": "0x8",
+          "svc_n": 1,
+          "ok": true
+        }
+      ],
+      "bad": [],
+      "model_bad": [],
+      "ok": true
+    },
+    "O2": {
+      "rows": [
+        {
+          "stop": "0x818c0",
+          "arg": 0,
+          "gate": 0,
+          "pc": "0x818c0",
+          "n": 82,
+          "r4_at_stop": 520176,
+          "bitmap": "0x4",
+          "f252": "0x4",
+          "ea": "0x30",
+          "f40d": "0x4",
+          "has_818a8": true,
+          "has_a142c": true,
+          "has_setter": true,
+          "n_svc": 2,
+          "ok": true
+        },
+        {
+          "stop": "0x818c0",
+          "arg": 0,
+          "gate": 4,
+          "pc": "0x818c0",
+          "n": 48,
+          "r4_at_stop": 520176,
+          "bitmap": "0x4",
+          "f252": "0x0",
+          "ea": "0x30",
+          "f40d": "0x4",
+          "has_818a8": true,
+          "has_a142c": true,
+          "has_setter": false,
+          "n_svc": 2,
+          "ok": true
+        },
+        {
+          "stop": "0x818c0",
+          "arg": 1,
+          "gate": 0,
+          "pc": "0x818c0",
+          "n": 84,
+          "r4_at_stop": 520176,
+          "bitmap": "0x4",
+          "f252": "0x4",
+          "ea": "0x70",
+          "f40d": "0x4",
+          "has_818a8": true,
+          "has_a142c": true,
+          "has_setter": true,
+          "n_svc": 2,
+          "ok": true
+        },
+        {
+          "stop": "0x818c0",
+          "arg": 1,
+          "gate": 4,
+          "pc": "0x818c0",
+          "n": 49,
+          "r4_at_stop": 520176,
+          "bitmap": "0x4",
+          "f252": "0x0",
+          "ea": "0x70",
+          "f40d": "0x4",
+          "has_818a8": true,
+          "has_a142c": true,
+          "has_setter": false,
+          "n_svc": 2,
+          "ok": true
+        },
+        {
+          "stop": "0xa142c",
+          "arg": 0,
+          "gate": 0,
+          "pc": "0xa142c",
+          "n": 33,
+          "r4_at_stop": 1,
+          "bitmap": "0x0",
+          "f252": "0x0",
+          "ea": "0x30",
+          "f40d": "0x4",
+          "has_818a8": true,
+          "has_a142c": true,
+          "has_setter": false,
+          "n_svc": 1,
+          "ok": true
+        },
+        {
+          "stop": "0xa142c",
+          "arg": 0,
+          "gate": 4,
+          "pc": "0xa142c",
+          "n": 33,
+          "r4_at_stop": 1,
+          "bitmap": "0x4",
+          "f252": "0x0",
+          "ea": "0x30",
+          "f40d": "0x4",
+          "has_818a8": true,
+          "has_a142c": true,
+          "has_setter": false,
+          "n_svc": 1,
+          "ok": true
+        },
+        {
+          "stop": "0xa142c",
+          "arg": 1,
+          "gate": 0,
+          "pc": "0xa142c",
+          "n": 34,
+          "r4_at_stop": 1,
+          "bitmap": "0x0",
+          "f252": "0x0",
+          "ea": "0x70",
+          "f40d": "0x4",
+          "has_818a8": true,
+          "has_a142c": true,
+          "has_setter": false,
+          "n_svc": 1,
+          "ok": true
+        },
+        {
+          "stop": "0xa142c",
+          "arg": 1,
+          "gate": 4,
+          "pc": "0xa142c",
+          "n": 34,
+          "r4_at_stop": 1,
+          "bitmap": "0x4",
+          "f252": "0x0",
+          "ea": "0x70",
+          "f40d": "0x4",
+          "has_818a8": true,
+          "has_a142c": true,
+          "has_setter": false,
+          "n_svc": 1,
+          "ok": true
+        }
+      ],
+      "bad": [],
+      "cf": true,
+      "ok": true
+    },
+    "D1": {
+      "counts": {
+        "0x81366": 1,
+        "0x813d6": 1,
+        "0x81a2c": 0
+      },
+      "eb_settle": "0x68",
+      "eb_end": "0x63",
+      "ea_settle": "00",
+      "ea_end": "30",
+      "bridge": {
+        "phase": "spi",
+        "b_count": 783,
+        "spi_xfers_n": 405,
+        "error": null
+      },
+      "settle": {
+        "fs": 3,
+        "d442": 224,
+        "f7": "0x50000026",
+        "tick": 355,
+        "ok": true,
+        "wall_after_boot_s": 0.811
+      },
+      "hijack": {
+        "tries": 1,
+        "prev_state": 1048580
+      },
+      "a_tx_n": 407,
+      "b_rx_n": 407,
+      "a_stw_n": 10,
+      "cf": true,
+      "ok": true
+    },
+    "D2": {
+      "counts": {
+        "0x81c36": 0,
+        "0x81c52": 0,
+        "0x82650": 0
+      },
+      "bitmap_settle": "0x0",
+      "bitmap_end": "0x0",
+      "bridge": {
+        "phase": "spi",
+        "b_count": 783,
+        "spi_xfers_n": 405,
+        "error": null
+      },
+      "settle": {
+        "fs": 3,
+        "d442": 224,
+        "f7": "0x50000026",
+        "tick": 358,
+        "ok": true,
+        "wall_after_boot_s": 0.808
+      },
+      "hijack": {
+        "tries": 1,
+        "prev_state": 1048580
+      },
+      "a_tx_n": 407,
+      "b_rx_n": 407,
+      "a_stw_n": 1,
+      "a_stw": [
+        {
+          "pc": 525592,
+          "addr": 260300,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 12537
+        }
+      ],
+      "cf": true,
+      "ok": true
+    }
+  },
+  "scope": "pure read-only P1 §1 closure of the A-side Task 1 gate 0x81366 -> 0x81B2A/0x81BF4 -> 0x81C36 -> 0x81C52 -> 0x81874(1) -> 0xA142C(r4=1) -> 0xA14CC [0x3F8CC] bit2 cmd0x32 bitmap producer branch; real-QEMU D1-D2 use the existing default-off CF/CIS22/TIMER model combination + B tid7 trampoline on the A+B bridge, not a natural-boot or natural dual-firmware link-up claim"
+}
