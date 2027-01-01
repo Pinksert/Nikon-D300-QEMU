@@ -1,0 +1,5 @@
+# Round 289 逐轮报告索引
+
+| 报告 | 计数 | 结论摘要 |
+| --- | --- | --- |
+| R289 | 纯只读零 C/H、零新增 env、零 flag/RAM/IRQ/帧注入（8 PASS）：A ROM 无 `ldi #0x455ED` 直接引用/无 raw 4 字节指针；`0x455E0..0x455F4` 的 44 处基址同函数常量传播得 26 个有效访问站点 = 10 位测试 + 8 setter（全在 `0x84F3A`）+ 8 clear（全在 `0x83B78`），每 bit 恰 1 置 1 清、无 full-byte store/直接读；bit2 setter 唯一 `0x84FCC borl #4,r0`（门 `0x84FC0` 测 D5 bit1=1 & D4 bit1=0，同时 `0x84FCE` 清 `[0x40042]` bit1），读/清门 `0x83D04 btstl #4`→`0x83D0C bandl #0xb`；`0x84F3A` 唯一控制转移 `0x84E98 call op5=0,*160`；启动清零 `0x80518` 写 6732 字覆盖 `0x455EC` 索引 6523，Oracle 后 `[0x455ED]=0x00` 且哨兵 `0x3EFFC=0x11` 保持；O1 全 256 字节 0 失配、O2 4×256=1024 组 0 失配；P1 反事实非恒真；真桥 `stw [0x455ED]` 仅 1 行 `0x80518` old=new=0（steps=42337），reglog `0x83D04/0x84F3A/0x84FCC` 0/0/0，HMP settle/末态 `[0x455ED]=0x00`、`[0x455D4..0x455D5]=0000`、`[0x40042]=0x00/0x01`，`phase=spi`/`b_count=987`/`spi_xfers_n=604`/`settle.ok=true`，B `mode=2`/`t7_state=0x100004`/`done=0`/`D44B=40000040`；P1 OPEN | [`r289_455ed_bit2_natural_source.md`](r289_455ed_bit2_natural_source.md) |
