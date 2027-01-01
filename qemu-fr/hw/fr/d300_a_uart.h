@@ -173,6 +173,7 @@ typedef struct D300AUart {
      * SCR-STATE 诊断；不接管既有中断仲裁；默认 scr==0 逐字节零改动。 */
     int scr;
     int rie_rx;  /* Round 256: 非 FIFO SCR.RIE RX 模型（默认关 D300_A_UART_RIE_RX） */
+    int rdrf_fifo_contract; /* Round 314: FIFO/非 FIFO 统一 RDRF 契约（默认关 D300_A_UART_RDRF_FIFO_CONTRACT） */
     /* Round 102: FR80 时钟同步 mode 2 位串行移位编解码与 SCKE/SOE/BDS 门控
      * （默认关 D300_A_UART_SYNC=1）。仅 UART1(reg_size>=16) 在 TDR 写路径输出
      * SYNC-STATE 诊断；默认 sync==0 逐字节零改动、无新定时器/IRQ。 */

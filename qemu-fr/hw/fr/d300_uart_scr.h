@@ -57,6 +57,11 @@ bool d300_uart_rie_rx_irq(uint8_t fcr0, uint8_t fcr1, uint8_t scr,
                           uint8_t ssr, uint8_t model_on);
 uint8_t d300_uart_rie_rx_ssr_rdrf(uint8_t ssr, int remaining_cnt,
                                   uint8_t model_on);
+/* Round 314：FR80 Table 24-7 / Table 24-12 FIFO/非 FIFO 统一 RDRF 契约
+ *（默认关 D300_A_UART_RDRF_FIFO_CONTRACT=1）。model_on!=0 时按 RX 剩余
+ * 数据数置/清 SSR.RDRF(bit2)，其余位保持；不依赖 FCR1:FSEL/FCR0.FE 状态。 */
+uint8_t d300_uart_rx_rdrf_contract(uint8_t ssr, int remaining_cnt,
+                                   uint8_t model_on);
 void d300_uart_rie_rx_selftest(void);
 
 #endif

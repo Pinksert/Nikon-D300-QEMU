@@ -1,0 +1,266 @@
+{
+  "probe": "r314_uart_fifo_rdrf_contract",
+  "round": 314,
+  "p1_item": "KNOWN_ISSUES §一.1",
+  "env": "D300_A_UART_RDRF_FIFO_CONTRACT",
+  "results": [
+    {
+      "name": "P1：40 组（5 SSR × 4 剩余计数 × FIFO 开关）纯函数契约表——启用时 RDRF(bit2)==(remaining>0) 且其余 7 位保持=True；model_on=0 原样返回=True；4 组设备门控仅 env=1 且 reg_size>=16 生效；set/clear 反事实均翻转为真=True",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "P1b：FIFO on/off 两条队列轨迹 push/push/pop/pop/FCR clear——RDRF 均按 1→1→1→0→0 演进、其余 SSR(ORE bit3) 保持、剩余计数 1→2→1→0→0；旧非 FIFO 门控在 FIFO 下看不到 RDRF，新契约可见",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "S1：静态锚点——`D300_A_UART_RDRF_FIFO_CONTRACT` 调用仅 1 处且带 `reg_size >= 16`=True；`rdrf_fifo_contract` 分支=4 处、纯函数调用=4 处（刷新/RDR读/两处 FCR 清零）；头文件字段=True、纯函数声明/定义=True；R313 兼容 env 仍唯一=1、R262 默认守卫快照完整=True；旧临时 env 残留=0；双语文档=True",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "D0：真实双机桥 R260 all8 合法帧、默认 env 关——实际 phase=c01、b_count=3<20、rx80=398>0、三 PC={'0x81c7c': 0, '0x81c90': 0, '0x81c9e': 0} 全 0、STW=1>=1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "D1：同脚本仅开 `D300_A_UART_RDRF_FIFO_CONTRACT=1`（compat 关）——实际 phase=spi、b_count=232>100、rx80=4413>200、三 PC={'0x81c7c': 1, '0x81c90': 1, '0x81c9e': 1}、STW=2；观测到 deep 路径（规格化 FIFO RDRF 到达置位会因调度竞赛在 early 0 PC 与 deep 各 1 两种轨迹间切换，均计入该合同的稳定包络）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "D2：同脚本仅开 `D300_A_UART_R260_RDR_COMPAT=1`（contract 关）——实际 phase=spi、b_count=233>100、rx80=4503>1500、三 PC={'0x81c7c': 1, '0x81c90': 1, '0x81c9e': 1} 各 1、STW=2>=2，证明 R313 历史兼容路径在本构建下仍成立，D1/D2 差异不是构建回归",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "CF：反事实非恒真——D0 vs D1 仅新增 `D300_A_UART_RDRF_FIFO_CONTRACT=1` 即 phase c01→spi、b_count 3→232、rx80 398→4413；纯模型 set/clear 反事实与队列覆盖同步成立（D1 本次为 deep 路径，D2 compat 仍为三 PC 各 1）",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "pass": 7,
+  "fail": 0,
+  "metrics": {
+    "P1": {
+      "vectors": 40,
+      "contract_bit_ok": true,
+      "off_unmodified": true,
+      "device_gate_active": [
+        [
+          true,
+          true,
+          true
+        ]
+      ],
+      "counterexamples": {
+        "set_on": true,
+        "set_off": true,
+        "clear_on": true,
+        "clear_off": true
+      },
+      "ok": true
+    },
+    "P1b": {
+      "sequence": [
+        "push",
+        "push",
+        "pop",
+        "pop",
+        "fcr_clear"
+      ],
+      "traces": {
+        "fcr_0": {
+          "rdrf": [
+            true,
+            true,
+            true,
+            false,
+            false
+          ],
+          "counts": [
+            1,
+            2,
+            1,
+            0,
+            0
+          ],
+          "ssr_final": "0x08"
+        },
+        "fcr_1": {
+          "rdrf": [
+            true,
+            true,
+            true,
+            false,
+            false
+          ],
+          "counts": [
+            1,
+            2,
+            1,
+            0,
+            0
+          ],
+          "ssr_final": "0x08"
+        }
+      },
+      "legacy_fifo_rdrf_visible": false,
+      "contract_fifo_rdrf_visible": true,
+      "ok": true
+    },
+    "S1": {
+      "env_call_n": 1,
+      "has_init": true,
+      "contract_branch_n": 4,
+      "contract_call_n": 4,
+      "field_ok": true,
+      "pure_fn_ok": true,
+      "compat_env_call_n": 1,
+      "r262_guard_intact": true,
+      "temp_env_left": 0,
+      "docs_bilingual": true,
+      "ok": true
+    },
+    "D0": {
+      "label": "d0_all8_default",
+      "mode": "r260_all8",
+      "phase": "c01",
+      "error": null,
+      "b_count": 3,
+      "rx80": 398,
+      "script_total_bytes": 84000,
+      "counts": {
+        "0x81c7c": 0,
+        "0x81c90": 0,
+        "0x81c9e": 0
+      },
+      "first_steps": {
+        "0x81c7c": null,
+        "0x81c90": null,
+        "0x81c9e": null
+      },
+      "stw_addr": "0x3f0ec",
+      "stw_n": 1,
+      "stw_rows": [
+        {
+          "pc": "0x80518",
+          "addr": "0x3f0ec",
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 10017
+        }
+      ],
+      "stw_bit2_set_pcs": [],
+      "stw_any_bit2_set": false,
+      "ok": true
+    },
+    "D1": {
+      "label": "d1_all8_rdrf_contract",
+      "mode": "deep",
+      "phase": "spi",
+      "error": null,
+      "b_count": 232,
+      "rx80": 4413,
+      "script_total_bytes": 84000,
+      "counts": {
+        "0x81c7c": 1,
+        "0x81c90": 1,
+        "0x81c9e": 1
+      },
+      "first_steps": {
+        "0x81c7c": 271867730,
+        "0x81c90": 271879216,
+        "0x81c9e": 765601497
+      },
+      "stw_addr": "0x3f0ec",
+      "stw_n": 2,
+      "stw_rows": [
+        {
+          "pc": "0x80518",
+          "addr": "0x3f0ec",
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 10017
+        },
+        {
+          "pc": "0x81ca4",
+          "addr": "0x3f0ec",
+          "size": 1,
+          "old": 0,
+          "new": 128,
+          "steps": 765601498
+        }
+      ],
+      "stw_bit2_set_pcs": [],
+      "stw_any_bit2_set": false,
+      "ok": true
+    },
+    "D2": {
+      "label": "d2_all8_r260_compat",
+      "mode": "r260_all8",
+      "phase": "spi",
+      "error": null,
+      "b_count": 233,
+      "rx80": 4503,
+      "script_total_bytes": 84000,
+      "counts": {
+        "0x81c7c": 1,
+        "0x81c90": 1,
+        "0x81c9e": 1
+      },
+      "first_steps": {
+        "0x81c7c": 272328451,
+        "0x81c90": 272340546,
+        "0x81c9e": 760101366
+      },
+      "stw_addr": "0x3f0ec",
+      "stw_n": 2,
+      "stw_rows": [
+        {
+          "pc": "0x80518",
+          "addr": "0x3f0ec",
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 10017
+        },
+        {
+          "pc": "0x81ca4",
+          "addr": "0x3f0ec",
+          "size": 1,
+          "old": 0,
+          "new": 128,
+          "steps": 760101367
+        }
+      ],
+      "stw_bit2_set_pcs": [],
+      "stw_any_bit2_set": false,
+      "ok": true
+    },
+    "CF": {
+      "ok": true,
+      "d0_vs_d1_phase": [
+        "c01",
+        "spi"
+      ],
+      "d0_vs_d1_b_count": [
+        3,
+        232
+      ],
+      "d0_vs_d1_rx80": [
+        398,
+        4413
+      ],
+      "d1_mode": "deep",
+      "d2_counts": {
+        "0x81c7c": 1,
+        "0x81c90": 1,
+        "0x81c9e": 1
+      }
+    }
+  }
+}

@@ -138,9 +138,16 @@ int d300_a_uart_rx_count(D300AUart *u)
     return (u->rx_tail - u->rx_head + (int)sizeof(u->rx_buf)) % (int)sizeof(u->rx_buf);
 }
 
-/* Round 256：非 FIFO RIE RX 开启时同步 SSR.RDRF 为当前 RX 非空状态（不写其他位、不写 RAM）。 */
+/* Round 256：非 FIFO RIE RX 开启时同步 SSR.RDRF 为当前 RX 非空状态（不写其他位、不写 RAM）。
+ * Round 314：默认关 D300_A_UART_RDRF_FIFO_CONTRACT=1 启用时，按 FR80 Table 24-7 /
+ * Table 24-12 对 FIFO 与非 FIFO 统一维护 RDRF（不受 FE/FSEL 门控）；默认 0 保持原逻辑。 */
 static void d300_a_uart_rie_rx_refresh_rdrf(D300AUart *u)
 {
+    if (u->rdrf_fifo_contract && u->reg_size >= 16) {
+        u->regs[0] = d300_uart_rx_rdrf_contract(u->regs[0],
+                                                d300_a_uart_rx_count(u), 1);
+        return;
+    }
     if (!u->rie_rx || u->reg_size < 16 ||
         d300_uart_fcr_rx_enabled(u->regs[0x0f], u->regs[0x0e])) {
         return;
@@ -564,13 +571,21 @@ static uint64_t d300_a_uart_read(void *opaque, hwaddr off, unsigned size)
                 }
                 /* Round 313：R262 在 RX FIFO 使能时跳过下面的 RDRF 刷新是默认
                  * 语义；D300_A_UART_R260_RDR_COMPAT=1 仅供复现 R260 历史动态轨迹
-                 * （R262 之前的刷新行为），默认关时条件与输出逐字节不变。 */
+                 * （R262 之前的刷新行为），默认关时条件与输出逐字节不变。
+                 * Round 314：D300_A_UART_RDRF_FIFO_CONTRACT=1 时改为 FIFO/非 FIFO
+                 * 统一 RDRF 契约（独立于 compat，默认关时逐字节零改动）。 */
+                if (u->rdrf_fifo_contract && u->reg_size >= 16) {
+                    u->regs[0] = d300_uart_rx_rdrf_contract(
+                        u->regs[0], d300_a_uart_rx_count(u), 1);
+                    u->rx_pending_irq = 0;
+                } else {
                 if (u->rie_rx && u->reg_size >= 16 &&
                     (!d300_uart_fcr_rx_enabled(u->regs[0x0f], u->regs[0x0e]) ||
                      d300_env_on("D300_A_UART_R260_RDR_COMPAT"))) {
                     u->regs[0] = d300_uart_rie_rx_ssr_rdrf(
                         u->regs[0], d300_a_uart_rx_count(u), 1);
                     u->rx_pending_irq = 0;
+                }
                 }
                 if (u->frii_timeline) {
                     d300_a_uart_frii_tl_on_rdr(u);
@@ -749,6 +764,10 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
                     if (u->rxfifo_ovf) {
                         d300_uart_rxovf_clear(&u->rxfifo_st);
                     }
+                    if (u->rdrf_fifo_contract && u->reg_size >= 16) {
+                        u->regs[0] = d300_uart_rx_rdrf_contract(
+                            u->regs[0], d300_a_uart_rx_count(u), 1);
+                    }
                 }
                 if (d300_env_on("D300_A_UART_FCR_CTRL_LOG")) {
                     qemu_log_mask(LOG_UNIMP,
@@ -774,6 +793,10 @@ static void d300_a_uart_write(void *opaque, hwaddr off, uint64_t val,
                     u->tx_since_fcr = 0;
                     if (u->rxfifo_ovf) {
                         d300_uart_rxovf_clear(&u->rxfifo_st);
+                    }
+                    if (u->rdrf_fifo_contract && u->reg_size >= 16) {
+                        u->regs[0] = d300_uart_rx_rdrf_contract(
+                            u->regs[0], d300_a_uart_rx_count(u), 1);
                     }
                 }
             }
@@ -1131,6 +1154,10 @@ D300AUart *d300_a_uart_add(hwaddr base, hwaddr reg_size, uint8_t dr_off,
     u->scr = d300_env_on("D300_A_UART_SCR");
     /* Round 256：FR80 UART1 非 FIFO SCR.RIE 接收中断模型，默认关 D300_A_UART_RIE_RX=1（仅 UART1 reg_size>=16 生效）。 */
     u->rie_rx = d300_env_on("D300_A_UART_RIE_RX") && reg_size >= 16;
+    /* Round 314：FR80 Table 24-7 / Table 24-12 FIFO/非 FIFO 统一 RDRF 契约，
+     * 默认关 D300_A_UART_RDRF_FIFO_CONTRACT=1（仅 UART1 reg_size>=16 生效）。 */
+    u->rdrf_fifo_contract = d300_env_on("D300_A_UART_RDRF_FIFO_CONTRACT")
+        && reg_size >= 16;
     /* Round 102：FR80 时钟同步 mode 2 位串行移位编解码，默认关 D300_A_UART_SYNC=1。 */
     u->sync = d300_env_on("D300_A_UART_SYNC");
     /* Round 245：FR80 CSIO/FBYTE 帧预算与 SCK 脉冲诊断，默认关 D300_A_UART_SYNC_SCK=1。 */

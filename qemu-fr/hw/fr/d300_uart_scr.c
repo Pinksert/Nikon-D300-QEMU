@@ -104,6 +104,21 @@ uint8_t d300_uart_rie_rx_ssr_rdrf(uint8_t ssr, int remaining_cnt,
     return (uint8_t)(ssr & (uint8_t)~D300_UART_SSR_RDRF);
 }
 
+/* Round 314：FR80 Table 24-7 / Table 24-12 FIFO 与非 FIFO 统一 RDRF 契约。
+ * model_on=0 原样返回；启用时 RDRF = (remaining_cnt > 0)，其余 7 位保持，
+ * 不受当前 FCR0.FE / FCR1:FSEL 选择影响（R256 的非 FIFO 门控仅保留在旧路径）。 */
+uint8_t d300_uart_rx_rdrf_contract(uint8_t ssr, int remaining_cnt,
+                                   uint8_t model_on)
+{
+    if (!model_on) {
+        return ssr;
+    }
+    if (remaining_cnt > 0) {
+        return (uint8_t)(ssr | D300_UART_SSR_RDRF);
+    }
+    return (uint8_t)(ssr & (uint8_t)~D300_UART_SSR_RDRF);
+}
+
 /* 设备级自检：期望值独立取自 FR80 MB91610 Table 24-3 / §24.4.1 / Table 24-18 /
  * Table 24-7 / §24.5 Table 24-12；顺序与 probe_r86_uart_scr.py 一致。 */
 typedef struct ScrVec {
