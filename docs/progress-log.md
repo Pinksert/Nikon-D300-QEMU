@@ -1,42 +1,9 @@
-# 进展日志（Round 289 起）
-
-> 当前活跃逐轮进展日志，只保留最近约 12 轮（当前 R291–R302 共 12 轮）。历史归档（原文逐字保留、仅调整相对链接前缀）见 [`docs/README.md`](README.md) 归档表：
-> - Round 2–170：[`archive/progress-log-r27-r170.md`](archive/progress-log-r27-r170.md)
-> - Round 171–180：[`archive/progress-log-r171-r180.md`](archive/progress-log-r171-r180.md)
-> - Round 181–222（含构建基线锁定与 CI 里程碑）：[`archive/progress-log-r181-r222.md`](archive/progress-log-r181-r222.md)
-> - Round 223–235：[`archive/progress-log-r223-r235.md`](archive/progress-log-r223-r235.md)
-> - Round 236–249（含区间内 R242/R241 原顺序）：[`archive/progress-log-r236-r249.md`](archive/progress-log-r236-r249.md)
-> - Round 250–254（2026-12-31 精简迁出）：[`archive/progress-log-r250-r254.md`](archive/progress-log-r250-r254.md)
-> - Round 255–259（2026-12-31 精简迁出）：[`archive/progress-log-r255-r259.md`](archive/progress-log-r255-r259.md)
-> - Round 260（2026-12-31 精简迁出）：[`archive/progress-log-r260.md`](archive/progress-log-r260.md)
-> - Round 261–262（2026-12-31 精简迁出）：[`archive/progress-log-r261-r262.md`](archive/progress-log-r261-r262.md)
-> - Round 263（2026-12-31 精简迁出）：[`archive/progress-log-r263.md`](archive/progress-log-r263.md)
-> - Round 264（2026-12-31 精简迁出）：[`archive/progress-log-r264.md`](archive/progress-log-r264.md)
-> - Round 265–266（2026-12-31 精简迁出）：[`archive/progress-log-r265-r266.md`](archive/progress-log-r265-r266.md)
-> - Round 267（2026-12-31 精简迁出）：[`archive/progress-log-r267.md`](archive/progress-log-r267.md)
-> - Round 268–269（2026-12-31 Round 280 精简迁出）：[`archive/progress-log-r268-r269.md`](archive/progress-log-r268-r269.md)
-> - Round 270（2026-12-31 Round 282 精简迁出）：[`archive/progress-log-r270.md`](archive/progress-log-r270.md)
-> - Round 271（2026-12-31 Round 283 精简迁出）：[`archive/progress-log-r271.md`](archive/progress-log-r271.md)
-> - Round 272（2027-01-01 Round 284 精简迁出）：[`archive/progress-log-r272.md`](archive/progress-log-r272.md)
-> - Round 273（2027-01-01 Round 285 精简迁出）：[`archive/progress-log-r273.md`](archive/progress-log-r273.md)
-> - Round 274（2027-01-01 Round 286 精简迁出）：[`archive/progress-log-r274.md`](archive/progress-log-r274.md)
-> - Round 275（2027-01-01 Round 287 精简迁出）：[`archive/progress-log-r275.md`](archive/progress-log-r275.md)
-> - Round 276（2027-01-01 Round 288 精简迁出）：[`archive/progress-log-r276.md`](archive/progress-log-r276.md)
-> - Round 277（2027-01-01 Round 289 精简迁出）：[`archive/progress-log-r277.md`](archive/progress-log-r277.md)
-> - Round 278（2027-01-01 Round 290 十轮整理迁出）：[`archive/progress-log-r278.md`](archive/progress-log-r278.md)
-- Round 279（2027-01-01 Round 291 单轮整理迁出）：[`archive/progress-log-r279.md`](archive/progress-log-r279.md)
-- Round 280（2027-01-01 Round 292 单轮整理迁出）：[`archive/progress-log-r280.md`](archive/progress-log-r280.md)
-- Round 281（2027-01-01 Round 293 单轮整理迁出）：[`archive/progress-log-r281.md`](archive/progress-log-r281.md)
-- Round 282（2027-01-01 Round 294 单轮整理迁出）：[`archive/progress-log-r282.md`](archive/progress-log-r282.md)
-- Round 283（2027-01-01 Round 295 单轮整理迁出）：[`archive/progress-log-r283.md`](archive/progress-log-r283.md)
-- Round 284（2027-01-01 Round 296 单轮整理迁出）：[`archive/progress-log-r284.md`](archive/progress-log-r284.md)
-- Round 285（2027-01-01 Round 297 单轮整理迁出）：[`archive/progress-log-r285.md`](archive/progress-log-r285.md)
-- Round 286（2027-01-01 Round 298 单轮整理迁出）：[`archive/progress-log-r286.md`](archive/progress-log-r286.md)
-- Round 287（2027-01-01 Round 299 精简迁出）：[`archive/progress-log-r287.md`](archive/progress-log-r287.md)
-- Round 288（2027-01-01 Round 300 十轮整理迁出）：[`archive/progress-log-r288.md`](archive/progress-log-r288.md)
-- Round 289（2027-01-01 Round 301 单轮整理迁出）：[`archive/progress-log-r289.md`](archive/progress-log-r289.md)
-- Round 290（2027-01-01 Round 302 单轮整理迁出）：[`archive/progress-log-r290.md`](archive/progress-log-r290.md)
-
+# 进展日志（12 轮滑窗，当前 R291–R302）
+> 当前活跃逐轮进展日志，固定保留最近 12 轮（当前 R291–R302）。历史归档（原文逐字保留，仅调整相对链接前缀）：
+> - 区间归档：[`r27-r170`](archive/progress-log-r27-r170.md) · [`r171-r180`](archive/progress-log-r171-r180.md) · [`r181-r222`](archive/progress-log-r181-r222.md)（含构建基线锁定与 CI 里程碑） · [`r223-r235`](archive/progress-log-r223-r235.md) · [`r236-r249`](archive/progress-log-r236-r249.md)（含区间内 R242/R241 原顺序） · [`r250-r254`](archive/progress-log-r250-r254.md) · [`r255-r259`](archive/progress-log-r255-r259.md) · [`r260`](archive/progress-log-r260.md) · [`r261-r262`](archive/progress-log-r261-r262.md) · [`r263`](archive/progress-log-r263.md) · [`r264`](archive/progress-log-r264.md) · [`r265-r266`](archive/progress-log-r265-r266.md) · [`r267`](archive/progress-log-r267.md) · [`r268-r269`](archive/progress-log-r268-r269.md)
+> - 单轮归档（R270–R290）：[`r270`](archive/progress-log-r270.md) · [`r271`](archive/progress-log-r271.md) · [`r272`](archive/progress-log-r272.md) · [`r273`](archive/progress-log-r273.md) · [`r274`](archive/progress-log-r274.md) · [`r275`](archive/progress-log-r275.md) · [`r276`](archive/progress-log-r276.md) · [`r277`](archive/progress-log-r277.md) · [`r278`](archive/progress-log-r278.md) · [`r279`](archive/progress-log-r279.md) · [`r280`](archive/progress-log-r280.md) · [`r281`](archive/progress-log-r281.md) · [`r282`](archive/progress-log-r282.md) · [`r283`](archive/progress-log-r283.md) · [`r284`](archive/progress-log-r284.md) · [`r285`](archive/progress-log-r285.md) · [`r286`](archive/progress-log-r286.md) · [`r287`](archive/progress-log-r287.md) · [`r288`](archive/progress-log-r288.md) · [`r289`](archive/progress-log-r289.md) · [`r290`](archive/progress-log-r290.md)
+> - 归档总表见 [`docs/README.md`](README.md) 历史归档。
+>
 
 > **维护约定**：按 [`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md) §六与 [`DOCUMENTATION_GUIDE.md`](DOCUMENTATION_GUIDE.md) 每轮整理；超出最近约 11 轮或接近 100 KB 软上限时把旧段逐字迁往 `docs/archive/` 并在上方留指针。当前状态与入口见根目录 [`README.md`](../README.md)，未决问题以 [`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md) 为准。
 
