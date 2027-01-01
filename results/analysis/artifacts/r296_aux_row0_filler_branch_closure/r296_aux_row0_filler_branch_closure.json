@@ -1,0 +1,241 @@
+{
+  "round": 296,
+  "known_issues": "§一.3 P1 (aux DMA row-table filler branch closure; R39 residual item 3)",
+  "p1_status": "OPEN",
+  "scope": "pure function + read-only B ROM decode + zero-stub real-ROM Oracle + B-only QEMU reglog/stw/HMP (default baseline plus existing default-off CF/CIS22 + blank FAT32 + TIMER_TICK device combo); no C/H change; no new env; no RAM/flag/IRQ/frame injection",
+  "metrics": {
+    "P1": {
+      "cases": 30,
+      "kinds": {
+        "fast_30_20": 1,
+        "c5_c4": 4,
+        "ca_c8": 25
+      },
+      "bad": [],
+      "row0": "0x8400",
+      "row1": "0x8450"
+    },
+    "S1": {
+      "anchors": 37,
+      "bad_anchors": {},
+      "targets": {
+        "br_byte41": "0x1a3ca4",
+        "br_state": "0x1a3c98",
+        "bra_fast": "0x1a3cb6",
+        "bra_c5": "0x1a3cb6"
+      }
+    },
+    "S2": {
+      "stores": {
+        "fast_30_20": {
+          "p1": "0x1a3c8e",
+          "i1": "stb r4, r0",
+          "v1_insn": "ldi:8 #0x30, r0",
+          "p2": "0x1a3c96",
+          "i2": "stb r4, r0",
+          "v2_insn": "ldi:8 #0x20, r0",
+          "state_set_at": null
+        },
+        "c5_c4": {
+          "p1": "0x1a3c9a",
+          "i1": "stb r4, r0",
+          "v1_insn": "ldi:8 #0xC5, r0",
+          "p2": "0x1a3ca2",
+          "i2": "stb r4, r0",
+          "v2_insn": "ldi:8 #0xC4, r0",
+          "state_set_at": null
+        },
+        "ca_c8": {
+          "p1": "0x1a3ca8",
+          "i1": "stb r4, r0",
+          "v1_insn": "ldi:8 #0xCA, r0",
+          "p2": "0x1a3cae",
+          "i2": "stb r4, r0",
+          "v2_insn": "ldi:8 #0xC8, r0",
+          "state_set_at": "0x1a3cb4"
+        }
+      },
+      "bad": [],
+      "state_ok": true
+    },
+    "S3": {
+      "ldi32_hits": [
+        "0x1a2218"
+      ],
+      "direct_call_hits": [],
+      "bad_anchors": {},
+      "targets": {
+        "bne_1A21EA": "0x1a2224",
+        "bne_1A21FC": "0x1a2224",
+        "bne_1A2204": "0x1a2214",
+        "bne_1A2216": "0x1a2224"
+      }
+    },
+    "O1": {
+      "cases": 16,
+      "counts": {
+        "fast_30_20": 4,
+        "c5_c4": 6,
+        "ca_c8": 6
+      },
+      "bad": []
+    },
+    "D0": {
+      "hits": {
+        "0x40384": 1,
+        "0x1a1e80": 0,
+        "0x1a3c6c": 0
+      },
+      "fast_writes": []
+    },
+    "D1": {
+      "hits": {
+        "0x40384": 1,
+        "0x1a1e80": 1,
+        "0x1a2218": 1
+      },
+      "steps": {
+        "0x40384": [
+          108426
+        ],
+        "0x1a1e80": [
+          1177381
+        ],
+        "0x1a2218": [
+          1189428
+        ]
+      },
+      "fast_writes": [
+        [
+          "0x1a3c8e",
+          "0x8425",
+          0,
+          48,
+          1189445
+        ],
+        [
+          "0x1a3c96",
+          "0x8426",
+          0,
+          32,
+          1189449
+        ]
+      ],
+      "state_write": [
+        [
+          1715448,
+          33832,
+          0,
+          1,
+          1189398
+        ]
+      ],
+      "stw_eff_n": 10
+    },
+    "D2": {
+      "hits": {
+        "0x1a3c6c": 1,
+        "0x1a3c8e": 1,
+        "0x1a3c96": 0
+      },
+      "steps": {
+        "0x1a3c6c": [
+          1189432
+        ],
+        "0x1a3c8e": [
+          1189447
+        ],
+        "0x1a3c96": []
+      },
+      "r4": 0,
+      "fast_writes": [
+        [
+          "0x1a3c8e",
+          "0x8425",
+          0,
+          48,
+          1189446
+        ],
+        [
+          "0x1a3c96",
+          "0x8426",
+          0,
+          32,
+          1189450
+        ]
+      ]
+    },
+    "D3": {
+      "hits": {
+        "0x1a3c84": 1,
+        "0x1a3c98": 0,
+        "0x1a3ca4": 0
+      },
+      "row0": {
+        "b23": "0x98",
+        "b25": "0x30",
+        "b26": "0x20",
+        "u16_28": "0x1",
+        "b41": "0x0"
+      },
+      "row1": {
+        "b25": "0x0",
+        "b26": "0x0"
+      },
+      "bad_branch_writes": [],
+      "eff_writes": 10
+    }
+  },
+  "checks": [
+    {
+      "name": "P1：填充分支纯函数 30 组输入非恒真——`byte[row+0x41]!=0` 25 组走 `(0xCA,0xC8,setstate)`，`=0` 且 `u16[row+0x28]!=1` 4 组走 `(0xC5,0xC4)`，`byte==0 && u16==1` 恰 1 组走 `(0x30,0x20)`；行公式 `row=0x8400+r*0x50` 16 行步长 0x50 且 row0=0x8400/row1=0x8450",
+      "pass": true,
+      "detail": "cases=30 kinds={'fast_30_20': 1, 'c5_c4': 4, 'ca_c8': 25} row_ok=True bad=[]"
+    },
+    {
+      "name": "S1：R39 截断块订正——真实函数为 `0x1A3C6C..0x1A3CBA`（37 条锚点全匹配），含 4 条分支：`0x1A3C80 bne *34→0x1A3CA4`、`0x1A3C88 bne *14→0x1A3C98`、`0x1A3C94 bra *32→0x1A3CB6`、`0x1A3CA0 bra *20→0x1A3CB6`；尾部还有 R39 未列出的 `0x1A3CA4..0x1A3CB4` 第三分支与 `sth u16[row+0x28]=1`",
+      "pass": true,
+      "detail": "bad={} targets={'br_byte41': 1719460, 'br_state': 1719448, 'bra_fast': 1719478, 'bra_c5': 1719478}"
+    },
+    {
+      "name": "S2：三分支写入矩阵静态闭合——快速 `(0x30,0x20)`@`0x1A3C8E/0x1A3C96`（后者为 `0x1A3C94 bra:d` 延迟槽）、state!=1 `(0xC5,0xC4)`@`0x1A3C9A/0x1A3CA2`（后者为 `0x1A3CA0 bra:d` 延迟槽）、byte41!=0 `(0xCA,0xC8)`@`0x1A3CA8/0x1A3CAE` 并落 `u16[row+0x28]=1`@`0x1A3CB4`；六条字节写均为 `stb`、状态写为 `sth`",
+      "pass": true,
+      "detail": "bad=[] state_ok=True"
+    },
+    {
+      "name": "S3：唯一调用点与参数传递闭合——全 B ROM 仅 `0x1A2218 ldi:32 #0x1A3C6C,r12` 1 处引用、直接相对 call 0 处；调用位于 `0x1A1E80` 函数内，前有两道返回码门 `0x1A21E8/0x1A21FA/0x1A2214 cmp r10,#0`（非 0 均跳 `0x1A2224`）；调用延迟槽 `0x1A2220 mov r9,r4` 把 row 参数经 r9→r4 传入填充函数",
+      "pass": true,
+      "detail": "ldi=['0x1a2218'] call=[] bad={} tgts={'bne_1A21EA': '0x1a2224', 'bne_1A21FC': '0x1a2224', 'bne_1A2204': '0x1a2214', 'bne_1A2216': '0x1a2224'}"
+    },
+    {
+      "name": "O1：真实 B ROM 零桩 Oracle（`0x1A3C6C..0x1A3CB6`）16 组跨 3 分支 × 行号 0..15——快速 4 组写 `(0x30,0x20)` 不动 state、state!=1 6 组写 `(0xC5,0xC4)` 不动 state、byte41!=0 6 组写 `(0xCA,0xC8)` 且 `sth u16[row+0x28]=1`；全部写位于行内偏移 0x25/0x26(+0x28)，邻字节 0x24/0x27 保持哨兵，0 失配",
+      "pass": true,
+      "detail": "cases=16 counts={'fast_30_20': 4, 'c5_c4': 6, 'ca_c8': 6} bad=[]"
+    },
+    {
+      "name": "D0：默认 B-only 基线 8 s（无 CF/CIS22 器件模型）——boot 正对照命中，`0x1A1E80` 与 `0x1A3C6C` 均 0 次，row0 0x8425/0x8426 无 0x30/0x20 写；证明后续正例命中依赖显式器件模型组合而非恒真监控",
+      "pass": true,
+      "detail": "hits={'0x40384': 1, '0x1a1e80': 0, '0x1a3c6c': 0} writes=[]"
+    },
+    {
+      "name": "D1：既有 CF 器件模型组合（`D300_CF=1`+`D300_CF_CIS22=1`+空白 FAT32+`D300_TIMER_TICK=1`，零 RAM/flag/IRQ/帧注入）8 s——boot 正对照命中，`0x1A1E80` 入口 1 次且早于唯一 `0x1A2218` 调用点；同组 `stw` 实测 u16[0x8428] 自然置 1 及 `PC=0x1A3C8E addr=0x8425 0→0x30`、`PC=0x1A3C96 addr=0x8426 0→0x20`",
+      "pass": true,
+      "detail": "hits={'0x40384': 1, '0x1a1e80': 1, '0x1a2218': 1} steps={'0x40384': [108426], '0x1a1e80': [1177381], '0x1a2218': [1189428]} writes=[('0x1a3c8e', '0x8425', 0, 48, 1189445), ('0x1a3c96', '0x8426', 0, 32, 1189449)] state=[('0x1a2cf8', '0x8428', 0, 1, 1189398)]"
+    },
+    {
+      "name": "D2：填充函数实际走快速分支——`0x1A3C6C` 入口 1 次且入口参数 `r4=0`（row 0），`0x1A3C8E` 命中 1 次且早于入口延迟槽写；`stw` 依序记录 `PC=0x1A3C8E addr=0x8425 new=0x30`→`PC=0x1A3C96 addr=0x8426 new=0x20`（`0x1A3C96` 为 `0x1A3C94 bra:d` 延迟槽，reglog 不单独命中但 stw 实证执行）；C5/CA 写点与 state 写点 `0x1A3C9A/0x1A3CA2/0x1A3CA8/0x1A3CAE/0x1A3CB4` 0 次",
+      "pass": true,
+      "detail": "hits={'0x1a3c6c': 1, '0x1a3c8e': 1, '0x1a3c96': 0} steps={'0x1a3c6c': [1189432], '0x1a3c8e': [1189447], '0x1a3c96': []} r4=0 writes=[('0x1a3c8e', '0x8425', 0, 48, 1189446), ('0x1a3c96', '0x8426', 0, 32, 1189450)]"
+    },
+    {
+      "name": "D3：守卫读点与终态闭环——`0x1A3C84 lduh row+0x28` 命中 1 次，负分支 `0x1A3C98`/`0x1A3CA4` 均 0 次，C5/CA/state 写点 0 次；HMP `pmemsave` 终态 row0 `[0x8423]=0x98、[0x8425]=0x30、[0x8426]=0x20、u16[0x8428]=1、[0x8441]=0`，row1 0x25/0x26 仍为 0（未触碰非 0 行）",
+      "pass": true,
+      "detail": "hits={'0x1a3c84': 1, '0x1a3c98': 0, '0x1a3ca4': 0} row0={'b23': '0x98', 'b25': '0x30', 'b26': '0x20', 'u16_28': '0x1', 'b41': '0x0'} row1={'b25': '0x0', 'b26': '0x0'} bad_w=[] mem=True"
+    }
+  ],
+  "summary": {
+    "pass": 9,
+    "fail": 0,
+    "total": 9
+  }
+}
