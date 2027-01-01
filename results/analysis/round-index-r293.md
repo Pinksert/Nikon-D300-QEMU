@@ -1,0 +1,5 @@
+# Round 293 逐轮报告索引
+
+| 报告 | 计数 | 结论摘要 |
+| --- | --- | --- |
+| R293 | 纯只读零 C/H、零新增 env、零 flag/RAM/IRQ/帧注入（10 PASS）：A ROM `#0x3F0EA` 直接引用 52 条全 `ldi:20 #0x3F0EA,rX`、同页常量起点 426 条、无 raw 4B 指针；同函数常量传播 62 站点 = 19 位写者 + 43 位测试、无 full-byte store/load；bit1 置位仅 `0x81BC6/0x822F8`（`borl #0x2`）、清位仅 `0x8257E`（`bandl #0xd`，掩码 `0xFD`）、bit1 位测试 21 处（含 `0xADF80` writer1 读门）；setter1 门 `0x81BB8..0x81BC6` 仅在 `[r14-4]` bit4=1 置位，setter2 `0x822F2..0x822F8` 恒 `v|2`；O1 启动清零 `0x80518` 写 6732 字覆盖字 `0x3F0E8` 索引 58、目标归 0、哨兵 `0x3EFFC=0x11` 保持；O2 setter 768 组与 O3 clear 256 组 0 失配；P1 1024 组纯函数中 384 组改变 bit1、反事实非恒真；真桥 `phase=spi`/`b_count=785`/`spi_xfers_n=405`/`settle.ok=true`，`stw [0x3F0EA]` 仅 5 行 PC ∈ `{0x80518,0x8257E,0x825C6,0x825E0,0x82600}` 且末行 bit1=0，HMP settle/末态 `[0x3F0EA]=0x00/0x30`、字 `0x3F0E8=0x00710068/0x00B03063`，reglog `0x81BC6/0x822F8/0xADF80` 0/0/0；B `mode=2`/`t7_state=0x100004`/`done=0`/`D44B=40000040`/`0x17B15A` 唤醒 1 次/应答含 `0e03400000ae`；P1 OPEN | [`r293_3f0ea_bit1_writer_chain.md`](r293_3f0ea_bit1_writer_chain.md) |
