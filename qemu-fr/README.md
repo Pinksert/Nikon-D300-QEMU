@@ -7,7 +7,7 @@
 
 仓库内位置：`qemu-fr/`（阶段 1 早期快照已移出仓库；当前代码在本目录持续累加）。
 
-> **当前状态（2027-01-01，Round 307）**：唯一运行时是 WSL Debian 的 `qemu-system-fr`（QEMU 8.2.9 `fr-softmmu`，`-M d300-a` / `-M d300-b`），71 维 `gate_all.sh` 为验收基线；`emu/frbox` 仅作只读 Oracle。阶段 1–14（2026-12-06 至 2026-12-09）历史记录保留在本文下方；当前轮次（Round 307）主线为 `KNOWN_ISSUES.md` §一.1 P1 A↔B 真实 IPC 与 A 侧 Task1/Task6 启动链，最近证据为 B 侧 `[0x9F58D87B]` 写者/读者闭合：cmd 0x0E RX 回调 `0x12EE6A` 唯一写者、mode2 后写 1，`0x12E0F8` 经 `0x12E112` 强制 `DA84=0` 并绕过槽队列（10 PASS，P1 仍 OPEN）。新增 `D300_*` 旋钮全部登记在 [`docs/device-env-vars.md`](docs/device-env-vars.md)，探针清单见 [`docs/tools-inventory.md`](docs/tools-inventory.md)。活跃问题与验证边界见 [`../KNOWN_ISSUES.md`](../KNOWN_ISSUES.md)，逐轮进展见 [`../docs/progress-log.md`](../docs/progress-log.md)。**上传硬性规定（写死）**：每次向 GitHub 上传必须同步更新根 README、全仓禁止本地主机路径（见 [`../docs/UPLOAD_RULES.md`](../docs/UPLOAD_RULES.md)，提交前跑 `check_upload_rules.py` 至 PASS）。
+> **当前状态（2027-01-01，Round 308）**：唯一运行时是 WSL Debian 的 `qemu-system-fr`（QEMU 8.2.9 `fr-softmmu`，`-M d300-a` / `-M d300-b`），71 维 `gate_all.sh` 为验收基线；`emu/frbox` 仅作只读 Oracle。阶段 1–14 历史记录保留在本文下方；当前主线为 `KNOWN_ISSUES.md` §一.1 P1 A↔B 真实 IPC 与 A 侧 Task1/Task6 启动链，最近证据为 B 侧 Task 2 `D08F` 消费门闭合（零态经 `0x120302` 旁路停 `0x1203BE wai_flg(3,0x200000)`，两处 slot 0x31 入队需 `D08F!=0` 或 `D09B.bit7=1`）。
 
 > **2026-12-06 起：运行时只保留 QEMU。** `emu/frbox` 降级为「出题器 / oracle」，
 > 只负责产出黄金快照；`qemu-system-fr` 是唯一被维护的模拟器。判定标准见 §7。

@@ -1,0 +1,5 @@
+# Round 296 逐轮报告索引
+
+| 报告 | 计数 | 结论摘要 |
+| --- | --- | --- |
+| R296 | 纯只读零 C/H、零新增 env、零 flag/RAM/IRQ/帧注入（9 PASS）：§一.3 aux DMA 行表填充函数 `0x1A3C6C..0x1A3CBA` 分支/调用点/动态时序闭包（R39 遗留项 3）——订正 R39 截断范围（`0x1A3C6A` 为前一函数 `ret:d` 延迟槽，尾部含 `0x1A3CA4..0x1A3CB4` 第三分支与 `sth u16[row+0x28]=1`）；三分支 `byte[row+0x41]!=0→(0xCA,0xC8)`@`0x1A3CA8/0x1A3CAE`+state=1@`0x1A3CB4`、`=0 && u16[row+0x28]!=1→(0xC5,0xC4)`@`0x1A3C9A/0x1A3CA2`、`byte==0 && u16==1→(0x30,0x20)`@`0x1A3C8E/0x1A3C96`（后者为 `bra:d` 延迟槽），行公式 `row=0x8400+r4*0x50`；全 B ROM 仅 `0x1A2218 ldi:32 #0x1A3C6C,r12` 1 处、直接 call 0，调用 `0x1A221E call:d r12` 延迟槽 `0x1A2220 mov r9,r4`，前有返回码门跳 `0x1A2224`；P1 30 组（fast 1/C5 4/CA 25）与 O1 真实 ROM 零桩 16 组（fast 4/C5 6/CA 6）0 失配；D0 默认 B-only 8 s `0x40384` 1 次而 `0x1A1E80/0x1A3C6C` 0 次；D1–D3 既有默认关 CF 器件模型组合（CF/CIS22+空白 FAT32+TIMER_TICK）`0x1A1E80/0x1A2218` 各 1 次、`0x1A3C6C` 1 次且 `r4=0`，`stw` 见 `0x8428=1`/`0x8425 0→0x30`/`0x8426 0→0x20`，HMP 终态 row0 `0x8423=0x98/0x8425=0x30/0x8426=0x20/u16[0x8428]=1/0x8441=0`、row1 0；P1 §一.3 仍 OPEN（非无模型默认自然打通） | [`r296_aux_row0_filler_branch_closure.md`](r296_aux_row0_filler_branch_closure.md) |

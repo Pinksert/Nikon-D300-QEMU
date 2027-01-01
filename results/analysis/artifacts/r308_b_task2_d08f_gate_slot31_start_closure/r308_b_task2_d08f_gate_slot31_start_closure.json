@@ -1,0 +1,722 @@
+{
+  "round": 308,
+  "pass": 12,
+  "fail": 0,
+  "results": [
+    {
+      "name": "P1：Task 2 循环头纯函数路由表——8 组位级输入全匹配：`D08F!=0 && D09B.bit7=0` 恒走 enqueue_A（路径 A），`D08F=0 && D098.bit7=0 && D09B.bit7=1` 走 enqueue_B（路径 B），其余全部 wait_21；代表字节空间 262144 组计数 enqueue_A/enqueue_B/wait_21=98304/16384/147456（期望一致=True）；零态 `(D08F=0,D09B.bit7=0)` 对全部 256 个 D098 恒 wait_21=True；启动轨迹：无外部 cmd32 → 0 次 slot31，有 cmd32 rise 且 D098.bit7 保持 1 → 1 次 slot31（路径 A），若 D098.bit7 清 0 → 额外 1 次（路径 B）共 2 次=True；6 组反事实全非恒真=True",
+      "pass": true,
+      "detail": "{'table': {'000': 'wait_21', '001': 'wait_21', '010': 'enqueue_B', '011': 'wait_21', '100': 'enqueue_A', '101': 'enqueue_A', '110': 'wait_21', '111': 'wait_21'}, 'table_ok': True, 'counts': {'enqueue_A': 98304, 'enqueue_B': 16384, 'wait_21': 147456}, 'exp_counts': {'enqueue_A': 98304, 'enqueue_B': 16384, 'wait_21': 147456}, 'counts_ok': True, 'zero_state_wait_all': True, 'trace_no_ext': {'enq': [], 'events': ['task2_wait_bit21']}, 'trace_cmd32_keep1': {'enq': [49], 'events': ['cmd32_rise_D08F=1', 'flag3_bit21', 'enqueue_A_slot31', 'cmd31_cb_D08F=0', 'flag3_bit22', 'task2_wait_bit21']}, 'trace_cmd32_clear0': {'enq': [49, 49], 'events': ['cmd32_rise_D08F=1', 'flag3_bit21', 'enqueue_A_slot31', 'cmd31_cb_D08F=0', 'flag3_bit22', 'enqueue_B_slot31', 'cmd31_cb_flag3_bit22']}, 'trace_ok': True, 'cf': [True, True, True, True, True, True]}"
+    },
+    {
+      "name": "S1：Task 2 `[0x9F58D08F]` 消费门与分支锚点闭合——全 B ROM `ldi #D08F` 精确 19 条、BE raw 19/LE 0，Task 2 区间内唯一 D08F 引用为 `0x120170 ldi` → `0x120176 ldub` → `0x120178 cmp #0` → `0x12017A bne ->0x120184`；为零则 `0x12017C ldi 0x120302`/`0x120182 jmp r12` 直接进 `0x120302`；34 个锚点缺 0=[]，`0x120304/0x120324` 均跳 `0x1203AC`；Task 2 仅两处 `ldi #0x31,r4` 且精确为 `0x1202E0/0x120350`=True",
+      "pass": true,
+      "detail": "{'task2_d08f': ['0x120170'], 'ldi_n': 19, 'raw_be_n': 19, 'raw_le': [], 'anchors_missing': [], 'br_ok': True, 'task2_read_ok': True, 'slot31_sites': ['0x1202e0', '0x120350'], 'slot31_ok': True}"
+    },
+    {
+      "name": "S2：上游置位/清位链复核——`0x12F15A` cmd32 回调在 `D098 bit7=1` 且 `D873 bit4=0` 的上升沿经 `0x12F180 stb` 写 `D08F=1` 并恒发 `set_flg(3,0x200000)`；`0x12ECE2` cmd31 回调在 `D09B bit7=1` 时经 `0x12ECF4 stb` 清 `D08F=0` 并恒发 `set_flg(3,0x400000)`；表项 `0x1BC330/0x1BC340` 与 25 锚点缺 0=[]、分支 True",
+      "pass": true,
+      "detail": "{'anchors_missing': [], 'entry_ok': True, 'cb32_branches': True}"
+    },
+    {
+      "name": "O1：真实 ROM Oracle Task 2 循环头零态（起步 `0x120160`，D08F=0、D09B∈{00,7F}、D098∈{00,01,7F,80,FF}，10 组）——全部零入队、零 `0x1202C6` 命中、路径含 `0x120170`→`0x120302`→`0x1203AC`→`0x1203BE`、`0x120184` 不命中、D08B/D09B/D098 保持不变，末次 SVC 为 `(0xD2,r4=-4,r5=3,r6=0x200000)`=True",
+      "pass": true,
+      "detail": "{'n': 10, 'bad': [], 'sample': [{'d08f': 0, 'd09b': '0x0', 'd098': '0x0', 'outcome': 'wait_21', 'stop': '0x1203c0', 'enq': [], 'svcs': [(209, 3, 4292870143, 0), (210, 4294967292, 3, 2097152)], 'path_has_bypass': True, 'path_has_184': False}, {'d08f': 0, 'd09b': '0x0', 'd098': '0x1', 'outcome': 'wait_21', 'stop': '0x1203c0', 'enq': [], 'svcs': [(209, 3, 4292870143, 0), (210, 4294967292, 3, 2097152)], 'path_has_bypass': True, 'path_has_184': False}, {'d08f': 0, 'd09b': '0x0', 'd098': '0x7f', 'outcome': 'wait_21', 'stop': '0x1203c0', 'enq': [], 'svcs': [(209, 3, 4292870143, 0), (210, 4294967292, 3, 2097152)], 'path_has_bypass': True, 'path_has_184': False}]}"
+    },
+    {
+      "name": "O2：真实 ROM Oracle D08F=1 且 D09B bit7=0（12 组：D09B∈{00,15,7F}×D098∈{00,01,02,7F}）——全部经 `0x120184`→`0x1202C6` 置 D09B bit7，`0x1202E0 ldi #0x31,r4` 入队 `0x12E6F8` 恰 1 次，D09B 输出=原值|0x80，停在 `0x1202F6` 且末 SVC 为 `(0xD2,r4=-4,r5=3,r6=0x400000)`=True",
+      "pass": true,
+      "detail": "{'n': 12, 'bad': [], 'sample': [{'d08f': 1, 'd09b': '0x0', 'd098': '0x0', 'outcome': 'enqueue_A', 'stop': '0x1202f6', 'enq': [49], 'd09b_out': '0x80', 'svcs': [(201, 17, 8, 0), (210, 4294967292, 3, 4194304)]}, {'d08f': 1, 'd09b': '0x0', 'd098': '0x1', 'outcome': 'enqueue_A', 'stop': '0x1202f6', 'enq': [49], 'd09b_out': '0x80', 'svcs': [(201, 17, 8, 0), (210, 4294967292, 3, 4194304)]}, {'d08f': 1, 'd09b': '0x0', 'd098': '0x2', 'outcome': 'enqueue_A', 'stop': '0x1202f6', 'enq': [49], 'd09b_out': '0x80', 'svcs': [(201, 17, 8, 0), (210, 4294967292, 3, 4194304)]}]}"
+    },
+    {
+      "name": "O3：真实 ROM Oracle D08F=0 旁路下 D09B bit7=1 且 D098 bit7=0（9 组）——经 `0x120302`→`0x120322`→`0x120336 bandh` 清 D09B bit7，`0x120350 ldi #0x31,r4` 入队 `0x12E6F8` 恰 1 次，D09B 输出=原值&0x7F，停在 `0x120366` 且末 SVC 为 `(0xD2,r4=-4,r5=3,r6=0x400000)`=True",
+      "pass": true,
+      "detail": "{'n': 9, 'bad': [], 'sample': [{'d08f': 0, 'd09b': '0x80', 'd098': '0x0', 'outcome': 'enqueue_B', 'stop': '0x120366', 'enq': [49], 'd09b_out': '0x0', 'svcs': [(201, 17, 8, 0), (210, 4294967292, 3, 4194304)]}, {'d08f': 0, 'd09b': '0x80', 'd098': '0x1', 'outcome': 'enqueue_B', 'stop': '0x120366', 'enq': [49], 'd09b_out': '0x0', 'svcs': [(201, 17, 8, 0), (210, 4294967292, 3, 4194304)]}, {'d08f': 0, 'd09b': '0x80', 'd098': '0x7f', 'outcome': 'enqueue_B', 'stop': '0x120366', 'enq': [49], 'd09b_out': '0x0', 'svcs': [(201, 17, 8, 0), (210, 4294967292, 3, 4194304)]}]}"
+    },
+    {
+      "name": "O4：真实 ROM Oracle D08F=0 且 D098 bit7=1（4 组）——在 `0x120304 bne ->0x1203AC` 直接等 flag3 bit21，绕过 `0x120322` D09B 门、零入队、零 D09B 改写=True",
+      "pass": true,
+      "detail": "{'n': 4, 'bad': [], 'rows': [{'d08f': 0, 'd09b': '0x0', 'd098': '0x80', 'stop': '0x1203c0', 'enq': [], 'path_has_322': False}, {'d08f': 0, 'd09b': '0x0', 'd098': '0xff', 'stop': '0x1203c0', 'enq': [], 'path_has_322': False}, {'d08f': 0, 'd09b': '0x80', 'd098': '0x80', 'stop': '0x1203c0', 'enq': [], 'path_has_322': False}, {'d08f': 0, 'd09b': '0x80', 'd098': '0xff', 'stop': '0x1203c0', 'enq': [], 'path_has_322': False}]}"
+    },
+    {
+      "name": "O5：真实 ROM Oracle D08F=1 且 D09B bit7=1（4 组）——经 `0x120184`→`0x1201A0 btsth #8,r11` 非零→`0x1201AA jmp 0x1203AC` 等 flag3 bit21，零入队、D09B 不变=True",
+      "pass": true,
+      "detail": "{'n': 4, 'bad': [], 'rows': [{'d08f': 1, 'd09b': '0x80', 'd098': '0x0', 'stop': '0x1203c0', 'enq': [], 'path_has_2C6': False}, {'d08f': 1, 'd09b': '0x80', 'd098': '0x7f', 'stop': '0x1203c0', 'enq': [], 'path_has_2C6': False}, {'d08f': 1, 'd09b': '0xff', 'd098': '0x0', 'stop': '0x1203c0', 'enq': [], 'path_has_2C6': False}, {'d08f': 1, 'd09b': '0xff', 'd098': '0x7f', 'stop': '0x1203c0', 'enq': [], 'path_has_2C6': False}]}"
+    },
+    {
+      "name": "O6：真实 ROM Oracle D08F=0 旁路 D08E 侧支（4 组：D098∈{00,01}×D08E∈{00,55}）——仅 D08E!=0 且 D098 bit0=0 时清 D08E=0 并 `set_flg(6,0x320)`，仍无法在 D09B bit7=0 时入队 slot 0x31=True",
+      "pass": true,
+      "detail": "{'n': 4, 'bad': [], 'rows': [{'d098': '0x0', 'd08e_in': '0x55', 'd08e_out': '0x0', 'has_set_flg6_320': True, 'enq': []}, {'d098': '0x0', 'd08e_in': '0x0', 'd08e_out': '0x0', 'has_set_flg6_320': False, 'enq': []}, {'d098': '0x1', 'd08e_in': '0x55', 'd08e_out': '0x55', 'has_set_flg6_320': False, 'enq': []}, {'d098': '0x1', 'd08e_in': '0x0', 'd08e_out': '0x0', 'has_set_flg6_320': False, 'enq': []}]}"
+    },
+    {
+      "name": "D1：真实 A+B 双进程桥零回归（既有默认关 CF/CIS22/TIMER 模型组合 + B tid7 跳板，零注入）——桥 `phase=spi`、settle.ok=True、hijack tries=1、应答含 `0e03400000ae`、B `D44B..D44E=40000040`、mode=2、t7_state=0x100004、done=0；A reglog {'0x82632': 0, '0x81eb4': 0, '0x81874': 0}，B reglog {'0x120170': 1, '0x120302': 1, '0x1203be': 1}；HMP settle/末态 A `[0x41CA3]=00/00` `[0x3F8CC]=00/00`，B `[0x9F58D098]=00/00` `[0x9F58D08F]=00/00` `[0x9F58D09B]=00/00` `[0x9F58D08E]=00/00`",
+      "pass": true,
+      "detail": "bridge={'phase': 'spi', 'b_count': 985, 'spi_xfers_n': 603, 'error': None} settle={'fs': 3, 'd442': 224, 'f7': '0x50000026', 'tick': 353, 'ok': True, 'wall_after_boot_s': 0.808} hijack={'tries': 1, 'prev_state': 1048580} a_counts={'0x82632': 0, '0x81eb4': 0, '0x81874': 0} b_counts={'0x120170': 1, '0x120302': 1, '0x1203be': 1} snap_b={'settle': {'d098_1': '00', 'd08f_1': '00', 'd08e_1': '00', 'd873_1': '00', 'd09b_1': '00', 'd44b_4': '00000000'}, 'end': {'d44b_4': '40000040', 'mode': 2, 't7_state': '0x100004', 'done': '0x0', 'd098_1': '00', 'd08f_1': '00', 'd08e_1': '00', 'd873_1': 'c4', 'd09b_1': '00'}} a_bytes={'settle': {'41ca3_1': '00', '3f8cc_1': '00', '3f0ea_1': '00', '3f0ec_1': '00'}, 'end': {'41ca3_1': '00', '3f8cc_1': '00', '3f0ea_1': '30', '3f0ec_1': '00'}}"
+    },
+    {
+      "name": "D2：真实桥 Task 2 消费门只读观测——B reglog `0x120170`（读 D08F 门）1 次、`0x120302`（D08F=0 旁路目标）1 次、`0x1203BE`（wait flag3 bit21）1 次；A `0x82632/0x81EB4/0x81874`=0/0/0；HMP settle/末态 B `[D08F]=00/00`、`[D09B]=00/00`、`[D098]=00/00`、`[D08E]=00/00`；B `stw` 命中 D09B 窗口 1 条且 无 Task2 写点=True，全为零写=True；零态=True",
+      "pass": true,
+      "detail": "{'n_gate_120170': 1, 'n_bypass_120302': 1, 'n_wait_1203be': 1, 'a_counts': {'0x82632': 0, '0x81eb4': 0, '0x81874': 0}, 'd098_settle': '00', 'd098_end': '00', 'd08f_settle': '00', 'd08f_end': '00', 'd08e_settle': '00', 'd08e_end': '00', 'd09b_settle': '00', 'd09b_end': '00', 'b_stw': [{'pc': 263044, 'addr': 2673397912, 'size': 4, 'old': 0, 'new': 0, 'steps': 1073297}], 'stw_task2': [], 'stw_ok': True, 'zero_state_ok': True, 'ok': True}"
+    },
+    {
+      "name": "D3：动态观测非恒真核对——当前末态 D08F=00、D09B=00、D098=00 回灌纯模型得 `wait_21`（与动态 0x120170→0x120302→0x1203BE 且 D09B 窗口零 Task2 写一致）；反事实把 D08F 置 1→`enqueue_A`、把 D09B bit7 置 1 且 D08F=0/D098 bit7=0→`enqueue_B`，与当前观测不同=True",
+      "pass": true,
+      "detail": "{'d08f_end': '00', 'd09b_end': '00', 'd098_end': '00', 'model_cur': 'wait_21', 'model_cf_force_d08f1': 'enqueue_A', 'model_cf_force_d09b7': 'enqueue_B', 'ok': True}"
+    }
+  ],
+  "metrics": {
+    "P1": {
+      "table": {
+        "000": "wait_21",
+        "001": "wait_21",
+        "010": "enqueue_B",
+        "011": "wait_21",
+        "100": "enqueue_A",
+        "101": "enqueue_A",
+        "110": "wait_21",
+        "111": "wait_21"
+      },
+      "table_ok": true,
+      "counts": {
+        "enqueue_A": 98304,
+        "enqueue_B": 16384,
+        "wait_21": 147456
+      },
+      "exp_counts": {
+        "enqueue_A": 98304,
+        "enqueue_B": 16384,
+        "wait_21": 147456
+      },
+      "counts_ok": true,
+      "zero_state_wait_all": true,
+      "trace_no_ext": {
+        "enq": [],
+        "events": [
+          "task2_wait_bit21"
+        ]
+      },
+      "trace_cmd32_keep1": {
+        "enq": [
+          49
+        ],
+        "events": [
+          "cmd32_rise_D08F=1",
+          "flag3_bit21",
+          "enqueue_A_slot31",
+          "cmd31_cb_D08F=0",
+          "flag3_bit22",
+          "task2_wait_bit21"
+        ]
+      },
+      "trace_cmd32_clear0": {
+        "enq": [
+          49,
+          49
+        ],
+        "events": [
+          "cmd32_rise_D08F=1",
+          "flag3_bit21",
+          "enqueue_A_slot31",
+          "cmd31_cb_D08F=0",
+          "flag3_bit22",
+          "enqueue_B_slot31",
+          "cmd31_cb_flag3_bit22"
+        ]
+      },
+      "trace_ok": true,
+      "cf": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "S1": {
+      "task2_d08f": [
+        "0x120170"
+      ],
+      "ldi_n": 19,
+      "raw_be_n": 19,
+      "raw_le": [],
+      "anchors_missing": [],
+      "br_ok": true,
+      "task2_read_ok": true,
+      "slot31_sites": [
+        "0x1202e0",
+        "0x120350"
+      ],
+      "slot31_ok": true
+    },
+    "S2": {
+      "anchors_missing": [],
+      "entry_ok": true,
+      "cb32_branches": true
+    },
+    "O1": {
+      "n": 10,
+      "bad": [],
+      "sample": [
+        {
+          "d08f": 0,
+          "d09b": "0x0",
+          "d098": "0x0",
+          "outcome": "wait_21",
+          "stop": "0x1203c0",
+          "enq": [],
+          "svcs": [
+            [
+              209,
+              3,
+              4292870143,
+              0
+            ],
+            [
+              210,
+              4294967292,
+              3,
+              2097152
+            ]
+          ],
+          "path_has_bypass": true,
+          "path_has_184": false
+        },
+        {
+          "d08f": 0,
+          "d09b": "0x0",
+          "d098": "0x1",
+          "outcome": "wait_21",
+          "stop": "0x1203c0",
+          "enq": [],
+          "svcs": [
+            [
+              209,
+              3,
+              4292870143,
+              0
+            ],
+            [
+              210,
+              4294967292,
+              3,
+              2097152
+            ]
+          ],
+          "path_has_bypass": true,
+          "path_has_184": false
+        },
+        {
+          "d08f": 0,
+          "d09b": "0x0",
+          "d098": "0x7f",
+          "outcome": "wait_21",
+          "stop": "0x1203c0",
+          "enq": [],
+          "svcs": [
+            [
+              209,
+              3,
+              4292870143,
+              0
+            ],
+            [
+              210,
+              4294967292,
+              3,
+              2097152
+            ]
+          ],
+          "path_has_bypass": true,
+          "path_has_184": false
+        }
+      ]
+    },
+    "O2": {
+      "n": 12,
+      "bad": [],
+      "sample": [
+        {
+          "d08f": 1,
+          "d09b": "0x0",
+          "d098": "0x0",
+          "outcome": "enqueue_A",
+          "stop": "0x1202f6",
+          "enq": [
+            49
+          ],
+          "d09b_out": "0x80",
+          "svcs": [
+            [
+              201,
+              17,
+              8,
+              0
+            ],
+            [
+              210,
+              4294967292,
+              3,
+              4194304
+            ]
+          ]
+        },
+        {
+          "d08f": 1,
+          "d09b": "0x0",
+          "d098": "0x1",
+          "outcome": "enqueue_A",
+          "stop": "0x1202f6",
+          "enq": [
+            49
+          ],
+          "d09b_out": "0x80",
+          "svcs": [
+            [
+              201,
+              17,
+              8,
+              0
+            ],
+            [
+              210,
+              4294967292,
+              3,
+              4194304
+            ]
+          ]
+        },
+        {
+          "d08f": 1,
+          "d09b": "0x0",
+          "d098": "0x2",
+          "outcome": "enqueue_A",
+          "stop": "0x1202f6",
+          "enq": [
+            49
+          ],
+          "d09b_out": "0x80",
+          "svcs": [
+            [
+              201,
+              17,
+              8,
+              0
+            ],
+            [
+              210,
+              4294967292,
+              3,
+              4194304
+            ]
+          ]
+        }
+      ]
+    },
+    "O3": {
+      "n": 9,
+      "bad": [],
+      "sample": [
+        {
+          "d08f": 0,
+          "d09b": "0x80",
+          "d098": "0x0",
+          "outcome": "enqueue_B",
+          "stop": "0x120366",
+          "enq": [
+            49
+          ],
+          "d09b_out": "0x0",
+          "svcs": [
+            [
+              201,
+              17,
+              8,
+              0
+            ],
+            [
+              210,
+              4294967292,
+              3,
+              4194304
+            ]
+          ]
+        },
+        {
+          "d08f": 0,
+          "d09b": "0x80",
+          "d098": "0x1",
+          "outcome": "enqueue_B",
+          "stop": "0x120366",
+          "enq": [
+            49
+          ],
+          "d09b_out": "0x0",
+          "svcs": [
+            [
+              201,
+              17,
+              8,
+              0
+            ],
+            [
+              210,
+              4294967292,
+              3,
+              4194304
+            ]
+          ]
+        },
+        {
+          "d08f": 0,
+          "d09b": "0x80",
+          "d098": "0x7f",
+          "outcome": "enqueue_B",
+          "stop": "0x120366",
+          "enq": [
+            49
+          ],
+          "d09b_out": "0x0",
+          "svcs": [
+            [
+              201,
+              17,
+              8,
+              0
+            ],
+            [
+              210,
+              4294967292,
+              3,
+              4194304
+            ]
+          ]
+        }
+      ]
+    },
+    "O4": {
+      "n": 4,
+      "bad": [],
+      "rows": [
+        {
+          "d08f": 0,
+          "d09b": "0x0",
+          "d098": "0x80",
+          "stop": "0x1203c0",
+          "enq": [],
+          "path_has_322": false
+        },
+        {
+          "d08f": 0,
+          "d09b": "0x0",
+          "d098": "0xff",
+          "stop": "0x1203c0",
+          "enq": [],
+          "path_has_322": false
+        },
+        {
+          "d08f": 0,
+          "d09b": "0x80",
+          "d098": "0x80",
+          "stop": "0x1203c0",
+          "enq": [],
+          "path_has_322": false
+        },
+        {
+          "d08f": 0,
+          "d09b": "0x80",
+          "d098": "0xff",
+          "stop": "0x1203c0",
+          "enq": [],
+          "path_has_322": false
+        }
+      ]
+    },
+    "O5": {
+      "n": 4,
+      "bad": [],
+      "rows": [
+        {
+          "d08f": 1,
+          "d09b": "0x80",
+          "d098": "0x0",
+          "stop": "0x1203c0",
+          "enq": [],
+          "path_has_2C6": false
+        },
+        {
+          "d08f": 1,
+          "d09b": "0x80",
+          "d098": "0x7f",
+          "stop": "0x1203c0",
+          "enq": [],
+          "path_has_2C6": false
+        },
+        {
+          "d08f": 1,
+          "d09b": "0xff",
+          "d098": "0x0",
+          "stop": "0x1203c0",
+          "enq": [],
+          "path_has_2C6": false
+        },
+        {
+          "d08f": 1,
+          "d09b": "0xff",
+          "d098": "0x7f",
+          "stop": "0x1203c0",
+          "enq": [],
+          "path_has_2C6": false
+        }
+      ]
+    },
+    "O6": {
+      "n": 4,
+      "bad": [],
+      "rows": [
+        {
+          "d098": "0x0",
+          "d08e_in": "0x55",
+          "d08e_out": "0x0",
+          "has_set_flg6_320": true,
+          "enq": []
+        },
+        {
+          "d098": "0x0",
+          "d08e_in": "0x0",
+          "d08e_out": "0x0",
+          "has_set_flg6_320": false,
+          "enq": []
+        },
+        {
+          "d098": "0x1",
+          "d08e_in": "0x55",
+          "d08e_out": "0x55",
+          "has_set_flg6_320": false,
+          "enq": []
+        },
+        {
+          "d098": "0x1",
+          "d08e_in": "0x0",
+          "d08e_out": "0x0",
+          "has_set_flg6_320": false,
+          "enq": []
+        }
+      ]
+    },
+    "dynamic": {
+      "bridge_done": true,
+      "bridge": {
+        "phase": "spi",
+        "b_count": 985,
+        "spi_xfers_n": 603,
+        "error": null
+      },
+      "settle": {
+        "fs": 3,
+        "d442": 224,
+        "f7": "0x50000026",
+        "tick": 353,
+        "ok": true,
+        "wall_after_boot_s": 0.808
+      },
+      "hijack": {
+        "tries": 1,
+        "prev_state": 1048580
+      },
+      "passive": {
+        "wall_s": 25.0
+      },
+      "snap_b": {
+        "settle": {
+          "d098_1": "00",
+          "d08f_1": "00",
+          "d08e_1": "00",
+          "d873_1": "00",
+          "d09b_1": "00",
+          "d44b_4": "00000000"
+        },
+        "end": {
+          "d44b_4": "40000040",
+          "mode": 2,
+          "t7_state": "0x100004",
+          "done": "0x0",
+          "d098_1": "00",
+          "d08f_1": "00",
+          "d08e_1": "00",
+          "d873_1": "c4",
+          "d09b_1": "00"
+        }
+      },
+      "a_bytes": {
+        "settle": {
+          "41ca3_1": "00",
+          "3f8cc_1": "00",
+          "3f0ea_1": "00",
+          "3f0ec_1": "00"
+        },
+        "end": {
+          "41ca3_1": "00",
+          "3f8cc_1": "00",
+          "3f0ea_1": "30",
+          "3f0ec_1": "00"
+        }
+      },
+      "a_reg": {
+        "0x82632": [],
+        "0x81eb4": [],
+        "0x81874": []
+      },
+      "b_reg": {
+        "0x120170": [
+          {
+            "kind": "REG",
+            "pc": 1180016,
+            "r4": 3,
+            "r5": 4292870143,
+            "r12": 2673397903,
+            "r0": 0
+          }
+        ],
+        "0x120302": [
+          {
+            "kind": "REG",
+            "pc": 1180418,
+            "r4": 3,
+            "r5": 4292870143,
+            "r12": 1180418,
+            "r0": 0
+          }
+        ],
+        "0x1203be": [
+          {
+            "kind": "REG",
+            "pc": 1180606,
+            "r4": 2675968728,
+            "r5": 3,
+            "r12": 4294967250,
+            "r0": 0
+          }
+        ]
+      },
+      "a_stw": [
+        {
+          "pc": 525592,
+          "addr": 260300,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 12537
+        }
+      ],
+      "b_stw": [
+        {
+          "pc": 263044,
+          "addr": 2673397912,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 1073297
+        }
+      ],
+      "mosi_frames_hex": [
+        "0206011100000000e5",
+        "0206011100000000e5",
+        "0206011100000000e5",
+        "041600000000000000000000000000000000000000000000e5",
+        "180100e6",
+        "2c0b0000000000000000000000c8",
+        "0314a00001000000000000000000000000000000000047",
+        "110900ff58fc00000000e0b2",
+        "151a0000000000000000000000000000000000000000000000000000d0",
+        "180102e4",
+        "062100010000000000200000036400000508180011002000810039900009090900000095",
+        "081200060048400000000014209800153c1388009f",
+        "0c03000400ec",
+        "140b05100000000000005000007b",
+        "151a800024302480000000480000000000000000000000000000000010",
+        "1604c040500590",
+        "241500800000000000000000000000000000000000000046",
+        "0c03000000f0",
+        "151a82002430248000000048000000000000000000000000000000000e",
+        "1604c0401005d0",
+        "2a03000001d1",
+        "0e03400000ae"
+      ],
+      "tramp_done_pc": 2675900466
+    },
+    "D1": {
+      "a_counts": {
+        "0x82632": 0,
+        "0x81eb4": 0,
+        "0x81874": 0
+      },
+      "b_counts": {
+        "0x120170": 1,
+        "0x120302": 1,
+        "0x1203be": 1
+      },
+      "a_stw_n": 1,
+      "b_stw_n": 1,
+      "a_bytes_end": {
+        "41ca3_1": "00",
+        "3f8cc_1": "00",
+        "3f0ea_1": "30",
+        "3f0ec_1": "00"
+      },
+      "b_bytes_end": {
+        "d44b_4": "40000040",
+        "mode": 2,
+        "t7_state": "0x100004",
+        "done": "0x0",
+        "d098_1": "00",
+        "d08f_1": "00",
+        "d08e_1": "00",
+        "d873_1": "c4",
+        "d09b_1": "00"
+      }
+    },
+    "D2": {
+      "n_gate_120170": 1,
+      "n_bypass_120302": 1,
+      "n_wait_1203be": 1,
+      "a_counts": {
+        "0x82632": 0,
+        "0x81eb4": 0,
+        "0x81874": 0
+      },
+      "d098_settle": "00",
+      "d098_end": "00",
+      "d08f_settle": "00",
+      "d08f_end": "00",
+      "d08e_settle": "00",
+      "d08e_end": "00",
+      "d09b_settle": "00",
+      "d09b_end": "00",
+      "b_stw": [
+        {
+          "pc": 263044,
+          "addr": 2673397912,
+          "size": 4,
+          "old": 0,
+          "new": 0,
+          "steps": 1073297
+        }
+      ],
+      "stw_task2": [],
+      "stw_ok": true,
+      "zero_state_ok": true,
+      "ok": true
+    },
+    "D3": {
+      "d08f_end": "00",
+      "d09b_end": "00",
+      "d098_end": "00",
+      "model_cur": "wait_21",
+      "model_cf_force_d08f1": "enqueue_A",
+      "model_cf_force_d09b7": "enqueue_B",
+      "ok": true
+    }
+  },
+  "scope": "pure read-only P1 §1 B-side Task 2 D08F consumer gate at 0x120170 and slot 0x31 enqueue routing; dynamic D1-D3 uses existing default-off CF/CIS22/TIMER model combination + B tid7 trampoline on A+B bridge; not a natural-boot or natural dual-firmware link-up claim"
+}
