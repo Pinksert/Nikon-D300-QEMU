@@ -1,0 +1,2335 @@
+{
+  "round": 321,
+  "checks": [
+    {
+      "name": "静态 S1（勘误 R219）：`fr_bit_test` 先 `fr_do_ld_to(t,1,addr)` 再按掩码测试（btsth 测 `[Ri]` 单字节而非指针值）；`0x8062A btsth #0x8,r10`→`0x8062E ldi #0xAF64C,r12; call r12`；`0xAF668 ldi #0x3F404,r0`+`0xAF66C bandh #0x7,r0`（清 bit7）只有在 `[0x45900]` 递减到 0 才执行；`0xAF6B6 int #0x40` 配 r4=1/r5=0x4000；唯一 `[0x3F404].bit7` 置位点 `0xAE152 ldi #0x3F404,r0`→`0xAE156 borh #0x8,r0`，另有 `0xAF2E6/0xAF3FE` 等清零点",
+      "ok": true,
+      "detail": "{'806': ['00080620 894a btsth #0x4, r10', '00080622 e203 beq cc=2, *6 ; -> 0x08062a', '00080624 9bacf734 ldi:20 #0xaf734, r12', '00080628 971c call r12', '0008062a 898a btsth #0x8, r10', '0008062c e203 beq cc=2, *6 ; -> 0x080634', '0008062e 9bacf64c ldi:20 #0xaf64c, r12', '00080632 971c call r12', '00080634 9b30f405 ldi:20 #0x3f405, r0'], 'af64c': ['000af64c 8fc0 stm1 {r14,r15}', '000af64e 9b445900 ldi:20 #0x45900, r4', '000af652 1781 st dr1', '000af654 0640 ldub r4, r0 ; r0 <- [r4]', '000af656 9b494c90 ldi:20 #0x44c90, r9', '000af65a a5f0 add2 #-1, r0', '000af65c 1640 stb r4, r0 ; [r4] <- r0', '000af65e 0640 ldub r4, r0 ; r0 <- [r4]', '000af660 9b38f755 ldi:20 #0x3f755, r8', '000af664 a800 cmp #0x0, r0', '000af666 e32d bne cc=3, *90 ; -> 0x0af6c2', '000af668 9b30f404 ldi:20 #0x3f404, r0', '000af66c 8170 bandh #0x7, r0', '000af66e 8b90 mov r9, r0', '000af670 a420 add #0x2, r0', '000af672 81b0 bandh #0xb, r0', '000af674 d6b7 call op5=0, *-658 ; -> 0x0af3e4', '000af676 9b4058d9 ldi:20 #0x458d9, r0', '000af67a 89e0 btsth #0xe, r0', '000af67c e31e bne cc=3, *60 ; -> 0x0af6ba', '000af67e 9089 borl #0x8, r9', '000af680 9b30f2bc ldi:20 #0x3f2bc, r0', '000af684 0601 ldub r0, r1 ; r1 <- [r0]', '000af686 9f82ffffff3f ldi:32 #0xffffff3f, r2', '000af68c 8221 and r2, r1', '000af68e c0bd ldi:8 #0xb, r13', '000af690 0282 ldub r8, r2 ; r2 <- [r13+r8]', '000af692 c01d ldi:8 #0x1, r13', '000af694 b5e2 lsl2 #0xe, r2', '000af696 b182 lsr2 #0x8, r2', '000af698 9221 or r2, r1', '000af69a 1601 stb r0, r1 ; [r0] <- r1', '000af69c 0680 ldub r8, r0 ; r0 <- [r8]', '000af69e 9b050400 ldi:20 #0x400, r5', '000af6a2 cd0c ldi:8 #0xd0, r12', '000af6a4 1280 stb r8, r0 ; [r13+r8] <- r0', '000af6a6 c0a4 ldi:8 #0xa, r4', '000af6a8 978c extsb r12', '000af6aa 1f40 int #0x40', '000af6ac 9b054000 ldi:20 #0x4000, r5', '000af6b0 cd0c ldi:8 #0xd0, r12', '000af6b2 c014 ldi:8 #0x1, r4', '000af6b4 978c extsb r12', '000af6b6 1f40 int #0x40', '000af6b8 e004 bra cc=0, *8 ; -> 0x0af6c2', '000af6ba 9bacde10 ldi:20 #0xade10, r12', '000af6be 9f1c call:d r12', '000af6c0 c014 ldi:8 #0x1, r4', '000af6c2 0781 ld dr1', '000af6c4 8d03 ldm1 {r8,r9}', '000af6c6 9720 ret'], 'ae08a': ['000ae08a 8fe0 stm1 {r13,r14,r15}', '000ae08c 9b39f050 ldi:20 #0x3f050, r9', '000ae090 1781 st dr1', '000ae092 c004 ldi:8 #0x0, r4', '000ae094 9b484c90 ldi:20 #0x44c90, r8', '000ae098 9bacf476 ldi:20 #0xaf476, r12', '000ae09c 971c call r12', '000ae09e 9bacf5e2 ldi:20 #0xaf5e2, r12', '000ae0a2 9f1c call:d r12', '000ae0a4 c004 ldi:8 #0x0, r4', '000ae0a6 0680 ldub r8, r0 ; r0 <- [r8]', '000ae0a8 9b4a4cde ldi:20 #0x44cde, r10', '000ae0ac b040 lsr #0x4, r0', '000ae0ae a820 cmp #0x2, r0', '000ae0b0 e329 bne cc=3, *82 ; -> 0x0ae104', '000ae0b2 8888 btstl #0x8, r8', '000ae0b4 e33f bne cc=3, *126 ; -> 0x0ae134', '000ae0b6 8818 btstl #0x1, r8', '000ae0b8 e33d bne cc=3, *122 ; -> 0x0ae134', '000ae0ba 9b4058de ldi:20 #0x458de, r0', '000ae0be 8980 btsth #0x8, r0', '000ae0c0 e339 bne cc=3, *114 ; -> 0x0ae134', '000ae0c2 05a0 lduh r10, r0 ; r0 <- [r10]', '000ae0c4 9b0107a1 ldi:20 #0x7a1, r1', '000ae0c8 aa10 cmp r1, r0', '000ae0ca ea13 blt cc=10, *38 ; -> 0x0ae0f2', '000ae0cc 05a0 lduh r10, r0 ; r0 <- [r10]', '000ae0ce cc31 ldi:8 #0xc3, r1', '000ae0d0 ac10 sub r1, r0', '000ae0d2 9b010a3d ldi:20 #0xa3d, r1', '000ae0d6 ab10 mulu r1, r0', '000ae0d8 b750 mov dr5, r0', '000ae0da b0a0 lsr #0xa, r0', '000ae0dc b0a0 lsr #0xa, r0', '000ae0de 9b4c4cfc ldi:20 #0x44cfc, r12', '000ae0e2 9790 extub r0', '000ae0e4 15c0 sth r12, r0 ; [r12] <- r0', '000ae0e6 a418 add #0x1, r8', '000ae0e8 9088 borl #0x8, r8', '000ae0ea 9b30f404 ldi:20 #0x3f404, r0', '000ae0ee 9140 borh #0x4, r0', '000ae0f0 e002 bra cc=0, *4 ; -> 0x0ae0f6', '000ae0f2 a418 add #0x1, r8', '000ae0f4 8078 bandl #0x7, r8', '000ae0f6 9ba0e08a ldi:20 #0xae08a, r0', '000ae0fa 9bacf4a6 ldi:20 #0xaf4a6, r12', '000ae0fe 9f1c call:d r12', '000ae100 1490 st r9, r0 ; [r9] <- r0', '000ae102 e018 bra cc=0, *48 ; -> 0x0ae134', '000ae104 0680 ldub r8, r0 ; r0 <- [r8]', '000ae106 b040 lsr #0x4, r0', '000ae108 a830 cmp #0x3, r0', '000ae10a e314 bne cc=3, *40 ; -> 0x0ae134', '000ae10c 0680 ldub r8, r0 ; r0 <- [r8]', '000ae10e 9f81ffffff0f ldi:32 #0xffffff0f, r1', '000ae114 8210 and r1, r0', '000ae116 c401 ldi:8 #0x40, r1', '000ae118 9210 or r1, r0', '000ae11a 1680 stb r8, r0 ; [r8] <- r0', '000ae11c c000 ldi:8 #0x0, r0', '000ae11e 1490 st r9, r0 ; [r9] <- r0', '000ae120 9b30f407 ldi:20 #0x3f407, r0', '000ae124 8170 bandh #0x7, r0', '000ae126 d009 call op5=0, *18 ; -> 0x0ae13a', '000ae128 9b050800 ldi:20 #0x800, r5', '000ae12c cd0c ldi:8 #0xd0, r12', '000ae12e c0a4 ldi:8 #0xa, r4', '000ae130 978c extsb r12', '000ae132 1f40 int #0x40', '000ae134 0781 ld dr1', '000ae136 8d07 ldm1 {r8,r9,r10}', '000ae138 9720 ret', '000ae13a 9b444c90 ldi:20 #0x44c90, r4', '000ae13e 0640 ldub r4, r0 ; r0 <- [r4]', '000ae140 9f81ffffff0f ldi:32 #0xffffff0f, r1', '000ae146 8210 and r1, r0', '000ae148 c601 ldi:8 #0x60, r1', '000ae14a 9210 or r1, r0', '000ae14c 1640 stb r4, r0 ; [r4] <- r0', '000ae14e a424 add #0x2, r4', '000ae150 9144 borh #0x4, r4', '000ae152 9b30f404 ldi:20 #0x3f404, r0', '000ae156 9180 borh #0x8, r0', '000ae158 9720 ret']}"
+    },
+    {
+      "name": "静态 S2（0xAE08A 状态机与 0xAF4A6）：入口 `0xAE08C ldi #0x3F050,r9`、`0xAE094 ldi #0x44C90,r8`，`0xAE0A6 ldub r8,r0`→`0xAE0AC lsr #4,r0`→`0xAE0AE cmp #2,r0`→`0xAE0B0 bne 0xAE104`；状态 2 路径 `0xAE0F6 ldi #0xAE08A,r0`→`0xAE0FA ldi #0xAF4A6,r12`→`0xAE0FE call r12`→`0xAE100 st r9,r0`；`0xAF4C2 ldi #0x30,r1`+`0xAF4C4 or r1,r0`+`0xAF4C6 stb r10,r0` 置高半字节 3，`0xAF4CC borh #8,r0` 置 [0x44C92].bit7，`0xAF4D2 borl #1,r0`；`0xAF4A6` 全镜像唯一立即数引用点仅 `0xAE0FA`",
+      "ok": true,
+      "detail": "{'ae08a': ['000ae08a 8fe0 stm1 {r13,r14,r15}', '000ae08c 9b39f050 ldi:20 #0x3f050, r9', '000ae090 1781 st dr1', '000ae092 c004 ldi:8 #0x0, r4', '000ae094 9b484c90 ldi:20 #0x44c90, r8', '000ae098 9bacf476 ldi:20 #0xaf476, r12', '000ae09c 971c call r12', '000ae09e 9bacf5e2 ldi:20 #0xaf5e2, r12', '000ae0a2 9f1c call:d r12', '000ae0a4 c004 ldi:8 #0x0, r4', '000ae0a6 0680 ldub r8, r0 ; r0 <- [r8]', '000ae0a8 9b4a4cde ldi:20 #0x44cde, r10', '000ae0ac b040 lsr #0x4, r0', '000ae0ae a820 cmp #0x2, r0', '000ae0b0 e329 bne cc=3, *82 ; -> 0x0ae104', '000ae0b2 8888 btstl #0x8, r8', '000ae0b4 e33f bne cc=3, *126 ; -> 0x0ae134', '000ae0b6 8818 btstl #0x1, r8', '000ae0b8 e33d bne cc=3, *122 ; -> 0x0ae134', '000ae0ba 9b4058de ldi:20 #0x458de, r0', '000ae0be 8980 btsth #0x8, r0', '000ae0c0 e339 bne cc=3, *114 ; -> 0x0ae134', '000ae0c2 05a0 lduh r10, r0 ; r0 <- [r10]', '000ae0c4 9b0107a1 ldi:20 #0x7a1, r1', '000ae0c8 aa10 cmp r1, r0', '000ae0ca ea13 blt cc=10, *38 ; -> 0x0ae0f2', '000ae0cc 05a0 lduh r10, r0 ; r0 <- [r10]', '000ae0ce cc31 ldi:8 #0xc3, r1', '000ae0d0 ac10 sub r1, r0', '000ae0d2 9b010a3d ldi:20 #0xa3d, r1', '000ae0d6 ab10 mulu r1, r0', '000ae0d8 b750 mov dr5, r0', '000ae0da b0a0 lsr #0xa, r0', '000ae0dc b0a0 lsr #0xa, r0', '000ae0de 9b4c4cfc ldi:20 #0x44cfc, r12', '000ae0e2 9790 extub r0', '000ae0e4 15c0 sth r12, r0 ; [r12] <- r0', '000ae0e6 a418 add #0x1, r8', '000ae0e8 9088 borl #0x8, r8', '000ae0ea 9b30f404 ldi:20 #0x3f404, r0', '000ae0ee 9140 borh #0x4, r0', '000ae0f0 e002 bra cc=0, *4 ; -> 0x0ae0f6', '000ae0f2 a418 add #0x1, r8', '000ae0f4 8078 bandl #0x7, r8', '000ae0f6 9ba0e08a ldi:20 #0xae08a, r0', '000ae0fa 9bacf4a6 ldi:20 #0xaf4a6, r12', '000ae0fe 9f1c call:d r12', '000ae100 1490 st r9, r0 ; [r9] <- r0', '000ae102 e018 bra cc=0, *48 ; -> 0x0ae134', '000ae104 0680 ldub r8, r0 ; r0 <- [r8]', '000ae106 b040 lsr #0x4, r0', '000ae108 a830 cmp #0x3, r0', '000ae10a e314 bne cc=3, *40 ; -> 0x0ae134', '000ae10c 0680 ldub r8, r0 ; r0 <- [r8]', '000ae10e 9f81ffffff0f ldi:32 #0xffffff0f, r1', '000ae114 8210 and r1, r0', '000ae116 c401 ldi:8 #0x40, r1', '000ae118 9210 or r1, r0', '000ae11a 1680 stb r8, r0 ; [r8] <- r0', '000ae11c c000 ldi:8 #0x0, r0', '000ae11e 1490 st r9, r0 ; [r9] <- r0', '000ae120 9b30f407 ldi:20 #0x3f407, r0', '000ae124 8170 bandh #0x7, r0', '000ae126 d009 call op5=0, *18 ; -> 0x0ae13a', '000ae128 9b050800 ldi:20 #0x800, r5', '000ae12c cd0c ldi:8 #0xd0, r12', '000ae12e c0a4 ldi:8 #0xa, r4', '000ae130 978c extsb r12', '000ae132 1f40 int #0x40', '000ae134 0781 ld dr1', '000ae136 8d07 ldm1 {r8,r9,r10}', '000ae138 9720 ret', '000ae13a 9b444c90 ldi:20 #0x44c90, r4', '000ae13e 0640 ldub r4, r0 ; r0 <- [r4]', '000ae140 9f81ffffff0f ldi:32 #0xffffff0f, r1', '000ae146 8210 and r1, r0', '000ae148 c601 ldi:8 #0x60, r1', '000ae14a 9210 or r1, r0', '000ae14c 1640 stb r4, r0 ; [r4] <- r0', '000ae14e a424 add #0x2, r4', '000ae150 9144 borh #0x4, r4', '000ae152 9b30f404 ldi:20 #0x3f404, r0', '000ae156 9180 borh #0x8, r0', '000ae158 9720 ret'], 'af4a6': ['000af4a6 8ff0 stm1 {r12,r13,r14,r15}', '000af4a8 9b4a4c90 ldi:20 #0x44c90, r10', '000af4ac 9b4b4cec ldi:20 #0x44cec, r11', '000af4b0 8ba0 mov r10, r0', '000af4b2 1781 st dr1', '000af4b4 a420 add #0x2, r0', '000af4b6 9010 borl #0x1, r0', '000af4b8 06a0 ldub r10, r0 ; r0 <- [r10]', '000af4ba 9f81ffffff0f ldi:32 #0xffffff0f, r1', '000af4c0 8210 and r1, r0', '000af4c2 c301 ldi:8 #0x30, r1', '000af4c4 9210 or r1, r0', '000af4c6 16a0 stb r10, r0 ; [r10] <- r0', '000af4c8 8ba0 mov r10, r0', '000af4ca a420 add #0x2, r0', '000af4cc 9180 borh #0x8, r0', '000af4ce 9b4058f0 ldi:20 #0x458f0, r0', '000af4d2 9010 borl #0x1, r0']}"
+    },
+    {
+      "name": "静态 S3（0xAE104→0xAE13A 与重置环）：`0xAE104 ldub r8,r0`→`0xAE108 cmp #3,r0`→`0xAE10A bne`，命中才 `0xAE126 call 0xAE13A`；`0xAE13A` 置 `[0x44C90]` 高半字节=6（`0xAE148 ldi #0x60,r1`），`0xAE152/0xAE156` 置 `[0x3F404].bit7`；高半字节重置链：`0xAF3F4 ldi #0x70,r2`+`0xAF3F8 stb r0,r1`（→7 且 `0xAF3FE` 清 [0x3F404].bit7）、`0xAE4DC ldi #0x10,r1`+`0xAE4E0 stb r10,r0`（→1）、`0xAF44A ldi #0x20,r1`+`0xAF44E stb r6,r0`（→2）；ISR `0x80C24` 读 `[0x3F050]` 为 0 时走 `0x80C44 call 0x81336`",
+      "ok": true,
+      "detail": "{'ae08a_to_ae13a': ['000ae08a 8fe0 stm1 {r13,r14,r15}', '000ae08c 9b39f050 ldi:20 #0x3f050, r9', '000ae090 1781 st dr1', '000ae092 c004 ldi:8 #0x0, r4', '000ae094 9b484c90 ldi:20 #0x44c90, r8', '000ae098 9bacf476 ldi:20 #0xaf476, r12', '000ae09c 971c call r12', '000ae09e 9bacf5e2 ldi:20 #0xaf5e2, r12', '000ae0a2 9f1c call:d r12', '000ae0a4 c004 ldi:8 #0x0, r4', '000ae0a6 0680 ldub r8, r0 ; r0 <- [r8]', '000ae0a8 9b4a4cde ldi:20 #0x44cde, r10', '000ae0ac b040 lsr #0x4, r0', '000ae0ae a820 cmp #0x2, r0', '000ae0b0 e329 bne cc=3, *82 ; -> 0x0ae104', '000ae0b2 8888 btstl #0x8, r8', '000ae0b4 e33f bne cc=3, *126 ; -> 0x0ae134', '000ae0b6 8818 btstl #0x1, r8', '000ae0b8 e33d bne cc=3, *122 ; -> 0x0ae134', '000ae0ba 9b4058de ldi:20 #0x458de, r0', '000ae0be 8980 btsth #0x8, r0', '000ae0c0 e339 bne cc=3, *114 ; -> 0x0ae134', '000ae0c2 05a0 lduh r10, r0 ; r0 <- [r10]', '000ae0c4 9b0107a1 ldi:20 #0x7a1, r1', '000ae0c8 aa10 cmp r1, r0', '000ae0ca ea13 blt cc=10, *38 ; -> 0x0ae0f2', '000ae0cc 05a0 lduh r10, r0 ; r0 <- [r10]', '000ae0ce cc31 ldi:8 #0xc3, r1', '000ae0d0 ac10 sub r1, r0', '000ae0d2 9b010a3d ldi:20 #0xa3d, r1', '000ae0d6 ab10 mulu r1, r0', '000ae0d8 b750 mov dr5, r0', '000ae0da b0a0 lsr #0xa, r0', '000ae0dc b0a0 lsr #0xa, r0', '000ae0de 9b4c4cfc ldi:20 #0x44cfc, r12', '000ae0e2 9790 extub r0', '000ae0e4 15c0 sth r12, r0 ; [r12] <- r0', '000ae0e6 a418 add #0x1, r8', '000ae0e8 9088 borl #0x8, r8', '000ae0ea 9b30f404 ldi:20 #0x3f404, r0', '000ae0ee 9140 borh #0x4, r0', '000ae0f0 e002 bra cc=0, *4 ; -> 0x0ae0f6', '000ae0f2 a418 add #0x1, r8', '000ae0f4 8078 bandl #0x7, r8', '000ae0f6 9ba0e08a ldi:20 #0xae08a, r0', '000ae0fa 9bacf4a6 ldi:20 #0xaf4a6, r12', '000ae0fe 9f1c call:d r12', '000ae100 1490 st r9, r0 ; [r9] <- r0', '000ae102 e018 bra cc=0, *48 ; -> 0x0ae134', '000ae104 0680 ldub r8, r0 ; r0 <- [r8]', '000ae106 b040 lsr #0x4, r0', '000ae108 a830 cmp #0x3, r0', '000ae10a e314 bne cc=3, *40 ; -> 0x0ae134', '000ae10c 0680 ldub r8, r0 ; r0 <- [r8]', '000ae10e 9f81ffffff0f ldi:32 #0xffffff0f, r1', '000ae114 8210 and r1, r0', '000ae116 c401 ldi:8 #0x40, r1', '000ae118 9210 or r1, r0', '000ae11a 1680 stb r8, r0 ; [r8] <- r0', '000ae11c c000 ldi:8 #0x0, r0', '000ae11e 1490 st r9, r0 ; [r9] <- r0', '000ae120 9b30f407 ldi:20 #0x3f407, r0', '000ae124 8170 bandh #0x7, r0', '000ae126 d009 call op5=0, *18 ; -> 0x0ae13a', '000ae128 9b050800 ldi:20 #0x800, r5', '000ae12c cd0c ldi:8 #0xd0, r12', '000ae12e c0a4 ldi:8 #0xa, r4', '000ae130 978c extsb r12', '000ae132 1f40 int #0x40', '000ae134 0781 ld dr1', '000ae136 8d07 ldm1 {r8,r9,r10}', '000ae138 9720 ret', '000ae13a 9b444c90 ldi:20 #0x44c90, r4', '000ae13e 0640 ldub r4, r0 ; r0 <- [r4]', '000ae140 9f81ffffff0f ldi:32 #0xffffff0f, r1', '000ae146 8210 and r1, r0', '000ae148 c601 ldi:8 #0x60, r1', '000ae14a 9210 or r1, r0', '000ae14c 1640 stb r4, r0 ; [r4] <- r0', '000ae14e a424 add #0x2, r4', '000ae150 9144 borh #0x4, r4', '000ae152 9b30f404 ldi:20 #0x3f404, r0', '000ae156 9180 borh #0x8, r0', '000ae158 9720 ret'], '80c24': ['00080c24 8eff stm0 {r0,r1,r2,r3,r4,r5,r6,r7}', '00080c26 8f0c stm1 {r10,r11}', '00080c28 1784 st dr4', '00080c2a 1785 st dr5', '00080c2c 1781 st dr1', '00080c2e 9b34f050 ldi:20 #0x3f050, r4', '00080c32 9b000585 ldi:20 #0x585, r0', '00080c36 80e0 bandl #0xe, r0', '00080c38 0440 ld r4, r0 ; r0 <- [r4]', '00080c3a a800 cmp #0x0, r0', '00080c3c e203 beq cc=2, *6 ; -> 0x080c44', '00080c3e 0440 ld r4, r0 ; r0 <- [r4]', '00080c40 9710 call r0', '00080c42 e001 bra cc=0, *2 ; -> 0x080c46', '00080c44 d378 call op5=0, *1776 ; -> 0x081336', '00080c46 0781 ld dr1']}"
+    },
+    {
+      "name": "静态 S4（纯函数/反事实）：`_state_path` 0x20→state2、0x30→state3(0xAE104)、0x70/0x10→other_return；高半字节写链 0x20→0x30(AF4C6)→0x70(AF3F8)→0x10(AE4E0)→0x20(AF44E) 正好把 3 覆盖回 2；`_btsth_mem` 用内存字节 0x80 得 True、0x04（旧 R219 误用的低字节指针值）得 False、0x40 得 False，非恒真",
+      "ok": true,
+      "detail": "{'paths': ['state2_af4a6', 'state3_ae104', 'other_return', 'other_return'], 'chain': [48, 112, 16, 32], 'btsth_mem': [True, False, False]}"
+    },
+    {
+      "name": "动态 D1（纯底座 clean）：90 s 两机 `phase=spi/error=None`；正控 `0x81758`>=1（reglog 生效）；`0xAE08A`=0、`0xAE104`=0；`[0x3F050]` 所有写新值恒 0；`[0x3F404]` 无 bit7、无 bit6；`[0x44C90]` 从未写高半字节 3；证明纯 `D300_A_D582=1` 底座下 0xAE08A 从未被驱动",
+      "ok": true,
+      "detail": "{'label': 'clean', 'mode': 'clean', 'phase': 'spi', 'error': None, 'b_count': 519, 'pc_counts': {'0xae08a': 0, '0xae104': 0, '0x81758': 4}, 'watch_summary': {'0x3f050': {'n': 1, 'old_values': [0], 'new_values': [0], 'pcs': {'0x80518': 1}}, '0x3f404': {'n': 52, 'old_values': [0, 2], 'new_values': [0, 2], 'pcs': {'0x80518': 1, '0x81758': 4, '0x82250': 4, '0xaf3fe': 43}}, '0x44c90': {'n': 176, 'old_values': [0, 16, 32, 112], 'new_values': [0, 16, 32, 112], 'pcs': {'0x80518': 1, '0xad96a': 1, '0xad96c': 1, '0xaf44e': 44, '0xaf3f8': 43, '0xae4e0': 43, '0xae564': 43}}, '0x44c92': {'n': 183, 'old_values': [0, 2, 16], 'new_values': [0, 2, 16], 'pcs': {'0xade56': 1, '0xaf636': 1, '0xad996': 1, '0xad99c': 1, '0xad9a2': 1, '0xad9a8': 1, '0xad9ae': 1, '0xad9b4': 1, '0xad9ba': 1, '0xad9c0': 1, '0xaf43e': 44, '0xaf6f0': 43, '0xae55c': 43, '0xae562': 43}}}, 'watch_nonzero_3f050': [], 'watch_bit7_3f404': []}"
+    },
+    {
+      "name": "动态 D2（g4b 诊断对照）：90 s 两机 `phase=spi/error=None`；`0xAE08A`>=1（被注入路径驱动），但 `0xAE104`=0、`0xAF6B6`=0；`[0x3F050]` 所有写新值恒 0，含 `0xAE100` 写 `00→00`；`[0x3F404]` 只出现 bit6（0x40）无 bit7；`[0x44C90]` 观测到完整 0x30→0x70→0x10→0x20 重置环（PC 顺序 AF4C6→AF3F8→AE4E0→AF44E）",
+      "ok": true,
+      "detail": "{'label': 'g4b', 'mode': 'g4b', 'phase': 'spi', 'error': None, 'b_count': 694, 'pc_counts': {'0xae08a': 44, '0xae104': 0, '0xaf6b6': 0}, 'watch_summary': {'0x3f050': {'n': 88, 'old_values': [0], 'new_values': [0], 'pcs': {'0x80518': 1, '0xae100': 44, '0xaf612': 43}}, '0x3f404': {'n': 185, 'old_values': [0, 2, 64], 'new_values': [0, 2, 64], 'pcs': {'0x80518': 1, '0x81758': 4, '0x82250': 4, '0xae0ee': 44, '0xaf74e': 44, '0xaf3fe': 87, '0xcf1de': 1}}, '0x44c90': {'n': 264, 'old_values': [0, 16, 32, 48, 112], 'new_values': [0, 16, 32, 48, 112], 'pcs': {'0x80518': 1, '0xad96a': 1, '0xad96c': 1, '0xaf44e': 44, '0xaf4c6': 44, '0xaf3f8': 87, '0xae4e0': 43, '0xae564': 43}}, '0x44c92': {'n': 358, 'old_values': [0, 1, 2, 16, 128, 129], 'new_values': [0, 1, 2, 16, 128, 129], 'pcs': {'0xade56': 1, '0xaf636': 1, '0xad996': 1, '0xad99c': 1, '0xad9a2': 1, '0xad9a8': 1, '0xad9ae': 1, '0xad9b4': 1, '0xad9ba': 1, '0xad9c0': 1, '0xaf43e': 44, '0xaf48a': 44, '0xaf4b6': 44, '0xaf4cc': 44, '0xaf5f6': 43, '0xaf6f0': 43, '0xae55c': 43, '0xae562': 43}}}, 'watch_nonzero_3f050': [], 'watch_bit7_3f404': [], 'watch_bit6_3f404': [{'step': 4293961158, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 4400169874, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 4505934286, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 4610661994, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 4716663657, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 6487519474, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 9892543049, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 13290620498, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 16700021472, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 20104276242, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 23493623576, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 26880971335, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 30288501431, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 33711472848, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 37087188102, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 40488155696, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 43931307973, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 47352219129, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 50726956458, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 54130825579, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 57533537084, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 60935485976, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 64335690709, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 67734205965, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 71127238564, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 74522726203, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 77918913547, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 81251814263, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 84687545064, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 88060691593, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 91456837453, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 94861888736, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 98261049622, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 101676689215, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 105086239777, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 108466171830, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 111880461291, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 115288975768, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 118708609150, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 122082607891, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 125497298773, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 128928899646, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 132338073222, 'old': 0, 'new': 64, 'pc': '0xae0ee'}, {'step': 135784913149, 'old': 0, 'new': 64, 'pc': '0xae0ee'}], 'ae100_3f050': [{'step': 4293961163, 'old': 0, 'new': 0}, {'step': 4400169879, 'old': 0, 'new': 0}, {'step': 4505934291, 'old': 0, 'new': 0}, {'step': 4610661999, 'old': 0, 'new': 0}, {'step': 4716663662, 'old': 0, 'new': 0}, {'step': 6487519479, 'old': 0, 'new': 0}, {'step': 9892543054, 'old': 0, 'new': 0}, {'step': 13290620503, 'old': 0, 'new': 0}, {'step': 16700021477, 'old': 0, 'new': 0}, {'step': 20104276247, 'old': 0, 'new': 0}, {'step': 23493623581, 'old': 0, 'new': 0}, {'step': 26880971340, 'old': 0, 'new': 0}, {'step': 30288501436, 'old': 0, 'new': 0}, {'step': 33711472853, 'old': 0, 'new': 0}, {'step': 37087188107, 'old': 0, 'new': 0}, {'step': 40488155701, 'old': 0, 'new': 0}, {'step': 43931307978, 'old': 0, 'new': 0}, {'step': 47352219134, 'old': 0, 'new': 0}, {'step': 50726956463, 'old': 0, 'new': 0}, {'step': 54130825584, 'old': 0, 'new': 0}, {'step': 57533537089, 'old': 0, 'new': 0}, {'step': 60935485981, 'old': 0, 'new': 0}, {'step': 64335690714, 'old': 0, 'new': 0}, {'step': 67734205970, 'old': 0, 'new': 0}, {'step': 71127238569, 'old': 0, 'new': 0}, {'step': 74522726208, 'old': 0, 'new': 0}, {'step': 77918913552, 'old': 0, 'new': 0}, {'step': 81251814268, 'old': 0, 'new': 0}, {'step': 84687545069, 'old': 0, 'new': 0}, {'step': 88060691598, 'old': 0, 'new': 0}, {'step': 91456837458, 'old': 0, 'new': 0}, {'step': 94861888741, 'old': 0, 'new': 0}, {'step': 98261049627, 'old': 0, 'new': 0}, {'step': 101676689220, 'old': 0, 'new': 0}, {'step': 105086239782, 'old': 0, 'new': 0}, {'step': 108466171835, 'old': 0, 'new': 0}, {'step': 111880461296, 'old': 0, 'new': 0}, {'step': 115288975773, 'old': 0, 'new': 0}, {'step': 118708609155, 'old': 0, 'new': 0}, {'step': 122082607896, 'old': 0, 'new': 0}, {'step': 125497298778, 'old': 0, 'new': 0}, {'step': 128928899651, 'old': 0, 'new': 0}, {'step': 132338073227, 'old': 0, 'new': 0}, {'step': 135784913154, 'old': 0, 'new': 0}], 'nibble_cycle': [4293961165, 4400169881, 4505934293, 4610662001, 4716663664, 6487519481, 9892543056, 13290620505, 16700021479, 20104276249, 23493623583, 26880971342, 30288501438, 33711472855, 37087188109, 40488155703, 43931307980, 47352219136, 50726956465, 54130825586, 57533537091, 60935485983, 64335690716, 67734205972, 71127238571, 74522726210, 77918913554, 81251814270, 84687545071, 88060691600, 91456837460, 94861888743, 98261049629, 101676689222, 105086239784, 108466171837, 111880461298, 115288975775, 118708609157, 122082607898, 125497298780, 128928899653, 132338073229]}"
+    },
+    {
+      "name": "反事实 CF：旧 R219 谓词 `0x3F404 & 0x80` = False，而内存谓词 `u8[0x3F404]=0x80 & 0x80` = True；若高半字节为 3，`0xAE08A` 会走 0xAE104（state3），但 clean 无 0xAE08A，g4b 的高半字节在下次进入前已被重置回 2，且 0xAE100 写入 [0x3F050] 的新值恒 0",
+      "ok": true,
+      "detail": "{'clean_positive_control': 4, 'g4b_ae08a_samples': [{'steps': 4293961107, 'r0': 712842, 'r4': 258272, 'r8': 258276, 'r9': 289664, 'r10': 260845}, {'steps': 4400169823, 'r0': 712842, 'r4': 258272, 'r8': 258276, 'r9': 289664, 'r10': 260845}, {'steps': 4505934235, 'r0': 712842, 'r4': 258272, 'r8': 258276, 'r9': 289664, 'r10': 260845}], 'g4b_ae100_3f050': [{'step': 4293961163, 'old': 0, 'new': 0}, {'step': 4400169879, 'old': 0, 'new': 0}, {'step': 4505934291, 'old': 0, 'new': 0}, {'step': 4610661999, 'old': 0, 'new': 0}, {'step': 4716663662, 'old': 0, 'new': 0}, {'step': 6487519479, 'old': 0, 'new': 0}, {'step': 9892543054, 'old': 0, 'new': 0}, {'step': 13290620503, 'old': 0, 'new': 0}, {'step': 16700021477, 'old': 0, 'new': 0}, {'step': 20104276247, 'old': 0, 'new': 0}, {'step': 23493623581, 'old': 0, 'new': 0}, {'step': 26880971340, 'old': 0, 'new': 0}, {'step': 30288501436, 'old': 0, 'new': 0}, {'step': 33711472853, 'old': 0, 'new': 0}, {'step': 37087188107, 'old': 0, 'new': 0}, {'step': 40488155701, 'old': 0, 'new': 0}, {'step': 43931307978, 'old': 0, 'new': 0}, {'step': 47352219134, 'old': 0, 'new': 0}, {'step': 50726956463, 'old': 0, 'new': 0}, {'step': 54130825584, 'old': 0, 'new': 0}, {'step': 57533537089, 'old': 0, 'new': 0}, {'step': 60935485981, 'old': 0, 'new': 0}, {'step': 64335690714, 'old': 0, 'new': 0}, {'step': 67734205970, 'old': 0, 'new': 0}, {'step': 71127238569, 'old': 0, 'new': 0}, {'step': 74522726208, 'old': 0, 'new': 0}, {'step': 77918913552, 'old': 0, 'new': 0}, {'step': 81251814268, 'old': 0, 'new': 0}, {'step': 84687545069, 'old': 0, 'new': 0}, {'step': 88060691598, 'old': 0, 'new': 0}, {'step': 91456837458, 'old': 0, 'new': 0}, {'step': 94861888741, 'old': 0, 'new': 0}, {'step': 98261049627, 'old': 0, 'new': 0}, {'step': 101676689220, 'old': 0, 'new': 0}, {'step': 105086239782, 'old': 0, 'new': 0}, {'step': 108466171835, 'old': 0, 'new': 0}, {'step': 111880461296, 'old': 0, 'new': 0}, {'step': 115288975773, 'old': 0, 'new': 0}, {'step': 118708609155, 'old': 0, 'new': 0}, {'step': 122082607896, 'old': 0, 'new': 0}, {'step': 125497298778, 'old': 0, 'new': 0}, {'step': 128928899651, 'old': 0, 'new': 0}, {'step': 132338073227, 'old': 0, 'new': 0}, {'step': 135784913154, 'old': 0, 'new': 0}], 'g4b_nibble_cycles': 43, 'r219_old_wrong_predicate': False, 'r219_mem_predicate_on_80': True, 'entry_3f050_without_registration': True}"
+    }
+  ],
+  "info": [
+    {
+      "key": "boundary",
+      "detail": "R321 将 R219 勘误落地（btsth 测 [r10] 内存字节，0x8062A 非死分支），并定位纯底座下 G6 上游被双截断：① 0xAE0F6 ldi r0=0xAE08A 后经 0xAE0FE call 0xAF4A6，r0 caller-saved 返回 0，0xAE100 写 [0x3F050] 新值恒 0，vec 0x1D ISR 0x80C24 读 [0x3F050]==0 走 0x81336 回落；② g4b 注入下虽 0xAE08A 被调用，但 [0x44C90] 高半字节在下次进入前经 AF4C6(3)→AF3F8(7)→AE4E0(1)→AF44E(2) 重置，0xAE104 仍 0 次，[0x3F404].bit7 未置位，0xAF6B6 set_flg(1,0x4000) 未执行。纯只读、无 C/H/env 改动、无注入；g4b 仅为既有默认关诊断对照。不宣称 Task 1 G6 自然打通，P1 §1.1 仍 OPEN。"
+    }
+  ],
+  "static": {
+    "525856": [
+      "00080620 894a btsth #0x4, r10",
+      "00080622 e203 beq cc=2, *6 ; -> 0x08062a",
+      "00080624 9bacf734 ldi:20 #0xaf734, r12",
+      "00080628 971c call r12",
+      "0008062a 898a btsth #0x8, r10",
+      "0008062c e203 beq cc=2, *6 ; -> 0x080634",
+      "0008062e 9bacf64c ldi:20 #0xaf64c, r12",
+      "00080632 971c call r12",
+      "00080634 9b30f405 ldi:20 #0x3f405, r0"
+    ],
+    "718412": [
+      "000af64c 8fc0 stm1 {r14,r15}",
+      "000af64e 9b445900 ldi:20 #0x45900, r4",
+      "000af652 1781 st dr1",
+      "000af654 0640 ldub r4, r0 ; r0 <- [r4]",
+      "000af656 9b494c90 ldi:20 #0x44c90, r9",
+      "000af65a a5f0 add2 #-1, r0",
+      "000af65c 1640 stb r4, r0 ; [r4] <- r0",
+      "000af65e 0640 ldub r4, r0 ; r0 <- [r4]",
+      "000af660 9b38f755 ldi:20 #0x3f755, r8",
+      "000af664 a800 cmp #0x0, r0",
+      "000af666 e32d bne cc=3, *90 ; -> 0x0af6c2",
+      "000af668 9b30f404 ldi:20 #0x3f404, r0",
+      "000af66c 8170 bandh #0x7, r0",
+      "000af66e 8b90 mov r9, r0",
+      "000af670 a420 add #0x2, r0",
+      "000af672 81b0 bandh #0xb, r0",
+      "000af674 d6b7 call op5=0, *-658 ; -> 0x0af3e4",
+      "000af676 9b4058d9 ldi:20 #0x458d9, r0",
+      "000af67a 89e0 btsth #0xe, r0",
+      "000af67c e31e bne cc=3, *60 ; -> 0x0af6ba",
+      "000af67e 9089 borl #0x8, r9",
+      "000af680 9b30f2bc ldi:20 #0x3f2bc, r0",
+      "000af684 0601 ldub r0, r1 ; r1 <- [r0]",
+      "000af686 9f82ffffff3f ldi:32 #0xffffff3f, r2",
+      "000af68c 8221 and r2, r1",
+      "000af68e c0bd ldi:8 #0xb, r13",
+      "000af690 0282 ldub r8, r2 ; r2 <- [r13+r8]",
+      "000af692 c01d ldi:8 #0x1, r13",
+      "000af694 b5e2 lsl2 #0xe, r2",
+      "000af696 b182 lsr2 #0x8, r2",
+      "000af698 9221 or r2, r1",
+      "000af69a 1601 stb r0, r1 ; [r0] <- r1",
+      "000af69c 0680 ldub r8, r0 ; r0 <- [r8]",
+      "000af69e 9b050400 ldi:20 #0x400, r5",
+      "000af6a2 cd0c ldi:8 #0xd0, r12",
+      "000af6a4 1280 stb r8, r0 ; [r13+r8] <- r0",
+      "000af6a6 c0a4 ldi:8 #0xa, r4",
+      "000af6a8 978c extsb r12",
+      "000af6aa 1f40 int #0x40",
+      "000af6ac 9b054000 ldi:20 #0x4000, r5",
+      "000af6b0 cd0c ldi:8 #0xd0, r12",
+      "000af6b2 c014 ldi:8 #0x1, r4",
+      "000af6b4 978c extsb r12",
+      "000af6b6 1f40 int #0x40",
+      "000af6b8 e004 bra cc=0, *8 ; -> 0x0af6c2",
+      "000af6ba 9bacde10 ldi:20 #0xade10, r12",
+      "000af6be 9f1c call:d r12",
+      "000af6c0 c014 ldi:8 #0x1, r4",
+      "000af6c2 0781 ld dr1",
+      "000af6c4 8d03 ldm1 {r8,r9}",
+      "000af6c6 9720 ret"
+    ],
+    "712842": [
+      "000ae08a 8fe0 stm1 {r13,r14,r15}",
+      "000ae08c 9b39f050 ldi:20 #0x3f050, r9",
+      "000ae090 1781 st dr1",
+      "000ae092 c004 ldi:8 #0x0, r4",
+      "000ae094 9b484c90 ldi:20 #0x44c90, r8",
+      "000ae098 9bacf476 ldi:20 #0xaf476, r12",
+      "000ae09c 971c call r12",
+      "000ae09e 9bacf5e2 ldi:20 #0xaf5e2, r12",
+      "000ae0a2 9f1c call:d r12",
+      "000ae0a4 c004 ldi:8 #0x0, r4",
+      "000ae0a6 0680 ldub r8, r0 ; r0 <- [r8]",
+      "000ae0a8 9b4a4cde ldi:20 #0x44cde, r10",
+      "000ae0ac b040 lsr #0x4, r0",
+      "000ae0ae a820 cmp #0x2, r0",
+      "000ae0b0 e329 bne cc=3, *82 ; -> 0x0ae104",
+      "000ae0b2 8888 btstl #0x8, r8",
+      "000ae0b4 e33f bne cc=3, *126 ; -> 0x0ae134",
+      "000ae0b6 8818 btstl #0x1, r8",
+      "000ae0b8 e33d bne cc=3, *122 ; -> 0x0ae134",
+      "000ae0ba 9b4058de ldi:20 #0x458de, r0",
+      "000ae0be 8980 btsth #0x8, r0",
+      "000ae0c0 e339 bne cc=3, *114 ; -> 0x0ae134",
+      "000ae0c2 05a0 lduh r10, r0 ; r0 <- [r10]",
+      "000ae0c4 9b0107a1 ldi:20 #0x7a1, r1",
+      "000ae0c8 aa10 cmp r1, r0",
+      "000ae0ca ea13 blt cc=10, *38 ; -> 0x0ae0f2",
+      "000ae0cc 05a0 lduh r10, r0 ; r0 <- [r10]",
+      "000ae0ce cc31 ldi:8 #0xc3, r1",
+      "000ae0d0 ac10 sub r1, r0",
+      "000ae0d2 9b010a3d ldi:20 #0xa3d, r1",
+      "000ae0d6 ab10 mulu r1, r0",
+      "000ae0d8 b750 mov dr5, r0",
+      "000ae0da b0a0 lsr #0xa, r0",
+      "000ae0dc b0a0 lsr #0xa, r0",
+      "000ae0de 9b4c4cfc ldi:20 #0x44cfc, r12",
+      "000ae0e2 9790 extub r0",
+      "000ae0e4 15c0 sth r12, r0 ; [r12] <- r0",
+      "000ae0e6 a418 add #0x1, r8",
+      "000ae0e8 9088 borl #0x8, r8",
+      "000ae0ea 9b30f404 ldi:20 #0x3f404, r0",
+      "000ae0ee 9140 borh #0x4, r0",
+      "000ae0f0 e002 bra cc=0, *4 ; -> 0x0ae0f6",
+      "000ae0f2 a418 add #0x1, r8",
+      "000ae0f4 8078 bandl #0x7, r8",
+      "000ae0f6 9ba0e08a ldi:20 #0xae08a, r0",
+      "000ae0fa 9bacf4a6 ldi:20 #0xaf4a6, r12",
+      "000ae0fe 9f1c call:d r12",
+      "000ae100 1490 st r9, r0 ; [r9] <- r0",
+      "000ae102 e018 bra cc=0, *48 ; -> 0x0ae134",
+      "000ae104 0680 ldub r8, r0 ; r0 <- [r8]",
+      "000ae106 b040 lsr #0x4, r0",
+      "000ae108 a830 cmp #0x3, r0",
+      "000ae10a e314 bne cc=3, *40 ; -> 0x0ae134",
+      "000ae10c 0680 ldub r8, r0 ; r0 <- [r8]",
+      "000ae10e 9f81ffffff0f ldi:32 #0xffffff0f, r1",
+      "000ae114 8210 and r1, r0",
+      "000ae116 c401 ldi:8 #0x40, r1",
+      "000ae118 9210 or r1, r0",
+      "000ae11a 1680 stb r8, r0 ; [r8] <- r0",
+      "000ae11c c000 ldi:8 #0x0, r0",
+      "000ae11e 1490 st r9, r0 ; [r9] <- r0",
+      "000ae120 9b30f407 ldi:20 #0x3f407, r0",
+      "000ae124 8170 bandh #0x7, r0",
+      "000ae126 d009 call op5=0, *18 ; -> 0x0ae13a",
+      "000ae128 9b050800 ldi:20 #0x800, r5",
+      "000ae12c cd0c ldi:8 #0xd0, r12",
+      "000ae12e c0a4 ldi:8 #0xa, r4",
+      "000ae130 978c extsb r12",
+      "000ae132 1f40 int #0x40",
+      "000ae134 0781 ld dr1",
+      "000ae136 8d07 ldm1 {r8,r9,r10}",
+      "000ae138 9720 ret",
+      "000ae13a 9b444c90 ldi:20 #0x44c90, r4",
+      "000ae13e 0640 ldub r4, r0 ; r0 <- [r4]",
+      "000ae140 9f81ffffff0f ldi:32 #0xffffff0f, r1",
+      "000ae146 8210 and r1, r0",
+      "000ae148 c601 ldi:8 #0x60, r1",
+      "000ae14a 9210 or r1, r0",
+      "000ae14c 1640 stb r4, r0 ; [r4] <- r0",
+      "000ae14e a424 add #0x2, r4",
+      "000ae150 9144 borh #0x4, r4",
+      "000ae152 9b30f404 ldi:20 #0x3f404, r0",
+      "000ae156 9180 borh #0x8, r0",
+      "000ae158 9720 ret"
+    ],
+    "717990": [
+      "000af4a6 8ff0 stm1 {r12,r13,r14,r15}",
+      "000af4a8 9b4a4c90 ldi:20 #0x44c90, r10",
+      "000af4ac 9b4b4cec ldi:20 #0x44cec, r11",
+      "000af4b0 8ba0 mov r10, r0",
+      "000af4b2 1781 st dr1",
+      "000af4b4 a420 add #0x2, r0",
+      "000af4b6 9010 borl #0x1, r0",
+      "000af4b8 06a0 ldub r10, r0 ; r0 <- [r10]",
+      "000af4ba 9f81ffffff0f ldi:32 #0xffffff0f, r1",
+      "000af4c0 8210 and r1, r0",
+      "000af4c2 c301 ldi:8 #0x30, r1",
+      "000af4c4 9210 or r1, r0",
+      "000af4c6 16a0 stb r10, r0 ; [r10] <- r0",
+      "000af4c8 8ba0 mov r10, r0",
+      "000af4ca a420 add #0x2, r0",
+      "000af4cc 9180 borh #0x8, r0",
+      "000af4ce 9b4058f0 ldi:20 #0x458f0, r0",
+      "000af4d2 9010 borl #0x1, r0"
+    ],
+    "717878": [
+      "000af436 9b464c90 ldi:20 #0x44c90, r6",
+      "000af43a 8b60 mov r6, r0",
+      "000af43c a420 add #0x2, r0",
+      "000af43e 9020 borl #0x2, r0",
+      "000af440 0660 ldub r6, r0 ; r0 <- [r6]",
+      "000af442 9f81ffffff0f ldi:32 #0xffffff0f, r1",
+      "000af448 8210 and r1, r0",
+      "000af44a c201 ldi:8 #0x20, r1",
+      "000af44c 9210 or r1, r0",
+      "000af44e 1660 stb r6, r0 ; [r6] <- r0",
+      "000af450 cfa0 ldi:8 #0xfa, r0",
+      "000af452 9b4c58ff ldi:20 #0x458ff, r12",
+      "000af456 16c0 stb r12, r0 ; [r12] <- r0",
+      "000af458 9b30f407 ldi:20 #0x3f407, r0",
+      "000af45c 9180 borh #0x8, r0",
+      "000af45e 9b3cf0e0 ldi:20 #0x3f0e0, r12"
+    ],
+    "713930": [
+      "000ae4ca 9b4a4c90 ldi:20 #0x44c90, r10",
+      "000ae4ce c000 ldi:8 #0x0, r0",
+      "000ae4d0 7ff0 stb #-1, r0",
+      "000ae4d2 06a0 ldub r10, r0 ; r0 <- [r10]",
+      "000ae4d4 9f81ffffff0f ldi:32 #0xffffff0f, r1",
+      "000ae4da 8210 and r1, r0",
+      "000ae4dc c101 ldi:8 #0x10, r1",
+      "000ae4de 9210 or r1, r0",
+      "000ae4e0 16a0 stb r10, r0 ; [r10] <- r0",
+      "000ae4e2 9b4058de ldi:20 #0x458de, r0"
+    ],
+    "717796": [
+      "000af3e4 9b404c90 ldi:20 #0x44c90, r0",
+      "000af3e8 1781 st dr1",
+      "000af3ea 0601 ldub r0, r1 ; r1 <- [r0]",
+      "000af3ec 9f82ffffff0f ldi:32 #0xffffff0f, r2",
+      "000af3f2 8221 and r2, r1",
+      "000af3f4 c702 ldi:8 #0x70, r2",
+      "000af3f6 9221 or r2, r1",
+      "000af3f8 1601 stb r0, r1 ; [r0] <- r1",
+      "000af3fa 9b30f404 ldi:20 #0x3f404, r0",
+      "000af3fe 8170 bandh #0x7, r0",
+      "000af400 9b3cf064 ldi:20 #0x3f064, r12"
+    ],
+    "527396": [
+      "00080c24 8eff stm0 {r0,r1,r2,r3,r4,r5,r6,r7}",
+      "00080c26 8f0c stm1 {r10,r11}",
+      "00080c28 1784 st dr4",
+      "00080c2a 1785 st dr5",
+      "00080c2c 1781 st dr1",
+      "00080c2e 9b34f050 ldi:20 #0x3f050, r4",
+      "00080c32 9b000585 ldi:20 #0x585, r0",
+      "00080c36 80e0 bandl #0xe, r0",
+      "00080c38 0440 ld r4, r0 ; r0 <- [r4]",
+      "00080c3a a800 cmp #0x0, r0",
+      "00080c3c e203 beq cc=2, *6 ; -> 0x080c44",
+      "00080c3e 0440 ld r4, r0 ; r0 <- [r4]",
+      "00080c40 9710 call r0",
+      "00080c42 e001 bra cc=0, *2 ; -> 0x080c46",
+      "00080c44 d378 call op5=0, *1776 ; -> 0x081336",
+      "00080c46 0781 ld dr1"
+    ],
+    "pure": {
+      "paths": [
+        "state2_af4a6",
+        "state3_ae104",
+        "other_return",
+        "other_return"
+      ],
+      "chain": [
+        48,
+        112,
+        16,
+        32
+      ],
+      "btsth_mem": [
+        true,
+        false,
+        false
+      ]
+    }
+  },
+  "runs": [
+    {
+      "label": "clean",
+      "mode": "clean",
+      "phase": "spi",
+      "error": null,
+      "b_count": 519,
+      "pc_counts": {
+        "0xae08a": 0,
+        "0xae104": 0,
+        "0x81758": 4
+      },
+      "reg_samples": {
+        "0xae08a": [],
+        "0xae104": [],
+        "0x81758": [
+          {
+            "steps": 40532,
+            "r0": 1,
+            "r4": 1,
+            "r8": 258282,
+            "r9": 258282,
+            "r10": 259538
+          },
+          {
+            "steps": 54484149,
+            "r0": 32767,
+            "r4": 1,
+            "r8": 26,
+            "r9": 259086,
+            "r10": 259076
+          },
+          {
+            "steps": 106264287,
+            "r0": 533112,
+            "r4": 1,
+            "r8": 46,
+            "r9": 259086,
+            "r10": 259076
+          }
+        ]
+      },
+      "watch_summary": {
+        "0x3f050": {
+          "n": 1,
+          "old_values": [
+            0
+          ],
+          "new_values": [
+            0
+          ],
+          "pcs": {
+            "0x80518": 1
+          }
+        },
+        "0x3f404": {
+          "n": 52,
+          "old_values": [
+            0,
+            2
+          ],
+          "new_values": [
+            0,
+            2
+          ],
+          "pcs": {
+            "0x80518": 1,
+            "0x81758": 4,
+            "0x82250": 4,
+            "0xaf3fe": 43
+          }
+        },
+        "0x44c90": {
+          "n": 176,
+          "old_values": [
+            0,
+            16,
+            32,
+            112
+          ],
+          "new_values": [
+            0,
+            16,
+            32,
+            112
+          ],
+          "pcs": {
+            "0x80518": 1,
+            "0xad96a": 1,
+            "0xad96c": 1,
+            "0xaf44e": 44,
+            "0xaf3f8": 43,
+            "0xae4e0": 43,
+            "0xae564": 43
+          }
+        },
+        "0x44c92": {
+          "n": 183,
+          "old_values": [
+            0,
+            2,
+            16
+          ],
+          "new_values": [
+            0,
+            2,
+            16
+          ],
+          "pcs": {
+            "0xade56": 1,
+            "0xaf636": 1,
+            "0xad996": 1,
+            "0xad99c": 1,
+            "0xad9a2": 1,
+            "0xad9a8": 1,
+            "0xad9ae": 1,
+            "0xad9b4": 1,
+            "0xad9ba": 1,
+            "0xad9c0": 1,
+            "0xaf43e": 44,
+            "0xaf6f0": 43,
+            "0xae55c": 43,
+            "0xae562": 43
+          }
+        }
+      },
+      "watch_total": 412,
+      "seq_44c90": [
+        {
+          "step": 35073,
+          "old": 0,
+          "new": 0,
+          "pc": "0x80518"
+        },
+        {
+          "step": 2914365867,
+          "old": 0,
+          "new": 0,
+          "pc": "0xad96a"
+        },
+        {
+          "step": 2914365868,
+          "old": 0,
+          "new": 0,
+          "pc": "0xad96c"
+        },
+        {
+          "step": 2914366389,
+          "old": 0,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 3036145584,
+          "old": 32,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 3036145943,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 3036146024,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 3036146553,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 3156994414,
+          "old": 32,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 3156994773,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 3156994854,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 3156995101,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 3279180178,
+          "old": 32,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 3279180537,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 3279180618,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 3279180865,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 3401985824,
+          "old": 32,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 3401986183,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 3401986264,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 3401986511,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 3523252140,
+          "old": 32,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 3523252499,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 3523252580,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 3523252827,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 3644465535,
+          "old": 32,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 3644465894,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 3644465975,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 3644466222,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 3766155220,
+          "old": 32,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 3766155579,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 3766155660,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 3766155907,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 3887951302,
+          "old": 32,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 3887951661,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 3887951742,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 3887951989,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 4006820300,
+          "old": 32,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 4006820659,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 4006820740,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 4006820987,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 4125939996,
+          "old": 32,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 4125940355,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 4125940436,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 4125940683,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 4244041104,
+          "old": 32,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 4244041463,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 4244041544,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 4244041791,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 4362704764,
+          "old": 32,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 4362705123,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 4362705204,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 4362705451,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 4482543791,
+          "old": 32,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 4482544150,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 4482544231,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 4482544478,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 4600006630,
+          "old": 32,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 4600006989,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 4600007070,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 4600007317,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 4719468756,
+          "old": 32,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 4719469115,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 4719469196,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 4719469443,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 4837124579,
+          "old": 32,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 4837124938,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 4837125019,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 4837125266,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 4956197175,
+          "old": 32,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 4956197534,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 4956197615,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 4956197862,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 5074300229,
+          "old": 32,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 5074300588,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 5074300669,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 5074300916,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 5192132046,
+          "old": 32,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 5192132405,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 5192132486,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 5192132733,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        }
+      ],
+      "seq_44c90_len": 176,
+      "watch_nonzero_3f050": [],
+      "watch_bit7_3f404": [],
+      "watch_bit6_3f404": [],
+      "ae100_3f050": [],
+      "nibble_cycle": []
+    },
+    {
+      "label": "g4b",
+      "mode": "g4b",
+      "phase": "spi",
+      "error": null,
+      "b_count": 694,
+      "pc_counts": {
+        "0xae08a": 44,
+        "0xae104": 0,
+        "0xaf6b6": 0
+      },
+      "reg_samples": {
+        "0xae08a": [
+          {
+            "steps": 4293961107,
+            "r0": 712842,
+            "r4": 258272,
+            "r8": 258276,
+            "r9": 289664,
+            "r10": 260845
+          },
+          {
+            "steps": 4400169823,
+            "r0": 712842,
+            "r4": 258272,
+            "r8": 258276,
+            "r9": 289664,
+            "r10": 260845
+          },
+          {
+            "steps": 4505934235,
+            "r0": 712842,
+            "r4": 258272,
+            "r8": 258276,
+            "r9": 289664,
+            "r10": 260845
+          }
+        ],
+        "0xae104": [],
+        "0xaf6b6": []
+      },
+      "watch_summary": {
+        "0x3f050": {
+          "n": 88,
+          "old_values": [
+            0
+          ],
+          "new_values": [
+            0
+          ],
+          "pcs": {
+            "0x80518": 1,
+            "0xae100": 44,
+            "0xaf612": 43
+          }
+        },
+        "0x3f404": {
+          "n": 185,
+          "old_values": [
+            0,
+            2,
+            64
+          ],
+          "new_values": [
+            0,
+            2,
+            64
+          ],
+          "pcs": {
+            "0x80518": 1,
+            "0x81758": 4,
+            "0x82250": 4,
+            "0xae0ee": 44,
+            "0xaf74e": 44,
+            "0xaf3fe": 87,
+            "0xcf1de": 1
+          }
+        },
+        "0x44c90": {
+          "n": 264,
+          "old_values": [
+            0,
+            16,
+            32,
+            48,
+            112
+          ],
+          "new_values": [
+            0,
+            16,
+            32,
+            48,
+            112
+          ],
+          "pcs": {
+            "0x80518": 1,
+            "0xad96a": 1,
+            "0xad96c": 1,
+            "0xaf44e": 44,
+            "0xaf4c6": 44,
+            "0xaf3f8": 87,
+            "0xae4e0": 43,
+            "0xae564": 43
+          }
+        },
+        "0x44c92": {
+          "n": 358,
+          "old_values": [
+            0,
+            1,
+            2,
+            16,
+            128,
+            129
+          ],
+          "new_values": [
+            0,
+            1,
+            2,
+            16,
+            128,
+            129
+          ],
+          "pcs": {
+            "0xade56": 1,
+            "0xaf636": 1,
+            "0xad996": 1,
+            "0xad99c": 1,
+            "0xad9a2": 1,
+            "0xad9a8": 1,
+            "0xad9ae": 1,
+            "0xad9b4": 1,
+            "0xad9ba": 1,
+            "0xad9c0": 1,
+            "0xaf43e": 44,
+            "0xaf48a": 44,
+            "0xaf4b6": 44,
+            "0xaf4cc": 44,
+            "0xaf5f6": 43,
+            "0xaf6f0": 43,
+            "0xae55c": 43,
+            "0xae562": 43
+          }
+        }
+      },
+      "watch_total": 895,
+      "seq_44c90": [
+        {
+          "step": 35073,
+          "old": 0,
+          "new": 0,
+          "pc": "0x80518"
+        },
+        {
+          "step": 4293960127,
+          "old": 0,
+          "new": 0,
+          "pc": "0xad96a"
+        },
+        {
+          "step": 4293960128,
+          "old": 0,
+          "new": 0,
+          "pc": "0xad96c"
+        },
+        {
+          "step": 4293960893,
+          "old": 0,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 4293961165,
+          "old": 32,
+          "new": 48,
+          "pc": "0xaf4c6"
+        },
+        {
+          "step": 4295496863,
+          "old": 48,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 4400168811,
+          "old": 112,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 4400169175,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 4400169256,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 4400169785,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 4400169881,
+          "old": 32,
+          "new": 48,
+          "pc": "0xaf4c6"
+        },
+        {
+          "step": 4402046654,
+          "old": 48,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 4505933505,
+          "old": 112,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 4505933869,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 4505933950,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 4505934197,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 4505934293,
+          "old": 32,
+          "new": 48,
+          "pc": "0xaf4c6"
+        },
+        {
+          "step": 4507753626,
+          "old": 48,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 4610661217,
+          "old": 112,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 4610661581,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 4610661662,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 4610661905,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 4610662001,
+          "old": 32,
+          "new": 48,
+          "pc": "0xaf4c6"
+        },
+        {
+          "step": 4612404400,
+          "old": 48,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 4716662880,
+          "old": 112,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 4716663244,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 4716663325,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 4716663568,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 4716663664,
+          "old": 32,
+          "new": 48,
+          "pc": "0xaf4c6"
+        },
+        {
+          "step": 4718494033,
+          "old": 48,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 6487518696,
+          "old": 112,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 6487519060,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 6487519141,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 6487519384,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 6487519481,
+          "old": 32,
+          "new": 48,
+          "pc": "0xaf4c6"
+        },
+        {
+          "step": 6540946558,
+          "old": 48,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 9892542272,
+          "old": 112,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 9892542636,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 9892542717,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 9892542960,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 9892543056,
+          "old": 32,
+          "new": 48,
+          "pc": "0xaf4c6"
+        },
+        {
+          "step": 9947730992,
+          "old": 48,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 13290619721,
+          "old": 112,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 13290620085,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 13290620166,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 13290620409,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 13290620505,
+          "old": 32,
+          "new": 48,
+          "pc": "0xaf4c6"
+        },
+        {
+          "step": 13348807974,
+          "old": 48,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 16700020695,
+          "old": 112,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 16700021059,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 16700021140,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 16700021383,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 16700021479,
+          "old": 32,
+          "new": 48,
+          "pc": "0xaf4c6"
+        },
+        {
+          "step": 16757342788,
+          "old": 48,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 20104275465,
+          "old": 112,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 20104275829,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 20104275910,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 20104276153,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 20104276249,
+          "old": 32,
+          "new": 48,
+          "pc": "0xaf4c6"
+        },
+        {
+          "step": 20157589404,
+          "old": 48,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 23493622798,
+          "old": 112,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 23493623162,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 23493623243,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 23493623486,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 23493623583,
+          "old": 32,
+          "new": 48,
+          "pc": "0xaf4c6"
+        },
+        {
+          "step": 23549757689,
+          "old": 48,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 26880970558,
+          "old": 112,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 26880970922,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 26880971003,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 26880971246,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 26880971342,
+          "old": 32,
+          "new": 48,
+          "pc": "0xaf4c6"
+        },
+        {
+          "step": 26937941752,
+          "old": 48,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 30288500654,
+          "old": 112,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 30288501018,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        },
+        {
+          "step": 30288501099,
+          "old": 16,
+          "new": 16,
+          "pc": "0xae564"
+        },
+        {
+          "step": 30288501342,
+          "old": 16,
+          "new": 32,
+          "pc": "0xaf44e"
+        },
+        {
+          "step": 30288501438,
+          "old": 32,
+          "new": 48,
+          "pc": "0xaf4c6"
+        },
+        {
+          "step": 30346290170,
+          "old": 48,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 33711472071,
+          "old": 112,
+          "new": 112,
+          "pc": "0xaf3f8"
+        },
+        {
+          "step": 33711472435,
+          "old": 112,
+          "new": 16,
+          "pc": "0xae4e0"
+        }
+      ],
+      "seq_44c90_len": 264,
+      "watch_nonzero_3f050": [],
+      "watch_bit7_3f404": [],
+      "watch_bit6_3f404": [
+        {
+          "step": 4293961158,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 4400169874,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 4505934286,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 4610661994,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 4716663657,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 6487519474,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 9892543049,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 13290620498,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 16700021472,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 20104276242,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 23493623576,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 26880971335,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 30288501431,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 33711472848,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 37087188102,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 40488155696,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 43931307973,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 47352219129,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 50726956458,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 54130825579,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 57533537084,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 60935485976,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 64335690709,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 67734205965,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 71127238564,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 74522726203,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 77918913547,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 81251814263,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 84687545064,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 88060691593,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 91456837453,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 94861888736,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 98261049622,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 101676689215,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 105086239777,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 108466171830,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 111880461291,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 115288975768,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 118708609150,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 122082607891,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 125497298773,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 128928899646,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 132338073222,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        },
+        {
+          "step": 135784913149,
+          "old": 0,
+          "new": 64,
+          "pc": "0xae0ee"
+        }
+      ],
+      "ae100_3f050": [
+        {
+          "step": 4293961163,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 4400169879,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 4505934291,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 4610661999,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 4716663662,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 6487519479,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 9892543054,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 13290620503,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 16700021477,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 20104276247,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 23493623581,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 26880971340,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 30288501436,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 33711472853,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 37087188107,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 40488155701,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 43931307978,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 47352219134,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 50726956463,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 54130825584,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 57533537089,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 60935485981,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 64335690714,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 67734205970,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 71127238569,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 74522726208,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 77918913552,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 81251814268,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 84687545069,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 88060691598,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 91456837458,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 94861888741,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 98261049627,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 101676689220,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 105086239782,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 108466171835,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 111880461296,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 115288975773,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 118708609155,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 122082607896,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 125497298778,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 128928899651,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 132338073227,
+          "old": 0,
+          "new": 0
+        },
+        {
+          "step": 135784913154,
+          "old": 0,
+          "new": 0
+        }
+      ],
+      "nibble_cycle": [
+        4293961165,
+        4400169881,
+        4505934293,
+        4610662001,
+        4716663664,
+        6487519481,
+        9892543056,
+        13290620505,
+        16700021479,
+        20104276249,
+        23493623583,
+        26880971342,
+        30288501438,
+        33711472855,
+        37087188109,
+        40488155703,
+        43931307980,
+        47352219136,
+        50726956465,
+        54130825586,
+        57533537091,
+        60935485983,
+        64335690716,
+        67734205972,
+        71127238571,
+        74522726210,
+        77918913554,
+        81251814270,
+        84687545071,
+        88060691600,
+        91456837460,
+        94861888743,
+        98261049629,
+        101676689222,
+        105086239784,
+        108466171837,
+        111880461298,
+        115288975775,
+        118708609157,
+        122082607898,
+        125497298780,
+        128928899653,
+        132338073229
+      ]
+    }
+  ],
+  "counterfactual": {
+    "clean_positive_control": 4,
+    "g4b_ae08a_samples": [
+      {
+        "steps": 4293961107,
+        "r0": 712842,
+        "r4": 258272,
+        "r8": 258276,
+        "r9": 289664,
+        "r10": 260845
+      },
+      {
+        "steps": 4400169823,
+        "r0": 712842,
+        "r4": 258272,
+        "r8": 258276,
+        "r9": 289664,
+        "r10": 260845
+      },
+      {
+        "steps": 4505934235,
+        "r0": 712842,
+        "r4": 258272,
+        "r8": 258276,
+        "r9": 289664,
+        "r10": 260845
+      }
+    ],
+    "g4b_ae100_3f050": [
+      {
+        "step": 4293961163,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 4400169879,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 4505934291,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 4610661999,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 4716663662,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 6487519479,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 9892543054,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 13290620503,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 16700021477,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 20104276247,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 23493623581,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 26880971340,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 30288501436,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 33711472853,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 37087188107,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 40488155701,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 43931307978,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 47352219134,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 50726956463,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 54130825584,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 57533537089,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 60935485981,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 64335690714,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 67734205970,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 71127238569,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 74522726208,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 77918913552,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 81251814268,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 84687545069,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 88060691598,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 91456837458,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 94861888741,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 98261049627,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 101676689220,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 105086239782,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 108466171835,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 111880461296,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 115288975773,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 118708609155,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 122082607896,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 125497298778,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 128928899651,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 132338073227,
+        "old": 0,
+        "new": 0
+      },
+      {
+        "step": 135784913154,
+        "old": 0,
+        "new": 0
+      }
+    ],
+    "g4b_nibble_cycles": 43,
+    "r219_old_wrong_predicate": false,
+    "r219_mem_predicate_on_80": true,
+    "entry_3f050_without_registration": true
+  }
+}
