@@ -1,0 +1,10 @@
+# 进度日志单轮归档：Round 315
+
+> 原文自 [`docs/progress-log.md`](../progress-log.md) 滑窗逐字迁出（2027-01-02 Round 327 滑窗整理），仅将相对链接前缀由 `../` 改为 `../../` 以适配 `docs/archive/`。
+
+## Round 315（2027-01-02，P1 §一.1 UART1 外部帧供给率与 Task 1 门控不变量边界纯只读取证；7 PASS）
+- **选点**：承接 R314 留问“early/deep 双模是否由外部帧周期/供给率阈值决定”，核对发现相同 5 ms 配置在不同运行可分别出现 deep 与 early，遂将本轮定位为纯只读量化：不新增 C/H 与环境变量，不注入任何 RAM/flag/槽/IRQ/帧；默认路径逐字节未动，P1 §一.1 仍 `[OPEN]`。
+- **探针（7 PASS / 0 FAIL）**：`probe_r315_uart1_supply_rate_gate_boundary.py`——P1 纯函数脚本守恒（0.5/2/5 ms × 12 s：帧数 24000/6000/2400、总字节 336000/84000/33600、每帧 14B 加和 mod256=0 且全 bit3=1、速率 28000>7000>2800 B/s、0.5 ms 为 5 ms 10 倍）；P1b all8 观测包络分类器（early≤1200/deep≥3800/gap unknown，历史 12 early + 14 deep + 4 gap 全中，1200/1201/3800 反事实 early/unknown/deep）；S1 R314 契约 env/4 分支/4 调用、R262 守卫+兼容 env 与 `0x8155A/0x8155E/0x81560/0x81566/0x8156C`、`0x81366/0x81368`、`0x81C7C int #0x40` 锚点全中。
+- **真实双机桥（D1–D3、CF PASS）**：D1 契约 env=1 + 0.5 ms all8 ×2 统一门控不变量 2/2，模式 `[deep,deep]`，`rx80=[4671,4519]`、三 PC（`0x8155A/0x8156C/0x81C7C`）各 1、检查位 bit3=1；D2 同配置 all0 合法帧（校验和=0、全 bit3=0）×2 early 2/2，`rx80=[939,1048]`、仅 `0x8155A=1`、`0x8156C/0x81C7C=0`；D3 同配置改 5 ms all8 ×2 得模式 `[deep,early]`（r0 `rx80=3974` 三 PC 各 1，r1 `rx80=501` 仅 `0x8155A=1`），直接证伪固定周期阈值；CF all8→all0 仅载荷 bit3 翻转即 `0x8156C 1→0`、检查位 `1→0`，并交叉核对 R314 已提交 deep artifact（`rx80=4413` 三 PC 各 1）一致。
+- **结论与边界**：统一门控不变量闭合——`0x8155A` 检查 `[0x3F7B5]` bit3 严格等价于 `0x8156C` 与 `0x81C7C` 是否执行；双模是外部 socket 脚本按宿主 wall-clock 节拍（最小 0.5 ms）与 QEMU 调度/虚拟进度竞态，不是固件/模型确定性分支；all0 可推进到 `phase=spi` 但 bit3=0 必停在 early。纯只读深化取证，不宣称自然外设事件源或 A↔B 自然打通，P1 §一.1 仍 `[OPEN]`。见 [`r315_uart1_supply_rate_gate_boundary.md`](../../results/analysis/r315_uart1_supply_rate_gate_boundary.md)。
+- **验证与整理**：本轮无 C/H 改动，`wsl_build.sh`（`-Werror`）复跑通过；`--spi-selftest` 30/30、`--spi-duplex` 默认 PASS、`probe_acpu_uarts.py` 7/7、R313 探针复跑 7/7；`audit_assertions.py` 482 文件 0 FAIL/76 WARN、`audit_boundaries.py` `source_sites=2687/env_total=696/device_vars=322/undocumented_device=32`、`audit_docs.py` 0 断链；文档保持 R304–R315 滑窗，R303 进展、R311 KNOWN 段与速查行原文归档；缓存清理见汇报。

@@ -1,0 +1,559 @@
+{
+  "round": 327,
+  "scope": "FRT_BE vec 0x3E two callback slots [0x3F0E0]/[0x3F0E4] separation and R208 slot misattribution correction; clean path slot installed but vec 0x3E ISR never enters (read-only)",
+  "ldi20_refs": {
+    "0x3f0e0": [
+      "0x812a6",
+      "0xaf45e",
+      "0xaf498",
+      "0xe1b9e"
+    ],
+    "0x3f0e4": [
+      "0x812aa",
+      "0xa7f7e",
+      "0xa80ec",
+      "0xa8138",
+      "0xa8184",
+      "0xa8f76",
+      "0xa931c",
+      "0xa9396",
+      "0xa93c4",
+      "0xa9578",
+      "0xa9602",
+      "0xa9626",
+      "0xf37c6",
+      "0xf87d2",
+      "0xfb7c6"
+    ],
+    "0xa92e8": [
+      "0xa7f7a"
+    ],
+    "0xae08a": [
+      "0xadea4",
+      "0xae0f6",
+      "0xaeb5c",
+      "0xaec38",
+      "0xaece0",
+      "0xaedb2"
+    ]
+  },
+  "s1_ldi20_refs": {
+    "ok": true
+  },
+  "s2_two_slot_dispatch": {
+    "ok": true
+  },
+  "s3_install_and_clear": {
+    "ok": true
+  },
+  "s4_install_and_direct_calls": {
+    "ok": true
+  },
+  "s5_dispatch_model": {
+    "ok": true
+  },
+  "dynamic": {
+    "D1_clean_slot0": {
+      "label": "D1_clean_slot0",
+      "mode": "clean",
+      "watch_addr": "0x3F0E0",
+      "runtime_s": 45.0,
+      "phase": "spi",
+      "error": null,
+      "b_count": 349,
+      "pc_counts": {
+        "0x8129c": 0,
+        "0x812b6": 0,
+        "0x812be": 0
+      },
+      "first": {},
+      "slot": {
+        "n_word_events": 23,
+        "n_new_ae08a": 22,
+        "n_new_zero": 1,
+        "n_new_a92e8": 0,
+        "writer_pcs": [
+          "0x80518",
+          "0xaf462"
+        ],
+        "first_words": [
+          {
+            "step": 7505,
+            "word": "0x00000000",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "00",
+              "2": "00",
+              "3": "00"
+            },
+            "writers": [
+              "0x80518"
+            ]
+          },
+          {
+            "step": 4251240863,
+            "word": "0x000AE08A",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "0a",
+              "2": "e0",
+              "3": "8a"
+            },
+            "writers": [
+              "0xaf462"
+            ]
+          },
+          {
+            "step": 4354590185,
+            "word": "0x000AE08A",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "0a",
+              "2": "e0",
+              "3": "8a"
+            },
+            "writers": [
+              "0xaf462"
+            ]
+          },
+          {
+            "step": 4459551433,
+            "word": "0x000AE08A",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "0a",
+              "2": "e0",
+              "3": "8a"
+            },
+            "writers": [
+              "0xaf462"
+            ]
+          },
+          {
+            "step": 4563678801,
+            "word": "0x000AE08A",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "0a",
+              "2": "e0",
+              "3": "8a"
+            },
+            "writers": [
+              "0xaf462"
+            ]
+          },
+          {
+            "step": 4668952001,
+            "word": "0x000AE08A",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "0a",
+              "2": "e0",
+              "3": "8a"
+            },
+            "writers": [
+              "0xaf462"
+            ]
+          },
+          {
+            "step": 4768454100,
+            "word": "0x000AE08A",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "0a",
+              "2": "e0",
+              "3": "8a"
+            },
+            "writers": [
+              "0xaf462"
+            ]
+          },
+          {
+            "step": 4863008869,
+            "word": "0x000AE08A",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "0a",
+              "2": "e0",
+              "3": "8a"
+            },
+            "writers": [
+              "0xaf462"
+            ]
+          }
+        ]
+      }
+    },
+    "D2_g4b_slot0": {
+      "label": "D2_g4b_slot0",
+      "mode": "g4b",
+      "watch_addr": "0x3F0E0",
+      "runtime_s": 45.0,
+      "phase": "spi",
+      "error": null,
+      "b_count": 526,
+      "pc_counts": {
+        "0x8129c": 2588,
+        "0x812b6": 2588,
+        "0x812be": 2588
+      },
+      "first": {
+        "0x8129c": {
+          "steps": 4235717522,
+          "regs": {
+            "r0": "0x000000b1",
+            "r1": "0x00000020",
+            "r2": "0x00000004",
+            "r3": "0xffffffc7",
+            "r4": "0x00000004",
+            "r5": "0x00002000",
+            "r6": "0x00044c90",
+            "r7": "0x00000002",
+            "r8": "0x00044c90",
+            "r9": "0x00046b80",
+            "r10": "0x0003faed",
+            "r11": "0x00000000",
+            "r12": "0x00000000",
+            "r13": "0x00000002",
+            "r14": "0x00046b80",
+            "r15": "0x00046144"
+          }
+        },
+        "0x812b6": {
+          "steps": 4235717524,
+          "regs": {
+            "r0": "0x000000b1",
+            "r1": "0x00000020",
+            "r2": "0x00000004",
+            "r3": "0xffffffc7",
+            "r4": "0x0003f0e0",
+            "r5": "0x00002000",
+            "r6": "0x00044c90",
+            "r7": "0x00000002",
+            "r8": "0x0003f0e4",
+            "r9": "0x00046b80",
+            "r10": "0x0003faed",
+            "r11": "0x00000000",
+            "r12": "0x00000000",
+            "r13": "0x00000002",
+            "r14": "0x00046b80",
+            "r15": "0x0004612c"
+          }
+        },
+        "0x812be": {
+          "steps": 4235717526,
+          "regs": {
+            "r0": "0x000000b1",
+            "r1": "0x00000020",
+            "r2": "0x00000004",
+            "r3": "0xffffffc7",
+            "r4": "0x0003f0e0",
+            "r5": "0x00002000",
+            "r6": "0x00044c90",
+            "r7": "0x00000002",
+            "r8": "0x0003f0e4",
+            "r9": "0x00046b80",
+            "r10": "0x0003faed",
+            "r11": "0x00000000",
+            "r12": "0x00000000",
+            "r13": "0x00000002",
+            "r14": "0x00046b80",
+            "r15": "0x0004612c"
+          }
+        }
+      },
+      "slot": {
+        "n_word_events": 5177,
+        "n_new_ae08a": 2588,
+        "n_new_zero": 2589,
+        "n_new_a92e8": 0,
+        "writer_pcs": [
+          "0x80518",
+          "0xaf462",
+          "0xaf49c"
+        ],
+        "first_words": [
+          {
+            "step": 7505,
+            "word": "0x00000000",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "00",
+              "2": "00",
+              "3": "00"
+            },
+            "writers": [
+              "0x80518"
+            ]
+          },
+          {
+            "step": 4235717320,
+            "word": "0x000AE08A",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "0a",
+              "2": "e0",
+              "3": "8a"
+            },
+            "writers": [
+              "0xaf462"
+            ]
+          },
+          {
+            "step": 4235717550,
+            "word": "0x00000000",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "00",
+              "2": "00",
+              "3": "00"
+            },
+            "writers": [
+              "0xaf49c"
+            ]
+          },
+          {
+            "step": 4235719229,
+            "word": "0x000AE08A",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "0a",
+              "2": "e0",
+              "3": "8a"
+            },
+            "writers": [
+              "0xaf462"
+            ]
+          },
+          {
+            "step": 4235719287,
+            "word": "0x00000000",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "00",
+              "2": "00",
+              "3": "00"
+            },
+            "writers": [
+              "0xaf49c"
+            ]
+          },
+          {
+            "step": 4235720436,
+            "word": "0x000AE08A",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "0a",
+              "2": "e0",
+              "3": "8a"
+            },
+            "writers": [
+              "0xaf462"
+            ]
+          },
+          {
+            "step": 4235720494,
+            "word": "0x00000000",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "00",
+              "2": "00",
+              "3": "00"
+            },
+            "writers": [
+              "0xaf49c"
+            ]
+          },
+          {
+            "step": 4235721855,
+            "word": "0x000AE08A",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "0a",
+              "2": "e0",
+              "3": "8a"
+            },
+            "writers": [
+              "0xaf462"
+            ]
+          }
+        ]
+      }
+    },
+    "D3_g4b_slot4": {
+      "label": "D3_g4b_slot4",
+      "mode": "g4b",
+      "watch_addr": "0x3F0E4",
+      "runtime_s": 45.0,
+      "phase": "spi",
+      "error": null,
+      "b_count": 526,
+      "pc_counts": {
+        "0x8129c": 2762,
+        "0x812be": 2762,
+        "0x812f0": 0
+      },
+      "first": {
+        "0x8129c": {
+          "steps": 4232491113,
+          "regs": {
+            "r0": "0x000000b1",
+            "r1": "0x00000020",
+            "r2": "0x00000004",
+            "r3": "0xffffffc7",
+            "r4": "0x00000004",
+            "r5": "0x00002000",
+            "r6": "0x00044c90",
+            "r7": "0x00000002",
+            "r8": "0x00044c90",
+            "r9": "0x00046b80",
+            "r10": "0x0003faed",
+            "r11": "0x00000000",
+            "r12": "0x00000000",
+            "r13": "0x00000002",
+            "r14": "0x00046b80",
+            "r15": "0x00046144"
+          }
+        },
+        "0x812be": {
+          "steps": 4232491117,
+          "regs": {
+            "r0": "0x000000b1",
+            "r1": "0x00000020",
+            "r2": "0x00000004",
+            "r3": "0xffffffc7",
+            "r4": "0x0003f0e0",
+            "r5": "0x00002000",
+            "r6": "0x00044c90",
+            "r7": "0x00000002",
+            "r8": "0x0003f0e4",
+            "r9": "0x00046b80",
+            "r10": "0x0003faed",
+            "r11": "0x00000000",
+            "r12": "0x00000000",
+            "r13": "0x00000002",
+            "r14": "0x00046b80",
+            "r15": "0x0004612c"
+          }
+        }
+      },
+      "slot": {
+        "n_word_events": 2,
+        "n_new_ae08a": 0,
+        "n_new_zero": 1,
+        "n_new_a92e8": 1,
+        "writer_pcs": [
+          "0x80518",
+          "0xa7f82"
+        ],
+        "first_words": [
+          {
+            "step": 7509,
+            "word": "0x00000000",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "00",
+              "2": "00",
+              "3": "00"
+            },
+            "writers": [
+              "0x80518"
+            ]
+          },
+          {
+            "step": 216840449,
+            "word": "0x000A92E8",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "0a",
+              "2": "92",
+              "3": "e8"
+            },
+            "writers": [
+              "0xa7f82"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "静态 S1：全 ROM ldi:20 扫描 0xAE08A 恰 6 处引用（0xADEA4/0xAE0F6/0xAEB5C/0xAEC38/0xAECE0/0xAEDB2）；0x3F0E0 恰 4 处（派发 0x812A6、安装 0xAF45E、清槽 0xAF498、通用写 0xE1B9E）；0xA92E8 只有开机 0xA7F7A 一处；0x3F0E4 同时被派发 0x812AA 与开机 0xA7F7E 引用",
+      "ok": true,
+      "detail": "{'refs': {'0x3f0e0': ['0x812a6', '0xaf45e', '0xaf498', '0xe1b9e'], '0x3f0e4': ['0x812aa', '0xa7f7e', '0xa80ec', '0xa8138', '0xa8184', '0xa8f76', '0xa931c', '0xa9396', '0xa93c4', '0xa9578', '0xa9602', '0xa9626', '0xf37c6', '0xf87d2', '0xfb7c6'], '0xa92e8': ['0xa7f7a'], '0xae08a': ['0xadea4', '0xae0f6', '0xaeb5c', '0xaec38', '0xaece0', '0xaedb2']}}"
+    },
+    {
+      "name": "静态 S2：vec 0x3E ISR 0x8129C 分两段：第一段 r4=0x3F0E0、0x812C4 ld r4,r0 -> 0x812CC call r0；第二段 r8=0x3F0E4、0x812E8 ld r8,r0 -> 0x812F0 call r0；R208 把第一段 0x812CC 写成读取 [0x3F0E4] 是两个槽混读",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态 S3：0xAF436 路径 0xAF462 写 [0x3F0E0]=r4、0xAF49C 清 0，另有通用写 0xE1BA2；开机 0xA7F7A/0xA7F7E/0xA7F82 只把 0x0A92E8 写入 [0x3F0E4]；两槽各自安装、无静态交叉写",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态 S4：0xAE08A 两条安装路径（0xADEAC call:d 0xAF436、0xAEB66/0xAEB6A 以 r5=[0x44CEA] 调 0xAF436）；三条直接调用（0xAEC3C、0xAECE4 为 call；0xAEDB6 为 call:d，延迟槽 0xAEDB8 stb r9,r0）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "纯函数/反事实 S5：frtbe dispatch 模型区分 B1 bit6 缺、bit4 缺、双门通过且槽空走 fallback、槽非空 call 目标；六组输入五种输出，随门控位与槽值变化而非恒真",
+      "ok": true,
+      "detail": "{'outputs': ['skip_bit6', 'skip_bit4', 'skip_bit6', 'fallback', 'call:0xAE08A', 'call:0xA92E8']}"
+    },
+    {
+      "name": "动态 D1（纯净路径 45 s，watch [0x3F0E0] len4）：vec 0x3E ISR 入口 0x8129C=0、门控/调用 PC 0x812B6/0x812BE=0；但槽已由 0xAF462 以完整 4 字节反复写入 0x000AE08A（另有开机 0x80518 清零），无 0xAF49C 清槽；矛盾定位到中断事件未到而非槽未装",
+      "ok": true,
+      "detail": "{'phase': 'spi', 'error': None, 'b_count': 349, 'pc_counts': {'0x8129c': 0, '0x812b6': 0, '0x812be': 0}, 'slot': {'n_word_events': 23, 'n_new_ae08a': 22, 'n_new_zero': 1, 'n_new_a92e8': 0, 'writer_pcs': ['0x80518', '0xaf462'], 'first_words': [{'step': 7505, 'word': '0x00000000', 'complete4': True, 'bytes': {'0': '00', '1': '00', '2': '00', '3': '00'}, 'writers': ['0x80518']}, {'step': 4251240863, 'word': '0x000AE08A', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': 'e0', '3': '8a'}, 'writers': ['0xaf462']}, {'step': 4354590185, 'word': '0x000AE08A', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': 'e0', '3': '8a'}, 'writers': ['0xaf462']}, {'step': 4459551433, 'word': '0x000AE08A', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': 'e0', '3': '8a'}, 'writers': ['0xaf462']}, {'step': 4563678801, 'word': '0x000AE08A', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': 'e0', '3': '8a'}, 'writers': ['0xaf462']}, {'step': 4668952001, 'word': '0x000AE08A', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': 'e0', '3': '8a'}, 'writers': ['0xaf462']}, {'step': 4768454100, 'word': '0x000AE08A', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': 'e0', '3': '8a'}, 'writers': ['0xaf462']}, {'step': 4863008869, 'word': '0x000AE08A', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': 'e0', '3': '8a'}, 'writers': ['0xaf462']}]}}"
+    },
+    {
+      "name": "动态 D2（g4b 45 s，watch [0x3F0E0] len4）：0x8129C>=1、0x812B6>=1、0x812BE>=1，第一段双门通过；槽由 0xAF462 写 0x000AE08A 且由 0xAF49C 清 0，均为完整 4 字节事件",
+      "ok": true,
+      "detail": "{'phase': 'spi', 'error': None, 'b_count': 526, 'pc_counts': {'0x8129c': 2588, '0x812b6': 2588, '0x812be': 2588}, 'slot': {'n_word_events': 5177, 'n_new_ae08a': 2588, 'n_new_zero': 2589, 'n_new_a92e8': 0, 'writer_pcs': ['0x80518', '0xaf462', '0xaf49c'], 'first_words': [{'step': 7505, 'word': '0x00000000', 'complete4': True, 'bytes': {'0': '00', '1': '00', '2': '00', '3': '00'}, 'writers': ['0x80518']}, {'step': 4235717320, 'word': '0x000AE08A', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': 'e0', '3': '8a'}, 'writers': ['0xaf462']}, {'step': 4235717550, 'word': '0x00000000', 'complete4': True, 'bytes': {'0': '00', '1': '00', '2': '00', '3': '00'}, 'writers': ['0xaf49c']}, {'step': 4235719229, 'word': '0x000AE08A', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': 'e0', '3': '8a'}, 'writers': ['0xaf462']}, {'step': 4235719287, 'word': '0x00000000', 'complete4': True, 'bytes': {'0': '00', '1': '00', '2': '00', '3': '00'}, 'writers': ['0xaf49c']}, {'step': 4235720436, 'word': '0x000AE08A', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': 'e0', '3': '8a'}, 'writers': ['0xaf462']}, {'step': 4235720494, 'word': '0x00000000', 'complete4': True, 'bytes': {'0': '00', '1': '00', '2': '00', '3': '00'}, 'writers': ['0xaf49c']}, {'step': 4235721855, 'word': '0x000AE08A', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': 'e0', '3': '8a'}, 'writers': ['0xaf462']}]}}"
+    },
+    {
+      "name": "动态 D3（g4b 45 s，watch [0x3F0E4] len4）：第二段调用 PC 0x812F0=0；[0x3F0E4] 仅开机 0x80518 清零与 0xA7F82 写完整 0x000A92E8，全程无 0xAE08A 写；证明 R208 所称“g4b 改写 [0x3F0E4]=0xAE08A”不成立，g4b 只驱动第一段 [0x3F0E0]",
+      "ok": true,
+      "detail": "{'phase': 'spi', 'error': None, 'b_count': 526, 'pc_counts': {'0x8129c': 2762, '0x812be': 2762, '0x812f0': 0}, 'slot': {'n_word_events': 2, 'n_new_ae08a': 0, 'n_new_zero': 1, 'n_new_a92e8': 1, 'writer_pcs': ['0x80518', '0xa7f82'], 'first_words': [{'step': 7509, 'word': '0x00000000', 'complete4': True, 'bytes': {'0': '00', '1': '00', '2': '00', '3': '00'}, 'writers': ['0x80518']}, {'step': 216840449, 'word': '0x000A92E8', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': '92', '3': 'e8'}, 'writers': ['0xa7f82']}]}}"
+    }
+  ],
+  "info": [
+    {
+      "key": "D1_clean_slot0",
+      "detail": "{'phase': 'spi', 'error': None, 'b_count': 349, 'pc_counts': {'0x8129c': 0, '0x812b6': 0, '0x812be': 0}, 'slot': {'n_word_events': 23, 'n_new_ae08a': 22, 'n_new_zero': 1, 'n_new_a92e8': 0, 'writer_pcs': ['0x80518', '0xaf462'], 'first_words': [{'step': 7505, 'word': '0x00000000', 'complete4': True, 'bytes': {'0': '00', '1': '00', '2': '00', '3': '00'}, 'writers': ['0x80518']}, {'step': 4251240863, 'word': '0x000AE08A', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': 'e0', '3': '8a'}, 'writers': ['0xaf462']}, {'step': 4354590185, 'word': '0x000AE08A', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': 'e0', '3': '8a'}, 'writers': ['0xaf462']}, {'step': 4459551433, 'word': '0x000AE08A', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': 'e0', '3': '8a'}, 'writers': ['0xaf462']}, {'step': 4563678801, 'word': '0x000AE08A', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': 'e0', '3': '8a'}, 'writers': ['0xaf462']}, {'step': 4668952001, 'word': '0x000AE08A', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': 'e0', '3': '8a'}, 'writers': ['0xaf462']}, {'step': 4768454100, 'word': '0x000AE08A', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': 'e0', '3': '8a'}, 'writers': ['0xaf462']}, {'step': 4863008869, 'word': '0x000AE08A', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': 'e0', '3': '8a'}, 'writers': ['0xaf462']}]}}"
+    },
+    {
+      "key": "D2_g4b_slot0",
+      "detail": "{'phase': 'spi', 'error': None, 'b_count': 526, 'pc_counts': {'0x8129c': 2588, '0x812b6': 2588, '0x812be': 2588}, 'slot': {'n_word_events': 5177, 'n_new_ae08a': 2588, 'n_new_zero': 2589, 'n_new_a92e8': 0, 'writer_pcs': ['0x80518', '0xaf462', '0xaf49c'], 'first_words': [{'step': 7505, 'word': '0x00000000', 'complete4': True, 'bytes': {'0': '00', '1': '00', '2': '00', '3': '00'}, 'writers': ['0x80518']}, {'step': 4235717320, 'word': '0x000AE08A', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': 'e0', '3': '8a'}, 'writers': ['0xaf462']}, {'step': 4235717550, 'word': '0x00000000', 'complete4': True, 'bytes': {'0': '00', '1': '00', '2': '00', '3': '00'}, 'writers': ['0xaf49c']}, {'step': 4235719229, 'word': '0x000AE08A', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': 'e0', '3': '8a'}, 'writers': ['0xaf462']}, {'step': 4235719287, 'word': '0x00000000', 'complete4': True, 'bytes': {'0': '00', '1': '00', '2': '00', '3': '00'}, 'writers': ['0xaf49c']}, {'step': 4235720436, 'word': '0x000AE08A', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': 'e0', '3': '8a'}, 'writers': ['0xaf462']}, {'step': 4235720494, 'word': '0x00000000', 'complete4': True, 'bytes': {'0': '00', '1': '00', '2': '00', '3': '00'}, 'writers': ['0xaf49c']}, {'step': 4235721855, 'word': '0x000AE08A', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': 'e0', '3': '8a'}, 'writers': ['0xaf462']}]}}"
+    },
+    {
+      "key": "D3_g4b_slot4",
+      "detail": "{'phase': 'spi', 'error': None, 'b_count': 526, 'pc_counts': {'0x8129c': 2762, '0x812be': 2762, '0x812f0': 0}, 'slot': {'n_word_events': 2, 'n_new_ae08a': 0, 'n_new_zero': 1, 'n_new_a92e8': 1, 'writer_pcs': ['0x80518', '0xa7f82'], 'first_words': [{'step': 7509, 'word': '0x00000000', 'complete4': True, 'bytes': {'0': '00', '1': '00', '2': '00', '3': '00'}, 'writers': ['0x80518']}, {'step': 216840449, 'word': '0x000A92E8', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': '92', '3': 'e8'}, 'writers': ['0xa7f82']}]}}"
+    }
+  ],
+  "summary": {
+    "total": 8,
+    "passed": 8,
+    "failed": 0
+  }
+}
