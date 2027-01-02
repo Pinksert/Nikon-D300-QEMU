@@ -1,0 +1,778 @@
+{
+  "round": 328,
+  "scope": "FRT hardware pending [0xB1].bit6/bit7 and vec 0x3E dual-slot dispatch under existing default-off latch model; correction of R327 FRT-off control statement (read-only)",
+  "s1_c_latch_contract": {
+    "ok": true
+  },
+  "s2_isr_ack_and_slots": {
+    "ok": true
+  },
+  "s3_latch_pending_model": {
+    "ok": true
+  },
+  "s4_vec3e_dispatch_model": {
+    "ok": true
+  },
+  "s5_r327_config_omission": {
+    "ok": true
+  },
+  "dynamic": {
+    "D0_off": {
+      "label": "D0_off",
+      "runtime_s": 40.0,
+      "phase": "spi",
+      "error": null,
+      "b_count": 395,
+      "latch_banner": 0,
+      "latch_vec_n": 0,
+      "legacy_frtbe_vec_n": 0,
+      "pc_counts": {
+        "0x8129c": 0,
+        "0x812cc": 0,
+        "0xa7fc8": 0
+      },
+      "first": {
+        "0x8129c": null,
+        "0x812cc": null,
+        "0xa7fc8": null
+      },
+      "r0_values": {
+        "0x8129c": [],
+        "0x812cc": [],
+        "0xa7fc8": []
+      },
+      "b1_n": 59,
+      "b1_old": [
+        "0x0",
+        "0x20",
+        "0x22",
+        "0x32",
+        "0x33"
+      ],
+      "b1_new": [
+        "0x20",
+        "0x22",
+        "0x32",
+        "0x33"
+      ],
+      "b1_pcs": [
+        "0xa7fa8",
+        "0xa7fac",
+        "0xaf46e",
+        "0xaf470",
+        "0xaf472"
+      ],
+      "watch": null
+    },
+    "D1_legacy": {
+      "label": "D1_legacy",
+      "runtime_s": 40.0,
+      "phase": "spi",
+      "error": null,
+      "b_count": 331,
+      "latch_banner": 0,
+      "latch_vec_n": 0,
+      "legacy_frtbe_vec_n": 1,
+      "pc_counts": {
+        "0x8129c": 1,
+        "0x812cc": 0,
+        "0x812f0": 0
+      },
+      "first": {
+        "0x8129c": {
+          "r0": "0x0",
+          "r4": "0x0",
+          "r5": "0x0",
+          "r6": "0x0",
+          "r7": "0x0",
+          "r8": "0x0",
+          "r9": "0x0",
+          "r12": "0x0"
+        },
+        "0x812cc": null,
+        "0x812f0": null
+      },
+      "r0_values": {
+        "0x8129c": [
+          "0x0"
+        ],
+        "0x812cc": [],
+        "0x812f0": []
+      },
+      "b1_n": 59,
+      "b1_old": [
+        "0x0",
+        "0x20",
+        "0x22",
+        "0x32",
+        "0x33"
+      ],
+      "b1_new": [
+        "0x20",
+        "0x22",
+        "0x32",
+        "0x33"
+      ],
+      "b1_pcs": [
+        "0xa7fa8",
+        "0xa7fac",
+        "0xaf46e",
+        "0xaf470",
+        "0xaf472"
+      ],
+      "watch": null
+    },
+    "D2_latch_dispatch": {
+      "label": "D2_latch_dispatch",
+      "runtime_s": 40.0,
+      "phase": "spi",
+      "error": null,
+      "b_count": 442,
+      "latch_banner": 1,
+      "latch_vec_n": 5,
+      "legacy_frtbe_vec_n": 0,
+      "pc_counts": {
+        "0x8129c": 5,
+        "0x812cc": 2,
+        "0x812f0": 3
+      },
+      "first": {
+        "0x8129c": {
+          "r0": "0x0",
+          "r4": "0x0",
+          "r5": "0x0",
+          "r6": "0x0",
+          "r7": "0x0",
+          "r8": "0x0",
+          "r9": "0x0",
+          "r12": "0x0"
+        },
+        "0x812cc": {
+          "r0": "0xae08a",
+          "r4": "0x3f0e0",
+          "r5": "0x4",
+          "r6": "0x7ae",
+          "r7": "0x0",
+          "r8": "0x3f0e4",
+          "r9": "0x534",
+          "r12": "0x538"
+        },
+        "0x812f0": {
+          "r0": "0xa92e8",
+          "r4": "0x3f0e0",
+          "r5": "0x0",
+          "r6": "0x0",
+          "r7": "0x0",
+          "r8": "0x3f0e4",
+          "r9": "0x0",
+          "r12": "0x0"
+        }
+      },
+      "r0_values": {
+        "0x8129c": [
+          "0x0",
+          "0x46d7e"
+        ],
+        "0x812cc": [
+          "0xae08a"
+        ],
+        "0x812f0": [
+          "0xa92e8",
+          "0xa95f2",
+          "0xa9616"
+        ]
+      },
+      "b1_n": 39,
+      "b1_old": [
+        "0x0",
+        "0x10",
+        "0x11",
+        "0x2",
+        "0x20",
+        "0x22",
+        "0x51",
+        "0xa2"
+      ],
+      "b1_new": [
+        "0x0",
+        "0x10",
+        "0x11",
+        "0x2",
+        "0x20",
+        "0x22"
+      ],
+      "b1_pcs": [
+        "0x812c2",
+        "0x812e6",
+        "0xa7fa8",
+        "0xa7fac",
+        "0xa8290",
+        "0xa8296",
+        "0xa829a",
+        "0xa8f64",
+        "0xa8f6a",
+        "0xa8f70",
+        "0xa8fa8",
+        "0xa8fac",
+        "0xa930c",
+        "0xa9312",
+        "0xa9330",
+        "0xa9336",
+        "0xa93d4",
+        "0xa93da",
+        "0xa948a",
+        "0xa948e",
+        "0xa95fa",
+        "0xa95fe",
+        "0xa961e",
+        "0xa9622",
+        "0xaf46e",
+        "0xaf470",
+        "0xaf472",
+        "0xaf490",
+        "0xaf492",
+        "0xaf494"
+      ],
+      "watch": null
+    },
+    "D3_latch_gate_ack": {
+      "label": "D3_latch_gate_ack",
+      "runtime_s": 40.0,
+      "phase": "spi",
+      "error": null,
+      "b_count": 442,
+      "latch_banner": 1,
+      "latch_vec_n": 5,
+      "legacy_frtbe_vec_n": 0,
+      "pc_counts": {
+        "0x812b2": 5,
+        "0x812c2": 2,
+        "0x812e6": 3
+      },
+      "first": {
+        "0x812b2": {
+          "r0": "0xb1",
+          "r4": "0x3f0e0",
+          "r5": "0x0",
+          "r6": "0x0",
+          "r7": "0x0",
+          "r8": "0x3f0e4",
+          "r9": "0x0",
+          "r12": "0x0"
+        },
+        "0x812c2": {
+          "r0": "0xb1",
+          "r4": "0x3f0e0",
+          "r5": "0x4",
+          "r6": "0x7ab",
+          "r7": "0x0",
+          "r8": "0x3f0e4",
+          "r9": "0x534",
+          "r12": "0x538"
+        },
+        "0x812e6": {
+          "r0": "0xb1",
+          "r4": "0x3f0e0",
+          "r5": "0x0",
+          "r6": "0x0",
+          "r7": "0x0",
+          "r8": "0x3f0e4",
+          "r9": "0x0",
+          "r12": "0x0"
+        }
+      },
+      "r0_values": {
+        "0x812b2": [
+          "0xb1"
+        ],
+        "0x812c2": [
+          "0xb1"
+        ],
+        "0x812e6": [
+          "0xb1"
+        ]
+      },
+      "b1_n": 39,
+      "b1_old": [
+        "0x0",
+        "0x10",
+        "0x11",
+        "0x2",
+        "0x20",
+        "0x22",
+        "0x51",
+        "0xa2"
+      ],
+      "b1_new": [
+        "0x0",
+        "0x10",
+        "0x11",
+        "0x2",
+        "0x20",
+        "0x22"
+      ],
+      "b1_pcs": [
+        "0x812c2",
+        "0x812e6",
+        "0xa7fa8",
+        "0xa7fac",
+        "0xa8290",
+        "0xa8296",
+        "0xa829a",
+        "0xa8f64",
+        "0xa8f6a",
+        "0xa8f70",
+        "0xa8fa8",
+        "0xa8fac",
+        "0xa930c",
+        "0xa9312",
+        "0xa9330",
+        "0xa9336",
+        "0xa93d4",
+        "0xa93da",
+        "0xa948a",
+        "0xa948e",
+        "0xa95fa",
+        "0xa95fe",
+        "0xa961e",
+        "0xa9622",
+        "0xaf46e",
+        "0xaf470",
+        "0xaf472",
+        "0xaf490",
+        "0xaf492",
+        "0xaf494"
+      ],
+      "watch": null
+    },
+    "D4_latch_slot0": {
+      "label": "D4_latch_slot0",
+      "runtime_s": 40.0,
+      "phase": "spi",
+      "error": null,
+      "b_count": 508,
+      "latch_banner": 1,
+      "latch_vec_n": 5,
+      "legacy_frtbe_vec_n": 0,
+      "pc_counts": {
+        "0x812cc": 2,
+        "0xaf462": 2,
+        "0xaf49c": 2
+      },
+      "first": {
+        "0x812cc": {
+          "r0": "0xae08a",
+          "r4": "0x3f0e0",
+          "r5": "0x4",
+          "r6": "0x7b3",
+          "r7": "0x0",
+          "r8": "0x3f0e4",
+          "r9": "0x534",
+          "r12": "0x538"
+        },
+        "0xaf462": {
+          "r0": "0x3f407",
+          "r4": "0xae08a",
+          "r5": "0x2",
+          "r6": "0x44c90",
+          "r7": "0x2",
+          "r8": "0x44c90",
+          "r9": "0x0",
+          "r12": "0x3f0e0"
+        },
+        "0xaf49c": {
+          "r0": "0x0",
+          "r4": "0x0",
+          "r5": "0x44c92",
+          "r6": "0x7b3",
+          "r7": "0x0",
+          "r8": "0x44c90",
+          "r9": "0x3f050",
+          "r12": "0x3f0e0"
+        }
+      },
+      "r0_values": {
+        "0x812cc": [
+          "0xae08a"
+        ],
+        "0xaf462": [
+          "0x3f407"
+        ],
+        "0xaf49c": [
+          "0x0"
+        ]
+      },
+      "b1_n": 0,
+      "b1_old": [],
+      "b1_new": [],
+      "b1_pcs": [],
+      "watch": {
+        "n_word_events": 5,
+        "n_new_ae08a": 2,
+        "n_new_zero": 3,
+        "n_new_a92e8": 0,
+        "n_new_a9616": 0,
+        "writer_pcs": [
+          "0x80518",
+          "0xaf462",
+          "0xaf49c"
+        ],
+        "first_words": [
+          {
+            "step": 7505,
+            "word": "0x00000000",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "00",
+              "2": "00",
+              "3": "00"
+            },
+            "writers": [
+              "0x80518"
+            ]
+          },
+          {
+            "step": 4274486132,
+            "word": "0x000AE08A",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "0a",
+              "2": "e0",
+              "3": "8a"
+            },
+            "writers": [
+              "0xaf462"
+            ]
+          },
+          {
+            "step": 4274590201,
+            "word": "0x00000000",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "00",
+              "2": "00",
+              "3": "00"
+            },
+            "writers": [
+              "0xaf49c"
+            ]
+          },
+          {
+            "step": 4274600462,
+            "word": "0x000AE08A",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "0a",
+              "2": "e0",
+              "3": "8a"
+            },
+            "writers": [
+              "0xaf462"
+            ]
+          },
+          {
+            "step": 48173254489,
+            "word": "0x00000000",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "00",
+              "2": "00",
+              "3": "00"
+            },
+            "writers": [
+              "0xaf49c"
+            ]
+          }
+        ]
+      }
+    },
+    "D5_latch_slot4": {
+      "label": "D5_latch_slot4",
+      "runtime_s": 40.0,
+      "phase": "spi",
+      "error": null,
+      "b_count": 508,
+      "latch_banner": 1,
+      "latch_vec_n": 5,
+      "legacy_frtbe_vec_n": 0,
+      "pc_counts": {
+        "0x812f0": 3,
+        "0xa92e8": 1,
+        "0xa9616": 1
+      },
+      "first": {
+        "0x812f0": {
+          "r0": "0xa92e8",
+          "r4": "0x3f0e0",
+          "r5": "0x0",
+          "r6": "0x0",
+          "r7": "0x0",
+          "r8": "0x3f0e4",
+          "r9": "0x0",
+          "r12": "0x0"
+        },
+        "0xa92e8": {
+          "r0": "0xa92e8",
+          "r4": "0x3f0e0",
+          "r5": "0x0",
+          "r6": "0x0",
+          "r7": "0x0",
+          "r8": "0x3f0e4",
+          "r9": "0x0",
+          "r12": "0x0"
+        },
+        "0xa9616": {
+          "r0": "0xa9616",
+          "r4": "0xb0",
+          "r5": "0x4",
+          "r6": "0x21f",
+          "r7": "0x0",
+          "r8": "0x3f0e4",
+          "r9": "0x534",
+          "r12": "0x538"
+        }
+      },
+      "r0_values": {
+        "0x812f0": [
+          "0xa92e8",
+          "0xa95f2",
+          "0xa9616"
+        ],
+        "0xa92e8": [
+          "0xa92e8"
+        ],
+        "0xa9616": [
+          "0xa9616"
+        ]
+      },
+      "b1_n": 0,
+      "b1_old": [],
+      "b1_new": [],
+      "b1_pcs": [],
+      "watch": {
+        "n_word_events": 8,
+        "n_new_ae08a": 0,
+        "n_new_zero": 4,
+        "n_new_a92e8": 1,
+        "n_new_a9616": 2,
+        "writer_pcs": [
+          "0x80518",
+          "0xa7f82",
+          "0xa8f7a",
+          "0xa9320",
+          "0xa93de",
+          "0xa947a",
+          "0xa9606",
+          "0xa962a"
+        ],
+        "first_words": [
+          {
+            "step": 7509,
+            "word": "0x00000000",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "00",
+              "2": "00",
+              "3": "00"
+            },
+            "writers": [
+              "0x80518"
+            ]
+          },
+          {
+            "step": 223997622,
+            "word": "0x000A92E8",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "0a",
+              "2": "92",
+              "3": "e8"
+            },
+            "writers": [
+              "0xa7f82"
+            ]
+          },
+          {
+            "step": 1446733237,
+            "word": "0x000A9616",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "0a",
+              "2": "96",
+              "3": "16"
+            },
+            "writers": [
+              "0xa9320"
+            ]
+          },
+          {
+            "step": 1446934745,
+            "word": "0x00000000",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "00",
+              "2": "00",
+              "3": "00"
+            },
+            "writers": [
+              "0xa93de"
+            ]
+          },
+          {
+            "step": 1446934918,
+            "word": "0x000A9616",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "0a",
+              "2": "96",
+              "3": "16"
+            },
+            "writers": [
+              "0xa947a"
+            ]
+          },
+          {
+            "step": 4204908938,
+            "word": "0x00000000",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "00",
+              "2": "00",
+              "3": "00"
+            },
+            "writers": [
+              "0xa962a"
+            ]
+          },
+          {
+            "step": 4204909272,
+            "word": "0x000A95F2",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "0a",
+              "2": "95",
+              "3": "f2"
+            },
+            "writers": [
+              "0xa8f7a"
+            ]
+          },
+          {
+            "step": 4241585633,
+            "word": "0x00000000",
+            "complete4": true,
+            "bytes": {
+              "0": "00",
+              "1": "00",
+              "2": "00",
+              "3": "00"
+            },
+            "writers": [
+              "0xa9606"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "静态 S1（C 模型契约）：默认关 `D300_A_FRT_BE_LATCH` 仅挂在 `D300_A_FRT_BE` 主开关下，注册 0xA8/0xB1 窗口；latch 模式 `ma=(b1&0x10)&&cnt==cmpA` 置 `b1|=0x40`、`mb=(b1&0x20)&&cnt==cmpB` 置 `b1|=0x80` 并请求 vec 0x3E；legacy 分支完全不写 `b1`，仅保留原单次裸 IRQ 行为",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "静态 S2（vec 0x3E ISR 应答/双槽）：Half A 先 `bandh #0xb` 清 bit6，再 `ld [0x3F0E0]`→`0x812CC call`；Half B 先 `bandh #0x7` 清 bit7，再 `ld [0x3F0E4]`→`0x812F0 call`；两半段各自消费自己的 pending 后派发",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "纯函数/反事实 S3：`latch_pending` 真值表——仅 B 使能置 bit7、仅 A 使能置 bit6、双使能同时匹配置 0xC0、无使能不置位、16 位精确相等不因低 13 位别名误匹配；五组输入输出随条件变化而非恒真",
+      "ok": true,
+      "detail": "{'c1': {'b1': 162, 'irq': True, 'ma': False, 'mb': True}, 'c2': {'b1': 81, 'irq': True, 'ma': True, 'mb': False}, 'c3': {'b1': 243, 'irq': True, 'ma': True, 'mb': True}, 'c4': {'b1': 1, 'irq': False, 'ma': False, 'mb': False}, 'c5': {'b1': 34, 'irq': False, 'ma': False, 'mb': False}}"
+    },
+    {
+      "name": "纯函数/反事实 S4：`vec3e_dispatch` 复算 ISR 双半段——0x50 只派 slot_e0 且清 bit6、0xA0 只派 slot_e4 且清 bit7、0xF0 两槽各一次且清成 0x30、有 pending 无使能（0x40/0xC0）不派发；输入改变输出与残余位随之变化",
+      "ok": true,
+      "detail": "{'d1': {'calls': [], 'b1_after': 0}, 'd2': {'calls': ['slot_e0'], 'b1_after': 16}, 'd3': {'calls': ['slot_e4'], 'b1_after': 32}, 'd4': {'calls': ['slot_e0', 'slot_e4'], 'b1_after': 48}, 'd5': {'calls': [], 'b1_after': 64}, 'd6': {'calls': [], 'b1_after': 192}}"
+    },
+    {
+      "name": "静态/反事实 S5（R327 对照配置审计）：R327 探针全文 0 次出现 `D300_A_FRT_BE`，其 A/B 基础 watch 字典也不含该键；因此 R327 D1 的 `0x8129C=0` 是 FRT 模型关闭对照，不能推出“vec 0x3E IRQ 事件不可达/外部门控”",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "动态 D0（FRT 关 40 s 对照）：无 latch/legacy vec 日志，`0x8129C/0x812CC/0xA7FC8` 全 0；`[0xB1]` 写入中被观测到的 old/new 值均不含 bit6(0x40)/bit7(0x80)，证明没有 FRT 模型就没有硬件 pending；复现 R327 D1 的 `0x8129C=0` 条件",
+      "ok": true,
+      "detail": "{'phase': 'spi', 'error': None, 'b_count': 395, 'pc_counts': {'0x8129c': 0, '0x812cc': 0, '0xa7fc8': 0}, 'b1_old': ['0x0', '0x20', '0x22', '0x32', '0x33'], 'b1_new': ['0x20', '0x22', '0x32', '0x33']}"
+    },
+    {
+      "name": "动态 D1（FRT legacy 40 s）：恰 1 条 `FR-A-FRTBE: vec`，`0x8129C=1` 但 `0x812CC=0/0x812F0=0`；`[0xB1]` old/new 仍无 bit6/bit7，说明 legacy 模型只发裸 IRQ、不产生硬件 pending，ISR 两段双门都被挡住（与 R238 契约一致）",
+      "ok": true,
+      "detail": "{'phase': 'spi', 'error': None, 'b_count': 331, 'legacy_vec': 1, 'pc_counts': {'0x8129c': 1, '0x812cc': 0, '0x812f0': 0}, 'b1_old': ['0x0', '0x20', '0x22', '0x32', '0x33'], 'b1_new': ['0x20', '0x22', '0x32', '0x33']}"
+    },
+    {
+      "name": "动态 D2（FRT latch 40 s 派发）：latch 横幅 1 条、vec 日志及 `0x8129C` >=4，`0x812CC`>=2 且首调用 r0=0xAE08A，`0x812F0`>=2 且读槽值含 0xA92E8；`[0xB1]` old 值出现 bit6/bit7 pending，而 CPU 新写入值均清掉 pending；两槽都被 ISR 自然分派",
+      "ok": true,
+      "detail": "{'phase': 'spi', 'error': None, 'latch_vec': 5, 'pc_counts': {'0x8129c': 5, '0x812cc': 2, '0x812f0': 3}, 'r0_first': ['0xae08a'], 'r0_second': ['0xa92e8', '0xa95f2', '0xa9616'], 'b1_old': ['0x0', '0x10', '0x11', '0x2', '0x20', '0x22', '0x51', '0xa2'], 'b1_new': ['0x0', '0x10', '0x11', '0x2', '0x20', '0x22']}"
+    },
+    {
+      "name": "动态 D3（latch 门控/应答 PC）：Half A 门 `0x812B2`>=2 且 r0=0xB1，Half A 清 bit6 `0x812C2`>=2，Half B 清 bit7 `0x812E6`>=2；`[0xB1]` old 值同时出现 bit6 与 bit7，证明两段 `bandh` 消费的是 FRT 硬件 pending，不是脚本注入",
+      "ok": true,
+      "detail": "{'phase': 'spi', 'error': None, 'pc_counts': {'0x812b2': 5, '0x812c2': 2, '0x812e6': 3}, 'r0_gate': ['0xb1'], 'b1_old': ['0x0', '0x10', '0x11', '0x2', '0x20', '0x22', '0x51', '0xa2']}"
+    },
+    {
+      "name": "动态 D4（latch 40 s，watch `[0x3F0E0]` len4）：`0x812CC`>=2 且 r0=0xAE08A；槽字事件含由 0xAF462 写完整 `0x000AE08A`、0x80518 开机清 0、0xAF49C 清槽；证明 Half A 派发到的是已安装的 0xAE08A 回调，而非空槽回退",
+      "ok": true,
+      "detail": "{'phase': 'spi', 'error': None, 'pc_counts': {'0x812cc': 2, '0xaf462': 2, '0xaf49c': 2}, 'slot': {'n_word_events': 5, 'n_new_ae08a': 2, 'n_new_zero': 3, 'n_new_a92e8': 0, 'n_new_a9616': 0, 'writer_pcs': ['0x80518', '0xaf462', '0xaf49c'], 'first_words': [{'step': 7505, 'word': '0x00000000', 'complete4': True, 'bytes': {'0': '00', '1': '00', '2': '00', '3': '00'}, 'writers': ['0x80518']}, {'step': 4274486132, 'word': '0x000AE08A', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': 'e0', '3': '8a'}, 'writers': ['0xaf462']}, {'step': 4274590201, 'word': '0x00000000', 'complete4': True, 'bytes': {'0': '00', '1': '00', '2': '00', '3': '00'}, 'writers': ['0xaf49c']}, {'step': 4274600462, 'word': '0x000AE08A', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': 'e0', '3': '8a'}, 'writers': ['0xaf462']}, {'step': 48173254489, 'word': '0x00000000', 'complete4': True, 'bytes': {'0': '00', '1': '00', '2': '00', '3': '00'}, 'writers': ['0xaf49c']}]}}"
+    },
+    {
+      "name": "动态 D5（latch 40 s，watch `[0x3F0E4]` len4）：`0x812F0`>=2 且 r0 读槽依次覆盖 0xA92E8 与 0xA9616；`0xA92E8` 与 `0xA9616` 回调体各 >=1，槽字事件出现开机 0xA7F82 写 `0x000A92E8` 及后续 `0x000A9616`；证明 Half B 动态换槽链同样由 FRT hardware pending 驱动",
+      "ok": true,
+      "detail": "{'phase': 'spi', 'error': None, 'pc_counts': {'0x812f0': 3, '0xa92e8': 1, '0xa9616': 1}, 'r0_second': ['0xa92e8', '0xa95f2', '0xa9616'], 'slot': {'n_word_events': 8, 'n_new_ae08a': 0, 'n_new_zero': 4, 'n_new_a92e8': 1, 'n_new_a9616': 2, 'writer_pcs': ['0x80518', '0xa7f82', '0xa8f7a', '0xa9320', '0xa93de', '0xa947a', '0xa9606', '0xa962a'], 'first_words': [{'step': 7509, 'word': '0x00000000', 'complete4': True, 'bytes': {'0': '00', '1': '00', '2': '00', '3': '00'}, 'writers': ['0x80518']}, {'step': 223997622, 'word': '0x000A92E8', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': '92', '3': 'e8'}, 'writers': ['0xa7f82']}, {'step': 1446733237, 'word': '0x000A9616', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': '96', '3': '16'}, 'writers': ['0xa9320']}, {'step': 1446934745, 'word': '0x00000000', 'complete4': True, 'bytes': {'0': '00', '1': '00', '2': '00', '3': '00'}, 'writers': ['0xa93de']}, {'step': 1446934918, 'word': '0x000A9616', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': '96', '3': '16'}, 'writers': ['0xa947a']}, {'step': 4204908938, 'word': '0x00000000', 'complete4': True, 'bytes': {'0': '00', '1': '00', '2': '00', '3': '00'}, 'writers': ['0xa962a']}, {'step': 4204909272, 'word': '0x000A95F2', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': '95', '3': 'f2'}, 'writers': ['0xa8f7a']}, {'step': 4241585633, 'word': '0x00000000', 'complete4': True, 'bytes': {'0': '00', '1': '00', '2': '00', '3': '00'}, 'writers': ['0xa9606']}]}}"
+    }
+  ],
+  "info": [
+    {
+      "key": "D0_off",
+      "detail": "{'phase': 'spi', 'error': None, 'b_count': 395, 'latch_banner': 0, 'latch_vec_n': 0, 'legacy_frtbe_vec_n': 0, 'pc_counts': {'0x8129c': 0, '0x812cc': 0, '0xa7fc8': 0}, 'b1_old': ['0x0', '0x20', '0x22', '0x32', '0x33'], 'b1_new': ['0x20', '0x22', '0x32', '0x33'], 'watch': None}"
+    },
+    {
+      "key": "D1_legacy",
+      "detail": "{'phase': 'spi', 'error': None, 'b_count': 331, 'latch_banner': 0, 'latch_vec_n': 0, 'legacy_frtbe_vec_n': 1, 'pc_counts': {'0x8129c': 1, '0x812cc': 0, '0x812f0': 0}, 'b1_old': ['0x0', '0x20', '0x22', '0x32', '0x33'], 'b1_new': ['0x20', '0x22', '0x32', '0x33'], 'watch': None}"
+    },
+    {
+      "key": "D2_latch_dispatch",
+      "detail": "{'phase': 'spi', 'error': None, 'b_count': 442, 'latch_banner': 1, 'latch_vec_n': 5, 'legacy_frtbe_vec_n': 0, 'pc_counts': {'0x8129c': 5, '0x812cc': 2, '0x812f0': 3}, 'b1_old': ['0x0', '0x10', '0x11', '0x2', '0x20', '0x22', '0x51', '0xa2'], 'b1_new': ['0x0', '0x10', '0x11', '0x2', '0x20', '0x22'], 'watch': None}"
+    },
+    {
+      "key": "D3_latch_gate_ack",
+      "detail": "{'phase': 'spi', 'error': None, 'b_count': 442, 'latch_banner': 1, 'latch_vec_n': 5, 'legacy_frtbe_vec_n': 0, 'pc_counts': {'0x812b2': 5, '0x812c2': 2, '0x812e6': 3}, 'b1_old': ['0x0', '0x10', '0x11', '0x2', '0x20', '0x22', '0x51', '0xa2'], 'b1_new': ['0x0', '0x10', '0x11', '0x2', '0x20', '0x22'], 'watch': None}"
+    },
+    {
+      "key": "D4_latch_slot0",
+      "detail": "{'phase': 'spi', 'error': None, 'b_count': 508, 'latch_banner': 1, 'latch_vec_n': 5, 'legacy_frtbe_vec_n': 0, 'pc_counts': {'0x812cc': 2, '0xaf462': 2, '0xaf49c': 2}, 'b1_old': [], 'b1_new': [], 'watch': {'n_word_events': 5, 'n_new_ae08a': 2, 'n_new_zero': 3, 'n_new_a92e8': 0, 'n_new_a9616': 0, 'writer_pcs': ['0x80518', '0xaf462', '0xaf49c'], 'first_words': [{'step': 7505, 'word': '0x00000000', 'complete4': True, 'bytes': {'0': '00', '1': '00', '2': '00', '3': '00'}, 'writers': ['0x80518']}, {'step': 4274486132, 'word': '0x000AE08A', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': 'e0', '3': '8a'}, 'writers': ['0xaf462']}, {'step': 4274590201, 'word': '0x00000000', 'complete4': True, 'bytes': {'0': '00', '1': '00', '2': '00', '3': '00'}, 'writers': ['0xaf49c']}, {'step': 4274600462, 'word': '0x000AE08A', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': 'e0', '3': '8a'}, 'writers': ['0xaf462']}, {'step': 48173254489, 'word': '0x00000000', 'complete4': True, 'bytes': {'0': '00', '1': '00', '2': '00', '3': '00'}, 'writers': ['0xaf49c']}]}}"
+    },
+    {
+      "key": "D5_latch_slot4",
+      "detail": "{'phase': 'spi', 'error': None, 'b_count': 508, 'latch_banner': 1, 'latch_vec_n': 5, 'legacy_frtbe_vec_n': 0, 'pc_counts': {'0x812f0': 3, '0xa92e8': 1, '0xa9616': 1}, 'b1_old': [], 'b1_new': [], 'watch': {'n_word_events': 8, 'n_new_ae08a': 0, 'n_new_zero': 4, 'n_new_a92e8': 1, 'n_new_a9616': 2, 'writer_pcs': ['0x80518', '0xa7f82', '0xa8f7a', '0xa9320', '0xa93de', '0xa947a', '0xa9606', '0xa962a'], 'first_words': [{'step': 7509, 'word': '0x00000000', 'complete4': True, 'bytes': {'0': '00', '1': '00', '2': '00', '3': '00'}, 'writers': ['0x80518']}, {'step': 223997622, 'word': '0x000A92E8', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': '92', '3': 'e8'}, 'writers': ['0xa7f82']}, {'step': 1446733237, 'word': '0x000A9616', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': '96', '3': '16'}, 'writers': ['0xa9320']}, {'step': 1446934745, 'word': '0x00000000', 'complete4': True, 'bytes': {'0': '00', '1': '00', '2': '00', '3': '00'}, 'writers': ['0xa93de']}, {'step': 1446934918, 'word': '0x000A9616', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': '96', '3': '16'}, 'writers': ['0xa947a']}, {'step': 4204908938, 'word': '0x00000000', 'complete4': True, 'bytes': {'0': '00', '1': '00', '2': '00', '3': '00'}, 'writers': ['0xa962a']}, {'step': 4204909272, 'word': '0x000A95F2', 'complete4': True, 'bytes': {'0': '00', '1': '0a', '2': '95', '3': 'f2'}, 'writers': ['0xa8f7a']}, {'step': 4241585633, 'word': '0x00000000', 'complete4': True, 'bytes': {'0': '00', '1': '00', '2': '00', '3': '00'}, 'writers': ['0xa9606']}]}}"
+    }
+  ],
+  "summary": {
+    "total": 11,
+    "passed": 11,
+    "failed": 0
+  }
+}

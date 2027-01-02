@@ -7,7 +7,7 @@
 
 仓库内位置：`qemu-fr/`（阶段 1 早期快照已移出仓库；当前代码在本目录持续累加）。
 
-> **当前状态（2027-01-02，Round 327）**：唯一运行时是 WSL Debian 的 `qemu-system-fr`（QEMU 8.2.9 `fr-softmmu`，`-M d300-a` / `-M d300-b`），71 维 `gate_all.sh` 为验收基线；`emu/frbox` 仅作只读 Oracle。阶段 1–14 历史记录保留在本文下方；当前主线为 `KNOWN_ISSUES.md` §一.1/§一.2 P1 A↔B 真实 IPC 与 A 侧 Task1/Task6 启动链，最近证据为 R327 纯只读区分 FRT_BE vec 0x3E ISR `0x8129C` 双回调槽并勘误 R208：第一段 `0x812A6 #0x3F0E0`→`0x812CC call`，第二段 `0x812AA #0x3F0E4`→`0x812F0 call`；clean 45 s 已 22 次写 `[0x3F0E0]=0xAE08A` 但 `0x8129C=0`，g4b 下第一段三 PC 均 2588 而 `[0x3F0E4]` 保持开机 `0x0A92E8`（`0x812F0=0`），证伪 R208“g4b 改写 `[0x3F0E4]`”；自然缺口收敛到 vec 0x3E IRQ 事件，不宣称自然打通，P1 §一.1 仍 OPEN（8 PASS）。
+> **当前状态（2027-01-02，Round 328）**：唯一运行时是 WSL Debian 的 `qemu-system-fr`（QEMU 8.2.9 `fr-softmmu`，`-M d300-a` / `-M d300-b`），71 维 `gate_all.sh` 为验收基线；`emu/frbox` 仅作只读 Oracle。阶段 1–14 历史记录保留在本文下方；当前主线为 `KNOWN_ISSUES.md` §一.1/§一.2 P1 A↔B 真实 IPC 与 A 侧 Task1/Task6 启动链，最近证据为 R328 纯只读 FRT 关/legacy/latch 三相 40 s 对照：`[0xB1].bit6/bit7` 为 latch 模型 FRT 通道 A/B 硬件 pending（old 含 `0x51`/`0xA2`、CPU 回写清 pending），latch 下 5 次 vec 0x3E、`0x812CC=2` 调 `[0x3F0E0]=0xAE08A`、`0x812F0=3` 读 `[0x3F0E4]=0xA92E8/0xA95F2/0xA9616` 且两回调体各执行 1 次；纠正 R327 clean `0x8129C=0` 系 FRT_BE 关闭阴性对照，剩余边界为真机 FRT 时钟/周期与默认关诊断旋钮，不宣称自然打通，P1 §一.1 仍 OPEN（11 PASS）。
 
 > **2026-12-06 起：运行时只保留 QEMU。** `emu/frbox` 降级为「出题器 / oracle」，
 > 只负责产出黄金快照；`qemu-system-fr` 是唯一被维护的模拟器。判定标准见 §7。
