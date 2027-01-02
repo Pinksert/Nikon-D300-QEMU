@@ -1,0 +1,428 @@
+{
+  "round": 331,
+  "known_issues": "§一.3 P1 (writer/source of global staging fields 0x9F5A353A/0x9F5A3552/0x9F5A3553; R330 residual)",
+  "p1_status": "OPEN",
+  "scope": "pure byteswap/gate model + read-only B ROM decode + existing default-off CF/CIS22/FAT32/TIMER_TICK model combo QEMU reglog/stw/HMP; no C/H change; no new env; no RAM/flag/IRQ/frame injection",
+  "metrics": {
+    "P1": {
+      "zero_fields": [
+        0,
+        0,
+        0
+      ],
+      "swap_map": {
+        "staging_5e": 52,
+        "staging_5f": 18,
+        "staging_76": 2,
+        "staging_77": 1
+      }
+    },
+    "P2": {
+      "swap_flips_value_low": {
+        "fields": [
+          2,
+          1,
+          0
+        ],
+        "c86": 2,
+        "d02": 1
+      },
+      "swap_flips_ctrl": {
+        "fields": [
+          2,
+          0,
+          1
+        ],
+        "c86": 1,
+        "d02": 1
+      },
+      "ctrl1_value2_eq2": {
+        "fields": [
+          2,
+          1,
+          2
+        ],
+        "c86": 2,
+        "d02": 2
+      },
+      "ctrl1_value_high": {
+        "fields": [
+          512,
+          1,
+          0
+        ],
+        "c86": 1,
+        "d02": 0
+      },
+      "ctrl1_valuehigh_eq2": {
+        "fields": [
+          512,
+          1,
+          2
+        ],
+        "c86": 1,
+        "d02": 1
+      },
+      "ctrl1_valuehigh_eq4": {
+        "fields": [
+          512,
+          1,
+          4
+        ],
+        "c86": 1,
+        "d02": 1
+      },
+      "ctrl1_v0_eq0": {
+        "fields": [
+          0,
+          1,
+          0
+        ],
+        "c86": 1,
+        "d02": 0
+      },
+      "ctrl1_v4_eq4": {
+        "fields": [
+          4,
+          1,
+          4
+        ],
+        "c86": 4,
+        "d02": 4
+      }
+    },
+    "S1": {
+      "base_sites": [
+        "0x1a2c94",
+        "0x1a2d10",
+        "0x1a2f3a",
+        "0x1a3008",
+        "0x1a30c6"
+      ],
+      "direct_target_refs": {
+        "0x9f5a353a": 0,
+        "0x9f5a3552": 0,
+        "0x9f5a3553": 0
+      }
+    },
+    "S2": {
+      "0x1a2c86": {
+        "memcpy_1b699a": true,
+        "call_1a2840": false,
+        "len_0x200": true,
+        "loop_0x100": true,
+        "swap_sth": true
+      },
+      "0x1a2d02": {
+        "memcpy_1b699a": true,
+        "call_1a2840": false,
+        "len_0x200": true,
+        "loop_0x100": true,
+        "swap_sth": true
+      },
+      "0x1a2f08": {
+        "memcpy_1b699a": true,
+        "call_1a2840": false,
+        "len_0x200": true,
+        "loop_0x100": true,
+        "swap_sth": true
+      },
+      "0x1a3000": {
+        "memcpy_1b699a": true,
+        "call_1a2840": true,
+        "len_0x200": true,
+        "loop_0x100": true,
+        "swap_sth": true
+      },
+      "0x1a30be": {
+        "memcpy_1b699a": false,
+        "call_1a2840": true,
+        "len_0x200": false,
+        "loop_0x100": true,
+        "swap_sth": true
+      }
+    },
+    "S3": {
+      "anchors": {
+        "0x1a1e80": "001A1E80  8ff0           stm1     {r12,r13,r14,r15}",
+        "0x1a1e84": "001A1E84  0f90           enter    #576",
+        "0x1a1ea8": "001A1EA8  120c           stb      r0, r12   ; [r13+r0] <- r12",
+        "0x1a2914": "001A2914  1580           sth      r8, r0   ; [r8] <- r0",
+        "0x1a2238": "001A2238  9720           ret"
+      },
+      "desc_ptr_load": "001A2910  0000           ld       r0, r0   ; r0 <- [r13+r0]",
+      "desc_copy_store": "001A2914  1580           sth      r8, r0   ; [r8] <- r0",
+      "call_d82": "001A220E  9f1c           call:d   r12",
+      "call_2f08": "001A21F4  9f1c           call:d   r12"
+    },
+    "D0": {
+      "hits": {
+        "0x40384": 1,
+        "0x1a2c86": 0,
+        "0x1a2cf8": 0
+      },
+      "stws": 17
+    },
+    "D1": {
+      "hits": {
+        "0x1a1e84": 1,
+        "0x1a2238": 1,
+        "0x1a2c86": 1
+      },
+      "steps": {
+        "entry": 1186863,
+        "c86": 1193992,
+        "ret": 1200925
+      },
+      "entry_fp": "0x9f817670",
+      "frame_stores": {
+        "0x1a1ea8": 512,
+        "0x1a2914": 256
+      },
+      "target_hits": {
+        "0x5e": [
+          {
+            "pc": "0x1a1ea8",
+            "off": "0x5e",
+            "size": 1,
+            "old": 0,
+            "new": 0
+          },
+          {
+            "pc": "0x1a2914",
+            "off": "0x5e",
+            "size": 2,
+            "old": 0,
+            "new": 0
+          }
+        ],
+        "0x76": [
+          {
+            "pc": "0x1a1ea8",
+            "off": "0x76",
+            "size": 1,
+            "old": 0,
+            "new": 0
+          },
+          {
+            "pc": "0x1a2914",
+            "off": "0x76",
+            "size": 2,
+            "old": 0,
+            "new": 0
+          }
+        ],
+        "0x77": [
+          {
+            "pc": "0x1a1ea8",
+            "off": "0x77",
+            "size": 1,
+            "old": 0,
+            "new": 0
+          },
+          {
+            "pc": "0x1a2914",
+            "off": "0x76",
+            "size": 2,
+            "old": 0,
+            "new": 0
+          }
+        ]
+      },
+      "row": {
+        "ptr": "0x60002000"
+      },
+      "desc": {
+        "len": 512,
+        "b5e": 0,
+        "b5f": 0,
+        "b76": 0,
+        "b77": 0,
+        "nz": 6,
+        "nz_offsets": [
+          "0x2",
+          "0x3",
+          "0x4",
+          "0x6",
+          "0x7",
+          "0xe"
+        ]
+      },
+      "glob": {
+        "u16_5e": 0,
+        "b76": 0,
+        "b77": 0
+      }
+    },
+    "D2_hmp": {
+      "row": {
+        "ptr": "0x60002000"
+      },
+      "desc": {
+        "len": 512,
+        "b5e": 0,
+        "b5f": 0,
+        "b76": 0,
+        "b77": 0,
+        "nz": 6,
+        "nz_offsets": [
+          "0x2",
+          "0x3",
+          "0x4",
+          "0x6",
+          "0x7",
+          "0xe"
+        ]
+      },
+      "glob": {
+        "u16_5e": 0,
+        "b76": 0,
+        "b77": 0
+      }
+    },
+    "D3": {
+      "hits": {
+        "0x1a2c86": 1,
+        "0x1a2d02": 0,
+        "0x1b699a": 1
+      },
+      "stage_store_counts": {
+        "0x40384": 128,
+        "0x1b69b4": 512,
+        "0x1a2cb8": 256
+      },
+      "target_hits": {
+        "0x5e": [
+          {
+            "pc": "0x40384",
+            "off": "0x5c",
+            "size": 4,
+            "old": 0,
+            "new": 0,
+            "steps": 37619
+          },
+          {
+            "pc": "0x1b69b4",
+            "off": "0x5e",
+            "size": 1,
+            "old": 0,
+            "new": 0,
+            "steps": 1194413
+          },
+          {
+            "pc": "0x1a2cb8",
+            "off": "0x5e",
+            "size": 2,
+            "old": 0,
+            "new": 0,
+            "steps": 1197090
+          }
+        ],
+        "0x76": [
+          {
+            "pc": "0x40384",
+            "off": "0x74",
+            "size": 4,
+            "old": 0,
+            "new": 0,
+            "steps": 37601
+          },
+          {
+            "pc": "0x1b69b4",
+            "off": "0x76",
+            "size": 1,
+            "old": 0,
+            "new": 0,
+            "steps": 1194533
+          },
+          {
+            "pc": "0x1a2cb8",
+            "off": "0x76",
+            "size": 2,
+            "old": 0,
+            "new": 0,
+            "steps": 1197222
+          }
+        ],
+        "0x77": [
+          {
+            "pc": "0x40384",
+            "off": "0x74",
+            "size": 4,
+            "old": 0,
+            "new": 0,
+            "steps": 37601
+          },
+          {
+            "pc": "0x1b69b4",
+            "off": "0x77",
+            "size": 1,
+            "old": 0,
+            "new": 0,
+            "steps": 1194538
+          },
+          {
+            "pc": "0x1a2cb8",
+            "off": "0x76",
+            "size": 2,
+            "old": 0,
+            "new": 0,
+            "steps": 1197222
+          }
+        ]
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "P1：纯函数字节交换模型——零描述符映射为 value=0/ctrl=0/eq=0 且 C86/D02 都走 fallback 写 1；样例 desc[0x5E,0x5F]=12,34、[0x76,0x77]=01,02 交换后 staging 目标字节为 34,12,02,01（大端 value=0x3412、ctrl=desc[0x77]&1=0、eq=desc[0x76]=1）",
+      "pass": true,
+      "detail": "{'zero_fields': [0, 0, 0], 'swap_map': {'staging_5e': 52, 'staging_5f': 18, 'staging_76': 2, 'staging_77': 1}}"
+    },
+    {
+      "name": "P2：反事实矩阵 8 组——同一描述符只改 0x5E/0x5F/0x76/0x77，经字节交换后可分别得到 c86/d02 输出 0/1/2/4；`swap_flips_value_low`与 `swap_flips_ctrl` 证明若不交换会得到相反门控，模型非恒真",
+      "pass": true,
+      "detail": "{'swap_flips_value_low': {'fields': [2, 1, 0], 'c86': 2, 'd02': 1}, 'swap_flips_ctrl': {'fields': [2, 0, 1], 'c86': 1, 'd02': 1}, 'ctrl1_value2_eq2': {'fields': [2, 1, 2], 'c86': 2, 'd02': 2}, 'ctrl1_value_high': {'fields': [512, 1, 0], 'c86': 1, 'd02': 0}, 'ctrl1_valuehigh_eq2': {'fields': [512, 1, 2], 'c86': 1, 'd02': 1}, 'ctrl1_valuehigh_eq4': {'fields': [512, 1, 4], 'c86': 1, 'd02': 1}, 'ctrl1_v0_eq0': {'fields': [0, 1, 0], 'c86': 1, 'd02': 0}, 'ctrl1_v4_eq4': {'fields': [4, 1, 4], 'c86': 4, 'd02': 4}}"
+    },
+    {
+      "name": "S1：全 B 镜像基址 `0x9F5A34DC` 字面引用恰 5 处且全部落在 `0x1A2C86/0x1A2D02/0x1A2F08/0x1A3000/0x1A30BE`；绝对目标地址 `0x9F5A353A/0x9F5A3552/0x9F5A3553` 的字面引用均为 0 处",
+      "pass": true,
+      "detail": "{'base_sites': ['0x1a2c94', '0x1a2d10', '0x1a2f3a', '0x1a3008', '0x1a30c6'], 'direct_target_refs': {'0x9f5a353a': 0, '0x9f5a3552': 0, '0x9f5a3553': 0}}"
+    },
+    {
+      "name": "S2：五函数均不是目标偏移的标量写者——C86/D02/2F08/3000 均含 `ldi #0x1B699A`+`len 0x200` 与 256 次 `sth` 字节交换循环；30BE 含 `#0x1A2840` 描述符拷贝 + 256 次字节交换循环",
+      "pass": true,
+      "detail": "{'0x1a2c86': {'memcpy_1b699a': True, 'call_1a2840': False, 'len_0x200': True, 'loop_0x100': True, 'swap_sth': True}, '0x1a2d02': {'memcpy_1b699a': True, 'call_1a2840': False, 'len_0x200': True, 'loop_0x100': True, 'swap_sth': True}, '0x1a2f08': {'memcpy_1b699a': True, 'call_1a2840': False, 'len_0x200': True, 'loop_0x100': True, 'swap_sth': True}, '0x1a3000': {'memcpy_1b699a': True, 'call_1a2840': True, 'len_0x200': True, 'loop_0x100': True, 'swap_sth': True}, '0x1a30be': {'memcpy_1b699a': False, 'call_1a2840': True, 'len_0x200': False, 'loop_0x100': True, 'swap_sth': True}}"
+    },
+    {
+      "name": "S3：数据来源链静态锚点——0x1A1E80 分配 #576 帧、0x1A1EA8 清零 0x200 缓冲区、0x1A2910/2912/2914 从 `u32[row+0x10]` 指向的描述符 按 256 个 `sth` 拷入；同帧 0x1A220E 调用 D82、0x1A21EE 装载 2F08 后在 0x1A21F4 调用",
+      "pass": true,
+      "detail": "{'anchors': {'0x1a1e80': '001A1E80  8ff0           stm1     {r12,r13,r14,r15}', '0x1a1e84': '001A1E84  0f90           enter    #576', '0x1a1ea8': '001A1EA8  120c           stb      r0, r12   ; [r13+r0] <- r12', '0x1a2914': '001A2914  1580           sth      r8, r0   ; [r8] <- r0', '0x1a2238': '001A2238  9720           ret'}, 'desc_ptr_load': '001A2910  0000           ld       r0, r0   ; r0 <- [r13+r0]', 'desc_copy_store': '001A2914  1580           sth      r8, r0   ; [r8] <- r0', 'call_d82': '001A220E  9f1c           call:d   r12', 'call_2f08': '001A21F4  9f1c           call:d   r12'}"
+    },
+    {
+      "name": "D0：默认 B-only 基线 8 s（无 CF/CIS22 模型）——boot 正对照命中，`0x1A2C86` 与 `0x1A2CF8` 均 0 次，证明后续正例命中不恒真",
+      "pass": true,
+      "detail": "{'hits': {'0x40384': 1, '0x1a2c86': 0, '0x1a2cf8': 0}, 'stws': 17}"
+    },
+    {
+      "name": "D1：CF 模型组合 12 s——0x1A1E80 帧内仅 0x1A1EA8(512 字节清零) 与 0x1A2914(256 个 sth 描述符拷贝) 写 0x200 栈缓冲；目标偏移 0x5E/0x76/0x77 仅这两站点写且 old/new 全 0；C86 命中落在帧内；HMP row+0x10=0x60002000 描述符目标字节全 0、全局暂存区目标全 0",
+      "pass": true,
+      "detail": "{'hits': {'0x1a1e84': 1, '0x1a2238': 1, '0x1a2c86': 1}, 'steps': {'entry': 1186863, 'c86': 1193992, 'ret': 1200925}, 'frame_stores': {'0x1a1ea8': 512, '0x1a2914': 256}, 'row': {'ptr': '0x60002000'}, 'desc': {'len': 512, 'b5e': 0, 'b5f': 0, 'b76': 0, 'b77': 0, 'nz': 6, 'nz_offsets': ['0x2', '0x3', '0x4', '0x6', '0x7', '0xe']}, 'glob': {'u16_5e': 0, 'b76': 0, 'b77': 0}}"
+    },
+    {
+      "name": "D2：同组合 HMP 只读——row0+0x10 指针为 0x60002000；其 0x200 字节描述符 0x5E/0x5F/0x76/0x77 全 0（仅 6 个非零字节，均在低 偏移）；全局暂存区 u16[0x9F5A353A]=0、[0x9F5A3552]=0、[0x9F5A3553]=0",
+      "pass": true,
+      "detail": "{'row': {'ptr': '0x60002000'}, 'desc': {'len': 512, 'b5e': 0, 'b5f': 0, 'b76': 0, 'b77': 0, 'nz': 6, 'nz_offsets': ['0x2', '0x3', '0x4', '0x6', '0x7', '0xe']}, 'glob': {'u16_5e': 0, 'b76': 0, 'b77': 0}}"
+    },
+    {
+      "name": "D3：同组合 12 s 全局暂存区写监控——仅 3 个站点写 0x9F5A34DC..+0x1FF：boot 零清 0x40384(128×4B)、memcpy 0x1B69B4(512×1B)、C86 字节交换 0x1A2CB8(256×2B)；目标偏移 old/new 全 0，D02 未进入",
+      "pass": true,
+      "detail": "{'hits': {'0x1a2c86': 1, '0x1a2d02': 0, '0x1b699a': 1}, 'stage_store_counts': {'0x40384': 128, '0x1b69b4': 512, '0x1a2cb8': 256}, 'target_hits': {'0x5e': 3, '0x76': 3, '0x77': 3}}"
+    }
+  ],
+  "summary": {
+    "pass": 9,
+    "fail": 0,
+    "total": 9
+  }
+}
