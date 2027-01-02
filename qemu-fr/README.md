@@ -7,7 +7,7 @@
 
 仓库内位置：`qemu-fr/`（阶段 1 早期快照已移出仓库；当前代码在本目录持续累加）。
 
-> **当前状态（2027-01-02，Round 324）**：唯一运行时是 WSL Debian 的 `qemu-system-fr`（QEMU 8.2.9 `fr-softmmu`，`-M d300-a` / `-M d300-b`），71 维 `gate_all.sh` 为验收基线；`emu/frbox` 仅作只读 Oracle。阶段 1–14 历史记录保留在本文下方；当前主线为 `KNOWN_ISSUES.md` §一.1/§一.2 P1 A↔B 真实 IPC 与 A 侧 Task1/Task6 启动链，最近证据为 R324 纯只读闭合 B 侧 Task 22 分派选择器 `u32[0x9F59F8B8]` 写者与 `_WT4????.BIN` 上游：`0x17AC50` 查 `0x1CAD94` 四路表、值 4 唯一写者 `0x17BA4C`、`0x17A60E/0x17A6B6` 通配匹配 `B300/A300/S/_WT4` 置 1–4、仅 sel=4 到 `0x19B8F0`；自然 B 6 s×4 路正控 `0x198038/0x170A52=1`，文件入口/包装/分派/写者 PC 全 0、`u32[0x9F59F8B8]` 仅开机写 0；不宣称自然启动 Task22 或 A↔B 打通，P1 §一.2 仍 OPEN（10 PASS）。
+> **当前状态（2027-01-02，Round 325）**：唯一运行时是 WSL Debian 的 `qemu-system-fr`（QEMU 8.2.9 `fr-softmmu`，`-M d300-a` / `-M d300-b`），71 维 `gate_all.sh` 为验收基线；`emu/frbox` 仅作只读 Oracle。阶段 1–14 历史记录保留在本文下方；当前主线为 `KNOWN_ISSUES.md` §一.1/§一.2 P1 A↔B 真实 IPC 与 A 侧 Task1/Task6 启动链，最近证据为 R325 纯只读闭合 Task 22 上游 `u16[0x9F5B4A98]` 写者与唯一非零源 `u16[0x9F59EECA]`：目标仅 `0x16446A`/`0x16C2A0` 两处直接 `ldi:32`，`0x164468` 按 `[+0xCC]` 门与源 u16 `0x1002` 分支走 `0x1644E0` 拷贝或 `0x1644CA` 写 `D00+0x36B=2/1` 后清零；`0x9F59EECA` 4 处直接引用全为读、9 处 `+0x62` 点全 `lduh` 读、无静态写者；自然 B 6 s×4 路正控 `0x198038/0x170A52=1`，handler/清除/比较/拷贝 PC 全 0，watch 仅开机同值清 0、`D00+0x36B` 全 0；不宣称自然启动 Task22 或 A↔B 打通，P1 §一.2 仍 OPEN（13 PASS）。
 
 > **2026-12-06 起：运行时只保留 QEMU。** `emu/frbox` 降级为「出题器 / oracle」，
 > 只负责产出黄金快照；`qemu-system-fr` 是唯一被维护的模拟器。判定标准见 §7。

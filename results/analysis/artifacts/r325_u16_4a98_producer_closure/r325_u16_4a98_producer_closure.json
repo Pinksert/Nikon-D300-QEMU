@@ -1,0 +1,572 @@
+{
+  "round": 325,
+  "scope": "u16[0x9F5B4A98] writer closure and sole nonzero source u16[0x9F59EECA] static/dynamic evidence (read-only)",
+  "static_summary": {
+    "target_refs": [
+      "0x16446a",
+      "0x16c2a0"
+    ],
+    "source_refs": [
+      "0x16f560",
+      "0x16f8d2",
+      "0x16fa80",
+      "0x1792b0"
+    ],
+    "clear_callers": [
+      "0x164210",
+      "0x164226",
+      "0x1643fe",
+      "0x16441a",
+      "0x1647da",
+      "0x17094c"
+    ],
+    "imm90f0_sites": [
+      "0x1644a2",
+      "0x17d0a0",
+      "0x17d0c8"
+    ],
+    "imm1002_sites": [
+      "0x4013e",
+      "0x16428c",
+      "0x16448a",
+      "0x16bdd0",
+      "0x1e6e72"
+    ],
+    "plus62_read_sites": [
+      "0x164288",
+      "0x1642b8",
+      "0x164486",
+      "0x16bdb2",
+      "0x16bdc4",
+      "0x16be44",
+      "0x16bea8",
+      "0x16bf0c",
+      "0x17d076"
+    ],
+    "table_0x1cadf0_90f0": "0x17c9c0"
+  },
+  "dynamic": {
+    "D1_4a98_handler": {
+      "label": "D1_4a98_handler",
+      "error": null,
+      "runtime_s": 6.0,
+      "pcs": [
+        "0x198038",
+        "0x164468",
+        "0x1644ca"
+      ],
+      "pc_counts": {
+        "0x198038": 1,
+        "0x164468": 0,
+        "0x1644ca": 0
+      },
+      "pc_samples": {
+        "0x198038": [
+          {
+            "steps": 446314,
+            "regs": {
+              "0": 0,
+              "1": 24,
+              "2": 2673488380,
+              "3": 0,
+              "4": 4294967295,
+              "5": 2673479936,
+              "6": 2673478996,
+              "7": 2673478908,
+              "8": 4294967295,
+              "9": 2673471080,
+              "10": 2673433260,
+              "11": 2673488360,
+              "12": 2673479787,
+              "13": 608,
+              "14": 2675989212,
+              "15": 2675989188
+            }
+          }
+        ],
+        "0x164468": [],
+        "0x1644ca": []
+      },
+      "watch_events": [
+        {
+          "step": 44687,
+          "addr": "0x9f5a106b",
+          "old": 0,
+          "new": 0,
+          "pc": "0x40384"
+        },
+        {
+          "step": 51062,
+          "addr": "0x9f59ef34",
+          "old": 0,
+          "new": 0,
+          "pc": "0x40384"
+        },
+        {
+          "step": 51062,
+          "addr": "0x9f59ef35",
+          "old": 0,
+          "new": 0,
+          "pc": "0x40384"
+        },
+        {
+          "step": 51143,
+          "addr": "0x9f59eeca",
+          "old": 0,
+          "new": 0,
+          "pc": "0x40384"
+        },
+        {
+          "step": 51143,
+          "addr": "0x9f59eecb",
+          "old": 0,
+          "new": 0,
+          "pc": "0x40384"
+        },
+        {
+          "step": 153709,
+          "addr": "0x9f5b4a98",
+          "old": 0,
+          "new": 0,
+          "pc": "0x403e4"
+        },
+        {
+          "step": 153709,
+          "addr": "0x9f5b4a99",
+          "old": 0,
+          "new": 0,
+          "pc": "0x403e4"
+        },
+        {
+          "step": 446313,
+          "addr": "0x9f5a106b",
+          "old": 0,
+          "new": 0,
+          "pc": "0x198038"
+        },
+        {
+          "step": 1549288,
+          "addr": "0x9f5a106b",
+          "old": 0,
+          "new": 0,
+          "pc": "0x170a52"
+        }
+      ],
+      "watch_total": 9
+    },
+    "D2_clear_and_copy": {
+      "label": "D2_clear_and_copy",
+      "error": null,
+      "runtime_s": 6.0,
+      "pcs": [
+        "0x170a52",
+        "0x16c28e",
+        "0x1644e0"
+      ],
+      "pc_counts": {
+        "0x170a52": 1,
+        "0x16c28e": 0,
+        "0x1644e0": 0
+      },
+      "pc_samples": {
+        "0x170a52": [
+          {
+            "steps": 1549289,
+            "regs": {
+              "0": 0,
+              "1": 16,
+              "2": 4294967103,
+              "3": 0,
+              "4": 2675989152,
+              "5": 8,
+              "6": 0,
+              "7": 1342177280,
+              "8": 255,
+              "9": 2673398866,
+              "10": 2673478912,
+              "11": 1,
+              "12": 1509960,
+              "13": 875,
+              "14": 2675989168,
+              "15": 2675989152
+            }
+          }
+        ],
+        "0x16c28e": [],
+        "0x1644e0": []
+      },
+      "watch_events": [
+        {
+          "step": 44687,
+          "addr": "0x9f5a106b",
+          "old": 0,
+          "new": 0,
+          "pc": "0x40384"
+        },
+        {
+          "step": 51062,
+          "addr": "0x9f59ef34",
+          "old": 0,
+          "new": 0,
+          "pc": "0x40384"
+        },
+        {
+          "step": 51062,
+          "addr": "0x9f59ef35",
+          "old": 0,
+          "new": 0,
+          "pc": "0x40384"
+        },
+        {
+          "step": 51143,
+          "addr": "0x9f59eeca",
+          "old": 0,
+          "new": 0,
+          "pc": "0x40384"
+        },
+        {
+          "step": 51143,
+          "addr": "0x9f59eecb",
+          "old": 0,
+          "new": 0,
+          "pc": "0x40384"
+        },
+        {
+          "step": 153709,
+          "addr": "0x9f5b4a98",
+          "old": 0,
+          "new": 0,
+          "pc": "0x403e4"
+        },
+        {
+          "step": 153709,
+          "addr": "0x9f5b4a99",
+          "old": 0,
+          "new": 0,
+          "pc": "0x403e4"
+        },
+        {
+          "step": 446313,
+          "addr": "0x9f5a106b",
+          "old": 0,
+          "new": 0,
+          "pc": "0x198038"
+        },
+        {
+          "step": 1549288,
+          "addr": "0x9f5a106b",
+          "old": 0,
+          "new": 0,
+          "pc": "0x170a52"
+        }
+      ],
+      "watch_total": 9
+    },
+    "D3_call_and_compare": {
+      "label": "D3_call_and_compare",
+      "error": null,
+      "runtime_s": 6.0,
+      "pcs": [
+        "0x198038",
+        "0x16436e",
+        "0x1644a2"
+      ],
+      "pc_counts": {
+        "0x198038": 1,
+        "0x16436e": 0,
+        "0x1644a2": 0
+      },
+      "pc_samples": {
+        "0x198038": [
+          {
+            "steps": 446314,
+            "regs": {
+              "0": 0,
+              "1": 24,
+              "2": 2673488380,
+              "3": 0,
+              "4": 4294967295,
+              "5": 2673479936,
+              "6": 2673478996,
+              "7": 2673478908,
+              "8": 4294967295,
+              "9": 2673471080,
+              "10": 2673433260,
+              "11": 2673488360,
+              "12": 2673479787,
+              "13": 608,
+              "14": 2675989212,
+              "15": 2675989188
+            }
+          }
+        ],
+        "0x16436e": [],
+        "0x1644a2": []
+      },
+      "watch_events": [
+        {
+          "step": 44687,
+          "addr": "0x9f5a106b",
+          "old": 0,
+          "new": 0,
+          "pc": "0x40384"
+        },
+        {
+          "step": 51062,
+          "addr": "0x9f59ef34",
+          "old": 0,
+          "new": 0,
+          "pc": "0x40384"
+        },
+        {
+          "step": 51062,
+          "addr": "0x9f59ef35",
+          "old": 0,
+          "new": 0,
+          "pc": "0x40384"
+        },
+        {
+          "step": 51143,
+          "addr": "0x9f59eeca",
+          "old": 0,
+          "new": 0,
+          "pc": "0x40384"
+        },
+        {
+          "step": 51143,
+          "addr": "0x9f59eecb",
+          "old": 0,
+          "new": 0,
+          "pc": "0x40384"
+        },
+        {
+          "step": 153709,
+          "addr": "0x9f5b4a98",
+          "old": 0,
+          "new": 0,
+          "pc": "0x403e4"
+        },
+        {
+          "step": 153709,
+          "addr": "0x9f5b4a99",
+          "old": 0,
+          "new": 0,
+          "pc": "0x403e4"
+        },
+        {
+          "step": 446313,
+          "addr": "0x9f5a106b",
+          "old": 0,
+          "new": 0,
+          "pc": "0x198038"
+        },
+        {
+          "step": 1549288,
+          "addr": "0x9f5a106b",
+          "old": 0,
+          "new": 0,
+          "pc": "0x170a52"
+        }
+      ],
+      "watch_total": 9
+    },
+    "D4_clear_callers": {
+      "label": "D4_clear_callers",
+      "error": null,
+      "runtime_s": 6.0,
+      "pcs": [
+        "0x170a52",
+        "0x1643fe",
+        "0x1647da"
+      ],
+      "pc_counts": {
+        "0x170a52": 1,
+        "0x1643fe": 0,
+        "0x1647da": 0
+      },
+      "pc_samples": {
+        "0x170a52": [
+          {
+            "steps": 1549289,
+            "regs": {
+              "0": 0,
+              "1": 16,
+              "2": 4294967103,
+              "3": 0,
+              "4": 2675989152,
+              "5": 8,
+              "6": 0,
+              "7": 1342177280,
+              "8": 255,
+              "9": 2673398866,
+              "10": 2673478912,
+              "11": 1,
+              "12": 1509960,
+              "13": 875,
+              "14": 2675989168,
+              "15": 2675989152
+            }
+          }
+        ],
+        "0x1643fe": [],
+        "0x1647da": []
+      },
+      "watch_events": [
+        {
+          "step": 44687,
+          "addr": "0x9f5a106b",
+          "old": 0,
+          "new": 0,
+          "pc": "0x40384"
+        },
+        {
+          "step": 51062,
+          "addr": "0x9f59ef34",
+          "old": 0,
+          "new": 0,
+          "pc": "0x40384"
+        },
+        {
+          "step": 51062,
+          "addr": "0x9f59ef35",
+          "old": 0,
+          "new": 0,
+          "pc": "0x40384"
+        },
+        {
+          "step": 51143,
+          "addr": "0x9f59eeca",
+          "old": 0,
+          "new": 0,
+          "pc": "0x40384"
+        },
+        {
+          "step": 51143,
+          "addr": "0x9f59eecb",
+          "old": 0,
+          "new": 0,
+          "pc": "0x40384"
+        },
+        {
+          "step": 153709,
+          "addr": "0x9f5b4a98",
+          "old": 0,
+          "new": 0,
+          "pc": "0x403e4"
+        },
+        {
+          "step": 153709,
+          "addr": "0x9f5b4a99",
+          "old": 0,
+          "new": 0,
+          "pc": "0x403e4"
+        },
+        {
+          "step": 446313,
+          "addr": "0x9f5a106b",
+          "old": 0,
+          "new": 0,
+          "pc": "0x198038"
+        },
+        {
+          "step": 1549288,
+          "addr": "0x9f5a106b",
+          "old": 0,
+          "new": 0,
+          "pc": "0x170a52"
+        }
+      ],
+      "watch_total": 9
+    }
+  },
+  "checks": [
+    {
+      "name": "静态 S1：u16[0x9F5B4A98] 原始 4 字节出现仅 2 处且均为 ldi32：0x16446A（0x164468）与 0x16C2A0（0x16C28E 清零）；0x164468 由 0x16436E 相对 call 调用",
+      "ok": true,
+      "detail": "{'raw': 2, 'refs': ['0x16446a', '0x16c2a0']}"
+    },
+    {
+      "name": "静态 S2：u16[0x9F59EECA] 原始 4 处直接 ldi32 全为读（0x16F560/0x16F8D2/0x16FA80 后接 lduh r12,r0；0x1792B0 后接 lduh r12,r5）",
+      "ok": true,
+      "detail": "{'refs': ['0x16f560', '0x16f8d2', '0x16fa80', '0x1792b0']}"
+    },
+    {
+      "name": "静态 S3：0x164468 指令锚点完整：CC 门→源 u16!=0x1002 走 0x1644E0 原值拷贝；==0x1002 比较 0x90F0→D00+0x36B=2/1、置 CC=1、0x1644DE 清零",
+      "ok": true,
+      "detail": "{'missing': []}"
+    },
+    {
+      "name": "静态 S4：0x16C28E 清 [+0x9C]=0、[+0xBA]=0、u16[0x9F5B4A98]=0 后调 0x199478；6 个直接调用点与预期一致",
+      "ok": true,
+      "detail": "{'callers': ['0x164210', '0x164226', '0x1643fe', '0x16441a', '0x1647da', '0x17094c']}"
+    },
+    {
+      "name": "静态 S5：0x164468 纯函数语义模型 6 例覆盖全分支（CC 门、原值拷贝、0x1002+0x90F0→2、0x1002+非0x90F0→1、0 值拷贝、CC 非 0 早退）",
+      "ok": true,
+      "detail": "{'cases': [{'in': (0, 4098, 37104), 'got': {'buf': 0, 'd36b': 2, 'cc': 1, 'call_199426': True}, 'want': {'buf': 0, 'd36b': 2, 'cc': 1, 'call_199426': True}}, {'in': (0, 4098, 0), 'got': {'buf': 0, 'd36b': 1, 'cc': 1, 'call_199426': False}, 'want': {'buf': 0, 'd36b': 1, 'cc': 1, 'call_199426': False}}, {'in': (0, 4098, 4097), 'got': {'buf': 0, 'd36b': 1, 'cc': 1, 'call_199426': False}, 'want': {'buf': 0, 'd36b': 1, 'cc': 1, 'call_199426': False}}, {'in': (0, 4660, 37104), 'got': {'buf': 4660, 'd36b': None, 'cc': 0, 'call_199426': False}, 'want': {'buf': 4660, 'd36b': None, 'cc': 0, 'call_199426': False}}, {'in': (0, 0, 37104), 'got': {'buf': 0, 'd36b': None, 'cc': 0, 'call_199426': False}, 'want': {'buf': 0, 'd36b': None, 'cc': 0, 'call_199426': False}}, {'in': (1, 4098, 37104), 'got': {'buf': 37104, 'd36b': None, 'cc': 1, 'call_199426': False}, 'want': {'buf': 37104, 'd36b': None, 'cc': 1, 'call_199426': False}}]}"
+    },
+    {
+      "name": "静态 S6：imm20 #0x90F0 全镜像 3 处均比较上下文（0x1644A2/0x17D0A0/0x17D0C8），表 0x1CADF0 项 0x90F0→0x17C9C0；imm20 #0x1002 5 处均无直接写两 u16",
+      "ok": true,
+      "detail": "{'hits90': ['0x1644a2', '0x17d0a0', '0x17d0c8'], 'hits1002': ['0x4013e', '0x16428c', '0x16448a', '0x16bdd0', '0x1e6e72'], 'tbl_ok': True}"
+    },
+    {
+      "name": "静态 S7：以 0x9F59EE68 为基址访问 +0x62 的 9 个已识别点全为 lduh 读，未发现 store 写者",
+      "ok": true,
+      "detail": "{'sites': [{'pc': '0x164288', 'read': True}, {'pc': '0x1642b8', 'read': True}, {'pc': '0x164486', 'read': True}, {'pc': '0x16bdb2', 'read': True}, {'pc': '0x16bdc4', 'read': True}, {'pc': '0x16be44', 'read': True}, {'pc': '0x16bea8', 'read': True}, {'pc': '0x16bf0c', 'read': True}, {'pc': '0x17d076', 'read': True}]}"
+    },
+    {
+      "name": "静态 S8（反事实）：篡改 0x16446A 立即数后目标命中降为 1 处；篡改 0x1644A2 立即数后 0x90F0 命中降为 2 处；纯函数 0x90F0→2 与 0x90F1→1 对照，证明断言非恒真",
+      "ok": true,
+      "detail": "{'mut_refs': ['0x16c2a0'], 'mut90': ['0x17d0a0', '0x17d0c8']}"
+    },
+    {
+      "name": "动态 D1（自然 6 s）：正控 0x198038>=1，handler 0x164468=0、D00+0x36B 写者 0x1644CA=0",
+      "ok": true,
+      "detail": "{'pc_counts': {'0x198038': 1, '0x164468': 0, '0x1644ca': 0}}"
+    },
+    {
+      "name": "动态 D2（自然 6 s）：正控 0x170A52>=1，清零函数 0x16C28E=0、原值拷贝 0x1644E0=0",
+      "ok": true,
+      "detail": "{'pc_counts': {'0x170a52': 1, '0x16c28e': 0, '0x1644e0': 0}}"
+    },
+    {
+      "name": "动态 D3（自然 6 s）：正控 0x198038>=1，唯一 call 点 0x16436E=0、0x90F0 比较点 0x1644A2=0",
+      "ok": true,
+      "detail": "{'pc_counts': {'0x198038': 1, '0x16436e': 0, '0x1644a2': 0}}"
+    },
+    {
+      "name": "动态 D4（自然 6 s）：正控 0x170A52>=1，清零调用点 0x1643FE=0、0x1647DA=0",
+      "ok": true,
+      "detail": "{'pc_counts': {'0x170a52': 1, '0x1643fe': 0, '0x1647da': 0}}"
+    },
+    {
+      "name": "动态 D5（watch 聚合）：0x9F59EECA 仅开机 0x40384 同值清 0、0x9F5B4A98 仅开机 0x403E4 同值清 0、CC 字节 0x9F59EF34 仅 0x40384 同值清 0、D00+0x36B 全 0，无 0x90F0/0x1002/2 写入；watch 有开机事件证明采集有效",
+      "ok": true,
+      "detail": "{'src': [{'pc': '0x40384', 'old': 0, 'new': 0}, {'pc': '0x40384', 'old': 0, 'new': 0}, {'pc': '0x40384', 'old': 0, 'new': 0}, {'pc': '0x40384', 'old': 0, 'new': 0}, {'pc': '0x40384', 'old': 0, 'new': 0}, {'pc': '0x40384', 'old': 0, 'new': 0}, {'pc': '0x40384', 'old': 0, 'new': 0}, {'pc': '0x40384', 'old': 0, 'new': 0}], 'src_n': 8, 'buf_n': 8, 'buf': [{'pc': '0x403e4', 'old': 0, 'new': 0}, {'pc': '0x403e4', 'old': 0, 'new': 0}, {'pc': '0x403e4', 'old': 0, 'new': 0}, {'pc': '0x403e4', 'old': 0, 'new': 0}, {'pc': '0x403e4', 'old': 0, 'new': 0}, {'pc': '0x403e4', 'old': 0, 'new': 0}, {'pc': '0x403e4', 'old': 0, 'new': 0}, {'pc': '0x403e4', 'old': 0, 'new': 0}], 'cc': [{'pc': '0x40384', 'old': 0, 'new': 0}, {'pc': '0x40384', 'old': 0, 'new': 0}, {'pc': '0x40384', 'old': 0, 'new': 0}, {'pc': '0x40384', 'old': 0, 'new': 0}], 'd36b': [{'pc': '0x40384', 'old': 0, 'new': 0}, {'pc': '0x198038', 'old': 0, 'new': 0}, {'pc': '0x170a52', 'old': 0, 'new': 0}, {'pc': '0x40384', 'old': 0, 'new': 0}, {'pc': '0x198038', 'old': 0, 'new': 0}, {'pc': '0x170a52', 'old': 0, 'new': 0}, {'pc': '0x40384', 'old': 0, 'new': 0}, {'pc': '0x198038', 'old': 0, 'new': 0}]}"
+    }
+  ],
+  "info": [
+    {
+      "key": "D1_4a98_handler",
+      "detail": "{'pc_counts': {'0x198038': 1, '0x164468': 0, '0x1644ca': 0}, 'watch_total': 9, 'watch_events': [{'step': 44687, 'addr': '0x9f5a106b', 'old': 0, 'new': 0, 'pc': '0x40384'}, {'step': 51062, 'addr': '0x9f59ef34', 'old': 0, 'new': 0, 'pc': '0x40384'}, {'step': 51062, 'addr': '0x9f59ef35', 'old': 0, 'new': 0, 'pc': '0x40384'}, {'step': 51143, 'addr': '0x9f59eeca', 'old': 0, 'new': 0, 'pc': '0x40384'}, {'step': 51143, 'addr': '0x9f59eecb', 'old': 0, 'new': 0, 'pc': '0x40384'}, {'step': 153709, 'addr': '0x9f5b4a98', 'old': 0, 'new': 0, 'pc': '0x403e4'}, {'step': 153709, 'addr': '0x9f5b4a99', 'old': 0, 'new': 0, 'pc': '0x403e4'}, {'step': 446313, 'addr': '0x9f5a106b', 'old': 0, 'new': 0, 'pc': '0x198038'}, {'step': 1549288, 'addr': '0x9f5a106b', 'old': 0, 'new': 0, 'pc': '0x170a52'}]}"
+    },
+    {
+      "key": "D2_clear_and_copy",
+      "detail": "{'pc_counts': {'0x170a52': 1, '0x16c28e': 0, '0x1644e0': 0}, 'watch_total': 9, 'watch_events': [{'step': 44687, 'addr': '0x9f5a106b', 'old': 0, 'new': 0, 'pc': '0x40384'}, {'step': 51062, 'addr': '0x9f59ef34', 'old': 0, 'new': 0, 'pc': '0x40384'}, {'step': 51062, 'addr': '0x9f59ef35', 'old': 0, 'new': 0, 'pc': '0x40384'}, {'step': 51143, 'addr': '0x9f59eeca', 'old': 0, 'new': 0, 'pc': '0x40384'}, {'step': 51143, 'addr': '0x9f59eecb', 'old': 0, 'new': 0, 'pc': '0x40384'}, {'step': 153709, 'addr': '0x9f5b4a98', 'old': 0, 'new': 0, 'pc': '0x403e4'}, {'step': 153709, 'addr': '0x9f5b4a99', 'old': 0, 'new': 0, 'pc': '0x403e4'}, {'step': 446313, 'addr': '0x9f5a106b', 'old': 0, 'new': 0, 'pc': '0x198038'}, {'step': 1549288, 'addr': '0x9f5a106b', 'old': 0, 'new': 0, 'pc': '0x170a52'}]}"
+    },
+    {
+      "key": "D3_call_and_compare",
+      "detail": "{'pc_counts': {'0x198038': 1, '0x16436e': 0, '0x1644a2': 0}, 'watch_total': 9, 'watch_events': [{'step': 44687, 'addr': '0x9f5a106b', 'old': 0, 'new': 0, 'pc': '0x40384'}, {'step': 51062, 'addr': '0x9f59ef34', 'old': 0, 'new': 0, 'pc': '0x40384'}, {'step': 51062, 'addr': '0x9f59ef35', 'old': 0, 'new': 0, 'pc': '0x40384'}, {'step': 51143, 'addr': '0x9f59eeca', 'old': 0, 'new': 0, 'pc': '0x40384'}, {'step': 51143, 'addr': '0x9f59eecb', 'old': 0, 'new': 0, 'pc': '0x40384'}, {'step': 153709, 'addr': '0x9f5b4a98', 'old': 0, 'new': 0, 'pc': '0x403e4'}, {'step': 153709, 'addr': '0x9f5b4a99', 'old': 0, 'new': 0, 'pc': '0x403e4'}, {'step': 446313, 'addr': '0x9f5a106b', 'old': 0, 'new': 0, 'pc': '0x198038'}, {'step': 1549288, 'addr': '0x9f5a106b', 'old': 0, 'new': 0, 'pc': '0x170a52'}]}"
+    },
+    {
+      "key": "D4_clear_callers",
+      "detail": "{'pc_counts': {'0x170a52': 1, '0x1643fe': 0, '0x1647da': 0}, 'watch_total': 9, 'watch_events': [{'step': 44687, 'addr': '0x9f5a106b', 'old': 0, 'new': 0, 'pc': '0x40384'}, {'step': 51062, 'addr': '0x9f59ef34', 'old': 0, 'new': 0, 'pc': '0x40384'}, {'step': 51062, 'addr': '0x9f59ef35', 'old': 0, 'new': 0, 'pc': '0x40384'}, {'step': 51143, 'addr': '0x9f59eeca', 'old': 0, 'new': 0, 'pc': '0x40384'}, {'step': 51143, 'addr': '0x9f59eecb', 'old': 0, 'new': 0, 'pc': '0x40384'}, {'step': 153709, 'addr': '0x9f5b4a98', 'old': 0, 'new': 0, 'pc': '0x403e4'}, {'step': 153709, 'addr': '0x9f5b4a99', 'old': 0, 'new': 0, 'pc': '0x403e4'}, {'step': 446313, 'addr': '0x9f5a106b', 'old': 0, 'new': 0, 'pc': '0x198038'}, {'step': 1549288, 'addr': '0x9f5a106b', 'old': 0, 'new': 0, 'pc': '0x170a52'}]}"
+    }
+  ],
+  "summary": {
+    "total": 13,
+    "passed": 13,
+    "failed": 0
+  }
+}
