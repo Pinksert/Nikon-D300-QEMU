@@ -7,7 +7,7 @@
 
 仓库内位置：`qemu-fr/`（阶段 1 早期快照已移出仓库；当前代码在本目录持续累加）。
 
-> **当前状态（2027-01-02，Round 321）**：唯一运行时是 WSL Debian 的 `qemu-system-fr`（QEMU 8.2.9 `fr-softmmu`，`-M d300-a` / `-M d300-b`），71 维 `gate_all.sh` 为验收基线；`emu/frbox` 仅作只读 Oracle。阶段 1–14 历史记录保留在本文下方；当前主线为 `KNOWN_ISSUES.md` §一.1 P1 A↔B 真实 IPC 与 A 侧 Task1/Task6 启动链，最近证据为 R321 纯只读勘误 R219 `0x8062A btsth #0x8,r10`（测 `u8[0x3F404]&0x80`，非死分支）并闭合 Task 1 G6 上游 `0xAE08A→0xAF4A6`（置高半字节 3）→`0xAE100` 登记 `[0x3F050]`→vec 0x1D ISR `0x80C24`→`0xAE104`→`0xAE13A`→`[0x3F404].bit7`→`0x8062A`→`0xAF64C`→`0xAF6B6 set_flg(1,0x4000)` 链（7 PASS）；真实双机桥 clean `0xAE08A/0xAE104=0` 正控 `0x81758=4`，g4b 对照 `0xAE08A=44/0xAE104=0`、`[0x3F050]` 写新值恒 0、`[0x44C90]` 43 个完整 3→7→1→2 重置环、`[0x3F404]` 无 bit7；结论双截断（槽登记新值恒 0 + 高半字节重置），不宣称自然握手 ISR 或 A↔B 打通，P1 §一.1 仍 OPEN。
+> **当前状态（2027-01-02，Round 322）**：唯一运行时是 WSL Debian 的 `qemu-system-fr`（QEMU 8.2.9 `fr-softmmu`，`-M d300-a` / `-M d300-b`），71 维 `gate_all.sh` 为验收基线；`emu/frbox` 仅作只读 Oracle。阶段 1–14 历史记录保留在本文下方；当前主线为 `KNOWN_ISSUES.md` §一.1/§一.2 P1 A↔B 真实 IPC 与 A 侧 Task1/Task6 启动链，最近证据为 R322 纯只读闭合 B 侧 Task 22 外层门 `0x196222→0x199258`（`(u8[0x9F5A310B]!=0)&&(u8[0x9F5A310C]!=0)`，勘误 R4/R18 `0x198E18`）、`0x196236` 完整 7 条阻塞条件与 `u8[0x9F5A106B]` 5 写点（`0x1644CA→2/1`、`0x170A52→0`，修正 R47 唯一 store 漏计）；自然 B 6 s×3 路正控 `0x198038/0x170A52=1`，门控/启动器/状态机写者全 0，A106B 仅同值写 0、A310B/A310C 仅开机写 0；不宣称自然启动 Task22 或 A↔B 打通，P1 §一.2 仍 OPEN（10 PASS）。
 
 > **2026-12-06 起：运行时只保留 QEMU。** `emu/frbox` 降级为「出题器 / oracle」，
 > 只负责产出黄金快照；`qemu-system-fr` 是唯一被维护的模拟器。判定标准见 §7。
