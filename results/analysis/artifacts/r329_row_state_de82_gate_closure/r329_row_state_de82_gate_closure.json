@@ -1,0 +1,186 @@
+{
+  "round": 329,
+  "known_issues": "§一.3 P1 (B row-processing state gate 0x1A2200 -> 0x1A2D82 -> 0x1A2DE6; R296 residual item)",
+  "p1_status": "OPEN",
+  "scope": "pure function + read-only B ROM decode + existing default-off CF/CIS22/FAT32/TIMER_TICK model combo QEMU reglog/stw/HMP; no C/H change; no new env; no RAM/flag/IRQ/frame injection",
+  "metrics": {
+    "P": {
+      "total": 96,
+      "call_d82": 24,
+      "call_de6": 4,
+      "write_state_one_before_read": 18,
+      "de6_bad": [],
+      "examples": {
+        "b41=0,b3e=1,state=2": {
+          "call_d82": true,
+          "call_c86": true,
+          "write_state_one_before_read": false,
+          "call_de6": true,
+          "final_state": 2
+        },
+        "b41=0,b3e=1,state=1": {
+          "call_d82": true,
+          "call_c86": true,
+          "write_state_one_before_read": false,
+          "call_de6": false,
+          "final_state": 1
+        },
+        "b41=0,b3e=2,state=3": {
+          "call_d82": true,
+          "call_c86": true,
+          "write_state_one_before_read": true,
+          "call_de6": false,
+          "final_state": 1
+        },
+        "b41=1,b3e=1,state=3": {
+          "call_d82": false,
+          "call_c86": false,
+          "write_state_one_before_read": false,
+          "call_de6": false,
+          "final_state": null
+        },
+        "b41=0,b3e=0,state=0": {
+          "call_d82": true,
+          "call_c86": true,
+          "write_state_one_before_read": true,
+          "call_de6": false,
+          "final_state": 1
+        }
+      }
+    },
+    "S1": {
+      "gate_load": "ldub r8, r0",
+      "gate_branch": "bne cc=3, *14",
+      "gate_branch_target_ok": true,
+      "gate_ldi": "ldi:32 #0x1A2D82, r12",
+      "gate_call": "call:d r12"
+    },
+    "S2": {
+      "call_c86_target_ok": true,
+      "ld_3e": "ldub r8, r0",
+      "cmp_3e": "cmp #0x1, r0",
+      "br_3e_target_ok": true,
+      "state_ldi": "ldi:8 #0x28, r13",
+      "state_sth": "sth r8, r0",
+      "ld_state": "lduh r8, r0",
+      "cmp_state": "cmp #0x1, r0",
+      "br_state_target_ok": true,
+      "call_de6_target_ok": true,
+      "set_state_1": "ldi:8 #0x1, r0",
+      "set_state_1_sth": "sth r8, r0"
+    },
+    "S3": {
+      "entry": "stm1 {r14,r15}",
+      "has_37c8": true,
+      "has_346c": true,
+      "has_3cba": true,
+      "ret_37c8": "ret",
+      "call_37c8_pc": 1715698,
+      "call_346c_pc": [
+        1715708,
+        1715724
+      ],
+      "call_3cba_pc": 1715786
+    },
+    "D0": {
+      "hits": {
+        "0x40384": 1,
+        "0x1a2d82": 0,
+        "0x1a2de6": 0
+      },
+      "state_writes": []
+    },
+    "D1": {
+      "hits": {
+        "0x1a2200": 1,
+        "0x1a2d82": 1,
+        "0x1a2de6": 0
+      },
+      "gate_steps": 1183914,
+      "d82_steps": 1183921,
+      "state_writes": [
+        [
+          "0x1a2cf8",
+          "0x8428",
+          2,
+          0,
+          1,
+          1189398
+        ]
+      ],
+      "row0": {
+        "b23": 152,
+        "b25": 48,
+        "b26": 32,
+        "u16_28": 1,
+        "b3e": 1,
+        "b41": 0
+      },
+      "mem_ok": true
+    },
+    "D2": {
+      "hits": {
+        "0x1a2cf8": 1,
+        "0x1a2dac": 1,
+        "0x1a2db2": 0
+      },
+      "state_write_steps": 1199398,
+      "state_read_steps": 1199413,
+      "state_writes": [
+        [
+          "0x1a2cf8",
+          "0x8428",
+          0,
+          1
+        ]
+      ]
+    }
+  },
+  "checks": [
+    {
+      "name": "P1：纯函数枚举 96 组（b41×b3e×state）——`call_d82` 恰 24 组（仅 b41=0），`call_de6` 恰 4 组（b41=0 且 b3e=1 且 state>1），`wrote_state_one` 恰 18 组；无任何非 `b41=0 & b3e=1 & state>1` 组合误触 `0x1A2DE6`",
+      "pass": true,
+      "detail": "total=96 d82=24 de6=4 wrote1=18 bad=[]"
+    },
+    {
+      "name": "P2：纯函数边界样例非恒真——(0,1,2) 才触发 DE6 且终态保持 2；(0,1,1) 不触发；(0,2,3) 先写 1 后终态 1；(1,1,3) 入口不调用 D82；(0,0,0) 归一到终态 1",
+      "pass": true,
+      "detail": "examples={'b41=0,b3e=1,state=2': {'call_d82': True, 'call_c86': True, 'write_state_one_before_read': False, 'call_de6': True, 'final_state': 2}, 'b41=0,b3e=1,state=1': {'call_d82': True, 'call_c86': True, 'write_state_one_before_read': False, 'call_de6': False, 'final_state': 1}, 'b41=0,b3e=2,state=3': {'call_d82': True, 'call_c86': True, 'write_state_one_before_read': True, 'call_de6': False, 'final_state': 1}, 'b41=1,b3e=1,state=3': {'call_d82': False, 'call_c86': False, 'write_state_one_before_read': False, 'call_de6': False, 'final_state': None}, 'b41=0,b3e=0,state=0': {'call_d82': True, 'call_c86': True, 'write_state_one_before_read': True, 'call_de6': False, 'final_state': 1}}"
+    },
+    {
+      "name": "S1：`0x1A2200` 先读 `[row+0x41]`，`bne` 非零跳过至 `0x1A2214`；零值时 `0x1A2208` 载入 `0x1A2D82` 并在 `0x1A220E call r12` 调用",
+      "pass": true,
+      "detail": "{'gate_load': 'ldub r8, r0', 'gate_branch': 'bne cc=3, *14', 'gate_branch_target_ok': True, 'gate_ldi': 'ldi:32 #0x1A2D82, r12', 'gate_call': 'call:d r12'}"
+    },
+    {
+      "name": "S2：`0x1A2D8A` 调 `0x1A2C86`；`0x1A2D9E` 读 `[row+0x3E]`，非 1 时`0x1A2DA8` 写 `u16[row+0x28]=1`；`0x1A2DAC` 读状态并与 1 比较，`ble` 跳 `0x1A2DD6` 写 1，大于 1 才在 `0x1A2DB2` 调 `0x1A2DE6`",
+      "pass": true,
+      "detail": "{'call_c86_target_ok': True, 'ld_3e': 'ldub r8, r0', 'cmp_3e': 'cmp #0x1, r0', 'br_3e_target_ok': True, 'state_ldi': 'ldi:8 #0x28, r13', 'state_sth': 'sth r8, r0', 'ld_state': 'lduh r8, r0', 'cmp_state': 'cmp #0x1, r0', 'br_state_target_ok': True, 'call_de6_target_ok': True, 'set_state_1': 'ldi:8 #0x1, r0', 'set_state_1_sth': 'sth r8, r0'}"
+    },
+    {
+      "name": "S3：`0x1A2DE6` 函数体静态可解码到 `0x1A37C8`（入口立即 `ret`）、`0x1A346C` 两次调用与 `0x1A3CBA` 延迟循环引用；证明 DE6 不是空桩，当前 0 命中只能由前置状态门解释",
+      "pass": true,
+      "detail": "{'entry': 'stm1 {r14,r15}', 'has_37c8': True, 'has_346c': True, 'has_3cba': True, 'ret_37c8': 'ret', 'call_37c8_pc': 1715698, 'call_346c_pc': (1715708, 1715724), 'call_3cba_pc': 1715786}"
+    },
+    {
+      "name": "D0：默认 B-only 基线 8 s（无 CF/CIS22 器件模型）——boot 正对照命中，`0x1A2D82` 与 `0x1A2DE6` 均 0 次且 row0 状态无写；证明后续命中依赖显式模型组合而非恒真监控",
+      "pass": true,
+      "detail": "hits={'0x40384': 1, '0x1a2d82': 0, '0x1a2de6': 0} state_writes=[]"
+    },
+    {
+      "name": "D1：CF 模型组合 12 s——`0x1A2200` 1 次且早于唯一 `0x1A2D82` 1 次，`0x1A2DE6` 0 次；`stw` 恰一次 `PC=0x1A2CF8 addr=0x8428 size=2 0→1`，HMP 终态 row0 `[0x8425]=0x30、[0x8426]=0x20、u16[0x8428]=1、[0x843E]=1、[0x8441]=0`",
+      "pass": true,
+      "detail": "hits={'0x1a2200': 1, '0x1a2d82': 1, '0x1a2de6': 0} state=[('0x1a2cf8', '0x8428', 2, 0, 1, 1189398)] row0={'b23': '0x98', 'b25': '0x30', 'b26': '0x20', 'u16_28': '0x1', 'b3e': '0x1', 'b41': '0x0'}"
+    },
+    {
+      "name": "D2：同组合 10 s 内点核验——`0x1A2CF8` 写状态 1 恰 1 次且早于 `0x1A2DAC lduh row+0x28` 读状态 1 恰 1 次；`0x1A2DB2` 调 `0x1A2DE6` 0 次，闭环证明当前状态值停在 1 而非 >1",
+      "pass": true,
+      "detail": "hits={'0x1a2cf8': 1, '0x1a2dac': 1, '0x1a2db2': 0} write_steps=1199398 read_steps=1199413 writes=[('0x1a2cf8', '0x8428', 0, 1)]"
+    }
+  ],
+  "summary": {
+    "pass": 8,
+    "fail": 0,
+    "total": 8
+  }
+}
