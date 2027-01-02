@@ -7,7 +7,7 @@
 
 仓库内位置：`qemu-fr/`（阶段 1 早期快照已移出仓库；当前代码在本目录持续累加）。
 
-> **当前状态（2027-01-02，Round 331）**：唯一运行时是 WSL Debian 的 `qemu-system-fr`（QEMU 8.2.9 `fr-softmmu`，`-M d300-a` / `-M d300-b`），71 维 `gate_all.sh` 为验收基线；`emu/frbox` 仅作只读 Oracle。阶段 1–14 历史记录保留在本文下方；当前主线为 `KNOWN_ISSUES.md` §一.1/§一.2/§一.3 P1 A↔B 真实 IPC、A 侧启动链与辅 DMA 自然驱动，最近证据为 R331 纯只读 B 侧 `u16[row+0x28]` 共享全局字段 `0x9F5A353A/0x9F5A3552/0x9F5A3553` 上游写者与字节交换来源（仅 boot 零清+5 函数 0x200 拷贝/交换，源为 row 描述符，CF 组合下目标字节全 0，9 PASS）；不宣称辅 DMA 自然驱动，P1 §一.3 仍 OPEN。
+> **当前状态（2027-01-02，Round 332）**：唯一运行时是 WSL Debian 的 `qemu-system-fr`（QEMU 8.2.9 `fr-softmmu`，`-M d300-a` / `-M d300-b`），71 维 `gate_all.sh` 为验收基线；`emu/frbox` 仅作只读 Oracle。阶段 1–14 历史记录保留在本文下方；当前主线为 `KNOWN_ISSUES.md` §一.1/§一.2/§一.3 P1 A↔B 真实 IPC、A 侧启动链与辅 DMA 自然驱动，最近证据为 R332 纯只读行描述符指针 `u32[row+0x10]` 上游写者/选择器与 CF 窗口目标偏移写普查（`0x1A359C` 置 `row+0x08=0x60002000`，选择器 `0x1A363A` 按 `u8[0x84A1]` 选 `0x60000200/0x60002000`，CF 组合下窗口写仅 ATA 低偏移、目标 0x5E/0x76/0x77 无写，8 PASS）；不宣称辅 DMA 自然驱动，P1 §一.3 仍 OPEN。
 
 > **2026-12-06 起：运行时只保留 QEMU。** `emu/frbox` 降级为「出题器 / oracle」，
 > 只负责产出黄金快照；`qemu-system-fr` 是唯一被维护的模拟器。判定标准见 §7。
