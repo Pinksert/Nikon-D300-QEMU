@@ -7,7 +7,7 @@
 
 仓库内位置：`qemu-fr/`（阶段 1 早期快照已移出仓库；当前代码在本目录持续累加）。
 
-> **当前状态（2027-01-02，Round 317）**：唯一运行时是 WSL Debian 的 `qemu-system-fr`（QEMU 8.2.9 `fr-softmmu`，`-M d300-a` / `-M d300-b`），71 维 `gate_all.sh` 为验收基线；`emu/frbox` 仅作只读 Oracle。阶段 1–14 历史记录保留在本文下方；当前主线为 `KNOWN_ISSUES.md` §一.1 P1 A↔B 真实 IPC 与 A 侧 Task1/Task6 启动链，最近证据为纯只读闭合 `[0x3FE6A].bit3` 自然上游硬门（R317，8 PASS）：`0x89D62` 内 `0x89D88 btstl #0x2` 检查的 `[0x0E].bit1` 全镜像无置位写者（仅 0x89D88 测试）、开机写 0x24 bit1=0，bit1=0 只走计数递增/重装 F405.bit7 循环而不进 `0x89DA8..0x89DB8` 置 bit3/投递 0x4B；`[0x60]` 落定为 UART0 `SSR`（FR80 Table 24-7），`0x88AD6 btsth #0x1` 即测 `SSR.FRE`，仅 FRE=1 才 `0x88AE6` 置 `[0x3F405].bit7`；真桥 D0/D1 的 `0x89D62/0x89DB8` 采样 0、`[0x0E]` 97 条写事件 bit1 恒 0、F405 仅开机零初始化；不宣称自然握手 ISR 或 A↔B 打通，P1 §一.1 仍 OPEN。
+> **当前状态（2027-01-02，Round 318）**：唯一运行时是 WSL Debian 的 `qemu-system-fr`（QEMU 8.2.9 `fr-softmmu`，`-M d300-a` / `-M d300-b`），71 维 `gate_all.sh` 为验收基线；`emu/frbox` 仅作只读 Oracle。阶段 1–14 历史记录保留在本文下方；当前主线为 `KNOWN_ISSUES.md` §一.1 P1 A↔B 真实 IPC 与 A 侧 Task1/Task6 启动链，最近证据为纯只读闭合 `[0x3F409].bit2` 快速清除来源（R318，8 PASS）：`0x8884A` 是同步事件码 0x7D 投递/确认助手，清 flag8 bit13/14 后以 `r4=arg5=0x7D` 调 `0x89724`、`sys_wai_flg(flag8,0x6000,mode=2)` 等确认并再清 flag8 bit13/14，最后由 `0x888E4 bandl #0xB` 清 bit2；全镜像直接 call `0x8884A` 唯一传 `r4=1` 的是 `0x88A10`。真桥 D0/D1 三 PC 为 0/1，D1 `[0x3F409]` 0→0x04→0（置位到清除 288 步）且窗口内命中 `0x88A10→0x8884A(r4=1,r5=0x7D)→0x888BE→0x888E4`；不宣称自然握手 ISR 或 A↔B 打通，P1 §一.1 仍 OPEN。
 
 > **2026-12-06 起：运行时只保留 QEMU。** `emu/frbox` 降级为「出题器 / oracle」，
 > 只负责产出黄金快照；`qemu-system-fr` 是唯一被维护的模拟器。判定标准见 §7。
