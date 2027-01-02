@@ -7,7 +7,7 @@
 
 仓库内位置：`qemu-fr/`（阶段 1 早期快照已移出仓库；当前代码在本目录持续累加）。
 
-> **当前状态（2027-01-02，Round 319）**：唯一运行时是 WSL Debian 的 `qemu-system-fr`（QEMU 8.2.9 `fr-softmmu`，`-M d300-a` / `-M d300-b`），71 维 `gate_all.sh` 为验收基线；`emu/frbox` 仅作只读 Oracle。阶段 1–14 历史记录保留在本文下方；当前主线为 `KNOWN_ISSUES.md` §一.1 P1 A↔B 真实 IPC 与 A 侧 Task1/Task6 启动链，最近证据为纯只读闭合 `0x8884A` 同步事件 0x7D 确认助手侧带标记写入端（R319，9 PASS）：arg4=1 分支写 `[0x3F5CD]=3`、置 `[0x3F8C7].bit6` 并在 `[0x3F9A3]` 做 orb 写；arg4=2 分支写 `[0x3F5CD]=2`、置 `[0x3F8CE].bit4`；全镜像引用 21/9/3 处且有助手外读者。真实 D1 在 `0x8884A` 入口与 `0x888BE` 间按序命中 `0x8888A/0x8889C/0x888A2` 三个侧带写，随后 `0x888E4` 清 `[0x3F409].bit2`；不宣称消费者语义、自然握手 ISR 或 A↔B 打通，P1 §一.1 仍 OPEN。
+> **当前状态（2027-01-02，Round 320）**：唯一运行时是 WSL Debian 的 `qemu-system-fr`（QEMU 8.2.9 `fr-softmmu`，`-M d300-a` / `-M d300-b`），71 维 `gate_all.sh` 为验收基线；`emu/frbox` 仅作只读 Oracle。阶段 1–14 历史记录保留在本文下方；当前主线为 `KNOWN_ISSUES.md` §一.1 P1 A↔B 真实 IPC 与 A 侧 Task1/Task6 启动链，最近证据为纯只读闭合 `[0x3F8C7].bit6`（cmd 0x0E）清除端位清除助手 `0xACFC4`（R320，7 PASS）：`0xACFC4..0xACFE8` 按 `0x3F8C6+(r4>>3)` 与 `1<<(r4&7)` 反掩码清位（idx=0 早退），唯一调用点 `0xACF94`（`0xACEF2` 内延迟槽 `0xACF96 ldub r9,r4` 读 `r9=0x41A5E`），与仲裁器 `0xACDC0`/命令表 `0xE6908[0x0E]=0xE69B0` 闭环；直接 `[0x3F8C7]` 引用 9 处无 bit6 清除，置位 4 处含隐藏 `0x8839E`；D0/D1 各 20 s 并行两路 `phase=spi/b_count=321`、PC `0xACDC0=15/0xACF94=12/0xACFC4=12`，12 次调用与 12 条 `0xACFE6` 清除事件逐条吻合（含 `[0x3F8C6] 0x04→0x00` 真实清位）；窗口内 r4=0x0E 未自然出现，bit6 0x40→0x00 仅由静态/纯函数反事实证明，不宣称消费者语义、自然握手 ISR 或 A↔B 打通，P1 §一.1 仍 OPEN。
 
 > **2026-12-06 起：运行时只保留 QEMU。** `emu/frbox` 降级为「出题器 / oracle」，
 > 只负责产出黄金快照；`qemu-system-fr` 是唯一被维护的模拟器。判定标准见 §7。
