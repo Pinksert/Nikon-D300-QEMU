@@ -1,0 +1,348 @@
+{
+  "round": 330,
+  "known_issues": "§一.3 P1 (B row state u16[row+0x28] writer census and non-1 gates; R329 residual item)",
+  "p1_status": "OPEN",
+  "scope": "pure function + read-only B ROM decode + existing default-off CF/CIS22/FAT32/TIMER_TICK model combo QEMU reglog/stw/HMP; no C/H change; no new env; no RAM/flag/IRQ/frame injection",
+  "metrics": {
+    "P1": {
+      "ctrl0_one": 32768,
+      "ctrl1_one": 16512,
+      "ctrl1_even_value": 16256
+    },
+    "P2": {
+      "ctrl0_one": 131072,
+      "eq_mismatch_one": 130560,
+      "eq_match_odd_one": 256,
+      "eq_match_even_write": 256,
+      "zero_writes": 2,
+      "gt1_writes": 254
+    },
+    "P3": {
+      "c86_ctrl0_v2": {
+        "got": 1,
+        "expect": 1
+      },
+      "c86_ctrl1_v2": {
+        "got": 2,
+        "expect": 2
+      },
+      "c86_ctrl1_v3": {
+        "got": 1,
+        "expect": 1
+      },
+      "c86_ctrl1_v0": {
+        "got": 1,
+        "expect": 1
+      },
+      "c86_ctrl1_v0102": {
+        "got": 2,
+        "expect": 2
+      },
+      "d02_ctrl1_v0_eq0": {
+        "got": 0,
+        "expect": 0
+      },
+      "d02_ctrl1_v2_eq2": {
+        "got": 2,
+        "expect": 2
+      },
+      "d02_ctrl1_v2_eq0": {
+        "got": 1,
+        "expect": 1
+      },
+      "d02_ctrl1_v3_eq3": {
+        "got": 1,
+        "expect": 1
+      },
+      "d02_ctrl0_v0_eq0": {
+        "got": 1,
+        "expect": 1
+      }
+    },
+    "P4": {
+      "possible_values": [
+        0,
+        1,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        32,
+        34,
+        36,
+        38,
+        40,
+        42,
+        44,
+        46,
+        48,
+        50,
+        52,
+        54,
+        56,
+        58,
+        60,
+        62,
+        64,
+        66,
+        68,
+        70,
+        72,
+        74,
+        76,
+        78,
+        80,
+        82,
+        84,
+        86,
+        88,
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104,
+        106,
+        108,
+        110,
+        112,
+        114,
+        116,
+        118,
+        120,
+        122,
+        124,
+        126,
+        128,
+        130,
+        132,
+        134,
+        136,
+        138,
+        140,
+        142,
+        144,
+        146,
+        148,
+        150,
+        152,
+        154,
+        156,
+        158,
+        160,
+        162,
+        164,
+        166,
+        168,
+        170,
+        172,
+        174,
+        176,
+        178,
+        180,
+        182,
+        184,
+        186,
+        188,
+        190,
+        192,
+        194,
+        196,
+        198,
+        200,
+        202,
+        204,
+        206,
+        208,
+        210,
+        212,
+        214,
+        216,
+        218,
+        220,
+        222,
+        224,
+        226,
+        228,
+        230,
+        232,
+        234,
+        236,
+        238,
+        240,
+        242,
+        244,
+        246,
+        248,
+        250,
+        252,
+        254
+      ],
+      "count": 129,
+      "max": 254
+    },
+    "S1": {
+      "count": 10,
+      "sites": [
+        "0x1a2cea",
+        "0x1a2cf8",
+        "0x1a2d6a",
+        "0x1a2d78",
+        "0x1a2da8",
+        "0x1a2dc8",
+        "0x1a2dda",
+        "0x1a2eee",
+        "0x1a2efc",
+        "0x1a3cb4"
+      ],
+      "excluded_r13_reassigned": [
+        "0x1A3F8C",
+        "0x1A42E8"
+      ]
+    },
+    "S2": {
+      "0x1a2cf8": "const1",
+      "0x1a2d78": "const1",
+      "0x1a2da8": "const1",
+      "0x1a2dc8": "const1",
+      "0x1a2dda": "const1",
+      "0x1a2eee": "const1",
+      "0x1a2efc": "const1",
+      "0x1a3cb4": "const1",
+      "0x1a2cea": "var_r4_after_extub",
+      "0x1a2d6a": "var_r4_after_extub"
+    },
+    "S3": {
+      "global_value_addr": "0x9f5a353a",
+      "ctrl_addr": "0x9f5a3552",
+      "predicate_seq_ok": true
+    },
+    "S4": {
+      "eq_addr": "0x9f5a3553",
+      "has_zero_check": false
+    },
+    "D0": {
+      "hits": {
+        "0x40384": 1,
+        "0x1a2c86": 0,
+        "0x1a2cf8": 0
+      },
+      "state_writes": 0
+    },
+    "D1": {
+      "hits": {
+        "0x1a2c86": 1,
+        "0x1a2cca": 1,
+        "0x1a2cf8": 1
+      },
+      "glob_val": 0,
+      "ctrl_b0": 0,
+      "eq_b": 0,
+      "spill_r4": 0,
+      "row0": {
+        "u16_28": 1,
+        "b3e": 1,
+        "b41": 0
+      },
+      "state_writes": [
+        [
+          "0x1a2cf8",
+          "0x8428",
+          2,
+          0,
+          1
+        ]
+      ]
+    },
+    "D2": {
+      "hits": {
+        "0x1a2c86": 1,
+        "0x1a2d02": 0,
+        "0x1a2eb2": 0
+      },
+      "state_writes": [
+        [
+          "0x1a2cf8",
+          "0x8428",
+          0,
+          1
+        ]
+      ]
+    }
+  },
+  "checks": [
+    {
+      "name": "P1：C86 纯函数穷举 256×256——门关 32768 组恒写 1；门开 32768 组中低字节 0/奇数 16512 组写 1，非零偶数 16256 组写低字节自身（2..254）；高字节不影响结果，永不写 0 或 >254",
+      "pass": true,
+      "detail": "{'ctrl0_one': 32768, 'ctrl1_one': 16512, 'ctrl1_even_value': 16256}"
+    },
+    {
+      "name": "P2：D02 纯函数穷举 4×256×256——门关 131072 组恒 1；门开 131072 组中 eq≠v 130560 组恒 1，eq=v 时奇数 256 组恒 1、偶数 256 组写回自身（含 v=0 写 0 共 2 组），其中 >1 共 254 组（2..254 偶数）",
+      "pass": true,
+      "detail": "{'ctrl0_one': 131072, 'eq_mismatch_one': 130560, 'eq_match_odd_one': 256, 'eq_match_even_write': 256, 'zero_writes': 2, 'gt1_writes': 254}"
+    },
+    {
+      "name": "P3：反事实矩阵 10 组——同一输入改变控制位/低字节奇偶/eq 匹配/零值即切换写 0、写 1、写偶数或写低字节值，证明门控模型非恒真",
+      "pass": true,
+      "detail": "{'c86_ctrl0_v2': 1, 'c86_ctrl1_v2': 2, 'c86_ctrl1_v3': 1, 'c86_ctrl1_v0': 1, 'c86_ctrl1_v0102': 2, 'd02_ctrl1_v0_eq0': 0, 'd02_ctrl1_v2_eq2': 2, 'd02_ctrl1_v2_eq0': 1, 'd02_ctrl1_v3_eq3': 1, 'd02_ctrl0_v0_eq0': 1}"
+    },
+    {
+      "name": "P4：10 写者合并值域——全系统可写入 u16[row+0x28] 的值仅为 {0,1}∪{2,4,...,254}（129 个值，最大 254）；不存在奇数 >1 或 >254 写者；>1 仅可能来自两个变量写者且远少于恒 1 写者",
+      "pass": true,
+      "detail": "{'count': 129, 'max': 254}"
+    },
+    {
+      "name": "S1：全 B ROM 行状态写者普查——按 r13=#0x28 + 行基址 provenance + r13 生命周期扫描，恰 10 个 sth 站点且集合与预期完全一致；`0x1A3F8C/0x1A42E8` 因中途 r13 重赋值为 #0x10A 不计入",
+      "pass": true,
+      "detail": "{'count': 10, 'sites': ['0x1a2cea', '0x1a2cf8', '0x1a2d6a', '0x1a2d78', '0x1a2da8', '0x1a2dc8', '0x1a2dda', '0x1a2eee', '0x1a2efc', '0x1a3cb4'], 'excluded_r13_reassigned': ['0x1A3F8C', '0x1A42E8']}"
+    },
+    {
+      "name": "S2：写者分类——8 个恒 1 写者（store 源为 r0 且邻近 `ldi:8 #0x1,r0`）与 2 个变量写者（`0x1A2CEA/0x1A2D6A` store 源为 r4 且函数内含 `extub r4`）全部对上",
+      "pass": true,
+      "detail": "{'0x1a2cf8': 'const1', '0x1a2d78': 'const1', '0x1a2da8': 'const1', '0x1a2dc8': 'const1', '0x1a2dda': 'const1', '0x1a2eee': 'const1', '0x1a2efc': 'const1', '0x1a3cb4': 'const1', '0x1a2cea': 'var_r4_after_extub', '0x1a2d6a': 'var_r4_after_extub'}"
+    },
+    {
+      "name": "S3：C86 变量路径门控——源为 `u16[0x9F5A34DC+0x5E]=u16[0x9F5A353A]`，控制为 `[0x9F5A3552]&0x01`，经 `extub`、零值检查与奇偶检查；奇数/0/门关走 `0x1A2CF8` 写 1，门开且低字节非零偶数走 `0x1A2CEA` 写低字节",
+      "pass": true,
+      "detail": "{'global_value_addr': '0x9f5a353a', 'ctrl_addr': '0x9f5a3552', 'predicate_seq_ok': True}"
+    },
+    {
+      "name": "S4：D02 变量路径门控——同源 `u16[0x9F5A353A]`、同控制位，但额外要求 `low8(value)==u8[0x9F5A3553]`；`0x1A2D4E..0x1A2D6C` 无 `cmp #0,r4` 零检查，因此 v=0 且 eq=0 时会落入 `0x1A2D6A` 写 0",
+      "pass": true,
+      "detail": "{'eq_addr': '0x9f5a3553', 'has_zero_check': False}"
+    },
+    {
+      "name": "D0：默认 B-only 基线 8 s（无 CF/CIS22 器件模型）——boot 正对照命中，`0x1A2C86` 与 `0x1A2CF8` 均 0 次，row0 状态无写；证明后续正例命中依赖显式器件模型组合而非恒真监控",
+      "pass": true,
+      "detail": "{'hits': {'0x40384': 1, '0x1a2c86': 0, '0x1a2cf8': 0}, 'state_writes': 0}"
+    },
+    {
+      "name": "D1：CF 模型组合 12 s——`0x1A2C86` 1 次且早于唯一 `0x1A2CF8`；`0x1A2CCA` 处 r4=0 与 HMP 全局 `u16[0x9F5A353A]=0、[0x9F5A3552]&1=0、[0x9F5A3553]=0` 一致；`stw` 恰一次 `PC=0x1A2CF8 addr=0x8428 size=2 0→1`，`0x1A2CEA` 0 写，终态 row0 state=1/3E=1/41=0",
+      "pass": true,
+      "detail": "{'hits': {'0x1a2c86': 1, '0x1a2cca': 1, '0x1a2cf8': 1}, 'glob_val': 0, 'ctrl_b0': 0, 'eq_b': 0, 'spill_r4': 0, 'row0': {'u16_28': 1, 'b3e': 1, 'b41': 0}, 'state_writes': [('0x1a2cf8', '0x8428', 2, 0, 1)]}"
+    },
+    {
+      "name": "D2：同组合 10 s——`0x1A2C86` 1 次，`0x1A2D02` 与 `0x1A2EB2` 均 0 次；row0 状态唯一有效写仍为 `0x1A2CF8` 0→1，`0x1A2CEA/0x1A2D6A/0x1A2D78` 均未写，排除 D02 通路在本窗口触发的可能",
+      "pass": true,
+      "detail": "{'hits': {'0x1a2c86': 1, '0x1a2d02': 0, '0x1a2eb2': 0}, 'state_writes': [('0x1a2cf8', '0x8428', 0, 1)]}"
+    }
+  ],
+  "summary": {
+    "pass": 11,
+    "fail": 0,
+    "total": 11
+  }
+}
